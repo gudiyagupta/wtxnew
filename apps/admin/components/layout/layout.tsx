@@ -1,5 +1,3 @@
-import { AdminLayout } from '@wtx/admin-layout';
-import styles from './layout.module.css';
 import LeftNav from '../left-nav/left-nav';
 import TopNav from '../top-nav/top-nav';
 
