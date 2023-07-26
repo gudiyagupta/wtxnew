@@ -15,6 +15,8 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
+      "@wtx/admin-layout": ["libs/admin-layout/src/index.ts"],
+      "@wtx/admin-layout/server": ["libs/admin-layout/src/server.ts"],
       "@wtx/shared/ui": ["libs/shared/ui/src/index.ts"]
     }
   },
