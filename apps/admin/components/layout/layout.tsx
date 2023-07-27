@@ -11,9 +11,9 @@ export function Layout(props: LayoutProps) {
     <>
       <TopNav />
       <div className="main-wrapper">
-        <LeftNav />
+      <LeftNav />
         <main className="main-content-wrapper">
-          <section className="container">{props.children}</section>
+       <section className="container">{props.children}</section>
         </main>
       </div>
     </>

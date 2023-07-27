@@ -1,0 +1,26 @@
+[
+    {
+      "pathname": "/categories",
+      "text": "Categories"
+    },
+    {
+      "pathname": "/products",
+      "text": "Products"
+    },
+    {
+      "pathname": "/orders",
+      "text": "Orders"
+    },
+    {
+      "pathname": "/sellers",
+      "text": "Sellers/Vendors"
+    },
+    {
+      "pathname": "/customers",
+      "text": "Customers"
+    },
+    {
+      "pathname": "/reviews",
+      "text": "Reviews"
+    }
+  ]

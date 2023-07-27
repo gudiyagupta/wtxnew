@@ -1,20 +1,64 @@
-import styles from './left-nav.module.css';
 
+
+"use client"
+import { usePathname } from 'next/navigation';
+import leftNavData from '../../public/data/leftNav.json'
 /* eslint-disable-next-line */
 export interface LeftNavProps {}
 
 export function LeftNav(props: LeftNavProps) {
-  return (
-    <nav className="navbar-vertical-nav d-none d-xl-block ">
+const pathname = usePathname();
+console.log("path", pathname);
+return (
+    <>
+  <nav className="navbar-vertical-nav d-none d-xl-block ">
       <div className="navbar-vertical">
-        <div className="px-4 py-5">
+        {/* THIS DIV CONTAINS LOGO */}
+        <div className="px-4 py-5 nav-logo-res">
           <a href="../index.html" className="navbar-brand">
-            <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
+            <img src="https://buy.dev.worldtradex.com/images/Logo2.png" alt=""  style={{width:"16rem"}}/>
           </a>
         </div>
-        <div className="navbar-vertical-content flex-grow-1 simplebar-scrollable-y"></div>
+          {/* THIS DIV CONTAINS LOGO */}
+        <div className="navbar-vertical-content flex-grow-1 simplebar-scrollable-y">
+        <div className="simplebar-wrapper" style={{margin: 0}}><div className="simplebar-height-auto-observer-wrapper"><div className="simplebar-height-auto-observer" /></div><div className="simplebar-mask"><div className="simplebar-offset" style={{right: 0, bottom: 0}}><div className="simplebar-content-wrapper" tabIndex={0} role="region" aria-label="scrollable content" style={{height: '100%', overflow: 'hidden scroll'}}><div className="simplebar-content" style={{padding: 0}}>
+          <ul className="navbar-nav flex-column" id="sideNavbar">
+            <li className="nav-item ">
+              <a className={`nav-link  ${pathname=="/dashboard"? 'active':''}` } href="/dashboard">
+                <div className="d-flex align-items-center">
+                  <span className="nav-link-icon"> <i className="bi bi-house" /></span>
+                  <span className="nav-link-text">Dashboard</span>
+                </div>
+              </a>
+            </li>
+            <li className="nav-item mt-6 mb-3">
+              <span className="nav-label">Store Managements</span></li>
+              {
+                leftNavData.map((data)=>
+                (
+<> 
+             <li className="nav-item ">
+              <a className={`nav-link  ${pathname==data.pathname? 'active':''}` } href={data.pathname}>
+                <div className="d-flex align-items-center">
+                  <span className="nav-link-icon"> <i className="bi bi-cart" /></span>
+                  <span className="nav-link-text">{data.text}</span>
+                </div>
+              </a>
+            </li></>
+
+                ))
+           
+}
+            {/* Nav item */}
+            
+ 
+          </ul>
+        </div></div></div></div><div className="simplebar-placeholder" style={{width: 279, height: 1066}} /></div>
+
+        </div>
       </div>
     </nav>
+    </>
   );
 }
 
