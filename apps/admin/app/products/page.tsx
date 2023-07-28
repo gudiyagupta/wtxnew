@@ -1,4 +1,5 @@
 import Layout from 'apps/admin/components/layout/layout';
+import Header from 'apps/admin/components/header/header';
 import styles from './page.module.css';
 
 /* eslint-disable-next-line */
@@ -8,32 +9,7 @@ export function Products(props: ProductsProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <div className="row mb-8">
-          <div className="col-md-12">
-            <div className="d-md-flex justify-content-between align-items-center">
-              <div>
-                <h2>Products</h2>
-                <nav aria-label="breadcrumb">
-                  <ol className="breadcrumb mb-0">
-                    <li className="breadcrumb-item">
-                      <a href="#" className="text-inherit">
-                        Dashboard
-                      </a>
-                    </li>
-                    <li className="breadcrumb-item active" aria-current="page">
-                      Products
-                    </li>
-                  </ol>
-                </nav>
-              </div>
-              <div>
-                <a href="add-product.html" className="btn btn-primary">
-                  Add Product
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
+<Header heading='Products' activePage='Products' btnName='Add Product'/>
     <div className="row ">
   <div className="col-xl-12 col-12 mb-5">
     {/* card */}
@@ -66,7 +42,7 @@ export function Products(props: ProductsProps) {
               <tr>
                 <th>
                   <div className="form-check">
-                    <input className="form-check-input" type="checkbox" defaultValue id="checkAll" />
+                    <input className="form-check-input" type="checkbox"  id="checkAll" />
                     <label className="form-check-label" htmlFor="checkAll">
                     </label>
                   </div>
@@ -84,7 +60,7 @@ export function Products(props: ProductsProps) {
               <tr>
                 <td>
                   <div className="form-check">
-                    <input className="form-check-input" type="checkbox" defaultValue id="productOne" />
+                    <input className="form-check-input" type="checkbox"  id="productOne" />
                     <label className="form-check-label" htmlFor="productOne">
                     </label>
                   </div>
@@ -115,7 +91,7 @@ export function Products(props: ProductsProps) {
               <tr>
                 <td>
                   <div className="form-check">
-                    <input className="form-check-input" type="checkbox" defaultValue id="productTwo" />
+                    <input className="form-check-input" type="checkbox" id="productTwo" />
                     <label className="form-check-label" htmlFor="productTwo">
                     </label>
                   </div>
