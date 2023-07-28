@@ -5,7 +5,6 @@ export interface HeaderProps {
   heading:string;
   activePage:string;
   btnName:string;
-
 }
 
 export function Header(props: HeaderProps) {

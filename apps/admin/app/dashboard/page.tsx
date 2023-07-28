@@ -1,9 +1,7 @@
+/* eslint-disable */
 import Layout from 'apps/admin/components/layout/layout';
 import styles from './page.module.css';
-
-/* eslint-disable-next-line */
 export interface DashboardProps {}
-
 export function Dashboard(props: DashboardProps) {
   return (
     <Layout>

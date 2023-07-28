@@ -1,6 +1,7 @@
+/* eslint-disable */
 import styles from './page.module.css';
 
-/* eslint-disable-next-line */
+
 export interface CustomersProps {}
 
 export function Customers(props: CustomersProps) {
