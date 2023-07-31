@@ -1,0 +1,116 @@
+{
+  "develop": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-backend-develop-130333-authRole",
+      "UnauthRoleArn": "arn:aws:iam::491715543723:role/amplify-backend-develop-130333-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::491715543723:role/amplify-backend-develop-130333-authRole",
+      "Region": "ap-south-1",
+      "DeploymentBucketName": "amplify-backend-develop-130333-deployment",
+      "UnauthRoleName": "amplify-backend-develop-130333-unauthRole",
+      "StackName": "amplify-backend-develop-130333",
+      "StackId": "arn:aws:cloudformation:ap-south-1:491715543723:stack/amplify-backend-develop-130333/931ac4c0-9c82-11ed-9f17-02d5592f2c7e",
+      "AmplifyAppId": "d32yt7i0ui1n20"
+    },
+    "categories": {
+      "api": {
+        "backend": {}
+      },
+      "auth": {
+        "backend37a9e1ec": {
+          "userPoolId": "ap-south-1_phE0MAT6n",
+          "userPoolName": "WTX-develop",
+          "webClientId": "4rnbch8nqgfl0kc8jgr8omhap8",
+          "nativeClientId": "4rnbch8nqgfl0kc8jgr8omhap8",
+          "identityPoolId": "ap-south-1:7bfce2f0-9712-4560-86e8-832b65c73234",
+          "identityPoolName": "WTX-develop",
+          "allowUnauthenticatedIdentities": false,
+          "authRoleArn": "arn:aws:iam::491715543723:role/Cognito_WTX_develop_Auth_Role",
+          "authRoleName": "Cognito_WTX_develop_Auth_Role",
+          "unauthRoleArn": "arn:aws:iam::491715543723:role/Cognito_WTX_develop_Unauth_Role",
+          "unauthRoleName": "Cognito_WTX_develop_Unauth_Role"
+        }
+      },
+      "storage": {
+        "s3backendstorage55a34b48": {}
+      },
+      "function": {
+        "buyerApproveRejectEmail": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/buyerApproveRejectEmail-6d723371486455657661-build.zip"
+        },
+        "orderUpdateEmails": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/orderUpdateEmails-38315a42514c2b6c3575-build.zip"
+        },
+        "registerUserDeviceForPushNotification": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/registerUserDeviceForPushNotification-2b30713644307744745a-build.zip"
+        },
+        "sellerApproveRejectEmail": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sellerApproveRejectEmail-79336f3348364d394742-build.zip"
+        },
+        "sendEmailInvitation": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendEmailInvitation-58476b53616d75714e37-build.zip"
+        },
+        "sendPushNotification": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotification-5a766d72597a364c6872-build.zip"
+        },
+        "sendPushNotificationOnOrderDelivery": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationOnOrderDelivery-314c753153454a4e766c-build.zip"
+        },
+        "sendPushNotificationToBuyerOnSellerOrderAccept": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderAccept-6a326c4f59642f6c6463-build.zip"
+        },
+        "sendPushNotificationToBuyerOnSellerOrderCancellation": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderCancellation-715a484e39775a434c73-build.zip"
+        },
+        "sendPushNotificationToSellerAfterOrderPayment": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerAfterOrderPayment-4e4e5079626837663975-build.zip"
+        },
+        "sendPushNotificationToSellerOnBuyerOrderCancellation": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderCancellation-304d7668687055305944-build.zip"
+        },
+        "sendPushNotificationToSellerOnBuyerOrderReturn": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderReturn-36322b74486333324731-build.zip"
+        },
+        "sendPushNotificationToSellerOnOrderInitiate": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnOrderInitiate-3854416c475771327170-build.zip"
+        },
+        "sendToAlgolia": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendToAlgolia-39497a533976746a376a-build.zip"
+        },
+        "stripe": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/stripe-756f3430536a65414e5a-build.zip"
+        },
+        "syncDataInOpenSearch": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/syncDataInOpenSearch-3074344158514f6b572f-build.zip"
+        },
+        "updateLastMessageInChat": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/updateLastMessageInChat-314e4938454d72653559-build.zip"
+        },
+        "updateProductRating": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/updateProductRating-5543764a3033672f7734-build.zip"
+        },
+        "uploadEmailTemplateToSES": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/uploadEmailTemplateToSES-4533696861684d7a662f-build.zip"
+        }
+      }
+    }
+  }
+}
