@@ -1,3 +1,4 @@
+/* eslint-disable */
 import styles from './page.module.css';
 import Layout from 'apps/admin/components/layout/layout';
 import Header from 'apps/admin/components/header/header';
@@ -14,7 +15,7 @@ export function Sellers(props: SellersProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-<Header heading='Sellers' activePage='Sellers' btnName='Add Seller'/>
+<Header heading='Sellers' activePage='Sellers' btnName='Add Seller' url='/'/>
     <div className="row ">
   <div className="col-xl-12 col-12 mb-5">
     {/* card */}

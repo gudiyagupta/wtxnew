@@ -4,18 +4,18 @@ import Layout from 'apps/admin/components/layout/layout';
 import Header from 'apps/admin/components/header/header';
 import Table from 'apps/admin/components/table/table';
 import TableHeader from 'apps/admin/components/table-header/table-header';
-import rows from "../../public/data/Table/sellers.json"
+import rows from "../../public/data/Table/categories.json"
 
 
 export interface CategoriesProps {}
 
 export function Categories(props: CategoriesProps) {
-  const column = ['Image', 'Seller Email', 'Seller Number', 'Status', 'Seller Name', 'Registered On', "Action"];
+  const column = ['Image', 'Category Name', 'Products', 'Status', 'Subcategories', 'Registered On', "Action"];
   const options=["Active","Deactive","On Hold"]
   return (
     <Layout>
       <div className={styles['container']}>
-<Header heading='Categories' activePage='Categories' btnName='Add Categories'/>
+<Header heading='Categories' activePage='Categories' btnName='Add Categories' url='/add-categories'/>
     <div className="row ">
   <div className="col-xl-12 col-12 mb-5">
     {/* card */}

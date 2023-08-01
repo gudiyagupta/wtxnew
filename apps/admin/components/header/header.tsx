@@ -5,6 +5,7 @@ export interface HeaderProps {
   heading:string;
   activePage:string;
   btnName:string;
+  url:string;
 }
 
 export function Header(props: HeaderProps) {
@@ -15,7 +16,7 @@ export function Header(props: HeaderProps) {
             <div className="d-md-flex justify-content-between align-items-center">
               <div>
                 <h2>{props.heading}</h2>
-                <nav aria-label="breadcrumb">
+                {/* <nav aria-label="breadcrumb">
                   <ol className="breadcrumb mb-0">
                     <li className="breadcrumb-item">
                       <a href="#" className="text-inherit">
@@ -26,10 +27,10 @@ export function Header(props: HeaderProps) {
                       {props.activePage}
                     </li>
                   </ol>
-                </nav>
+                </nav> */}
               </div>
               <div>
-                <a href="add-product.html" className="btn btn-primary">
+                <a href={props.url} className="btn btn-primary">
                   {props.btnName}
                 </a>
               </div>

@@ -15,7 +15,7 @@ export function Products(props: ProductsProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-<Header heading='Products' activePage='Products' btnName='Add Product'/>
+<Header heading='Products' activePage='Products' btnName='Add Product' url='/'/>
     <div className="row ">
   <div className="col-xl-12 col-12 mb-5">
     {/* card */}

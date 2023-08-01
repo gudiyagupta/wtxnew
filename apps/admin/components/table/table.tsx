@@ -67,16 +67,17 @@ export function Table(props: TableProps) {
                 <td>{rows.price}</td>
                 <td>{rows.createdAt}</td>
                 <td>
-                  <div className="dropdown">
-                    <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                      <i className="feather-icon icon-more-vertical fs-5" />
-                    </a>
-                    <ul className="dropdown-menu">
-                      <li><a className="dropdown-item" href="#"><i className="bi bi-trash me-3" />Delete</a></li>
-                      <li><a className="dropdown-item" href="#"><i className="bi bi-pencil-square me-3 " />Edit</a>
-                      </li>
-                    </ul>
-                  </div>
+      <div className="dropdown">
+  <span className="btn btn-secondary dropdown-toggle"  id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    ...
+  </span>
+  <div className="dropdown-menu" aria-labelledby="dropdownMenuButton">
+    <a className="dropdown-item" href="#">Edit</a>
+    <a className="dropdown-item" href="#">View</a>
+    
+  </div>
+</div>
+
                 </td>
                 
               </tr>
