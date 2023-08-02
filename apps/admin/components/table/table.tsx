@@ -80,9 +80,8 @@ export function Table(props: TableProps) {
                 </td>          
               </tr>
 </>
-
                 ))
-           
+
 }
             </tbody>
           </table>

@@ -1,234 +1,282 @@
+'use client';
+
 /* eslint-disable */
 import Layout from 'apps/admin/components/layout/layout';
 import styles from './page.module.css';
-export interface DashboardProps {}
+import { useState } from 'react';
+import React from 'react';
+
+
+
+export interface DashboardProps { }
 export function Dashboard(props: DashboardProps) {
+ 
+  const [selectedOption, setSelectedOption] = useState<string>('Seller');
+  const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedOption(event.target.value);
+  };
   return (
     <Layout>
       <div className={styles['container']}>
-      <div className="row mb-8">
-  <div className="col-md-12">
-    {/* card */}
-    <div className="card bg-light border-0 rounded-4" style={{backgroundImage: 'url(../assets/images/slider/slider-image-1.jpg)', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right'}}>
-      <div className="card-body p-lg-12">
-        <h1>Welcome to World Trade X
-        </h1>
-        <h6>"The future of food"</h6>
-        <a href="/add-categories" className="btn btn-primary">
-          Create Categories
-        </a>
-      </div>
-    </div>
-  </div>
-</div>
+        <div className="row mb-8">
+          <div className="col-md-12">
+            {/* card */}
+            <div className="card bg-light border-0 rounded-4" style={{ backgroundImage: 'url(../assets/images/slider/slider-image-1.jpg)', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
+              <div className="card-body p-lg-12">
+                <h1>Welcome to World Trade X
+                </h1>
+                <h6>"The future of food"</h6>
+                <a href="/add-categories" className="btn btn-primary">
+                  Create Categories
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
 
-{/* TABLE */}
-<div className="row">
-  <div className="col-lg-4 col-12 mb-6">
-    {/* card */}
-    <div className="card h-100 card-lg">
-      {/* card body */}
-      <div className="card-body p-6">
-        {/* heading */}
-        <div className="d-flex justify-content-between align-items-center mb-6">
-          <div>
-            <h4 className="mb-0 fs-5">Earnings</h4>
+        {/* TABLE */}
+        <div className="row">
+          <div className="col-lg-4 col-12 mb-6">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              {/* card body */}
+              <div className="card-body p-6">
+                {/* heading */}
+                <div className="d-flex justify-content-between align-items-center mb-6">
+                  <div>
+                    <h4 className="mb-0 fs-5">Earnings</h4>
+                  </div>
+                  <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
+                    <i className="bi bi-currency-dollar fs-5" />
+                  </div>
+                </div>
+                {/* project number */}
+                <div className="lh-1">
+                  <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
+                  <span>Monthly revenue</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
-            <i className="bi bi-currency-dollar fs-5" />
+          <div className="col-lg-4 col-12 mb-6">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              {/* card body */}
+              <div className="card-body p-6">
+                {/* heading */}
+                <div className="d-flex justify-content-between align-items-center mb-6">
+                  <div>
+                    <h4 className="mb-0 fs-5">Orders</h4>
+                  </div>
+                  <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
+                    <i className="bi bi-cart fs-5" />
+                  </div>
+                </div>
+                {/* project number */}
+                <div className="lh-1">
+                  <h1 className=" mb-2 fw-bold fs-2">42,339</h1>
+                  <span><span className="text-dark me-1">35+</span>New Sales</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="col-lg-4 col-12 mb-6">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              {/* card body */}
+              <div className="card-body p-6">
+                {/* heading */}
+                <div className="d-flex justify-content-between align-items-center mb-6">
+                  <div>
+                    <h4 className="mb-0 fs-5">Buyers</h4>
+                  </div>
+                  <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
+                    <i className="bi bi-people fs-5" />
+                  </div>
+                </div>
+                {/* project number */}
+                <div className="lh-1">
+                  <h1 className=" mb-2 fw-bold fs-2">39,354</h1>
+                  <span><span className="text-dark me-1">30+</span>new in 2 days</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="col-lg-4 col-12 mb-6">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              {/* card body */}
+              <div className="card-body p-6">
+                {/* heading */}
+                <div className="d-flex justify-content-between align-items-center mb-6">
+                  <div>
+                    <h4 className="mb-0 fs-5">Proucts</h4>
+                  </div>
+                  <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
+                    <i className="bi bi-currency-dollar fs-5" />
+                  </div>
+                </div>
+                {/* project number */}
+                <div className="lh-1">
+                  <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
+                  <span>Monthly revenue</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="col-lg-4 col-12 mb-6">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              {/* card body */}
+              <div className="card-body p-6">
+                {/* heading */}
+                <div className="d-flex justify-content-between align-items-center mb-6">
+                  <div>
+                    <h4 className="mb-0 fs-5">Seller</h4>
+                  </div>
+                  <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
+                    <i className="bi bi-cart fs-5" />
+                  </div>
+                </div>
+                {/* project number */}
+                <div className="lh-1">
+                  <h1 className=" mb-2 fw-bold fs-2">42,339</h1>
+                  <span><span className="text-dark me-1">35+</span>New Sales</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="col-lg-4 col-12 mb-6">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              {/* card body */}
+              <div className="card-body p-6">
+                {/* heading */}
+                <div className="d-flex justify-content-between align-items-center mb-6">
+                  <div>
+                    <h4 className="mb-0 fs-5">Support</h4>
+                  </div>
+                  <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
+                    <i className="bi bi-people fs-5" />
+                  </div>
+                </div>
+                {/* project number */}
+                <div className="lh-1">
+                  <h1 className=" mb-2 fw-bold fs-2">39,354</h1>
+                  <span><span className="text-dark me-1">30+</span>new in 2 days</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        {/* project number */}
-        <div className="lh-1">
-          <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
-          <span>Monthly revenue</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div className="col-lg-4 col-12 mb-6">
-    {/* card */}
-    <div className="card h-100 card-lg">
-      {/* card body */}
-      <div className="card-body p-6">
-        {/* heading */}
-        <div className="d-flex justify-content-between align-items-center mb-6">
-          <div>
-            <h4 className="mb-0 fs-5">Orders</h4>
-          </div>
-          <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
-            <i className="bi bi-cart fs-5" />
-          </div>
-        </div>
-        {/* project number */}
-        <div className="lh-1">
-          <h1 className=" mb-2 fw-bold fs-2">42,339</h1>
-          <span><span className="text-dark me-1">35+</span>New Sales</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div className="col-lg-4 col-12 mb-6">
-    {/* card */}
-    <div className="card h-100 card-lg">
-      {/* card body */}
-      <div className="card-body p-6">
-        {/* heading */}
-        <div className="d-flex justify-content-between align-items-center mb-6">
-          <div>
-            <h4 className="mb-0 fs-5">Buyers</h4>
-          </div>
-          <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
-            <i className="bi bi-people fs-5" />
-          </div>
-        </div>
-        {/* project number */}
-        <div className="lh-1">
-          <h1 className=" mb-2 fw-bold fs-2">39,354</h1>
-          <span><span className="text-dark me-1">30+</span>new in 2 days</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div className="col-lg-4 col-12 mb-6">
-    {/* card */}
-    <div className="card h-100 card-lg">
-      {/* card body */}
-      <div className="card-body p-6">
-        {/* heading */}
-        <div className="d-flex justify-content-between align-items-center mb-6">
-          <div>
-            <h4 className="mb-0 fs-5">Proucts</h4>
-          </div>
-          <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
-            <i className="bi bi-currency-dollar fs-5" />
-          </div>
-        </div>
-        {/* project number */}
-        <div className="lh-1">
-          <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
-          <span>Monthly revenue</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div className="col-lg-4 col-12 mb-6">
-    {/* card */}
-    <div className="card h-100 card-lg">
-      {/* card body */}
-      <div className="card-body p-6">
-        {/* heading */}
-        <div className="d-flex justify-content-between align-items-center mb-6">
-          <div>
-            <h4 className="mb-0 fs-5">Orders</h4>
-          </div>
-          <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
-            <i className="bi bi-cart fs-5" />
-          </div>
-        </div>
-        {/* project number */}
-        <div className="lh-1">
-          <h1 className=" mb-2 fw-bold fs-2">42,339</h1>
-          <span><span className="text-dark me-1">35+</span>New Sales</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div className="col-lg-4 col-12 mb-6">
-    {/* card */}
-    <div className="card h-100 card-lg">
-      {/* card body */}
-      <div className="card-body p-6">
-        {/* heading */}
-        <div className="d-flex justify-content-between align-items-center mb-6">
-          <div>
-            <h4 className="mb-0 fs-5">Customer</h4>
-          </div>
-          <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
-            <i className="bi bi-people fs-5" />
-          </div>
-        </div>
-        {/* project number */}
-        <div className="lh-1">
-          <h1 className=" mb-2 fw-bold fs-2">39,354</h1>
-          <span><span className="text-dark me-1">30+</span>new in 2 days</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+        <div className="row">
+          <div className="col-xl-8 col-lg-6 col-md-12 col-12 mb-6">
+            <div className="card h-100 card-lg">
+              <div className="card-body p-6">
+                <div className="d-flex justify-content-between">
+                  <div>
+                    <h3 className="mb-1 fs-5">{selectedOption} </h3>
+                    <small>(+63%) than last year)</small>
+                  </div>
+                  <div>
+                    {/* select option */}
+                    <select className="form-select " onChange={handleChange}>
+                      <option value="Seller">Seller</option>
+                      <option value="Buyer">Buyer</option>
+                      <option value="Products">Products</option>
+                      <option value="Orders">Orders</option>
+                      <option value="Earnings">Earnings</option>
+                      <option value="Support">Support</option>
 
-{/* CARD TABLE */}
-<div className="p-6">
-  <h3 className="mb-0 fs-5">Recent Order</h3>
-</div>
+                    </select>
+                  </div>
+                </div>
+                <div className='d-flex mt-4'>
+                  <button className='btn btn-primary me-3'>Daily</button>
+                  <button className='btn btn-primary me-3'>Weekly</button>
+                  <button className='btn btn-primary me-3'>Monthly</button>
+                  <button className='btn btn-primary me-3'>Yearly</button>
+                </div>
 
-<div className="card-body p-0">
-  {/* table */}
-  <div className="table-responsive">
-    <table className="table table-centered table-borderless text-nowrap table-hover">
-      <thead className="bg-light">
-        <tr>
-          <th scope="col">Order Number</th>
-          <th scope="col">Product Name</th>
-          <th scope="col">Order Date</th>
-          <th scope="col">Price</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>#FC0005</td>
-          <td>Haldiram Sev Bhujia</td>
-          <td>28 March 2023</td>
-          <td>$18.00</td>
-          <td>
-            <span className="badge bg-light-primary text-dark-primary">Shipped</span>
-          </td>
-        </tr>
-        <tr>
-          <td>#FC0004</td>
-          <td>NutriChoice Digestive</td>
-          <td>24 March 2023</td>
-          <td>$24.00</td>
-          <td>
-            <span className="badge bg-light-warning text-dark-warning">Pending</span>
-          </td>
-        </tr>
-        <tr>
-          <td>#FC0003</td>
-          <td>Onion Flavour Potato</td>
-          <td>8 Feb 2023</td>
-          <td>$9.00</td>
-          <td>
-            <span className="badge bg-light-danger text-dark-danger">Cancel</span>
-          </td>
-        </tr>
-        <tr>
-          <td>#FC0002</td>
-          <td>Blueberry Greek Yogurt</td>
-          <td>20 Jan 2023</td>
-          <td>$12.00</td>
-          <td>
-            <span className="badge bg-light-warning text-dark-warning">Pending</span>
-          </td>
-        </tr>
-        <tr>
-          <td>#FC0001</td>
-          <td>Slurrp Millet Chocolate</td>
-          <td>14 Jan 2023</td>
-          <td>$8.00</td>
-          <td>
-            <span className="badge bg-light-info text-dark-info">Processing</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-4 col-lg-6 col-12 mb-6">
+            <div className="card h-100 card-lg">
+              <div className="card-body p-6">
+                <h3 className="mb-0 fs-5">Total Sales </h3>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* CARD TABLE */}
+        <div className="p-6">
+          <h3 className="mb-0 fs-5">Recent Order</h3>
+        </div>
 
-
-
+        <div className="card-body p-0">
+          {/* table */}
+          <div className="table-responsive">
+            <table className="table table-centered table-borderless text-nowrap table-hover">
+              <thead className="bg-light">
+                <tr>
+                  <th scope="col">Order Number</th>
+                  <th scope="col">Product Name</th>
+                  <th scope="col">Order Date</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#FC0005</td>
+                  <td>Haldiram Sev Bhujia</td>
+                  <td>28 March 2023</td>
+                  <td>$18.00</td>
+                  <td>
+                    <span className="badge bg-light-primary text-dark-primary">Shipped</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#FC0004</td>
+                  <td>NutriChoice Digestive</td>
+                  <td>24 March 2023</td>
+                  <td>$24.00</td>
+                  <td>
+                    <span className="badge bg-light-warning text-dark-warning">Pending</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#FC0003</td>
+                  <td>Onion Flavour Potato</td>
+                  <td>8 Feb 2023</td>
+                  <td>$9.00</td>
+                  <td>
+                    <span className="badge bg-light-danger text-dark-danger">Cancel</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#FC0002</td>
+                  <td>Blueberry Greek Yogurt</td>
+                  <td>20 Jan 2023</td>
+                  <td>$12.00</td>
+                  <td>
+                    <span className="badge bg-light-warning text-dark-warning">Pending</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#FC0001</td>
+                  <td>Slurrp Millet Chocolate</td>
+                  <td>14 Jan 2023</td>
+                  <td>$8.00</td>
+                  <td>
+                    <span className="badge bg-light-info text-dark-info">Processing</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
 
       </div>
