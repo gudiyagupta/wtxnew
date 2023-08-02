@@ -235,6 +235,7 @@ export function Dashboard(props: DashboardProps) {
           <h3 className="mb-0 fs-5">Recent Order</h3>
         </div>
 
+        
         <div className="card-body p-0">
           {/* table */}
           <div className="table-responsive">

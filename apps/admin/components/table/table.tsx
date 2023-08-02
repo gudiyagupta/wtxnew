@@ -9,7 +9,7 @@ interface RowData {
   image: string
   productName: string;
   category: string;
-  statusClass:string;
+  statusClass: string;
   status: string;
   price: string;
   createdAt: string;
@@ -26,63 +26,65 @@ export function Table(props: TableProps) {
               <tr>
                 <th>
                   <div className="form-check">
-                    <input className="form-check-input" type="checkbox"  id="checkAll" />
+                    <input className="form-check-input" type="checkbox" id="checkAll" />
                     <label className="form-check-label" htmlFor="checkAll">
                     </label>
                   </div>
                 </th>
                 {
-                columns.map((columns)=>
-                (
-                  <>
-                  <th key={columns}>
-                    {columns}
-                  </th>
-                  </>
-                )
-                )  
-                }   
+                  columns.map((columns) =>
+                  (
+                    <>
+                      <th key={columns}>
+                        {columns}
+                      </th>
+                    </>
+                  )
+                  )
+                }
               </tr>
             </thead>
             <tbody>
               {
-                rows.map((rows)=>(
+                rows.map((rows) => (
                   <>
-                <tr>  
-                <td>
-                  <div className="form-check">
-                    <input className="form-check-input" type="checkbox"  id="productOne" />
-                    <label className="form-check-label" htmlFor="productOne">
-                    </label>
-                  </div>
-                </td>
-                <td>
-                  <a href="#!"> <img src={rows.image} className="icon-shape icon-md" /></a>
-                </td>
-                <td><a href="#" className="text-reset">{rows.productName}</a></td>
-                <td>{rows.category}</td>
-                <td>
-                  <span className={rows.statusClass}>{rows.status}</span>
-                </td>
-                <td>{rows.price}</td>
-                <td>{rows.createdAt}</td>
-                <td>
-      <div className="dropdown">
-  <span className="btn btn-secondary dropdown-toggle"  id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-    ...
-  </span>
-  <div className="dropdown-menu" aria-labelledby="dropdownMenuButton">
-    <a className="dropdown-item" href="#">Edit</a>
-    <a className="dropdown-item" href="#">View</a>
-    
-  </div>
-</div>
-                </td>          
-              </tr>
-</>
+                    <tr>
+                      <td>
+                        <div className="form-check">
+                          <input className="form-check-input" type="checkbox" id="productOne" />
+                          <label className="form-check-label" htmlFor="productOne">
+                          </label>
+                        </div>
+                      </td>
+                      <td>
+                        <a href="#!"> <img src={rows.image} className="icon-shape icon-md" /></a>
+                      </td>
+                      <td><a href="#" className="text-reset">{rows.productName}</a></td>
+                      <td>{rows.category}</td>
+                      <td>
+                        <span className={rows.statusClass}>{rows.status}</span>
+                      </td>
+                      <td>{rows.price}</td>
+                      <td>{rows.createdAt}</td>
+                      <td>
+                        <div className="dropdown">
+                          <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i className="feather-icon icon-more-vertical fs-5" />
+                          </a>
+                          <ul className="dropdown-menu">
+                            <li><a className="dropdown-item" href="#"><i className="bi bi-trash me-3" />Delete</a></li>
+                            <li><a className="dropdown-item" href="#"><i className="bi bi-pencil-square me-3 " />Edit</a>
+                            </li>
+                          </ul>
+                        </div>
+
+                      </td>
+                    </tr>
+                  </>
+
                 ))
 
-}
+              }
             </tbody>
           </table>
         </div>
