@@ -1,7 +1,7 @@
 [
   {
     "id": "1",
-    "image": "../assets/images/products/product-img-1.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg",
     "productName": "Haldiram's Sev Bhujia",
     "category": "Snack & Munchies",
     "status": "Active",
@@ -11,7 +11,7 @@
   },
   {
     "id": "2",
-    "image": "../assets/images/products/product-img-2.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg",
     "productName": "NutriChoice Digestive",
     "category": "Bakery & Biscuits",
     "status": "Active",
@@ -21,7 +21,7 @@
   },
   {
     "id": "3",
-    "image": "../assets/images/products/product-img-2.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg",
     "productName": "Whatever it is",
     "category": "Bakery & Biscuits",
     "status": "On hold",
@@ -31,7 +31,7 @@
   },
   {
     "id": "4",
-    "image": "../assets/images/products/product-img-2.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-4.jpg",
     "productName": "Whatever it is",
     "category": "Bakery & Biscuits",
     "status": "Deactive",
@@ -41,7 +41,7 @@
   },
   {
     "id": "5",
-    "image": "../assets/images/products/product-img-3.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-5.jpg",
     "productName": "Lays Classic",
     "category": "Snack & Munchies",
     "status": "On hold",
@@ -51,7 +51,7 @@
   },
   {
     "id": "6",
-    "image": "../assets/images/products/product-img-4.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-6.jpg",
     "productName": "Oreo Cookies",
     "category": "Bakery & Biscuits",
     "status": "Active",
@@ -61,7 +61,7 @@
   },
   {
     "id": "7",
-    "image": "../assets/images/products/product-img-5.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-7.jpg",
     "productName": "Pringles BBQ",
     "category": "Snack & Munchies",
     "status": "Deactive",
@@ -71,7 +71,7 @@
   },
   {
     "id": "8",
-    "image": "../assets/images/products/product-img-6.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-8.jpg",
     "productName": "Cadbury Dairy Milk",
     "category": "Chocolates",
     "status": "On hold",
@@ -81,7 +81,7 @@
   },
   {
     "id": "9",
-    "image": "../assets/images/products/product-img-7.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-9.jpg",
     "productName": "Lay's Sour Cream",
     "category": "Snack & Munchies",
     "status": "Active",
@@ -91,7 +91,7 @@
   },
   {
     "id": "10",
-    "image": "../assets/images/products/product-img-8.jpg",
+    "image": "https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg",
     "productName": "KitKat Chocolate",
     "category": "Chocolates",
     "status": "Deactive",

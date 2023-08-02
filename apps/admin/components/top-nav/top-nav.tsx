@@ -1,5 +1,5 @@
 /* eslint-disable-next-line */
-export interface TopNavProps {}
+export interface TopNavProps { }
 
 export function TopNav(props: TopNavProps) {
   return (
@@ -254,7 +254,7 @@ export function TopNav(props: TopNavProps) {
                   aria-expanded="false"
                 >
                   <img
-                    src="../assets/images/avatar/avatar-1.jpg"
+                    src="https://freshcart.codescandy.com/assets/images/avatar/avatar-1.jpg"
                     alt=""
                     className="avatar avatar-md rounded-circle"
                   />
