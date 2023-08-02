@@ -4,13 +4,29 @@
 import Layout from 'apps/admin/components/layout/layout';
 import styles from './page.module.css';
 import { useState } from 'react';
-import React from 'react';
+import Chart from "react-apexcharts";
 
 
 
 export interface DashboardProps { }
 export function Dashboard(props: DashboardProps) {
- 
+
+  let apexData = {
+    options: {
+      chart: {
+        id: "basic-bar"
+      },
+      xaxis: {
+        categories: [1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999]
+      }
+    },
+    series: [
+      {
+        name: "series-1",
+        data: [30, 40, 45, 50, 49, 60, 70, 91]
+      }
+    ]
+  };
   const [selectedOption, setSelectedOption] = useState<string>('Seller');
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedOption(event.target.value);
@@ -197,7 +213,12 @@ export function Dashboard(props: DashboardProps) {
                   <button className='btn btn-primary me-3'>Monthly</button>
                   <button className='btn btn-primary me-3'>Yearly</button>
                 </div>
-
+                <Chart
+                  options={apexData.options}
+                  series={apexData.series}
+                  type="line"
+                  width="800"
+               className="mt-5" />
               </div>
             </div>
           </div>
