@@ -12,7 +12,7 @@ export function AddCategories(props: AddCategoriesProps) {
   return (
     <Layout>
     <div className={styles['container']}>
-<Header heading='Add Categories' activePage='Categories' btnName='Back to Categories' url='/add-categories' />
+<Header heading='Add Categories' activePage='Categories' btnName='Back to Categories' url='/categories' />
 <div className="row">
   <div className="col-lg-12 col-12">
     {/* card */}

@@ -77,11 +77,8 @@ export function Table(props: TableProps) {
     
   </div>
 </div>
-
-                </td>
-                
+                </td>          
               </tr>
-
 </>
 
                 ))
