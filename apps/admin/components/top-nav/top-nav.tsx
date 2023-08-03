@@ -26,14 +26,14 @@ export function TopNav(props: TopNavProps) {
               </svg>
             </a>
 
-            <form role="search">
+            {/* <form role="search">
               <input
                 className="form-control"
                 type="search"
                 placeholder="Search"
                 aria-label="Search"
               />
-            </form>
+            </form> */}
           </div>
           <div>
             <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">

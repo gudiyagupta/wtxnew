@@ -3,6 +3,7 @@
 "use client"
 import { usePathname } from 'next/navigation';
 import leftNavData from '../../public/data/leftNav.json'
+import Link from 'next/link';
 /* eslint-disable-next-line */
 export interface LeftNavProps { }
 
@@ -38,20 +39,17 @@ export function LeftNav(props: LeftNavProps) {
                   (
                     <>
                       <li className="nav-item ">
-                        <a className={`nav-link  ${pathname == data.pathname ? 'active' : ''}`} href={data.pathname}>
+                        <Link className={`nav-link  ${pathname == data.pathname ? 'active' : ''}`} href={data.pathname}>
                           <div className="d-flex align-items-center">
                             <span className="nav-link-icon"> <i className={data?.icon} /></span>
                             <span className="nav-link-text">{data.text}</span>
                           </div>
-                        </a>
+                        </Link>
                       </li></>
 
                   ))
 
                 }
-                {/* Nav item */}
-
-
               </ul>
             </div></div></div></div><div className="simplebar-placeholder" style={{ width: 279, height: 1066 }} /></div>
 
