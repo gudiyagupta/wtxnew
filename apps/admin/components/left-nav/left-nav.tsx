@@ -25,12 +25,12 @@ export function LeftNav(props: LeftNavProps) {
             <div className="simplebar-wrapper" style={{ margin: 0 }}><div className="simplebar-height-auto-observer-wrapper"><div className="simplebar-height-auto-observer" /></div><div className="simplebar-mask"><div className="simplebar-offset" style={{ right: 0, bottom: 0 }}><div className="simplebar-content-wrapper" tabIndex={0} role="region" aria-label="scrollable content" style={{ height: '100%', overflow: 'hidden scroll' }}><div className="simplebar-content" style={{ padding: 0 }}>
               <ul className="navbar-nav flex-column" id="sideNavbar">
                 <li className="nav-item ">
-                  <a className={`nav-link  ${pathname == "/dashboard" ? 'active' : ''}`} href="/dashboard">
+                  <Link className={`nav-link  ${pathname == "/dashboard" ? 'active' : ''}`} href="/dashboard">
                     <div className="d-flex align-items-center">
                       <span className="nav-link-icon"> <i className="bi bi-house" /></span>
                       <span className="nav-link-text">Dashboard</span>
                     </div>
-                  </a>
+                  </Link>
                 </li>
                 <li className="nav-item mt-6 mb-3">
                   <span className="nav-label">Store Managements</span></li>
