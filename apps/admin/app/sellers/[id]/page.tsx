@@ -1,10 +1,12 @@
+  "use client"
+  /* eslint-disable */
 import Layout from 'apps/admin/components/layout/layout';
 import styles from './page.module.css';
 import Header from 'apps/admin/components/header/header';
 import Link from 'next/link';
 import { useState } from 'react';
 
-/* eslint-disable-next-line */
+
 export interface IdProps { }
 
 export function Id(props: IdProps) {
