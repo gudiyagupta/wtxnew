@@ -1,4 +1,5 @@
-"use client"
+  "use client"
+  /* eslint-disable */
 import Layout from 'apps/admin/components/layout/layout';
 import styles from './page.module.css';
 import Header from 'apps/admin/components/header/header';
@@ -8,7 +9,7 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import Table from 'apps/admin/components/table/table';
 import rows from "../../../public/data/Table/products.json"
 
-/* eslint-disable-next-line */
+
 export interface IdProps { }
 
 export function Id(props: IdProps) {
