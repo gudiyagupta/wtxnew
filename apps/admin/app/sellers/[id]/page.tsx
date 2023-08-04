@@ -1,5 +1,5 @@
-  "use client"
-  /* eslint-disable */
+"use client"
+/* eslint-disable */
 import Layout from 'apps/admin/components/layout/layout';
 import styles from './page.module.css';
 import Header from 'apps/admin/components/header/header';
@@ -20,19 +20,20 @@ export function Id(props: IdProps) {
   return (
     <Layout>
       <Header heading='Seller Name' activePage='Sellers' btnClass='btn-primary' />
-      <div className='container'>
-        <ul className="nav nav-tabs nav-overflow header-tabs">
-          <li className="nav-item">
-            <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Details</div>
-          </li>
-          <li className="nav-item">
-            <div className={`nav-link ${tab === 'products' && 'active'}`} onClick={() => { setTab("products") }}>Products</div>
-          </li>
-        </ul>
-        <div className="tab-content" id="myTabContent">
-          {tab === "details" ?
+
+      <ul className="nav nav-tabs nav-overflow header-tabs">
+        <li className="nav-item">
+          <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Details</div>
+        </li>
+        <li className="nav-item">
+          <div className={`nav-link ${tab === 'products' && 'active'}`} onClick={() => { setTab("products") }}>Products</div>
+        </li>
+      </ul>
+      <div className="tab-content" id="myTabContent">
+        {tab === "details" ?
+          <>
             <div className='d-lg-flex p-3 mt-5'>
-              <div className="col me-2">
+              <div className="col">
                 <div id="carouselExampleIndicators" className="carousel slide" data-ride="carousel">
                   <div className="carousel-inner">
                     <div className="carousel-item active">
@@ -53,10 +54,9 @@ export function Id(props: IdProps) {
                   </a>
                 </div>
               </div>
-
               <div className="card col">
-                <div className="card-body">
-                  <div className="row align-items-center p-2">
+                <div className=" card-body ">
+                  <div className="row align-items-center pb-2 ">
                     <div className="col">
                       <h6 className="mb-0">
                         Seller Name
@@ -68,7 +68,7 @@ export function Id(props: IdProps) {
                       </small>
                     </div>
                   </div>
-                  <div className="row align-items-center p-2">
+                  <div className="row align-items-center pb-2 ">
                     <div className="col">
                       <h6 className="mb-0">
                         Email ID
@@ -80,7 +80,7 @@ export function Id(props: IdProps) {
                       </small>
                     </div>
                   </div>
-                  <div className="row align-items-center p-2">
+                  <div className="row align-items-center pb-2">
                     <div className="col">
                       <h6 className="mb-0">
                         Mobile Number
@@ -92,7 +92,7 @@ export function Id(props: IdProps) {
                       </small>
                     </div>
                   </div>
-                  <div className="row align-items-center p-2">
+                  <div className="row align-items-center  pb-2">
                     <div className="col">
                       <h6 className="mb-0">
                         Registered on
@@ -104,7 +104,7 @@ export function Id(props: IdProps) {
                       </small>
                     </div>
                   </div>
-                  <div className="row align-items-center p-2">
+                  <div className="row align-items-center pb-2">
                     <div className="col">
                       <h6 className="mb-0">
                         Address
@@ -118,7 +118,7 @@ export function Id(props: IdProps) {
                       </small>
                     </div>
                   </div>
-                  <div className="row align-items-center p-2">
+                  <div className="row align-items-center pb-2">
                     <div className="col">
                       <h6 className="mb-0">
                         Owner Rating
@@ -144,19 +144,61 @@ export function Id(props: IdProps) {
                   </div>
                 </div>
               </div>
-
-
-
-            </div> :
-            <div>
-              <TableHeader statusOptions={options} searchPlaceholder='Search Products' />
-              <Table rows={rows} columns={column} />
             </div>
-          }
-
-        </div>
+            <div className='p-3 mt-5'>
+              <div className="row">
+                <div className="card col ms-3 pt-3">
+                  <h4>About the company</h4>
+                  <p>
+                    Lorem, ipsum dolor sit amet consectetur adipisicing elit. Dicta, est. Esse illum aspernatur, quo ex quasi corrupti, deleniti consequuntur nam ab ullam optio. Fuga et, eligendi unde totam minus sapiente consectetur libero pariatur quia, fugiat vitae placeat, magnam non! Nesciunt, maiores laborum ducimus culpa odit quam eius placeat doloremque error aspernatur ipsam non quae quos cupiditate suscipit expedita sed consequuntur.
+                  </p>                </div>
+              </div>
+            </div>
+            <h4 className='p-3'>Company Awards And Achievements</h4>
+            <div className='d-lg-flex ps-3 gap-2'>
+              <div className="card col p-4">
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+              <div className="card col p-4">
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+              <div className="card col p-4">
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+              <div className="card col p-4">
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+             
+            </div>
+            <h4 className='p-3'> Registration Certificates</h4>
+            <div className='d-lg-flex ps-3 gap-2'>
+              <div className="card col p-4">
+                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+              <div className="card col p-4">
+                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+              <div className="card col p-4">
+                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+              <div className="card col p-4">
+                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
+                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
+              </div>
+            </div>
+          </>
+          :
+          <div>
+            <TableHeader statusOptions={options} searchPlaceholder='Search Products' />
+            <Table rows={rows} columns={column} />
+          </div>
+        }
 
       </div>
+
     </Layout >
   );
 }
