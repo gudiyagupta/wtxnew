@@ -27,6 +27,28 @@ export function Dashboard(props: DashboardProps) {
       }
     ]
   };
+  let doughnutData = {
+    options: {
+      labels: ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"],
+      colors: ['#F44336', '#E91E63', '#9C27B0', '#2196F3', '#4CAF50'],
+      legend: {
+        show: true,
+        position: 'bottom'
+      },
+      responsive: [{
+        breakpoint: 480,
+        options: {
+          chart: {
+            width: 200
+          },
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }]
+    },
+    series: [44, 55, 13, 43, 22] // Replace this with your actual data
+  };
   const [selectedOption, setSelectedOption] = useState<string>('Seller');
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedOption(event.target.value);
@@ -230,6 +252,13 @@ export function Dashboard(props: DashboardProps) {
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
                 <h3 className="mb-0 fs-5">Total Sales </h3>
+                <Chart
+              options={doughnutData.options}
+              series={doughnutData.series}
+              type="donut"
+              width="100%"
+              height={600}
+            />
               </div>
             </div>
           </div>
