@@ -1,13 +1,11 @@
 "use client"
 /* eslint-disable */
-import Layout from 'apps/admin/components/layout/layout';
-import styles from './page.module.css';
 import Header from 'apps/admin/components/header/header';
-import Link from 'next/link';
-import { useState } from 'react';
+import Layout from 'apps/admin/components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Table from 'apps/admin/components/table/table';
-import rows from "../../../public/data/Table/products.json"
+import { useState } from 'react';
+import rows from "../../../public/data/Table/products.json";
 
 
 export interface IdProps { }
@@ -168,7 +166,7 @@ export function Id(props: IdProps) {
               <div className="card col p-4">
                 <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
               </div>
-             
+
             </div>
             <h4 className='p-3'> Registration Certificates</h4>
             <div className='d-lg-flex ps-3 gap-2'>
