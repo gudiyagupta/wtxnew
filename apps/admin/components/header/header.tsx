@@ -3,10 +3,10 @@ import styles from './header.module.css';
 /* eslint-disable-next-line */
 export interface HeaderProps {
   heading: string;
-  activePage: string;
+  activePage?: string;
   btnName?: string;
   url?: string;
-  btnClass: string;
+  btnClass?: string;
 }
 
 export function Header(props: HeaderProps) {
