@@ -5,11 +5,11 @@
   "scripts": {},
   "private": true,
   "dependencies": {
-    "@aws-amplify/ui-react": "^5.0.6",
+    "@aws-amplify/ui-react": "^5.0.7",
     "@nx/next": "16.5.5",
     "@swc/helpers": "~0.5.0",
     "apexcharts": "^3.41.1",
-    "aws-amplify": "^5.3.5",
+    "aws-amplify": "^5.3.6",
     "bootstrap": "^5.3.1",
     "chart.js": "^4.3.2",
     "next": "13.4.1",

@@ -1,0 +1,137 @@
+{
+  "Records": [
+      {
+          "eventID": "f9dee3218db65c3e517b1c58bb3073c7",
+          "eventName": "INSERT",
+          "eventVersion": "1.1",
+          "eventSource": "aws:dynamodb",
+          "awsRegion": "ap-south-1",
+          "dynamodb": {
+              "ApproximateCreationDateTime": 1689747393,
+              "Keys": {
+                  "id": {
+                      "S": "8f5ef196-2d53-4b8a-a257-4510bc72e4c9"
+                  }
+              },
+              "NewImage": {
+                  "createdAt": {
+                      "S": "2023-07-18T18:01:17.527Z"
+                  },
+                  "messageSenderId": {
+                      "S": "7f92dbf6-1e41-4497-b6e2-39e6cbfa19a5"
+                  },
+                  "chatId": {
+                      "S": "44b39a28-3aa3-484c-a95a-04b24908252f"
+                  },
+                  "__typename": {
+                      "S": "Message"
+                  },
+                  "id": {
+                      "S": "8f5ef196-2d53-4b8a-a257-4510bc72e4c9"
+                  },
+                  "message": {
+                      "M": {
+                          "productQuantity": {
+                              "S": "1"
+                          },
+                          "productImage": {
+                              "S": "https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_14A55EA4-7EF7-4248-8540-6E9EBC19EC35-1132-00000081D2B3AAE5.jpg"
+                          },
+                          "attachment": {
+                              "NULL": true
+                          },
+                          "productId": {
+                              "S": "7edcd69c-1e21-4b52-8bb1-1c8593ef6989"
+                          },
+                          "attachmentType": {
+                              "NULL": true
+                          },
+                          "isRead": {
+                              "NULL": true
+                          },
+                          "contentType": {
+                              "S": "PRODUCT"
+                          },
+                          "content": {
+                              "S": "Hey I am Interest in Knowing more about this product can you kindly respond asap."
+                          },
+                          "productName": {
+                              "S": "Cottage Cheese (750 grams)"
+                          }
+                      }
+                  },
+                  "messageSellerId": {
+                      "S": "812ee1df-d24e-4572-80d5-7acb50cd7379"
+                  },
+                  "messageBuyerId": {
+                      "S": "66e35f70-635e-463b-840d-f67725e6b361"
+                  },
+                  "updatedAt": {
+                      "S": "2023-07-18T18:01:17.527Z"
+                  }
+              },
+              "OldImage": {
+                  "createdAt": {
+                      "S": "2023-07-18T18:01:17.527Z"
+                  },
+                  "messageSenderId": {
+                      "S": "7f92dbf6-1e41-4497-b6e2-39e6cbfa19a5"
+                  },
+                  "chatId": {
+                      "S": "44b39a28-3aa3-484c-a95a-04b24908252f"
+                  },
+                  "__typename": {
+                      "S": "Message"
+                  },
+                  "id": {
+                      "S": "8f5ef196-2d53-4b8a-a257-4510bc72e4c9"
+                  },
+                  "message": {
+                      "M": {
+                          "productQuantity": {
+                              "S": "1"
+                          },
+                          "productImage": {
+                              "S": "https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_14A55EA4-7EF7-4248-8540-6E9EBC19EC35-1132-00000081D2B3AAE5.jpg"
+                          },
+                          "productId": {
+                              "S": "7edcd69c-1e21-4b52-8bb1-1c8593ef6989"
+                          },
+                          "attachment": {
+                              "NULL": true
+                          },
+                          "attachmentType": {
+                              "NULL": true
+                          },
+                          "isRead": {
+                              "NULL": true
+                          },
+                          "contentType": {
+                              "S": "PRODUCT"
+                          },
+                          "productName": {
+                              "S": "Cottage Cheese (750 grams)"
+                          },
+                          "content": {
+                              "S": "Hey I am Interest in Knowing more about this product can you kindly respond asap"
+                          }
+                      }
+                  },
+                  "messageSellerId": {
+                      "S": "812ee1df-d24e-4572-80d5-7acb50cd7379"
+                  },
+                  "messageBuyerId": {
+                      "S": "66e35f70-635e-463b-840d-f67725e6b361"
+                  },
+                  "updatedAt": {
+                      "S": "2023-07-18T18:01:17.527Z"
+                  }
+              },
+              "SequenceNumber": "32393900000000022506816020",
+              "SizeBytes": 1517,
+              "StreamViewType": "NEW_AND_OLD_IMAGES"
+          },
+          "eventSourceARN": "arn:aws:dynamodb:ap-south-1:491715543723:table/Message-v5reisynrnb7pkce7272jnylxm-develop/stream/2023-07-12T07:05:52.670"
+      }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "api": {
+      "backend": [
+        "Query",
+        "Mutation"
+      ]
+    }
+  },
+  "lambdaLayers": []
+}

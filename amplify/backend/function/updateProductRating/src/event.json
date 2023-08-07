@@ -1,0 +1,50 @@
+{
+    "Records": [
+        {
+            "eventID": "f92b21c45b62529a90e160d5d70cea28",
+            "eventName": "INSERT",
+            "eventVersion": "1.1",
+            "eventSource": "aws:dynamodb",
+            "awsRegion": "ap-south-1",
+            "dynamodb": {
+                "ApproximateCreationDateTime": 1686902199,
+                "Keys": {
+                    "id": {
+                        "S": "81360f20-cefa-4b48-98b2-31fba7977229"
+                    }
+                },
+                "NewImage": {
+                    "createdAt": {
+                        "S": "2023-06-16T07:56:39.013Z"
+                    },
+                    "productId": {
+                        "S": "10d0cec8-5b54-47e5-b805-e3f2c8dfbccb"
+                    },
+                    "__typename": {
+                        "S": "ProductFeedback"
+                    },
+                    "rating": {
+                        "N": "10"
+                    },
+                    "comment": {
+                        "S": "Product is very good"
+                    },
+                    "buyerUserId": {
+                        "S": "10d0cec8-5b54-47e5-b805-e3f2c8dfbccb"
+                    },
+                    "id": {
+                        "S": "81360f20-cefa-4b48-98b2-31fba7977229"
+                    },
+                    "updatedAt": {
+                        "S": "2023-06-16T07:56:39.013Z"
+                    }
+                },
+                "SequenceNumber": "71748300000000001195848342",
+                "SizeBytes": 293,
+                "StreamViewType": "NEW_AND_OLD_IMAGES"
+            },
+            "eventSourceARN": "arn:aws:dynamodb:ap-south-1:491715543723:table/ProductFeedback-v5reisynrnb7pkce7272jnylxm-develop/stream/2023-06-01T03:45:51.488"
+        }
+    ]
+  }
+  
