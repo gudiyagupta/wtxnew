@@ -28,5 +28,10 @@
     "pathname": "/reviews",
     "text": "Reviews",
     "icon": "bi bi-star"
+  },
+  {
+    "pathname": "/profile",
+    "text": "Profile",
+    "icon": "bi bi-person"
   }
 ]

@@ -229,7 +229,6 @@ export function Dashboard(props: DashboardProps) {
                       <option value="Orders">Orders</option>
                       <option value="Earnings">Earnings</option>
                       <option value="Support">Support</option>
-
                     </select>
                   </div>
                 </div>
@@ -243,7 +242,7 @@ export function Dashboard(props: DashboardProps) {
                   options={apexData.options}
                   series={apexData.series}
                   type="line"
-                  width="800"
+                  width="100%"
                className="mt-5" />
               </div>
             </div>

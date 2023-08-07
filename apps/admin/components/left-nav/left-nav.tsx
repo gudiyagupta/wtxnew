@@ -16,7 +16,7 @@ export function LeftNav(props: LeftNavProps) {
         <div className="navbar-vertical">
           {/* THIS DIV CONTAINS LOGO */}
           <div className="px-4 py-5 nav-logo-res">
-            <a href="../index.html" className="navbar-brand">
+            <a href="/dashboard" className="navbar-brand">
               <img src="https://buy.dev.worldtradex.com/images/Logo2.png" alt="" style={{ width: "16rem" }} />
             </a>
           </div>
