@@ -152,7 +152,7 @@ export function Dashboard(props: DashboardProps) {
                 {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
-                    <h4 className="mb-0 fs-5">Proucts</h4>
+                    <h4 className="mb-0 fs-5">Products</h4>
                   </div>
                   <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
                     <i className="bi bi-currency-dollar fs-5" />
@@ -160,8 +160,8 @@ export function Dashboard(props: DashboardProps) {
                 </div>
                 {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
-                  <span>Monthly revenue</span>
+                  <h1 className=" mb-2 fw-bold fs-2">438</h1>
+                  <span>79+ New Products </span>
                 </div>
               </div>
             </div>
@@ -182,8 +182,8 @@ export function Dashboard(props: DashboardProps) {
                 </div>
                 {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">42,339</h1>
-                  <span><span className="text-dark me-1">35+</span>New Sales</span>
+                  <h1 className=" mb-2 fw-bold fs-2">312</h1>
+                  <span><span className="text-dark me-1">35+</span>New Sellers</span>
                 </div>
               </div>
             </div>
@@ -199,13 +199,13 @@ export function Dashboard(props: DashboardProps) {
                     <h4 className="mb-0 fs-5">Support</h4>
                   </div>
                   <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
-                    <i className="bi bi-people fs-5" />
+                    <i className="bi bi-telephone fs-5" />
                   </div>
                 </div>
                 {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">39,354</h1>
-                  <span><span className="text-dark me-1">30+</span>new in 2 days</span>
+                  <h1 className=" mb-2 fw-bold fs-2">324</h1>
+                  <span><span className="text-dark me-1">12+</span>New Requests</span>
                 </div>
               </div>
             </div>
