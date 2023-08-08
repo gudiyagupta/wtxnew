@@ -1,40 +1,42 @@
 "use client"
-
+import './page.css';
+import { Amplify } from 'aws-amplify';
 import { Authenticator } from '@aws-amplify/ui-react';
-import React from 'react';
 import '@aws-amplify/ui-react/styles.css';
-import { Amplify, Auth } from "aws-amplify";
-import awsConfig from "../../../src/aws-exports";
-export default async function Index(){
 
-  Amplify.configure(awsConfig);
-  Auth.configure(awsConfig);
-  const components = {
-    Header() {
-      return (
-        <>
-          <h6 className='display-4 text-center'>Sign In</h6>
-          <p className='text-muted text-center'>
-            World Trade X
-          </p>
-        </>
-      );
-    },
+import awsExports from '../../../src/aws-exports';
+Amplify.configure(awsExports);
+export default async function Index() {
+ const components={
+  Header() {
+    return (
+      <>
+        <img src='/Images/favicon.png' width={100} alt='logo' className='logo'/>
+        <h4 className='text-muted text-center mt-4'>
+          World Trade X
+        </h4>
+      </>
+    );
   }
-
+ }
   return (
-    <div className='container-fluid'>
-      <div className='row justify-content-center'>
-        <div className='col-12 col-md-5 col-lg-6 col-xl-4 px-xl-6 my-5 align-self-center'>
-          <Authenticator hideSignUp={true} components={components} className='handlenew'>
-            {/* {({ signOut, user }) => router.push('/dashboard')} */}
-          </Authenticator>
-        </div>
-        <div className='col-12 col-md-7 col-lg-6 col-xl-8 d-none d-lg-block'>
-          <div className='bg-cover h-100 min-vh-100 mt-n1 me-n3' style={{ backgroundImage: 'url(/img/login-cover.jpg)' }} />
+    <div>
+      <div className="wrapper">
+        <div className="container">
+         <div className='authContainer'> 
+        <Authenticator components={components}>
+      {({ signOut, user }) => (
+        <main>
+          <h1>Hello {user?.username}</h1>
+          <button onClick={signOut}>Sign out</button>
+        </main>
+      )}
+    </Authenticator>
+</div>
+
+
         </div>
       </div>
     </div>
-  )
+  );
 }
- 
