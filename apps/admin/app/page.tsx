@@ -1,12 +1,19 @@
 "use client"
+/* eslint-disable */
 import './page.css';
 import { Amplify } from 'aws-amplify';
 import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
+import { useRouter } from 'next/navigation';
 
 import awsExports from '../../../src/aws-exports';
 Amplify.configure(awsExports);
+type AuthCallbackProps = {
+  signOut: () => any;
+  user: any;
+};
 export default async function Index() {
+  const router =useRouter();
  const components={
   Header() {
     return (
@@ -24,17 +31,14 @@ export default async function Index() {
       <div className="wrapper">
         <div className="container">
          <div className='authContainer'> 
-        <Authenticator components={components}>
-      {({ signOut, user }) => (
-        <main>
-          <h1>Hello {user?.username}</h1>
-          <button onClick={signOut}>Sign out</button>
-        </main>
-      )}
-    </Authenticator>
+        {/* <Authenticator components={components}>
+      {({ signOut, user }) => router.push("/dashboard")
+      }
+    </Authenticator> */}
+    <Authenticator components={components}>
+        {({ signOut, user }:AuthCallbackProps) => router.push("/dashboard")}
+      </Authenticator>
 </div>
-
-
         </div>
       </div>
     </div>

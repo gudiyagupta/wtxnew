@@ -1,7 +1,16 @@
+"use client"
+import { Auth } from "aws-amplify";
+import { useRouter } from "next/navigation";
 /* eslint-disable-next-line */
 export interface TopNavProps { }
 
 export function TopNav(props: TopNavProps) {
+  const router=useRouter()
+  const signOut = async () => {
+    await Auth.signOut({ global: true }).then((res) => {
+      router.push("/");
+    });
+  };
   return (
     <nav className="navbar navbar-expand-lg navbar-glass">
       <div className="container-fluid">
@@ -279,7 +288,7 @@ export function TopNav(props: TopNavProps) {
                     </li>
                   </ul>
                   <div className="border-top px-5 py-3">
-                    <a href="#">Log Out</a>
+                    <p className="cursor-pointer" onClick={signOut}>Log Out</p>
                   </div>
                 </div>
               </li>
