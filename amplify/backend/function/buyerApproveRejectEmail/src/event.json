@@ -1,0 +1,72 @@
+{
+  "Records": [
+      {
+          "eventID": "8635ce5099977a3b45ea6dc08a670527",
+          "eventName": "MODIFY",
+          "eventVersion": "1.1",
+          "eventSource": "aws:dynamodb",
+          "awsRegion": "ap-south-1",
+          "dynamodb": {
+              "ApproximateCreationDateTime": 1686416371,
+              "Keys": {
+                  "id": {
+                      "S": "e3db345c-a592-4423-9d77-5e2222363929"
+                  }
+              },
+              "NewImage": {
+                  "createdAt": {
+                      "S": "2023-06-10T16:58:18.850Z"
+                  },
+                  "verified": {
+                      "BOOL":true
+                  },
+                  "phone": {
+                      "S": "+919398542858"
+                  },
+                  "__typename": {
+                      "S": "Buyer"
+                  },
+                  "name": {
+                      "S": "saicharan"
+                  },
+                  "id": {
+                      "S": "e3db345c-a592-4423-9d77-5e2222363929"
+                  },
+                  "email": {
+                      "S": "gampa@neetable.com"
+                  },
+                  "updatedAt": {
+                      "S": "2023-06-10T16:59:31.287Z"
+                  }
+              },
+              "OldImage": {
+                  "createdAt": {
+                      "S": "2023-06-10T16:58:18.850Z"
+                  },
+                  "phone": {
+                      "S": "+919398542858"
+                  },
+                  "__typename": {
+                      "S": "Seller"
+                  },
+                  "name": {
+                      "S": "saicharan"
+                  },
+                  "id": {
+                      "S": "e3db345c-a592-4423-9d77-5e2222363929"
+                  },
+                  "email": {
+                      "S": "gampa@neetable.com"
+                  },
+                  "updatedAt": {
+                      "S": "2023-06-10T16:58:18.850Z"
+                  }
+              },
+              "SequenceNumber": "276824000000000000970141520",
+              "SizeBytes": 395,
+              "StreamViewType": "NEW_AND_OLD_IMAGES"
+          },
+          "eventSourceARN": "arn:aws:dynamodb:ap-south-1:215323759289:table/Seller-3qhuvbr2pzctvn3mkg27ktkkwy-dev/stream/2023-04-13T12:00:37.957"
+      }
+  ]
+}

@@ -1,5 +1,3 @@
-import { AdminLayout } from '@wtx/admin-layout';
-import styles from './layout.module.css';
 import LeftNav from '../left-nav/left-nav';
 import TopNav from '../top-nav/top-nav';
 
@@ -13,9 +11,9 @@ export function Layout(props: LayoutProps) {
     <>
       <TopNav />
       <div className="main-wrapper">
-        <LeftNav />
+      <LeftNav />
         <main className="main-content-wrapper">
-          <section className="container">{props.children}</section>
+       <section className="container">{props.children}</section>
         </main>
       </div>
     </>

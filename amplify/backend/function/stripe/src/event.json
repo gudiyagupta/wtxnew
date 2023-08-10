@@ -1,0 +1,11 @@
+{
+  "httpMethod": "POST",
+  "path": "/stripe/webhook",
+  "queryStringParameters": {
+    "limit": "10"
+  },
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": "{\r\n  \"id\": \"evt_3NXiaaHgbfz47ame0ScUV3fB\",\r\n  \"object\": \"event\",\r\n  \"api_version\": \"2022-11-15\",\r\n  \"created\": 1690281336,\r\n  \"data\": {\r\n    \"object\": {\r\n      \"id\": \"pi_3NXiaaHgbfz47ame0I4mGaua\",\r\n      \"object\": \"payment_intent\",\r\n      \"amount\": 45756,\r\n      \"amount_capturable\": 0,\r\n      \"amount_details\": [\r\n        null\r\n      ],\r\n      \"amount_received\": 0,\r\n      \"application\": null,\r\n      \"application_fee_amount\": null,\r\n      \"automatic_payment_methods\": [\r\n        null\r\n      ],\r\n      \"canceled_at\": null,\r\n      \"cancellation_reason\": null,\r\n      \"capture_method\": \"automatic\",\r\n      \"client_secret\": \"pi_3NXiaaHgbfz47ame0I4mGaua_secret_25HdAIAgjfPm4XAKqpmXFg0oP\",\r\n      \"confirmation_method\": \"automatic\",\r\n      \"created\": 1690281336,\r\n      \"currency\": \"usd\",\r\n      \"customer\": null,\r\n      \"description\": null,\r\n      \"invoice\": null,\r\n      \"last_payment_error\": null,\r\n      \"latest_charge\": null,\r\n      \"livemode\": false,\r\n      \"metadata\": {},\r\n      \"next_action\": null,\r\n      \"on_behalf_of\": null,\r\n      \"payment_method\": null,\r\n      \"payment_method_options\": [\r\n        null\r\n      ],\r\n      \"payment_method_types\": [\r\n        null\r\n      ],\r\n      \"processing\": null,\r\n      \"receipt_email\": null,\r\n      \"review\": null,\r\n      \"setup_future_usage\": null,\r\n      \"shipping\": null,\r\n      \"source\": null,\r\n      \"statement_descriptor\": null,\r\n      \"statement_descriptor_suffix\": null,\r\n      \"status\": \"requires_payment_method\",\r\n      \"transfer_data\": null,\r\n      \"transfer_group\": null\r\n    }\r\n  },\r\n  \"livemode\": false,\r\n  \"pending_webhooks\": 1,\r\n  \"request\": {\r\n    \"id\": \"req_4GsXeM6ZOrig57\",\r\n    \"idempotency_key\": \"0be159b0-4b00-4a08-a5f6-1fc3ebe2928c\"\r\n  },\r\n  \"type\": \"payment_intent.payment_failed\"\r\n}"
+}

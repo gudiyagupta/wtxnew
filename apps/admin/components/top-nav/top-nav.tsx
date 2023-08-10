@@ -1,7 +1,16 @@
+"use client"
+import { Auth } from "aws-amplify";
+import { useRouter } from "next/navigation";
 /* eslint-disable-next-line */
-export interface TopNavProps {}
+export interface TopNavProps { }
 
 export function TopNav(props: TopNavProps) {
+  const router=useRouter()
+  const signOut = async () => {
+    await Auth.signOut({ global: true }).then((res) => {
+      router.push("/");
+    });
+  };
   return (
     <nav className="navbar navbar-expand-lg navbar-glass">
       <div className="container-fluid">
@@ -26,14 +35,14 @@ export function TopNav(props: TopNavProps) {
               </svg>
             </a>
 
-            <form role="search">
+            {/* <form role="search">
               <input
                 className="form-control"
                 type="search"
                 placeholder="Search"
                 aria-label="Search"
               />
-            </form>
+            </form> */}
           </div>
           <div>
             <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
@@ -254,7 +263,7 @@ export function TopNav(props: TopNavProps) {
                   aria-expanded="false"
                 >
                   <img
-                    src="../assets/images/avatar/avatar-1.jpg"
+                    src="https://freshcart.codescandy.com/assets/images/avatar/avatar-1.jpg"
                     alt=""
                     className="avatar avatar-md rounded-circle"
                   />
@@ -262,30 +271,24 @@ export function TopNav(props: TopNavProps) {
 
                 <div className="dropdown-menu dropdown-menu-end p-0">
                   <div className="lh-1 px-5 py-4 border-bottom">
-                    <h5 className="mb-1 h6">FreshCart Admin</h5>
+                    <h5 className="mb-1 h6">World Trade X Admin</h5>
                     <small>admindemo@email.com</small>
                   </div>
 
                   <ul className="list-unstyled px-2 py-3">
                     <li>
-                      <a className="dropdown-item" href="#!">
+                      <a className="dropdown-item" href="/dashboard">
                         Home
                       </a>
                     </li>
                     <li>
-                      <a className="dropdown-item" href="#!">
+                      <a className="dropdown-item" href="/profile">
                         Profile
-                      </a>
-                    </li>
-
-                    <li>
-                      <a className="dropdown-item" href="#!">
-                        Settings
                       </a>
                     </li>
                   </ul>
                   <div className="border-top px-5 py-3">
-                    <a href="#">Log Out</a>
+                    <p className="cursor-pointer" onClick={signOut}>Log Out</p>
                   </div>
                 </div>
               </li>

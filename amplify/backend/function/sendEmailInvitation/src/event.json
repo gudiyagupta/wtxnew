@@ -1,0 +1,43 @@
+{
+  "Records": [
+    {
+      "eventID": "073e55b311bbaa35f28dc1483dbd5cc7",
+      "eventName": "INSERT",
+      "eventVersion": "1.1",
+      "eventSource": "aws:dynamodb",
+      "awsRegion": "ap-south-1",
+      "dynamodb": {
+        "ApproximateCreationDateTime": 1679516652,
+        "Keys": {
+          "id": {
+            "S": "dc54ff4a-d7ec-4129-9f8f-55edbc9fafe8"
+          }
+        },
+        "NewImage": {
+          "number": {
+            "S": "10001"
+          },
+          "role": {
+            "S": "OWNER"
+          },
+          "sellerId": {
+            "S": "e1cfe1e8-d065-4d99-9a4e-e40f888208a7"
+          },
+          "buyerId": {
+            "S": "c51a8c84-bcbc-4bcf-bf87-99ff1bde2825"
+          },
+          "id": {
+            "S": "dc54ff4a-d7ec-4129-9f8f-55edbc9fafe8"
+          },
+          "userId": {
+            "S": "dc54ff4a-d7ec-4129-9f8f-55edbc9fafe8"
+          }
+        },
+        "SequenceNumber": "100000000026584209916",
+        "SizeBytes": 31,
+        "StreamViewType": "NEW_AND_OLD_IMAGES"
+      },
+      "eventSourceARN": "arn:aws:dynamodb:ap-south-1:491715543723:table/SellerUser-v5reisynrnb7pkce7272jnylxm-develop/stream/2023-01-25T09:17:35.906"
+    }
+  ]
+}
