@@ -74,12 +74,12 @@ export function Header(props: HeaderProps) {
     <div className="container">
       <div className="row w-100 align-items-center gx-lg-2 gx-0">
         <div className="col-xxl-2 col-lg-3">
-          <a className="navbar-brand d-none d-lg-block" href="../index.html">
-            <img src="https://freshcart.codescandy.com/assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" />
+          <a className="navbar-brand d-none d-lg-block" href="/">
+            <img src="https://buy.dev.worldtradex.com/images/Logo2.png" alt="eCommerce HTML Template" width={180} />
           </a>
           <div className="d-flex justify-content-between w-100 d-lg-none">
             <a className="navbar-brand" href="../index.html">
-              <img src="https://freshcart.codescandy.com/assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" />
+              <img src="https://buy.dev.worldtradex.com/images/Logo2.png" alt="eCommerce HTML Template" />
             </a>
             <div className="d-flex align-items-center lh-1">
               <div className="list-inline me-4">
