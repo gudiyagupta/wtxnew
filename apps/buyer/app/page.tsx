@@ -6,20 +6,9 @@ import Image from 'next/image';
 
 export default async function Index() {
 
-
-     useEffect(() => {
-      setTimeout(() =>{
-        if (typeof window !== 'undefined') {
-          const globalLoader = document.getElementById('globalLoader');
-          if (globalLoader) {
-            globalLoader.style.display = 'none';
-          }
-        }
-      }, 3000)
-     }, []);
   return (
-    <div style={{width: "100vw", height:"100vh"}}>
-      <Image src={bg.src} alt='WTX BG' fill={true}/>
+    <div>
+      <h1>Hello Buyer</h1>
     </div>
   );
 }
