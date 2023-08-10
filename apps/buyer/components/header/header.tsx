@@ -75,11 +75,11 @@ export function Header(props: HeaderProps) {
       <div className="row w-100 align-items-center gx-lg-2 gx-0">
         <div className="col-xxl-2 col-lg-3">
           <a className="navbar-brand d-none d-lg-block" href="../index.html">
-            <img src="../assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" />
+            <img src="https://freshcart.codescandy.com/assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" />
           </a>
           <div className="d-flex justify-content-between w-100 d-lg-none">
             <a className="navbar-brand" href="../index.html">
-              <img src="../assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" />
+              <img src="https://freshcart.codescandy.com/assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" />
             </a>
             <div className="d-flex align-items-center lh-1">
               <div className="list-inline me-4">
@@ -177,7 +177,7 @@ export function Header(props: HeaderProps) {
     <div className="container">
       <div className="offcanvas offcanvas-start" tabIndex={-1} id="navbar-default" aria-labelledby="navbar-defaultLabel">
         <div className="offcanvas-header pb-1">
-          <a href="./index.html"><img src="../assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" /></a>
+          <a href="./index.html"><img src="https://freshcart.codescandy.com/assets/images/logo/freshcart-logo.svg" alt="eCommerce HTML Template" /></a>
           <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
         </div>
         <div className="offcanvas-body">
@@ -327,7 +327,7 @@ export function Header(props: HeaderProps) {
                     </div>
                     <div className="col-lg-3 col-12 mb-4 mb-lg-0">
                       <div className="card border-0">
-                        <img src="../assets/images/banner/menu-banner.jpg" alt="eCommerce HTML Template" className="img-fluid" />
+                        <img src="https://freshcart.codescandy.com/assets/images/banner/menu-banner.jpg" alt="eCommerce HTML Template" className="img-fluid" />
                         <div className="position-absolute ps-6 mt-8">
                           <h5 className=" mb-0 ">Dont miss this <br />offer today.</h5>
                           <a href="#" className="btn btn-primary btn-sm mt-3">Shop Now</a>
@@ -443,7 +443,7 @@ export function Header(props: HeaderProps) {
           <div className="row align-items-center">
             <div className="col-6 col-md-6 col-lg-7">
               <div className="d-flex">
-                <img src="./assets/images/products/product-img-1.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
+                <img src="https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
                 <div className="ms-3">
                   {/* title */}
                   <a href="./pages/shop-single.html" className="text-inherit">
@@ -484,7 +484,7 @@ export function Header(props: HeaderProps) {
           <div className="row align-items-center">
             <div className="col-6 col-md-6 col-lg-7">
               <div className="d-flex">
-                <img src="./assets/images/products/product-img-2.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
+                <img src="https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
                 <div className="ms-3">
                   <a href="./pages/shop-single.html" className="text-inherit">
                     <h6 className="mb-0">NutriChoice Digestive </h6>
@@ -525,7 +525,7 @@ export function Header(props: HeaderProps) {
           <div className="row align-items-center">
             <div className="col-6 col-md-6 col-lg-7">
               <div className="d-flex">
-                <img src="./assets/images/products/product-img-3.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
+                <img src="https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
                 <div className="ms-3">
                   {/* title */}
                   <a href="./pages/shop-single.html" className="text-inherit">
@@ -567,7 +567,7 @@ export function Header(props: HeaderProps) {
           <div className="row align-items-center">
             <div className="col-6 col-md-6 col-lg-7">
               <div className="d-flex">
-                <img src="./assets/images/products/product-img-4.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
+                <img src="https://freshcart.codescandy.com/assets/images/products/product-img-4.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
                 <div className="ms-3">
                   {/* title */}
                   {/* title */}
@@ -610,7 +610,7 @@ export function Header(props: HeaderProps) {
           <div className="row align-items-center">
             <div className="col-6 col-md-6 col-lg-7">
               <div className="d-flex">
-                <img src="./assets/images/products/product-img-5.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
+                <img src="https://freshcart.codescandy.com/assets/images/products/product-img-5.jpg" alt="Ecommerce" className="icon-shape icon-xxl" />
                 <div className="ms-3">
                   {/* title */}
                   <a href="./pages/shop-single.html" className="text-inherit">
@@ -656,8 +656,6 @@ export function Header(props: HeaderProps) {
   </div>
 </div>
 {/* CART ENDS */}
-
-
     </div>
   );
 }
