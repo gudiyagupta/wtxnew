@@ -97,29 +97,29 @@ export function Footer(props: FooterProps) {
           <ul className="list-inline mb-0">
             <li className="list-inline-item text-dark">Payment Partners</li>
             <li className="list-inline-item">
-              <a href="#!"><img src="./assets/images/payment/amazonpay.svg"   /></a>
+              <a href="#!"><img src="https://freshcart.codescandy.com/assets/images/payment/amazonpay.svg"   /></a>
             </li>
             <li className="list-inline-item">
-              <a href="#!"><img src="./assets/images/payment/american-express.svg"   /></a>
+              <a href="#!"><img src="https://freshcart.codescandy.com/assets/images/payment/american-express.svg"   /></a>
             </li>
             <li className="list-inline-item">
-              <a href="#!"><img src="./assets/images/payment//mastercard.svg"   /></a>
+              <a href="#!"><img src="https://freshcart.codescandy.com/assets/images/payment//mastercard.svg"   /></a>
             </li>
             <li className="list-inline-item">
-              <a href="#!"><img src="./assets/images/payment/paypal.svg"   /></a>
+              <a href="#!"><img src="https://freshcart.codescandy.com/assets/images/payment/paypal.svg"   /></a>
             </li>
             <li className="list-inline-item">
-              <a href="#!"><img src="./assets/images/payment/visa.svg"   /></a>
+              <a href="#!"><img src="https://freshcart.codescandy.com/assets/images/payment/visa.svg"   /></a>
             </li>
           </ul>
         </div>
         <div className="col-lg-7 mt-4 mt-md-0">
           <ul className="list-inline mb-0 text-lg-end text-center">
-            <li className="list-inline-item mb-2 mb-md-0 text-dark">Get deliveries with FreshCart</li>
+            <li className="list-inline-item mb-2 mb-md-0 text-dark">Get deliveries with World Trade X</li>
             <li className="list-inline-item ms-4">
-              <a href="#!"> <img src="./assets/images/appbutton/appstore-btn.svg"   style={{width: 140}} /></a></li>
+              <a href="#!"> <img src="https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg"   style={{width: 140}} /></a></li>
             <li className="list-inline-item">
-              <a href="#!"> <img src="./assets/images/appbutton/googleplay-btn.svg"   style={{width: 140}} /></a></li>
+              <a href="#!"> <img src="https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg"   style={{width: 140}} /></a></li>
           </ul>
         </div>
       </div>
@@ -128,7 +128,7 @@ export function Footer(props: FooterProps) {
       <div className="row align-items-center">
         <div className="col-md-6"><span className="small text-muted">© 2022 <span id="copyright"> -
               2023
-            </span>FreshCart eCommerce HTML Template.  All rights reserved. Powered by <a href="https://codescandy.com/">Codescandy</a>.</span></div>
+            </span> World Trade X.  All rights reserved.</span></div>
         <div className="col-md-6">
           <ul className="list-inline text-md-end mb-0 small mt-3 mt-md-0">
             <li className="list-inline-item text-muted">Follow us on</li>
