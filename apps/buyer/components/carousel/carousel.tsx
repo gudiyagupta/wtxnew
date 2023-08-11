@@ -38,22 +38,31 @@ export function Carousel(props: CarouselProps) {
 
   return (
 
-    <div id="carouselExample" className="carousel slide py-4 rounded-2">
+    <div id="carouselExampleIndicators" className="carousel slide py-4 rounded-2">
+      <div className="carousel-indicators">
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to={0} className="active" aria-current="true" aria-label="Slide 1" />
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to={1} aria-label="Slide 2" />
+      </div>
+
       <div className="carousel-inner">
         <div className="carousel-item active" style={{position :'relative'}}>
-          <CarouselItem />
-          <img src="https://freshcart.codescandy.com/assets/images/slider/slide-1.jpg" className="d-block w-100 " alt="slide 1" />
+          <div className="d-flex align-items-center">
+            <CarouselItem />
+            <img src="https://freshcart.codescandy.com/assets/images/slider/slide-1.jpg" className="d-block w-100 " alt="slide 1" />
+          </div>
         </div>
         <div className="carousel-item" style={{position :'relative'}}>
-          <CarouselItem />
-          <img src="https://freshcart.codescandy.com/assets/images/slider/slider-2.jpg"className="d-block w-100 " alt="slide 2" />
+          <div className="d-flex align-items-center">
+            <CarouselItem />
+            <img src="https://freshcart.codescandy.com/assets/images/slider/slider-2.jpg"className="d-block w-100 " alt="slide 2" />
+          </div>
         </div>
       </div>
-      <button className="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+      <button className="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
         <span className="carousel-control-prev-icon" aria-hidden="true" />
         <span className="visually-hidden">Previous</span>
       </button>
-      <button className="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+      <button className="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
         <span className="carousel-control-next-icon" aria-hidden="true" />
         <span className="visually-hidden">Next</span>
       </button>
@@ -67,7 +76,7 @@ interface CarouselItemProps {
 
 const CarouselItem: React.FunctionComponent<CarouselItemProps> = () => {
   return (
-    <div className="ps-lg-12 pt-lg-12 col-xxl-5 col-md-7 pt-10 px-8 text-xs-center" style={{position: 'absolute'}}>
+    <div className="ps-lg-12 col-xxl-5 col-md-7 px-8 text-xs-center" style={{position: 'absolute'}}>
       <span className="badge text-bg-warning">Opening Sale Discount 50%</span>
       <h4 className="text-dark mt-4">SuperMarket For Fresh Grocery </h4>
       <p className="">Introduced a new model for online grocery shopping

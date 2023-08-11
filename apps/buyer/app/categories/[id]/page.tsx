@@ -3,6 +3,108 @@
 import Layout from 'apps/buyer/components/layout/layout';
 import styles from './page.module.css';
 import Carousel from 'apps/buyer/components/carousel/carousel';
+import Card from 'apps/buyer/components/card/card';
+
+interface CardData {
+  id: number;
+  imageUrl: string;
+  category?: string;
+  title: string;
+  rating?: number;
+  price?: number;
+  originalPrice?: number;
+  discount?: string;
+  badgeText?: string;
+}
+
+const cardsData: CardData[] = [
+  {
+    id: 1,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg",
+    category: "Snack & Munchies",
+    title: "Haldiram's Sev Bhujia",
+    rating: 4.5,
+    price: 18,
+    originalPrice: 24,
+    badgeText: "Sale"
+  },
+  {
+    id: 2,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg",
+    category: "Bakery & Biscuits",
+    title: "NutriChoice Digestive",
+    rating: 4.5,
+    price: 24,
+    originalPrice: 35,
+    discount: "30%"
+  },
+  {
+    id: 3,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg",
+    category: "Bakery & Biscuits",
+    title: "Cadbury 5 Star Chocolate",
+    rating: 5,
+    price: 32,
+    originalPrice: 35,
+  },
+  {
+    id: 4,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-4.jpg",
+    category: "Snack & Munchies",
+    title: "Onion Flavour Potato",
+    rating: 3.5,
+    price: 3,
+    originalPrice: 5,
+    badgeText: "Hot"
+  },
+  {
+    id: 5,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-5.jpg",
+    category: "Instant Food",
+    title: "Salted Instant Popcorn",
+    rating: 4.5,
+    price: 13,
+    originalPrice: 18,
+  },
+  {
+    id: 6,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-6.jpg",
+    category: "Dairy, Bread & Eggs",
+    title: "Blueberry Greek Yogurt",
+    rating: 4.5,
+    price: 18,
+    originalPrice: 24,
+    badgeText: "Sale",
+    discount: "25%"
+  },
+  {
+    id: 7,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-8.jpg",
+    category: "Instant Food",
+    title: "Kellogg's Original Cereals",
+    rating: 4,
+    price: 32,
+    originalPrice: 35,
+  },
+  {
+    id: 8,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-9.jpg",
+    category: "Snack & Munchies",
+    title: "Slurrp Millet Chocolate",
+    rating: 4.5,
+    price: 3,
+    originalPrice: 5,
+  },
+  {
+    id: 9,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-10.jpg",
+    category: "Dairy, Bread & Eggs",
+    title: "Amul Butter - 500 g",
+    rating: 3.5,
+    price: 13,
+    originalPrice: 18,
+  },
+];
 
 export interface IdProps {}
 
@@ -444,17 +546,10 @@ export function Id(props: IdProps) {
         {/* list icon */}
         <div className="d-lg-flex justify-content-between align-items-center">
           <div className="mb-3 mb-lg-0">
-            <p className="mb-0"> <span className="text-dark">24 </span> Products found </p>
+            <p className="mb-0"> <span className="text-dark">{cardsData.length} </span> Products found </p>
           </div>
           {/* icon */}
           <div className="d-md-flex justify-content-between align-items-center">
-            <div className="d-flex align-items-center justify-content-between">
-              <div className="ms-2 d-lg-none">
-                <a className="btn btn-outline-gray-400 text-muted" data-bs-toggle="offcanvas" href="#offcanvasCategory" role="button" aria-controls="offcanvasCategory"><svg xmlns="http://www.w3.org/2000/svg" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-filter me-2">
-                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                  </svg> Filters</a>
-              </div>
-            </div>
             <div className="d-flex mt-2 mt-lg-0">
               <div className="me-2 flex-grow-1">
                 {/* select option */}
@@ -481,79 +576,20 @@ export function Id(props: IdProps) {
         {/* CARDS START */}
         <div className="row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2">
           {/* card */}
-          <Card
-              imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg"
-              category="Snack & Munchies"
-              title="Haldiram's Sev Bhujia"
-              rating={4.5}
-              price={18}
-              originalPrice={24}
+          {cardsData.map((data, index) =>(
+            <Card
+              key={data.id}
+              imageUrl={data.imageUrl}
+              category={data.category}
+              title={data.title}
+              rating={data.rating}
+              price={data.price}
+              originalPrice={data.originalPrice}
+              discount={data.discount}
+              badgeText={data.badgeText}
             />
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg"
-            category="Bakery & Biscuits"
-            title="NutriChoice Digestive"
-            rating={4.5}
-            price={24}
-            originalPrice={35}
-          />
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg"
-            category="Bakery & Biscuits"
-            title="Cadbury 5 Star Chocolate"
-            rating={5}
-            price={32}
-            originalPrice={35}
-          />
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-4.jpg"
-            category="Snack & Munchies"
-            title="Onion Flavour Potato"
-            rating={3.5}
-            price={3}
-            originalPrice={5}
-          />
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-5.jpg"
-            category="Instant Food"
-            title="Salted Instant Popcorn"
-            rating={4.5}
-            price={13}
-            originalPrice={18}
-          />
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-6.jpg"
-            category="Dairy, Bread & Eggs"
-            title="Blueberry Greek Yogurt"
-            rating={4.5}
-            price={18}
-            originalPrice={24}
-          />
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-8.jpg"
-            category="Instant Food"
-            title="Kellogg's Original Cereals"
-            rating={4}
-            price={32}
-            originalPrice={35}
-          />
-
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-9.jpg"
-            category="Snack & Munchies"
-            title="Slurrp Millet Chocolate"
-            rating={4.5}
-            price={3}
-            originalPrice={5}
-          />
-          <Card
-            imageUrl="https://freshcart.codescandy.com/assets/images/products/product-img-10.jpg"
-            category="Dairy, Bread & Eggs"
-            title="Amul Butter - 500 g"
-            rating={3.5}
-            price={13}
-            originalPrice={18}
-          />
+          ))}
+          
         </div>
         {/* CARDS END */}
         <div className="row mt-8">
@@ -588,71 +624,5 @@ export function Id(props: IdProps) {
     
   );
 }
-interface CardProps {
-  imageUrl: string;
-  category: string;
-  title: string;
-  rating: number;
-  price: number;
-  originalPrice: number;
-}
-
-const Card: React.FunctionComponent<CardProps> = ({
-  imageUrl,
-  category,
-  title,
-  rating,
-  price,
-  originalPrice,
-}) => {
-  return (
-    <div className="col">
-      <div className="card card-product">
-        <div className="card-body">
-          {/* badge */}
-          <div className="text-center position-relative">
-            <a href="shop-single.html">
-              <img src={imageUrl} alt="Product" className="mb-3 img-fluid" />
-            </a>
-          </div>
-          {/* heading */}
-          <div className="text-small mb-1">
-            <a href="#!" className="text-decoration-none text-muted">
-              <small>{category}</small>
-            </a>
-          </div>
-          <h2 className="fs-6">
-            <a
-              href="shop-single.html"
-              className="text-inherit text-decoration-none"
-            >
-              {title}
-            </a>
-          </h2>
-          <div className="text-warning">
-            {/* rating */}
-            <small>
-              {[1, 2, 3, 4, 5].map((star, index) => (
-                <i
-                  key={index}
-                  className={`bi bi-star${rating >= star ? '-fill' : ''}`}
-                />
-              ))}
-            </small>{' '}
-            <span className="text-muted small">{rating} (89)</span>
-          </div>
-          <div className="d-flex justify-content-between mt-4">
-            <div>
-              <span className="text-dark">${price}</span>{' '}
-              <span className="text-decoration-line-through text-muted">
-                ${originalPrice}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 export default Id;
