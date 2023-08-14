@@ -22,7 +22,7 @@ const TabItem: React.FunctionComponent<TabItemProps> = ({ href, title, selected 
   return (
     <div className="d-flex flex-column align-items-center me-4">
       <div className="pt-2">
-        <a className="text-dark" href={href}>
+        <a className={styles.tabsStyle} href={href}>
           {title}
         </a>
       </div>

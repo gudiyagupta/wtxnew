@@ -9,7 +9,6 @@ export interface LeftNavProps { }
 
 export function LeftNav(props: LeftNavProps) {
   const pathname = usePathname();
-  console.log("path", pathname);
   return (
     <>
       <nav className="navbar-vertical-nav d-none d-xl-block ">

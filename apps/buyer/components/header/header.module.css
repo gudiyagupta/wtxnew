@@ -5,3 +5,14 @@
  * .container {
  * }
 */
+
+.headerLink
+{
+    color: gray;
+    cursor: pointer;
+}
+.headerLink:hover
+{
+    color:#183b59
+    
+}
