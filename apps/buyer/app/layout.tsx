@@ -1,4 +1,5 @@
 import './global.css';
+import '@aws-amplify/ui-react/styles.css';
 import logo from '../public/wtx-logo-2.png'
 
 export const metadata = {
