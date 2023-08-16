@@ -1,7 +1,23 @@
-/*
- * Replace this with your own classes
- *
- * e.g.
- * .container {
- * }
-*/
+.tableData
+{
+    font-weight: bold;
+    color: black;
+}
+
+.myswiper2
+{
+    height: 30rem;
+    margin-top:.5rem;
+    object-fit: contain;
+}
+
+.myswiper
+{
+    height: 5rem;
+    margin-top: 1rem;
+}
+
+.slide
+{
+  border: 5px solid red;
+}
