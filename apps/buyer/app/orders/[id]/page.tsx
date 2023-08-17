@@ -15,12 +15,33 @@ export function Id(props: IdProps) {
         <h2 className="mb-0">Order ID: #FC001</h2>
         <span className="badge bg-light-warning text-dark-warning ms-2">Pending</span>
       </div>
-      
       <div className="d-md-flex">
-
-        <div className="ms-md-3">
-          <a href="#" className="btn btn-primary">Cancel Order</a>
+        <div>
+  {/* Cancel Button modal */}
+  <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">
+    Cancel Order
+  </button>
+  {/* Cancel Modal */}
+  <div className="modal fade" id="exampleModalCenter" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div className="modal-dialog modal-dialog-centered" role="document">
+      <div className="modal-content">
+        <div className="modal-header">
+          <h5 className="modal-title" id="exampleModalCenterTitle">Order #FC0001</h5>
+          <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            {/* <span aria-hidden="true">×</span> */}
+          </button>
         </div>
+        <div className="modal-body">
+          Are you sure you want to cancel this order?
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn btn-primary">Yes, I am sure </button>
+          <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">No, don't cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
       </div>
     </div>
     <div className="mt-8">
