@@ -1,11 +1,11 @@
 "use client"
-import styles from './page.module.css';
-import { useEffect } from 'react';
-import bg from '../public/splash-bg.jpg'
-import Image from 'next/image';
 import Layout from '../components/layout/layout';
 import Carousel from '../components/carousel/carousel';
 import Card from '../components/card/card';
+import { SwiperSlide } from 'swiper/react';
+import 'swiper/css';
+import 'swiper/css/pagination';
+import CardCarousel from '../components/card-carousel/card-carousel';
 
 export default async function Index() {
 
@@ -177,29 +177,46 @@ export default async function Index() {
         <div className="col-sm-6 mb-3 mb-sm-0">
           <div className="card">
             <div className="card-body">
-              <h5 className="card-title">New Arrivals</h5>
-              <div className="d-flex gap-1">
-              {cardsData1.map((data, index) =>(
-                <Card key={data.id} imageUrl={data.imageUrl} title={data.title} price={data.price}/>
-              ))}
-              </div>
+              <CardCarousel title="New Arrivals">
+                <div className="d-flex gap-1">
+                {popularProducts.map((data, index) =>(
+                  <SwiperSlide key={data.id}>
+                    <Card imageUrl={data.imageUrl} title={data.title} price={data.price}/>
+                  </SwiperSlide>
+                ))}
+                </div>
+              </CardCarousel>
             </div>
           </div>
         </div>
+
         <div className="col-sm-6">
           <div className="card">
             <div className="card-body">
-              <h5 className="card-title">Top Ranking Products</h5>
-              <div className="d-flex gap-1">
-              {cardsData2.map((data, index) =>(
-                <Card key={data.id} imageUrl={data.imageUrl} title={data.title} price={data.price}/>
-              ))}
-              </div>
+              <CardCarousel title="Top Ranking Products">
+                <div className="d-flex gap-1">
+                {popularProducts.map((data, index) =>(
+                  <SwiperSlide key={data.id}>
+                    <Card imageUrl={data.imageUrl} title={data.title} price={data.price}/>
+                  </SwiperSlide>
+                ))}
+                </div>
+              </CardCarousel>
             </div>
           </div>
         </div>
+
       </div>
     {/* Trending product ends */}
+        
+      <CardCarousel title="Trending">
+        {popularProducts?.map((data: any) =>(
+          <SwiperSlide key={data.id}>
+            <Card imageUrl={data.imageUrl} title={data.title} price={data.price}/>
+          </SwiperSlide>
+        ))}
+      </CardCarousel>
+           
 
     {/* Popular product starts */}
     <div style={{margin: "4rem 0 4rem 0"}}>
