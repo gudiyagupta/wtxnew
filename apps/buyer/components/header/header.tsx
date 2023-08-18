@@ -79,16 +79,92 @@ export function Header(props: HeaderProps) {
               <div className="col-md-2 col-xxl-2 text-end d-none d-lg-block">
                 <div className="list-inline">
                   <div className="list-inline-item me-5">
-                    <a href="../pages/shop-wishlist.html" className="text-muted position-relative">
-                      <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-heart">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                        </path>
-                      </svg>
+
+                    <a className="text-muted position-relative " data-bs-toggle="dropdown" href="#" role="button" aria-controls="offcanvasRight">
+                      <i className="bi bi-bell fs-5" />
                       <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
-                        5
+                        2
                         <span className="visually-hidden">unread messages</span>
                       </span>
-                    </a></div>
+                    </a>
+                    <div className="dropdown-menu dropdown-menu-end dropdown-menu-lg p-0 border-0" data-bs-popper="static">
+                      <div className="border-bottom p-5 d-flex
+                            justify-content-between align-items-center">
+                        <div>
+                          <h5 className="mb-1">Notifications</h5>
+                          <p className="mb-0 small">You have 2 unread messages</p>
+                        </div>
+                        <a href="#!" className="text-muted">
+                        </a><a href="#" className="btn btn-ghost-secondary btn-icon rounded-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Mark all as read">
+                          <svg xmlns="http://www.w3.org/2000/svg" width={14} height={14} fill="currentColor" className="bi bi-check2-all text-success" viewBox="0 0 16 16">
+                            <path d="M12.354 4.354a.5.5 0 0 0-.708-.708L5 10.293 1.854 7.146a.5.5 0 1 0-.708.708l3.5 3.5a.5.5 0 0 0 .708 0l7-7zm-4.208 7-.896-.897.707-.707.543.543 6.646-6.647a.5.5 0 0 1 .708.708l-7 7a.5.5 0 0 1-.708 0z" />
+                            <path d="m5.354 7.146.896.897-.707.707-.897-.896a.5.5 0 1 1 .708-.708z" />
+                          </svg>
+                        </a>
+                      </div>
+                      <div data-simplebar="init" style={{ height: 250 }} className="simplebar-scrollable-y"><div className="simplebar-wrapper" style={{ margin: 0 }}><div className="simplebar-height-auto-observer-wrapper"><div className="simplebar-height-auto-observer" /></div><div className="simplebar-mask"><div className="simplebar-offset" style={{ right: 0, bottom: 0 }}><div className="simplebar-content-wrapper" tabIndex={0} role="region" aria-label="scrollable content" style={{ height: '100%', overflow: 'hidden scroll' }}><div className="simplebar-content" style={{ padding: 0 }}>
+                        {/* List group */}
+                        <ul className="list-group list-group-flush notification-list-scroll fs-6">
+                          {/* List group item */}
+                          <li className="list-group-item px-5 py-4 list-group-item-action active">
+                            <a href="#!" className="text-muted">
+                              <div className="d-flex">
+                                <img src="https://freshcart.codescandy.com/assets/images/avatar/avatar-1.jpg" alt="image" className="avatar avatar-md rounded-circle " />
+                                <div className="ms-4">
+                                  <p className="mb-1">
+                                    <span className="text-dark">Your order is placed</span> waiting for shipping
+                                  </p>
+                                  <span><svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-clock text-muted" viewBox="0 0 16 16">
+                                    <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z" />
+                                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z" />
+                                  </svg><small className="ms-2">1 minute ago</small></span>
+                                </div>
+                              </div>
+                            </a>
+                          </li>
+                          <li className="list-group-item  px-5 py-4 list-group-item-action">
+                            <a href="#!" className="text-muted">
+                              <div className="d-flex">
+                                <img src="https://freshcart.codescandy.com/assets/images/avatar/avatar-5.jpg" alt="image" className="avatar avatar-md rounded-circle " />
+                                <div className="ms-4">
+                                  <p className="mb-1">
+                                    <span className="text-dark">Jitu Chauhan </span> answered to your pending order list with notes
+                                  </p>
+                                  <span><svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-clock text-muted" viewBox="0 0 16 16">
+                                    <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z" />
+                                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z" />
+                                  </svg><small className="ms-2">2 days ago</small></span>
+                                </div>
+                              </div>
+                            </a>
+                          </li>
+                          <li className="list-group-item px-5 py-4 list-group-item-action">
+                            <a href="#!" className="text-muted">
+                              <div className="d-flex">
+                                <img src="https://freshcart.codescandy.com/assets/images/avatar/avatar-3.jpg" alt="image" className="avatar avatar-md rounded-circle " />
+                                <div className="ms-4">
+                                  <p className="mb-1">
+                                    <span className="text-dark">You have new messages</span> 2 unread messages
+                                  </p>
+                                  <span><svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-clock text-muted" viewBox="0 0 16 16">
+                                    <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z" />
+                                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z" />
+                                  </svg><small className="ms-2">3 days ago</small></span>
+                                </div>
+                              </div>
+                            </a>
+                          </li>
+                        </ul>
+                      </div></div></div></div><div className="simplebar-placeholder" style={{ width: 352, height: 286 }} /></div><div className="simplebar-track simplebar-horizontal" style={{ visibility: 'hidden' }}><div className="simplebar-scrollbar" style={{ width: 0, display: 'none' }} /></div><div className="simplebar-track simplebar-vertical" style={{ visibility: 'visible' }}><div className="simplebar-scrollbar" style={{ height: 218, display: 'block', transform: 'translate3d(0px, 0px, 0px)' }} /></div></div>
+                      <div className="border-top px-5 py-4 text-center">
+                        <a href="/notifications" className=" ">
+                          View All
+                        </a>
+                      </div>
+                    </div>
+
+                  </div>
+
                   <div className="list-inline-item me-5">
                     <a href="/profile" className="text-muted" >
                       <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-user">
@@ -96,7 +172,7 @@ export function Header(props: HeaderProps) {
                         <circle cx={12} cy={7} r={4} />
                       </svg>
                     </a></div>
-   
+
                   <div className="list-inline-item">
                     <a className="text-muted position-relative " data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" href="#offcanvasExample" role="button" aria-controls="offcanvasRight">
                       <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-shopping-bag">
