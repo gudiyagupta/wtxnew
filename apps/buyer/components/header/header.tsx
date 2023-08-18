@@ -619,16 +619,11 @@ export function Header(props: HeaderProps) {
         <div className="offcanvas-header border-bottom">
           <div className="text-start">
             <h5 id="offcanvasRightLabel" className="mb-0 fs-4">Shop Cart</h5>
-            <small>Location in 382480</small>
           </div>
           <button type="button" className="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close" />
         </div>
         <div className="offcanvas-body">
           <div>
-            {/* alert */}
-            <div className="alert alert-danger p-2" role="alert">
-              You’ve got FREE delivery. Start <a href="#!" className="alert-link">checkout now!</a>
-            </div>
             <ul className="list-group list-group-flush">
               {/* list group */}
               <li className="list-group-item py-3 ps-0 border-top">
@@ -842,8 +837,8 @@ export function Header(props: HeaderProps) {
             </ul>
             {/* btn */}
             <div className="d-flex justify-content-between mt-4">
-              <a href="#!" className="btn btn-primary">Continue Shopping</a>
-              <a href="#!" className="btn btn-dark">Update Cart</a>
+              <a></a>
+              <a href="/cart" className="btn btn-dark">Go to cart</a>
             </div>
           </div>
         </div>

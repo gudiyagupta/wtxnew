@@ -18,19 +18,7 @@ export function Header(props: HeaderProps) {
           <div className="d-md-flex justify-content-between align-items-center">
             <div>
               <h2>{props.heading}</h2>
-              {/* <nav aria-label="breadcrumb">
-                  <ol className="breadcrumb mb-0">
-                    <li className="breadcrumb-item">
-                      <a href="#" className="text-inherit">
-                        Dashboard
-                      </a>
-                    </li>
-                    <li className="breadcrumb-item active" aria-current="page">
-                      {props.activePage}
-                    </li>
-                  </ol>
-                </nav> */}
-            </div>
+                          </div>
             {props.btnName &&
               <div>
                 <a href={props.url} className={`btn btn-${props.btnClass}`}>

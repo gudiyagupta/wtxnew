@@ -256,11 +256,6 @@ SLIDER NEEDS TO BE RENDERED
                           </div><span className="text-muted ms-3">7%</span>
                         </div>
                       </div>
-                      <div className="d-grid">
-                        <h4>Review this product</h4>
-                        <p className="mb-0">Share your thoughts with other customers.</p>
-                        <a href="#" className="btn btn-outline-gray-400 mt-4 text-muted">Write the Review</a>
-                      </div>
                     </div>
                   </div>
                   <div className="col-md-8">
