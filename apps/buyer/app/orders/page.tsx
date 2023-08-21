@@ -13,7 +13,6 @@ export function Orders(props: OrdersProps) {
       <h2>Your Orders</h2>
   </div>
 </div>
-
       <div className='card h-100 card-lg mb-10'>
       <div className=" p-6 ">
   <div className="row justify-content-between">
@@ -45,13 +44,11 @@ export function Orders(props: OrdersProps) {
         <th>Items</th>
         <th>Status</th>
         <th>Amount</th>
-        <th />
       </tr>
     </thead>
     <tbody>
       {/* Table body */}
-      <tr>
-        
+      <tr>   
         <td className="align-middle border-top-0">
           <a href="#" className="fw-semi-bold text-inherit">
             <h6 className="mb-0">Haldiram's Nagpur Aloo Bhujia</h6>
@@ -73,12 +70,8 @@ export function Orders(props: OrdersProps) {
         <td className="align-middle border-top-0">
           $15.00
         </td>
-        <td className="text-muted align-middle border-top-0">
-          <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-        </td>
       </tr>
       <tr>
-        
         <td className="align-middle border-top-0">
           <a href="#" className="fw-semi-bold text-inherit">
             <h6 className="mb-0">Nutri Choise Biscuit</h6>
@@ -101,9 +94,7 @@ export function Orders(props: OrdersProps) {
         <td className="align-middle border-top-0">
           $45.00
         </td>
-        <td className="text-muted align-middle border-top-0">
-          <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-        </td>
+      
       </tr>
       <tr>
         
@@ -129,9 +120,7 @@ export function Orders(props: OrdersProps) {
         <td className="align-middle border-top-0">
           $99.00
         </td>
-        <td className="text-muted align-middle border-top-0">
-          <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-        </td>
+        
       </tr>
       <tr>
         
@@ -157,9 +146,7 @@ export function Orders(props: OrdersProps) {
         <td className="align-middle border-top-0">
           $12.00
         </td>
-        <td className="text-muted align-middle border-top-0">
-          <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-        </td>
+     
       </tr>
       <tr>
        
@@ -185,9 +172,6 @@ export function Orders(props: OrdersProps) {
         <td className="align-middle border-top-0">
           $6.00
         </td>
-        <td className="text-muted align-middle border-top-0">
-          <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-        </td>
       </tr>
       <tr>
        
@@ -212,9 +196,6 @@ export function Orders(props: OrdersProps) {
         </td>
         <td className="align-middle border-top-0">
           $18.00
-        </td>
-        <td className="text-muted align-middle border-top-0">
-          <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
         </td>
       </tr>
     </tbody>
