@@ -10,7 +10,7 @@ const AccountLayout =  ({ children,}: {children: React.ReactNode}) => {
     return ( 
       <Layout>
         <div className=" row gx-10">
-        <aside className="col-lg-3 col-md-4 mb-6 mb-md-0">
+        <aside className="col-lg-3 col-md-12 mb-6 mb-md-0">
           <div className='d-flex flex-column gap-2 mt-8'>
             <button className={`btn ${pathname === "/profile" ? "btn-primary" : "btn-light"} w-100`} onClick={()=>router.push("/profile")}>Edit Account</button>
             <button className={`btn ${pathname.includes("/orders") ? "btn-primary" : "btn-light"} w-100`} onClick={()=>router.push("/orders")}>Orders</button>
@@ -46,9 +46,7 @@ const AccountLayout =  ({ children,}: {children: React.ReactNode}) => {
               </div>
             </div>
           </div>
-        </div>
-
-        
+        </div>        
       </Layout>
 
      );
