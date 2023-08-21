@@ -1,14 +1,14 @@
 /* eslint-disable*/
 import Layout from 'apps/buyer/components/layout/layout';
-import styles from './page.module.css';
 
 
 export interface ProfileProps { }
 
 export function Profile(props: ProfileProps) {
   return (
-    <div className={styles['container']}>
-      <Layout>  <div className="row mt-5">
+    <div className="container">
+      
+        <div className="row mt-5">
         <div className="col-lg-12 col-12">
           {/* card */}
           <div className="card mb-6 shadow border-0">
@@ -76,7 +76,7 @@ export function Profile(props: ProfileProps) {
             </div>
           </div>
         </div>
-      </div></Layout>
+        </div>
 
     </div>
   );

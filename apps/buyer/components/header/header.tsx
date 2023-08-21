@@ -80,20 +80,19 @@ export function Header(props: HeaderProps) {
                 <div className="list-inline">
                   {/* Notification button */}
                   <div className="list-inline-item me-5">
-
                     <a className="text-muted position-relative " data-bs-toggle="dropdown" href="#" role="button" aria-controls="offcanvasRight">
                       <i className="bi bi-bell fs-5" />
                       <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
-                        2
+                        3
                         <span className="visually-hidden">unread messages</span>
                       </span>
                     </a>
-                    <div className="dropdown-menu dropdown-menu-end dropdown-menu-lg p-0 border-0" data-bs-popper="static">
+                    <div className="dropdown-menu dropdown-menu-start dropdown-menu-lg p-0 border-0 float-start" data-bs-popper="static">
                       <div className="border-bottom p-5 d-flex
                             justify-content-between align-items-center">
                         <div>
                           <h5 className="mb-1">Notifications</h5>
-                          <p className="mb-0 small">You have 2 unread messages</p>
+                          <p className="mb-0 small">You have 3 unread messages</p>
                         </div>
                             
                       </div>
@@ -157,7 +156,6 @@ export function Header(props: HeaderProps) {
                         </a>
                       </div>
                     </div>
-
                   </div>
 
                   {/* User button */}
@@ -172,6 +170,7 @@ export function Header(props: HeaderProps) {
                       {/* <li><span className="dropdown-item-text"></span></li> */}
                       <li><a className="dropdown-item" href="/profile">My Profile</a></li>
                       <li><a className="dropdown-item btn-primary" href="/orders">My Orders</a></li>
+                      <li><a className="dropdown-item btn-primary" href="/chat">Chats</a></li>
                       <li><a className="dropdown-item btn-primary" href="/orders">Account Settings</a></li>
                       <li><hr className="dropdown-divider"/></li>
                       <li><a className="dropdown-item" href="#">Logout</a></li>
