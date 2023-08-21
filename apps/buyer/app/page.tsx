@@ -173,7 +173,7 @@ export default async function Index() {
       <Carousel />
 
     {/* Trending product starts */}
-      <div className="row my-5">
+      <div className="row my-5 d-flex">
         <div className="col-sm-6 mb-3 mb-sm-0">
           <div className="card">
             <div className="card-body">

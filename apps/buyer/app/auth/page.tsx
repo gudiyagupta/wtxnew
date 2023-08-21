@@ -1,9 +1,9 @@
 'use client'
+/* eslint-disable */
 import { Authenticator, View, Image, Text, Heading, Button, useTheme, useAuthenticator  } from '@aws-amplify/ui-react';
-import styles from './page.module.css';
+import  './page.css'
 import logo from '../../public/wtx-logo-2.png'
 
-/* eslint-disable-next-line */
 
 const components = {
   Header() {

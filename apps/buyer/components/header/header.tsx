@@ -78,6 +78,7 @@ export function Header(props: HeaderProps) {
               </div>
               <div className="col-md-2 col-xxl-2 text-end d-none d-lg-block">
                 <div className="list-inline">
+                  {/* Notification button */}
                   <div className="list-inline-item me-5">
 
                     <a className="text-muted position-relative " data-bs-toggle="dropdown" href="#" role="button" aria-controls="offcanvasRight">
@@ -94,19 +95,13 @@ export function Header(props: HeaderProps) {
                           <h5 className="mb-1">Notifications</h5>
                           <p className="mb-0 small">You have 2 unread messages</p>
                         </div>
-                        <a href="#!" className="text-muted">
-                        </a><a href="#" className="btn btn-ghost-secondary btn-icon rounded-circle" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Mark all as read">
-                          <svg xmlns="http://www.w3.org/2000/svg" width={14} height={14} fill="currentColor" className="bi bi-check2-all text-success" viewBox="0 0 16 16">
-                            <path d="M12.354 4.354a.5.5 0 0 0-.708-.708L5 10.293 1.854 7.146a.5.5 0 1 0-.708.708l3.5 3.5a.5.5 0 0 0 .708 0l7-7zm-4.208 7-.896-.897.707-.707.543.543 6.646-6.647a.5.5 0 0 1 .708.708l-7 7a.5.5 0 0 1-.708 0z" />
-                            <path d="m5.354 7.146.896.897-.707.707-.897-.896a.5.5 0 1 1 .708-.708z" />
-                          </svg>
-                        </a>
+                            
                       </div>
                       <div data-simplebar="init" style={{ height: 250 }} className="simplebar-scrollable-y"><div className="simplebar-wrapper" style={{ margin: 0 }}><div className="simplebar-height-auto-observer-wrapper"><div className="simplebar-height-auto-observer" /></div><div className="simplebar-mask"><div className="simplebar-offset" style={{ right: 0, bottom: 0 }}><div className="simplebar-content-wrapper" tabIndex={0} role="region" aria-label="scrollable content" style={{ height: '100%', overflow: 'hidden scroll' }}><div className="simplebar-content" style={{ padding: 0 }}>
                         {/* List group */}
                         <ul className="list-group list-group-flush notification-list-scroll fs-6">
                           {/* List group item */}
-                          <li className="list-group-item px-5 py-4 list-group-item-action active">
+                          <li className="list-group-item px-5 py-4 list-group-item-action">
                             <a href="#!" className="text-muted">
                               <div className="d-flex">
                                 <img src="https://freshcart.codescandy.com/assets/images/avatar/avatar-1.jpg" alt="image" className="avatar avatar-md rounded-circle " />
@@ -165,14 +160,25 @@ export function Header(props: HeaderProps) {
 
                   </div>
 
+                  {/* User button */}
                   <div className="list-inline-item me-5">
-                    <a href="/profile" className="text-muted" >
+                    <a href="" className="text-muted" data-bs-toggle="dropdown">
                       <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-user">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                         <circle cx={12} cy={7} r={4} />
                       </svg>
-                    </a></div>
+                    </a>
+                    <ul className="dropdown-menu dropdown-menu-end dropdown-menu-lg-start">
+                      {/* <li><span className="dropdown-item-text"></span></li> */}
+                      <li><a className="dropdown-item" href="/profile">My Profile</a></li>
+                      <li><a className="dropdown-item btn-primary" href="/orders">My Orders</a></li>
+                      <li><a className="dropdown-item btn-primary" href="/orders">Account Settings</a></li>
+                      <li><hr className="dropdown-divider"/></li>
+                      <li><a className="dropdown-item" href="#">Logout</a></li>
+                    </ul>
+                  </div>
 
+                  {/* Cart button */}
                   <div className="list-inline-item">
                     <a className="text-muted position-relative " data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" href="#offcanvasExample" role="button" aria-controls="offcanvasRight">
                       <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-shopping-bag">
@@ -680,8 +686,6 @@ export function Header(props: HeaderProps) {
                 <div className="d-flex align-items-center gap-5 ms-2">
                   <a className={styles.headerLink}>Ready to ship</a>
                   <a className={styles.headerLink}>Sell on World trade X</a>
-
-
                 </div>
               </div>
             </div>
