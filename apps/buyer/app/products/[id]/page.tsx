@@ -94,10 +94,6 @@ SLIDER NEEDS TO BE RENDERED
             </li>
 
             <li className="nav-item" role="presentation">
-              <button className="nav-link" id="details-tab" data-bs-toggle="tab" data-bs-target="#details-tab-pane" type="button" role="tab" aria-controls="details-tab-pane" aria-selected="false" tabIndex={-1}>Information</button>
-            </li>
-
-            <li className="nav-item" role="presentation">
               <button className="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-tab-pane" type="button" role="tab" aria-controls="reviews-tab-pane" aria-selected="false" tabIndex={-1}>Reviews</button>
             </li>
 
@@ -115,11 +111,7 @@ SLIDER NEEDS TO BE RENDERED
                 <div>
                 </div>
               </div>
-            </div>
-            {/* tab pane */}
-            <div className="tab-pane fade" id="details-tab-pane" role="tabpanel" aria-labelledby="details-tab" tabIndex={0}>
-              <div className="my-8">
-                <div className="row">
+              <div className="row">
                   <div className="col-12">
                     <h4 className="mb-4">Details</h4>
                   </div>
@@ -190,7 +182,6 @@ SLIDER NEEDS TO BE RENDERED
                     </table>
                   </div>
                 </div>
-              </div>
             </div>
             {/* tab pane */}
             <div className="tab-pane fade" id="reviews-tab-pane" role="tabpanel" aria-labelledby="reviews-tab" tabIndex={0}>
@@ -318,6 +309,40 @@ SLIDER NEEDS TO BE RENDERED
             </div>
             {/* tab pane */}
             <div className="tab-pane fade" id="sellerInfo-tab-pane" role="tabpanel" aria-labelledby="sellerInfo-tab" tabIndex={0}>...</div>
+          </div>
+        </div>
+      </div>
+  
+  {/* Modal for Chat with us */}
+      <div className='mb-5'>
+        <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">
+          Chat with us
+        </button>
+        <div className="modal fade" id="exampleModalCenter" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title" id="exampleModalCenterTitle">Chat with us</h5>
+                <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+              </div>
+              <div className="modal-body">
+                <form>
+                  <div className="mb-3">
+                    <label htmlFor="quantity" className="col-form-label">Quantity:</label>
+                    <input type="number" className="form-control" id="quantity" />
+                  </div>
+                  <div className="mb-3">
+                    <label htmlFor="message-text" className="col-form-label">Message:</label>
+                    <textarea className="form-control" id="message-text" defaultValue={""} />
+                  </div>
+                </form>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" className="btn btn-primary">Send Message</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
