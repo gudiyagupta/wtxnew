@@ -1,7 +1,7 @@
 import styles from './page.module.css';
 /* eslint-disable */
-import Header from 'apps/admin/components/header/header';
-import Layout from 'apps/admin/components/layout/layout';
+import Header from '../../../../../libs/shared/ui/src/components/header/header';
+import Layout from '../../../../../libs/shared/ui/src/components/layout/layout';
 export interface IdProps { }
 
 export function Id(props: IdProps) {

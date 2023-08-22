@@ -1,8 +1,8 @@
 "use client"
 /* eslint-disable */
-import Layout from 'apps/admin/components/layout/layout';
+import Layout from '../../../../../libs/shared/ui/src/components/layout/layout';
 import styles from './page.module.css';
-import Header from 'apps/admin/components/header/header';
+import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import { useState } from 'react';
 
 /* eslint-disable-next-line */

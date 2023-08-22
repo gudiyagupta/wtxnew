@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable */
-import Layout from 'apps/admin/components/layout/layout';
+import Layout from '../../../../libs/shared/ui/src/components/layout/layout';
 import styles from './page.module.css';
 import { useState } from 'react';
 import Chart from "react-apexcharts";

@@ -1,6 +1,6 @@
 /* eslint-disable */
-import Layout from 'apps/admin/components/layout/layout';
-import Header from 'apps/admin/components/header/header';
+import Layout from '../../../../libs/shared/ui/src/components/layout/layout';
+import Header from '../../../../libs/shared/ui/src/components/header/header';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import rows from "../../public/data/Table/products.json"
 import styles from './page.module.css';

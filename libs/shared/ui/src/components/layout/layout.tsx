@@ -1,7 +1,8 @@
+/* eslint-disable */
 import LeftNav from '../left-nav/left-nav';
 import TopNav from '../top-nav/top-nav';
 
-/* eslint-disable-next-line */
+
 export interface LayoutProps {
   children: React.ReactNode;
 }

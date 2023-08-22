@@ -1,7 +1,8 @@
+/* eslint-disable */
+
 "use client"
 import { Auth } from "aws-amplify";
 import { useRouter } from "next/navigation";
-/* eslint-disable-next-line */
 export interface TopNavProps { }
 
 export function TopNav(props: TopNavProps) {
