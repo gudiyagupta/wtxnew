@@ -23,7 +23,7 @@ const Chat = () => {
                     <div className="message col-lg-8 bg-white rounded-4" style={{ height: "100%" }} >
                         <div className="w-100 d-flex flex-column-reverse p-2" style={{ height: "90%", overflowY: "auto" }} id="scroll-style">
                             {
-                                userChats[0].messages.reverse().map((message, index) => {
+                                userChats[0].messages.map((message, index) => {
                                     return message.type === "sent" ? (
                                         <SenderMessage content={message.content} timestamp={message.timestamp} />
                                     ) : (
