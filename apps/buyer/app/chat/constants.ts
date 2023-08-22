@@ -1,7 +1,8 @@
 export const contacts = [
     {
       "id": 1,
-      "name": "John Doe",
+      "userId": 121,
+      "name": "Vaibhav Mittal",
       "image_url": "https://picsum.photos/200",
       "message": "Hey, how's it going?",
       "last_message": "Sounds good! See you then.",
@@ -9,7 +10,8 @@ export const contacts = [
     },
     {
       "id": 2,
-      "name": "Jane Smith",
+      "userId": 122,
+      "name": "Kritika Kaur",
       "image_url": "https://picsum.photos/201",
       "message": "Did you watch that new movie?",
       "last_message": "Yeah, I saw it. It was amazing!",
@@ -17,7 +19,8 @@ export const contacts = [
     },
     {
       "id": 3,
-      "name": "Alex Johnson",
+      "userId": 123,
+      "name": "Anish Rajan",
       "image_url": "https://picsum.photos/202",
       "message": "Hey, can you help me with the project?",
       "last_message": "Sure thing! Let's set up a meeting.",
@@ -25,7 +28,8 @@ export const contacts = [
     },
     {
       "id": 4,
-      "name": "Emily Brown",
+      "userId": 124,
+      "name": "Riya Malhotra",
       "image_url": "https://picsum.photos/203",
       "message": "I heard you're planning a trip.",
       "last_message": "Yes, I'm thinking of going next month.",
@@ -33,7 +37,8 @@ export const contacts = [
     },
     {
       "id": 5,
-      "name": "David Wilson",
+      "userId": 125,
+      "name": "Shivam Bansal",
       "image_url": "https://picsum.photos/204",
       "message": "What's the plan for the weekend?",
       "last_message": "Let's go hiking on Saturday!",
@@ -81,3 +86,150 @@ export const contacts = [
     }
   ]
   
+export const userChats = [
+    {
+      id: 1,
+      userId: 121,
+      name: "Vaibhav Mittal",
+      photoUrl: "./images/male.png",
+      messages: [
+        {
+          type: "sent",
+          content: "Hey! How are you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "sent",
+          content: "Hey! How are you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "sent",
+          content: "Hey! How are you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "sent",
+          content: "Hey! How are you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine! How about you?",
+          timestamp: "3:00 PM"
+        },
+      ]
+    },
+    {
+      id: 2,
+      userId: 122,
+      name: "Kritika Kaur",
+      photoUrl: "./images/female.png",
+      messages: [
+        {
+          type: "sent",
+          content: "Hey! How are you?",
+          timestamp: "6:00 PM"
+        },
+        {
+          type: "received",
+          content: "Hey! I'm fine!",
+          timestamp: "6:20 PM"
+        }
+      ]
+    },
+    {
+      id: 3,
+      userId: 123,
+      name: "Anish Rajan",
+      photoUrl: "./images/male2.png",
+      messages: [
+        {
+          type: "received",
+          content: "Yo! What's up?",
+          timestamp: "9:00 AM"
+        },
+        {
+          type: "sent",
+          content: "Nothing much. What about you?",
+          timestamp: "9:10 AM"
+        }
+      ]
+    },
+    {
+      id: 4,
+      userId: 124,
+      name: "Riya Malhotra",
+      photoUrl: "./images/female2.png",
+      messages: [
+        {
+          type: "received",
+          content: "Hello!",
+          timestamp: "9:00 AM"
+        },
+        {
+          type: "sent",
+          content: "Good Morning!",
+          timestamp: "9:10 AM"
+        }
+      ]
+    },
+    {
+      id: 5,
+      userId: 125,
+      name: "Shivam Bansal",
+      photoUrl: "./images/male3.png",
+      messages: [
+        {
+          type: "received",
+          content: "Hello!",
+          timestamp: "9:00 AM"
+        },
+        {
+          type: "sent",
+          content: "Good Morning!",
+          timestamp: "9:10 AM"
+        },
+        {
+          type: "received",
+          content: "Hor gogga",
+          timestamp: "11:00 AM"
+        }
+      ]
+    }
+  ];
