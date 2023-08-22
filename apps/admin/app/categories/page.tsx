@@ -7,7 +7,10 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import rows from "../../public/data/Table/categories.json"
 
 
-export interface CategoriesProps { }
+export interface CategoriesProps {
+   
+
+ }
 
 export function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Status', 'Subcategories', 'Registered On', "Action"];

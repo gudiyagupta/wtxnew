@@ -4,47 +4,19 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
-export interface LeftNavProps { }
-
+export interface LeftNavProps { 
+  SideNav:Array<Navdata>
+}
+interface Navdata
+{
+  pathname:string;
+  text:string;
+  icon:string
+}
 export function LeftNav(props: LeftNavProps) {
+  const {SideNav}=props
   const pathname = usePathname();
-  const leftNavData=[
-    {
-      "pathname": "/categories",
-      "text": "Categories",
-      "icon": "bi bi-list-task"
-    },
-    {
-      "pathname": "/products",
-      "text": "Products",
-      "icon": "bi bi-cart"
-    },
-    {
-      "pathname": "/orders",
-      "text": "Orders",
-      "icon": "bi bi-bag"
-    },
-    {
-      "pathname": "/sellers",
-      "text": "Sellers/Vendors",
-      "icon": "bi bi-shop"
-    },
-    {
-      "pathname": "/customers",
-      "text": "Customers",
-      "icon": "bi bi-people"
-    },
-    {
-      "pathname": "/reviews",
-      "text": "Reviews",
-      "icon": "bi bi-star"
-    },
-    {
-      "pathname": "/profile",
-      "text": "Profile",
-      "icon": "bi bi-person"
-    }
-  ]
+
   return (
     <>
       <nav className="navbar-vertical-nav d-none d-xl-block ">
@@ -70,7 +42,7 @@ export function LeftNav(props: LeftNavProps) {
                 <li className="nav-item mt-6 mb-3">
                   <span className="nav-label">Store Managements</span></li>
                 {
-                  leftNavData.map((data) =>
+                  SideNav.map((data) =>
                   (
                     <>
                       <li className="nav-item ">
