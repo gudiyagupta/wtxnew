@@ -4,10 +4,26 @@ import Layout from "apps/buyer/components/layout/layout"
 import { contacts, userChats } from "./constants"
 import Image from "next/image";
 import "./page.css"
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+
 
 const Chat = () => {
     const [userId, setUserId] = useState<number>()
+    const [isMounted, setIsMounted] = useState(false);
+    
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+    
+    useEffect(() => {
+        console.log("userId", userId);
+    },[userId])
+    if (!isMounted) {
+        return null;
+    }
+
+
     return (
         <Layout>
 
@@ -16,21 +32,28 @@ const Chat = () => {
                     <div className="chat col-lg-4" style={{ height: "100%", overflowY: "auto" }} id="scroll-style">
                         {
                             contacts.map((contact) => (
-                                <Contact key={contact.id} name={contact.name} image_url={contact.image_url} last_message={contact.last_message} date={contact.date}/>
+                                <div key={contact.id} style={{cursor: "pointer"}} onClick={() => setUserId(contact.userId)}>
+                                    <Contact name={contact.name} image_url={contact.image_url} last_message={contact.last_message} date={contact.date} />
+                                </div>
                             ))
                         }
                     </div>
                     <div className="message col-lg-8 bg-white rounded-4" style={{ height: "100%" }} >
                         <div className="w-100 d-flex flex-column-reverse p-2" style={{ height: "90%", overflowY: "auto" }} id="scroll-style">
-                            {
-                                userChats[0].messages.map((message, index) => {
-                                    return message.type === "sent" ? (
-                                        <SenderMessage content={message.content} timestamp={message.timestamp} />
-                                    ) : (
-                                        <ReceiverMessage content={message.content} timestamp={message.timestamp} />
-                                    );
-                                })
+                            {!userId && <p>Welcome to Chat</p>}
+                            {userId &&
+                                userChats[userChats.findIndex((user) => userId === user.userId)]
+                                    .messages
+                                    .map((message, index) => {
+                                        return message.type === "sent" ? (
+                                            <SenderMessage key={index} content={message.content} timestamp={message.timestamp} />
+                                        ) : (
+                                            <ReceiverMessage key={index} content={message.content} timestamp={message.timestamp} />
+                                        );
+                                    })
+                                    .reverse()
                             }
+                            
                         </div>
                         <form className="form d-flex align-items-end justify-content-center ">
                             <div className="form-group mx-sm-3 mt-2 col-10">
@@ -75,14 +98,14 @@ const Chat = () => {
 
 export default Chat;
 
-interface ChatProps {
+interface ContactProps {
     name: string;
     image_url: string;
     last_message: string;
     date: string;
 }
 
-const Contact = ({ name, image_url, last_message, date }: ChatProps) => {
+const Contact = ({ name, image_url, last_message, date }: ContactProps) => {
     return (
         <div className="m-2 p-2 d-flex gap-2 bg-white rounded-4">
             <div className="d-flex justify-content-start align-items-center m-2"><Image src={image_url} alt="dp" width={40} height={40} className=" rounded-circle" /></div>
