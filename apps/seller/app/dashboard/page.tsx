@@ -65,7 +65,7 @@ export function Dashboard(props: DashboardProps) {
                 </h1>
                 <h4>"The Future Of Food"</h4>
                 <a href="/product-management" className="btn btn-primary mt-2 ms-1">
-                  Create Product
+                  Post Product
                 </a>
               </div>
             </div>

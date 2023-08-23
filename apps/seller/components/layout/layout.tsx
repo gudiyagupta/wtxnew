@@ -20,7 +20,7 @@ export function Layout(props: LayoutProps) {
       "icon": "bi bi-bag"
     },
     {
-      "pathname": "/sellers",
+      "pathname": "/users",
       "text": "User Management",
       "icon": "bi bi-shop"
     },
