@@ -23257,7 +23257,7 @@ input::-webkit-outer-spin-button {
   position: fixed;
   top: 70px;
   width: 280px;
-  z-index: 1200;
+  z-index: 1;
 }
 .navbar-vertical-nav .navbar-vertical .navbar-vertical-content {
   height: calc(100vh - 5.3125rem);
