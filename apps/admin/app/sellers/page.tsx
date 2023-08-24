@@ -1,4 +1,6 @@
 /* eslint-disable */
+"use client"
+
 import Header from 'apps/admin/components/header/header';
 import Layout from 'apps/admin/components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';

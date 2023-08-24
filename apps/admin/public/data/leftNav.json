@@ -15,6 +15,16 @@
     "icon": "bi bi-bag"
   },
   {
+    "pathname": "/return-refund",
+    "text": "Return/Refund",
+    "icon": "bi bi-bag"
+  },
+  {
+    "pathname": "/transactions",
+    "text": "Transaction",
+    "icon": "bi bi-credit-card"
+  },
+  {
     "pathname": "/sellers",
     "text": "Sellers/Vendors",
     "icon": "bi bi-shop"

@@ -89,10 +89,10 @@ export function TopNav(props: TopNavProps) {
                       </svg>
                     </a>
                   </div>
-                  <div data-simplebar="init" style={{ height: '250px;' }}>
+                  <div data-simplebar="init" style={{ height: '250px' }}>
                     <div
                       className="simplebar-wrapper"
-                      style={{ margin: '0px;' }}
+                      style={{ margin: '0px' }}
                     >
                       <div className="simplebar-height-auto-observer-wrapper">
                         <div className="simplebar-height-auto-observer"></div>
@@ -100,7 +100,7 @@ export function TopNav(props: TopNavProps) {
                       <div className="simplebar-mask">
                         <div
                           className="simplebar-offset"
-                          style={{ right: '0px', bottom: '0px;' }}
+                          style={{ right: '0px', bottom: '0px' }}
                         >
                           <div
                             className="simplebar-content-wrapper"
@@ -110,7 +110,7 @@ export function TopNav(props: TopNavProps) {
                           >
                             <div
                               className="simplebar-content"
-                              style={{ padding: '0px;' }}
+                              style={{ padding: '0px' }}
                             >
                               <ul className="list-group list-group-flush notification-list-scroll fs-6">
                                 <li className="list-group-item px-5 py-4 list-group-item-action active">

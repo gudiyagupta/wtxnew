@@ -1,4 +1,6 @@
 /* eslint-disable */
+"use client"
+
 import styles from './page.module.css';
 
 

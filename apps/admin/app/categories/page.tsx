@@ -1,4 +1,5 @@
 /* eslint-disable */
+"use client"
 import styles from './page.module.css';
 import Layout from 'apps/admin/components/layout/layout';
 import Header from 'apps/admin/components/header/header';
