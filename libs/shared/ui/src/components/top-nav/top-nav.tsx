@@ -250,7 +250,7 @@ export function TopNav(props: TopNavProps) {
                     </div>
                   </div>
                   <div className="border-top px-5 py-4 text-center">
-                    <a href="#!" className=" ">
+                    <a href="/notifications" className=" ">
                       View All
                     </a>
                   </div>
