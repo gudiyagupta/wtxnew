@@ -44,15 +44,15 @@ export function LeftNav(props: LeftNavProps) {
                 {
                   SideNav.map((data) =>
                   (
-                    <>
-                      <li className="nav-item ">
+                 
+                      <li key={data.pathname} className="nav-item ">
                         <Link className={`nav-link  ${pathname == data.pathname ? 'active' : ''}`} href={data.pathname}>
                           <div className="d-flex align-items-center">
                             <span className="nav-link-icon"> <i className={data?.icon} /></span>
                             <span className="nav-link-text">{data.text}</span>
                           </div>
                         </Link>
-                      </li></>
+                      </li>
 
                   ))
 

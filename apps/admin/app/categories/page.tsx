@@ -1,4 +1,5 @@
 /* eslint-disable */
+"use client"
 import styles from './page.module.css';
 import Layout from '../../../../libs/shared/ui/src/components/layout/layout'
 import TableHeader from 'apps/admin/components/table-header/table-header';

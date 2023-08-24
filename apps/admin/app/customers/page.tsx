@@ -1,4 +1,5 @@
 /* eslint-disable */
+"use client"
 import styles from './page.module.css';
 import Header from '../../../../libs/shared/ui/src/components/header/header'
 import Layout from '../../../../libs/shared/ui/src/components/layout/layout';
