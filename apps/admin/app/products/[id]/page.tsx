@@ -1,7 +1,6 @@
 "use client"
 /* eslint-disable */
-import Layout from '../../../../../libs/shared/ui/src/components/layout/layout';
-import styles from './page.module.css';
+import Layout from '../../../components/layout/layout';
 import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import { useState } from 'react';
 

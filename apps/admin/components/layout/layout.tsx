@@ -1,6 +1,6 @@
 /* eslint-disable */
-import LeftNav from '../left-nav/left-nav';
-import TopNav from '../top-nav/top-nav';
+import LeftNav from '../../../../libs/shared/ui/src/components/left-nav/left-nav';
+import TopNav from '../../../../libs/shared/ui/src/components/top-nav/top-nav';
 
 
 export interface LayoutProps {
@@ -8,7 +8,7 @@ export interface LayoutProps {
 }
 
 export function Layout(props: LayoutProps) {
-  const leftNavData=[
+  const leftNavData = [
     {
       "pathname": "/categories",
       "text": "Categories",
@@ -23,6 +23,16 @@ export function Layout(props: LayoutProps) {
       "pathname": "/orders",
       "text": "Orders",
       "icon": "bi bi-bag"
+    },
+    {
+      "pathname": "/return-refund",
+      "text": "Return/Refund",
+      "icon": "bi bi-bag"
+    },
+    {
+      "pathname": "/transactions",
+      "text": "Transaction",
+      "icon": "bi bi-credit-card"
     },
     {
       "pathname": "/sellers",
@@ -40,18 +50,24 @@ export function Layout(props: LayoutProps) {
       "icon": "bi bi-star"
     },
     {
+      "pathname": "/users",
+      "text": "User Management",
+      "icon": "bi bi-person-gear"
+    },
+    {
       "pathname": "/profile",
       "text": "Profile",
       "icon": "bi bi-person"
-    }
+    },
+   
   ]
   return (
     <>
       <TopNav />
       <div className="main-wrapper">
-      <LeftNav SideNav={leftNavData} />
+        <LeftNav SideNav={leftNavData} />
         <main className="main-content-wrapper">
-       <section className="container">{props.children}</section>
+          <section className="container">{props.children}</section>
         </main>
       </div>
     </>

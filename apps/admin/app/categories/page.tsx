@@ -1,18 +1,21 @@
 /* eslint-disable */
 "use client"
 import styles from './page.module.css';
-import Layout from '../../../../libs/shared/ui/src/components/layout/layout'
+import Layout from '../../components/layout/layout'
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import rows from "../../public/data/Table/categories.json";
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
 
 export interface CategoriesProps {
 }
 
 export function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Registered On', "Status", "Action"];
-  const options = ["Active", "Deactive"]
-  const router ={useRouter}
+  const options = ["Active", "Deactive"];
+  const router =useRouter()
+  const handleRowClick = () => {
+    router.push("/sub-categories/1");
+  };
   return (
     <Layout>
       <div className={styles['container']}>
@@ -86,8 +89,8 @@ export function Categories(props: CategoriesProps) {
                         </div>
                       </div>
                       <div className="modal-footer">
-                        <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="button" className="btn btn-primary">Save changes</button>
+                        <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                        <button type="button" className="btn btn-success">Save changes</button>
                       </div>
                     </div>
                   </div>
@@ -123,7 +126,7 @@ export function Categories(props: CategoriesProps) {
                     {
                       rows.map((rows) => (
                         <>
-                          <tr>
+                          <tr onClick={()=>handleRowClick()}>
                             <td>
                               <div className="form-check">
                                 <input className="form-check-input" type="checkbox" id="productOne" />
@@ -132,9 +135,9 @@ export function Categories(props: CategoriesProps) {
                               </div>
                             </td>
                             <td>
-                              <a href="#!"> <img src={rows.image} className="icon-shape icon-md" /></a>
+                              <img src={rows.image} className="icon-shape icon-md" />
                             </td>
-                            <td><a href="#" className="text-reset">{rows.productName}</a></td>
+                            <td>{rows.productName}</td>
                             <td>{rows.category}</td>
                             <td>{rows.price}</td>
                             <td>{rows.createdAt}</td>

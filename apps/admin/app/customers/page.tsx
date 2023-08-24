@@ -2,7 +2,7 @@
 "use client"
 import styles from './page.module.css';
 import Header from '../../../../libs/shared/ui/src/components/header/header'
-import Layout from '../../../../libs/shared/ui/src/components/layout/layout';
+import Layout from '../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Link from 'next/link';
 import rows from "../../public/data/Table/buyers.json";

@@ -1,5 +1,5 @@
 /* eslint-disable */
-import Layout from '../../../../libs/shared/ui/src/components/layout/layout';
+import Layout from '../../components/layout/layout';
 import Header from '../../../../libs/shared/ui/src/components/header/header';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import rows from "../../public/data/Table/review.json"

@@ -1,7 +1,7 @@
 "use client"
 /* eslint-disable */
 import Header from '../../../../../libs/shared/ui/src/components/header/header';
-import Layout from '../../../../../libs/shared/ui/src/components/layout/layout';
+import Layout from '../../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Table from 'apps/admin/components/table/table';
 import { useState } from 'react';
