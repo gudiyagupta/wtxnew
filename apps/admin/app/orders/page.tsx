@@ -114,7 +114,7 @@ export function Orders(props: OrdersProps) {
                       {
                         orders && orders.map((rows:any) => (
                           <>
-                            <tr>
+                            <tr key={rows.code}>
                               <td><a href="#" className="text-reset">{rows.code}</a></td>
                               <td>{rows.buyer.name}</td>
                               <td>
