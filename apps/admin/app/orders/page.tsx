@@ -11,6 +11,8 @@ import { useEffect, useState } from 'react';
 import * as queries from '../../../../src/graphql/queries'
 import { GraphQLQuery } from '@aws-amplify/api';
 
+
+// QUERIES
 export const searchOrders = /* GraphQL */ `
   query SearchOrders(
     $limit: Int

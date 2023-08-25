@@ -3,12 +3,39 @@
 import Layout from '../../../components/layout/layout';
 import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import { useState } from 'react';
+import { useParams } from 'next/navigation';
 
-/* eslint-disable-next-line */
+// QUERIES
+const getProduct = /* GraphQL */ `
+  query GetProduct($id: ID!) {
+    getProduct(id: $id) {
+      active
+      attributes
+      description
+      image
+      images
+      listPrice
+      tierPrice
+      unitPrice
+      seller {
+        name
+        email
+        address
+        profile
+        rating
+    }
+  }
+}
+`;
+// QUERIES END
 export interface IdProps { }
 
 export function Id(props: IdProps) {
   const [tab, setTab] = useState('details');
+  const params = useParams();
+  const Id =params.id
+ 
+  
   return (
     <Layout>
       <Header heading='Product Name' />

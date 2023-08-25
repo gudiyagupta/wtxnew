@@ -5,17 +5,117 @@ import Layout from '../../components/layout/layout'
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import rows from "../../public/data/Table/categories.json";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from 'react';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API, Amplify } from 'aws-amplify';
+import awsExports from '../../../../src/aws-exports';
 
+// QUERIES
+const searchProductCategories = /* GraphQL */ `
+query SearchProductCategories(
+  $filter: SearchableProductCategoryFilterInput
+  $sort: [SearchableProductCategorySortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableProductCategoryAggregationInput]
+) {
+  searchProductCategories(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      name
+      image
+      productSubCategories {
+        items {
+          name
+        }
+      }
+      id
+      products {
+        items {
+          name
+        }
+      }
+      createdAt
+      active
+    }
+  }
+}
+`;
+// QUERIES END
+type SearchProductCategoriesQuery = {
+  searchProductCategories?: {
+    __typename: "SearchableProductCategoryConnection",
+    items: Array<{
+      id: string,
+      name?: string | null,
+      image?: string | null,
+      active?: boolean | null,
+      createdAt: string,
+      total: number | null
+      productSubCategories: {
+        items: {
+          name: string
+        },
+
+      }
+      products: {
+        items: {
+          name: string
+        }
+      }
+    } | null>,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems: Array<{
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ({
+        __typename: "SearchableAggregateScalarResult",
+        value: number,
+      } | {
+        __typename: "SearchableAggregateBucketResult",
+        buckets?: Array<{
+          __typename: string,
+          key: string,
+          doc_count: number,
+        } | null> | null,
+      }
+      ) | null,
+    } | null>,
+  } | null,
+};
 export interface CategoriesProps {
 }
 
 export function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Registered On', "Status", "Action"];
   const options = ["Active", "Deactive"];
-  const router =useRouter()
+  const [categories, setCategories] = useState<any>();
+  const router = useRouter();
   const handleRowClick = () => {
     router.push("/sub-categories/1");
   };
+  useEffect(() => {
+    Amplify.configure(awsExports);
+    fetchCategories()
+  }, [])
+  const fetchCategories = async () => {
+    try {
+      const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
+        query: searchProductCategories,
+      })
+      setCategories(res?.data?.searchProductCategories?.items)
+    } catch (error) {
+      console.log("error", error)
+    }
+  }
   return (
     <Layout>
       <div className={styles['container']}>
@@ -124,9 +224,9 @@ export function Categories(props: CategoriesProps) {
                   </thead>
                   <tbody>
                     {
-                      rows.map((rows) => (
+                      categories?.map((data: any) => (
                         <>
-                          <tr onClick={()=>handleRowClick()}>
+                          <tr onClick={() => handleRowClick()}>
                             <td>
                               <div className="form-check">
                                 <input className="form-check-input" type="checkbox" id="productOne" />
@@ -135,33 +235,33 @@ export function Categories(props: CategoriesProps) {
                               </div>
                             </td>
                             <td>
-                              <img src={rows.image} className="icon-shape icon-md" />
+                              <img src={data?.image} className="icon-shape icon-md" />
                             </td>
-                            <td>{rows.productName}</td>
-                            <td>{rows.category}</td>
-                            <td>{rows.price}</td>
-                            <td>{rows.createdAt}</td>
-                            <td><div className="form-check form-switch">
-                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={rows.status==="Active"}/>
+                            <td>{data.name}</td>
+                            <td>{data?.products?.items?.length}</td>
+                            <td>{data?.productSubCategories?.items.length}</td>
+                            <td>{data?.createdAt}</td>
+                            <td onClick={(e) => e.stopPropagation()}><div className="form-check form-switch">
+                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active ==true} />
                             </div>
                             </td>
                             <td>
-                              <div className="dropdown">
+                              <div className="dropdown" onClick={(e) => e.stopPropagation()}>
                                 <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
                                   <i className="feather-icon icon-more-vertical fs-5" />
                                 </a>
-                                <ul className="dropdown-menu">
-                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${rows.id}`}><i className="bi bi-pencil me-3" />Edit</button></li>
-                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${rows.id}` + `${rows.productName}`}><i className="bi bi-trash3 me-3" />Delete</button></li>
+                                <ul className="dropdown-menu" >
+                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${data.id}`}><i className="bi bi-pencil me-3" />Edit</button></li>
+                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${data.id}` + `${data.name}`}><i className="bi bi-trash3 me-3" />Delete</button></li>
                                 </ul>
                                 {/* DELETE CATEGORY */}
-                                <div className="modal fade" id={`${rows.id}` + `${rows.productName}`} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                <div className="modal fade" id={`${data.id}` + `${data.name}`} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
                                       <div className="modal-body">
                                         <div className="row">
                                           <div className="col-lg-12 col-12 d-flex justify-content-center">
-                                            <h6>Are you sure you want to delete "{rows.productName}" from categories?</h6>
+                                            <h6>Are you sure you want to delete "{data.name}" from categories?</h6>
                                           </div>
                                         </div>
                                       </div>
@@ -172,13 +272,12 @@ export function Categories(props: CategoriesProps) {
                                     </div>
                                   </div>
                                 </div>
-
                                 {/* EDIT CATEGORY MODAL */}
-                                <div className="modal fade" id={rows.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                <div className="modal fade" id={data.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
                                       <div className="modal-header">
-                                        <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${rows.productName}`}</h5>
+                                        <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data.name}`}</h5>
                                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
                                         </button>
                                       </div>
@@ -187,7 +286,7 @@ export function Categories(props: CategoriesProps) {
                                           <div className="col-lg-12 col-12">
                                             <div className="mb-4 d-flex">
                                               <div className="position-relative">
-                                                <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={rows.image} alt="Image" />
+                                                <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={data.image} alt="Image" />
                                                 <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
                                                   <input type="file" className="file-input " />
                                                   <span className="icon-shape icon-sm rounded-circle bg-white">

@@ -1,3 +1,4 @@
+"use client"
 /* eslint-disable */
 import Layout from '../../components/layout/layout';
 import Header from '../../../../libs/shared/ui/src/components/header/header';
@@ -5,35 +6,115 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import rows from "../../public/data/Table/products.json"
 import styles from './page.module.css';
 import Link from 'next/link';
-
-
+import { useEffect, useState } from 'react';
+import { API, Amplify } from 'aws-amplify';
+import awsExports from '../../../../src/aws-exports';
+import { GraphQLQuery } from '@aws-amplify/api';
+// QUERIES
+const searchProducts = /* GraphQL */ `
+  query SearchProducts(
+    $filter: SearchableProductFilterInput
+    $sort: [SearchableProductSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableProductAggregationInput]
+  ) {
+    searchProducts(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        image
+        listPrice
+        unitPrice
+        tierPrice
+        active
+        createdAt
+        updatedAt
+        productCategory {
+          name
+        }
+      }
+    }
+  }
+`;
+// QUERIES END
+type SearchProductsQuery = {
+  searchProducts?:  {
+    items:  Array< {
+      id: string,
+      name?: string | null,
+      images?: string | null,
+      listPrice?: number | null,
+      unitPrice?: number | null,
+      tierPrice?: string | null,
+      active?: boolean | null,
+      createdAt: string,
+      productCategory:{
+        name:string
+      }
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
 export interface ProductsProps { }
 
 export function Products(props: ProductsProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
+  const[products, setProducts]=useState<any>()
+  useEffect(() => {
+    Amplify.configure(awsExports);
+    fetchProducts()
+  }, [])
+  const fetchProducts = async () => {
+    try {
+      const res = await API.graphql<GraphQLQuery<SearchProductsQuery>>({
+        query: searchProducts,
+      })
+      console.log("Products", res?.data?.searchProducts?.items);
+      setProducts(res?.data?.searchProducts?.items)
+    } catch (error) {
+      console.log("eror", error)
+    }
+  }
   return (
     <Layout>
       <div className={styles['container']}>
         <Header heading='Products'/>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
-            {/* card */}
             <div className="card h-100 card-lg">
               <TableHeader statusOptions={options} searchPlaceholder='Search Products' />
-              {/* card body */}
               <div className="card-body p-0">
                 <div className="table-responsive">
                   <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-light">
                       <tr>
-                        <th>
-                          <div className="form-check">
-                            <input className="form-check-input" type="checkbox" id="checkAll" />
-                            <label className="form-check-label" htmlFor="checkAll">
-                            </label>
-                          </div>
-                        </th>
                         {column.map((column) => (
                           <th key={column}>
                             {column}
@@ -42,33 +123,30 @@ export function Products(props: ProductsProps) {
                     </thead>
                     <tbody>
                       {
-                        rows.map((rows) => (
+                        products?.map((data:any) => (
                           <>
                             <tr>
                               <td>
-                                <div className="form-check">
-                                  <input className="form-check-input" type="checkbox" id="productOne" />
-                                  <label className="form-check-label" htmlFor="productOne">
-                                  </label>
-                                </div>
+                                <a href="#!"> <img src={data?.image} className="icon-shape icon-md" /></a>
                               </td>
+                              <td><a href="#" className="text-reset">{data?.name}</a></td>
+                              <td>{data?.productCategory?.name}</td>
                               <td>
-                                <a href="#!"> <img src={rows.image} className="icon-shape icon-md" /></a>
+                                { data.active ?
+                                (<span className="badge bg-light-primary text-dark-primary">Active</span>):
+                                (<span className="badge bg-light-danger text-dark-danger">Inactive</span>)
+}
                               </td>
-                              <td><a href="#" className="text-reset">{rows.productName}</a></td>
-                              <td>{rows.category}</td>
-                              <td>
-                                <span className={rows.statusClass}>{rows.status}</span>
+                              <td>{data?.listPrice}
                               </td>
-                              <td>{rows.price}</td>
-                              <td>{rows.createdAt}</td>
+                              <td>{data?.createdAt}</td>
                               <td>
                                 <div className="dropdown">
                                   <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i className="feather-icon icon-more-vertical fs-5" />
                                   </a>
                                   <ul className="dropdown-menu">
-                                    <li><Link className="dropdown-item" href={`/products/${rows?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                    <li><Link className="dropdown-item" href={`/products/${data?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
                                   </ul>
                                 </div>
 
@@ -77,7 +155,6 @@ export function Products(props: ProductsProps) {
                           </>
 
                         ))
-
                       }
                     </tbody>
                   </table>
