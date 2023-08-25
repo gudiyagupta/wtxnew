@@ -2,7 +2,7 @@ import styles from './table-header.module.css';
 
 /* eslint-disable-next-line */
 export interface TableHeaderProps {
-  searchPlaceholder: string;
+  searchPlaceholder?: string;
   statusOptions: string[];
 }
 

@@ -1,14 +1,22 @@
 
-
+/* eslint-disable */
 "use client"
 import { usePathname } from 'next/navigation';
-import leftNavData from '../../public/data/leftNav.json'
 import Link from 'next/link';
-/* eslint-disable-next-line */
-export interface LeftNavProps { }
 
+export interface LeftNavProps { 
+  SideNav:Array<Navdata>
+}
+interface Navdata
+{
+  pathname:string;
+  text:string;
+  icon:string
+}
 export function LeftNav(props: LeftNavProps) {
+  const {SideNav}=props
   const pathname = usePathname();
+
   return (
     <>
       <nav className="navbar-vertical-nav d-none d-xl-block ">
@@ -34,7 +42,7 @@ export function LeftNav(props: LeftNavProps) {
                 <li className="nav-item mt-6 mb-3">
                   <span className="nav-label">Store Managements</span></li>
                 {
-                  leftNavData.map((data) =>
+                  SideNav.map((data) =>
                   (
                  
                       <li key={data.pathname} className="nav-item ">

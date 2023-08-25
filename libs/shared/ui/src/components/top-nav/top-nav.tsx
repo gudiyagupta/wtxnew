@@ -1,7 +1,8 @@
+/* eslint-disable */
+
 "use client"
 import { Auth } from "aws-amplify";
 import { useRouter } from "next/navigation";
-/* eslint-disable-next-line */
 export interface TopNavProps { }
 
 export function TopNav(props: TopNavProps) {
@@ -249,7 +250,7 @@ export function TopNav(props: TopNavProps) {
                     </div>
                   </div>
                   <div className="border-top px-5 py-4 text-center">
-                    <a href="#!" className=" ">
+                    <a href="/notifications" className=" ">
                       View All
                     </a>
                   </div>
@@ -271,8 +272,8 @@ export function TopNav(props: TopNavProps) {
 
                 <div className="dropdown-menu dropdown-menu-end p-0">
                   <div className="lh-1 px-5 py-4 border-bottom">
-                    <h5 className="mb-1 h6">World Trade X Admin</h5>
-                    <small>admindemo@email.com</small>
+                    <h5 className="mb-1 h6">World Trade X Seller</h5>
+                    <small>Seller@email.com</small>
                   </div>
 
                   <ul className="list-unstyled px-2 py-3">

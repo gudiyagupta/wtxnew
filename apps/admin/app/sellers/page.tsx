@@ -1,14 +1,11 @@
 /* eslint-disable */
-"use client"
-
-import Header from 'apps/admin/components/header/header';
-import Layout from 'apps/admin/components/layout/layout';
+import Header from '../../../../libs/shared/ui/src/components/header/header';
+import Layout from '../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Link from 'next/link';
 import rows from "../../public/data/Table/sellers.json";
 import styles from './page.module.css';
 
-/* eslint-disable-next-line */
 export interface SellersProps { }
 
 export function Sellers(props: SellersProps) {

@@ -34,10 +34,10 @@
     "image": "https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg",
     "productName": "Soda",
     "category": "7",
-    "status": "Active",
+    "status": "Inactive",
     "price": "2",
     "createdAt": "27 Nov 2022",
-    "statusClass": "badge bg-light-primary text-dark-primary"
+    "statusClass": "badge bg-light-primary text-dark-danger"
   },
   {
     "id": "5",
@@ -54,10 +54,10 @@
     "image": "https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg",
     "productName": "Energy Drink",
     "category": "8",
-    "status": "Active",
+    "status": "Inactive",
     "price": "3",
     "createdAt": "29 Nov 2022",
-    "statusClass": "badge bg-light-primary text-dark-primary"
+    "statusClass": "badge bg-light-primary text-dark-danger"
   },
   {
     "id": "7",

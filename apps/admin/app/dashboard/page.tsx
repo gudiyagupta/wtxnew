@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable */
-import Layout from 'apps/admin/components/layout/layout';
+import Layout from '../../components/layout/layout';
 import styles from './page.module.css';
 import { useState } from 'react';
 import Chart from "react-apexcharts";
@@ -58,19 +58,12 @@ export function Dashboard(props: DashboardProps) {
       <div className={styles['container']}>
         <div className="row mb-8">
           <div className="col-md-12">
-          {(() => {
-        console.log('Rendered!'); // This will log every time the component is rendered
-        return null; // Make sure to return null to avoid rendering anything extra
-      })()}
             {/* card */}
             <div className="card bg-light border-0 rounded-4" style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
               <div className="card-body p-lg-12">
                 <h1>Welcome to World Trade X
                 </h1>
                 <h4>"The Future Of Food"</h4>
-                <a href="/add-categories" className="btn btn-primary mt-2 ms-1">
-                  Create Categories
-                </a>
               </div>
             </div>
           </div>

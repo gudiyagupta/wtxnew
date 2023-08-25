@@ -5,7 +5,6 @@ import { Amplify } from 'aws-amplify';
 import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
 import { useRouter } from 'next/navigation';
-
 import awsExports from '../../../src/aws-exports';
 Amplify.configure(awsExports);
 type AuthCallbackProps = {
