@@ -7,6 +7,31 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import rows from "../../public/data/Table/review.json"
 import styles from './page.module.css';
 import Link from 'next/link';
+import { API } from 'aws-amplify';
+import {useEffect} from 'react'
+
+export const searchOrders = /* GraphQL */ `
+  query SearchOrders(
+    $limit: Int
+    $from: Int
+  ) {
+    searchOrders(
+      limit: $limit
+      from: $from
+    ) {
+      items {
+        id
+        buyer {
+          name
+        }
+        orderDate
+        orderStatus
+        total
+      }
+      total
+    }
+  }
+`;
 
 /* eslint-disable-next-line */
 export interface ReviewsProps { }
@@ -14,6 +39,22 @@ export interface ReviewsProps { }
 export function Reviews(props: ReviewsProps) {
   const column = ['Product Name', 'Category', 'Comment', 'Rating', 'Created At', "Status", ""];
   const options = ["Active", "Deactive", "On Hold"]
+
+  useEffect(() =>{
+    fetchOrders()    
+  },[])
+
+  const fetchOrders = async() =>{
+    try {
+      const orders = await API.graphql({
+        query: searchOrders,
+      })
+      console.log("orders", orders)
+      
+    } catch (error) {
+        console.log("error", error)
+    }
+  }
   return (
     <Layout>
       <div className={styles['container']}>
