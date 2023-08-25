@@ -394,6 +394,7 @@ export enum NotificationType {
   OFFER = "OFFER",
   GENERAL = "GENERAL",
   ORDER = "ORDER",
+  CHAT = "CHAT",
 }
 
 

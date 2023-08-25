@@ -15,12 +15,15 @@ export const createProductCategory = /* GraphQL */ `
       active
       productSubCategories {
         nextToken
+        __typename
       }
       products {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -37,12 +40,15 @@ export const updateProductCategory = /* GraphQL */ `
       active
       productSubCategories {
         nextToken
+        __typename
       }
       products {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -59,12 +65,15 @@ export const deleteProductCategory = /* GraphQL */ `
       active
       productSubCategories {
         nextToken
+        __typename
       }
       products {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -87,12 +96,15 @@ export const createProductSubCategory = /* GraphQL */ `
         active
         createdAt
         updatedAt
+        __typename
       }
       products {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -115,12 +127,15 @@ export const updateProductSubCategory = /* GraphQL */ `
         active
         createdAt
         updatedAt
+        __typename
       }
       products {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -143,12 +158,15 @@ export const deleteProductSubCategory = /* GraphQL */ `
         active
         createdAt
         updatedAt
+        __typename
       }
       products {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -184,6 +202,7 @@ export const createOrder = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       sellerId
       seller {
@@ -205,6 +224,7 @@ export const createOrder = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       userId
       taxTotal
@@ -225,6 +245,7 @@ export const createOrder = /* GraphQL */ `
       deliveryInstructions
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -260,6 +281,7 @@ export const updateOrder = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       sellerId
       seller {
@@ -281,6 +303,7 @@ export const updateOrder = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       userId
       taxTotal
@@ -301,6 +324,7 @@ export const updateOrder = /* GraphQL */ `
       deliveryInstructions
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -336,6 +360,7 @@ export const deleteOrder = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       sellerId
       seller {
@@ -357,6 +382,7 @@ export const deleteOrder = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       userId
       taxTotal
@@ -377,6 +403,7 @@ export const deleteOrder = /* GraphQL */ `
       deliveryInstructions
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -408,6 +435,7 @@ export const createCart = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       items
       subTotal
@@ -418,6 +446,7 @@ export const createCart = /* GraphQL */ `
       createdAt
       updatedAt
       cartBuyerId
+      __typename
     }
   }
 `;
@@ -449,6 +478,7 @@ export const updateCart = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       items
       subTotal
@@ -459,6 +489,7 @@ export const updateCart = /* GraphQL */ `
       createdAt
       updatedAt
       cartBuyerId
+      __typename
     }
   }
 `;
@@ -490,6 +521,7 @@ export const deleteCart = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       items
       subTotal
@@ -500,6 +532,7 @@ export const deleteCart = /* GraphQL */ `
       createdAt
       updatedAt
       cartBuyerId
+      __typename
     }
   }
 `;
@@ -536,23 +569,29 @@ export const createBuyer = /* GraphQL */ `
         createdAt
         updatedAt
         cartBuyerId
+        __typename
       }
       rating
       orders {
         nextToken
+        __typename
       }
       users {
         nextToken
+        __typename
       }
       chats {
         nextToken
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
       buyerCartId
+      __typename
     }
   }
 `;
@@ -589,23 +628,29 @@ export const updateBuyer = /* GraphQL */ `
         createdAt
         updatedAt
         cartBuyerId
+        __typename
       }
       rating
       orders {
         nextToken
+        __typename
       }
       users {
         nextToken
+        __typename
       }
       chats {
         nextToken
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
       buyerCartId
+      __typename
     }
   }
 `;
@@ -642,23 +687,29 @@ export const deleteBuyer = /* GraphQL */ `
         createdAt
         updatedAt
         cartBuyerId
+        __typename
       }
       rating
       orders {
         nextToken
+        __typename
       }
       users {
         nextToken
+        __typename
       }
       chats {
         nextToken
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
       buyerCartId
+      __typename
     }
   }
 `;
@@ -686,21 +737,27 @@ export const createSeller = /* GraphQL */ `
       bank
       products {
         nextToken
+        __typename
       }
       orders {
         nextToken
+        __typename
       }
       users {
         nextToken
+        __typename
       }
       chats {
         nextToken
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -728,21 +785,27 @@ export const updateSeller = /* GraphQL */ `
       bank
       products {
         nextToken
+        __typename
       }
       orders {
         nextToken
+        __typename
       }
       users {
         nextToken
+        __typename
       }
       chats {
         nextToken
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -770,21 +833,27 @@ export const deleteSeller = /* GraphQL */ `
       bank
       products {
         nextToken
+        __typename
       }
       orders {
         nextToken
+        __typename
       }
       users {
         nextToken
+        __typename
       }
       chats {
         nextToken
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -834,6 +903,7 @@ export const createProduct = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       productCategoryId
       productCategory {
@@ -844,6 +914,7 @@ export const createProduct = /* GraphQL */ `
         active
         createdAt
         updatedAt
+        __typename
       }
       productSubCategoryId
       productSubCategory {
@@ -854,12 +925,15 @@ export const createProduct = /* GraphQL */ `
         productCategoryId
         createdAt
         updatedAt
+        __typename
       }
       feedbacks {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -909,6 +983,7 @@ export const updateProduct = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       productCategoryId
       productCategory {
@@ -919,6 +994,7 @@ export const updateProduct = /* GraphQL */ `
         active
         createdAt
         updatedAt
+        __typename
       }
       productSubCategoryId
       productSubCategory {
@@ -929,12 +1005,15 @@ export const updateProduct = /* GraphQL */ `
         productCategoryId
         createdAt
         updatedAt
+        __typename
       }
       feedbacks {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -984,6 +1063,7 @@ export const deleteProduct = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       productCategoryId
       productCategory {
@@ -994,6 +1074,7 @@ export const deleteProduct = /* GraphQL */ `
         active
         createdAt
         updatedAt
+        __typename
       }
       productSubCategoryId
       productSubCategory {
@@ -1004,12 +1085,15 @@ export const deleteProduct = /* GraphQL */ `
         productCategoryId
         createdAt
         updatedAt
+        __typename
       }
       feedbacks {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1047,6 +1131,7 @@ export const createProductFeedback = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
+        __typename
       }
       buyerUserId
       buyerUser {
@@ -1056,6 +1141,7 @@ export const createProductFeedback = /* GraphQL */ `
         role
         createdAt
         updatedAt
+        __typename
       }
       seller {
         id
@@ -1076,6 +1162,7 @@ export const createProductFeedback = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       comment
       rating
@@ -1083,6 +1170,7 @@ export const createProductFeedback = /* GraphQL */ `
       createdAt
       updatedAt
       productFeedbackSellerId
+      __typename
     }
   }
 `;
@@ -1120,6 +1208,7 @@ export const updateProductFeedback = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
+        __typename
       }
       buyerUserId
       buyerUser {
@@ -1129,6 +1218,7 @@ export const updateProductFeedback = /* GraphQL */ `
         role
         createdAt
         updatedAt
+        __typename
       }
       seller {
         id
@@ -1149,6 +1239,7 @@ export const updateProductFeedback = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       comment
       rating
@@ -1156,6 +1247,7 @@ export const updateProductFeedback = /* GraphQL */ `
       createdAt
       updatedAt
       productFeedbackSellerId
+      __typename
     }
   }
 `;
@@ -1193,6 +1285,7 @@ export const deleteProductFeedback = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
+        __typename
       }
       buyerUserId
       buyerUser {
@@ -1202,6 +1295,7 @@ export const deleteProductFeedback = /* GraphQL */ `
         role
         createdAt
         updatedAt
+        __typename
       }
       seller {
         id
@@ -1222,6 +1316,7 @@ export const deleteProductFeedback = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       comment
       rating
@@ -1229,6 +1324,7 @@ export const deleteProductFeedback = /* GraphQL */ `
       createdAt
       updatedAt
       productFeedbackSellerId
+      __typename
     }
   }
 `;
@@ -1247,18 +1343,23 @@ export const createUser = /* GraphQL */ `
       deleted
       buyers {
         nextToken
+        __typename
       }
       sellers {
         nextToken
+        __typename
       }
       devices {
         nextToken
+        __typename
       }
       notifications {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1277,18 +1378,23 @@ export const updateUser = /* GraphQL */ `
       deleted
       buyers {
         nextToken
+        __typename
       }
       sellers {
         nextToken
+        __typename
       }
       devices {
         nextToken
+        __typename
       }
       notifications {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1307,18 +1413,23 @@ export const deleteUser = /* GraphQL */ `
       deleted
       buyers {
         nextToken
+        __typename
       }
       sellers {
         nextToken
+        __typename
       }
       devices {
         nextToken
+        __typename
       }
       notifications {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1349,6 +1460,7 @@ export const createSellerUser = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       userId
       user {
@@ -1361,10 +1473,12 @@ export const createSellerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       role
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1395,6 +1509,7 @@ export const updateSellerUser = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       userId
       user {
@@ -1407,10 +1522,12 @@ export const updateSellerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       role
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1441,6 +1558,7 @@ export const deleteSellerUser = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       userId
       user {
@@ -1453,10 +1571,12 @@ export const deleteSellerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       role
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1489,6 +1609,7 @@ export const createBuyerUser = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       userId
       user {
@@ -1501,13 +1622,16 @@ export const createBuyerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       role
       productFeedbacks {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1540,6 +1664,7 @@ export const updateBuyerUser = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       userId
       user {
@@ -1552,13 +1677,16 @@ export const updateBuyerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       role
       productFeedbacks {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1591,6 +1719,7 @@ export const deleteBuyerUser = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       userId
       user {
@@ -1603,13 +1732,16 @@ export const deleteBuyerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       role
       productFeedbacks {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1629,6 +1761,7 @@ export const createUserDevice = /* GraphQL */ `
       arn
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1648,6 +1781,7 @@ export const updateUserDevice = /* GraphQL */ `
       arn
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1667,6 +1801,7 @@ export const deleteUserDevice = /* GraphQL */ `
       arn
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1692,6 +1827,7 @@ export const createNotification = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       title
       message
@@ -1699,6 +1835,7 @@ export const createNotification = /* GraphQL */ `
       read
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1724,6 +1861,7 @@ export const updateNotification = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       title
       message
@@ -1731,6 +1869,7 @@ export const updateNotification = /* GraphQL */ `
       read
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1756,6 +1895,7 @@ export const deleteNotification = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       title
       message
@@ -1763,6 +1903,7 @@ export const deleteNotification = /* GraphQL */ `
       read
       createdAt
       updatedAt
+      __typename
     }
   }
 `;
@@ -1795,6 +1936,7 @@ export const createChat = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       sellerId
       seller {
@@ -1816,6 +1958,7 @@ export const createChat = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       message {
         id
@@ -1829,13 +1972,16 @@ export const createChat = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
       chatMessageId
+      __typename
     }
   }
 `;
@@ -1868,6 +2014,7 @@ export const updateChat = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       sellerId
       seller {
@@ -1889,6 +2036,7 @@ export const updateChat = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       message {
         id
@@ -1902,13 +2050,16 @@ export const updateChat = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
       chatMessageId
+      __typename
     }
   }
 `;
@@ -1941,6 +2092,7 @@ export const deleteChat = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
+        __typename
       }
       sellerId
       seller {
@@ -1962,6 +2114,7 @@ export const deleteChat = /* GraphQL */ `
         bank
         createdAt
         updatedAt
+        __typename
       }
       message {
         id
@@ -1975,13 +2128,16 @@ export const deleteChat = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
+        __typename
       }
       messages {
         nextToken
+        __typename
       }
       createdAt
       updatedAt
       chatMessageId
+      __typename
     }
   }
 `;
@@ -2000,6 +2156,7 @@ export const createMessage = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
+        __typename
       }
       sellerId
       buyerId
@@ -2015,6 +2172,7 @@ export const createMessage = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
+        __typename
       }
       sender {
         id
@@ -2026,6 +2184,7 @@ export const createMessage = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       content
       media
@@ -2034,6 +2193,7 @@ export const createMessage = /* GraphQL */ `
       updatedAt
       messageParentMessageId
       messageSenderId
+      __typename
     }
   }
 `;
@@ -2052,6 +2212,7 @@ export const updateMessage = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
+        __typename
       }
       sellerId
       buyerId
@@ -2067,6 +2228,7 @@ export const updateMessage = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
+        __typename
       }
       sender {
         id
@@ -2078,6 +2240,7 @@ export const updateMessage = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       content
       media
@@ -2086,6 +2249,7 @@ export const updateMessage = /* GraphQL */ `
       updatedAt
       messageParentMessageId
       messageSenderId
+      __typename
     }
   }
 `;
@@ -2104,6 +2268,7 @@ export const deleteMessage = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
+        __typename
       }
       sellerId
       buyerId
@@ -2119,6 +2284,7 @@ export const deleteMessage = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
+        __typename
       }
       sender {
         id
@@ -2130,6 +2296,7 @@ export const deleteMessage = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
+        __typename
       }
       content
       media
@@ -2138,6 +2305,7 @@ export const deleteMessage = /* GraphQL */ `
       updatedAt
       messageParentMessageId
       messageSenderId
+      __typename
     }
   }
 `;
