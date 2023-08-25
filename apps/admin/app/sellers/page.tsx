@@ -1,16 +1,94 @@
 /* eslint-disable */
+"use client"
 import Header from '../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Link from 'next/link';
 import rows from "../../public/data/Table/sellers.json";
 import styles from './page.module.css';
+import { useEffect, useState } from 'react';
+import { API } from 'aws-amplify';
+import { Amplify } from 'aws-amplify';
+import awsExports from '../../../../src/aws-exports';
+import Image from 'next/image';
+import noimage from '../../../../libs/shared/noimage.jpg'
 
-export interface SellersProps { }
+const searchSellersQuery = `
+  query SearchSellers(
+    $filter: SearchableSellerFilterInput
+    $sort: [SearchableSellerSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+  ) {
+    searchSellers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+    ) {
+      items {
+        id
+        name
+        image
+        active
+        email
+        createdAt
+        phone
+      }
+      total
+    }
+  }
+`;
+
+interface SellersProps { }
+interface Seller {
+  id: string
+  image?: string | null;
+  name?: string;
+  email?: string;
+  phone?: string;
+  createdAt: string;
+  active?: boolean | undefined;
+  // Add other properties as needed
+}
 
 export function Sellers(props: SellersProps) {
-  const column = ['Image', 'Seller Email', 'Seller Number', 'Status', 'Seller Name', 'Registered On', "Action"];
+  const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Status', "Action"];
   const options = ["Active", "Deactive", "On Hold"]
+
+  const [sellers, setSellers] = useState<Seller[]>()
+  const [totalSellers, setTotalSellers] = useState<number>(0)
+
+  useEffect(() =>{
+    Amplify.configure(awsExports);
+    fetchCustomers();
+  }, [])
+
+  // useEffect(() =>{
+  //   console.log("sellers", sellers)
+  // }, [sellers])
+
+  const fetchCustomers = async() => {
+    try {
+      const res:any = await API.graphql({
+        query: searchSellersQuery,
+        variables: {limit: 10, from: 0}
+      })
+
+      setSellers(res?.data?.searchSellers?.items)
+      setTotalSellers(res?.data?.searchSellers?.total)
+    } catch (error) {
+      console.log("error", error)
+    }
+  }
+
+  const sellerStatus : { [key: string]: string } = {
+    true: "Active",
+    false: "Inactive",
+  }
+
   return (
     <Layout>
       <div className={styles['container']}>
@@ -26,13 +104,6 @@ export function Sellers(props: SellersProps) {
                   <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-light">
                       <tr>
-                        <th>
-                          <div className="form-check">
-                            <input className="form-check-input" type="checkbox" id="checkAll" />
-                            <label className="form-check-label" htmlFor="checkAll">
-                            </label>
-                          </div>
-                        </th>
                         {column.map((column) => (
                           <th key={column}>
                             {column}
@@ -41,26 +112,19 @@ export function Sellers(props: SellersProps) {
                     </thead>
                     <tbody>
                       {
-                        rows.map((rows) => (
+                        sellers && sellers.map((rows: Seller) => (
                           <>
                             <tr>
                               <td>
-                                <div className="form-check">
-                                  <input className="form-check-input" type="checkbox" id="productOne" />
-                                  <label className="form-check-label" htmlFor="productOne">
-                                  </label>
-                                </div>
+                                {rows.image ? <Image src={rows.image} width={40} height={40} alt="Seller Image"/> : <Image src={noimage.src} width={40} height={40} alt="Seller Image"/>}
                               </td>
-                              <td>
-                                <a href="#!"> <img src={rows.image} className="icon-shape icon-md" /></a>
-                              </td>
-                              <td><a href="#" className="text-reset">{rows.productName}</a></td>
-                              <td>{rows.category}</td>
-                              <td>
-                                <span className={rows.statusClass}>{rows.status}</span>
-                              </td>
-                              <td>{rows.price}</td>
+                              <td>{rows.name}</td>
+                              <td>{rows.email}</td>
+                              <td>{rows.phone}</td>
                               <td>{rows.createdAt}</td>
+                              <td>
+                                <span>{rows?.active?.toString() ? sellerStatus?.[rows?.active.toString()] : "New"}</span>
+                              </td>
                               <td>
                                 <div className="dropdown">
                                   <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
@@ -74,16 +138,14 @@ export function Sellers(props: SellersProps) {
                               </td>
                             </tr>
                           </>
-
                         ))
-
                       }
                     </tbody>
                   </table>
                 </div>
               </div>
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing 1 to 8 of 12 entries</span>
+                <span>Showing 1 to 8 of {totalSellers} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
                     <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
