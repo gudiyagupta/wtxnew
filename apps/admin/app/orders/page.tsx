@@ -4,12 +4,13 @@ import Header from '../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Link from 'next/link';
-import rows from "../../public/data/Table/orders.json";
 import styles from './page.module.css';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
-import * as queries from '../../../../src/graphql/queries'
 import { GraphQLQuery } from '@aws-amplify/api';
+import { Amplify } from 'aws-amplify';
+import awsExports from '../../../../src/aws-exports';
+
 
 
 // QUERIES
@@ -43,15 +44,15 @@ type SearchOrdersQueryVariables = {
 };
 
 type SearchOrdersQuery = {
-  searchOrders?:  {
-    items:  Array< {
-        id: string,
-        buyer?:  {
-          name?: string
-        } | null,
-        orderDate?: string,
-        orderStatus?: string
-    } | null >,
+  searchOrders?: {
+    items: Array<{
+      id: string,
+      buyer?: {
+        name?: string
+      } | null,
+      orderDate?: string,
+      orderStatus?: string
+    } | null>,
     total?: number | null
   } | null,
 };
@@ -62,25 +63,29 @@ export interface OrdersProps { }
 
 export function Orders(props: OrdersProps) {
 
+  const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At', "Action"];
+  const options = ["Active", "Deactive", "On Hold"]
+
   const [orders, setOrders] = useState<any>()
   const [totalOrders, setTotalOrders] = useState<any>(0)
-  let limit = 10;
-  let from = 0;
   const [currentPage, setCurrentPage] = useState<number>(0)
+  const [limit, setLimit] = useState(10);
+  const [from, setFrom] = useState(0);
 
-  useEffect(() =>{
+  useEffect(() => {
+    Amplify.configure(awsExports);
     fetchOrders()
-  },[])
+  }, [])
 
-  useEffect(() =>{
-    console.log("orders", orders)
-  },[orders])
+  useEffect(() => {
+    fetchOrders()
+  }, [from])
 
-  const fetchOrders = async() =>{
+  const fetchOrders = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: {limit: 10, from:0}
+        variables: { limit, from }
       })
       setOrders(res.data?.searchOrders?.items)
       setTotalOrders(res.data?.searchOrders?.total)
@@ -89,8 +94,20 @@ export function Orders(props: OrdersProps) {
     }
   }
 
-  const column = [ 'Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At', "Action"];
-  const options = ["Active", "Deactive", "On Hold"]
+  const prevPage = () =>{
+    if(from - limit > 0){
+      setFrom(from - limit)
+    }else{
+      setFrom(0)
+    }
+  }
+
+  const nextPage = () =>{
+    if(from + limit < totalOrders){
+      setFrom(from + limit)
+    }
+  }
+
   return (
     <Layout>
       <div className={styles['container']}>
@@ -114,7 +131,7 @@ export function Orders(props: OrdersProps) {
                     </thead>
                     <tbody>
                       {
-                        orders && orders.map((rows:any) => (
+                        orders && orders.map((rows: any) => (
                           <>
                             <tr key={rows.code}>
                               <td><a href="#" className="text-reset">{rows.code}</a></td>
@@ -144,16 +161,11 @@ export function Orders(props: OrdersProps) {
                 </div>
               </div>
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing 1 to 8 of 12 entries</span>
+                <span>Showing {from + 1} to {from+limit} of {totalOrders} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
-                    <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
-                    {
-                      Array.from({ length: totalOrders/limit }, (_, index) => (
-                        <li className="page-item"><a className={`page-link ${currentPage === index ? "active" : ""}`} href="#!">{index+1}</a></li>
-                        ))  
-                      }
-                      <li className="page-item"><a className="page-link" href="#!">Next</a></li>
+                    <li onClick={prevPage} className={`page-item primary ${from - limit < 0 ? "disabled" : ""}`}><a className="page-link">Previous</a></li>
+                    <li onClick={nextPage} className={`page-item primary ${from + limit > totalOrders ? "disabled" : ""}`}><a className="page-link">Next</a></li>
                   </ul>
                 </nav>
               </div>
