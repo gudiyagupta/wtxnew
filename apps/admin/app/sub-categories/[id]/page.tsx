@@ -1,21 +1,70 @@
+"use client"
 /* eslint-disable*/
 import Layout from 'apps/admin/components/layout/layout';
-import styles from './page.module.css';
 import TableHeader from 'apps/admin/components/table-header/table-header';
-import rows from "../../../public/data/Table/categories.json";
+import { useParams } from 'next/navigation';
+import { useState,useEffect } from 'react';
+import awsExports from '../../../../../src/aws-exports';
+import { API, Amplify } from 'aws-amplify';
+// QUERIES START
+export const getProductCategory = /* GraphQL */ `
+query GetProductCategory($id: ID!) {
+  getProductCategory(id: $id) {
+    id
+    name
+    productSubCategories {
+      items {
+        name
+        image
+        id
+        createdAt
+        active
+        updatedAt
+      }
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`;
+// QUERIES END
+
 
 export interface IdProps {}
 
 export function Id(props: IdProps) {
   const column = ['Image', 'Category', 'Subcategory Name', "Status", "Action"];
+  const [subcategories,setSubcategories]=useState<any>();
+  const [category,setCategory]=useState<any>();
   const options = ["Active", "Deactive"];
+  const params = useParams();
+  const Id = params.id
+  console.log(Id);
+  useEffect(() => {
+    Amplify.configure(awsExports);
+    fetchSubcategory()
+  }, [])
+  const fetchSubcategory = async () => {
+    try {
+      const res: any = await API.graphql({
+        query: getProductCategory,
+        variables: { id: Id }
+      })
+      console.log(res.data.getProductCategory.name);
+      setCategory(res.data.getProductCategory);
+      setSubcategories(res.data.getProductCategory.productSubCategories.items)
+    } catch (error) {
+      console.log("error", error)
+    }
+  }
   return (
     <Layout>
 <div className="row mb-8">
           <div className="col-md-12">
             <div className="d-md-flex justify-content-between align-items-center">
               <div>
-                <h2>Name of Category</h2>
+                <h2>{category?.name}</h2>
               </div>
               <div>
                 <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
@@ -76,13 +125,6 @@ export function Id(props: IdProps) {
                 <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
                   <thead className="bg-light">
                     <tr>
-                      <th>
-                        <div className="form-check">
-                          <input className="form-check-input" type="checkbox" id="checkAll" />
-                          <label className="form-check-label" htmlFor="checkAll">
-                          </label>
-                        </div>
-                      </th>
                       {column.map((column) => (
                         <th key={column}>
                           {column}
@@ -91,24 +133,18 @@ export function Id(props: IdProps) {
                   </thead>
                   <tbody>
                     {
-                      rows.map((rows) => (
+                      subcategories?.map((data:any) => (
                         <>
                           <tr>
+                       
                             <td>
-                              <div className="form-check">
-                                <input className="form-check-input" type="checkbox" id="productOne" />
-                                <label className="form-check-label" htmlFor="productOne">
-                                </label>
-                              </div>
+                              <img src={data?.image} className="icon-shape icon-md" />
                             </td>
-                            <td>
-                              <img src={rows.image} className="icon-shape icon-md" />
-                            </td>
-                            <td>{rows.productName}</td>
-                            <td>{rows.productName}</td>
+                            <td>{category?.name}</td>
+                            <td>{data?.name}</td>
                             
                             <td><div className="form-check form-switch">
-                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={rows.status==="Active"}/>
+                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active==="Active"}/>
                             </div>
                             </td>
                             <td>
@@ -117,17 +153,17 @@ export function Id(props: IdProps) {
                                   <i className="feather-icon icon-more-vertical fs-5" />
                                 </a>
                                 <ul className="dropdown-menu">
-                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${rows.id}`}><i className="bi bi-pencil me-3" />Edit</button></li>
-                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${rows.id}` + `${rows.productName}`}><i className="bi bi-trash3 me-3" />Delete</button></li>
+                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${data?.id}`}><i className="bi bi-pencil me-3" />Edit</button></li>
+                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${data?.id}` + `${data?.name}`}><i className="bi bi-trash3 me-3" />Delete</button></li>
                                 </ul>
                                 {/* DELETE CATEGORY */}
-                                <div className="modal fade" id={`${rows.id}` + `${rows.productName}`} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                <div className="modal fade" id={`${data?.id}` + `${data?.name}`} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
                                       <div className="modal-body">
                                         <div className="row">
                                           <div className="col-lg-12 col-12 d-flex justify-content-center">
-                                            <h6>Are you sure you want to delete "{rows.productName}" from categories?</h6>
+                                            <h6>Are you sure you want to delete "{data?.name}" from subcategories?</h6>
                                           </div>
                                         </div>
                                       </div>
@@ -140,11 +176,11 @@ export function Id(props: IdProps) {
                                 </div>
 
                                 {/* EDIT CATEGORY MODAL */}
-                                <div className="modal fade" id={rows.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                <div className="modal fade" id={data?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
                                       <div className="modal-header">
-                                        <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${rows.productName}`}</h5>
+                                        <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data?.name}`}</h5>
                                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
                                         </button>
                                       </div>
@@ -153,7 +189,7 @@ export function Id(props: IdProps) {
                                           <div className="col-lg-12 col-12">
                                             <div className="mb-4 d-flex">
                                               <div className="position-relative">
-                                                <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={rows.image} alt="Image" />
+                                                <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={data?.image} alt="Image" />
                                                 <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
                                                   <input type="file" className="file-input " />
                                                   <span className="icon-shape icon-sm rounded-circle bg-white">

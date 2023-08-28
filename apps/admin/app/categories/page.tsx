@@ -3,7 +3,6 @@
 import styles from './page.module.css';
 import Layout from '../../components/layout/layout'
 import TableHeader from 'apps/admin/components/table-header/table-header';
-import rows from "../../public/data/Table/categories.json";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from 'react';
 import { GraphQLQuery } from '@aws-amplify/api';
@@ -99,15 +98,12 @@ export function Categories(props: CategoriesProps) {
   const options = ["Active", "Deactive"];
   const [categories, setCategories] = useState<any>();
   const router = useRouter();
-  const handleRowClick = () => {
-    router.push("/sub-categories/1");
-  };
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchCategories()
   }, [])
   const fetchCategories = async () => {
-    try {
+    try { 
       const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
         query: searchProductCategories,
       })
@@ -116,6 +112,9 @@ export function Categories(props: CategoriesProps) {
       console.log("error", error)
     }
   }
+  const handleRowClick = (categoryId: string) => {
+    router.push(`/sub-categories/${categoryId}`);
+  };
   return (
     <Layout>
       <div className={styles['container']}>
@@ -206,16 +205,9 @@ export function Categories(props: CategoriesProps) {
             <TableHeader statusOptions={options} searchPlaceholder='Search Categories' />
             <div className="card-body p-0">
               <div className="table-responsive">
-                <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                <table className="table table-centered table-hover text-nowrap table-borderless mb-0">
                   <thead className="bg-light">
                     <tr>
-                      <th>
-                        <div className="form-check">
-                          <input className="form-check-input" type="checkbox" id="checkAll" />
-                          <label className="form-check-label" htmlFor="checkAll">
-                          </label>
-                        </div>
-                      </th>
                       {column.map((column) => (
                         <th key={column}>
                           {column}
@@ -226,14 +218,7 @@ export function Categories(props: CategoriesProps) {
                     {
                       categories?.map((data: any) => (
                         <>
-                          <tr onClick={() => handleRowClick()}>
-                            <td>
-                              <div className="form-check">
-                                <input className="form-check-input" type="checkbox" id="productOne" />
-                                <label className="form-check-label" htmlFor="productOne">
-                                </label>
-                              </div>
-                            </td>
+                          <tr onClick={() => handleRowClick(data?.id)}>
                             <td>
                               <img src={data?.image} className="icon-shape icon-md" />
                             </td>

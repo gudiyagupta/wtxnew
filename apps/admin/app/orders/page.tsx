@@ -154,7 +154,6 @@ export function Orders(props: OrdersProps) {
                             </tr>
                           </>
                         ))
-
                       }
                     </tbody>
                   </table>
