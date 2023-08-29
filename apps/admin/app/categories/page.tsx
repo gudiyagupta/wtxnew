@@ -44,6 +44,7 @@ query SearchProductCategories(
       createdAt
       active
     }
+    total
   }
 }
 `;
@@ -97,17 +98,28 @@ export function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Registered On', "Status", "Action"];
   const options = ["Active", "Deactive"];
   const [categories, setCategories] = useState<any>();
+  const [totalCategories, setTotalCategories] = useState<any>(0)
+  const [currentPage, setCurrentPage] = useState<number>(0)
+  const [limit, setLimit] = useState(10);
+  const [from, setFrom] = useState(0);
   const router = useRouter();
+
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchCategories()
   }, [])
+
+  useEffect(() => {
+    fetchCategories()
+  }, [from])
   const fetchCategories = async () => {
     try { 
-      const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
+      const res:any = await API.graphql({
         query: searchProductCategories,
+        variables: { limit, from }
       })
       setCategories(res?.data?.searchProductCategories?.items)
+      setTotalCategories(res.data?.searchProductCategories?.total)
     } catch (error) {
       console.log("error", error)
     }
@@ -115,6 +127,20 @@ export function Categories(props: CategoriesProps) {
   const handleRowClick = (categoryId: string) => {
     router.push(`/sub-categories/${categoryId}`);
   };
+
+  const prevPage = () =>{
+    if(from - limit > 0){
+      setFrom(from - limit)
+    }else{
+      setFrom(0)
+    }
+  }
+
+  const nextPage = () =>{
+    if(from + limit < totalCategories){
+      setFrom(from + limit)
+    }
+  }
   return (
     <Layout>
       <div className={styles['container']}>
@@ -311,17 +337,14 @@ export function Categories(props: CategoriesProps) {
               </div>
             </div>
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-              <span>Showing 1 to 8 of 12 entries</span>
-              <nav className="mt-2 mt-md-0">
-                <ul className="pagination mb-0 ">
-                  <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
-                  <li className="page-item"><a className="page-link active" href="#!">1</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">2</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">3</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">Next</a></li>
-                </ul>
-              </nav>
-            </div>
+                <span>Showing {from + 1} to {from+limit} of {totalCategories} entries</span>
+                <nav className="mt-2 mt-md-0">
+                  <ul className="pagination mb-0 ">
+                    <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                    <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalCategories ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                  </ul>
+                </nav>
+              </div>
           </div>
         </div>
       </div>
