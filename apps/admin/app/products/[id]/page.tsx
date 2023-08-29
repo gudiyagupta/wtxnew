@@ -36,37 +36,6 @@ const getProduct = /* GraphQL */ `
 }
 `;
 // QUERIES END
-type GetProductQuery = {
-  getProduct?: {
-    id: string,
-    name?: string | null,
-    description?: string | null,
-    image?: string | null,
-    images?: string | null,
-    documents?: string | null,
-    listPrice?: number | null,
-    unitPrice?: number | null,
-    tierPrice?: string | null,
-    attributes?: string | null,
-    active?: boolean | null,
-    verified?: boolean | null,
-    rating?: number | null,
-    stock?: number | null,
-    sellerId: string,
-    seller?: {
-      id: string,
-      name?: string | null,
-      profile?: string | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      rating?: number | null,
-    } | null,
-    createdAt: string,
-    updatedAt: string,
-  } | null,
-};
 export interface IdProps { }
 
 export function Id(props: IdProps) {
