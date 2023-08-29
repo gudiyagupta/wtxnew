@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
+import moment from 'moment';
 
 
 const searchOrders = /* GraphQL */ `
@@ -85,6 +86,13 @@ export function Orders(props: OrdersProps) {
         query: searchOrders,
         variables: { limit, from }
       })
+
+      res.data?.searchOrders?.items.forEach((item) => {
+        if(item?.orderDate){
+          item.orderDate = (moment(item?.orderDate).local().format("D-MMM-YY, HH:mm")).toString();
+        }
+      })
+
       setOrders(res.data?.searchOrders?.items)
       setTotalOrders(res.data?.searchOrders?.total)
     } catch (error) {
@@ -104,6 +112,19 @@ export function Orders(props: OrdersProps) {
     if(from + limit < totalOrders){
       setFrom(from + limit)
     }
+  }
+
+  const orderStatusBadge:any = {
+    OPEN : {name: "Open", orderCSS: "badge bg-light-warning text-dark"},
+    READY_FOR_PICKUP :  {name: "Ready for Pick-up", orderCSS: "badge bg-gray-200 text-dark"},
+    IN_TRANSIT:  {name: "In-transit", orderCSS: "badge bg-gray-200 text-dark"},
+    DELIVERED:  {name: "Delivered", orderCSS: "badge bg-light-success text-dark"},
+    RETURN_REQUESTED :  {name: "Return Requested", orderCSS: "badge bg-light-info text-dark"},
+    RETURN_ACCEPTED :  {name: "Return Accepted", orderCSS: "badge bg-light-info text-dark"},
+    RETURN_REJECTED:  {name: "Return Rejected", orderCSS: "badge bg-light-info text-dark"},
+    RETURNED : {name: "Returned", orderCSS: "badge bg-light-info text-dark"},
+    CLOSED : {name: "Closed", orderCSS: "badge bg-light-danger text-dark"},
+    CANCELLED : {name: "Cancelled", orderCSS: "badge bg-light-danger text-dark"}
   }
 
   return (
@@ -135,7 +156,7 @@ export function Orders(props: OrdersProps) {
                               <td><a href="#" className="text-reset">{rows.code}</a></td>
                               <td>{rows.buyer.name}</td>
                               <td>
-                                <span className={rows.statusClass}>{rows.orderStatus}</span>
+                                <span className={`${orderStatusBadge[rows.orderStatus].orderCSS}`}>{orderStatusBadge[rows.orderStatus].name}</span>
                               </td>
                               <td>${rows.total.toFixed(2)}</td>
                               <td>{rows.orderDate}</td>

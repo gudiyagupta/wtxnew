@@ -112,7 +112,6 @@ export function Id(props: IdProps) {
                         <p className="mb-1 lh-lg">{buyerDetails?.name}<br />
                           {buyerDetails?.email}<br />
                           {buyerDetails?.phone}</p>
-                        <a href="#">View Profile</a>
                       </div>
                     </div>
                     {/* address */}

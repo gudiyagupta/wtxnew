@@ -9,6 +9,7 @@ import { API, Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import Image from "next/image";
 import noimage from '../../../../libs/shared/noimage.jpg'
+import moment from 'moment';
 
 
 export interface CustomersProps { }
@@ -38,6 +39,7 @@ const searchBuyers = `
   }
 `;
 
+
 export function Customers(props: CustomersProps) {
   const column = ['Image', 'Name', 'Email', 'Phone Number', 'Registered On'];
   const options = ["Active", "Deactive", "On Hold"]
@@ -63,6 +65,12 @@ export function Customers(props: CustomersProps) {
         variables: { limit, from }
       })
 
+      res.data?.searchBuyers?.items.forEach((item:any) => {
+        if(item?.createdAt){
+          item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+        }
+      })
+      
       setBuyers(res.data.searchBuyers.items);
       setTotalBuyers(res.data.searchBuyers.total)
     } catch (error) {
