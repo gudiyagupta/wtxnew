@@ -57,7 +57,7 @@ interface Seller {
 
 export function Sellers(props: SellersProps) {
   const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Status', "Action"];
-  const options = ["Active", "Deactive", "On Hold"]
+  const options = ["All","New","Inactive", "Active"]
 
   const [sellers, setSellers] = useState<Seller[]>()
   const [totalSellers, setTotalSellers] = useState<number>(0)
@@ -147,7 +147,7 @@ export function Sellers(props: SellersProps) {
                               </td>
                               <td>{rows.name}</td>
                               <td>{rows.email}</td>
-                              <td>{rows.phone}</td>
+                              <td>{rows.phone?rows.phone:<>No Phone Number</>}</td>
                               <td>{rows.createdAt}</td>
                               <td>
                                 <span>{rows?.active?.toString() ? sellerStatus?.[rows?.active.toString()] : "New"}</span>

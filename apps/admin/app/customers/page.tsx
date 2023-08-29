@@ -4,8 +4,6 @@ import styles from './page.module.css';
 import Header from '../../../../libs/shared/ui/src/components/header/header'
 import Layout from '../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
-import Link from 'next/link';
-import rows from "../../public/data/Table/buyers.json";
 import { useEffect, useState } from "react";
 import { API, Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
@@ -43,7 +41,7 @@ const searchBuyers = `
 
 
 export function Customers(props: CustomersProps) {
-  const column = ['Image', 'Name', 'Email', 'Phone Number', 'Status', 'Registered On'];
+  const column = ['Image', 'Name', 'Email', 'Phone Number', 'Registered On'];
   const options = ["Active", "Deactive", "On Hold"]
 
   const [limit, setLimit] = useState(10);
@@ -109,12 +107,6 @@ export function Customers(props: CustomersProps) {
                   <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-light">
                       <tr>
-                        <th>
-                          <div className="form-check">
-                            <input className="form-check-input" type="checkbox" id="checkAll" />
-                            <label className="form-check-label" htmlFor="checkAll"></label>
-                          </div>
-                        </th>
                         {column.map((column) => (
                           <th key={column}>
                             {column}
@@ -127,21 +119,11 @@ export function Customers(props: CustomersProps) {
                           <>
                             <tr>
                               <td>
-                                <div className="form-check">
-                                  <input className="form-check-input" type="checkbox" id="productOne" />
-                                  <label className="form-check-label" htmlFor="productOne">
-                                  </label>
-                                </div>
-                              </td>
-                              <td>
                                 {buyer.image ? <Image src={buyer.image} width={40} height={40} alt="Seller Image" /> : <Image src={noimage.src} width={40} height={40} alt="Seller Image" />}
                               </td>
                               <td>{buyer.name}</td>
                               <td>{buyer.email}</td>
-                              <td>{buyer.phone}</td>
-                              <td>
-                                <span className={buyer.statusClass}>{buyer.status}</span>
-                              </td>
+                              <td>{buyer.phone?buyer.phone:<>No Phone Number</>}</td>
                               <td>{buyer.createdAt}</td>
                             </tr>
                           </>

@@ -21,7 +21,6 @@ export function TableHeader(props: TableHeaderProps) {
           {/* select option */}
           <div className="col-lg-2 col-md-4 col-12">
             <select className="form-select">
-              <option selected>Status</option>
               {props.statusOptions.map((option) => (
                 <option key={option} value={option.toLowerCase()}>
                   {option}
