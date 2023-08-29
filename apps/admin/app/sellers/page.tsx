@@ -60,27 +60,47 @@ export function Sellers(props: SellersProps) {
 
   const [sellers, setSellers] = useState<Seller[]>()
   const [totalSellers, setTotalSellers] = useState<number>(0)
+  const [limit, setLimit] = useState(10);
+  const [from, setFrom] = useState(0);
+
+
 
   useEffect(() =>{
     Amplify.configure(awsExports);
-    fetchCustomers();
+    fetchSellers();
   }, [])
 
-  // useEffect(() =>{
-  //   console.log("sellers", sellers)
-  // }, [sellers])
 
-  const fetchCustomers = async() => {
+  useEffect(() => {
+    fetchSellers()
+  }, [from])
+
+
+  const fetchSellers = async() => {
     try {
       const res:any = await API.graphql({
         query: searchSellersQuery,
-        variables: {limit: 10, from: 0}
+        variables: { limit, from }
       })
 
       setSellers(res?.data?.searchSellers?.items)
       setTotalSellers(res?.data?.searchSellers?.total)
     } catch (error) {
       console.log("error", error)
+    }
+  }
+
+  const prevPage = () =>{
+    if(from - limit > 0){
+      setFrom(from - limit)
+    }else{
+      setFrom(0)
+    }
+  }
+
+  const nextPage = () =>{
+    if(from + limit < totalSellers){
+      setFrom(from + limit)
     }
   }
 
@@ -92,7 +112,7 @@ export function Sellers(props: SellersProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Sellers' activePage='Sellers' btnName='Add Seller' url='/' btnClass='primary' />
+        <Header heading='Seller Management' activePage='Sellers' btnName='Add Seller' url='/' btnClass='primary' />
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
@@ -145,14 +165,11 @@ export function Sellers(props: SellersProps) {
                 </div>
               </div>
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing 1 to 8 of {totalSellers} entries</span>
+                <span>Showing {from + 1} to {from+limit} of {totalSellers} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
-                    <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
-                    <li className="page-item"><a className="page-link active" href="#!">1</a></li>
-                    <li className="page-item"><a className="page-link" href="#!">2</a></li>
-                    <li className="page-item"><a className="page-link" href="#!">3</a></li>
-                    <li className="page-item"><a className="page-link" href="#!">Next</a></li>
+                    <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                    <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalSellers ? "disabled" : ""}`}><a className="text-light">Next</a></li>
                   </ul>
                 </nav>
               </div>

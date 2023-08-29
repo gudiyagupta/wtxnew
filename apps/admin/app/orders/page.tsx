@@ -12,9 +12,7 @@ import { Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 
 
-
-// QUERIES
-export const searchOrders = /* GraphQL */ `
+const searchOrders = /* GraphQL */ `
   query SearchOrders(
     $limit: Int
     $from: Int
@@ -111,7 +109,7 @@ export function Orders(props: OrdersProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Orders' />
+        <Header heading='Orders Management' />
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
@@ -139,7 +137,7 @@ export function Orders(props: OrdersProps) {
                               <td>
                                 <span className={rows.statusClass}>{rows.orderStatus}</span>
                               </td>
-                              <td>${rows.total}</td>
+                              <td>${rows.total.toFixed(2)}</td>
                               <td>{rows.orderDate}</td>
                               <td>
                                 <div className="dropdown">
@@ -163,8 +161,8 @@ export function Orders(props: OrdersProps) {
                 <span>Showing {from + 1} to {from+limit} of {totalOrders} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
-                    <li onClick={prevPage} className={`page-item primary ${from - limit < 0 ? "disabled" : ""}`}><a className="page-link">Previous</a></li>
-                    <li onClick={nextPage} className={`page-item primary ${from + limit > totalOrders ? "disabled" : ""}`}><a className="page-link">Next</a></li>
+                    <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                    <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
                   </ul>
                 </nav>
               </div>
