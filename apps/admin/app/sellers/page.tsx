@@ -12,6 +12,7 @@ import { Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import Image from 'next/image';
 import noimage from '../../../../libs/shared/noimage.jpg'
+import moment from 'moment';
 
 const searchSellersQuery = `
   query SearchSellers(
@@ -81,6 +82,12 @@ export function Sellers(props: SellersProps) {
       const res:any = await API.graphql({
         query: searchSellersQuery,
         variables: { limit, from }
+      })
+
+      res.data?.searchSellers?.items.forEach((item:any) => {
+        if(item?.createdAt){
+          item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+        }
       })
 
       setSellers(res?.data?.searchSellers?.items)
