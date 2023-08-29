@@ -2,16 +2,77 @@
 /* eslint-disable */
 import Layout from '../../../components/layout/layout';
 import Header from '../../../../../libs/shared/ui/src/components/header/header';
-import { useState } from 'react';
-
-/* eslint-disable-next-line */
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { API, Amplify } from 'aws-amplify';
+import awsExports from '../../../../../src/aws-exports';
+import Star from 'apps/admin/components/star/star';
+// QUERIES
+const getProduct = /* GraphQL */ `
+  query GetProduct($id: ID!) {
+    getProduct(id: $id) {
+      active
+      name
+      attributes
+      description
+      image
+      images
+      listPrice
+      tierPrice
+      unitPrice
+      rating 
+      stock
+      seller {
+        id
+        name
+        email
+        address
+        profile
+        rating
+        phone
+        website
+    }
+  }
+}
+`;
+// QUERIES END
 export interface IdProps { }
 
 export function Id(props: IdProps) {
   const [tab, setTab] = useState('details');
+  const [showAll, setShowAll] = useState(false);
+  const [product, setProduct] = useState<any>()
+  const [attributes, setAttributes] = useState<any>()
+  const [seller, setSeller] = useState<any>()
+  const [sellerAddress, setSellerAddress] = useState<any>()
+  const params = useParams();
+  const Id = params.id
+  const maxLength = 400;
+  const shouldShowSeeMore = product?.description?.length > maxLength;
+  const handleToggleShowAll = () => {
+    setShowAll(!showAll);
+  };
+  useEffect(() => {
+    Amplify.configure(awsExports);
+    fetchProduct()
+  }, [])
+  const fetchProduct = async () => {
+    try {
+      const res: any = await API.graphql({
+        query: getProduct,
+        variables: { id: Id }
+      })
+      setProduct(res?.data?.getProduct);
+      setAttributes(JSON.parse(res?.data?.getProduct?.attributes));
+      setSeller(res?.data?.getProduct?.seller);
+      setSellerAddress(JSON.parse(res?.data?.getProduct?.seller?.address))
+    } catch (error) {
+      console.log("error", error)
+    }
+  }
   return (
     <Layout>
-      <Header heading='Product Name' />
+      <Header heading={product?.name} />
       <div className='d-lg-flex p-3 mt-5'>
         <div className="col">
           {/* CAROUSEL */}
@@ -38,10 +99,18 @@ export function Id(props: IdProps) {
         {/* CARD */}
         <div className="card col">
           <div className="card-body ">
-            <h4>Oranges</h4>
-            <p> Lorem ipsum dolor sit amet consectetur adipisicing elit. Autem veniam, facilis similique et qui recusandae at porro necessitatibus eos voluptatum ipsam quo iure asperiores tempora velit consequuntur excepturi sapiente pariatur illum, accusantium architecto error in. Soluta id sapiente adipisci laborum.</p>
-            <h4>Price:</h4>
-            <p>$10</p>
+            <h4>{product?.name}</h4>
+            {showAll ? product?.description : `${product?.description?.substring(0, maxLength)}${product?.description.length > maxLength ? '...' : ''}`}
+            {shouldShowSeeMore && (
+            <u
+              style={{ cursor: "pointer", color: "#183b59", fontWeight: "bold", fontStyle: "italic" }}
+              onClick={handleToggleShowAll}
+            >
+              {showAll ? "See Less" : "See More"}
+            </u>
+          )}
+            <h4 className="mt-3">Price:</h4>
+            <p> $ {product?.listPrice}</p>
           </div>
         </div>
       </div>
@@ -58,61 +127,45 @@ export function Id(props: IdProps) {
         tab == "details" ?
           <div className="ms-1 mt-5">
             <h5>Product Specification</h5>
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptatibus nemo obcaecati omnis assumenda laudantium rerum, voluptatum atque quisquam voluptas error commodi quo alias. Esse, ipsum ipsam! Enim cumque nemo, beatae cum eveniet quia dolorem ea? Vero ad adipisci enim, perspiciatis, eos commodi facere eum officia labore tempora deserunt! Amet nihil quia omnis velit odio iste, excepturi ipsam est deserunt aspernatur tempore similique quod nemo ex rem ratione! Eligendi, illum vero.</p>
+            <p>{product?.description}</p>
             <h5 className='mt-5'>Key Specifications</h5>
-            <div className="d-flex mt-5" >
-              <ul className="list-group rounded-0 w-50">
-                <li className="list-group-item list-group-item-secondary border-right-0">Cras justo odio</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Dapibus ac facilisis in</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Morbi leo risus</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Porta ac consectetur ac</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Vestibulum at eros</li>
+              {attributes?.map((data:any)=>(
+                <div className="d-flex w-50" >
+                 <ul className="list-group rounded-0 w-50">
+                <li className="list-group-item list-group-item-secondary border-right-0">{data?.name}</li>
               </ul>
               <ul className="list-group rounded-0 w-50">
-                <li className="list-group-item border-left-0">Cras justo odio</li>
-                <li className="list-group-item border-left-0">Dapibus ac facilisis in</li>
-                <li className="list-group-item border-left-0">Morbi leo risus</li>
-                <li className="list-group-item border-left-0">Porta ac consectetur ac</li>
-                <li className="list-group-item border-left-0">Vestibulum at eros</li>
+                <li className="list-group-item border-left-0">{data?.value}</li>
               </ul>
-            </div>
+              </div>
+              ))            
+}
             <h5 className='mt-5'>Product Rating</h5>
             <div className="col-auto">
-              <div>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-light m-1" /></span>
-              </div>
+           <Star rating={product?.rating} maxRating={5}/>
             </div>
           </div> :
           <div className='ms-1 mt-5'>
-            <h5>Seller Name</h5>
+            <h5>{seller?.name}</h5>
             <div className="d-flex mt-5" >
               <ul className="list-group rounded-0 w-50">
-                <li className="list-group-item list-group-item-secondary border-right-0">Cras justo odio</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Dapibus ac facilisis in</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Morbi leo risus</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Porta ac consectetur ac</li>
-                <li className="list-group-item list-group-item-secondary border-right-0">Vestibulum at eros</li>
+                <li className="list-group-item list-group-item-secondary border-right-0">Email:</li>
+                <li className="list-group-item list-group-item-secondary border-right-0">Phone:</li>
+                <li className="list-group-item list-group-item-secondary border-right-0">Website:</li>
+                <li className="list-group-item list-group-item-secondary border-right-0">Address:</li>
               </ul>
               <ul className="list-group rounded-0 w-50">
-                <li className="list-group-item border-left-0">Cras justo odio</li>
-                <li className="list-group-item border-left-0">Dapibus ac facilisis in</li>
-                <li className="list-group-item border-left-0">Morbi leo risus</li>
-                <li className="list-group-item border-left-0">Porta ac consectetur ac</li>
-                <li className="list-group-item border-left-0">Vestibulum at eros</li>
+                <li className="list-group-item border-left-0">{seller?.email}</li>
+                <li className="list-group-item border-left-0">{seller?.phone}</li>
+                <li className="list-group-item border-left-0">{seller?.website}</li>
+                <li className="list-group-item border-left-0">{`${sellerAddress?.address_line1}, ${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
+                </li>
               </ul>
             </div>
             <h5 className='mt-5'>Seller Rating</h5>
             <div className="col-auto">
               <div>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                <span><i className="bi bi-star-fill text-light m-1" /></span>
+              <Star rating={seller?.rating} maxRating={5}/>
               </div>
             </div>
           </div>
