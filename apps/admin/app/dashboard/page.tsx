@@ -5,8 +5,8 @@ import Layout from '../../components/layout/layout';
 import styles from './page.module.css';
 import { useState } from 'react';
 // import Chart from "react-apexcharts";
-// import dynamic from 'next/dynamic'
-// const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
+import dynamic from 'next/dynamic'
+const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
@@ -231,12 +231,12 @@ function Dashboard(props: DashboardProps) {
                   <button className='btn btn-primary me-3'>Monthly</button>
                   <button className='btn btn-primary me-3'>Yearly</button>
                 </div>
-                {/* <Chart
+                <Chart
                   options={apexData.options}
                   series={apexData.series}
                   type="line"
                   width="100%"
-               className="mt-5" /> */}
+               className="mt-5" />
               </div>
             </div>
           </div>
@@ -244,13 +244,13 @@ function Dashboard(props: DashboardProps) {
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
                 <h3 className="mb-0 fs-5">Total Sales </h3>
-                {/* <Chart
+                <Chart
                   options={doughnutData.options}
                   series={doughnutData.series}
                   type="donut"
                   width="100%"
                   height={600}
-                /> */}
+                />
               </div>
             </div>
           </div>
