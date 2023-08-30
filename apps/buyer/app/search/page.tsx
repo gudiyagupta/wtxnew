@@ -4,7 +4,7 @@ import styles from './page.module.css';
 /* eslint-disable-next-line */
 export interface SearchProps {}
 
-export function Search(props: SearchProps) {
+function Search(props: SearchProps) {
   return (
     <Layout>
     <div className={styles['container']}>

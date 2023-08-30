@@ -5,7 +5,7 @@ import styles from './page.module.css';
 
 export interface OrdersProps { }
 
-export function Orders(props: OrdersProps) {
+function Orders(props: OrdersProps) {
   return (
     <div className='container'>
       <div className="row mb-8 mt-10">

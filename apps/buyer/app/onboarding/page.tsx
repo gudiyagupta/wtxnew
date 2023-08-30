@@ -49,7 +49,7 @@ const categoriesData = [
 ]
 
 
-export function Onboarding(props: OnboardingProps) {
+function Onboarding(props: OnboardingProps) {
   const [onboarding, setOnboarding] = useState(false)
   const [activeButton, setActiveButton] = useState(null);
   const [categoriesSelected, setCategoriesSelected] = useState<number[]>([])

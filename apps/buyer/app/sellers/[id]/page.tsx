@@ -18,7 +18,7 @@ interface CardData {
 }
 export interface IdProps { }
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
 
   const [tab, setTab] = useState('details');
   const cardsData: CardData[] = [

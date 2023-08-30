@@ -108,7 +108,7 @@ const cardsData: CardData[] = [
 
 export interface IdProps {}
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   return (
     
     <Layout>

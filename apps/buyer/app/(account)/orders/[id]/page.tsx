@@ -5,7 +5,7 @@ import styles from './page.module.css';
 
 export interface IdProps { }
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   return (
     <div className='container'>
       <div className="card h-100 card-lg mt-10 mb-10">

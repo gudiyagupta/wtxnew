@@ -1,9 +1,7 @@
 "use client"
-import styles from './page.module.css';
 import Layout from '../../components/layout/layout'
 import './page.css'
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 
 /* eslint-disable-next-line */
 
@@ -58,9 +56,17 @@ const notifications = [
 
 
 
-export interface NotificationsProps { }
+interface NotificationsProps {
+  id: any;
+  imageSrc: string;
+  name: string;
+  action: string;
+  description: string;
+  timeAgo: string;
+  featureImage: string;
+ }
 
-export function Notifications(props: NotificationsProps) {
+function Notifications() {
 
   return (
     <Layout>
@@ -68,7 +74,8 @@ export function Notifications(props: NotificationsProps) {
       <div className='row m-10'>
         <div className="notification-ui_dd-content">
           {notifications.map((notification, index) => (
-            <NotificationCard key={index} {...notification} />
+            // <NotificationCard key={index} {...notification} />
+            <></>
           ))}
         </div>
         <div className="text-center">
@@ -81,7 +88,7 @@ export function Notifications(props: NotificationsProps) {
   );
 }
 
-const NotificationCard = ({ id, imageSrc, name, action, description, timeAgo, featureImage }) => {
+const NotificationCard = ({ id, imageSrc, name, action, description, timeAgo, featureImage } : NotificationsProps) => {
   const router = useRouter();
 
   const handleClick = (id:any) => {
