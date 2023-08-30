@@ -38,7 +38,7 @@ const getProduct = /* GraphQL */ `
 // QUERIES END
 export interface IdProps { }
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   const [tab, setTab] = useState('details');
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const [showAll, setShowAll] = useState(false);

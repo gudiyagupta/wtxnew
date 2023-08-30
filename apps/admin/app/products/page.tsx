@@ -84,7 +84,7 @@ type SearchProductsQuery = {
 };
 export interface ProductsProps { }
 
-export function Products(props: ProductsProps) {
+function Products(props: ProductsProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
   const[products, setProducts]=useState<any>()

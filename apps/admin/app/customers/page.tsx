@@ -12,7 +12,7 @@ import noimage from '../../../../libs/shared/noimage.jpg'
 import moment from 'moment';
 
 
-export interface CustomersProps { }
+interface CustomersProps { }
 
 const searchBuyers = `
   query SearchBuyers(
@@ -40,8 +40,8 @@ const searchBuyers = `
 `;
 
 
-export function Customers(props: CustomersProps) {
-  const column = ['Image', 'Name', 'Email', 'Phone Number', 'Registered On'];
+function Customers(props: CustomersProps) {
+  const column = ['Image', 'Name', 'Email', 'Phone Number', 'Status', 'Registered On'];
   const options = ["Active", "Deactive", "On Hold"]
 
   const [limit, setLimit] = useState(10);

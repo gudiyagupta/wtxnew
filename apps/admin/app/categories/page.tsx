@@ -48,53 +48,11 @@ query SearchProductCategories(
   }
 }
 `;
-// QUERIES END
-type SearchProductCategoriesQuery = {
-  searchProductCategories?: {
-    __typename: "SearchableProductCategoryConnection",
-    items: Array<{
-      id: string,
-      name?: string | null,
-      image?: string | null,
-      active?: boolean | null,
-      createdAt: string,
-      total: number | null
-      productSubCategories: {
-        items: {
-          name: string
-        },
 
-      }
-      products: {
-        items: {
-          name: string
-        }
-      }
-    } | null>,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems: Array<{
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ({
-        __typename: "SearchableAggregateScalarResult",
-        value: number,
-      } | {
-        __typename: "SearchableAggregateBucketResult",
-        buckets?: Array<{
-          __typename: string,
-          key: string,
-          doc_count: number,
-        } | null> | null,
-      }
-      ) | null,
-    } | null>,
-  } | null,
-};
-export interface CategoriesProps {
+ interface CategoriesProps {
 }
 
-export function Categories(props: CategoriesProps) {
+function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Registered On', "Status", "Action"];
   const options = ["Active", "Deactive"];
   const [categories, setCategories] = useState<any>();

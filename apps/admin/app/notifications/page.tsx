@@ -1,11 +1,7 @@
 "use client"
-import styles from './page.module.css';
 import Layout from '../../components/layout/layout'
 import './page.css'
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-
-/* eslint-disable-next-line */
 
 const notifications = [
   {
@@ -53,14 +49,21 @@ const notifications = [
     timeAgo: '10 mins ago',
     featureImage: 'https://i.imgur.com/bpBpAlH.jpg',
   },
-  // Add more notification objects here
 ];
 
 
 
-export interface NotificationsProps { }
+interface NotificationsProps {
+  id: any;
+  imageSrc: string;
+  name: string;
+  action: string;
+  description: string;
+  timeAgo: string;
+  featureImage: string;
+ }
 
-export function Notifications(props: NotificationsProps) {
+export default function Notifications() {
 
   return (
     <Layout>
@@ -81,7 +84,7 @@ export function Notifications(props: NotificationsProps) {
   );
 }
 
-const NotificationCard = ({ id, imageSrc, name, action, description, timeAgo, featureImage }) => {
+const NotificationCard = ({ id, imageSrc, name, action, description, timeAgo, featureImage }: NotificationsProps) => {
   const router = useRouter();
 
   const handleClick = (id:any) => {
@@ -106,5 +109,3 @@ const NotificationCard = ({ id, imageSrc, name, action, description, timeAgo, fe
     </div>
   </div>
 )};
-
-export default Notifications;

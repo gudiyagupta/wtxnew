@@ -7,7 +7,7 @@ import { useState,useEffect } from 'react';
 import awsExports from '../../../../../src/aws-exports';
 import { API, Amplify } from 'aws-amplify';
 // QUERIES START
-export const getProductCategory = /* GraphQL */ `
+const getProductCategory = /* GraphQL */ `
 query GetProductCategory($id: ID!) {
   getProductCategory(id: $id) {
     id
@@ -33,7 +33,7 @@ query GetProductCategory($id: ID!) {
 
 export interface IdProps {}
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   const column = ['Image', 'Category', 'Subcategory Name', "Status", "Action"];
   const [subcategories,setSubcategories]=useState<any>();
   const [category,setCategory]=useState<any>();
