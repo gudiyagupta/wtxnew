@@ -41,8 +41,7 @@ Thumbs.db
 # Next.js
 .next
 
-#amplify-do-not-edit-begin'
-amplify
+#amplify-do-not-edit-begin
 amplify/\#current-cloud-backend
 amplify/.config/local-*
 amplify/logs
