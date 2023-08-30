@@ -1,0 +1,5 @@
+.wrapper {
+    background:url("../../public/Images/background-auth.png") ;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
