@@ -37,6 +37,10 @@ function Id(props: IdProps) {
   const column = ['Image', 'Category', 'Subcategory Name', "Status", "Action"];
   const [subcategories,setSubcategories]=useState<any>();
   const [category,setCategory]=useState<any>();
+  const [totalSubCategories, setTotalSubCategories] = useState<any>(0)
+  const [currentPage, setCurrentPage] = useState<number>(0)
+  const [limit, setLimit] = useState(10);
+  const [from, setFrom] = useState(0);
   const options = ["Active", "Deactive"];
   const params = useParams();
   const Id = params.id
@@ -45,17 +49,34 @@ function Id(props: IdProps) {
     Amplify.configure(awsExports);
     fetchSubcategory()
   }, [])
+  useEffect(() => {
+    fetchSubcategory()
+  }, [from])
   const fetchSubcategory = async () => {
     try {
       const res: any = await API.graphql({
         query: getProductCategory,
-        variables: { id: Id }
+        variables: { id: Id ,limit, from }
       })
       console.log(res.data.getProductCategory.name);
       setCategory(res.data.getProductCategory);
       setSubcategories(res.data.getProductCategory.productSubCategories.items)
+      setTotalSubCategories(res.data.getProductCategory.productSubCategories.items.length)
     } catch (error) {
       console.log("error", error)
+    }
+  }
+  const prevPage = () =>{
+    if(from - limit > 0){
+      setFrom(from - limit)
+    }else{
+      setFrom(0)
+    }
+  }
+
+  const nextPage = () =>{
+    if(from + limit < totalSubCategories){
+      setFrom(from + limit)
     }
   }
   return (
@@ -144,7 +165,7 @@ function Id(props: IdProps) {
                             <td>{data?.name}</td>
                             
                             <td><div className="form-check form-switch">
-                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active==="Active"}/>
+                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active ==true}/>
                             </div>
                             </td>
                             <td>
@@ -174,8 +195,6 @@ function Id(props: IdProps) {
                                     </div>
                                   </div>
                                 </div>
-
-                                {/* EDIT CATEGORY MODAL */}
                                 <div className="modal fade" id={data?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
@@ -229,17 +248,14 @@ function Id(props: IdProps) {
               </div>
             </div>
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-              <span>Showing 1 to 8 of 12 entries</span>
-              <nav className="mt-2 mt-md-0">
-                <ul className="pagination mb-0 ">
-                  <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
-                  <li className="page-item"><a className="page-link active" href="#!">1</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">2</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">3</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">Next</a></li>
-                </ul>
-              </nav>
-            </div>
+                <span>Showing {from + 1} to {totalSubCategories>limit?from+limit:totalSubCategories} of {totalSubCategories} entries</span>
+                <nav className="mt-2 mt-md-0">
+                  <ul className="pagination mb-0 ">
+                    <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                    <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalSubCategories ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                  </ul>
+                </nav>
+              </div>
           </div>
         </div>
       </div>

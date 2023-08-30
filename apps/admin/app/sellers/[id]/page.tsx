@@ -4,21 +4,90 @@ import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Table from 'apps/admin/components/table/table';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import rows from "../../../public/data/Table/products.json";
-
-
+import { useParams } from 'next/navigation';
+import { API, Amplify } from 'aws-amplify';
+import awsExports from '../../../../../src/aws-exports';
+import Star from 'apps/admin/components/star/star';
+import Link from 'next/link';
+// QUERIES
+const getSeller = /* GraphQL */ `
+  query GetSeller($id: ID!) {
+    getSeller(id: $id) {
+      active
+      verified
+      name
+      images
+      profile
+      rating
+      updatedAt
+      createdAt
+      documents
+      email
+      id
+      image
+      address
+      phone
+      products {
+        items {
+          active
+          createdAt
+          productCategory {
+            name
+          }
+          id
+          image
+          listPrice
+          name
+          tierPrice
+          unitPrice
+        }
+      }
+    }
+  }
+`;
 export interface IdProps { }
 
 function Id(props: IdProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
   const [tab, setTab] = useState('details');
+  const [seller, setSeller] = useState<any>()
+  const [sellerProducts, setSellerProducts] = useState<any>()
+  const [sellerAddress, setSellerAddress] = useState<any>()
+  const [sellerCertificates, setSellerCertificates] = useState<any>()
+  const [sellerGallery, setSellerGallery] = useState<any>()
+  const [sellerDocuments, setSellerDocuments] = useState<any>()
+  const params = useParams();
+  const Id = params.id;
+  useEffect
+    (() => {
+      Amplify.configure(awsExports);
+      fetchSeller()
+    }, [])
+
+  const fetchSeller = async () => {
+    try {
+      const res: any = await API.graphql({
+        query: getSeller,
+        variables: { id: Id }
+      })
+      console.log(res?.data?.getSeller?.products?.items);
+      setSeller(res?.data?.getSeller)
+      setSellerProducts(res?.data?.getSeller?.products.items)
+      setSellerAddress(JSON.parse(res?.data?.getSeller?.address))
+      setSellerCertificates(JSON.parse(res?.data?.getSeller?.images)?.certificates)
+      setSellerGallery(JSON.parse(res?.data?.getSeller?.images)?.gallery)
+      setSellerDocuments(JSON.parse(res?.data?.getSeller?.documents))
+    } catch (error) {
+      console.log("error", error)
+    }
+  }
 
   return (
     <Layout>
-      <Header heading='Seller Name' activePage='Sellers' btnClass='btn-primary' />
-
+      <Header heading={seller?.name} activePage='Sellers' btnClass='btn-primary' />
       <ul className="nav nav-tabs nav-overflow header-tabs">
         <li className="nav-item">
           <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Details</div>
@@ -62,7 +131,7 @@ function Id(props: IdProps) {
                     </div>
                     <div className="col-auto">
                       <small className="text-muted">
-                        Greenwhich Farms
+                        {seller?.name}
                       </small>
                     </div>
                   </div>
@@ -74,7 +143,7 @@ function Id(props: IdProps) {
                     </div>
                     <div className="col-auto">
                       <small className="text-muted">
-                        email@email.com
+                        {seller?.email}
                       </small>
                     </div>
                   </div>
@@ -86,7 +155,7 @@ function Id(props: IdProps) {
                     </div>
                     <div className="col-auto">
                       <small className="text-muted">
-                        +17047249746
+                        {seller?.phone ? seller?.phone : <>Number not available</>}
                       </small>
                     </div>
                   </div>
@@ -98,7 +167,7 @@ function Id(props: IdProps) {
                     </div>
                     <div className="col-auto">
                       <small className="text-muted">
-                        2023-07-07
+                        {seller?.createdAt}
                       </small>
                     </div>
                   </div>
@@ -109,11 +178,12 @@ function Id(props: IdProps) {
                       </h6>
                     </div>
                     <div className="col-auto">
-                      <small className="text-muted">
-                        Anise, Modern Vietnamese Eatery 865 Lincoln St, Denver, CO 80203, USA
-                        Zolo
-                        Colardo, United States, 80203
-                      </small>
+                      {
+                        sellerAddress?.address_line1 ? (<small className="text-muted">
+                          {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
+                        </small>)
+                          : (<small className="text-muted">Address not available</small>)
+                      }
                     </div>
                   </div>
                   <div className="row align-items-center pb-2">
@@ -123,23 +193,28 @@ function Id(props: IdProps) {
                       </h6>
                     </div>
                     <div className="col-auto">
-                      <div>
-                        <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                        <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                        <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                        <span><i className="bi bi-star-fill text-warning m-1" /></span>
-                        <span><i className="bi bi-star-fill text-light m-1" /></span>
-                      </div>
+                      {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
                     </div>
                   </div>
-                  <div className='d-flex mt-6 justify-content-around'>
-                    <button className='btn btn-primary'>
-                      Approve
-                    </button>
-                    <button className='btn btn-secondary'>
-                      Reject
-                    </button>
-                  </div>
+                  {
+                    seller?.verified ?
+                      (
+                        <div className="d-flex mt-6 gap-1  justify-content-center">
+                          <h5 className="text-success">
+                            Seller Verified
+                          </h5><i className="bi bi-patch-check text-success"></i></div>
+                      ) :
+                      (
+                        <div className='d-flex mt-6 justify-content-around'>
+                          <button className='btn btn-success'>
+                            Approve
+                          </button>
+                          <button className='btn btn-danger'>
+                            Reject
+                          </button>
+                        </div>
+                      )
+                  }
                 </div>
               </div>
             </div>
@@ -147,51 +222,108 @@ function Id(props: IdProps) {
               <div className="row">
                 <div className="card col ms-3 pt-3">
                   <h4>About the company</h4>
-                  <p>
-                    Lorem, ipsum dolor sit amet consectetur adipisicing elit. Dicta, est. Esse illum aspernatur, quo ex quasi corrupti, deleniti consequuntur nam ab ullam optio. Fuga et, eligendi unde totam minus sapiente consectetur libero pariatur quia, fugiat vitae placeat, magnam non! Nesciunt, maiores laborum ducimus culpa odit quam eius placeat doloremque error aspernatur ipsam non quae quos cupiditate suscipit expedita sed consequuntur.
-                  </p>                </div>
+                  {
+                    seller?.profile ?
+                      (<p>
+                        {seller?.profile}
+                      </p>)
+                      : (<p>NO DESCRIPTION AVAILABLE</p>)
+                  }
+                </div>
               </div>
             </div>
             <h4 className='p-3'>Company Awards And Achievements</h4>
-            <div className='d-lg-flex ps-3 gap-2'>
-              <div className="card col p-4">
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
-              <div className="card col p-4">
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
-              <div className="card col p-4">
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
-              <div className="card col p-4">
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
+            <div className='row ms-2'>
+              {sellerCertificates ?
+                (
+                  sellerCertificates?.map((awards: any) =>
+                  (
+                    <div className="card col-lg-3 p-1">
+                      <img className="d-block w-100" width="200px" height="200px" src={awards?.url} />
+                    </div>
+                  ))
+                ) : (
+
+                  <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
+                    <p>No Awards Or Achievements Uploaded</p>
+                  </div>
+                )
+              }
 
             </div>
-            <h4 className='p-3'> Registration Certificates</h4>
-            <div className='d-lg-flex ps-3 gap-2'>
-              <div className="card col p-4">
-                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
-              <div className="card col p-4">
-                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
-              <div className="card col p-4">
-                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
-              <div className="card col p-4">
-                <div className="d-lg-flex flex-col align-items-center"><h5>Certificate Name:</h5><p className='mt-3 ms-1'>Trade Ceritficates</p></div>
-                <img className="d-block w-100" width="200px" height="200px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" />
-              </div>
+
+            <h4 className='p-3'>Registration Certificates</h4>
+            <div className='row ms-2'>
+              {
+                sellerDocuments ?
+                  (sellerDocuments?.map((document: any) => (
+                    <div className="card col-lg-3 p-4">
+                      <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.name}</h5></div>
+                      <img className="d-block w-100" width="200px" height="200px" src={document?.url} />
+                    </div>
+                  ))) : (<div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
+                    <p>No Certificates Uploaded</p>
+                  </div>)
+              }
+
             </div>
           </>
           :
-          <div>
-            <TableHeader statusOptions={options} searchPlaceholder='Search Products' />
-            <Table rows={rows} columns={column} />
+          <div className='mt-5'>
+
+            <div className="card-body p-0">
+              {
+                sellerProducts.length !== 0 ?
+                  (<div className="table-responsive">
+                    <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                      <thead className="bg-light">
+                        <tr>
+                          {column.map((column) => (
+                            <th key={column}>
+                              {column}
+                            </th>))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {
+                          sellerProducts?.map((data: any) => (
+                            <>
+                              <tr>
+                                <td>
+                                  <a href="#!"> <img src={data?.image} className="icon-shape icon-md" /></a>
+                                </td>
+                                <td><a href="#" className="text-reset">{data?.name}</a></td>
+                                <td>{data?.productCategory?.name}</td>
+                                <td>
+                                  {data.active ?
+                                    (<span className="badge bg-light-primary text-dark-primary">Active</span>) :
+                                    (<span className="badge bg-light-danger text-dark-danger">Inactive</span>)
+                                  }
+                                </td>
+                                <td>$ {data?.listPrice}
+                                </td>
+                                <td>{data?.createdAt}</td>
+                                <td>
+                                  <div className="dropdown">
+                                    <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                      <i className="feather-icon icon-more-vertical fs-5" />
+                                    </a>
+                                    <ul className="dropdown-menu">
+                                      <li><Link className="dropdown-item" href={`/products/${data?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                    </ul>
+                                  </div>
+                                </td>
+                              </tr>
+                            </>
+                          ))
+                        }
+                      </tbody>
+                    </table>
+                  </div>) : (<div className="d-flex align-items-center justify-content-center">
+                    Seller has not uploaded any product
+                  </div>)
+              }
+            </div>
           </div>
         }
 
