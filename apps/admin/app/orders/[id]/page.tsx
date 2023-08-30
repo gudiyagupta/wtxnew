@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import { API, Amplify } from 'aws-amplify';
 import { useEffect, useState } from "react"
 import awsExports from 'src/aws-exports';
-export interface IdProps { }
+interface IdProps { }
 
 const getOrder = /* GraphQL */ `
   query GetOrder($id: ID!) {
@@ -34,7 +34,7 @@ const getOrder = /* GraphQL */ `
   }
 `;
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   const pathname = usePathname()
   const id = pathname.split('/').pop();
   const [orderItems, setOrderItems] = useState<any>()
@@ -44,8 +44,8 @@ export function Id(props: IdProps) {
     shippingCost: 0,
     total: 0,
   })
-  const [buyerDetails, setBuyerDetails] = useState()
-  const [deliveryAddress, setDeliveryAddress] = useState()
+  const [buyerDetails, setBuyerDetails] = useState<any>()
+  const [deliveryAddress, setDeliveryAddress] = useState<any>()
   const [orderDetails, setOrderDetails] = useState({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" })
 
   useEffect(() => {

@@ -6,7 +6,7 @@ import styles from './page.module.css';
 
 export interface ProfileProps {}
 
-export function Profile(props: ProfileProps) {
+function Profile(props: ProfileProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
   return (

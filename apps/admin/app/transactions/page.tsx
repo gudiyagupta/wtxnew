@@ -10,7 +10,7 @@ import styles from './page.module.css';
 
 export interface ReturnRefundProps { }
 
-export function ReturnRefund(props: ReturnRefundProps) {
+function ReturnRefund(props: ReturnRefundProps) {
   const column = ['Transaction Details', 'Transaction Amount', 'Transaction Date', 'Transaction Method', 'Transaction Status'];
   const options = ["Resolved", "Pending", "Rejected"]
   return (

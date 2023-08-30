@@ -4,14 +4,14 @@
 import Layout from '../../components/layout/layout';
 import styles from './page.module.css';
 import { useState } from 'react';
-import Chart from "react-apexcharts";
-
-
+// import Chart from "react-apexcharts";
+import dynamic from 'next/dynamic'
+const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 export interface DashboardProps { }
-export function Dashboard(props: DashboardProps) {
+function Dashboard(props: DashboardProps) {
 
-  let apexData = {
+  let apexData: any = {
     options: {
       chart: {
         id: "basic-bar"
@@ -27,7 +27,7 @@ export function Dashboard(props: DashboardProps) {
       }
     ]
   };
-  let doughnutData = {
+  let doughnutData:any = {
     options: {
       labels: ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"],
       colors: ['#F44336', '#E91E63', '#9C27B0', '#2196F3', '#4CAF50'],
@@ -245,12 +245,12 @@ export function Dashboard(props: DashboardProps) {
               <div className="card-body p-6">
                 <h3 className="mb-0 fs-5">Total Sales </h3>
                 <Chart
-              options={doughnutData.options}
-              series={doughnutData.series}
-              type="donut"
-              width="100%"
-              height={600}
-            />
+                  options={doughnutData.options}
+                  series={doughnutData.series}
+                  type="donut"
+                  width="100%"
+                  height={600}
+                />
               </div>
             </div>
           </div>

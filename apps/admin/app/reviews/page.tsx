@@ -45,7 +45,7 @@ const searchProductFeedbacks = `
 /* eslint-disable-next-line */
 export interface ReviewsProps { }
 
-export function Reviews(props: ReviewsProps) {
+function Reviews(props: ReviewsProps) {
   const column = ['Image', 'Product Name', 'Category', 'Comment', 'Rating', 'Created At', "Action"];
   const options = ["Active", "Deactive", "On Hold"]
   const [limit, setLimit] = useState(10);

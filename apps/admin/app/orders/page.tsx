@@ -58,9 +58,9 @@ type SearchOrdersQuery = {
 
 
 
-export interface OrdersProps { }
+interface OrdersProps { }
 
-export function Orders(props: OrdersProps) {
+function Orders(props: OrdersProps) {
 
   const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At', "Action"];
   const options = ["Active", "Deactive", "On Hold"]

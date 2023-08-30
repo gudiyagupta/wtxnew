@@ -7,7 +7,7 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 
 export interface UsersProps { }
 
-export function Users(props: UsersProps) {
+function Users(props: UsersProps) {
   const column = ['Name', 'Email', 'Role', "Reg. Date", "Action"];
   const options = ["Active", "Deactive"];
   return (

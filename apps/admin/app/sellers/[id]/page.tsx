@@ -10,7 +10,7 @@ import rows from "../../../public/data/Table/products.json";
 
 export interface IdProps { }
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
   const [tab, setTab] = useState('details');

@@ -55,7 +55,7 @@ interface Seller {
   // Add other properties as needed
 }
 
-export function Sellers(props: SellersProps) {
+function Sellers(props: SellersProps) {
   const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Status', "Action"];
   const options = ["Active", "Deactive", "On Hold"]
 
