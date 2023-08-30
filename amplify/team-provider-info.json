@@ -10,6 +10,138 @@
       "StackName": "amplify-backend-develop-130333",
       "StackId": "arn:aws:cloudformation:ap-south-1:491715543723:stack/amplify-backend-develop-130333/931ac4c0-9c82-11ed-9f17-02d5592f2c7e",
       "AmplifyAppId": "d32yt7i0ui1n20"
+    },
+    "categories": {
+      "api": {
+        "backend": {}
+      },
+      "auth": {
+        "backend37a9e1ec": {
+          "allowUnauthenticatedIdentities": true,
+          "authRoleArn": "arn:aws:iam::491715543723:role/Cognito_WTX_develop_Auth_Role",
+          "authRoleName": "Cognito_WTX_develop_Auth_Role",
+          "identityPoolId": "ap-south-1:7bfce2f0-9712-4560-86e8-832b65c73234",
+          "identityPoolName": "WTX-develop",
+          "nativeClientId": "4rnbch8nqgfl0kc8jgr8omhap8",
+          "unauthRoleArn": "arn:aws:iam::491715543723:role/service-role/cognito_WTX_Guest_access",
+          "unauthRoleName": "service-role/cognito_WTX_Guest_access",
+          "userPoolId": "ap-south-1_phE0MAT6n",
+          "userPoolName": "WTX-develop",
+          "webClientId": "4rnbch8nqgfl0kc8jgr8omhap8"
+        },
+        "backend9cd37b69": {
+          "allowUnauthenticatedIdentities": false,
+          "authRoleArn": "arn:aws:iam::491715543723:role/Cognito_WTX_develop_Auth_Role",
+          "authRoleName": "Cognito_WTX_develop_Auth_Role",
+          "identityPoolId": "ap-south-1:7bfce2f0-9712-4560-86e8-832b65c73234",
+          "identityPoolName": "WTX-develop",
+          "nativeClientId": "4rnbch8nqgfl0kc8jgr8omhap8",
+          "unauthRoleArn": "arn:aws:iam::491715543723:role/Cognito_WTX_develop_Unauth_Role",
+          "unauthRoleName": "Cognito_WTX_develop_Unauth_Role",
+          "userPoolId": "ap-south-1_phE0MAT6n",
+          "userPoolName": "WTX-develop",
+          "webClientId": "4rnbch8nqgfl0kc8jgr8omhap8"
+        }
+      },
+      "function": {
+        "orderUpdateEmails": {
+          "customerPortalUri": "https://buy.dev.worldtradex.com",
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/orderUpdateEmails-78436941316869707644-build.zip"
+        },
+        "registerUserDeviceForPushNotification": {
+          "snsPlatformApplicationArn": "arn:aws:sns:ap-south-1:491715543723:app/GCM/WorldTradeX",
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/registerUserDeviceForPushNotification-2b30713644307744745a-build.zip"
+        },
+        "sendEmailInvitation": {
+          "buyerAppStoreUri": "https://apps.apple.com/us/app/worldtradex/id6444475044",
+          "buyerPlayStoreUri": "https://play.google.com/store/apps/details?id=com.worldtradex.worldtradexbuyer",
+          "sellerAppStoreUri": "https://apps.apple.com/us/app/worldtradex-seller/id1667790964",
+          "sellerPlayStoreUri": "https://play.google.com/store/apps/details?id=com.worldtradex.worldtradexseller",
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendEmailInvitation-58476b53616d75714e37-build.zip"
+        },
+        "sendToAlgolia": {
+          "algoliaApiKey": "c026db583b1df49c561cbefac2a24f1c",
+          "algoliaAppId": "9ZATEK0QI5",
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendToAlgolia-39497a533976746a376a-build.zip"
+        },
+        "stripe": {
+          "stripePublishableKey": "pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF",
+          "stripeSecretKey": "sk_test_51NJA07Hgbfz47amelT9ClMSzjo3J80FpfoWmtHNlmwHEiACvYyHN2Xcpy4L36OW2qslmlKrAYUUubR67QNKPRO4500GAssuGwi",
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/stripe-66346867684e45492b32-build.zip"
+        },
+        "buyerApproveRejectEmail": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/buyerApproveRejectEmail-6d723371486455657661-build.zip"
+        },
+        "sellerApproveRejectEmail": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sellerApproveRejectEmail-79336f3348364d394742-build.zip"
+        },
+        "sendPushNotification": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotification-4978665434716b4b3033-build.zip"
+        },
+        "sendPushNotificationOnMessage": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationOnMessage-336b396741316569714e-build.zip"
+        },
+        "sendPushNotificationOnOrderDelivery": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationOnOrderDelivery-444e5a4244684f735834-build.zip"
+        },
+        "sendPushNotificationToBuyerOnSellerOrderAccept": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderAccept-34335142586d45723145-build.zip"
+        },
+        "sendPushNotificationToBuyerOnSellerOrderCancellation": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderCancellation-44746963655347487141-build.zip"
+        },
+        "sendPushNotificationToSellerAfterOrderPayment": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerAfterOrderPayment-2b6b496d654f71527171-build.zip"
+        },
+        "sendPushNotificationToSellerOnBuyerOrderCancellation": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderCancellation-3861544d716c504d2f64-build.zip"
+        },
+        "sendPushNotificationToSellerOnBuyerOrderReturn": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderReturn-6c42356730556c356c79-build.zip"
+        },
+        "sendPushNotificationToSellerOnOrderInitiate": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnOrderInitiate-2b623161576552565a63-build.zip"
+        },
+        "syncDataInOpenSearch": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/syncDataInOpenSearch-3074344158514f6b572f-build.zip"
+        },
+        "updateLastMessageInChat": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/updateLastMessageInChat-314e4938454d72653559-build.zip"
+        },
+        "updateProductRating": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/updateProductRating-5543764a3033672f7734-build.zip"
+        },
+        "uploadEmailTemplateToSES": {
+          "deploymentBucketName": "amplify-backend-develop-130333-deployment",
+          "s3Key": "amplify-builds/uploadEmailTemplateToSES-496f446b685559525679-build.zip"
+        }
+      },
+      "storage": {
+        "backend9747079c": {
+          "bucketName": "backend-storage-55a34b48130333-develop",
+          "region": "ap-south-1"
+        },
+        "s3backendstorage55a34b48": {}
+      }
     }
   }
 }

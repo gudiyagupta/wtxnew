@@ -26,8 +26,8 @@ const awsmobile = {
             "openid",
             "profile"
         ],
-        "redirectSignIn": "http://localhost:3000,https://buy.dev.worldtradex.com,worldtradex://, http://localhost:4200",
-        "redirectSignOut": "http://localhost:3000,https://buy.dev.worldtradex.com,worldtradex://, http://localhost:4200",
+        "redirectSignIn": "http://localhost:3000,https://buy.dev.worldtradex.com,worldtradex://",
+        "redirectSignOut": "http://localhost:3000,https://buy.dev.worldtradex.com,worldtradex://",
         "responseType": "code"
     },
     "federationTarget": "COGNITO_USER_POOLS",
