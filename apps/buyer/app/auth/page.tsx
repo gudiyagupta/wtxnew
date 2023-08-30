@@ -236,7 +236,7 @@ const formFields = {
 
 export interface AuthProps {}
 
-export function Auth(props: AuthProps) {
+function Auth(props: AuthProps) {
   return (
    <div className='vh-100 d-flex justify-content-center align-items-center p-sm-2 p-md-3 wrapper'>
       <Authenticator formFields={formFields} components={components}>

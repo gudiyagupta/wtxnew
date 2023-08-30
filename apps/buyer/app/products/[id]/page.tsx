@@ -5,7 +5,7 @@ import styles from './page.module.css';
 
 export interface IdProps { }
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   return (
     <Layout>
       <div className="row">

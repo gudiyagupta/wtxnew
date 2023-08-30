@@ -5,7 +5,7 @@ import data from "../../public/data/cart.json"
 import { useState } from 'react';
 export interface CartProps { }
 
-export function Cart(props: CartProps) {
+function Cart(props: CartProps) {
   const [step, setStep] = useState(0);
   return (
     <Layout>

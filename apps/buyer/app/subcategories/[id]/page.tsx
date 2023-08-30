@@ -110,7 +110,7 @@ const cardsData: CardData[] = [
 /* eslint-disable-next-line */
 export interface IdProps { }
 
-export function Id(props: IdProps) {
+function Id(props: IdProps) {
   const [tab, setTab] = useState('Products');
   return (
 

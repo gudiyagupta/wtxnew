@@ -2,12 +2,13 @@
 'use client';
 import Layout from 'apps/seller/components/layout/layout';
 import { useState } from 'react';
-import Chart from "react-apexcharts";
+import dynamic from 'next/dynamic'
+const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 
 export interface DashboardProps {}
 
-export function Dashboard(props: DashboardProps) {
+function Dashboard(props: DashboardProps) {
   let apexData = {
     options: {
       chart: {
@@ -24,7 +25,7 @@ export function Dashboard(props: DashboardProps) {
       }
     ]
   };
-  let doughnutData = {
+  let doughnutData: any = {
     options: {
       labels: ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"],
       colors: ['#F44336', '#E91E63', '#9C27B0', '#2196F3', '#4CAF50'],

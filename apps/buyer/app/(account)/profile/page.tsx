@@ -4,7 +4,7 @@ import Layout from 'apps/buyer/components/layout/layout';
 
 export interface ProfileProps { }
 
-export function Profile(props: ProfileProps) {
+function Profile(props: ProfileProps) {
   return (
     <div className="container">
       
