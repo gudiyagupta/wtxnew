@@ -1,19 +1,71 @@
-import { AdminLayout } from '@wtx/admin-layout';
-import styles from './layout.module.css';
-import LeftNav from '../left-nav/left-nav';
-import TopNav from '../top-nav/top-nav';
+/* eslint-disable */
+import LeftNav from '../../../../libs/shared/ui/src/components/left-nav/left-nav';
+import TopNav from '../../../../libs/shared/ui/src/components/top-nav/top-nav';
 
-/* eslint-disable-next-line */
+
 export interface LayoutProps {
   children: React.ReactNode;
 }
 
 export function Layout(props: LayoutProps) {
+  const leftNavData = [
+    {
+      "pathname": "/categories",
+      "text": "Categories",
+      "icon": "bi bi-list-task"
+    },
+    {
+      "pathname": "/products",
+      "text": "Products",
+      "icon": "bi bi-cart"
+    },
+    {
+      "pathname": "/orders",
+      "text": "Orders",
+      "icon": "bi bi-bag"
+    },
+    {
+      "pathname": "/return-refund",
+      "text": "Return/Refund",
+      "icon": "bi bi-bag"
+    },
+    {
+      "pathname": "/transactions",
+      "text": "Transaction",
+      "icon": "bi bi-credit-card"
+    },
+    {
+      "pathname": "/sellers",
+      "text": "Sellers/Vendors",
+      "icon": "bi bi-shop"
+    },
+    {
+      "pathname": "/customers",
+      "text": "Customers",
+      "icon": "bi bi-people"
+    },
+    {
+      "pathname": "/reviews",
+      "text": "Reviews",
+      "icon": "bi bi-star"
+    },
+    {
+      "pathname": "/users",
+      "text": "User Management",
+      "icon": "bi bi-person-gear"
+    },
+    {
+      "pathname": "/profile",
+      "text": "Profile",
+      "icon": "bi bi-person"
+    },
+   
+  ]
   return (
     <>
       <TopNav />
       <div className="main-wrapper">
-        <LeftNav />
+        <LeftNav SideNav={leftNavData} />
         <main className="main-content-wrapper">
           <section className="container">{props.children}</section>
         </main>
