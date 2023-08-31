@@ -233,7 +233,7 @@ function Categories(props: CategoriesProps) {
                     {
                      categories?.map((data) => (
                         
-                          <tr key={data?.id} onClick={() => handleRowClick(data?.id)}>
+                          <tr key={data?.id} onClick={() => handleRowClick(data?.id)} className="cursor-pointer">
                             <td>
                               <img src={data?.image} className="icon-shape icon-md" />
                             </td>

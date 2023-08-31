@@ -40,7 +40,6 @@ export interface IdProps { }
 
 function Id(props: IdProps) {
   const [tab, setTab] = useState('details');
-  const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<any>()
   const [attributes, setAttributes] = useState<any>()
