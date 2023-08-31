@@ -47,21 +47,25 @@ const searchProducts = /* GraphQL */ `
   }
 `;
 // QUERIES END
-type SearchProductsQuery = {
+
+// INTERFACES
+interface Product {
+  id: string;
+  name: string;
+  image: string;
+  listPrice: number;
+  unitPrice: number;
+  tierPrice: string | null;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+  productCategory: {
+      name: string;
+  };
+}
+interface SearchProductsQuery{
   searchProducts?:  {
-    items:  Array< {
-      id: string,
-      name?: string | null,
-      images?: string | null,
-      listPrice?: number | null,
-      unitPrice?: number | null,
-      tierPrice?: string | null,
-      active?: boolean | null,
-      createdAt: string,
-      productCategory:{
-        name:string
-      }
-    } | null >,
+    items:  Array< Product>,
     nextToken?: string | null,
     total?: number | null,
     aggregateItems:  Array< {
@@ -87,9 +91,8 @@ export interface ProductsProps { }
 function Products(props: ProductsProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
-  const[products, setProducts]=useState<any>()
-  const [totalProducts, setTotalProducts] = useState<any>(0)
-  const [currentPage, setCurrentPage] = useState<number>(0)
+  const[products, setProducts]=useState<Product[]>([])
+  const [totalProducts, setTotalProducts] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   useEffect(() => {
@@ -105,10 +108,8 @@ function Products(props: ProductsProps) {
         query: searchProducts,
         variables: { limit, from }
       })
-      console.log("Products", res?.data?.searchProducts);
-      setProducts(res?.data?.searchProducts?.items);
-      setTotalProducts(res?.data?.searchProducts?.total)
-      // setTotalProducts(res.data?.searchOrders?.total)
+      setProducts(res?.data?.searchProducts?.items ?? [] );
+      setTotalProducts(res?.data?.searchProducts?.total ?? 0 )
     } catch (error) {
       console.log("eror", error)
     }
@@ -148,9 +149,8 @@ function Products(props: ProductsProps) {
                     </thead>
                     <tbody>
                       {
-                        products?.map((data:any) => (
-                          <>
-                            <tr>
+                        products?.map((data:Product) => (
+                            <tr key={data?.id}>
                               <td>
                                 <a href="#!"> <img src={data?.image} className="icon-shape icon-md" /></a>
                               </td>
@@ -162,7 +162,7 @@ function Products(props: ProductsProps) {
                                 (<span className="badge bg-light-danger text-dark-danger">Inactive</span>)
 }
                               </td>
-                              <td>{data?.listPrice}
+                              <td>$ {data?.listPrice}
                               </td>
                               <td>{data?.createdAt}</td>
                               <td>
@@ -175,8 +175,7 @@ function Products(props: ProductsProps) {
                                   </ul>
                                 </div>
                               </td>
-                            </tr>
-                          </>
+                            </tr>                     
                         ))
                       }
                     </tbody>

@@ -47,20 +47,17 @@ interface ProductCategory {
   createdAt: string;
   updatedAt: string;
   productSubCategories?: {
-    __typename: "ModelProductSubCategoryConnection";
     items: ProductSubCategory[];
   } | null;
 }
 
 interface GetProductCategoryQuery {
   getProductCategory?: {
-    __typename: "ProductCategory",
     id: string,
     name?: string | null,
     createdAt: string,
     updatedAt: string,
     productSubCategories?: {
-      __typename: "ModelProductSubCategoryConnection",
       items: ProductSubCategory[];
     } | null,
   } | null,
