@@ -48,10 +48,11 @@ query SearchProductCategories(
   }
 }
 `;
+// QUERIES END
 
  interface CategoriesProps {
 }
-// CATEGORIES INTERFACE SET START
+// CATEGORIES INTERFACE START
 interface ProductSubCategory {
   name: string;
 }
@@ -80,7 +81,7 @@ interface SearchProductCategoriesQuery  {
   } | null,
 };
 
-
+// CATEGORIES INTERFACE END
 
 
 function Categories(props: CategoriesProps) {
@@ -106,12 +107,10 @@ function Categories(props: CategoriesProps) {
         query: searchProductCategories,
         variables: { limit, from }
       })
-      console.log("Categories",res?.data?.searchProductCategories?.items);
-      
       setCategories(res.data?.searchProductCategories?.items)
       setTotalCategories(res.data?.searchProductCategories?.total ?? 0)
     } catch (error) {
-      console.log("error", error)
+      console.log("error:", error)
     }
   }
   const handleRowClick = (categoryId: string) => {
@@ -232,9 +231,9 @@ function Categories(props: CategoriesProps) {
                   </thead>
                   <tbody>
                     {
-                     categories?.map((data: ProductCategory) => (
-                        <>
-                          <tr onClick={() => handleRowClick(data?.id)}>
+                     categories?.map((data) => (
+                        
+                          <tr key={data?.id} onClick={() => handleRowClick(data?.id)}>
                             <td>
                               <img src={data?.image} className="icon-shape icon-md" />
                             </td>
@@ -319,7 +318,7 @@ function Categories(props: CategoriesProps) {
                               </div>
                             </td>
                           </tr>
-                        </>
+                   
                       ))
                     }
                   </tbody>
