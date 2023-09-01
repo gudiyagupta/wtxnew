@@ -89,6 +89,7 @@ function Categories(props: CategoriesProps) {
   const options = ["Active", "Deactive"];
   const [categories, setCategories] = useState<Array<ProductCategory>>();
   const [totalCategories, setTotalCategories] = useState<number>(0)
+  const [categoryImage, setCategoryImage] = useState<any>()
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const router = useRouter();
@@ -130,6 +131,11 @@ function Categories(props: CategoriesProps) {
       setFrom(from + limit)
     }
   }
+  const handleFileSelect = (event:any) => {
+    setCategoryImage(event.target.value)
+    console.log('Uploaded Image File:', event.target.value);
+    
+  };
   return (
     <Layout>
       <div className={styles['container']}>
@@ -152,6 +158,7 @@ function Categories(props: CategoriesProps) {
                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
                         </button>
                       </div>
+                      <form>
                       <div className="modal-body">
                         <div className="row">
                           <div className="col-lg-12 col-12">
@@ -160,7 +167,7 @@ function Categories(props: CategoriesProps) {
                               <div className="position-relative">
                                 <img className="image  icon-shape icon-xxxl bg-light rounded-4" src="../assets/images/icons/bakery.svg" alt="Image" />
                                 <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                                  <input type="file" className="file-input " />
+                                  <input type="file" className="file-input " onChange={handleFileSelect} required/>
                                   <span className="icon-shape icon-sm rounded-circle bg-white">
                                     <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
                                       <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
@@ -206,6 +213,7 @@ function Categories(props: CategoriesProps) {
                         <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
                         <button type="button" className="btn btn-success">Save changes</button>
                       </div>
+                      </form>
                     </div>
                   </div>
                 </div>
@@ -232,7 +240,7 @@ function Categories(props: CategoriesProps) {
                   <tbody>
                     {
                      categories?.map((data) => (
-                        
+              
                           <tr key={data?.id} onClick={() => handleRowClick(data?.id)} className="cursor-pointer">
                             <td>
                               <img src={data?.image} className="icon-shape icon-md" />
