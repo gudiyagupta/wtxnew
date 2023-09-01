@@ -13,6 +13,8 @@ import awsExports from '../../../../src/aws-exports';
 import Image from 'next/image';
 import noimage from '../../../../libs/shared/noimage.jpg'
 import moment from 'moment';
+import { GraphQLQuery } from '@aws-amplify/api';
+
 
 const searchSellersQuery = `
   query SearchSellers(
@@ -43,7 +45,12 @@ const searchSellersQuery = `
   }
 `;
 
-interface SellersProps { }
+export type SearchSellersQuery = {
+  searchSellers?:  {
+    items:  Array<Seller>,
+    total?: number | null,
+  } | null,
+};
 interface Seller {
   id: string
   image?: string | null;
@@ -52,8 +59,10 @@ interface Seller {
   phone?: string;
   createdAt: string;
   active?: boolean | undefined;
-  // Add other properties as needed
 }
+
+
+interface SellersProps { }
 
 function Sellers(props: SellersProps) {
   const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Status', "Action"];
@@ -79,19 +88,19 @@ function Sellers(props: SellersProps) {
 
   const fetchSellers = async() => {
     try {
-      const res:any = await API.graphql({
+      const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
         variables: { limit, from }
       })
 
-      res.data?.searchSellers?.items.forEach((item:any) => {
+      res.data?.searchSellers?.items.forEach((item:Seller) => {
         if(item?.createdAt){
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
 
       setSellers(res?.data?.searchSellers?.items)
-      setTotalSellers(res?.data?.searchSellers?.total)
+      setTotalSellers(res?.data?.searchSellers?.total ?? 0)
     } catch (error) {
       console.log("error", error)
     }
@@ -139,18 +148,17 @@ function Sellers(props: SellersProps) {
                     </thead>
                     <tbody>
                       {
-                        sellers && sellers.map((rows: Seller) => (
-                          <>
-                            <tr>
+                        sellers && sellers.map((seller: Seller) => (
+                            <tr key={seller.id}>
                               <td>
-                                {rows.image ? <Image src={rows.image} width={40} height={40} alt="Seller Image"/> : <Image src={noimage.src} width={40} height={40} alt="Seller Image"/>}
+                                {seller.image ? <Image src={seller.image} width={40} height={40} alt="Seller Image"/> : <Image src={noimage.src} width={40} height={40} alt="Seller Image"/>}
                               </td>
-                              <td>{rows.name}</td>
-                              <td>{rows.email}</td>
-                              <td>{rows.phone?rows.phone:<>No Phone Number</>}</td>
-                              <td>{rows.createdAt}</td>
+                              <td>{seller.name}</td>
+                              <td>{seller.email}</td>
+                              <td>{seller.phone?seller.phone:<>No Phone Number</>}</td>
+                              <td>{seller.createdAt}</td>
                               <td>
-                                <span>{rows?.active?.toString() ? sellerStatus?.[rows?.active.toString()] : "New"}</span>
+                                <span>{seller?.active?.toString() ? sellerStatus?.[seller?.active.toString()] : "New"}</span>
                               </td>
                               <td>
                                 <div className="dropdown">
@@ -158,13 +166,11 @@ function Sellers(props: SellersProps) {
                                     <i className="feather-icon icon-more-vertical fs-5" />
                                   </a>
                                   <ul className="dropdown-menu">
-                                    <li><Link className="dropdown-item" href={`/sellers/${rows?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                    <li><Link className="dropdown-item" href={`/sellers/${seller?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
                                   </ul>
                                 </div>
-
                               </td>
                             </tr>
-                          </>
                         ))
                       }
                     </tbody>

@@ -2,17 +2,16 @@
 /* eslint-disable */
 import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../../components/layout/layout';
-import TableHeader from 'apps/admin/components/table-header/table-header';
-import Table from 'apps/admin/components/table/table';
 import { useEffect, useState } from 'react';
-import rows from "../../../public/data/Table/products.json";
 import { useParams } from 'next/navigation';
 import { API, Amplify } from 'aws-amplify';
 import awsExports from '../../../../../src/aws-exports';
 import Star from 'apps/admin/components/star/star';
 import Link from 'next/link';
-// QUERIES
-const getSeller = /* GraphQL */ `
+import { GraphQLQuery } from '@aws-amplify/api';
+
+
+const getSeller = `
   query GetSeller($id: ID!) {
     getSeller(id: $id) {
       active
@@ -47,18 +46,77 @@ const getSeller = /* GraphQL */ `
     }
   }
 `;
+
+interface ProductItem {
+  active: boolean,
+  createdAt: string,
+  productCategory: {
+    name: string
+  },
+  id: string,
+  image: string,
+  listPrice: number,
+  name: string,
+  tierPrice: string,
+  unitPrice: number
+}
+
+interface Products {
+  items: ProductItem[],
+
+}
+
+interface Seller {
+  id: string,
+  name?: string | null,
+  profile?: string | null,
+  image?: string | null,
+  active?: boolean | null,
+  verified?: boolean | null,
+  phone?: string | null,
+  email?: string | null,
+  address?: string | null,
+  images?: string | null,
+  documents?: string | null,
+  rating?: number | null,
+  products?: Products,
+  createdAt: string,
+  updatedAt: string,
+}
+
+interface DeliveryAddress {
+  address_line1: string,
+  address_line2: string,
+  city: string,
+  state: string,
+  country: string,
+  postal_code: string
+}
+
+interface Certificate {
+  url: string
+}
+
+interface Document {
+  name: string,
+  url: string
+}
+
+export type GetSellerQuery = {
+  getSeller?: Seller,
+};
 export interface IdProps { }
 
 function Id(props: IdProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
   const [tab, setTab] = useState('details');
-  const [seller, setSeller] = useState<any>()
-  const [sellerProducts, setSellerProducts] = useState<any>()
-  const [sellerAddress, setSellerAddress] = useState<any>()
-  const [sellerCertificates, setSellerCertificates] = useState<any>()
+  const [seller, setSeller] = useState<Seller>()
+  const [sellerProducts, setSellerProducts] = useState<ProductItem[]>()
+  const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
+  const [sellerCertificates, setSellerCertificates] = useState<Certificate[]>()
   const [sellerGallery, setSellerGallery] = useState<any>()
-  const [sellerDocuments, setSellerDocuments] = useState<any>()
+  const [sellerDocuments, setSellerDocuments] = useState<Document[]>()
   const params = useParams();
   const Id = params.id;
   useEffect
@@ -69,17 +127,18 @@ function Id(props: IdProps) {
 
   const fetchSeller = async () => {
     try {
-      const res: any = await API.graphql({
+      const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
         query: getSeller,
         variables: { id: Id }
       })
-      console.log(res?.data?.getSeller?.products?.items);
-      setSeller(res?.data?.getSeller)
-      setSellerProducts(res?.data?.getSeller?.products.items)
-      setSellerAddress(JSON.parse(res?.data?.getSeller?.address))
-      setSellerCertificates(JSON.parse(res?.data?.getSeller?.images)?.certificates)
-      setSellerGallery(JSON.parse(res?.data?.getSeller?.images)?.gallery)
-      setSellerDocuments(JSON.parse(res?.data?.getSeller?.documents))
+      console.log("res", res)
+      let images = JSON.parse(res?.data?.getSeller?.images ?? "")
+      setSeller(res.data?.getSeller)
+      setSellerProducts(res.data?.getSeller?.products?.items)
+      setSellerAddress(JSON.parse(res?.data?.getSeller?.address ?? ""))
+      setSellerCertificates(images.certificates ?? [])
+      setSellerGallery(images?.gallery)
+      setSellerDocuments(JSON.parse(res?.data?.getSeller?.documents ?? ""))
     } catch (error) {
       console.log("error", error)
     }
@@ -87,7 +146,7 @@ function Id(props: IdProps) {
 
   return (
     <Layout>
-      <Header heading={seller?.name} activePage='Sellers' btnClass='btn-primary' />
+      <Header heading={seller?.name ?? ""} activePage='Sellers' btnClass='btn-primary' />
       <ul className="nav nav-tabs nav-overflow header-tabs">
         <li className="nav-item">
           <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Details</div>
@@ -236,10 +295,10 @@ function Id(props: IdProps) {
             <div className='row ms-2'>
               {sellerCertificates ?
                 (
-                  sellerCertificates?.map((awards: any) =>
+                  sellerCertificates?.map((certificate: Certificate) =>
                   (
-                    <div className="card col-lg-3 p-1">
-                      <img className="d-block w-100" width="200px" height="200px" src={awards?.url} />
+                    <div key={certificate.url} className="card col-lg-3 p-1">
+                      <img className="d-block w-100" width="200px" height="200px" src={certificate?.url} />
                     </div>
                   ))
                 ) : (
@@ -256,8 +315,8 @@ function Id(props: IdProps) {
             <div className='row ms-2'>
               {
                 sellerDocuments ?
-                  (sellerDocuments?.map((document: any) => (
-                    <div className="card col-lg-3 p-4">
+                  (sellerDocuments?.map((document: Document) => (
+                    <div key={document.url} className="card col-lg-3 p-4">
                       <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.name}</h5></div>
                       <img className="d-block w-100" width="200px" height="200px" src={document?.url} />
                     </div>
@@ -273,7 +332,7 @@ function Id(props: IdProps) {
 
             <div className="card-body p-0">
               {
-                sellerProducts.length !== 0 ?
+                sellerProducts?.length !== 0 ?
                   (<div className="table-responsive">
                     <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
                       <thead className="bg-light">
@@ -286,35 +345,33 @@ function Id(props: IdProps) {
                       </thead>
                       <tbody>
                         {
-                          sellerProducts?.map((data: any) => (
-                            <>
-                              <tr>
-                                <td>
-                                  <a href="#!"> <img src={data?.image} className="icon-shape icon-md" /></a>
-                                </td>
-                                <td><a href="#" className="text-reset">{data?.name}</a></td>
-                                <td>{data?.productCategory?.name}</td>
-                                <td>
-                                  {data.active ?
-                                    (<span className="badge bg-light-primary text-dark-primary">Active</span>) :
-                                    (<span className="badge bg-light-danger text-dark-danger">Inactive</span>)
-                                  }
-                                </td>
-                                <td>$ {data?.listPrice}
-                                </td>
-                                <td>{data?.createdAt}</td>
-                                <td>
-                                  <div className="dropdown">
-                                    <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                      <i className="feather-icon icon-more-vertical fs-5" />
-                                    </a>
-                                    <ul className="dropdown-menu">
-                                      <li><Link className="dropdown-item" href={`/products/${data?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
-                                    </ul>
-                                  </div>
-                                </td>
-                              </tr>
-                            </>
+                          sellerProducts?.map((productItem: ProductItem) => (
+                            <tr key={productItem.id}>
+                              <td>
+                                <a href="#!"> <img src={productItem?.image} className="icon-shape icon-md" /></a>
+                              </td>
+                              <td><a href="#" className="text-reset">{productItem?.name}</a></td>
+                              <td>{productItem?.productCategory?.name}</td>
+                              <td>
+                                {productItem.active ?
+                                  (<span className="badge bg-light-primary text-dark-primary">Active</span>) :
+                                  (<span className="badge bg-light-danger text-dark-danger">Inactive</span>)
+                                }
+                              </td>
+                              <td>$ {productItem?.listPrice}
+                              </td>
+                              <td>{productItem?.createdAt}</td>
+                              <td>
+                                <div className="dropdown">
+                                  <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i className="feather-icon icon-more-vertical fs-5" />
+                                  </a>
+                                  <ul className="dropdown-menu">
+                                    <li><Link className="dropdown-item" href={`/products/${productItem?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                  </ul>
+                                </div>
+                              </td>
+                            </tr>
                           ))
                         }
                       </tbody>
