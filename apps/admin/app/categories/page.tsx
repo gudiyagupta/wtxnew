@@ -51,7 +51,6 @@ query SearchProductCategories(
 // QUERIES END
 
 // MUTATIONS START
-
 const createProductCategory = /* GraphQL */ `
   mutation CreateProductCategory(
     $input: CreateProductCategoryInput!
@@ -74,6 +73,23 @@ const createProductCategory = /* GraphQL */ `
     }
   }
 `;
+export const updateProductCategory = /* GraphQL */ `
+  mutation UpdateProductCategory(
+    $input: UpdateProductCategoryInput!
+    $condition: ModelProductCategoryConditionInput
+  ) {
+    updateProductCategory(input: $input, condition: $condition) {
+      id
+      productType
+      name
+      image
+      active
+      createdAt
+      updatedAt
+    }
+  }
+`;
+// MUTATIONS END
 
 interface CategoriesProps {
 }
@@ -114,6 +130,7 @@ function Categories(props: CategoriesProps) {
   const options = ["Active", "Deactive"];
   const [categories, setCategories] = useState<Array<ProductCategory>>();
   const [totalCategories, setTotalCategories] = useState<number>(0)
+  const [error, setError] =useState("")
   const [categoryImage, setCategoryImage] = useState<string>()
   const [categoryName, setCategoryName] = useState<string>('');
   const [parentCategory, setParentCategory] = useState<string>('AGRICULTURE');
@@ -130,7 +147,7 @@ function Categories(props: CategoriesProps) {
 
   useEffect(() => {
     fetchCategories()
-  }, [from])
+  }, [from, categories])
   const fetchCategories = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
@@ -138,8 +155,6 @@ function Categories(props: CategoriesProps) {
         variables: { limit, from }
       })
       setCategories(res.data?.searchProductCategories?.items)
-      console.log(res.data?.searchProductCategories?.items);
-      
       setTotalCategories(res.data?.searchProductCategories?.total ?? 0)
     } catch (error) {
       console.log("error:", error)
@@ -156,7 +171,6 @@ function Categories(props: CategoriesProps) {
       setFrom(0)
     }
   }
-
   const nextPage = () => {
     if (from + limit < totalCategories) {
       setFrom(from + limit)
@@ -164,9 +178,14 @@ function Categories(props: CategoriesProps) {
   }
 
 
-  async function handleFileSelect(e:React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     try {
       const file = e.target.files?.[0];
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file && file.size > maxSize) {
+       setError("Image size should be less than 5MB")
+        return;
+      }
       const result = await Storage.put(
         Math.random().toString(36).substring(2, 15) +
           "." +
@@ -176,15 +195,14 @@ function Categories(props: CategoriesProps) {
           contentType: file?.type,
         }
       );
-
       const res = await Storage.get(result.key);
-    
       setCategoryImage(res.substring(0, res.indexOf("?")));
+      setError("")
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   }
- 
+  
   async function handleAddCategories(e:FormEvent) {
     try {
       e.preventDefault();
@@ -199,15 +217,34 @@ function Categories(props: CategoriesProps) {
           },
         },
       });
+
     } catch (error:any) {
       console.log("ERROR",error);
       
     }
   }
-  const handleEditCategory = (e:any) => {
+  const handleEditCategory = (e:FormEvent) => {
     e.preventDefault();
     setEditCategoryName("");
   };
+
+async function handleStatus (catId:string, status:boolean) {
+  try {
+     await API.graphql({
+      query: updateProductCategory,
+      variables: {
+        input: {
+        id:catId,
+        active:!status
+        },
+      },
+    });
+
+  } catch (error:any) {
+    console.log("ERROR",error);
+    
+  }
+}
   return (
     <Layout>
       <div className={styles['container']}>
@@ -237,7 +274,7 @@ function Categories(props: CategoriesProps) {
                               <h4 className="mb-5 h5">Category Image</h4>
                               <div className="mb-4 d-flex">
                                 <div className="position-relative">
-                                  <img className="image  icon-shape icon-xxxl bg-light rounded-4" src="../assets/images/icons/bakery.svg" alt="Image" />
+                                  <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={categoryImage} alt="Image" />
                                   <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
                                     <input type="file" className="file-input " onChange={handleFileSelect} required />
                                     <span className="icon-shape icon-sm rounded-circle bg-white">
@@ -245,9 +282,11 @@ function Categories(props: CategoriesProps) {
                                         <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
                                       </svg>
                                     </span>
+                       
                                   </div>
                                 </div>
                               </div>
+                              <i className='text-danger'>{error}</i>
                               <h4 className="mb-4 h5 mt-5">Category Information</h4>
                               <div className="row">
                                 <div className="mb-3 col-lg-6">
@@ -327,7 +366,7 @@ function Categories(props: CategoriesProps) {
                           <td>{data?.productSubCategories?.items.length}</td>
                           <td>{data?.createdAt}</td>
                           <td onClick={(e) => e.stopPropagation()}><div className="form-check form-switch">
-                            <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} />
+                            <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true}  onChange={() => handleStatus(data?.id, data?.active)} />
                           </div>
                           </td>
                           <td>
