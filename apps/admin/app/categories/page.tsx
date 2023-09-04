@@ -5,9 +5,9 @@ import Layout from '../../components/layout/layout'
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from 'react';
-import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
+import { GraphQLQuery } from '@aws-amplify/api';
 
 // QUERIES
 const searchProductCategories = /* GraphQL */ `
@@ -51,13 +51,43 @@ query SearchProductCategories(
 
  interface CategoriesProps {
 }
+// CATEGORIES INTERFACE SET START
+interface ProductSubCategory {
+  name: string;
+}
+interface Product {
+  name: string;
+}
+interface ProductCategory {
+  
+  name: string;
+  image: string;
+  productSubCategories: {
+    items: ProductSubCategory[];
+  };
+  id: string;
+  products: {
+    items: Product[];
+  };
+  createdAt: string;
+  active: boolean;
+}
+
+interface SearchProductCategoriesQuery  {
+  searchProductCategories?:  {
+    items:  Array< ProductCategory>,
+    total?: number | null,
+  } | null,
+};
+
+
+
 
 function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Registered On', "Status", "Action"];
   const options = ["Active", "Deactive"];
-  const [categories, setCategories] = useState<any>();
-  const [totalCategories, setTotalCategories] = useState<any>(0)
-  const [currentPage, setCurrentPage] = useState<number>(0)
+  const [categories, setCategories] = useState<Array<ProductCategory>>();
+  const [totalCategories, setTotalCategories] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const router = useRouter();
@@ -72,12 +102,14 @@ function Categories(props: CategoriesProps) {
   }, [from])
   const fetchCategories = async () => {
     try { 
-      const res:any = await API.graphql({
+      const res= await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
         query: searchProductCategories,
         variables: { limit, from }
       })
-      setCategories(res?.data?.searchProductCategories?.items)
-      setTotalCategories(res.data?.searchProductCategories?.total)
+      console.log("Categories",res?.data?.searchProductCategories?.items);
+      
+      setCategories(res.data?.searchProductCategories?.items)
+      setTotalCategories(res.data?.searchProductCategories?.total ?? 0)
     } catch (error) {
       console.log("error", error)
     }
@@ -200,7 +232,7 @@ function Categories(props: CategoriesProps) {
                   </thead>
                   <tbody>
                     {
-                      categories?.map((data: any) => (
+                     categories?.map((data: ProductCategory) => (
                         <>
                           <tr onClick={() => handleRowClick(data?.id)}>
                             <td>

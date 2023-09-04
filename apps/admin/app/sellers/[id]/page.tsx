@@ -106,7 +106,6 @@ export type GetSellerQuery = {
   getSeller?: Seller,
 };
 export interface IdProps { }
-
 function Id(props: IdProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const options = ["Active", "Deactive", "On Hold"]
