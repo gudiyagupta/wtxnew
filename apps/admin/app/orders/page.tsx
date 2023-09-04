@@ -17,10 +17,13 @@ const searchOrders = /* GraphQL */ `
   query SearchOrders(
     $limit: Int
     $from: Int
+    $filter: SearchableOrderFilterInput
+
   ) {
     searchOrders(
       limit: $limit
       from: $from
+      filter: $filter
     ) {
       items {
         id
@@ -73,6 +76,8 @@ function Orders(props: OrdersProps) {
   const [totalOrders, setTotalOrders] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
+  const [searchParam, setSearchParam] = useState<string>("");
+
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -81,13 +86,13 @@ function Orders(props: OrdersProps) {
 
   useEffect(() => {
     fetchOrders()
-  }, [from])
+  }, [from, searchParam])
 
   const fetchOrders = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: { limit, from }
+        variables: { limit, from, filter: {code: {wildcard: `${searchParam}*`}}  }
       })
 
       res.data?.searchOrders?.items.forEach((item) => {
@@ -138,7 +143,7 @@ function Orders(props: OrdersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Orders' />
+              <TableHeader statusOptions={options} searchPlaceholder='Search Orders' onChange={(e) => {setSearchParam(e.target.value)}}/>
               {/* card body */}
               <div className="card-body p-0">
                 <div className="table-responsive">
