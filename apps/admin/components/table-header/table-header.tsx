@@ -4,9 +4,18 @@ import styles from './table-header.module.css';
 export interface TableHeaderProps {
   searchPlaceholder?: string;
   statusOptions: string[];
+  onChange: (event: React.ChangeEvent<HTMLInputElement>)=>void;
 }
 
 export function TableHeader(props: TableHeaderProps) {
+
+  const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    props.onChange(event);
+  }
+
+  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  }
 
   return (
     <div className={styles['container']}>
@@ -14,8 +23,8 @@ export function TableHeader(props: TableHeaderProps) {
         <div className="row justify-content-between">
           {/* form */}
           <div className="col-lg-4 col-md-6 col-12 mb-2 mb-lg-0">
-            <form className="d-flex" role="search">
-              <input className="form-control" type="search" placeholder={props.searchPlaceholder} aria-label="Search"/>
+            <form className="d-flex" role="search" onSubmit={handleFormSubmit}>
+              <input className="form-control" type="search" placeholder={props.searchPlaceholder} aria-label="Search" onChange={handleOnChange}/>
             </form>
           </div>
           {/* select option */}

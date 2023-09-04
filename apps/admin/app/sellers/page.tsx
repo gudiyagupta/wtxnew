@@ -72,7 +72,7 @@ function Sellers(props: SellersProps) {
   const [totalSellers, setTotalSellers] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-
+  const [searchParam, setSearchParam] = useState<string>("");
 
 
   useEffect(() =>{
@@ -83,14 +83,14 @@ function Sellers(props: SellersProps) {
 
   useEffect(() => {
     fetchSellers()
-  }, [from])
+  }, [from, searchParam])
 
 
   const fetchSellers = async() => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
-        variables: { limit, from }
+        variables: { limit, from, filter: {name: {wildcard: `${searchParam}*`}} }
       })
 
       res.data?.searchSellers?.items.forEach((item:Seller) => {
@@ -133,7 +133,7 @@ function Sellers(props: SellersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' />
+              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e)=>{setSearchParam(e.target.value)}}/>
               {/* card body */}
               <div className="card-body p-0">
                 <div className="table-responsive">
