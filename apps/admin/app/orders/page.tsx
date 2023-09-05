@@ -17,10 +17,13 @@ const searchOrders = /* GraphQL */ `
   query SearchOrders(
     $limit: Int
     $from: Int
+    $filter: SearchableOrderFilterInput
+
   ) {
     searchOrders(
       limit: $limit
       from: $from
+      filter: $filter
     ) {
       items {
         id
@@ -37,26 +40,30 @@ const searchOrders = /* GraphQL */ `
   }
 `;
 
-type SearchOrdersQueryVariables = {
-  limit?: number | null,
-  from?: number | null,
-};
-
-type SearchOrdersQuery = {
+interface SearchOrdersQuery {
   searchOrders?: {
-    items: Array<{
-      id: string,
-      buyer?: {
-        name?: string
-      } | null,
-      orderDate?: string,
-      orderStatus?: string
-    } | null>,
-    total?: number | null
+    items: Array<Orders>,
+    total?: number
   } | null,
 };
 
+interface Orders {
+  id: string,
+  buyer: {
+    name: string
+  },
+  orderDate: string,
+  orderStatus: string,
+  total: number | string,
+  code: string
+}
 
+interface OrderStatusBadge {
+  [key: string]: {
+    name: string;
+    orderCSS: string;
+  };
+}
 
 interface OrdersProps { }
 
@@ -65,11 +72,12 @@ function Orders(props: OrdersProps) {
   const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At', "Action"];
   const options = ["Active", "Deactive", "On Hold"]
 
-  const [orders, setOrders] = useState<any>()
-  const [totalOrders, setTotalOrders] = useState<any>(0)
-  const [currentPage, setCurrentPage] = useState<number>(0)
+  const [orders, setOrders] = useState<Array<Orders>>()
+  const [totalOrders, setTotalOrders] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
+  const [searchParam, setSearchParam] = useState<string>("");
+
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -78,13 +86,13 @@ function Orders(props: OrdersProps) {
 
   useEffect(() => {
     fetchOrders()
-  }, [from])
+  }, [from, searchParam])
 
   const fetchOrders = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: { limit, from }
+        variables: { limit, from, filter: {code: {wildcard: `${searchParam}*`}}  }
       })
 
       res.data?.searchOrders?.items.forEach((item) => {
@@ -94,7 +102,7 @@ function Orders(props: OrdersProps) {
       })
 
       setOrders(res.data?.searchOrders?.items)
-      setTotalOrders(res.data?.searchOrders?.total)
+      setTotalOrders(res.data?.searchOrders?.total ?? 0)
     } catch (error) {
       console.log("error", error)
     }
@@ -114,7 +122,7 @@ function Orders(props: OrdersProps) {
     }
   }
 
-  const orderStatusBadge:any = {
+  const orderStatusBadge:OrderStatusBadge = {
     OPEN : {name: "Open", orderCSS: "badge bg-light-warning text-dark"},
     READY_FOR_PICKUP :  {name: "Ready for Pick-up", orderCSS: "badge bg-gray-200 text-dark"},
     IN_TRANSIT:  {name: "In-transit", orderCSS: "badge bg-gray-200 text-dark"},
@@ -135,7 +143,7 @@ function Orders(props: OrdersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Orders' />
+              <TableHeader statusOptions={options} searchPlaceholder='Search Orders' onChange={(e) => {setSearchParam(e.target.value)}}/>
               {/* card body */}
               <div className="card-body p-0">
                 <div className="table-responsive">
@@ -150,28 +158,26 @@ function Orders(props: OrdersProps) {
                     </thead>
                     <tbody>
                       {
-                        orders && orders.map((rows: any) => (
-                          <>
-                            <tr key={rows.code}>
-                              <td><a href="#" className="text-reset">{rows.code}</a></td>
-                              <td>{rows.buyer.name}</td>
+                        orders && orders.map((order: Orders) => (
+                            <tr key={order.code}>
+                              <td><a href="#" className="text-reset">{order.code}</a></td>
+                              <td>{order.buyer?.name}</td>
                               <td>
-                                <span className={`${orderStatusBadge[rows.orderStatus].orderCSS}`}>{orderStatusBadge[rows.orderStatus].name}</span>
+                                <span className={`${orderStatusBadge[order.orderStatus].orderCSS}`}>{orderStatusBadge[order.orderStatus].name}</span>
                               </td>
-                              <td>${rows.total.toFixed(2)}</td>
-                              <td>{rows.orderDate}</td>
+                              <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
+                              <td>{order.orderDate}</td>
                               <td>
                                 <div className="dropdown">
                                   <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i className="feather-icon icon-more-vertical fs-5" />
                                   </a>
                                   <ul className="dropdown-menu">
-                                    <li><Link className="dropdown-item" href={`/orders/${rows?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                    <li><Link className="dropdown-item" href={`/orders/${order?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
                                   </ul>
                                 </div>
                               </td>
                             </tr>
-                          </>
                         ))
                       }
                     </tbody>

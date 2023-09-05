@@ -7,6 +7,9 @@ import { usePathname } from 'next/navigation';
 import { API, Amplify } from 'aws-amplify';
 import { useEffect, useState } from "react"
 import awsExports from 'src/aws-exports';
+import { GraphQLQuery } from '@aws-amplify/api';
+
+
 interface IdProps { }
 
 const getOrder = /* GraphQL */ `
@@ -20,7 +23,6 @@ const getOrder = /* GraphQL */ `
       }
       paymentStatus
       shipmentDetails
-      specialInstructions
       items
       orderDate
       orderStatus
@@ -33,20 +35,99 @@ const getOrder = /* GraphQL */ `
     }
   }
 `;
+interface GetOrderQuery {
+  getOrder?:  Order
+};
+
+interface Order { 
+  id: string,
+  code?: string,
+  items?: string,
+  buyer?:  BuyerDetails,
+  taxTotal?: number | null,
+  subTotal?: number | null,
+  total?: number,
+  deliveryAddress?: string | null,
+  orderStatus?: OrderStatus,
+  paymentStatus?: PaymentStatus | null,
+  shipmentDetails?: string | null,
+  orderDate: string,
+  createdAt: string,
+  deliveryTotal?: number | null,
+}
+
+interface OrderItem {
+  unit: number,
+  quantity: number,
+  price: number,
+  name : string
+  thumbnail : string
+}
+interface OrderDetails{
+  orderId: string,
+  orderDate: string,
+  orderStatus: string,
+  orderTotal: number | string
+}
+
+interface OrderCharges {
+  subTotal: number,
+  taxTotal: number,
+  total: number,
+  deliveryTotal: number,
+}
+
+interface BuyerDetails {
+  id: string,
+  name: string,
+  email: string,
+  phone: string
+}
+
+interface DeliveryAddress{
+  address_line1 : string,
+  address_line2 : string,
+  city : string,
+  state : string,
+  country : string,
+  postal_code : string
+}
+enum OrderStatus {
+  OPEN = "OPEN",
+  READY_FOR_PICKUP = "READY_FOR_PICKUP",
+  IN_TRANSIT = "IN_TRANSIT",
+  DELIVERED = "DELIVERED",
+  RETURN_REQUESTED = "RETURN_REQUESTED",
+  RETURN_ACCEPTED = "RETURN_ACCEPTED",
+  RETURN_REJECTED = "RETURN_REJECTED",
+  RETURNED = "RETURNED",
+  CLOSED = "CLOSED",
+  CANCELLED = "CANCELLED",
+}
+
+export enum PaymentStatus {
+  INITIATED = "INITIATED",
+  PENDING = "PENDING",
+  PROCESSING = "PROCESSING",
+  REFUND_PROCESSING = "REFUND_PROCESSING",
+  REFUNDED = "REFUNDED",
+  SUCCEEDED = "SUCCEEDED",
+  FAILED = "FAILED",
+}
 
 function Id(props: IdProps) {
   const pathname = usePathname()
   const id = pathname.split('/').pop();
-  const [orderItems, setOrderItems] = useState<any>()
-  const [orderCharges, setOrderCharges] = useState({
+  const [orderItems, setOrderItems] = useState<OrderItem[]>([])
+  const [orderCharges, setOrderCharges] = useState<OrderCharges>({
     subTotal: 0,
     taxTotal: 0,
-    shippingCost: 0,
+    deliveryTotal: 0,
     total: 0,
   })
-  const [buyerDetails, setBuyerDetails] = useState<any>()
-  const [deliveryAddress, setDeliveryAddress] = useState<any>()
-  const [orderDetails, setOrderDetails] = useState({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" })
+  const [buyerDetails, setBuyerDetails] = useState<BuyerDetails>()
+  const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress>()
+  const [orderDetails, setOrderDetails] = useState<OrderDetails>({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" })
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -58,26 +139,25 @@ function Id(props: IdProps) {
 
   const fetchOrder = async () => {
     try {
-      const res: any = await API.graphql({
+      const res = await API.graphql<GraphQLQuery<GetOrderQuery>>({
         query: getOrder,
         variables: { id }
       })
-      setOrderItems(JSON.parse(res.data.getOrder.items));
-      setBuyerDetails(res.data.getOrder.buyer);
-      setDeliveryAddress(JSON.parse(res.data.getOrder.deliveryAddress));
+      setOrderItems(res.data?.getOrder?.items && JSON.parse(res.data?.getOrder?.items));
+      setBuyerDetails(res.data?.getOrder?.buyer);
+      setDeliveryAddress(JSON.parse(res.data?.getOrder?.deliveryAddress ?? ""));
       setOrderDetails({
-        orderId: res.data.getOrder.code,
-        orderDate: res.data.getOrder.orderDate,
-        orderStatus: res.data.getOrder.orderStatus,
-        orderTotal: res.data.getOrder.total
+        orderId: res.data?.getOrder?.code ?? "",
+        orderDate: res.data?.getOrder?.orderDate ?? "",
+        orderStatus: res.data?.getOrder?.orderStatus ?? "",
+        orderTotal: res.data?.getOrder?.total ?? 0
       })
       setOrderCharges({
-        subTotal: res.data.getOrder.subTotal,
-        taxTotal: res?.data?.getOrder?.taxTotal,
-        total: res.data.getOrder.total,
-        shippingCost: res?.data?.getOrder?.shippingCost,
+        subTotal: res.data?.getOrder?.subTotal ?? 0,
+        taxTotal: res?.data?.getOrder?.taxTotal ?? 0,
+        total: res.data?.getOrder?.total ?? 0,
+        deliveryTotal: res?.data?.getOrder?.deliveryTotal ?? 0,
       })
-      console.log("res", res.data.getOrder)
     } catch (error) {
       console.log("Error Get Order", error)
     }
@@ -153,8 +233,8 @@ function Id(props: IdProps) {
                       {/* tbody */}
                       <tbody>
                         {
-                          orderItems && orderItems.map((orderItem: any) => (
-                            <tr>
+                          orderItems && orderItems.map((orderItem: OrderItem, index: number) => (
+                            <tr key={orderItem.name}>
                               <td>
                                 <a href="#" className="text-inherit">
                                   <div className="d-flex align-items-center">
@@ -171,7 +251,7 @@ function Id(props: IdProps) {
                               </td>
                               <td><span className="text-body">${orderItem.price}</span></td>
                               <td>{orderItem.quantity}<span> {orderItem.unit}</span></td>
-                              <td>${orderItem.quantity * orderItem.price.toFixed(2)}</td>
+                              <td>${orderItem.quantity * parseFloat(orderItem.price.toFixed(2))}</td>
 
                             </tr>
                           ))
@@ -209,7 +289,7 @@ function Id(props: IdProps) {
                           </td>
                           <td className="fw-medium text-dark  ">
                             {/* text */}
-                            ${orderCharges.shippingCost ?? 0}
+                            ${orderCharges.deliveryTotal ?? 0}
                           </td>
                         </tr>
                         <tr>

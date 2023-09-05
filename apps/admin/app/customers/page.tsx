@@ -10,7 +10,7 @@ import awsExports from '../../../../src/aws-exports';
 import Image from "next/image";
 import noimage from '../../../../libs/shared/noimage.jpg'
 import moment from 'moment';
-
+import { GraphQLQuery } from '@aws-amplify/api';
 
 interface CustomersProps { }
 
@@ -38,7 +38,22 @@ const searchBuyers = `
     }
   }
 `;
+interface Buyer  {
+  id: string,
+  name?: string | null,
+  image?: string | null,
+  active?: boolean | null,
+  phone?: string | null,
+  email?: string | null,
+  createdAt: string,
+}
 
+interface SearchBuyersQuery {
+  searchBuyers?:  {
+    items:  Array< Buyer >,
+    total?: number | null,
+  } | null,
+};
 
 function Customers(props: CustomersProps) {
   const column = ['Image', 'Name', 'Email', 'Phone Number', 'Status', 'Registered On'];
@@ -46,8 +61,8 @@ function Customers(props: CustomersProps) {
 
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-  const [totalBuyers, setTotalBuyers] = useState(0);
-  const [buyers, setBuyers] = useState<any>()
+  const [totalBuyers, setTotalBuyers] = useState<number>(0); 
+  const [buyers, setBuyers] = useState<Array<Buyer>>()
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -60,19 +75,20 @@ function Customers(props: CustomersProps) {
 
   const fetchCustomer = async () => {
     try {
-      const res: any = await API.graphql({
+      const res = await API.graphql<GraphQLQuery<SearchBuyersQuery>>({
         query: searchBuyers,
         variables: { limit, from }
       })
 
-      res.data?.searchBuyers?.items.forEach((item:any) => {
+      res.data?.searchBuyers?.items.forEach((item:Buyer) => {
         if(item?.createdAt){
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
       
-      setBuyers(res.data.searchBuyers.items);
-      setTotalBuyers(res.data.searchBuyers.total)
+      setBuyers(res.data?.searchBuyers?.items ?? []);
+
+      setTotalBuyers(res.data?.searchBuyers?.total ?? 0)
     } catch (error) {
       console.log("error", error)
     }
@@ -115,9 +131,9 @@ function Customers(props: CustomersProps) {
                     </thead>
                     <tbody>
                       {
-                        buyers?.map((buyer: any) => (
-                          <>
-                            <tr>
+                        buyers?.map((buyer: Buyer) => (
+              
+                            <tr key={buyer.id}>
                               <td>
                                 {buyer.image ? <Image src={buyer.image} width={40} height={40} alt="Seller Image" /> : <Image src={noimage.src} width={40} height={40} alt="Seller Image" />}
                               </td>
@@ -126,7 +142,7 @@ function Customers(props: CustomersProps) {
                               <td>{buyer.phone?buyer.phone:<>No Phone Number</>}</td>
                               <td>{buyer.createdAt}</td>
                             </tr>
-                          </>
+             
                         ))
                       }
                     </tbody>
