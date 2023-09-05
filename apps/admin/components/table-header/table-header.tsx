@@ -4,13 +4,15 @@ import styles from './table-header.module.css';
 export interface TableHeaderProps {
   searchPlaceholder?: string;
   statusOptions: string[];
-  onChange: (event: React.ChangeEvent<HTMLInputElement>)=>void;
+  onChange?: (event: React.ChangeEvent<HTMLInputElement>)=>void;
 }
 
 export function TableHeader(props: TableHeaderProps) {
 
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    props.onChange(event);
+    if (props.onChange) {
+      props.onChange(event);
+    }
   }
 
   const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {

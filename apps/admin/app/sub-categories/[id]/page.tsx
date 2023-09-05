@@ -3,9 +3,9 @@
 import Layout from 'apps/admin/components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import { useParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect,FormEvent } from 'react';
 import awsExports from '../../../../../src/aws-exports';
-import { API, Amplify } from 'aws-amplify';
+import { API, Amplify, Storage  } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 // QUERIES START
 const getProductCategory = /* GraphQL */ `
@@ -30,6 +30,53 @@ query GetProductCategory($id: ID!) {
 }
 `;
 // QUERIES END
+
+// MUTATIONS START
+const createProductSubCategory = /* GraphQL */ `
+  mutation CreateProductSubCategory(
+    $input: CreateProductSubCategoryInput!
+    $condition: ModelProductSubCategoryConditionInput
+  ) {
+    createProductSubCategory(input: $input, condition: $condition) {
+      id
+      name
+      image
+      active
+      productCategoryId
+      productCategory {
+        id
+        productType
+        name
+        image
+        active
+        createdAt
+        updatedAt
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+ const updateProductSubCategory = /* GraphQL */ `
+  mutation UpdateProductSubCategory(
+    $input: UpdateProductSubCategoryInput!
+    $condition: ModelProductSubCategoryConditionInput
+  ) {
+    updateProductSubCategory(input: $input, condition: $condition) {
+      id
+      name
+      image
+      active
+      productCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+// MUTATIONS END
 
 // INTERFACES
 interface ProductSubCategory {
@@ -70,6 +117,11 @@ function Id(props: IdProps) {
   const [subcategories, setSubcategories] = useState<Array<ProductSubCategory>>();
   const [category, setCategory] = useState<ProductCategory | null>(null);
   const [totalSubCategories, setTotalSubCategories] = useState<number>(0)
+  const [error, setError] = useState<string>()
+  const [subcategoryImage, setSubcategoryImage] = useState<string>()
+  const [subcategoryname, setSubcategoryName] = useState<string>()
+  const [editSubcategoryImage, setEditSubcategoryImage] = useState<string>()
+  const [editSubcategoryName, setEditSubcategoryName] = useState<string>()
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const options = ["Active", "Deactive"];
@@ -81,7 +133,7 @@ function Id(props: IdProps) {
   }, [])
   useEffect(() => {
     fetchSubcategory()
-  }, [from])
+  }, [from,subcategories])
   const fetchSubcategory = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<GetProductCategoryQuery>>({
@@ -108,6 +160,116 @@ function Id(props: IdProps) {
       setFrom(from + limit)
     }
   }
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    try {
+      const file = e.target.files?.[0];
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file && file.size > maxSize) {
+        setError("Image size should be less than 5MB")
+        return;
+      }
+      const result = await Storage.put(
+        Math.random().toString(36).substring(2, 15) +
+        "." +
+        file?.type.substring(file?.type.indexOf("/")).substring(1),
+        file,
+        {
+          contentType: file?.type,
+        }
+      );
+      const res = await Storage.get(result.key);
+      setSubcategoryImage(res.substring(0, res.indexOf("?")));
+      setError("")
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  async function handleFileEdit(e: React.ChangeEvent<HTMLInputElement>) {
+    try {
+      const file = e.target.files?.[0];
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file && file.size > maxSize) {
+        setError("Image size should be less than 5MB")
+        return;
+      }
+      const result = await Storage.put(
+        Math.random().toString(36).substring(2, 15) +
+        "." +
+        file?.type.substring(file?.type.indexOf("/")).substring(1),
+        file,
+        {
+          contentType: file?.type,
+        }
+      );
+      const res = await Storage.get(result.key);
+      setEditSubcategoryImage(res.substring(0, res.indexOf("?")));
+      setError("")
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  async function handleAddSubcategory(e: FormEvent)
+  {
+    e.preventDefault();
+    try {
+      e.preventDefault();
+      await API.graphql({
+        query: createProductSubCategory,
+        variables: {
+          input: {
+            productCategoryId:Id,
+            name: subcategoryname,
+            image: subcategoryImage,
+            active:true,
+          },
+        },
+      });
+     console.log("subcategory added");
+     
+    } catch (error: any) {
+      console.log("ERROR", error);
+
+    }
+    
+  }
+  async function handleStatus(subcatId: string, status: boolean) {
+    try {
+      await API.graphql({
+        query:updateProductSubCategory ,
+        variables: {
+          input: {
+            id: subcatId,
+            active: !status
+          },
+        },
+      });
+  console.log("CHANGED STATUS");
+  
+    } catch (error: any) {
+      console.log("ERROR", error);
+
+    }
+  }
+  async function handleEditSubcategory(e:FormEvent, subCatid:string ) {
+    e.preventDefault();
+    try {
+      await API.graphql({
+        query:updateProductSubCategory ,
+        variables: {
+          input: {
+            id: subCatid,
+            image:editSubcategoryImage,
+            name:editSubcategoryName,
+          },
+        },
+      });
+  console.log("CHANGED STATUS");
+  
+    } catch (error: any) {
+      console.log("ERROR", error);
+
+    }
+  }
   return (
     <Layout>
       <div className="row mb-8">
@@ -129,14 +291,15 @@ function Id(props: IdProps) {
                       <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
                       </button>
                     </div>
+                    <form onSubmit={handleAddSubcategory}>
                     <div className="modal-body">
                       <div className="row">
                         <div className="col-lg-12 col-12">
                           <div className="mb-4 d-flex">
                             <div className="position-relative">
-                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src="../assets/images/icons/bakery.svg" alt="Image" />
+                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={subcategoryImage} alt="Image" />
                               <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                                <input type="file" className="file-input " />
+                                <input type="file" className="file-input" required onChange={handleFileSelect} />
                                 <span className="icon-shape icon-sm rounded-circle bg-white">
                                   <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
                                     <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
@@ -145,9 +308,10 @@ function Id(props: IdProps) {
                               </div>
                             </div>
                           </div>
+                          <i className='text-danger'>{error}</i>
                           <div className="row">
                             <div className="mb-3 col-lg-12">
-                              <input type="text" className="form-control" placeholder="Subcategory Name" required />
+                              <input type="text" className="form-control" placeholder="Subcategory Name" required onChange={(e) => setSubcategoryName(e.target.value)} />
                             </div>
                             <div>
                             </div>
@@ -157,8 +321,9 @@ function Id(props: IdProps) {
                     </div>
                     <div className="modal-footer">
                       <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                      <button type="button" className="btn btn-success">Save changes</button>
+                      <button type="submit" className="btn btn-success">Save changes</button>
                     </div>
+                    </form>
                   </div>
                 </div>
               </div>
@@ -193,7 +358,7 @@ function Id(props: IdProps) {
                             <td>{data?.name}</td>
 
                             <td><div className="form-check form-switch">
-                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} />
+                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)}/>
                             </div>
                             </td>
                             <td>
@@ -223,6 +388,7 @@ function Id(props: IdProps) {
                                     </div>
                                   </div>
                                 </div>
+                                {/* EDIT SUBCATEGORY */}
                                 <div className="modal fade" id={data?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
@@ -231,14 +397,15 @@ function Id(props: IdProps) {
                                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
                                         </button>
                                       </div>
+                                      <form onSubmit={(e)=>handleEditSubcategory(e,data?.id)}>
                                       <div className="modal-body">
                                         <div className="row">
                                           <div className="col-lg-12 col-12">
                                             <div className="mb-4 d-flex">
                                               <div className="position-relative">
-                                                <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={data?.image} alt="Image" />
+                                                <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={editSubcategoryImage||data?.image} alt="Image" />
                                                 <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                                                  <input type="file" className="file-input " />
+                                                  <input type="file" className="file-input " onChange={handleFileEdit}/>
                                                   <span className="icon-shape icon-sm rounded-circle bg-white">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
                                                       <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
@@ -249,8 +416,8 @@ function Id(props: IdProps) {
                                             </div>
                                             <div className="row">
                                               <div className="mb-3 col-lg-12">
-                                                <label className="form-label">Category Name</label>
-                                                <input type="text" className="form-control" placeholder="Category Name" required />
+                                                <label className="form-label">Subcategory Name</label>
+                                                <input type="text" className="form-control" placeholder="Category Name" required onChange={(e)=>setEditSubcategoryName(e.target.value)} />
                                               </div>
                                               <div>
                                               </div>
@@ -260,8 +427,9 @@ function Id(props: IdProps) {
                                       </div>
                                       <div className="modal-footer">
                                         <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                                        <button type="button" className="btn btn-success">Update Changes</button>
+                                        <button type="submit" className="btn btn-success">Update Changes</button>
                                       </div>
+                                      </form>
                                     </div>
                                   </div>
                                 </div>
