@@ -4,7 +4,7 @@ import styles from './page.module.css';
 import Layout from '../../components/layout/layout'
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import { useRouter } from "next/navigation";
-import { useEffect, useState, FormEvent,ChangeEvent  } from 'react';
+import { useEffect, useState, FormEvent, ChangeEvent } from 'react';
 import { API, Amplify, Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
@@ -130,12 +130,13 @@ function Categories(props: CategoriesProps) {
   const options = ["Active", "Deactive"];
   const [categories, setCategories] = useState<Array<ProductCategory>>();
   const [totalCategories, setTotalCategories] = useState<number>(0)
-  const [error, setError] =useState("")
+  const [error, setError] = useState("")
   const [categoryImage, setCategoryImage] = useState<string>()
   const [categoryName, setCategoryName] = useState<string>('');
   const [parentCategory, setParentCategory] = useState<string>('AGRICULTURE');
   const [status, setStatus] = useState<boolean>(true);
-  const [editCategoryName, setEditCategoryName] =useState<string>('')
+  const [editCategoryName, setEditCategoryName] = useState<string>('')
+  const [editCategoryImage, setEditCategoryImage] = useState<string>('')
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const router = useRouter();
@@ -183,13 +184,13 @@ function Categories(props: CategoriesProps) {
       const file = e.target.files?.[0];
       const maxSize = 5 * 1024 * 1024; // 5MB in bytes
       if (file && file.size > maxSize) {
-       setError("Image size should be less than 5MB")
+        setError("Image size should be less than 5MB")
         return;
       }
       const result = await Storage.put(
         Math.random().toString(36).substring(2, 15) +
-          "." +
-          file?.type.substring(file?.type.indexOf("/")).substring(1),
+        "." +
+        file?.type.substring(file?.type.indexOf("/")).substring(1),
         file,
         {
           contentType: file?.type,
@@ -202,49 +203,88 @@ function Categories(props: CategoriesProps) {
       console.error(err);
     }
   }
-  
-  async function handleAddCategories(e:FormEvent) {
+  async function handleFileEdit(e: React.ChangeEvent<HTMLInputElement>) {
+    try {
+      const file = e.target.files?.[0];
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file && file.size > maxSize) {
+        setError("Image size should be less than 5MB")
+        return;
+      }
+      const result = await Storage.put(
+        Math.random().toString(36).substring(2, 15) +
+        "." +
+        file?.type.substring(file?.type.indexOf("/")).substring(1),
+        file,
+        {
+          contentType: file?.type,
+        }
+      );
+      const res = await Storage.get(result.key);
+      setEditCategoryImage(res.substring(0, res.indexOf("?")));
+      setError("")
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function handleAddCategories(e: FormEvent,) {
     try {
       e.preventDefault();
-       await API.graphql({
+      await API.graphql({
         query: createProductCategory,
         variables: {
           input: {
             name: categoryName,
             image: categoryImage,
-            productType:parentCategory,
+            productType: parentCategory,
             active: status,
           },
         },
       });
 
-    } catch (error:any) {
-      console.log("ERROR",error);
-      
+    } catch (error: any) {
+      console.log("ERROR", error);
+
     }
   }
-  const handleEditCategory = (e:FormEvent) => {
-    e.preventDefault();
-    setEditCategoryName("");
-  };
 
-async function handleStatus (catId:string, status:boolean) {
-  try {
-     await API.graphql({
-      query: updateProductCategory,
-      variables: {
-        input: {
-        id:catId,
-        active:!status
+  async function handleEditCategory(e: FormEvent, catId: string) {
+    try {
+      e.preventDefault();
+      await API.graphql({
+        query: updateProductCategory,
+        variables: {
+          input: {
+            id: catId,
+            name: editCategoryName,
+          },
         },
-      },
-    });
-
-  } catch (error:any) {
-    console.log("ERROR",error);
-    
+      });
+      setEditCategoryName("");
+      console.log("CATEGORY UPDATED");
+    } catch (error: any) {
+      console.log("ERROR", error);
+    }
   }
-}
+
+  async function handleStatus(catId: string, status: boolean) {
+    try {
+      await API.graphql({
+        query: updateProductCategory,
+        variables: {
+          input: {
+            id: catId,
+            active: !status
+          },
+        },
+      });
+
+    } catch (error: any) {
+      console.log("ERROR", error);
+
+    }
+  }
   return (
     <Layout>
       <div className={styles['container']}>
@@ -282,7 +322,7 @@ async function handleStatus (catId:string, status:boolean) {
                                         <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
                                       </svg>
                                     </span>
-                       
+
                                   </div>
                                 </div>
                               </div>
@@ -366,7 +406,7 @@ async function handleStatus (catId:string, status:boolean) {
                           <td>{data?.productSubCategories?.items.length}</td>
                           <td>{data?.createdAt}</td>
                           <td onClick={(e) => e.stopPropagation()}><div className="form-check form-switch">
-                            <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true}  onChange={() => handleStatus(data?.id, data?.active)} />
+                            <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
                           </div>
                           </td>
                           <td>
@@ -397,49 +437,50 @@ async function handleStatus (catId:string, status:boolean) {
                                 </div>
                               </div>
                               {/* EDIT CATEGORY MODAL */}
-                              <form onSubmit={handleEditCategory}>
-                              <div className="modal fade" id={data.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                                <div className="modal-dialog modal-dialog-centered" role="document">
-                                  <div className="modal-content">
-                                    <div className="modal-header">
-                                      <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data.name}`}</h5>
-                                      <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                      </button>
-                                    </div>
-                                    <div className="modal-body">
-                                      <div className="row">
-                                        <div className="col-lg-12 col-12">
-                                          <div className="mb-4 d-flex">
-                                            <div className="position-relative">
-                                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={data.image} alt="Image" />
-                                              <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                                                <input type="file" className="file-input " />
-                                                <span className="icon-shape icon-sm rounded-circle bg-white">
-                                                  <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
-                                                    <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
-                                                  </svg>
-                                                </span>
+                              <form onSubmit={(e) => handleEditCategory(e, data?.id)}>
+                                <div className="modal fade" id={data.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                  <div className="modal-dialog modal-dialog-centered" role="document">
+                                    <div className="modal-content">
+                                      <div className="modal-header">
+                                        <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data.name}`}</h5>
+                                        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                                        </button>
+                                      </div>
+                                      <div className="modal-body">
+                                        <div className="row">
+                                          <div className="col-lg-12 col-12">
+                                            <div className="mb-4 d-flex">
+                                              <div className="position-relative">
+                                                <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={editCategoryImage || data?.image} alt="Image" />
+                                                <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
+                                                  <input type="file" className="file-input " onChange={handleFileEdit} />
+                                                  <span className="icon-shape icon-sm rounded-circle bg-white">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
+                                                      <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
+                                                    </svg>
+                                                  </span>
+                                                </div>
                                               </div>
                                             </div>
-                                          </div>
-                                          <div className="row">
-                                            <div className="mb-3 col-lg-12">
-                                              <label className="form-label">Category Name</label>
-                                              <input type="text" className="form-control" placeholder="Category Name" value={editCategoryName} required onChange={(e) => setEditCategoryName(e.target.value)} />
-                                            </div>
-                                            <div>
+                                            <i className='text-danger'>{error}</i>
+                                            <div className="row">
+                                              <div className="mb-3 col-lg-12">
+                                                <label className="form-label">Category Name</label>
+                                                <input type="text" className="form-control" placeholder="Category Name" value={editCategoryName} required onChange={(e) => setEditCategoryName(e.target.value)} />
+                                              </div>
+                                              <div>
+                                              </div>
                                             </div>
                                           </div>
                                         </div>
                                       </div>
-                                    </div>
-                                    <div className="modal-footer">
-                                      <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                                      <button type="submit" className="btn btn-success">Update Changes</button>
+                                      <div className="modal-footer">
+                                        <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                                        <button type="submit" className="btn btn-success">Update Changes</button>
+                                      </div>
                                     </div>
                                   </div>
                                 </div>
-                              </div>
                               </form>
                             </div>
                           </td>
