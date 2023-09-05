@@ -6,11 +6,13 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { API, Amplify } from 'aws-amplify';
 import awsExports from '../../../../../src/aws-exports';
+import { GraphQLQuery } from '@aws-amplify/api';
 import Star from 'apps/admin/components/star/star';
 // QUERIES
 const getProduct = /* GraphQL */ `
   query GetProduct($id: ID!) {
     getProduct(id: $id) {
+      id
       active
       name
       attributes
@@ -20,6 +22,7 @@ const getProduct = /* GraphQL */ `
       listPrice
       tierPrice
       unitPrice
+      weight
       rating 
       stock
       seller {
@@ -38,18 +41,66 @@ const getProduct = /* GraphQL */ `
 // QUERIES END
 export interface IdProps { }
 
+// INTERFACES
+interface GetProductQuery {
+  getProduct?:Product
+};
+interface Product {
+  id?: string|null;
+  active?: boolean|null;
+  name?: string|null;
+  attributes?: string|null;
+  description?: string|null;
+  image?: string|null;
+  images?: string|null;
+  listPrice?: number|null;
+  tierPrice?:string|null;
+  unitPrice?: number|null;
+  weight?: number|null;
+  rating?: number|null;
+  stock?: number|null;
+  seller?: Seller;
+}
+interface Attribute {
+  name: string;
+  id: string;
+  type: string;
+  value: string;
+}
+interface Address {
+  country: string;
+  country_code: string;
+  address_line1: string | null;
+  address_line2: string | null;
+  city: string|null;
+  latitude: number|null;
+  state: string|null;
+  label: string | null;
+  state_code: string|null;
+  postal_code: string|null;
+  longitude: number|null;
+}
+interface Seller {
+  id?: string|null;
+  name?: string|null;
+  email?: string|null;
+  address?: string | null;
+  profile?: string|null;
+  rating?: number|null;
+  phone?: string|null;
+  website?: string|null;
+}
 function Id(props: IdProps) {
   const [tab, setTab] = useState('details');
-  const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
   const [showAll, setShowAll] = useState(false);
-  const [product, setProduct] = useState<any>()
-  const [attributes, setAttributes] = useState<any>()
-  const [seller, setSeller] = useState<any>()
-  const [sellerAddress, setSellerAddress] = useState<any>()
+  const [product, setProduct] = useState<Product>()
+  const [attributes, setAttributes] = useState<Attribute[]>()
+  const [seller, setSeller] = useState<Seller>()
+  const [sellerAddress, setSellerAddress] = useState<Address>()
   const params = useParams();
   const Id = params.id
   const maxLength = 400;
-  const shouldShowSeeMore = product?.description?.length > maxLength;
+  const shouldShowSeeMore = product?.description?.length||0 > maxLength;
   const handleToggleShowAll = () => {
     setShowAll(!showAll);
   };
@@ -59,21 +110,22 @@ function Id(props: IdProps) {
   }, [])
   const fetchProduct = async () => {
     try {
-      const res: any = await API.graphql({
+      const res= await API.graphql<GraphQLQuery<GetProductQuery>>({
         query: getProduct,
         variables: { id: Id }
       })
+      console.log("res?.data?.getProduct", res?.data?.getProduct);
       setProduct(res?.data?.getProduct);
-      setAttributes(JSON.parse(res?.data?.getProduct?.attributes));
+      setAttributes(JSON.parse(res?.data?.getProduct?.attributes || ""));
       setSeller(res?.data?.getProduct?.seller);
-      setSellerAddress(JSON.parse(res?.data?.getProduct?.seller?.address))
+      setSellerAddress(JSON.parse(res?.data?.getProduct?.seller?.address ?? ""))
     } catch (error) {
       console.log("error", error)
     }
   }
   return (
     <Layout>
-      <Header heading={product?.name} />
+      <Header heading={product?.name||""} />
       <div className='d-lg-flex p-3 mt-5'>
         <div className="col">
           {/* CAROUSEL */}
@@ -101,7 +153,7 @@ function Id(props: IdProps) {
         <div className="card col">
           <div className="card-body ">
             <h4>{product?.name}</h4>
-            {showAll ? product?.description : `${product?.description?.substring(0, maxLength)}${product?.description.length > maxLength ? '...' : ''}`}
+            {showAll ? product?.description : `${product?.description?.substring(0, maxLength)}${product?.description?.length||0> maxLength ? '...' : ''}`}
             {shouldShowSeeMore && (
             <u
               style={{ cursor: "pointer", color: "#183b59", fontWeight: "bold", fontStyle: "italic" }}
@@ -130,8 +182,8 @@ function Id(props: IdProps) {
             <h5>Product Specification</h5>
             <p>{product?.description}</p>
             <h5 className='mt-5'>Key Specifications</h5>
-              {attributes?.map((data:any)=>(
-                <div className="d-flex w-50" >
+              {attributes?.map((data)=>(
+                <div className="d-flex w-50" key={data?.id} >
                  <ul className="list-group rounded-0 w-50">
                 <li className="list-group-item list-group-item-secondary border-right-0">{data?.name}</li>
               </ul>
@@ -143,7 +195,7 @@ function Id(props: IdProps) {
 }
             <h5 className='mt-5'>Product Rating</h5>
             <div className="col-auto">
-           <Star rating={product?.rating} maxRating={5}/>
+           <Star rating={product?.rating||0} maxRating={5}/>
             </div>
           </div> :
           <div className='ms-1 mt-5'>
@@ -159,14 +211,14 @@ function Id(props: IdProps) {
                 <li className="list-group-item border-left-0">{seller?.email}</li>
                 <li className="list-group-item border-left-0">{seller?.phone}</li>
                 <li className="list-group-item border-left-0">{seller?.website}</li>
-                <li className="list-group-item border-left-0">{`${sellerAddress?.address_line1}, ${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
+                <li className="list-group-item border-left-0">{`${sellerAddress?.address_line1||''}, ${sellerAddress?.address_line2||""},${sellerAddress?.city||""},${sellerAddress?.postal_code||""}`}
                 </li>
               </ul>
             </div>
             <h5 className='mt-5'>Seller Rating</h5>
             <div className="col-auto">
               <div>
-              <Star rating={seller?.rating} maxRating={5}/>
+              <Star rating={seller?.rating||0} maxRating={5}/>
               </div>
             </div>
           </div>

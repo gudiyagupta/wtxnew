@@ -2,12 +2,12 @@ import React from 'react';
 import styles from './star.module.css';
 
 export interface StarProps {
-  rating: number;
+  rating: number|null;
   maxRating: number;
 }
 
 export function Star(props: StarProps) {
-  const roundedRating = props.rating > 0.5 ? Math.ceil(props.rating) : Math.floor(props.rating);
+  const roundedRating = props?.rating|| 0 > 0.5 ? Math.ceil(props?.rating||0) : Math.floor(props?.rating||0);
 
   const stars = Array.from({ length: props.maxRating }, (_, index) => (
     <span key={index}>
