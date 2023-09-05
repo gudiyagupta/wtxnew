@@ -30,6 +30,7 @@ query SearchProductCategories(
     items {
       name
       image
+      productType
       productSubCategories {
         items {
           name
@@ -104,6 +105,7 @@ interface ProductCategory {
 
   name: string;
   image: string;
+  productType:string;
   productSubCategories: {
     items: ProductSubCategory[];
   };
@@ -126,7 +128,7 @@ interface SearchProductCategoriesQuery {
 
 
 function Categories(props: CategoriesProps) {
-  const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Registered On', "Status", "Action"];
+  const column = ['Image', 'Category Name', 'Products', 'Subcategories','Parent', 'Registered On', "Status", "Action"];
   const options = ["Active", "Deactive"];
   const [categories, setCategories] = useState<Array<ProductCategory>>();
   const [totalCategories, setTotalCategories] = useState<number>(0)
@@ -404,6 +406,7 @@ function Categories(props: CategoriesProps) {
                           <td>{data.name}</td>
                           <td>{data?.products?.items?.length}</td>
                           <td>{data?.productSubCategories?.items.length}</td>
+                          <td>{data?.productType}</td>
                           <td>{data?.createdAt}</td>
                           <td onClick={(e) => e.stopPropagation()}><div className="form-check form-switch">
                             <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />

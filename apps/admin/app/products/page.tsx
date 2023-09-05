@@ -35,6 +35,7 @@ const searchProducts = /* GraphQL */ `
         unitPrice
         tierPrice
         active
+        verified
         createdAt
         updatedAt
         productCategory {
@@ -56,6 +57,7 @@ interface Product {
   unitPrice: number;
   tierPrice: string | null;
   active: boolean;
+  verified:boolean;
   createdAt: string;
   updatedAt: string;
   productCategory: {
@@ -108,6 +110,8 @@ function Products(props: ProductsProps) {
         query: searchProducts,
         variables: { limit, from }
       })
+      console.log(res?.data?.searchProducts?.items);
+      
       setProducts(res?.data?.searchProducts?.items ?? []);
       setTotalProducts(res?.data?.searchProducts?.total ?? 0)
     } catch (error) {
@@ -158,10 +162,15 @@ function Products(props: ProductsProps) {
                             </td>
                             <td><a href="#" className="text-reset">{data?.name}</a></td>
                             <td>{data?.productCategory?.name}</td>
-                            <td>
+                            <td >
                               {data.active ?
                                 (<span className="badge bg-light-primary text-dark-primary">Active</span>) :
                                 (<span className="badge bg-light-danger text-dark-danger">Inactive</span>)
+                              }
+                              {
+                                data.verified ?
+                                (<></>):
+                                (<span className="badge bg-light-warning text-dark-warning">Not verified</span>)
                               }
                             </td>
                             <td>$ {data?.listPrice}
