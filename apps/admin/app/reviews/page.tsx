@@ -13,6 +13,7 @@ import Image from 'next/image';
 import noimage from '../../../../libs/shared/noimage.jpg'
 import moment from 'moment';
 import { GraphQLQuery } from '@aws-amplify/api';
+import React from 'react';
 
 
 const searchProductFeedbacks = `
@@ -42,6 +43,27 @@ const searchProductFeedbacks = `
   }
 `;
 
+interface SearchProductFeedbacksQuery {
+  searchProductFeedbacks?:  {
+    items:  Array<Review>,
+    total?: number | null,
+  } | null,
+};
+
+interface Review {
+  id : string,
+  comment : string,
+  createdAt: string,
+  rating: number
+  product :{
+    image : string,
+    name: string,
+    productCategory : {
+      name : string
+    }
+  }
+} 
+
 /* eslint-disable-next-line */
 export interface ReviewsProps { }
 
@@ -50,8 +72,8 @@ function Reviews(props: ReviewsProps) {
   const options = ["Active", "Deactive", "On Hold"]
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-  const [reviews, setReviews] = useState<any>(0);
-  const [totalReviews, setTotalReviews] = useState(0);
+  const [reviews, setReviews] = useState<Review[]>();
+  const [totalReviews, setTotalReviews] = useState<number>(0);
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -65,19 +87,18 @@ function Reviews(props: ReviewsProps) {
 
   const fetchReviews = async () => {
     try {
-      const res: any = await API.graphql({
+      const res = await API.graphql<GraphQLQuery<SearchProductFeedbacksQuery>>({
         query: searchProductFeedbacks,
         variables: { limit, from }
       })
-
-      res.data?.searchProductFeedbacks?.items.forEach((item:any) => {
+      res.data?.searchProductFeedbacks?.items.forEach((item:Review) => {
         if(item?.createdAt){
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
 
-      setReviews(res.data.searchProductFeedbacks.items);
-      setTotalReviews(res.data.searchProductFeedbacks.total)
+      setReviews(res.data?.searchProductFeedbacks?.items);
+      setTotalReviews(res.data?.searchProductFeedbacks?.total ?? 0)
     } catch (error) {
       console.log("error", error)
     }
@@ -120,11 +141,11 @@ function Reviews(props: ReviewsProps) {
                     </thead>
                     <tbody>
                       {
-                        reviews && reviews?.map((review: any) => (
-                          <>
-                            <tr>
+                        reviews && reviews?.map((review: Review) => (
+                          <React.Fragment key={review.id}>
+                            <tr key={review.id}>
                               <td>
-                                {review.image ? <Image src={review.product.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
+                                {review?.product?.image ? <Image src={review.product.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
                               </td>
                               <td><a href="#" className="text-reset">{review.product?.name}</a></td>
                               <td><a href="#" className="text-reset">{review.product?.productCategory?.name}</a></td>
@@ -160,7 +181,7 @@ function Reviews(props: ReviewsProps) {
                                     <div className="row">
                                       <div className="col-lg-12 col-12 d-flex flex-column justify-content-center">
                                         <div className='d-flex flex-row gap-5 m-5'>
-                                          {review.image ? <Image src={review.product?.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
+                                          {review?.product?.image ? <Image src={review.product?.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
                                           <div>
                                             <h6>{review.product?.name}</h6>
                                             <div>
@@ -181,7 +202,7 @@ function Reviews(props: ReviewsProps) {
                                 </div>
                               </div>
                             </div>
-                          </>
+                          </React.Fragment>
                         ))
                       }
                     </tbody>
