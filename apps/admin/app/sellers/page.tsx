@@ -15,7 +15,7 @@ import noimage from '../../../../libs/shared/noimage.jpg'
 import moment from 'moment';
 import { GraphQLQuery } from '@aws-amplify/api';
 
-
+// QUERIES START
 const searchSellersQuery = `
   query SearchSellers(
     $filter: SearchableSellerFilterInput
@@ -39,15 +39,28 @@ const searchSellersQuery = `
         email
         createdAt
         phone
+        verified
       }
       total
     }
   }
 `;
-
+// QUERIES END
+// MUTATIONS START
+const updateSeller = /* GraphQL */ `
+  mutation UpdateSeller(
+    $input: UpdateSellerInput!
+    $condition: ModelSellerConditionInput
+  ) {
+    updateSeller(input: $input, condition: $condition) {
+      id
+    }
+  }
+`;
+// MUTATIONS END
 export type SearchSellersQuery = {
-  searchSellers?:  {
-    items:  Array<Seller>,
+  searchSellers?: {
+    items: Array<Seller>,
     total?: number | null,
   } | null,
 };
@@ -59,14 +72,15 @@ interface Seller {
   phone?: string;
   createdAt: string;
   active?: boolean | undefined;
+  verified?: boolean
 }
 
 
 interface SellersProps { }
 
 function Sellers(props: SellersProps) {
-  const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Status', "Action"];
-  const options = ["All","New","Inactive", "Active"]
+  const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Onboarding', "Status", "Action"];
+  const options = ["All", "New", "Inactive", "Active"]
 
   const [sellers, setSellers] = useState<Seller[]>()
   const [totalSellers, setTotalSellers] = useState<number>(0)
@@ -75,7 +89,7 @@ function Sellers(props: SellersProps) {
   const [searchParam, setSearchParam] = useState<string>("");
 
 
-  useEffect(() =>{
+  useEffect(() => {
     Amplify.configure(awsExports);
     fetchSellers();
   }, [])
@@ -86,41 +100,54 @@ function Sellers(props: SellersProps) {
   }, [from, searchParam])
 
 
-  const fetchSellers = async() => {
+  const fetchSellers = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
-        variables: { limit, from, filter: {name: {wildcard: `${searchParam}*`}} }
+        variables: { limit, from, filter: { name: { wildcard: `${searchParam}*` } } }
       })
 
-      res.data?.searchSellers?.items.forEach((item:Seller) => {
-        if(item?.createdAt){
+      res.data?.searchSellers?.items.forEach((item: Seller) => {
+        if (item?.createdAt) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-
       setSellers(res?.data?.searchSellers?.items)
       setTotalSellers(res?.data?.searchSellers?.total ?? 0)
     } catch (error) {
       console.log("error", error)
     }
   }
-
-  const prevPage = () =>{
-    if(from - limit > 0){
+  const prevPage = () => {
+    if (from - limit > 0) {
       setFrom(from - limit)
-    }else{
+    } else {
       setFrom(0)
     }
   }
 
-  const nextPage = () =>{
-    if(from + limit < totalSellers){
+  const nextPage = () => {
+    if (from + limit < totalSellers) {
       setFrom(from + limit)
     }
   }
+  async function handleStatus(SellerId: string, status: boolean|undefined) {
+    try {
+      await API.graphql({
+        query: updateSeller,
+        variables: {
+          input: {
+            id: SellerId,
+            active: !status
+          },
+        },
+      });
+    } catch (error: any) {
+      console.log("ERROR", error);
 
-  const sellerStatus : { [key: string]: string } = {
+    }
+  }
+  const sellerStatus: { [key: string]: string } = {
     true: "Active",
     false: "Inactive",
   }
@@ -133,7 +160,7 @@ function Sellers(props: SellersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e)=>{setSearchParam(e.target.value)}}/>
+              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e) => {setSearchParam(e.target.value) }} />
               {/* card body */}
               <div className="card-body p-0">
                 <div className="table-responsive">
@@ -149,28 +176,33 @@ function Sellers(props: SellersProps) {
                     <tbody>
                       {
                         sellers && sellers.map((seller: Seller) => (
-                            <tr key={seller.id}>
-                              <td>
-                                {seller.image ? <Image src={seller.image} width={40} height={40} alt="Seller Image"/> : <Image src={noimage.src} width={40} height={40} alt="Seller Image"/>}
-                              </td>
-                              <td>{seller.name}</td>
-                              <td>{seller.email}</td>
-                              <td>{seller.phone?seller.phone:<>No Phone Number</>}</td>
-                              <td>{seller.createdAt}</td>
-                              <td>
-                                <span>{seller?.active?.toString() ? sellerStatus?.[seller?.active.toString()] : "New"}</span>
-                              </td>
-                              <td>
-                                <div className="dropdown">
-                                  <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i className="feather-icon icon-more-vertical fs-5" />
-                                  </a>
-                                  <ul className="dropdown-menu">
-                                    <li><Link className="dropdown-item" href={`/sellers/${seller?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
-                                  </ul>
-                                </div>
-                              </td>
-                            </tr>
+                          <tr key={seller.id}>
+                            <td>
+                              {seller.image ? <Image src={seller.image} width={40} height={40} alt="Seller Image" /> : <Image src={noimage.src} width={40} height={40} alt="Seller Image" />}
+                            </td>
+                            <td>{seller.name}</td>
+                            <td>{seller.email}</td>
+                            <td>{seller.phone ? seller.phone : <>No Phone Number</>}</td>
+                            <td>{seller.createdAt}</td>
+                            <td>
+                              {<span className={seller.verified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
+                                {seller.verified && "Verified"}
+                                {seller.verified === null && "New"}
+                                {seller.verified === false && "Rejected"}
+                              </span>}
+                            </td>
+                            <td> <div className="form-check form-switch"><input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={seller?.active == true} onChange={() => handleStatus(seller?.id, seller?.active)} /></div></td>
+                            <td>
+                              <div className="dropdown">
+                                <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                  <i className="feather-icon icon-more-vertical fs-5" />
+                                </a>
+                                <ul className="dropdown-menu">
+                                  <li><Link className="dropdown-item" href={`/sellers/${seller?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                </ul>
+                              </div>
+                            </td>
+                          </tr>
                         ))
                       }
                     </tbody>
@@ -178,7 +210,7 @@ function Sellers(props: SellersProps) {
                 </div>
               </div>
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing {from + 1} to {from+limit} of {totalSellers} entries</span>
+                <span>Showing {from + 1} to {from + limit} of {totalSellers} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
                     <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>

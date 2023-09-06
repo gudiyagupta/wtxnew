@@ -46,7 +46,16 @@ const getSeller = `
     }
   }
 `;
-
+const updateSeller = /* GraphQL */ `
+  mutation UpdateSeller(
+    $input: UpdateSellerInput!
+    $condition: ModelSellerConditionInput
+  ) {
+    updateSeller(input: $input, condition: $condition) {
+      id
+    }
+  }
+`;
 interface ProductItem {
   active: boolean,
   createdAt: string,
@@ -108,7 +117,7 @@ export type GetSellerQuery = {
 export interface IdProps { }
 function Id(props: IdProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
-  const options = ["Active", "Deactive", "On Hold"]
+  const options = ["Active", "Deactive", "On Hold"];
   const [tab, setTab] = useState('details');
   const [seller, setSeller] = useState<Seller>()
   const [sellerProducts, setSellerProducts] = useState<ProductItem[]>()
@@ -123,26 +132,71 @@ function Id(props: IdProps) {
       Amplify.configure(awsExports);
       fetchSeller()
     }, [])
-
-  const fetchSeller = async () => {
+    const fetchSeller = async () => {
+      try {
+        const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
+          query: getSeller,
+          variables: { id: Id }
+        });
+        console.log("res", res)
+        const sellerData = res?.data?.getSeller;
+        if (sellerData) {
+          try {
+            let images = JSON.parse(sellerData.images || "[]");
+            let address = JSON.parse(sellerData.address || "{}");
+            let certificates = images.certificates || [];
+    
+            setSeller(sellerData);
+            setSellerProducts(sellerData.products?.items || []);
+            setSellerAddress(address);
+            setSellerCertificates(certificates);
+            setSellerGallery(images.gallery);
+            setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
+          } catch (error) {
+            console.error("Error parsing JSON data:", error);
+          }
+        } else {
+          console.error("Seller data not found in the response.");
+        }
+      } catch (error) {
+        console.log("error", error);
+      }
+    };
+    
+  async function handleApprove() {
     try {
-      const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
-        query: getSeller,
-        variables: { id: Id }
-      })
-      console.log("res", res)
-      let images = JSON.parse(res?.data?.getSeller?.images ?? "")
-      setSeller(res.data?.getSeller)
-      setSellerProducts(res.data?.getSeller?.products?.items)
-      setSellerAddress(JSON.parse(res?.data?.getSeller?.address ?? ""))
-      setSellerCertificates(images.certificates ?? [])
-      setSellerGallery(images?.gallery)
-      setSellerDocuments(JSON.parse(res?.data?.getSeller?.documents ?? ""))
-    } catch (error) {
-      console.log("error", error)
+      await API.graphql({
+        query: updateSeller,
+        variables: {
+          input: {
+            id: Id,
+            active:true,
+            verified:true,
+          },
+        },
+      });
+    } catch (error: any) {
+      console.log("ERROR", error);
+
     }
   }
+  async function handleReject() {
+    try {
+      await API.graphql({
+        query: updateSeller,
+        variables: {
+          input: {
+            id: Id,
+            active:false,
+            verified:false,
+          },
+        },
+      });
+    } catch (error: any) {
+      console.log("ERROR", error);
 
+    }
+  }
   return (
     <Layout>
       <Header heading={seller?.name ?? ""} activePage='Sellers' btnClass='btn-primary' />
@@ -264,10 +318,10 @@ function Id(props: IdProps) {
                       ) :
                       (
                         <div className='d-flex mt-6 justify-content-around'>
-                          <button className='btn btn-success'>
+                          <button className='btn btn-success' onClick={handleApprove}>
                             Approve
                           </button>
-                          <button className='btn btn-danger'>
+                          <button className='btn btn-danger' onClick={handleReject}>
                             Reject
                           </button>
                         </div>
@@ -328,7 +382,6 @@ function Id(props: IdProps) {
           </>
           :
           <div className='mt-5'>
-
             <div className="card-body p-0">
               {
                 sellerProducts?.length !== 0 ?
