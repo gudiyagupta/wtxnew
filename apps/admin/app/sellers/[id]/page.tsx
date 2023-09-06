@@ -309,14 +309,16 @@ function Id(props: IdProps) {
                     </div>
                   </div>
                   {
-                    seller?.verified ?
+                    seller?.verified ===true && seller?.active===true &&
                       (
                         <div className="d-flex mt-6 gap-1  justify-content-center">
                           <h5 className="text-success">
                             Seller Verified
                           </h5><i className="bi bi-patch-check text-success"></i></div>
-                      ) :
+                      ) }
+                      {
                       (
+                        seller?.verified ===null && seller?.active===null &&
                         <div className='d-flex mt-6 justify-content-around'>
                           <button className='btn btn-success' onClick={handleApprove}>
                             Approve
@@ -327,6 +329,14 @@ function Id(props: IdProps) {
                         </div>
                       )
                   }
+                   {
+                    seller?.verified ===false && seller?.active===false &&
+                      (
+                        <div className="d-flex mt-6 gap-1  justify-content-center">
+                          <h5 className="text-danger">
+                            Seller Rejected
+                          </h5><i className="bi bi-x-octagon-fill text-danger"></i></div>
+                      ) }
                 </div>
               </div>
             </div>

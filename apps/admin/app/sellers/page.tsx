@@ -144,7 +144,6 @@ function Sellers(props: SellersProps) {
       });
     } catch (error: any) {
       console.log("ERROR", error);
-
     }
   }
   const sellerStatus: { [key: string]: string } = {
