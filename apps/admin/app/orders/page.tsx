@@ -143,7 +143,7 @@ function Orders(props: OrdersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Orders' onChange={(e) => {setSearchParam(e.target.value)}}/>
+              <TableHeader statusOptions={options} searchPlaceholder='Search By Order Number' onChange={(e) => {setSearchParam(e.target.value)}}/>
               {/* card body */}
               <div className="card-body p-0">
                 <div className="table-responsive">

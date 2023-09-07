@@ -145,18 +145,20 @@ function Categories(props: CategoriesProps) {
 
   useEffect(() => {
     Amplify.configure(awsExports);
-    fetchCategories()
+    fetchCategories();
   }, [])
 
   useEffect(() => {
     fetchCategories()
-  }, [from, categories])
+  }, [from])
   const fetchCategories = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
         query: searchProductCategories,
         variables: { limit, from }
       })
+      console.log("RENDERED");
+      
       setCategories(res.data?.searchProductCategories?.items)
       setTotalCategories(res.data?.searchProductCategories?.total ?? 0)
     } catch (error) {

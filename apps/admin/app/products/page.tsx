@@ -4,7 +4,7 @@ import Layout from '../../components/layout/layout';
 import Header from '../../../../libs/shared/ui/src/components/header/header';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import styles from './page.module.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useState,FormEvent } from 'react';
 import { API, Amplify,Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
@@ -46,7 +46,7 @@ const searchProducts = /* GraphQL */ `
     }
   }
 `;
-export const searchProductCategories = /* GraphQL */ `
+const searchProductCategories = /* GraphQL */ `
   query SearchProductCategories(
     $filter: SearchableProductCategoryFilterInput
     $sort: [SearchableProductCategorySortInput]
@@ -77,7 +77,88 @@ export const searchProductCategories = /* GraphQL */ `
   }
 `;
 // QUERIES END
-
+// MUTATIONS START
+const updateProduct = /* GraphQL */ `
+  mutation UpdateProduct(
+    $input: UpdateProductInput!
+    $condition: ModelProductConditionInput
+  ) {
+    updateProduct(input: $input, condition: $condition) {
+      id
+      name
+      description
+      image
+      images
+      documents
+      listPrice
+      unitPrice
+      tierPrice
+      unitType
+      taxCategoryId
+      attributes
+      weight
+      active
+      verified
+      taxExempt
+      keywords
+      leadTime
+      rating
+      stock
+      sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        rating
+        bank
+        createdAt
+        updatedAt
+        __typename
+      }
+      productCategoryId
+      productCategory {
+        id
+        productType
+        name
+        image
+        active
+        createdAt
+        updatedAt
+        __typename
+      }
+      productSubCategoryId
+      productSubCategory {
+        id
+        name
+        image
+        active
+        productCategoryId
+        createdAt
+        updatedAt
+        __typename
+      }
+      feedbacks {
+        nextToken
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+// MUTATIONS END
 // INTERFACES
 
 // PRODUCT INTERFACE
@@ -144,7 +225,7 @@ interface SearchProductCategoriesQuery {
 export interface ProductsProps { }
 
 function Products(props: ProductsProps) {
-  const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', "Action"];
+  const column = ['Image', 'Product Name', 'Category', 'Price', 'Created At','Status' , "Action"];
   const options = ["Active", "Deactive", "On Hold"]
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<any>([])
@@ -162,7 +243,7 @@ function Products(props: ProductsProps) {
   }, [])
   useEffect(() => {
     fetchProducts()
-  }, [from])
+  }, [from,categories])
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchCategories()
@@ -219,6 +300,7 @@ function Products(props: ProductsProps) {
     setSelectedSubcategory(event.target.value);
     console.log("SUBCATEGORY",event.target.value);
   };
+
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     try {
       const file = e.target.files?.[0];
@@ -241,6 +323,45 @@ function Products(props: ProductsProps) {
       setError("")
     } catch (err) {
       console.error(err);
+    }
+  }
+  async function handleUpdateProduct(e: FormEvent,proID:string) {
+    try {
+      e.preventDefault();
+      await API.graphql({
+        query: updateProduct,
+        variables: {
+          input: {
+            id:proID,
+            productSubCategoryId:selectedSubcategory,
+            productCategoryId:selectedCategory,
+            image:editImage,
+            active:true,
+            verified:true,
+          },
+        },
+      });
+      console.log("Product Updated");
+      
+    } catch (error: any) {
+      console.log("ERROR", error);
+    }
+  }
+  async function handleStatus(proId: string, status: boolean) {
+    try {
+      await API.graphql({
+        query: updateProduct,
+        variables: {
+          input: {
+            id: proId,
+            active: !status
+          },
+        },
+      });
+
+    } catch (error: any) {
+      console.log("ERROR", error);
+
     }
   }
   return (
@@ -271,20 +392,16 @@ function Products(props: ProductsProps) {
                             </td>
                             <td><a href="#" className="text-reset">{data?.name}</a></td>
                             <td>{data?.productCategory?.name}</td>
-                            <td >
-                              {data.active ?
-                                (<span className="badge bg-light-primary text-dark-primary">Active</span>) :
-                                (<span className="badge bg-light-danger text-dark-danger">Inactive</span>)
-                              }
-                              {
-                                data.verified ?
-                                  (<></>) :
-                                  (<span className="badge bg-light-warning text-dark-warning">Not verified</span>)
-                              }
-                            </td>
-                            <td>$ {data?.listPrice}
+                        
+                          
+                            <td>${data?.listPrice}
                             </td>
                             <td>{data?.createdAt}</td>
+                            <td  onClick={(e) => e.stopPropagation()}>
+                            <div className="form-check form-switch">
+                            <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)}  />
+                            </div>
+                            </td>
                             <td><div className="dropdown" onClick={(e) => e.stopPropagation()}>
                               <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i className="feather-icon icon-more-vertical fs-5" />
@@ -297,17 +414,18 @@ function Products(props: ProductsProps) {
                                 <div className="modal-dialog modal-dialog-centered" role="document">
                                   <div className="modal-content">
                                     <div className="modal-header">
-                                      <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data.name}`}</h5>
+                                      <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data?.name}`}</h5>
                                       <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
                                       </button>
                                     </div>
+                                    <form onSubmit={(e)=>handleUpdateProduct(e, data?.id )}>
                                     <div className="modal-body">
                                       <div className="row">
                                         <div className="col-lg-12 col-12">
                                           <h4 className="mb-5 h5">Product Image</h4>
                                           <div className="mb-4 d-flex">
                                             <div className="position-relative">
-                                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={editImage||data.image} alt="Image" />
+                                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={editImage||data?.image} alt="Image" />
                                               <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
                                                 <input type="file" className="file-input " onChange={handleFileSelect}/>
                                                 <span className="icon-shape icon-sm rounded-circle bg-white">
@@ -340,14 +458,15 @@ function Products(props: ProductsProps) {
                                                 </option>
                                               ))}
                                           </select>
-
                                         </div>
                                       </div>
                                     </div>
+                                    
                                     <div className='d-flex justify-content-center gap-2 m-3'>
                                       <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                                      <button type="button" className="btn btn-success">Update</button>
+                                      <button type="submit" className="btn btn-success">Update</button>
                                     </div>
+                                    </form>
                                   </div>
                                 </div>
                               </div>
