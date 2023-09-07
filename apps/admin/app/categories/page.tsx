@@ -74,7 +74,7 @@ const createProductCategory = /* GraphQL */ `
     }
   }
 `;
-export const updateProductCategory = /* GraphQL */ `
+const updateProductCategory = /* GraphQL */ `
   mutation UpdateProductCategory(
     $input: UpdateProductCategoryInput!
     $condition: ModelProductCategoryConditionInput

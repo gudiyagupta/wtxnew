@@ -10,7 +10,7 @@ import Star from 'apps/admin/components/star/star';
 import Link from 'next/link';
 import { GraphQLQuery } from '@aws-amplify/api';
 
-
+// QUERIES START
 const getSeller = `
   query GetSeller($id: ID!) {
     getSeller(id: $id) {
@@ -46,6 +46,9 @@ const getSeller = `
     }
   }
 `;
+// QUERIES END
+
+// MUTATIONS START
 const updateSeller = /* GraphQL */ `
   mutation UpdateSeller(
     $input: UpdateSellerInput!
@@ -56,6 +59,7 @@ const updateSeller = /* GraphQL */ `
     }
   }
 `;
+// MUTATIONS END
 interface ProductItem {
   active: boolean,
   createdAt: string,

@@ -5,7 +5,7 @@ import Header from '../../../../libs/shared/ui/src/components/header/header';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import styles from './page.module.css';
 import { useEffect, useState } from 'react';
-import { API, Amplify } from 'aws-amplify';
+import { API, Amplify,Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useRouter } from "next/navigation";
@@ -46,9 +46,41 @@ const searchProducts = /* GraphQL */ `
     }
   }
 `;
+export const searchProductCategories = /* GraphQL */ `
+  query SearchProductCategories(
+    $filter: SearchableProductCategoryFilterInput
+    $sort: [SearchableProductCategorySortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableProductCategoryAggregationInput]
+  ) {
+    searchProductCategories(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        name
+         id
+        productSubCategories {
+          items {
+            name
+            id
+          }
+        }
+      }
+    }
+  }
+`;
 // QUERIES END
 
 // INTERFACES
+
+// PRODUCT INTERFACE
 interface Product {
   id: string;
   name: string;
@@ -87,15 +119,42 @@ interface SearchProductsQuery {
     } | null>,
   } | null,
 };
+// CATEGORIES INTERFACE
+interface ProductSubcategory {
+  name: string;
+  id: string;
+}
+
+interface ProductCategory {
+  name: string;
+  id: string;
+  productSubCategories: {
+    items: ProductSubcategory[];
+  };
+}
+
+interface SearchProductCategoriesQuery {
+  searchProductCategories?: {
+    items: ProductCategory[];
+  } | null,
+};
+
+
+
 export interface ProductsProps { }
 
 function Products(props: ProductsProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', "Action"];
   const options = ["Active", "Deactive", "On Hold"]
   const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<any>([])
   const [totalProducts, setTotalProducts] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState<any>();
+  const [selectedSubcategory, setSelectedSubcategory] = useState<any>();
+  const [editImage, setEditImage] = useState<any>();
+  const [error, setError] = useState<any>();
   const router = useRouter();
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -104,6 +163,13 @@ function Products(props: ProductsProps) {
   useEffect(() => {
     fetchProducts()
   }, [from])
+  useEffect(() => {
+    Amplify.configure(awsExports);
+    fetchCategories()
+  }, [])
+  useEffect(() => {
+    fetchCategories()
+  }, [])
   const fetchProducts = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchProductsQuery>>({
@@ -118,6 +184,17 @@ function Products(props: ProductsProps) {
       console.log("eror", error)
     }
   }
+  const fetchCategories = async () => {
+    try {
+      const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
+        query: searchProductCategories,
+      })
+      console.log(res?.data?.searchProductCategories);
+      setCategories(res?.data?.searchProductCategories?.items)
+    } catch (error) {
+      console.log("eror", error)
+    }
+  }
   const handleRowClick = (productID: string) => {
     router.push(`/products/${productID}`);
   };
@@ -128,10 +205,42 @@ function Products(props: ProductsProps) {
       setFrom(0)
     }
   }
-
   const nextPage = () => {
     if (from + limit < totalProducts) {
       setFrom(from + limit)
+    }
+  }
+  const handleCategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedCategory(event.target.value);
+    setSelectedSubcategory(null);
+    console.log("CATEGORY",event.target.value);
+  };
+  const handleSubcategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedSubcategory(event.target.value);
+    console.log("SUBCATEGORY",event.target.value);
+  };
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    try {
+      const file = e.target.files?.[0];
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file && file.size > maxSize) {
+        setError("Image size should be less than 5MB")
+        return;
+      }
+      const result = await Storage.put(
+        Math.random().toString(36).substring(2, 15) +
+        "." +
+        file?.type.substring(file?.type.indexOf("/")).substring(1),
+        file,
+        {
+          contentType: file?.type,
+        }
+      );
+      const res = await Storage.get(result.key);
+      setEditImage(res.substring(0, res.indexOf("?")));
+      setError("")
+    } catch (err) {
+      console.error(err);
     }
   }
   return (
@@ -198,9 +307,9 @@ function Products(props: ProductsProps) {
                                           <h4 className="mb-5 h5">Product Image</h4>
                                           <div className="mb-4 d-flex">
                                             <div className="position-relative">
-                                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={data.image} alt="Image" />
+                                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={editImage||data.image} alt="Image" />
                                               <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                                                <input type="file" className="file-input " />
+                                                <input type="file" className="file-input " onChange={handleFileSelect}/>
                                                 <span className="icon-shape icon-sm rounded-circle bg-white">
                                                   <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
                                                     <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
@@ -211,16 +320,25 @@ function Products(props: ProductsProps) {
                                           </div>
                                           <h4 className="mb-4 h5 mt-5">Product Information</h4>
                                           <label className='mb-2'>Change Category</label>
-                                          <select className="form-select form-select-sm" aria-label=".form-select-sm example">
-                                            <option value={1}>One</option>
-                                            <option value={2}>Two</option>
-                                            <option value={3}>Three</option>
+                                          <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleCategoryChange} value={selectedCategory || ''}>
+                                            <option value="">Select a category</option>
+                                            {
+                                              categories.map((category: any) =>
+                                              (
+                                                <option key={category?.id} value={category?.id}>{category.name}</option>
+                                              ))
+                                            }
                                           </select>
                                           <label className='mb-2 mt-4'>Change Subcategory</label>
-                                          <select className="form-select form-select-sm" aria-label=".form-select-sm example">
-                                            <option value={1}>One</option>
-                                            <option value={2}>Two</option>
-                                            <option value={3}>Three</option>
+                                          <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleSubcategoryChange} value={selectedSubcategory || ''}>
+                                            <option value="">Select Subcategory</option>
+                                            {categories
+                                              .find((category:any) => category.id === selectedCategory)
+                                              ?.productSubCategories.items.map((subcategory:any) => (
+                                                <option key={subcategory.id} value={subcategory.id}>
+                                                  {subcategory.name}
+                                                </option>
+                                              ))}
                                           </select>
 
                                         </div>
