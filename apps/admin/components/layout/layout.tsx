@@ -40,11 +40,6 @@ export function Layout(props: LayoutProps) {
       "icon": "bi bi-shop"
     },
     {
-      "pathname": "/customers",
-      "text": "Customers",
-      "icon": "bi bi-people"
-    },
-    {
       "pathname": "/reviews",
       "text": "Reviews",
       "icon": "bi bi-star"
