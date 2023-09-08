@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './star.module.css';
 
 export interface StarProps {
-  rating: number|null;
+  rating: number|undefined;
   maxRating: number;
 }
 

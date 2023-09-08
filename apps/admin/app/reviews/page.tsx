@@ -3,7 +3,6 @@
 import Layout from '../../components/layout/layout';
 import Header from '../../../../libs/shared/ui/src/components/header/header';
 import TableHeader from 'apps/admin/components/table-header/table-header';
-import rows from "../../public/data/Table/review.json"
 import styles from './page.module.css';
 import Link from 'next/link';
 import { API, Amplify } from 'aws-amplify';
@@ -14,6 +13,7 @@ import noimage from '../../../../libs/shared/noimage.jpg'
 import moment from 'moment';
 import { GraphQLQuery } from '@aws-amplify/api';
 import React from 'react';
+import Star from 'apps/admin/components/star/star';
 
 
 const searchProductFeedbacks = `
@@ -42,68 +42,114 @@ const searchProductFeedbacks = `
     }
   }
 `;
+const searchSellersQuery = `
+  query SearchSellers(
+    $filter: SearchableSellerFilterInput
+    $sort: [SearchableSellerSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+  ) {
+    searchSellers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+    ) {
+      items {
+        id
+        name
+        image
+        active
+        email
+        createdAt
+        phone
+        verified
+        rating
+      }
+      total
+    }
+  }
+`;
 
+type SearchSellersQuery = {
+  searchSellers?: {
+    items: Array<Seller>,
+    total?: number | null,
+  } | null,
+};
+interface Seller {
+  id: string
+  image?: string | null;
+  name?: string;
+  email?: string;
+  phone?: string;
+  createdAt: string;
+  active?: boolean | undefined;
+  verified?: boolean;
+  rating?: number;
+}
 interface SearchProductFeedbacksQuery {
-  searchProductFeedbacks?:  {
-    items:  Array<Review>,
+  searchProductFeedbacks?: {
+    items: Array<Review>,
     total?: number | null,
   } | null,
 };
 
 interface Review {
-  id : string,
-  comment : string,
+  id: string,
+  comment: string,
   createdAt: string,
   rating: number
-  product :{
-    image : string,
+  product: {
+    image: string,
     name: string,
-    productCategory : {
-      name : string
+    productCategory: {
+      name: string
     }
   }
-} 
+}
 
 /* eslint-disable-next-line */
 export interface ReviewsProps { }
 
 function Reviews(props: ReviewsProps) {
-  const column = ['Image', 'Product Name', 'Category', 'Comment', 'Rating', 'Created At', "Action"];
+  const column = ['Image', 'Seller Name', 'Email', 'Phone', 'Rating', 'Created At', "Action"];
   const options = ["Active", "Deactive", "On Hold"]
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-  const [reviews, setReviews] = useState<Review[]>();
-  const [totalReviews, setTotalReviews] = useState<number>(0);
+  const [sellers, setSellers] = useState<Seller[]>();
+  const [totalSellers, setTotalSellers] = useState<number>(0);
+
+ 
 
   useEffect(() => {
     Amplify.configure(awsExports);
-    fetchReviews()
+    fetchSellers();
   }, [])
 
   useEffect(() => {
-    fetchReviews()
+    fetchSellers()
   }, [from])
-
-
-  const fetchReviews = async () => {
+ 
+  const fetchSellers = async () => {
     try {
-      const res = await API.graphql<GraphQLQuery<SearchProductFeedbacksQuery>>({
-        query: searchProductFeedbacks,
+      const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
+        query: searchSellersQuery,
         variables: { limit, from }
       })
-      res.data?.searchProductFeedbacks?.items.forEach((item:Review) => {
-        if(item?.createdAt){
+      res.data?.searchSellers?.items.forEach((item: Seller) => {
+        if (item?.createdAt) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-
-      setReviews(res.data?.searchProductFeedbacks?.items);
-      setTotalReviews(res.data?.searchProductFeedbacks?.total ?? 0)
+      setSellers(res?.data?.searchSellers?.items)
+      setTotalSellers(res?.data?.searchSellers?.total ?? 0)
     } catch (error) {
       console.log("error", error)
     }
   }
-
   const prevPage = () => {
     if (from - limit > 0) {
       setFrom(from - limit)
@@ -113,7 +159,7 @@ function Reviews(props: ReviewsProps) {
   }
 
   const nextPage = () => {
-    if (from + limit < totalReviews) {
+    if (from + limit < totalSellers) {
       setFrom(from + limit)
     }
   }
@@ -125,7 +171,7 @@ function Reviews(props: ReviewsProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Reviews' />
+              <TableHeader statusOptions={options} searchPlaceholder='Search' />
               {/* card body */}
               <div className="card-body p-0">
                 {/* table */}
@@ -141,67 +187,36 @@ function Reviews(props: ReviewsProps) {
                     </thead>
                     <tbody>
                       {
-                        reviews && reviews?.map((review: Review) => (
-                          <React.Fragment key={review.id}>
-                            <tr key={review.id}>
+                        sellers && sellers?.map((seller: Seller) => (
+                          <React.Fragment key={seller.id}>
+                            <tr key={seller.id}>
                               <td>
-                                {review?.product?.image ? <Image src={review.product.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
+                                {seller?.image ? <Image src={seller?.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
                               </td>
-                              <td><a href="#" className="text-reset">{review.product?.name}</a></td>
-                              <td><a href="#" className="text-reset">{review.product?.productCategory?.name}</a></td>
-                              <td>{review.comment.substr(0, 40)}...</td>
+                              <td><p className="text-reset">{seller?.name ? seller?.name : <>No Name</>}</p></td>
+                              <td><p className="text-reset">{seller?.email ? seller?.email : <>No Email</>}</p></td>
+                              <td>{seller?.phone ?
+                                seller?.phone : <>No Phone Number</>
+                              }</td>
                               <td>
                                 {
-                                  Array.from({ length: review.rating }, (_, index) => (
-                                    <span><i className="bi bi-star-fill text-warning" /></span>
-                                  ))
-                                }{
-                                  Array.from({ length: 5 - review.rating }, (_, index) => (
-                                    <span><i className="bi bi-star text-warning" /></span>
-                                  ))
+                                  seller?.rating ?
+                                    <Star rating={seller?.rating} maxRating={5} />
+                                    : <>No Ratings Yet</>
                                 }
                               </td>
-                              <td>{review.createdAt}</td>
+                              <td>{seller?.createdAt}</td>
                               <td>
                                 <div className="dropdown">
                                   <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i className="feather-icon icon-more-vertical fs-5" />
                                   </a>
                                   <ul className="dropdown-menu">
-                                    <li className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${review.id}`}><i className="bi bi-eye me-3" />View</li>
+                                    <Link href={`reviews/${seller?.id}`}>   <li className="dropdown-item"><i className="bi bi-eye me-3" />View</li></Link>
                                   </ul>
                                 </div>
                               </td>
                             </tr>
-                            {/* DELETE CATEGORY */}
-                            <div className="modal fade" id={`${review.id}`} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                              <div className="modal-dialog modal-dialog-centered" role="document">
-                                <div className="modal-content">
-                                  <div className="modal-body">
-                                    <div className="row">
-                                      <div className="col-lg-12 col-12 d-flex flex-column justify-content-center">
-                                        <div className='d-flex flex-row gap-5 m-5'>
-                                          {review?.product?.image ? <Image src={review.product?.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
-                                          <div>
-                                            <h6>{review.product?.name}</h6>
-                                            <div>
-                                              {Array.from({ length: review.rating }, (_, index) => (
-                                                <span><i className="bi bi-star-fill text-warning" /></span>
-                                              ))
-                                              }
-                                            </div>
-                                          </div>
-                                        </div>
-                                        <p className='text-wrap'>{review.comment}</p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className='d-flex justify-content-center m-3'>
-                                    <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
                           </React.Fragment>
                         ))
                       }
@@ -209,11 +224,11 @@ function Reviews(props: ReviewsProps) {
                   </table>
                 </div>
                 <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                  <span>Showing {from + 1} to {from + limit} of {totalReviews} entries</span>
+                  <span>Showing {from + 1} to {from + limit} of {totalSellers} entries</span>
                   <nav className="mt-2 mt-md-0">
                     <ul className="pagination mb-0 ">
                       <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                      <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalReviews ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                      <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalSellers ? "disabled" : ""}`}><a className="text-light">Next</a></li>
                     </ul>
                   </nav>
                 </div>
