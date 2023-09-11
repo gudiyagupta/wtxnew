@@ -236,6 +236,7 @@ function Products(props: ProductsProps) {
   const [selectedSubcategory, setSelectedSubcategory] = useState<any>();
   const [editImage, setEditImage] = useState<any>();
   const [error, setError] = useState<any>();
+  const [searchParam,setSearchParam]=useState<string>("");
   const router = useRouter();
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -243,7 +244,7 @@ function Products(props: ProductsProps) {
   }, [])
   useEffect(() => {
     fetchProducts()
-  }, [from,categories])
+  }, [from,searchParam])
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchCategories()
@@ -255,7 +256,7 @@ function Products(props: ProductsProps) {
     try {
       const res = await API.graphql<GraphQLQuery<SearchProductsQuery>>({
         query: searchProducts,
-        variables: { limit, from }
+        variables: { limit, from, filter: {name: {wildcard: `${searchParam}*`}}  }
       })
       console.log(res?.data?.searchProducts?.items);
 
@@ -371,7 +372,7 @@ function Products(props: ProductsProps) {
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Products' />
+              <TableHeader statusOptions={options} searchPlaceholder='Search Products By Name ' onChange={(e) => {setSearchParam(e.target.value)}} />
               <div className="card-body p-0">
                 <div className="table-responsive">
                   <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
