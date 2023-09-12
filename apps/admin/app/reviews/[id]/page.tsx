@@ -20,6 +20,7 @@ const getSeller = `
           createdAt
           id
           image
+          rating
           listPrice
           name
           tierPrice
@@ -43,55 +44,48 @@ const getSeller = `
   }
 `;
 // QUERIES END
-
-
-interface ProductItem {
-  active: boolean,
-  createdAt: string,
-  productCategory: {
-    name: string
-  },
-  id: string,
-  image: string,
-  listPrice: number,
-  name: string,
-  tierPrice: string,
-  unitPrice: number
+interface GetSellerFeedback {
+  rating: number;
+  createdAt: string;
+  id: string;
+  comment: string;
+  buyerUser: {
+    buyer: {
+      name: string;
+    };
+  };
 }
-
-interface Products {
-  items: ProductItem[],
-
+interface GetSellerProduct {
+  active: boolean;
+  createdAt: string;
+  id: string;
+  image: string;
+  rating:number;
+  listPrice: number;
+  name: string;
+  tierPrice: number;
+  unitPrice: number;
+  feedbacks: {
+    items: GetSellerFeedback[];
+  };
 }
-
-interface Seller {
-  id: string,
-  name?: string | null,
-  profile?: string | null,
-  image?: string | null,
-  active?: boolean | null,
-  verified?: boolean | null,
-  phone?: string | null,
-  email?: string | null,
-  address?: string | null,
-  images?: string | null,
-  documents?: string | null,
-  rating?: number | null,
-  products?: Products,
-  createdAt: string,
-  updatedAt: string,
+interface GetSellerResponse {
+  name: string;
+  products: {
+    items: GetSellerProduct[];
+  };
 }
 
 
 
 type GetSellerQuery = {
-  getSeller?: Seller,
+  getSeller?:GetSellerResponse ,
 };
 export interface IdProps { }
 function Id(props: IdProps) {
-  const column = ['Image', 'Product Name', 'Status', 'Price', 'Created At', ""];
-  const [seller, setSeller] = useState<any>()
-  const [sellerProducts, setSellerProducts] = useState<any>()
+  const column = ['Image', 'Product Name', 'Status', 'Price','Rating', 'Created At', ""];
+  const [seller, setSeller] = useState<GetSellerResponse>()
+  const [sellerProducts, setSellerProducts] = useState<GetSellerProduct[]>([])
   const params = useParams();
   const Id = params.id;
   useEffect
@@ -101,7 +95,7 @@ function Id(props: IdProps) {
     }, [])
   const fetchSeller = async () => {
     try {
-      const res = await API.graphql<any>({
+      const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
         query: getSeller,
         variables: { id: Id }
       });
@@ -110,8 +104,7 @@ function Id(props: IdProps) {
       if (sellerData) {
         try {
           setSeller(sellerData);
-          setSellerProducts(sellerData.products?.items || []);
-
+          setSellerProducts(sellerData?.products?.items || []);
         } catch (error) {
           console.error("Error parsing JSON data:", error);
         }
@@ -122,9 +115,6 @@ function Id(props: IdProps) {
       console.log("error", error);
     }
   };
-
-
-
   return (
     <Layout>
       <Header heading={`${seller?.name} Product Review` ?? ""} activePage='Sellers' btnClass='btn-primary' />
@@ -144,7 +134,7 @@ function Id(props: IdProps) {
                   </thead>
                   <tbody>
                     {
-                      sellerProducts?.map((productItem: any) => (
+                      sellerProducts?.map((productItem:GetSellerProduct) => (
                         <tr key={productItem.id}>
                           <td>
                             <p> <img src={productItem?.image} className="icon-shape icon-md" /></p>
@@ -158,6 +148,15 @@ function Id(props: IdProps) {
                           </td>
                           <td>$ {productItem?.listPrice}
                           </td>
+                          <td>{productItem?.rating ?
+                          (
+                            <Star maxRating={5} rating={productItem?.rating}/>
+                          ):
+                          (
+                            <div className='ms-1'>No Rating</div>
+                          )
+                          
+                          }</td>
                           <td>{productItem?.createdAt}</td>
                           <td>
                             <div className="dropdown">
@@ -168,8 +167,9 @@ function Id(props: IdProps) {
                                 <button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${productItem.id}`}><i className="bi bi-pencil me-3" />View Reviews</button>
                               </ul>
                             </div>
+                            {/* PRODUCT REVIEW MODAL */}
                             <div className="modal fade" id={productItem?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                              <div className="modal-dialog modal-dialog-centered" role="document">
+                              <div className="modal-dialog modal-dialog-scrollable modal-lg" role="document">
                                 <div className="modal-content">
                                   <div className="modal-header">
                                     <h5 className="modal-title" id="exampleModalCenterTitle">{productItem?.name}</h5>
@@ -178,7 +178,9 @@ function Id(props: IdProps) {
                                   <div className="modal-body">
                                     <div className="row">
                                       <div className="col-lg-12 col-12">
-                                        {productItem?.feedbacks?.items.map((data: any) => (
+                                        {
+                                         productItem?.feedbacks?.items.length!==0?
+                                        (productItem?.feedbacks?.items.map((data: GetSellerFeedback) => (
                                           <div className="d-flex border-bottom pb-6 mb-6">
                                             <div className="ms-5">
                                               <h6 className="mb-0">{data?.buyerUser?.buyer?.name}</h6>
@@ -192,14 +194,17 @@ function Id(props: IdProps) {
                                               </div>
                                             </div>
                                           </div>
-                                        ))}
+                                        ))):
+                                        (
+                                          <div className="d-flex justify-content-center "><h4>No Reviews</h4></div>
+                                        )
+                                        }
                                       </div>
                                     </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-
                           </td>
                         </tr>
                       ))
@@ -207,7 +212,7 @@ function Id(props: IdProps) {
                   </tbody>
                 </table>
               </div>) : (<div className="d-flex align-items-center justify-content-center">
-                Seller has not uploaded any product
+                Seller has not uploaded products
               </div>)
           }
         </div>

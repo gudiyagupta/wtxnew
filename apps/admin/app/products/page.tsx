@@ -228,14 +228,14 @@ function Products(props: ProductsProps) {
   const column = ['Image', 'Product Name', 'Category', 'Price', 'Created At','Status' , "Action"];
   const options = ["Active", "Deactive", "On Hold"]
   const [products, setProducts] = useState<Product[]>([])
-  const [categories, setCategories] = useState<any>([])
+  const [categories, setCategories] = useState<ProductCategory[]>([])
   const [totalProducts, setTotalProducts] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState<any>();
-  const [selectedSubcategory, setSelectedSubcategory] = useState<any>();
-  const [editImage, setEditImage] = useState<any>();
-  const [error, setError] = useState<any>();
+  const [selectedCategory, setSelectedCategory] = useState<string>();
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string|null>(null);
+  const [editImage, setEditImage] = useState<string>();
+  const [error, setError] = useState<string>();
   const [searchParam,setSearchParam]=useState<string>("");
   const router = useRouter();
   useEffect(() => {
@@ -272,7 +272,7 @@ function Products(props: ProductsProps) {
         query: searchProductCategories,
       })
       console.log(res?.data?.searchProductCategories);
-      setCategories(res?.data?.searchProductCategories?.items)
+      setCategories(res?.data?.searchProductCategories?.items||[])
     } catch (error) {
       console.log("eror", error)
     }
@@ -442,7 +442,7 @@ function Products(props: ProductsProps) {
                                           <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleCategoryChange} value={selectedCategory || ''}>
                                             <option value="">Select a category</option>
                                             {
-                                              categories.map((category: any) =>
+                                              categories.map((category:ProductCategory ) =>
                                               (
                                                 <option key={category?.id} value={category?.id}>{category.name}</option>
                                               ))
@@ -452,8 +452,8 @@ function Products(props: ProductsProps) {
                                           <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleSubcategoryChange} value={selectedSubcategory || ''}>
                                             <option value="">Select Subcategory</option>
                                             {categories
-                                              .find((category:any) => category.id === selectedCategory)
-                                              ?.productSubCategories.items.map((subcategory:any) => (
+                                              .find((category:ProductCategory) => category.id === selectedCategory)
+                                              ?.productSubCategories.items.map((subcategory:ProductSubcategory) => (
                                                 <option key={subcategory.id} value={subcategory.id}>
                                                   {subcategory.name}
                                                 </option>
