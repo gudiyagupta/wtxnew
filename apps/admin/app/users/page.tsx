@@ -1,19 +1,89 @@
 "use client"
 /* eslint-disable*/
 import Layout from 'apps/admin/components/layout/layout';
-import rows from "../../public/data/Table/users.json";
-import TableHeader from 'apps/admin/components/table-header/table-header';
-import { useState } from 'react';
-import { log } from 'console';
+import awsExports from '../../../../src/aws-exports';
+import { useEffect, useState } from 'react';
+import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
+import moment from 'moment';
+// QUERIES START
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
+    }
+  }
+`;
+// QUERIES END
 
+// MUTATIONS START
+const deleteUser = /* GraphQL */ `
+  mutation DeleteUser(
+    $input: DeleteUserInput!
+    $condition: ModelUserConditionInput
+  ) {
+    deleteUser(input: $input, condition: $condition) {
+      id
+    }
+  }
+`;
+
+// MUTATIONS END
 export interface UsersProps { }
 
 function Users(props: UsersProps) {
   const column = ['Name', 'Email', 'Role', "Reg. Date", "Action"];
   const options = ["Active", "Deactive"];
+  const [user, setUser]=useState([])
   const[userName,setUserName] =useState("");
   const[userEmail,setUserEmail] =useState("");
   const[userRole,setUserRole] =useState("");
+  const [totalUsers, setTotalUsers] = useState<number>(0)
+  const [limit, setLimit] = useState(10);
+  const [from, setFrom] = useState(0);
   // const[ediUserName,setEditUserName] =useState("");
   // const[editUserEmail,setEditUserEmail] =useState("");
   // const[edituserRole,setEditUserRole] =useState("");
@@ -28,6 +98,57 @@ function Users(props: UsersProps) {
     
  
   // }
+  useEffect(() => {
+    Amplify.configure(awsExports);
+    fetchData();
+  }, [])
+  useEffect(() => {
+    fetchData();
+  }, []);
+  const prevPage = () => {
+    if (from - limit > 0) {
+      setFrom(from - limit)
+    } else {
+      setFrom(0)
+    }
+  }
+  const nextPage = () => {
+    if (from + limit < totalUsers) {
+      setFrom(from + limit)
+    }
+  }
+  const fetchData = async () => {
+    try {
+      const res = await Auth.currentAuthenticatedUser();
+      const queryResult = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: {
+            id: { ne: res?.attributes?.sub },
+            or: [
+              { role: { eq: "VIEWER" } },
+              { role: { eq: "EDITOR" } },
+              { role: { eq: "OWNER" } },
+            ],
+          },
+        })
+      );
+      console.log("RES", queryResult?.data?.searchUsers?.items);
+      queryResult.data?.searchUsers?.items.forEach((item: any) => {
+        if (item?.createdAt) {
+          item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+        }
+      })
+      setUser(queryResult?.data?.searchUsers?.items)
+      setTotalUsers((queryResult?.data?.searchUsers?.items)?.length)
+    } catch (error) {
+      console.error("An error occurred:", error);
+    }
+  };
+  const handleDeleteUser= async(userId:string)=>
+  {
+  console.log("userID", userId);
+  
+  }
   return (
     <Layout>
       <div className="row mb-8">
@@ -100,17 +221,17 @@ function Users(props: UsersProps) {
                   </thead>
                   <tbody>
                     {
-                      rows.map((rows) => (
+                      user?.map((data:any) => (
                         <>
                           <tr>
                             <td>
-                            {rows.Name}
+                            {data.name}
                             </td>
-                            <td>{rows.Email}</td>
-                            <td>{rows.Role}</td>
+                            <td>{data.email}</td>
+                            <td>{data.role}</td>
 
                             <td>
-                              {rows.createdAt}
+                              {data.createdAt}
                             </td>
                             <td>
                               <div className="dropdown">
@@ -119,22 +240,22 @@ function Users(props: UsersProps) {
                                 </a>
                                 <ul className="dropdown-menu">
                                   {/* <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${rows.id}`}><i className="bi bi-pencil me-3" />Edit</button></li> */}
-                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${rows.id}` + `${rows.Name}`}><i className="bi bi-trash3 me-3" />Delete</button></li>
+                                  <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${data.id}` + `${data.name}`}><i className="bi bi-trash3 me-3" />Delete</button></li>
                                 </ul>
                                 {/* DELETE CATEGORY */}
-                                <div className="modal fade" id={`${rows.id}` + `${rows.Name}`} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                <div className="modal fade" id={`${data.id}` + `${data.name}`} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
                                       <div className="modal-body">
                                         <div className="row">
                                           <div className="col-lg-12 col-12 d-flex justify-content-center">
-                                            <h6>Are you sure you want to delete "{rows.Name}" from users?</h6>
+                                            <h6>Are you sure you want to delete "{data.name}" from users?</h6>
                                           </div>
                                         </div>
                                       </div>
                                       <div className='d-flex justify-content-center gap-2 m-3'>
                                         <button type="button" className="btn btn-danger" data-bs-dismiss="modal">No</button>
-                                        <button type="button" className="btn btn-success">Yes</button>
+                                        <button type="button" className="btn btn-success" onClick={()=>handleDeleteUser(data?.id)}>Yes</button>
                                       </div>
                                     </div>
                                   </div>
@@ -189,14 +310,11 @@ function Users(props: UsersProps) {
               </div>
             </div>
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-              <span>Showing 1 to 8 of 12 entries</span>
+              <span>Showing {from + 1} to {totalUsers > limit ? from + limit : totalUsers} of {totalUsers} entries</span>
               <nav className="mt-2 mt-md-0">
                 <ul className="pagination mb-0 ">
-                  <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
-                  <li className="page-item"><a className="page-link active" href="#!">1</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">2</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">3</a></li>
-                  <li className="page-item"><a className="page-link" href="#!">Next</a></li>
+                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalUsers ? "disabled" : ""}`}><a className="text-light">Next</a></li>
                 </ul>
               </nav>
             </div>
