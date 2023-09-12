@@ -9,6 +9,7 @@ import { API, Amplify,Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useRouter } from "next/navigation";
+import moment from 'moment';
 // QUERIES
 const searchProducts = /* GraphQL */ `
   query SearchProducts(
@@ -259,7 +260,11 @@ function Products(props: ProductsProps) {
         variables: { limit, from, filter: {name: {wildcard: `${searchParam}*`}}  }
       })
       console.log(res?.data?.searchProducts?.items);
-
+      res.data?.searchProducts?.items.forEach((item: Product) => {
+        if (item?.createdAt) {
+          item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+        }
+      })
       setProducts(res?.data?.searchProducts?.items ?? []);
       setTotalProducts(res?.data?.searchProducts?.total ?? 0)
     } catch (error) {
@@ -393,8 +398,6 @@ function Products(props: ProductsProps) {
                             </td>
                             <td><a href="#" className="text-reset">{data?.name}</a></td>
                             <td>{data?.productCategory?.name}</td>
-                        
-                          
                             <td>${data?.listPrice}
                             </td>
                             <td>{data?.createdAt}</td>

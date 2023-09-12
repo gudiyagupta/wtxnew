@@ -8,7 +8,7 @@ import { useEffect, useState, FormEvent, ChangeEvent } from 'react';
 import { API, Amplify, Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
-
+import moment from 'moment';
 // QUERIES
 const searchProductCategories = /* GraphQL */ `
 query SearchProductCategories(
@@ -129,7 +129,7 @@ interface SearchProductCategoriesQuery {
 
 function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Subcategories','Parent', 'Registered On', "Status", "Action"];
-  const options = ["Active", "Deactive"];
+  const options = ["All","Active", "Deactive"];
   const [categories, setCategories] = useState<Array<ProductCategory>>();
   const [totalCategories, setTotalCategories] = useState<number>(0)
   const [error, setError] = useState("")
@@ -158,8 +158,11 @@ function Categories(props: CategoriesProps) {
         query: searchProductCategories,
         variables: { limit, from, filter: {name: {wildcard: `${searchParam}*`}}  }
       })
-      console.log("RENDERED");
-      
+      res.data?.searchProductCategories?.items.forEach((item: ProductCategory) => {
+        if (item?.createdAt) {
+          item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+        }
+      })
       setCategories(res.data?.searchProductCategories?.items)
       setTotalCategories(res.data?.searchProductCategories?.total ?? 0)
     } catch (error) {
