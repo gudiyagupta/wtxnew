@@ -121,7 +121,7 @@ function Reviews(props: ReviewsProps) {
   const [from, setFrom] = useState(0);
   const [sellers, setSellers] = useState<Seller[]>();
   const [totalSellers, setTotalSellers] = useState<number>(0);
-
+  const [isLoading, setIsLoading] = useState<boolean>(true)
  
 
   useEffect(() => {
@@ -134,6 +134,7 @@ function Reviews(props: ReviewsProps) {
   }, [from])
  
   const fetchSellers = async () => {
+    setIsLoading(true)
     try {
       const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
@@ -146,6 +147,7 @@ function Reviews(props: ReviewsProps) {
       })
       setSellers(res?.data?.searchSellers?.items)
       setTotalSellers(res?.data?.searchSellers?.total ?? 0)
+      setIsLoading(false);
     } catch (error) {
       console.log("error", error)
     }
@@ -173,66 +175,75 @@ function Reviews(props: ReviewsProps) {
             <div className="card h-100 card-lg">
               <TableHeader statusOptions={options} searchPlaceholder='Search' />
               {/* card body */}
+              {
+                isLoading?
+                ( <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                <div className="spinner-border primary" role="status">
+                </div>
+              </div>):
+             (
               <div className="card-body p-0">
-                {/* table */}
-                <div className="table-responsive">
-                  <table className="table table-centered table-hover table-borderless mb-0 table-with-checkbox text-nowrap">
-                    <thead className="bg-light">
-                      <tr>
-                        {column.map((column) => (
-                          <th key={column}>
-                            {column}
-                          </th>))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {
-                        sellers && sellers?.map((seller: Seller) => (
-                          <React.Fragment key={seller.id}>
-                            <tr key={seller.id}>
-                              <td>
-                                {seller?.image ? <Image src={seller?.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
-                              </td>
-                              <td><p className="text-reset">{seller?.name ? seller?.name : <>No Name</>}</p></td>
-                              <td><p className="text-reset">{seller?.email ? seller?.email : <>No Email</>}</p></td>
-                              <td>{seller?.phone ?
-                                seller?.phone : <>No Phone Number</>
-                              }</td>
-                              <td>
-                                {
-                                  seller?.rating ?
-                                    <Star rating={seller?.rating} maxRating={5} />
-                                    : <>No Ratings Yet</>
-                                }
-                              </td>
-                              <td>{seller?.createdAt}</td>
-                              <td>
-                                <div className="dropdown">
-                                  <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i className="feather-icon icon-more-vertical fs-5" />
-                                  </a>
-                                  <ul className="dropdown-menu">
-                                    <Link href={`reviews/${seller?.id}`}>   <li className="dropdown-item"><i className="bi bi-eye me-3" />View</li></Link>
-                                  </ul>
-                                </div>
-                              </td>
-                            </tr>
-                          </React.Fragment>
-                        ))
-                      }
-                    </tbody>
-                  </table>
-                </div>
-                <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                  <span>Showing {from + 1} to {from + limit} of {totalSellers} entries</span>
-                  <nav className="mt-2 mt-md-0">
-                    <ul className="pagination mb-0 ">
-                      <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                      <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalSellers ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                    </ul>
-                  </nav>
-                </div>
+              {/* table */}
+              <div className="table-responsive">
+                <table className="table table-centered table-hover table-borderless mb-0 table-with-checkbox text-nowrap">
+                  <thead className="bg-light">
+                    <tr>
+                      {column.map((column) => (
+                        <th key={column}>
+                          {column}
+                        </th>))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {
+                      sellers && sellers?.map((seller: Seller) => (
+                        <React.Fragment key={seller.id}>
+                          <tr key={seller.id}>
+                            <td>
+                              {seller?.image ? <Image src={seller?.image} width={40} height={40} alt="Product Image" /> : <Image src={noimage.src} width={40} height={40} alt="Product Image" />}
+                            </td>
+                            <td><p className="text-reset">{seller?.name ? seller?.name : <>No Name</>}</p></td>
+                            <td><p className="text-reset">{seller?.email ? seller?.email : <>No Email</>}</p></td>
+                            <td>{seller?.phone ?
+                              seller?.phone : <>No Phone Number</>
+                            }</td>
+                            <td>
+                              {
+                                seller?.rating ?
+                                  <Star rating={seller?.rating} maxRating={5} />
+                                  : <>No Ratings Yet</>
+                              }
+                            </td>
+                            <td>{seller?.createdAt}</td>
+                            <td>
+                              <div className="dropdown">
+                                <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                  <i className="feather-icon icon-more-vertical fs-5" />
+                                </a>
+                                <ul className="dropdown-menu">
+                                  <Link href={`reviews/${seller?.id}`}>   <li className="dropdown-item"><i className="bi bi-eye me-3" />View</li></Link>
+                                </ul>
+                              </div>
+                            </td>
+                          </tr>
+                        </React.Fragment>
+                      ))
+                    }
+                  </tbody>
+                </table>
               </div>
+              <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+                <span>Showing {from + 1} to {from + limit} of {totalSellers} entries</span>
+                <nav className="mt-2 mt-md-0">
+                  <ul className="pagination mb-0 ">
+                    <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                    <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalSellers ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+             )
+}
             </div>
           </div>
         </div>

@@ -87,7 +87,7 @@ function Sellers(props: SellersProps) {
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>("");
-
+  const [isLoading, setIsLoading]=useState<boolean>(true)
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -101,19 +101,21 @@ function Sellers(props: SellersProps) {
 
 
   const fetchSellers = async () => {
+    
     try {
+      setIsLoading(true)
       const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
         variables: { limit, from, filter: { name: { wildcard: `${searchParam}*` } } }
       })
-
       res.data?.searchSellers?.items.forEach((item: Seller) => {
         if (item?.createdAt) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-      setSellers(res?.data?.searchSellers?.items)
-      setTotalSellers(res?.data?.searchSellers?.total ?? 0)
+      setSellers(res?.data?.searchSellers?.items);
+      setTotalSellers(res?.data?.searchSellers?.total ?? 0);
+      setIsLoading(false);
     } catch (error) {
       console.log("error", error)
     }
@@ -161,53 +163,61 @@ function Sellers(props: SellersProps) {
             <div className="card h-100 card-lg">
               <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e) => {setSearchParam(e.target.value) }} />
               {/* card body */}
-              <div className="card-body p-0">
-                <div className="table-responsive">
-                  <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-light">
-                      <tr>
-                        {column.map((column) => (
-                          <th key={column}>
-                            {column}
-                          </th>))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {
-                        sellers && sellers.map((seller: Seller) => (
-                          <tr key={seller.id}>
-                            <td>
-                              {seller.image ? <Image src={seller.image} width={40} height={40} alt="Seller Image" /> : <Image src={noimage.src} width={40} height={40} alt="Seller Image" />}
-                            </td>
-                            <td>{seller.name}</td>
-                            <td>{seller.email}</td>
-                            <td>{seller.phone ? seller.phone : <>No Phone Number</>}</td>
-                            <td>{seller.createdAt}</td>
-                            <td>
-                              {<span className={seller.verified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
-                                {seller.verified && "Verified"}
-                                {seller.verified === null && "New"}
-                                {seller.verified === false && "Rejected"}
-                              </span>}
-                            </td>
-                            <td> <div className="form-check form-switch"><input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={seller?.active == true} onChange={() => handleStatus(seller?.id, seller?.active)} /></div></td>
-                            <td>
-                              <div className="dropdown">
-                                <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                  <i className="feather-icon icon-more-vertical fs-5" />
-                                </a>
-                                <ul className="dropdown-menu">
-                                  <li><Link className="dropdown-item" href={`/sellers/${seller?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
-                                </ul>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      }
-                    </tbody>
-                  </table>
+              {
+                isLoading?
+                (<div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                <div className="spinner-border primary" role="status">
                 </div>
+              </div>):
+              (<div className="card-body p-0">
+              <div className="table-responsive">
+                <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                  <thead className="bg-light">
+                    <tr>
+                      {column.map((column) => (
+                        <th key={column}>
+                          {column}
+                        </th>))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {
+                      sellers && sellers.map((seller: Seller) => (
+                        <tr key={seller.id}>
+                          <td>
+                            {seller.image ? <Image src={seller.image} width={40} height={40} alt="Seller Image" /> : <Image src={noimage.src} width={40} height={40} alt="Seller Image" />}
+                          </td>
+                          <td>{seller.name}</td>
+                          <td>{seller.email}</td>
+                          <td>{seller.phone ? seller.phone : <>No Phone Number</>}</td>
+                          <td>{seller.createdAt}</td>
+                          <td>
+                            {<span className={seller.verified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
+                              {seller.verified && "Verified"}
+                              {seller.verified === null && "New"}
+                              {seller.verified === false && "Rejected"}
+                            </span>}
+                          </td>
+                          <td> <div className="form-check form-switch"><input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={seller?.active == true} onChange={() => handleStatus(seller?.id, seller?.active)} /></div></td>
+                          <td>
+                            <div className="dropdown">
+                              <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i className="feather-icon icon-more-vertical fs-5" />
+                              </a>
+                              <ul className="dropdown-menu">
+                                <li><Link className="dropdown-item" href={`/sellers/${seller?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                              </ul>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    }
+                  </tbody>
+                </table>
               </div>
+            </div>)
+              }
+              
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
                 <span>Showing {from + 1} to {from + limit} of {totalSellers} entries</span>
                 <nav className="mt-2 mt-md-0">

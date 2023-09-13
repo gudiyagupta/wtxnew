@@ -95,6 +95,7 @@ function Users(props: UsersProps) {
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const [updatedData, setUpdateData] = useState<number>();
+  const [isLoading,setIsLoading]=useState<boolean>(true)
 
   // const[ediUserName,setEditUserName] =useState("");
   // const[editUserEmail,setEditUserEmail] =useState("");
@@ -153,6 +154,7 @@ function Users(props: UsersProps) {
   }
   const fetchData = async () => {
     try {
+      setIsLoading(true);
       const res = await Auth.currentAuthenticatedUser();
       const queryResult = await API.graphql<any>(
         graphqlOperation(searchUsers, {
@@ -172,8 +174,9 @@ function Users(props: UsersProps) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-      setUser(queryResult?.data?.searchUsers?.items)
-      setTotalUsers((queryResult?.data?.searchUsers?.items)?.length)
+      setUser(queryResult?.data?.searchUsers?.items);
+      setTotalUsers((queryResult?.data?.searchUsers?.items)?.length);
+      setIsLoading(false)
     } catch (error) {
       console.error("An error occurred:", error);
     }
@@ -214,7 +217,6 @@ function Users(props: UsersProps) {
                                 <input type="email" className="form-control" placeholder="Enter Email" required onChange={(e) => setUserEmail(e.target.value)} />
                                 <label className="form-label mt-3 ">Role*</label>
                                 <select className="form-select" required onChange={(e) => setUserRole(e.target.value)}>
-
                                   <option value="">Select Role</option>
                                   <option value="OWNER">Owner</option>
                                   <option value="EDITOR">Editor</option>
@@ -242,7 +244,11 @@ function Users(props: UsersProps) {
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg">
             {/* <TableHeader statusOptions={options} searchPlaceholder='Search Users By Name' /> */}
-            <div className="card-body p-0">
+            {isLoading? 
+            (<div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+            <div className="spinner-border primary" role="status">
+            </div>
+          </div>):(<div className="card-body p-0">
               <div className="table-responsive">
                 <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
                   <thead className="bg-light">
@@ -342,7 +348,9 @@ function Users(props: UsersProps) {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </div>)
+          }
+            
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
               <span>Showing {from + 1} to {totalUsers > limit ? from + limit : totalUsers} of {totalUsers} entries</span>
               <nav className="mt-2 mt-md-0">

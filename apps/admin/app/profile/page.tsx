@@ -66,6 +66,7 @@ function Profile(props: ProfileProps) {
         </div>
       </div>
     </Layout>
+    
   );
 }
 
