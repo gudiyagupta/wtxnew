@@ -129,6 +129,7 @@ function Id(props: IdProps) {
   const [sellerCertificates, setSellerCertificates] = useState<Certificate[]>()
   const [sellerGallery, setSellerGallery] = useState<any>()
   const [sellerDocuments, setSellerDocuments] = useState<Document[]>()
+  const [isLoading, setIsLoading] = useState<boolean>(false)
   const params = useParams();
   const Id = params.id;
   useEffect
@@ -136,37 +137,39 @@ function Id(props: IdProps) {
       Amplify.configure(awsExports);
       fetchSeller()
     }, [])
-    const fetchSeller = async () => {
-      try {
-        const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
-          query: getSeller,
-          variables: { id: Id }
-        });
-        console.log("res", res)
-        const sellerData = res?.data?.getSeller;
-        if (sellerData) {
-          try {
-            let images = JSON.parse(sellerData.images || "[]");
-            let address = JSON.parse(sellerData.address || "{}");
-            let certificates = images.certificates || [];
-    
-            setSeller(sellerData);
-            setSellerProducts(sellerData.products?.items || []);
-            setSellerAddress(address);
-            setSellerCertificates(certificates);
-            setSellerGallery(images.gallery);
-            setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
-          } catch (error) {
-            console.error("Error parsing JSON data:", error);
-          }
-        } else {
-          console.error("Seller data not found in the response.");
+  const fetchSeller = async () => {
+    setIsLoading(true);
+    try {
+      const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
+        query: getSeller,
+        variables: { id: Id }
+      });
+      console.log("res", res)
+      const sellerData = res?.data?.getSeller;
+      if (sellerData) {
+        try {
+          let images = JSON.parse(sellerData.images || "[]");
+          let address = JSON.parse(sellerData.address || "{}");
+          let certificates = images.certificates || [];
+
+          setSeller(sellerData);
+          setSellerProducts(sellerData.products?.items || []);
+          setSellerAddress(address);
+          setSellerCertificates(certificates);
+          setSellerGallery(images.gallery);
+          setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
+          setIsLoading(false);
+        } catch (error) {
+          console.error("Error parsing JSON data:", error);
         }
-      } catch (error) {
-        console.log("error", error);
+      } else {
+        console.error("Seller data not found in the response.");
       }
-    };
-    
+    } catch (error) {
+      console.log("error", error);
+    }
+  };
+
   async function handleApprove() {
     try {
       await API.graphql({
@@ -174,8 +177,8 @@ function Id(props: IdProps) {
         variables: {
           input: {
             id: Id,
-            active:true,
-            verified:true,
+            active: true,
+            verified: true,
           },
         },
       });
@@ -191,8 +194,8 @@ function Id(props: IdProps) {
         variables: {
           input: {
             id: Id,
-            active:false,
-            verified:false,
+            active: false,
+            verified: false,
           },
         },
       });
@@ -239,108 +242,116 @@ function Id(props: IdProps) {
               </div>
               <div className="card col">
                 <div className=" card-body ">
-                  <div className="row align-items-center pb-2 ">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Seller Name
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.name}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2 ">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Email ID
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.email}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Mobile Number
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.phone ? seller?.phone : <>Number not available</>}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center  pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Registered on
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.createdAt}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Address
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      {
-                        sellerAddress?.address_line1 ? (<small className="text-muted">
-                          {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
-                        </small>)
-                          : (<small className="text-muted">Address not available</small>)
-                      }
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Owner Rating
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
-                    </div>
-                  </div>
-                  {
-                    seller?.verified ===true && seller?.active===true &&
-                      (
-                        <div className="d-flex mt-6 gap-1  justify-content-center">
-                          <h5 className="text-success">
-                            Seller Verified
-                          </h5><i className="bi bi-patch-check text-success"></i></div>
-                      ) }
-                      {
-                      (
-                        seller?.verified ===null && seller?.active===null &&
-                        <div className='d-flex mt-6 justify-content-around'>
-                          <button className='btn btn-success' onClick={handleApprove}>
-                            Approve
-                          </button>
-                          <button className='btn btn-danger' onClick={handleReject}>
-                            Reject
-                          </button>
+                  {isLoading ?
+                    (<><div className="d-flex justify-content-center align-items-lg-center h-100">
+                      <div className="spinner-border primary" role="status">
+                      </div>
+                    </div></>) : (<>
+                      <div className="row align-items-center pb-2 ">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Seller Name
+                          </h6>
                         </div>
-                      )
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.name}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2 ">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Email ID
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.email}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Mobile Number
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.phone ? seller?.phone : <>Number not available</>}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center  pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Registered on
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.createdAt}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Address
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          {
+                            sellerAddress?.address_line1 ? (<small className="text-muted">
+                              {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
+                            </small>)
+                              : (<small className="text-muted">Address not available</small>)
+                          }
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Owner Rating
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
+                        </div>
+                      </div>
+                      {
+                        seller?.verified === true && seller?.active === true &&
+                        (
+                          <div className="d-flex mt-6 gap-1  justify-content-center">
+                            <h5 className="text-success">
+                              Seller Verified
+                            </h5><i className="bi bi-patch-check text-success"></i></div>
+                        )}
+                      {
+                        (
+                          seller?.verified === null && seller?.active === null &&
+                          <div className='d-flex mt-6 justify-content-around'>
+                            <button className='btn btn-success' onClick={handleApprove}>
+                              Approve
+                            </button>
+                            <button className='btn btn-danger' onClick={handleReject}>
+                              Reject
+                            </button>
+                          </div>
+                        )
+                      }
+                      {
+                        seller?.verified === false && seller?.active === false &&
+                        (
+                          <div className="d-flex mt-6 gap-1  justify-content-center">
+                            <h5 className="text-danger">
+                              Seller Rejected
+                            </h5><i className="bi bi-x-octagon-fill text-danger"></i></div>
+                        )}
+                    </>)
+
                   }
-                   {
-                    seller?.verified ===false && seller?.active===false &&
-                      (
-                        <div className="d-flex mt-6 gap-1  justify-content-center">
-                          <h5 className="text-danger">
-                            Seller Rejected
-                          </h5><i className="bi bi-x-octagon-fill text-danger"></i></div>
-                      ) }
                 </div>
               </div>
             </div>
@@ -348,12 +359,19 @@ function Id(props: IdProps) {
               <div className="row">
                 <div className="card col ms-3 pt-3">
                   <h4>About the company</h4>
-                  {
-                    seller?.profile ?
-                      (<p>
-                        {seller?.profile}
-                      </p>)
-                      : (<p>NO DESCRIPTION AVAILABLE</p>)
+                  {isLoading ? (<><div className="d-flex justify-content-center align-items-lg-center h-100">
+                    <div className="spinner-border primary" role="status">
+                    </div>
+                  </div></>) : (<>
+                    {
+                      seller?.profile ?
+                        (<p>
+                          {seller?.profile}
+                        </p>)
+                        : (<p>NO DESCRIPTION AVAILABLE</p>)
+                    }
+                  </>)
+
                   }
                 </div>
               </div>

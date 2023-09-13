@@ -4,8 +4,8 @@ import Layout from '../../components/layout/layout';
 import Header from '../../../../libs/shared/ui/src/components/header/header';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import styles from './page.module.css';
-import { useEffect, useState,FormEvent } from 'react';
-import { API, Amplify,Storage } from 'aws-amplify';
+import { useEffect, useState, FormEvent } from 'react';
+import { API, Amplify, Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useRouter } from "next/navigation";
@@ -226,7 +226,7 @@ interface SearchProductCategoriesQuery {
 export interface ProductsProps { }
 
 function Products(props: ProductsProps) {
-  const column = ['Image', 'Product Name', 'Category', 'Price', 'Created At','Status' , "Action"];
+  const column = ['Image', 'Product Name', 'Category', 'Price', 'Created At', 'Status', "Action"];
   const options = ["Active", "Deactive", "On Hold"]
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<ProductCategory[]>([])
@@ -234,18 +234,19 @@ function Products(props: ProductsProps) {
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<string>();
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string|null>(null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [editImage, setEditImage] = useState<string>();
   const [error, setError] = useState<string>();
-  const [searchParam,setSearchParam]=useState<string>("");
+  const [searchParam, setSearchParam] = useState<string>("");
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchProducts()
   }, [])
   useEffect(() => {
     fetchProducts()
-  }, [from,searchParam])
+  }, [from, searchParam])
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchCategories()
@@ -255,9 +256,10 @@ function Products(props: ProductsProps) {
   }, [])
   const fetchProducts = async () => {
     try {
+      setIsLoading(true);
       const res = await API.graphql<GraphQLQuery<SearchProductsQuery>>({
         query: searchProducts,
-        variables: { limit, from, filter: {name: {wildcard: `${searchParam}*`}}  }
+        variables: { limit, from, filter: { name: { wildcard: `${searchParam}*` } } }
       })
       console.log(res?.data?.searchProducts?.items);
       res.data?.searchProducts?.items.forEach((item: Product) => {
@@ -266,7 +268,8 @@ function Products(props: ProductsProps) {
         }
       })
       setProducts(res?.data?.searchProducts?.items ?? []);
-      setTotalProducts(res?.data?.searchProducts?.total ?? 0)
+      setTotalProducts(res?.data?.searchProducts?.total ?? 0);
+      setIsLoading(false);
     } catch (error) {
       console.log("eror", error)
     }
@@ -277,7 +280,7 @@ function Products(props: ProductsProps) {
         query: searchProductCategories,
       })
       console.log(res?.data?.searchProductCategories);
-      setCategories(res?.data?.searchProductCategories?.items||[])
+      setCategories(res?.data?.searchProductCategories?.items || [])
     } catch (error) {
       console.log("eror", error)
     }
@@ -300,11 +303,11 @@ function Products(props: ProductsProps) {
   const handleCategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedCategory(event.target.value);
     setSelectedSubcategory(null);
-    console.log("CATEGORY",event.target.value);
+    console.log("CATEGORY", event.target.value);
   };
   const handleSubcategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedSubcategory(event.target.value);
-    console.log("SUBCATEGORY",event.target.value);
+    console.log("SUBCATEGORY", event.target.value);
   };
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
@@ -331,24 +334,24 @@ function Products(props: ProductsProps) {
       console.error(err);
     }
   }
-  async function handleUpdateProduct(e: FormEvent,proID:string) {
+  async function handleUpdateProduct(e: FormEvent, proID: string) {
     try {
       e.preventDefault();
       await API.graphql({
         query: updateProduct,
         variables: {
           input: {
-            id:proID,
-            productSubCategoryId:selectedSubcategory,
-            productCategoryId:selectedCategory,
-            image:editImage,
-            active:true,
-            verified:true,
+            id: proID,
+            productSubCategoryId: selectedSubcategory,
+            productCategoryId: selectedCategory,
+            image: editImage,
+            active: true,
+            verified: true,
           },
         },
       });
       console.log("Product Updated");
-      
+
     } catch (error: any) {
       console.log("ERROR", error);
     }
@@ -377,111 +380,124 @@ function Products(props: ProductsProps) {
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Products By Name ' onChange={(e) => {setSearchParam(e.target.value)}} />
-              <div className="card-body p-0">
-                <div className="table-responsive">
-                  <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-light">
-                      <tr>
-                        {column.map((column) => (
-                          <th key={column}>
-                            {column}
-                          </th>))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {
-                        products?.map((data: Product) => (
-                          <tr key={data?.id} className="cursor-pointer" onClick={() => handleRowClick(data?.id)}>
-                            <td>
-                              <a href="#!"> <img src={data?.image} className="icon-shape icon-md" /></a>
-                            </td>
-                            <td><a href="#" className="text-reset">{data?.name}</a></td>
-                            <td>{data?.productCategory?.name}</td>
-                            <td>${data?.listPrice}
-                            </td>
-                            <td>{data?.createdAt}</td>
-                            <td  onClick={(e) => e.stopPropagation()}>
-                            <div className="form-check form-switch">
-                            <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)}  />
-                            </div>
-                            </td>
-                            <td><div className="dropdown" onClick={(e) => e.stopPropagation()}>
-                              <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i className="feather-icon icon-more-vertical fs-5" />
-                              </a>
-                              <ul className="dropdown-menu" >
-                                <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${data.id}`}><i className="bi bi-pencil me-3" />Edit</button></li>
-                              </ul>
-                              {/* EDIT PRODUCT MODAL*/}
-                              <div className="modal fade" id={data?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                                <div className="modal-dialog modal-dialog-centered" role="document">
-                                  <div className="modal-content">
-                                    <div className="modal-header">
-                                      <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data?.name}`}</h5>
-                                      <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                      </button>
+              <TableHeader statusOptions={options} searchPlaceholder='Search Products By Name ' onChange={(e) => { setSearchParam(e.target.value) }} />
+              {
+                isLoading ?
+                  (
+                    <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                      <div className="spinner-border primary" role="status">
+                      </div>
+                    </div>
+                  )
+                  :
+                  (
+                    <div className="card-body p-0">
+                      <div className="table-responsive">
+                        <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                          <thead className="bg-light">
+                            <tr>
+                              {column.map((column) => (
+                                <th key={column}>
+                                  {column}
+                                </th>))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {
+                              products?.map((data: Product) => (
+                                <tr key={data?.id} className="cursor-pointer" onClick={() => handleRowClick(data?.id)}>
+                                  <td>
+                                    <a href="#!"> <img src={data?.image} className="icon-shape icon-md" /></a>
+                                  </td>
+                                  <td><a href="#" className="text-reset">{data?.name}</a></td>
+                                  <td>{data?.productCategory?.name}</td>
+                                  <td>${data?.listPrice}
+                                  </td>
+                                  <td>{data?.createdAt}</td>
+                                  <td onClick={(e) => e.stopPropagation()}>
+                                    <div className="form-check form-switch">
+                                      <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
                                     </div>
-                                    <form onSubmit={(e)=>handleUpdateProduct(e, data?.id )}>
-                                    <div className="modal-body">
-                                      <div className="row">
-                                        <div className="col-lg-12 col-12">
-                                          <h4 className="mb-5 h5">Product Image</h4>
-                                          <div className="mb-4 d-flex">
-                                            <div className="position-relative">
-                                              <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={editImage||data?.image} alt="Image" />
-                                              <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                                                <input type="file" className="file-input " onChange={handleFileSelect}/>
-                                                <span className="icon-shape icon-sm rounded-circle bg-white">
-                                                  <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
-                                                    <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
-                                                  </svg>
-                                                </span>
+                                  </td>
+                                  <td><div className="dropdown" onClick={(e) => e.stopPropagation()}>
+                                    <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                      <i className="feather-icon icon-more-vertical fs-5" />
+                                    </a>
+                                    <ul className="dropdown-menu" >
+                                      <li><button type="button" className="dropdown-item" data-bs-toggle="modal" data-bs-target={`#${data.id}`}><i className="bi bi-pencil me-3" />Edit</button></li>
+                                    </ul>
+                                    {/* EDIT PRODUCT MODAL*/}
+                                    <div className="modal fade" id={data?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                      <div className="modal-dialog modal-dialog-centered" role="document">
+                                        <div className="modal-content">
+                                          <div className="modal-header">
+                                            <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data?.name}`}</h5>
+                                            <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                                            </button>
+                                          </div>
+                                          <form onSubmit={(e) => handleUpdateProduct(e, data?.id)}>
+                                            <div className="modal-body">
+                                              <div className="row">
+                                                <div className="col-lg-12 col-12">
+                                                  <h4 className="mb-5 h5">Product Image</h4>
+                                                  <div className="mb-4 d-flex">
+                                                    <div className="position-relative">
+                                                      <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={editImage || data?.image} alt="Image" />
+                                                      <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
+                                                        <input type="file" className="file-input " onChange={handleFileSelect} />
+                                                        <span className="icon-shape icon-sm rounded-circle bg-white">
+                                                          <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
+                                                            <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
+                                                          </svg>
+                                                        </span>
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                  <h4 className="mb-4 h5 mt-5">Product Information</h4>
+                                                  <label className='mb-2'>Change Category</label>
+                                                  <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleCategoryChange} value={selectedCategory || ''}>
+                                                    <option value="">Select a category</option>
+                                                    {
+                                                      categories.map((category: ProductCategory) =>
+                                                      (
+                                                        <option key={category?.id} value={category?.id}>{category.name}</option>
+                                                      ))
+                                                    }
+                                                  </select>
+                                                  <label className='mb-2 mt-4'>Change Subcategory</label>
+                                                  <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleSubcategoryChange} value={selectedSubcategory || ''}>
+                                                    <option value="">Select Subcategory</option>
+                                                    {categories
+                                                      .find((category: ProductCategory) => category.id === selectedCategory)
+                                                      ?.productSubCategories.items.map((subcategory: ProductSubcategory) => (
+                                                        <option key={subcategory.id} value={subcategory.id}>
+                                                          {subcategory.name}
+                                                        </option>
+                                                      ))}
+                                                  </select>
+                                                </div>
                                               </div>
                                             </div>
-                                          </div>
-                                          <h4 className="mb-4 h5 mt-5">Product Information</h4>
-                                          <label className='mb-2'>Change Category</label>
-                                          <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleCategoryChange} value={selectedCategory || ''}>
-                                            <option value="">Select a category</option>
-                                            {
-                                              categories.map((category:ProductCategory ) =>
-                                              (
-                                                <option key={category?.id} value={category?.id}>{category.name}</option>
-                                              ))
-                                            }
-                                          </select>
-                                          <label className='mb-2 mt-4'>Change Subcategory</label>
-                                          <select className="form-select form-select-sm" aria-label=".form-select-sm example" onChange={handleSubcategoryChange} value={selectedSubcategory || ''}>
-                                            <option value="">Select Subcategory</option>
-                                            {categories
-                                              .find((category:ProductCategory) => category.id === selectedCategory)
-                                              ?.productSubCategories.items.map((subcategory:ProductSubcategory) => (
-                                                <option key={subcategory.id} value={subcategory.id}>
-                                                  {subcategory.name}
-                                                </option>
-                                              ))}
-                                          </select>
+
+                                            <div className='d-flex justify-content-center gap-2 m-3'>
+                                              <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                                              <button type="submit" className="btn btn-success">Update</button>
+                                            </div>
+                                          </form>
                                         </div>
                                       </div>
                                     </div>
-                                    
-                                    <div className='d-flex justify-content-center gap-2 m-3'>
-                                      <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                                      <button type="submit" className="btn btn-success">Update</button>
-                                    </div>
-                                    </form>
-                                  </div>
-                                </div>
-                              </div>
-                            </div></td>
-                          </tr>
-                        ))
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+                                  </div></td>
+                                </tr>
+                              ))
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )
+              }
+
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
                 <span>Showing {from + 1} to {from + limit} of {totalProducts} entries</span>
                 <nav className="mt-2 mt-md-0">
