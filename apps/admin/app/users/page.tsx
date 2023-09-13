@@ -70,6 +70,16 @@ const deleteUser = /* GraphQL */ `
     }
   }
 `;
+const createUser = /* GraphQL */ `
+  mutation CreateUser(
+    $input: CreateUserInput!
+    $condition: ModelUserConditionInput
+  ) {
+    createUser(input: $input, condition: $condition) {
+      id
+    }
+  }
+`;
 
 // MUTATIONS END
 export interface UsersProps { }
@@ -77,26 +87,21 @@ export interface UsersProps { }
 function Users(props: UsersProps) {
   const column = ['Name', 'Email', 'Role', "Reg. Date", "Action"];
   const options = ["Active", "Deactive"];
-  const [user, setUser]=useState([])
-  const[userName,setUserName] =useState("");
-  const[userEmail,setUserEmail] =useState("");
-  const[userRole,setUserRole] =useState("");
+  const [user, setUser] = useState([])
+  const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [userRole, setUserRole] = useState("");
   const [totalUsers, setTotalUsers] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
+  const [updatedData, setUpdateData] = useState<number>();
+
   // const[ediUserName,setEditUserName] =useState("");
   // const[editUserEmail,setEditUserEmail] =useState("");
   // const[edituserRole,setEditUserRole] =useState("");
-  async function handleInviteUser(e:any){
-    e.preventDefault(); 
- console.log("USERNAME:",userName,"USEREMAIL:",userEmail,"USERROLE:",userRole);
- 
-  }
   // async function handleEditUser(e:any){
   //   e.preventDefault(); 
   //   console.log("EDITED");
-    
- 
   // }
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -105,6 +110,35 @@ function Users(props: UsersProps) {
   useEffect(() => {
     fetchData();
   }, []);
+  async function handleInviteUser(e: any) {
+    e.preventDefault();
+    console.log("USERNAME:", userName, "USEREMAIL:", userEmail, "USERROLE:", userRole);
+    try {
+      const cognitoData = await Auth.signUp({
+        username: userEmail,
+        password: "Password@1",
+        attributes: { name: userName },
+      });
+      const res = await API.graphql({
+        query: createUser,
+        variables: {
+          input: {
+            id: cognitoData.userSub,
+            role: userRole,
+            name: userName,
+            email: userEmail,
+            deleted: false,
+          },
+        },
+      });
+      console.log("USER ADDED");
+      
+      setUpdateData(new Date().getMilliseconds());
+    }
+    catch (e) {
+      console.log(e);
+    }
+  }
   const prevPage = () => {
     if (from - limit > 0) {
       setFrom(from - limit)
@@ -144,10 +178,8 @@ function Users(props: UsersProps) {
       console.error("An error occurred:", error);
     }
   };
-  const handleDeleteUser= async(userId:string)=>
-  {
-  console.log("userID", userId);
-  
+  const handleDeleteUser = async (userId: string) => {
+    console.log("userID", userId);
   }
   return (
     <Layout>
@@ -170,32 +202,34 @@ function Users(props: UsersProps) {
                       <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
                       </button>
                     </div>
-                    <form onSubmit={(e)=>handleInviteUser(e)}>
-                    <div className="modal-body">
-                      <div className="row">
-                        <div className="col-lg-12 col-12">
-                          <div className="row">
-                            <div className="mb-3 col-lg-12">
-                              <label className="form-label">Name*</label>
-                              <input type="text" className="form-control" placeholder="Enter Name" required onChange={(e)=>setUserName(e.target.value)}/>
-                              <label className="form-label mt-3 ">E-mail*</label>
-                              <input type="email" className="form-control" placeholder="Enter Email" required onChange={(e)=>setUserEmail(e.target.value)} />
-                              <label className="form-label mt-3 ">Role*</label>
-                              <select className="form-select" required onChange={(e)=>setUserRole(e.target.value)}>
-                                <option value="OWNER">Owner</option>
-                                <option value="EDITOR">Editor</option>
-                                <option value="VIEWER">Viewer</option>
-                              </select>
-                            </div>
-                            <div>
+                    <form onSubmit={(e) => handleInviteUser(e)}>
+                      <div className="modal-body">
+                        <div className="row">
+                          <div className="col-lg-12 col-12">
+                            <div className="row">
+                              <div className="mb-3 col-lg-12">
+                                <label className="form-label">Name*</label>
+                                <input type="text" className="form-control" placeholder="Enter Name" required onChange={(e) => setUserName(e.target.value)} />
+                                <label className="form-label mt-3 ">E-mail*</label>
+                                <input type="email" className="form-control" placeholder="Enter Email" required onChange={(e) => setUserEmail(e.target.value)} />
+                                <label className="form-label mt-3 ">Role*</label>
+                                <select className="form-select" required onChange={(e) => setUserRole(e.target.value)}>
+
+                                  <option value="">Select Role</option>
+                                  <option value="OWNER">Owner</option>
+                                  <option value="EDITOR">Editor</option>
+                                  <option value="VIEWER">Viewer</option>
+                                </select>
+                              </div>
+                              <div>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="modal-footer">
-                      <button type="submit" className="btn btn-primary">Invite</button>
-                    </div>
+                      <div className="modal-footer">
+                        <button type="submit" className="btn btn-primary">Invite</button>
+                      </div>
                     </form>
                   </div>
                 </div>
@@ -221,11 +255,11 @@ function Users(props: UsersProps) {
                   </thead>
                   <tbody>
                     {
-                      user?.map((data:any) => (
-                        <>
-                          <tr>
+                      user?.map((data: any) => (
+                      
+                          <tr key={data?.id}>
                             <td>
-                            {data.name}
+                              {data.name}
                             </td>
                             <td>{data.email}</td>
                             <td>{data.role}</td>
@@ -255,7 +289,7 @@ function Users(props: UsersProps) {
                                       </div>
                                       <div className='d-flex justify-content-center gap-2 m-3'>
                                         <button type="button" className="btn btn-danger" data-bs-dismiss="modal">No</button>
-                                        <button type="button" className="btn btn-success" onClick={()=>handleDeleteUser(data?.id)}>Yes</button>
+                                        <button type="button" className="btn btn-success" onClick={() => handleDeleteUser(data?.id)}>Yes</button>
                                       </div>
                                     </div>
                                   </div>
@@ -302,7 +336,7 @@ function Users(props: UsersProps) {
                               </div>
                             </td>
                           </tr>
-                        </>
+                  
                       ))
                     }
                   </tbody>

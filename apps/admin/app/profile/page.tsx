@@ -54,7 +54,6 @@ function Profile(props: ProfileProps) {
                   <div>
                   </div>
                   {/* input */}
-         
                   <div className="col-lg-12">
                     <button className="btn btn-primary">
                       Update
