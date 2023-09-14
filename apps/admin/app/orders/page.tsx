@@ -12,7 +12,7 @@ import { Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import moment from 'moment';
 
-
+// QUERIES START
 const searchOrders = /* GraphQL */ `
   query SearchOrders(
     $limit: Int
@@ -39,7 +39,7 @@ const searchOrders = /* GraphQL */ `
     }
   }
 `;
-
+// QUERIES END
 interface SearchOrdersQuery {
   searchOrders?: {
     items: Array<Orders>,

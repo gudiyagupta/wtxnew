@@ -147,7 +147,7 @@ function Categories(props: CategoriesProps) {
 
   useEffect(() => {
     Amplify.configure(awsExports);
-    fetchCategories();
+    // fetchCategories();
   }, [])
 
   useEffect(() => {
@@ -165,6 +165,8 @@ function Categories(props: CategoriesProps) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
+      console.log("CHECK LOG");
+      
       setCategories(res.data?.searchProductCategories?.items)
       setTotalCategories(res.data?.searchProductCategories?.total ?? 0)
       setIsLoading(false);

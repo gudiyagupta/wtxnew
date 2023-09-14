@@ -3,13 +3,243 @@
 /* eslint-disable */
 import Layout from '../../components/layout/layout';
 import styles from './page.module.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 // import Chart from "react-apexcharts";
 import dynamic from 'next/dynamic'
+import { API, Amplify } from 'aws-amplify';
+import awsExports from '../../../../src/aws-exports';
+import moment from 'moment';
+// QUERIES START
+const searchProducts = /* GraphQL */ `
+  query SearchProducts(
+    $filter: SearchableProductFilterInput
+    $sort: [SearchableProductSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableProductAggregationInput]
+  ) {
+    searchProducts(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+      }
+      total
+    }
+  }
+`;
+const searchSellers = `
+  query SearchSellers(
+    $filter: SearchableSellerFilterInput
+    $sort: [SearchableSellerSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+  ) {
+    searchSellers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+    ) {
+      items {
+        id
+      }
+      total
+    }
+  }
+`;
+const searchOrders = /* GraphQL */ `
+  query SearchOrders(
+    $limit: Int
+    $from: Int
+    $filter: SearchableOrderFilterInput
+
+  ) {
+    searchOrders(
+      limit: $limit
+      from: $from
+      filter: $filter
+    ) {
+      items {
+        id
+        code
+        items
+        createdAt
+        orderStatus
+        buyer {
+          name
+        }
+        seller {
+          name
+        }
+      }
+      total
+    }
+  }
+`;
+const searchProductCategories = /* GraphQL */ `
+query SearchProductCategories(
+  $filter: SearchableProductCategoryFilterInput
+  $sort: [SearchableProductCategorySortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableProductCategoryAggregationInput]
+) {
+  searchProductCategories(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      name
+      image
+      productType
+      productSubCategories {
+        items {
+          name
+        }
+      }
+      id
+      products {
+        items {
+          name
+        }
+      }
+      createdAt
+      active
+    }
+    total
+  }
+}
+`;
+const searchBuyers = `
+  query SearchBuyers(
+    $limit: Int
+    $nextToken: String
+    $from: Int
+  ) {
+    searchBuyers(
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+    ) {
+      items {
+        id
+      }
+      total
+    }
+  }
+`;
+// QUERIES END 
+
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
+  const [buyers, setBuyers] = useState<any>()
+  const [sellers, setSellers] = useState<any>()
+  const [products, setProducts] = useState<any>()
+  const [orders, setOrders] = useState<any>()
+  const [ordersCount, setOrdersCount] = useState<any>()
+  const [categories, setCategories] = useState<any>()
+  const [loading, setLoading] = useState<any>()
+  useEffect(() => {
+    Amplify.configure(awsExports);
+  }, [])
+  useEffect(() => {
+    fetchCategories();
+  }, [])
+  useEffect(() => {
+    fetchOrders();
+  }, [])
+  useEffect(() => {
+    fetchProducts();
+  }, [])
+  useEffect(() => {
+    fetchSellers();
+  }, [])
+  useEffect(() => {
+    fetchBuyers();
+  }, [])
+  const fetchCategories = async () => {
+    try {
+      const res = await API.graphql<any>({
+        query: searchProductCategories,
+      })
+      console.log("CATEGORY:", res?.data?.searchProductCategories?.total);
+      setCategories(res?.data?.searchProductCategories?.total)
+    } catch (error) {
+      console.log("error:", error)
+    }
+  }
+  const fetchOrders = async () => {
+    try {
+      const res = await API.graphql<any>({
+        query: searchOrders,
+        variables: {
+          sort: {
+            direction: "desc",
+            field: "createdAt"
+          }
+        }
+      })
+      console.log("ORDERS:", res?.data?.searchOrders);
+      res.data?.searchOrders?.items.forEach((item: any) => {
+        if (item?.createdAt) {
+          item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+        }
+      })
+      setOrders(res?.data?.searchOrders?.items.slice(0, 5));
+      setOrdersCount(res?.data?.searchOrders?.total)
+    } catch (error) {
+      console.log("error:", error)
+    }
+  }
+  const fetchProducts = async () => {
+    try {
+      const res = await API.graphql<any>({
+        query: searchProducts
+      })
+      console.log("Products:", res?.data?.searchProducts?.total);
+      setProducts(res?.data?.searchProducts?.total)
+    } catch (error) {
+      console.log("error:", error)
+    }
+  }
+  const fetchSellers = async () => {
+    try {
+      const res = await API.graphql<any>({
+        query: searchSellers
+      })
+      console.log("Sellers:", res?.data?.searchSellers?.total);
+      setSellers(res?.data?.searchSellers?.total)
+    } catch (error) {
+      console.log("error:", error)
+    }
+  }
+  const fetchBuyers = async () => {
+    try {
+      const res = await API.graphql<any>({
+        query: searchBuyers
+      })
+      console.log("Buyers", res?.data?.searchBuyers?.total);
+      setBuyers(res?.data?.searchBuyers?.total)
+    } catch (error) {
+      console.log("error:", error)
+    }
+  }
 
   let apexData: any = {
     options: {
@@ -27,7 +257,7 @@ function Dashboard(props: DashboardProps) {
       }
     ]
   };
-  let doughnutData:any = {
+  let doughnutData: any = {
     options: {
       labels: ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"],
       colors: ['#F44336', '#E91E63', '#9C27B0', '#2196F3', '#4CAF50'],
@@ -109,8 +339,8 @@ function Dashboard(props: DashboardProps) {
                 </div>
                 {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">42,339</h1>
-                  <span><span className="text-dark me-1">35+</span>New Sales</span>
+                  <h1 className=" mb-2 fw-bold fs-2">{ordersCount}</h1>
+                  <span><span className="text-dark me-1">Orders and counting....</span></span>
                 </div>
               </div>
             </div>
@@ -131,8 +361,8 @@ function Dashboard(props: DashboardProps) {
                 </div>
                 {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">39,354</h1>
-                  <span><span className="text-dark me-1">30+</span>new in 2 days</span>
+                  <h1 className=" mb-2 fw-bold fs-2">{buyers}</h1>
+                  <span><span className="text-dark me-1">Buyers and counting...</span></span>
                 </div>
               </div>
             </div>
@@ -148,13 +378,13 @@ function Dashboard(props: DashboardProps) {
                     <h4 className="mb-0 fs-5">Products</h4>
                   </div>
                   <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
-                    <i className="bi bi-currency-dollar fs-5" />
+                    <i className="bi bi-bag f5-5"></i>
                   </div>
                 </div>
                 {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">438</h1>
-                  <span>79+ New Products </span>
+                  <h1 className=" mb-2 fw-bold fs-2">{products}</h1>
+                  <span>Products and counting... </span>
                 </div>
               </div>
             </div>
@@ -175,8 +405,8 @@ function Dashboard(props: DashboardProps) {
                 </div>
                 {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">312</h1>
-                  <span><span className="text-dark me-1">35+</span>New Sellers</span>
+                  <h1 className=" mb-2 fw-bold fs-2">{sellers}</h1>
+                  <span><span className="text-dark me-1">Sellers and counting...</span></span>
                 </div>
               </div>
             </div>
@@ -236,7 +466,7 @@ function Dashboard(props: DashboardProps) {
                   series={apexData.series}
                   type="line"
                   width="100%"
-               className="mt-5" />
+                  className="mt-5" />
               </div>
             </div>
           </div>
@@ -260,7 +490,7 @@ function Dashboard(props: DashboardProps) {
           <h3 className="mb-0 fs-5">Recent Order</h3>
         </div>
 
-        
+
         <div className="card-body p-0">
           {/* table */}
           <div className="table-responsive">
@@ -268,58 +498,27 @@ function Dashboard(props: DashboardProps) {
               <thead className="bg-light">
                 <tr>
                   <th scope="col">Order Number</th>
-                  <th scope="col">Product Name</th>
+                  <th scope="col">Buyer Name</th>
+                  <th scope="col">Seller Name</th>
                   <th scope="col">Order Date</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Status</th>
+                  <th scope="col">Order Status</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>#FC0005</td>
-                  <td>Haldiram Sev Bhujia</td>
-                  <td>28 March 2023</td>
-                  <td>$18.00</td>
-                  <td>
-                    <span className="badge bg-light-primary text-dark-primary">Shipped</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>#FC0004</td>
-                  <td>NutriChoice Digestive</td>
-                  <td>24 March 2023</td>
-                  <td>$24.00</td>
-                  <td>
-                    <span className="badge bg-light-warning text-dark-warning">Pending</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>#FC0003</td>
-                  <td>Onion Flavour Potato</td>
-                  <td>8 Feb 2023</td>
-                  <td>$9.00</td>
-                  <td>
-                    <span className="badge bg-light-danger text-dark-danger">Cancel</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>#FC0002</td>
-                  <td>Blueberry Greek Yogurt</td>
-                  <td>20 Jan 2023</td>
-                  <td>$12.00</td>
-                  <td>
-                    <span className="badge bg-light-warning text-dark-warning">Pending</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>#FC0001</td>
-                  <td>Slurrp Millet Chocolate</td>
-                  <td>14 Jan 2023</td>
-                  <td>$8.00</td>
-                  <td>
-                    <span className="badge bg-light-info text-dark-info">Processing</span>
-                  </td>
-                </tr>
+                {
+                  orders &&
+                  orders.map((data: any) =>
+                  (
+                    <tr>
+                      <td>{data?.code}</td>
+                      <td>{data?.buyer?.name}</td>
+                      <td>{data?.seller?.name}</td>
+                      <td>{data?.createdAt}</td>
+                      <td>{data?.orderStatus}</td>
+                    </tr>
+                  ))
+
+                }
               </tbody>
             </table>
           </div>
