@@ -166,8 +166,6 @@ function Categories(props: CategoriesProps) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-      console.log("CHECK LOG");
-      
       setCategories(res.data?.searchProductCategories?.items)
       setTotalCategories(res.data?.searchProductCategories?.total ?? 0)
       setIsLoading(false);
@@ -241,6 +239,7 @@ function Categories(props: CategoriesProps) {
       setError("")
     } catch (err) {
       console.error(err);
+      toast.error("Something went wrong, Please try again!!")
     }
   }
 
@@ -262,10 +261,9 @@ function Categories(props: CategoriesProps) {
       setCategoryName("");
       setCategoryImage("");
       setParentCategory("");
-      fetchCategories();
     } catch (error: any) {
       console.log("ERROR", error);
-
+      toast.error("Something went wrong, Please try again!!")
     }
   }
 
@@ -285,6 +283,7 @@ function Categories(props: CategoriesProps) {
       toast.success("Successfully Edited Category");
     } catch (error: any) {
       console.log("ERROR", error);
+      toast.error("Something went wrong, Please try again!!");
     }
   }
 
@@ -315,9 +314,6 @@ function Categories(props: CategoriesProps) {
     setEditCategoryName("");
     setEditCategoryImage("");
   }
-  const handleCheck = () =>{
-    toast.success("asjdhgsuahjdvgju")
-  }
   return (
     <Layout>
       <div className={styles['container']}>
@@ -325,7 +321,7 @@ function Categories(props: CategoriesProps) {
           <div className="col-md-12">
             <div className="d-md-flex justify-content-between align-items-center">
               <div>
-                <h2 onClick={handleCheck}>Categories</h2>
+                <h2>Categories</h2>
               </div>
               <div>
                 <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>

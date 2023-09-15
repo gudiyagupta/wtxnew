@@ -9,6 +9,7 @@ import awsExports from '../../../../../src/aws-exports';
 import Star from 'apps/admin/components/star/star';
 import Link from 'next/link';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { toast } from 'react-toastify';
 
 // QUERIES START
 const getSeller = `
@@ -182,9 +183,10 @@ function Id(props: IdProps) {
           },
         },
       });
+      toast.success("Seller Approved Successfully")
     } catch (error: any) {
       console.log("ERROR", error);
-
+      toast.error("Something went wrong, Please try again!!");
     }
   }
   async function handleReject() {
@@ -199,9 +201,10 @@ function Id(props: IdProps) {
           },
         },
       });
+      toast.success("Seller Rejected Successfully")
     } catch (error: any) {
       console.log("ERROR", error);
-
+      toast.error("Something went wrong, Please try again!!");
     }
   }
   return (

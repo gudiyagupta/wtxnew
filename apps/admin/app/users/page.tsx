@@ -5,6 +5,7 @@ import awsExports from '../../../../src/aws-exports';
 import { useEffect, useState } from 'react';
 import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
 import moment from 'moment';
+import { toast } from 'react-toastify';
 // QUERIES START
 const searchUsers = /* GraphQL */ `
   query SearchUsers(
@@ -133,11 +134,12 @@ function Users(props: UsersProps) {
         },
       });
       console.log("USER ADDED");
-      
+      toast.success("User Added Successfully")
       setUpdateData(new Date().getMilliseconds());
     }
     catch (e) {
       console.log(e);
+      toast.error("Something went wrong, Please try again!!");
     }
   }
   const prevPage = () => {

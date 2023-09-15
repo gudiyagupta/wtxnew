@@ -9,6 +9,7 @@ import { API, Amplify, Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useRouter } from "next/navigation";
+import { toast } from 'react-toastify';
 import moment from 'moment';
 // QUERIES
 const searchProducts = /* GraphQL */ `
@@ -316,6 +317,7 @@ function Products(props: ProductsProps) {
       const maxSize = 5 * 1024 * 1024; // 5MB in bytes
       if (file && file.size > maxSize) {
         setError("Image size should be less than 5MB")
+        toast.error("Add an image less than 5MB");
         return;
       }
       const result = await Storage.put(
@@ -351,9 +353,10 @@ function Products(props: ProductsProps) {
         },
       });
       console.log("Product Updated");
-
+      toast.success("Sucessfully Edited Product ")
     } catch (error: any) {
       console.log("ERROR", error);
+      toast.error("Something went wrong, Please try again!!");
     }
   }
   async function handleStatus(proId: string, status: boolean) {
@@ -380,7 +383,7 @@ function Products(props: ProductsProps) {
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Products By Name ' onChange={(e) => { setSearchParam(e.target.value) }} />
+              <TableHeader statusOptions={options} searchPlaceholder='Search Products By Name ' onChange={(e) => {setSearchParam(e.target.value) }} />
               {
                 isLoading ?
                   (
