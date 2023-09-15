@@ -298,7 +298,6 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
         </div>
-
         {/* TABLE */}
         <div className="row">
           <div className="col-lg-4 col-12 mb-6">
@@ -489,8 +488,6 @@ function Dashboard(props: DashboardProps) {
         <div className="p-6">
           <h3 className="mb-0 fs-5">Recent Order</h3>
         </div>
-
-
         <div className="card-body p-0">
           {/* table */}
           <div className="table-responsive">

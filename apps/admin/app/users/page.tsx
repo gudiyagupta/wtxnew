@@ -186,6 +186,7 @@ function Users(props: UsersProps) {
   const handleDeleteUser = async (userId: string) => {
     console.log("userID", userId);
   }
+
   return (
     <Layout>
       <div className="row mb-8">
@@ -264,7 +265,7 @@ function Users(props: UsersProps) {
                   <tbody>
                     {
                       user?.map((data: any) => (
-                      
+                     
                           <tr key={data?.id}>
                             <td>
                               {data.name}
