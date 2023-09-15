@@ -9,6 +9,7 @@ import { API, Amplify, Storage } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import moment from 'moment';
+import { toast } from 'react-toastify';
 // QUERIES
 const searchProductCategories = /* GraphQL */ `
 query SearchProductCategories(
@@ -198,6 +199,7 @@ function Categories(props: CategoriesProps) {
       const maxSize = 5 * 1024 * 1024; // 5MB in bytes
       if (file && file.size > maxSize) {
         setError("Image size should be less than 5MB")
+        toast.error("Add an image less than 5MB")
         return;
       }
       const result = await Storage.put(
@@ -222,6 +224,7 @@ function Categories(props: CategoriesProps) {
       const maxSize = 5 * 1024 * 1024; // 5MB in bytes
       if (file && file.size > maxSize) {
         setError("Image size should be less than 5MB")
+        toast.error("Add an image less than 5MB");
         return;
       }
       const result = await Storage.put(
@@ -255,7 +258,11 @@ function Categories(props: CategoriesProps) {
           },
         },
       });
-
+      toast.success("Category Added")
+      setCategoryName("");
+      setCategoryImage("");
+      setParentCategory("");
+      fetchCategories();
     } catch (error: any) {
       console.log("ERROR", error);
 
@@ -275,7 +282,7 @@ function Categories(props: CategoriesProps) {
         },
       });
       setEditCategoryName("");
-      console.log("CATEGORY UPDATED");
+      toast.success("Successfully Edited Category");
     } catch (error: any) {
       console.log("ERROR", error);
     }
@@ -298,6 +305,19 @@ function Categories(props: CategoriesProps) {
 
     }
   }
+  async function handleAddCategoryClose() {
+    setCategoryName("");
+    setCategoryImage("");
+    setParentCategory("");
+    setStatus(true);
+  }
+  async function handleEditCategoryClose() {
+    setEditCategoryName("");
+    setEditCategoryImage("");
+  }
+  const handleCheck = () =>{
+    toast.success("asjdhgsuahjdvgju")
+  }
   return (
     <Layout>
       <div className={styles['container']}>
@@ -305,7 +325,7 @@ function Categories(props: CategoriesProps) {
           <div className="col-md-12">
             <div className="d-md-flex justify-content-between align-items-center">
               <div>
-                <h2>Categories</h2>
+                <h2 onClick={handleCheck}>Categories</h2>
               </div>
               <div>
                 <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
@@ -317,7 +337,7 @@ function Categories(props: CategoriesProps) {
                     <div className="modal-content">
                       <div className="modal-header">
                         <h5 className="modal-title" id="exampleModalCenterTitle">Add Category</h5>
-                        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" onClick={handleAddCategoryClose}>
                         </button>
                       </div>
                       <form onSubmit={handleAddCategories}>
@@ -379,7 +399,7 @@ function Categories(props: CategoriesProps) {
                           </div>
                         </div>
                         <div className="modal-footer">
-                          <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                          <button type="button" className="btn btn-danger" data-bs-dismiss="modal" onClick={handleAddCategoryClose}>Close</button>
                           <button type="submit" className="btn btn-success">Save changes</button>
                         </div>
                       </form>
@@ -462,7 +482,7 @@ function Categories(props: CategoriesProps) {
                                       <div className="modal-content">
                                         <div className="modal-header">
                                           <h5 className="modal-title" id="exampleModalCenterTitle">{` Edit ${data.name}`}</h5>
-                                          <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                                          <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" onClick={handleEditCategoryClose}>
                                           </button>
                                         </div>
                                         <div className="modal-body">
@@ -494,7 +514,7 @@ function Categories(props: CategoriesProps) {
                                           </div>
                                         </div>
                                         <div className="modal-footer">
-                                          <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                                          <button type="button" className="btn btn-danger" data-bs-dismiss="modal" onClick={handleEditCategoryClose}>Close</button>
                                           <button type="submit" className="btn btn-success">Update Changes</button>
                                         </div>
                                       </div>

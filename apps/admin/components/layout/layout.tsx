@@ -2,7 +2,8 @@
 import LeftNav from '../../../../libs/shared/ui/src/components/left-nav/left-nav';
 import TopNav from '../../../../libs/shared/ui/src/components/top-nav/top-nav';
 
-
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 export interface LayoutProps {
   children: React.ReactNode;
 }
@@ -62,7 +63,9 @@ export function Layout(props: LayoutProps) {
       <div className="main-wrapper">
         <LeftNav SideNav={leftNavData} />
         <main className="main-content-wrapper">
-          <section className="container">{props.children}</section>
+          <section className="container">
+            {props.children}</section>
+            <ToastContainer />
         </main>
       </div>
     </>

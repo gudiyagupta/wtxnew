@@ -7,6 +7,7 @@ import { useState, useEffect, FormEvent } from 'react';
 import awsExports from '../../../../../src/aws-exports';
 import { API, Amplify, Storage } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { toast } from 'react-toastify';
 // QUERIES START
 const getProductCategory = /* GraphQL */ `
 query GetProductCategory($id: ID!) {
@@ -169,6 +170,7 @@ function Id(props: IdProps) {
       const maxSize = 5 * 1024 * 1024; // 5MB in bytes
       if (file && file.size > maxSize) {
         setError("Image size should be less than 5MB")
+        toast.error("Add an image less than 5MB");
         return;
       }
       const result = await Storage.put(
@@ -193,6 +195,7 @@ function Id(props: IdProps) {
       const maxSize = 5 * 1024 * 1024; // 5MB in bytes
       if (file && file.size > maxSize) {
         setError("Image size should be less than 5MB")
+        toast.error("Add an image less than 5MB");
         return;
       }
       const result = await Storage.put(
@@ -226,11 +229,12 @@ function Id(props: IdProps) {
           },
         },
       });
-      console.log("subcategory added");
-
+      toast.success("Subcategory Added")
+      setSubcategoryImage("");
+      setSubcategoryName("");
     } catch (error: any) {
+      toast.error("Something went wrong, Please try again!!")
       console.log("ERROR", error);
-
     }
 
   }
@@ -245,11 +249,9 @@ function Id(props: IdProps) {
           },
         },
       });
-      console.log("CHANGED STATUS");
-
     } catch (error: any) {
       console.log("ERROR", error);
-
+      toast.error("Something went wrong, Please try again!!")
     }
   }
   async function handleEditSubcategory(e: FormEvent, subCatid: string) {
@@ -265,12 +267,23 @@ function Id(props: IdProps) {
           },
         },
       });
-      console.log("CHANGED STATUS");
-
+      toast.success("Successfully Edited Subcategory")
+      setEditSubcategoryImage("");
+      setEditSubcategoryName("")
     } catch (error: any) {
+      toast.error("Something went wrong, Please try again!!")
       console.log("ERROR", error);
-
     }
+  }
+  async function handleAddSubcategoryClose() {
+    setSubcategoryImage("");
+    setSubcategoryName("");
+    setError("");
+  }
+  async function handleEditSubcategoryClose() {
+    setEditSubcategoryImage("");
+    setEditSubcategoryName("");
+    setError("");
   }
   return (
     <Layout>
@@ -290,7 +303,7 @@ function Id(props: IdProps) {
                   <div className="modal-content">
                     <div className="modal-header">
                       <h5 className="modal-title" id="exampleModalCenterTitle">Add Subcategory</h5>
-                      <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                      <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" onClick={handleAddSubcategoryClose}>
                       </button>
                     </div>
                     <form onSubmit={handleAddSubcategory}>
@@ -322,7 +335,8 @@ function Id(props: IdProps) {
                         </div>
                       </div>
                       <div className="modal-footer">
-                        <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                        <button type="button" className="btn btn-danger" data-bs-dismiss="modal" onClick={handleAddSubcategoryClose
+                        }>Close</button>
                         <button type="submit" className="btn btn-success">Save changes</button>
                       </div>
                     </form>
@@ -396,7 +410,7 @@ function Id(props: IdProps) {
                                   </div>
                                 </div>
                                 {/* EDIT SUBCATEGORY */}
-                                <div className="modal fade" id={data?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                <div className="modal fade" id={data?.id} tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true" onClick={handleEditSubcategoryClose}>
                                   <div className="modal-dialog modal-dialog-centered" role="document">
                                     <div className="modal-content">
                                       <div className="modal-header">
@@ -433,7 +447,7 @@ function Id(props: IdProps) {
                                           </div>
                                         </div>
                                         <div className="modal-footer">
-                                          <button type="button" className="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                                          <button type="button" className="btn btn-danger" data-bs-dismiss="modal" onClick={handleEditSubcategoryClose}>Close</button>
                                           <button type="submit" className="btn btn-success">Update Changes</button>
                                         </div>
                                       </form>
