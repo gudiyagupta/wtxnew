@@ -4,8 +4,6 @@
 import Layout from '../../components/layout/layout';
 import styles from './page.module.css';
 import { useState, useEffect } from 'react';
-// import Chart from "react-apexcharts";
-import dynamic from 'next/dynamic'
 import { API, Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import moment from 'moment';
@@ -145,7 +143,6 @@ const searchBuyers = `
 `;
 // QUERIES END 
 
-const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
@@ -381,7 +378,7 @@ function Dashboard(props: DashboardProps) {
                     <h4 className="mb-0 fs-5">Support</h4>
                   </div>
                   <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
-                    <i className="bi bi-telephone fs-5" />
+                  <i className="bi bi-headset fs-5"></i>
                   </div>
                 </div>
                 {/* project number */}
@@ -429,8 +426,6 @@ function Dashboard(props: DashboardProps) {
             </table>
           </div>
         </div>
-
-
       </div>
     </Layout>
   );
