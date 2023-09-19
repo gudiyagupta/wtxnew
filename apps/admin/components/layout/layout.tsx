@@ -1,4 +1,5 @@
 /* eslint-disable */
+import algoliasearch from 'algoliasearch';
 import LeftNav from '../../../../libs/shared/ui/src/components/left-nav/left-nav';
 import TopNav from '../../../../libs/shared/ui/src/components/top-nav/top-nav';
 
@@ -7,6 +8,11 @@ import 'react-toastify/dist/ReactToastify.css';
 export interface LayoutProps {
   children: React.ReactNode;
 }
+
+
+export const client = algoliasearch(
+  "9ZATEK0QI5",
+"7ef7a613fec72eac5f7372242ff8c676");
 
 export function Layout(props: LayoutProps) {
   const leftNavData = [
