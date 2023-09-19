@@ -1,7 +1,7 @@
 /* eslint-disable */
 import algoliasearch from 'algoliasearch';
 import LeftNav from '../../../../libs/shared/ui/src/components/left-nav/left-nav';
-import TopNav from '../../../../libs/shared/ui/src/components/top-nav/top-nav';
+import TopNav from '../top-nav/top-nav';
 
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';

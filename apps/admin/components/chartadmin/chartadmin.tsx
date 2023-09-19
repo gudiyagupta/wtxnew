@@ -1,12 +1,12 @@
 /* eslint-disable */
 "use client"
-import { useState ,useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import styles from './chartadmin.module.css';
 import dynamic from 'next/dynamic'
 import { client } from '../layout/layout';
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
-export interface ChartProps {}
+export interface ChartProps { }
 
 export function Chartadmin(props: ChartProps) {
   const today = new Date();
@@ -34,13 +34,13 @@ export function Chartadmin(props: ChartProps) {
         id: "basic-bar"
       },
       xaxis: {
-        categories: chartData.map((item:any) => item.date)
+        categories: chartData.map((item: any) => item.date)
       }
     },
     series: [
       {
         name: "series-1",
-        data:  chartData.map((item:any) => item.count)
+        data: chartData.map((item: any) => item.count)
       }
     ]
   };
@@ -102,11 +102,7 @@ export function Chartadmin(props: ChartProps) {
   }
 
   function getData() {
-
-console.log('i called ', searchParam)
-
-    let dateArray:any = [];
-
+    let dateArray: any = [];
     for (let i = 30; i >= 0; i--) {
       let date = new Date();
       date.setDate(date.getDate() - i);
@@ -125,13 +121,11 @@ console.log('i called ', searchParam)
           `modified_createdAt <= ${Math.floor(Date.parse(endDate) / 1000)}`,
         ],
       })
-      .then((res : any) => {
-        console.log(res,'my chat data')
+      .then((res: any) => {
         let data = res.hits;
         if (filterType === "Cancelled Orders")
-          data = res.hits.filter((item:any) => item.orderStatus === "CANCELLED");
-
-        const ordersByDay = data?.reduce((acc:any, order:any) => {
+          data = res.hits.filter((item: any) => item.orderStatus === "CANCELLED");
+        const ordersByDay = data?.reduce((acc: any, order: any) => {
           const dateStr = order.createdAt.slice(0, 10);
           const date = new Date(dateStr);
           const formattedDate = date
@@ -151,13 +145,13 @@ console.log('i called ', searchParam)
         }, {});
 
         if (dates.length !== 0) {
-          dates.forEach((date:any) => {
+          dates.forEach((date: any) => {
             if (!ordersByDay[date]) {
               ordersByDay[date] = 0;
             }
           });
         } else {
-          dateArray.forEach((date:any) => {
+          dateArray.forEach((date: any) => {
             if (!ordersByDay[date]) {
               ordersByDay[date] = 0;
             }
@@ -169,13 +163,13 @@ console.log('i called ', searchParam)
           count: ordersByDay[dateStr],
         }));
         let x = ordersByDayArr.sort((a, b) => {
-          const dateA : any = new Date(`20${a.date.split("-").reverse().join("-")}`);
-          const dateB :any = new Date(`20${b.date.split("-").reverse().join("-")}`);
+          const dateA: any = new Date(`20${a.date.split("-").reverse().join("-")}`);
+          const dateB: any = new Date(`20${b.date.split("-").reverse().join("-")}`);
           return dateA - dateB;
         });
         setChartData(x);
         setBackUp(x);
-      }).catch(e=>console.log(e))
+      }).catch(e => console.log(e))
   }
 
   function getDataByWeek() {
@@ -233,9 +227,9 @@ console.log('i called ', searchParam)
 
   function getDataByYear() {
     setTimeFrame("Year");
-    const yearData:any = {};
+    const yearData: any = {};
     let data = backup;
-    data.forEach((item : any) => {
+    data.forEach((item: any) => {
       const year = item.date.split("-")[2];
       if (yearData[year]) {
         yearData[year].count += item.count;
@@ -260,61 +254,62 @@ console.log('i called ', searchParam)
 
   return (
     <div className={styles['container']}>
-        <div className="row">
-          <div className="col-xl-8 col-lg-6 col-md-12 col-12 mb-6">
-            <div className="card h-100 card-lg">
-              <div className="card-body p-6">
-                <div className="d-flex justify-content-between">
-                  <div>
-                    <h3 className="mb-1 fs-5">{selectedOption} </h3>
-                    <small>(+63%) than last year)</small>
-                  </div>
-                  <div>
-                    {/* select option */}
-                    <select className="form-select " onChange={(e) => {
-                      setFilterType(e.target.value);
-                      e.target.value === "Products" && setSearchParam("product");
-                      e.target.value === "Orders" && setSearchParam("order");
-                    }}>
-                      <option value="Seller">Seller</option>
-                      <option value="Buyer">Buyer</option>
-                      <option value="Products">Products</option>
-                      <option value="Orders">Orders</option>
-                      <option value="Earnings">Earnings</option>
-                      <option value="Support">Support</option>
-                    </select>
-                  </div>
+      <div className="row">
+        <div className="col-xl-8 col-lg-6 col-md-12 col-12 mb-6">
+          <div className="card h-100 card-lg">
+            <div className="card-body p-6">
+              <div className="d-flex justify-content-between">
+                <div>
+                  <h3 className="mb-1 fs-5">{filterType} </h3>
+                  <small>(+63%) than last year)</small>
                 </div>
-                <div className='d-flex mt-4'>
-                  <button className='btn btn-primary me-3' onClick={getDaysRange}>Daily</button>
-                  <button className='btn btn-primary me-3' onClick={getDataByWeek}>Weekly</button>
-                  <button className='btn btn-primary me-3' onClick={getDataByMonth}>Monthly</button>
-                  <button className='btn btn-primary me-3' onClick={getDataByYear}>Yearly</button>
+                <div>
+                  {/* select option */}
+                  <select className="form-select " onChange={(e) => {
+                    setFilterType(e.target.value);
+                    e.target.value === "Products" && setSearchParam("product");
+                    e.target.value === "Orders" && setSearchParam("order");
+                    e.target.value === "Seller" && setSearchParam("seller");
+                  }}>
+                    <option value="Orders">Orders</option>
+                    <option value="Seller">Seller</option>
+                    <option value="Buyer">Buyer</option>
+                    <option value="Products">Products</option>
+                    <option value="Earnings">Earnings</option>
+                    <option value="Support">Support</option>
+                  </select>
                 </div>
-                <Chart
-                  options={apexData.options}
-                  series={apexData.series}
-                  type="line"
-                  width="100%"
-                  className="mt-5" />
               </div>
-            </div>
-          </div>
-          <div className="col-xl-4 col-lg-6 col-12 mb-6">
-            <div className="card h-100 card-lg">
-              <div className="card-body p-6">
-                <h3 className="mb-0 fs-5">Total Sales </h3>
-                <Chart
-                  options={doughnutData.options}
-                  series={doughnutData.series}
-                  type="donut"
-                  width="100%"
-                  height={600}
-                />
+              <div className='d-flex mt-4'>
+                <button className='btn btn-primary me-3' onClick={getDaysRange}>Daily</button>
+                <button className='btn btn-primary me-3' onClick={getDataByWeek}>Weekly</button>
+                <button className='btn btn-primary me-3' onClick={getDataByMonth}>Monthly</button>
+                <button className='btn btn-primary me-3' onClick={getDataByYear}>Yearly</button>
               </div>
+              <Chart
+                options={apexData.options}
+                series={apexData.series}
+                type="line"
+                width="100%"
+                className="mt-5" />
             </div>
           </div>
         </div>
+        <div className="col-xl-4 col-lg-6 col-12 mb-6">
+          <div className="card h-100 card-lg">
+            <div className="card-body p-6">
+              <h3 className="mb-0 fs-5">Total Sales </h3>
+              <Chart
+                options={doughnutData.options}
+                series={doughnutData.series}
+                type="donut"
+                width="100%"
+                height={600}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

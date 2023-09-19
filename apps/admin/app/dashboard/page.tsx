@@ -57,15 +57,18 @@ const searchSellers = `
 `;
 const searchOrders = /* GraphQL */ `
   query SearchOrders(
-    $limit: Int
-    $from: Int
     $filter: SearchableOrderFilterInput
-
+    $sort: [SearchableOrderSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
   ) {
     searchOrders(
-      limit: $limit
-      from: $from
       filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
     ) {
       items {
         id
@@ -84,6 +87,7 @@ const searchOrders = /* GraphQL */ `
     }
   }
 `;
+
 const searchProductCategories = /* GraphQL */ `
 query SearchProductCategories(
   $filter: SearchableProductCategoryFilterInput
@@ -178,7 +182,6 @@ function Dashboard(props: DashboardProps) {
       const res = await API.graphql<any>({
         query: searchProductCategories,
       })
-      console.log("CATEGORY:", res?.data?.searchProductCategories?.total);
       setCategories(res?.data?.searchProductCategories?.total)
     } catch (error) {
       console.log("error:", error)
@@ -195,13 +198,12 @@ function Dashboard(props: DashboardProps) {
           }
         }
       })
-      console.log("ORDERS:", res?.data?.searchOrders);
       res.data?.searchOrders?.items.forEach((item: any) => {
         if (item?.createdAt) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-      setOrders(res?.data?.searchOrders?.items.slice(0, 5));
+      setOrders(res?.data?.searchOrders?.items.slice(0,5));
       setOrdersCount(res?.data?.searchOrders?.total)
     } catch (error) {
       console.log("error:", error)
@@ -212,7 +214,6 @@ function Dashboard(props: DashboardProps) {
       const res = await API.graphql<any>({
         query: searchProducts
       })
-      console.log("Products:", res?.data?.searchProducts?.total);
       setProducts(res?.data?.searchProducts?.total)
     } catch (error) {
       console.log("error:", error)
@@ -223,7 +224,6 @@ function Dashboard(props: DashboardProps) {
       const res = await API.graphql<any>({
         query: searchSellers
       })
-      console.log("Sellers:", res?.data?.searchSellers?.total);
       setSellers(res?.data?.searchSellers?.total)
     } catch (error) {
       console.log("error:", error)
@@ -234,7 +234,6 @@ function Dashboard(props: DashboardProps) {
       const res = await API.graphql<any>({
         query: searchBuyers
       })
-      console.log("Buyers", res?.data?.searchBuyers?.total);
       setBuyers(res?.data?.searchBuyers?.total)
     } catch (error) {
       console.log("error:", error)
@@ -413,7 +412,7 @@ function Dashboard(props: DashboardProps) {
                   orders &&
                   orders.map((data: any) =>
                   (
-                    <tr>
+                    <tr key={data?.id}>
                       <td>{data?.code}</td>
                       <td>{data?.buyer?.name}</td>
                       <td>{data?.seller?.name}</td>
