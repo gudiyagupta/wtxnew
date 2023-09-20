@@ -80,15 +80,15 @@ interface SellersProps { }
 
 function Sellers(props: SellersProps) {
   const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Onboarding', "Status", "Action"];
-  const options = ["All", "New", "Inactive", "Active"]
+  const options = ["All", "Active", "Inactive"]
 
   const [sellers, setSellers] = useState<Seller[]>()
   const [totalSellers, setTotalSellers] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>("");
-  const [isLoading, setIsLoading]=useState<boolean>(true)
-
+  const [isLoading, setIsLoading]=useState<boolean>(true);
+  const [selectFilter,setSelectFilter] = useState(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchSellers();
@@ -97,16 +97,29 @@ function Sellers(props: SellersProps) {
 
   useEffect(() => {
     fetchSellers()
-  }, [from, searchParam])
+  }, [from, searchParam,selectFilter])
 
 
   const fetchSellers = async () => {
     
     try {
       setIsLoading(true)
+      let filter = {}
+      if(selectFilter){
+        if(selectFilter === "active") filter = {active : {eq : true}}
+        if(selectFilter === "inactive") filter = {active : {eq : false}}
+        if(selectFilter === "all") filter = {active : {eq : null}}
+      }
+      if(searchParam.length !== 0){
+        filter = {name: { wildcard: `${searchParam}*` }}
+      }
+      if(searchParam.length !==0 && selectFilter){
+        if(selectFilter === "active") filter = {active : {eq : true},name: { wildcard: `${searchParam}*` }}
+        if(selectFilter === "inactive") filter = {active : {eq : false},name: { wildcard: `${searchParam}*` }}
+      }
       const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
-        variables: { limit, from, filter: { name: { wildcard: `${searchParam}*` } } }
+        variables: { limit, from, filter :filter }
       })
       res.data?.searchSellers?.items.forEach((item: Seller) => {
         if (item?.createdAt) {
@@ -161,7 +174,7 @@ function Sellers(props: SellersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e) => {setSearchParam(e.target.value) }} />
+              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e) => {setSearchParam(e.target.value) }}  handleChange={(e:any)=>setSelectFilter(e.target.value)}/>
               {/* card body */}
               {
                 isLoading?

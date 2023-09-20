@@ -130,7 +130,7 @@ interface SearchProductCategoriesQuery {
 
 function Categories(props: CategoriesProps) {
   const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Parent', 'Registered On', "Status", "Action"];
-  const options = ["All", "Active", "Deactive"];
+  const options = ["All", "Active", "Inactive"];
   const [categories, setCategories] = useState<Array<ProductCategory>>();
   const [totalCategories, setTotalCategories] = useState<number>(0)
   const [error, setError] = useState("")
@@ -145,7 +145,7 @@ function Categories(props: CategoriesProps) {
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const router = useRouter();
-  const [selectFilter,setSelectFilter] = useState(null)
+  const [selectFilter,setSelectFilter] = useState(null);
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -161,7 +161,7 @@ function Categories(props: CategoriesProps) {
       let filter = {}
       if(selectFilter){
         if(selectFilter === "active") filter = {active : {eq : true}}
-        if(selectFilter === "deactive") filter = {active : {eq : false}}
+        if(selectFilter === "inactive") filter = {active : {eq : false}}
         if(selectFilter === "all") filter = {active : {eq : null}}
       }
       if(searchParam.length !== 0){
@@ -169,7 +169,7 @@ function Categories(props: CategoriesProps) {
       }
       if(searchParam.length !==0 && selectFilter){
         if(selectFilter === "active") filter = {active : {eq : true},name: { wildcard: `${searchParam}*` }}
-        if(selectFilter === "deactive") filter = {active : {eq : false},name: { wildcard: `${searchParam}*` }}
+        if(selectFilter === "inactive") filter = {active : {eq : false},name: { wildcard: `${searchParam}*` }}
       }
       const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
         query: searchProductCategories,

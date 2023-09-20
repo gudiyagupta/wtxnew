@@ -228,7 +228,7 @@ export interface ProductsProps { }
 
 function Products(props: ProductsProps) {
   const column = ['Image', 'Product Name', 'Category', 'Price', 'Created At', 'Status', "Action"];
-  const options = ["Active", "Deactive", "On Hold"]
+  const options = ["All","Active","Inactive",]
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<ProductCategory[]>([])
   const [totalProducts, setTotalProducts] = useState<number>(0)
@@ -239,6 +239,7 @@ function Products(props: ProductsProps) {
   const [editImage, setEditImage] = useState<string>();
   const [error, setError] = useState<string>();
   const [searchParam, setSearchParam] = useState<string>("");
+  const [selectFilter, setSelectFilter] = useState(null);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   useEffect(() => {
@@ -247,7 +248,7 @@ function Products(props: ProductsProps) {
   }, [])
   useEffect(() => {
     fetchProducts()
-  }, [from, searchParam])
+  }, [from, searchParam,selectFilter])
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchCategories()
@@ -258,9 +259,22 @@ function Products(props: ProductsProps) {
   const fetchProducts = async () => {
     try {
       setIsLoading(true);
+      let filter = {}
+      if(selectFilter){
+        if(selectFilter === "active") filter = {active : {eq : true}}
+        if(selectFilter === "inactive") filter = {active : {eq : false}}
+        if(selectFilter === "all") filter = {active : {eq : null}}
+      }
+      if(searchParam.length !== 0){
+        filter = {name: { wildcard: `${searchParam}*` }}
+      }
+      if(searchParam.length !==0 && selectFilter){
+        if(selectFilter === "active") filter = {active : {eq : true},name: { wildcard: `${searchParam}*` }}
+        if(selectFilter === "inactive") filter = {active : {eq : false},name: { wildcard: `${searchParam}*` }}
+      }
       const res = await API.graphql<GraphQLQuery<SearchProductsQuery>>({
         query: searchProducts,
-        variables: { limit, from, filter: { name: { wildcard: `${searchParam}*` } } }
+        variables: { limit, from, filter :filter }
       })
       console.log(res?.data?.searchProducts?.items);
       res.data?.searchProducts?.items.forEach((item: Product) => {
@@ -383,7 +397,7 @@ function Products(props: ProductsProps) {
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Products By Name ' onChange={(e) => {setSearchParam(e.target.value) }} />
+              <TableHeader statusOptions={options} searchPlaceholder='Search Products By Name ' onChange={(e) => {setSearchParam(e.target.value)}} handleChange={(e:any)=>setSelectFilter(e.target.value)} />
               {
                 isLoading ?
                   (
