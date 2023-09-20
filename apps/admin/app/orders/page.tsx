@@ -95,13 +95,11 @@ function Orders(props: OrdersProps) {
         query: searchOrders,
         variables: { limit, from, filter: { code: { wildcard: `${searchParam}*` } } }
       })
-
       res.data?.searchOrders?.items.forEach((item) => {
         if (item?.orderDate) {
           item.orderDate = (moment(item?.orderDate).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-
       setOrders(res.data?.searchOrders?.items)
       setTotalOrders(res.data?.searchOrders?.total ?? 0)
       setIsLoading(false);

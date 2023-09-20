@@ -1,5 +1,4 @@
 'use client';
-
 /* eslint-disable */
 import Layout from '../../components/layout/layout';
 import styles from './page.module.css';
@@ -146,6 +145,7 @@ const searchBuyers = `
   }
 `;
 // QUERIES END 
+
 
 
 export interface DashboardProps { }

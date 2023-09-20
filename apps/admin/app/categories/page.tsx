@@ -145,6 +145,7 @@ function Categories(props: CategoriesProps) {
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const router = useRouter();
+  const [selectFilter,setSelectFilter] = useState(null)
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -153,13 +154,26 @@ function Categories(props: CategoriesProps) {
 
   useEffect(() => {
     fetchCategories()
-  }, [from, searchParam])
+  }, [from, searchParam,selectFilter])
   const fetchCategories = async () => {
     try {
       setIsLoading(true);
+      let filter = {}
+      if(selectFilter){
+        if(selectFilter === "active") filter = {active : {eq : true}}
+        if(selectFilter === "deactive") filter = {active : {eq : false}}
+        if(selectFilter === "all") filter = {active : {eq : null}}
+      }
+      if(searchParam.length !== 0){
+        filter = {name: { wildcard: `${searchParam}*` }}
+      }
+      if(searchParam.length !==0 && selectFilter){
+        if(selectFilter === "active") filter = {active : {eq : true},name: { wildcard: `${searchParam}*` }}
+        if(selectFilter === "deactive") filter = {active : {eq : false},name: { wildcard: `${searchParam}*` }}
+      }
       const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
         query: searchProductCategories,
-        variables: { limit, from, filter: { name: { wildcard: `${searchParam}*` } } }
+        variables: { limit, from, filter :filter }
       })
       res.data?.searchProductCategories?.items.forEach((item: ProductCategory) => {
         if (item?.createdAt) {
@@ -189,8 +203,6 @@ function Categories(props: CategoriesProps) {
       setFrom(from + limit)
     }
   }
-
-
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     try {
       const file = e.target.files?.[0];
@@ -410,7 +422,7 @@ function Categories(props: CategoriesProps) {
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg">
-            <TableHeader statusOptions={options} searchPlaceholder='Search Categories ' onChange={(e) => { setSearchParam(e.target.value) }} />
+            <TableHeader statusOptions={options} searchPlaceholder='Search Categories ' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e:any)=>setSelectFilter(e.target.value)}/>
             {isLoading ?
               (
                 <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
