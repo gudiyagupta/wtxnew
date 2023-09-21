@@ -31,6 +31,7 @@ const getSeller = `
               createdAt
               id
               comment
+              isVerified
               buyerUser {
                 buyer {
                   name
@@ -44,11 +45,25 @@ const getSeller = `
   }
 `;
 // QUERIES END
+
+//MUTATIONS START
+const updateProductFeedback = /* GraphQL */ `
+  mutation UpdateProductFeedback(
+    $input: UpdateProductFeedbackInput!
+    $condition: ModelProductFeedbackConditionInput
+  ) {
+    updateProductFeedback(input: $input, condition: $condition) {
+      id
+    }
+  }
+`;
+//MUTATIONS END 
 interface GetSellerFeedback {
   rating: number;
   createdAt: string;
   id: string;
   comment: string;
+  isVerified: boolean;
   buyerUser: {
     buyer: {
       name: string;
@@ -60,7 +75,7 @@ interface GetSellerProduct {
   createdAt: string;
   id: string;
   image: string;
-  rating:number;
+  rating: number;
   listPrice: number;
   name: string;
   tierPrice: number;
@@ -75,15 +90,12 @@ interface GetSellerResponse {
     items: GetSellerProduct[];
   };
 }
-
-
-
 type GetSellerQuery = {
-  getSeller?:GetSellerResponse ,
+  getSeller?: GetSellerResponse,
 };
 export interface IdProps { }
 function Id(props: IdProps) {
-  const column = ['Image', 'Product Name', 'Status', 'Price','Rating', 'Created At', ""];
+  const column = ['Image', 'Product Name', 'Status', 'Price', 'Rating', 'Created At', ""];
   const [seller, setSeller] = useState<GetSellerResponse>()
   const [sellerProducts, setSellerProducts] = useState<GetSellerProduct[]>([])
   const params = useParams();
@@ -115,6 +127,36 @@ function Id(props: IdProps) {
       console.log("error", error);
     }
   };
+  async function handleReviewAccept(ReviewId: string) {
+    try {
+      await API.graphql({
+        query: updateProductFeedback,
+        variables: {
+          input: {
+            id: ReviewId,
+            isVerified: true,
+          },
+        },
+      });
+    } catch (error: any) {
+      console.log("ERROR", error);
+    }
+  }
+  async function handleReviewReject(ReviewId: string) {
+    try {
+      await API.graphql({
+        query: updateProductFeedback,
+        variables: {
+          input: {
+            id: ReviewId,
+            isVerified: false,
+          },
+        },
+      });
+    } catch (error: any) {
+      console.log("ERROR", error);
+    }
+  }
   return (
     <Layout>
       <Header heading={`${seller?.name} Product Review` ?? ""} activePage='Sellers' btnClass='btn-primary' />
@@ -134,7 +176,7 @@ function Id(props: IdProps) {
                   </thead>
                   <tbody>
                     {
-                      sellerProducts?.map((productItem:GetSellerProduct) => (
+                      sellerProducts?.map((productItem: GetSellerProduct) => (
                         <tr key={productItem.id}>
                           <td>
                             <p> <img src={productItem?.image} className="icon-shape icon-md" /></p>
@@ -149,13 +191,13 @@ function Id(props: IdProps) {
                           <td>$ {productItem?.listPrice}
                           </td>
                           <td>{productItem?.rating ?
-                          (
-                            <Star maxRating={5} rating={productItem?.rating}/>
-                          ):
-                          (
-                            <div className='ms-1'>No Rating</div>
-                          )
-                          
+                            (
+                              <Star maxRating={5} rating={productItem?.rating} />
+                            ) :
+                            (
+                              <div className='ms-1'>No Rating</div>
+                            )
+
                           }</td>
                           <td>{productItem?.createdAt}</td>
                           <td>
@@ -179,25 +221,35 @@ function Id(props: IdProps) {
                                     <div className="row">
                                       <div className="col-lg-12 col-12">
                                         {
-                                         productItem?.feedbacks?.items.length!==0?
-                                        (productItem?.feedbacks?.items.map((data: GetSellerFeedback) => (
-                                          <div className="d-flex border-bottom pb-6 mb-6">
-                                            <div className="ms-5">
-                                              <h6 className="mb-0">{data?.buyerUser?.buyer?.name}</h6>
-                                              <span className="text-muted">{data.createdAt}</span>
-                                              <span className="text-primary ms-3 fw-bold">Verified Review</span>
-                                              <div className="mb-2">
-                                                <Star rating={data?.rating} maxRating={5} />
+                                          productItem?.feedbacks?.items.length !== 0 ?
+                                            (productItem?.feedbacks?.items.map((data: GetSellerFeedback) => (
+                                              <div className="d-flex border-bottom pb-6 mb-6">
+                                                <div className="ms-5">
+                                                  <h6 className="mb-0">{data?.buyerUser?.buyer?.name}</h6>
+                                                  <span className="text-muted">{data.createdAt}</span>
+                                                  {data?.isVerified !== null ? (<div className={data.isVerified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
+                                                    {data.isVerified && "Accepted"}
+                                                    {data.isVerified === false && "Rejected"}
+                                                  </div>)
+                                                    : (
+                                                      <span className='d-flex gap-5 mt-2 mb-2'>
+                                                        <button className='btn btn-success' onClick={() => handleReviewAccept(data?.id)}>Accept</button>
+                                                        <button className='btn btn-danger' onClick={() => handleReviewReject(data?.id)}>Reject</button>
+                                                      </span>
+                                                    )
+                                                  }
+                                                  <div className="mb-2">
+                                                    <Star rating={data?.rating} maxRating={5} />
+                                                  </div>
+                                                  <div className="comment-container w-100 ms-1" style={{ whiteSpace: 'normal' }}>
+                                                    <p>{data?.comment}</p>
+                                                  </div>
+                                                </div>
                                               </div>
-                                              <div className="comment-container w-100" style={{ whiteSpace: 'normal' }}>
-                                                <p>{data?.comment}</p>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        ))):
-                                        (
-                                          <div className="d-flex justify-content-center "><h4>No Reviews</h4></div>
-                                        )
+                                            ))) :
+                                            (
+                                              <div className="d-flex justify-content-center "><h4>No Reviews</h4></div>
+                                            )
                                         }
                                       </div>
                                     </div>

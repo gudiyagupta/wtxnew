@@ -87,8 +87,8 @@ function Sellers(props: SellersProps) {
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>("");
-  const [isLoading, setIsLoading]=useState<boolean>(true);
-  const [selectFilter,setSelectFilter] = useState(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [selectFilter, setSelectFilter] = useState(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchSellers();
@@ -97,29 +97,29 @@ function Sellers(props: SellersProps) {
 
   useEffect(() => {
     fetchSellers()
-  }, [from, searchParam,selectFilter])
+  }, [from, searchParam, selectFilter])
 
 
   const fetchSellers = async () => {
-    
+
     try {
       setIsLoading(true)
       let filter = {}
-      if(selectFilter){
-        if(selectFilter === "active") filter = {active : {eq : true}}
-        if(selectFilter === "inactive") filter = {active : {eq : false}}
-        if(selectFilter === "all") filter = {active : {eq : null}}
+      if (selectFilter) {
+        if (selectFilter === "active") filter = { active: { eq: true } }
+        if (selectFilter === "inactive") filter = { active: { eq: false } }
+        if (selectFilter === "all") filter = { active: { eq: null } }
       }
-      if(searchParam.length !== 0){
-        filter = {name: { wildcard: `${searchParam}*` }}
+      if (searchParam.length !== 0) {
+        filter = { name: { wildcard: `${searchParam}*` } }
       }
-      if(searchParam.length !==0 && selectFilter){
-        if(selectFilter === "active") filter = {active : {eq : true},name: { wildcard: `${searchParam}*` }}
-        if(selectFilter === "inactive") filter = {active : {eq : false},name: { wildcard: `${searchParam}*` }}
+      if (searchParam.length !== 0 && selectFilter) {
+        if (selectFilter === "active") filter = { active: { eq: true }, name: { wildcard: `${searchParam}*` } }
+        if (selectFilter === "inactive") filter = { active: { eq: false }, name: { wildcard: `${searchParam}*` } }
       }
       const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
-        variables: { limit, from, filter :filter }
+        variables: { limit, from, filter: filter }
       })
       res.data?.searchSellers?.items.forEach((item: Seller) => {
         if (item?.createdAt) {
@@ -146,7 +146,7 @@ function Sellers(props: SellersProps) {
       setFrom(from + limit)
     }
   }
-  async function handleStatus(SellerId: string, status: boolean|undefined) {
+  async function handleStatus(SellerId: string, status: boolean | undefined) {
     try {
       await API.graphql({
         query: updateSeller,
@@ -174,63 +174,70 @@ function Sellers(props: SellersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e) => {setSearchParam(e.target.value) }}  handleChange={(e:any)=>setSelectFilter(e.target.value)}/>
+              <TableHeader statusOptions={options} searchPlaceholder='Search Sellers' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
               {/* card body */}
               {
-                isLoading?
-                (<div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-                <div className="spinner-border primary" role="status">
-                </div>
-              </div>):
-              (<div className="card-body p-0">
-              <div className="table-responsive">
-                <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                  <thead className="bg-light">
-                    <tr>
-                      {column.map((column) => (
-                        <th key={column}>
-                          {column}
-                        </th>))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {
-                      sellers && sellers.map((seller: Seller) => (
-                        <tr key={seller.id}>
-                          <td>
-                            {seller.image ? <Image src={seller.image} width={40} height={40} alt="Seller Image" /> : <Image src={noimage.src} width={40} height={40} alt="Seller Image" />}
-                          </td>
-                          <td>{seller.name}</td>
-                          <td>{seller.email}</td>
-                          <td>{seller.phone ? seller.phone : <>No Phone Number</>}</td>
-                          <td>{seller.createdAt}</td>
-                          <td>
-                            {<span className={seller.verified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
-                              {seller.verified && "Verified"}
-                              {seller.verified === null && "New"}
-                              {seller.verified === false && "Rejected"}
-                            </span>}
-                          </td>
-                          <td> <div className="form-check form-switch"><input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={seller?.active == true} onChange={() => handleStatus(seller?.id, seller?.active)} /></div></td>
-                          <td>
-                            <div className="dropdown">
-                              <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i className="feather-icon icon-more-vertical fs-5" />
-                              </a>
-                              <ul className="dropdown-menu">
-                                <li><Link className="dropdown-item" href={`/sellers/${seller?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
-                              </ul>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>)
+                isLoading ?
+                  (<div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                    <div className="spinner-border primary" role="status">
+                    </div>
+                  </div>) :
+                  (<div className="card-body p-0">
+                    <div className="table-responsive">
+                      <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                        <thead className="bg-light">
+                          <tr>
+                            {column.map((column) => (
+                              <th key={column}>
+                                {column}
+                              </th>))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {
+                            sellers && sellers.map((seller: Seller) => (
+                              <tr key={seller.id}>
+                                <td>
+                                  {seller.image ? <Image src={seller.image} width={40} height={40} alt="Seller Image" /> : <Image src={noimage.src} width={40} height={40} alt="Seller Image" />}
+                                </td>
+                                <td>{seller.name}</td>
+                                <td>{seller.email}</td>
+                                <td>{seller.phone ? seller.phone : <>No Phone Number</>}</td>
+                                <td>{seller.createdAt}</td>
+                                <td>
+                                  {<span className={seller.verified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
+                                    {seller.verified && "Verified"}
+                                    {seller.verified === null && "New"}
+                                    {seller.verified === false && "Rejected"}
+                                  </span>}
+                                </td>
+                                <td> {
+                                  seller.verified == true ? (
+                                    <div className="form-check form-switch"><input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={seller?.active == true} onChange={() => handleStatus(seller?.id, seller?.active)} /></div>
+                                  ) :
+                                    (
+                                      <>Pending</>
+                                    )
+
+                                }</td>
+                                <td>
+                                  <div className="dropdown">
+                                    <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                      <i className="feather-icon icon-more-vertical fs-5" />
+                                    </a>
+                                    <ul className="dropdown-menu">
+                                      <li><Link className="dropdown-item" href={`/sellers/${seller?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                    </ul>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>)
               }
-              
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
                 <span>Showing {from + 1} to {from + limit} of {totalSellers} entries</span>
                 <nav className="mt-2 mt-md-0">

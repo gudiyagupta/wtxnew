@@ -70,7 +70,7 @@ interface OrdersProps { }
 function Orders(props: OrdersProps) {
 
   const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At', "Action"];
-  const options = ["Active", "Deactive", "On Hold"]
+  const options = ["All", "Open", "Ready for pickup", "In transit", "Delivered", "Closed", "Cancelled"]
 
   const [orders, setOrders] = useState<Array<Orders>>()
   const [totalOrders, setTotalOrders] = useState<number>(0)
@@ -78,7 +78,7 @@ function Orders(props: OrdersProps) {
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
-
+  const [selectFilter, setSelectFilter] = useState(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchOrders()
@@ -86,14 +86,34 @@ function Orders(props: OrdersProps) {
 
   useEffect(() => {
     fetchOrders()
-  }, [from, searchParam])
+  }, [from, searchParam, selectFilter])
 
   const fetchOrders = async () => {
     setIsLoading(true);
+    let filter = {}
+    if (selectFilter) {
+      if (selectFilter === "open") filter = { orderStatus: { eq: "OPEN" } }
+      if (selectFilter === "ready for pickup") filter = { orderStatus: { eq: "READY_FOR_PICKUP" } }
+      if (selectFilter === "in transit") filter = { orderStatus: { eq: "IN_TRANSIT" } }
+      if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" } }
+      if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" } }
+      if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" } }
+    }
+    if (searchParam.length !== 0) {
+      filter = { name: { wildcard: `${searchParam}*` } }
+    }
+    if (searchParam.length !== 0 && selectFilter) {
+      if (selectFilter === "open") filter = { orderStatus: { eq: "OPEN" }, name: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "ready for pickup") filter = { orderStatus: { eq: "READY_FOR_PICKUP" }, name: { wildcard: `${searchParam}*` } }
+      if (selectFilter === " in transit") filter = { orderStatus: { eq: "IN_TRANSIT" }, name: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" }, name: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" }, name: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" }, name: { wildcard: `${searchParam}*` } }
+    }
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: { limit, from, filter: { code: { wildcard: `${searchParam}*` } } }
+        variables: { limit, from, filter: filter }
       })
       res.data?.searchOrders?.items.forEach((item) => {
         if (item?.orderDate) {
@@ -143,7 +163,7 @@ function Orders(props: OrdersProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} />
+              <TableHeader statusOptions={options} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
               {/* card body */}
               {isLoading ?
                 (
