@@ -116,14 +116,14 @@ export interface ReviewsProps { }
 
 function Reviews(props: ReviewsProps) {
   const column = ['Image', 'Seller Name', 'Email', 'Phone', 'Rating', 'Created At', "Action"];
-  const options = ["Active", "Deactive", "On Hold"]
+  const options = ["All","Active", "Inactive"]
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const [sellers, setSellers] = useState<Seller[]>();
   const [totalSellers, setTotalSellers] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true)
- 
-
+  const [selectFilter, setSelectFilter] = useState(null);
+  const [searchParam, setSearchParam] = useState<string>("");
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchSellers();
@@ -131,14 +131,27 @@ function Reviews(props: ReviewsProps) {
 
   useEffect(() => {
     fetchSellers()
-  }, [from])
+  }, [from,searchParam,selectFilter])
  
   const fetchSellers = async () => {
     setIsLoading(true)
+    let filter = {}
+    if (selectFilter) {
+      if (selectFilter === "active") filter = { active: { eq: true } }
+      if (selectFilter === "inactive") filter = { active: { eq: false } }
+      if (selectFilter === "all") filter = { active: { eq: null } }
+    }
+    if (searchParam.length !== 0) {
+      filter = { name: { wildcard: `${searchParam}*` } }
+    }
+    if (searchParam.length !== 0 && selectFilter) {
+      if (selectFilter === "active") filter = { active: { eq: true }, name: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "inactive") filter = { active: { eq: false }, name: { wildcard: `${searchParam}*` } }
+    }
     try {
       const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
         query: searchSellersQuery,
-        variables: { limit, from }
+        variables: { limit, from, filter: filter }
       })
       res.data?.searchSellers?.items.forEach((item: Seller) => {
         if (item?.createdAt) {
@@ -173,7 +186,7 @@ function Reviews(props: ReviewsProps) {
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search' />
+              <TableHeader statusOptions={options} searchPlaceholder='Search'  onChange={(e) => { setSearchParam(e.target.value) }}  handleChange={(e: any) => setSelectFilter(e.target.value)} />
               {/* card body */}
               {
                 isLoading?
