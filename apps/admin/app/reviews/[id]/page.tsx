@@ -111,8 +111,10 @@ function Id(props: IdProps) {
         query: getSeller,
         variables: { id: Id }
       });
+    
       console.log("res", res.data?.getSeller)
       const sellerData = res?.data?.getSeller;
+      
       if (sellerData) {
         try {
           setSeller(sellerData);
@@ -227,7 +229,7 @@ function Id(props: IdProps) {
                                                 <div className="ms-5">
                                                   <h6 className="mb-0">{data?.buyerUser?.buyer?.name}</h6>
                                                   <span className="text-muted">{data.createdAt}</span>
-                                                  {data?.isVerified !== null ? (<div className={data.isVerified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
+                                                  {data?.isVerified !== null ? (<div className={data.isVerified ? "badge bg-light-primary text-dark-primary ms-2" : "badge bg-light-danger text-dark-danger ms-2"}>
                                                     {data.isVerified && "Accepted"}
                                                     {data.isVerified === false && "Rejected"}
                                                   </div>)

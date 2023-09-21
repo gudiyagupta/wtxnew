@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
 import moment from 'moment';
 import { toast } from 'react-toastify';
+import TableHeader from 'apps/admin/components/table-header/table-header';
 // QUERIES START
 const searchUsers = /* GraphQL */ `
   query SearchUsers(
@@ -97,7 +98,8 @@ function Users(props: UsersProps) {
   const [from, setFrom] = useState(0);
   const [updatedData, setUpdateData] = useState<number>();
   const [isLoading,setIsLoading]=useState<boolean>(true)
-
+  const [searchParam, setSearchParam] = useState<string>("");
+  const [selectFilter, setSelectFilter] = useState(null);
   // const[ediUserName,setEditUserName] =useState("");
   // const[editUserEmail,setEditUserEmail] =useState("");
   // const[edituserRole,setEditUserRole] =useState("");
@@ -111,7 +113,7 @@ function Users(props: UsersProps) {
   }, [])
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [searchParam]);
   async function handleInviteUser(e: any) {
     e.preventDefault();
     console.log("USERNAME:", userName, "USEREMAIL:", userEmail, "USERROLE:", userRole);
@@ -246,7 +248,7 @@ function Users(props: UsersProps) {
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg">
-            {/* <TableHeader statusOptions={options} searchPlaceholder='Search Users By Name' /> */}
+            <TableHeader statusOptions={options} searchPlaceholder='Search Users By Name' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)}/>
             {isLoading? 
             (<div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
             <div className="spinner-border primary" role="status">
@@ -292,7 +294,7 @@ function Users(props: UsersProps) {
                                       <div className="modal-body">
                                         <div className="row">
                                           <div className="col-lg-12 col-12 d-flex justify-content-center">
-                                            <h6>Are you sure you want to delete "{data.name}" from users?</h6>
+                                            <h6>Are you sure you want to delete "{data?.name}" from users?</h6>
                                           </div>
                                         </div>
                                       </div>
