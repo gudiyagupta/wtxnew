@@ -82,12 +82,42 @@ const updateProductCategory = /* GraphQL */ `
   ) {
     updateProductCategory(input: $input, condition: $condition) {
       id
-      productType
       name
-      image
       active
-      createdAt
-      updatedAt
+      productSubCategories {
+        items {
+          id
+          name
+        }
+      }
+      products {
+        items {
+          id
+          name
+        }
+      }
+    }
+  }
+`;
+const updateProductSubCategory = /* GraphQL */ `
+  mutation UpdateProductSubCategory(
+    $input: UpdateProductSubCategoryInput!
+    $condition: ModelProductSubCategoryConditionInput
+  ) {
+    updateProductSubCategory(input: $input, condition: $condition) {
+      id
+      name
+    }
+  }
+`;
+const updateProduct = /* GraphQL */ `
+  mutation UpdateProduct(
+    $input: UpdateProductInput!
+    $condition: ModelProductConditionInput
+  ) {
+    updateProduct(input: $input, condition: $condition) {
+      id
+      name
     }
   }
 `;
@@ -145,7 +175,7 @@ function Categories(props: CategoriesProps) {
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const router = useRouter();
-  const [selectFilter,setSelectFilter] = useState(null);
+  const [selectFilter, setSelectFilter] = useState(null);
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -154,26 +184,26 @@ function Categories(props: CategoriesProps) {
 
   useEffect(() => {
     fetchCategories()
-  }, [from, searchParam,selectFilter])
+  }, [from, searchParam, selectFilter])
   const fetchCategories = async () => {
     try {
       setIsLoading(true);
       let filter = {}
-      if(selectFilter){
-        if(selectFilter === "active") filter = {active : {eq : true}}
-        if(selectFilter === "inactive") filter = {active : {eq : false}}
-        if(selectFilter === "all") filter = {active : {eq : null}}
+      if (selectFilter) {
+        if (selectFilter === "active") filter = { active: { eq: true } }
+        if (selectFilter === "inactive") filter = { active: { eq: false } }
+        if (selectFilter === "all") filter = { active: { eq: null } }
       }
-      if(searchParam.length !== 0){
-        filter = {name: { wildcard: `${searchParam}*` }}
+      if (searchParam.length !== 0) {
+        filter = { name: { wildcard: `${searchParam}*` } }
       }
-      if(searchParam.length !==0 && selectFilter){
-        if(selectFilter === "active") filter = {active : {eq : true},name: { wildcard: `${searchParam}*` }}
-        if(selectFilter === "inactive") filter = {active : {eq : false},name: { wildcard: `${searchParam}*` }}
+      if (searchParam.length !== 0 && selectFilter) {
+        if (selectFilter === "active") filter = { active: { eq: true }, name: { wildcard: `${searchParam}*` } }
+        if (selectFilter === "inactive") filter = { active: { eq: false }, name: { wildcard: `${searchParam}*` } }
       }
       const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
         query: searchProductCategories,
-        variables: { limit, from, filter :filter }
+        variables: { limit, from, filter: filter }
       })
       res.data?.searchProductCategories?.items.forEach((item: ProductCategory) => {
         if (item?.createdAt) {
@@ -301,7 +331,7 @@ function Categories(props: CategoriesProps) {
 
   async function handleStatus(catId: string, status: boolean) {
     try {
-      await API.graphql({
+      const categoryResponse = await API.graphql<any>({
         query: updateProductCategory,
         variables: {
           input: {
@@ -310,10 +340,44 @@ function Categories(props: CategoriesProps) {
           },
         },
       });
+      const categoryData = categoryResponse.data.updateProductCategory
+      const categoryStatus = categoryResponse.data.updateProductCategory.active
+      const subcategoryIds = categoryData.productSubCategories.items.map(
+        (subcategory: any) => subcategory.id
+      );
+      const productIds = categoryData.products.items.map(
+        (product: any) => product.id
+      );
+      // Creating an array of promises to update subcategories
+      const subcategoryPromises = subcategoryIds.map((subcategoryId: string) =>
+        API.graphql({
+          query: updateProductSubCategory,
+          variables: {
+            input: {
+              id: subcategoryId,
+              active: categoryStatus,
+            },
+          },
+        })
+      );
 
+      // Creating an array of promises to update products
+      const productPromises = productIds.map((productId: string) =>
+        API.graphql({
+          query: updateProduct,
+          variables: {
+            input: {
+              id: productId,
+              active: !status,
+            },
+          },
+        })
+      );
+
+      //Executing  all subcategory and product updates
+      await Promise.all([...subcategoryPromises, ...productPromises]);
     } catch (error: any) {
       console.log("ERROR", error);
-
     }
   }
   async function handleAddCategoryClose() {
@@ -422,7 +486,7 @@ function Categories(props: CategoriesProps) {
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg">
-            <TableHeader statusOptions={options} searchPlaceholder='Search Categories ' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e:any)=>setSelectFilter(e.target.value)}/>
+            <TableHeader statusOptions={options} searchPlaceholder='Search Categories ' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
             {isLoading ?
               (
                 <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
