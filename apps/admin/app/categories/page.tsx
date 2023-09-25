@@ -368,7 +368,7 @@ function Categories(props: CategoriesProps) {
           variables: {
             input: {
               id: productId,
-              active: !status,
+              active: categoryStatus,
             },
           },
         })

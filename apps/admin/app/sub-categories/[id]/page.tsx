@@ -68,12 +68,24 @@ const updateProductSubCategory = /* GraphQL */ `
     updateProductSubCategory(input: $input, condition: $condition) {
       id
       name
-      image
       active
-      productCategoryId
-      createdAt
-      updatedAt
-      __typename
+      products {
+        items {
+          id
+          name
+        }
+      }
+    }
+  }
+`;
+const updateProduct = /* GraphQL */ `
+  mutation UpdateProduct(
+    $input: UpdateProductInput!
+    $condition: ModelProductConditionInput
+  ) {
+    updateProduct(input: $input, condition: $condition) {
+      id
+      name
     }
   }
 `;
@@ -240,7 +252,7 @@ function Id(props: IdProps) {
   }
   async function handleStatus(subcatId: string, status: boolean) {
     try {
-      await API.graphql({
+      const subCategoryResponse = await API.graphql<any>({
         query: updateProductSubCategory,
         variables: {
           input: {
@@ -249,6 +261,25 @@ function Id(props: IdProps) {
           },
         },
       });
+      const subCategoryData = subCategoryResponse.data.updateProductSubCategory
+      const subCategoryStatus = subCategoryResponse.data.updateProductSubCategory.active;
+      const productIds = subCategoryData.products.items.map(
+        (product: any) => product.id
+      );
+      // Creating an array of promises to update products
+      const productPromises = productIds.map((productId: string) =>
+        API.graphql({
+          query: updateProduct,
+          variables: {
+            input: {
+              id: productId,
+              active: subCategoryStatus,
+            },
+          },
+        })
+      );
+      //Executing  all subcategory and product updates
+      await Promise.all([...productPromises]);
     } catch (error: any) {
       console.log("ERROR", error);
       toast.error("Something went wrong, Please try again!!")
