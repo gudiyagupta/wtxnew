@@ -54,6 +54,25 @@ const updateSeller = /* GraphQL */ `
   ) {
     updateSeller(input: $input, condition: $condition) {
       id
+      name
+      active
+      products {
+        items {
+          name
+          id
+        }
+      }
+    }
+  }
+`;
+const updateProduct = /* GraphQL */ `
+  mutation UpdateProduct(
+    $input: UpdateProductInput!
+    $condition: ModelProductConditionInput
+  ) {
+    updateProduct(input: $input, condition: $condition) {
+      id
+      name
     }
   }
 `;
@@ -148,7 +167,7 @@ function Sellers(props: SellersProps) {
   }
   async function handleStatus(SellerId: string, status: boolean | undefined) {
     try {
-      await API.graphql({
+    const sellerResponse =  await API.graphql<any>({
         query: updateSeller,
         variables: {
           input: {
@@ -157,7 +176,26 @@ function Sellers(props: SellersProps) {
           },
         },
       });
-    } catch (error: any) {
+      const sellerData = sellerResponse.data.updateSeller;
+      const sellStatus = sellerData.active;
+      const productIds = sellerData.products.items.map(
+        (product: any) => product.id
+      );
+      // Creating an array of promises to update products
+      const productPromises = productIds.map((productId: string) =>
+        API.graphql({
+          query: updateProduct,
+          variables: {
+            input: {
+              id: productId,
+              active: sellStatus,
+            },
+          },
+        })
+      );
+       //Executing  all product updates
+      await Promise.all([...productPromises]);
+        } catch (error: any) {
       console.log("ERROR", error);
     }
   }
