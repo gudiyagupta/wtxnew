@@ -47,6 +47,7 @@ query SearchProductCategories(
       active
     }
     total
+    nextToken
   }
 }
 `;

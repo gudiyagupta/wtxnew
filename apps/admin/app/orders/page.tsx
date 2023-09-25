@@ -103,12 +103,12 @@ function Orders(props: OrdersProps) {
       filter = { name: { wildcard: `${searchParam}*` } }
     }
     if (searchParam.length !== 0 && selectFilter) {
-      if (selectFilter === "open") filter = { orderStatus: { eq: "OPEN" }, name: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "ready for pickup") filter = { orderStatus: { eq: "READY_FOR_PICKUP" }, name: { wildcard: `${searchParam}*` } }
-      if (selectFilter === " in transit") filter = { orderStatus: { eq: "IN_TRANSIT" }, name: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" }, name: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" }, name: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" }, name: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "open") filter = { orderStatus: { eq: "OPEN" }, code: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "ready for pickup") filter = { orderStatus: { eq: "READY_FOR_PICKUP" }, code: { wildcard: `${searchParam}*` } }
+      if (selectFilter === " in transit") filter = { orderStatus: { eq: "IN_TRANSIT" }, code: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" }, code: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" }, code: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" }, code: { wildcard: `${searchParam}*` } }
     }
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({

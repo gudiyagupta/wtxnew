@@ -112,15 +112,11 @@ function Sellers(props: SellersProps) {
     Amplify.configure(awsExports);
     fetchSellers();
   }, [])
-
-
   useEffect(() => {
     fetchSellers()
   }, [from, searchParam, selectFilter])
 
-
   const fetchSellers = async () => {
-
     try {
       setIsLoading(true)
       let filter = {}
