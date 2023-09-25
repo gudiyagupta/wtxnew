@@ -100,7 +100,7 @@ function Orders(props: OrdersProps) {
       if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" } }
     }
     if (searchParam.length !== 0) {
-      filter = { name: { wildcard: `${searchParam}*` } }
+      filter = { code: { wildcard: `${searchParam}*` } }
     }
     if (searchParam.length !== 0 && selectFilter) {
       if (selectFilter === "open") filter = { orderStatus: { eq: "OPEN" }, code: { wildcard: `${searchParam}*` } }

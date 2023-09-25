@@ -169,6 +169,7 @@ function Users(props: UsersProps) {
               { role: { eq: "EDITOR" } },
               { role: { eq: "OWNER" } },
             ],
+            name: { wildcard: `${searchParam}*` }
           },
         })
       );
