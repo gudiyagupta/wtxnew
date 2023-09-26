@@ -4,7 +4,6 @@ import Header from '../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../components/layout/layout';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import Link from 'next/link';
-import rows from "../../public/data/Table/sellers.json";
 import styles from './page.module.css';
 import { useEffect, useState } from 'react';
 import { API } from 'aws-amplify';
@@ -42,6 +41,7 @@ const searchSellersQuery = `
         verified
       }
       total
+      nextToken
     }
   }
 `;
@@ -81,6 +81,7 @@ export type SearchSellersQuery = {
   searchSellers?: {
     items: Array<Seller>,
     total?: number | null,
+    nextToken:string|null
   } | null,
 };
 interface Seller {
@@ -108,13 +109,18 @@ function Sellers(props: SellersProps) {
   const [searchParam, setSearchParam] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState(null);
+  const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchSellers();
   }, [])
   useEffect(() => {
     fetchSellers()
-  }, [from, searchParam, selectFilter])
+  }, [from, searchParam, selectFilter]);
+
+  useEffect(() => {
+    getData(null)
+  }, [])
 
   const fetchSellers = async () => {
     try {
@@ -148,6 +154,23 @@ function Sellers(props: SellersProps) {
       console.log("error", error)
     }
   }
+  const getData = async (nextToken: string | null = null) => {
+    let count = 0;
+    do {
+      const result: any = await numberOfProducts(nextToken);
+      count += result?.count;
+      nextToken = result?.nextToken;
+    } while (nextToken);
+    setCount(count);
+  }
+  const numberOfProducts = async (token: string | null) => {
+    const res = await API.graphql<GraphQLQuery<SearchSellersQuery>>({
+      query: searchSellersQuery,
+      variables: { limit: 1000, nextToken: token,  }
+    })
+    return { count: res?.data?.searchSellers?.items?.length, nextToken: res?.data?.searchSellers?.nextToken };
+  }
+  
   const prevPage = () => {
     if (from - limit > 0) {
       setFrom(from - limit)
@@ -273,7 +296,7 @@ function Sellers(props: SellersProps) {
                   </div>)
               }
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing {from + 1} to {from + limit} of {totalSellers} entries</span>
+                <span>Showing {from + 1} to {from + limit} of {count} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
                     <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>

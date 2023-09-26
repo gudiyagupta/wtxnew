@@ -45,6 +45,7 @@ const searchProducts = /* GraphQL */ `
         }
       }
       total
+      nextToken
     }
   }
 `;
@@ -219,6 +220,8 @@ interface ProductCategory {
 interface SearchProductCategoriesQuery {
   searchProductCategories?: {
     items: ProductCategory[];
+    total:number|null;
+    nextToken?: string | null;
   } | null,
 };
 
@@ -242,6 +245,7 @@ function Products(props: ProductsProps) {
   const [selectFilter, setSelectFilter] = useState(null);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchProducts()
@@ -255,6 +259,9 @@ function Products(props: ProductsProps) {
   }, [])
   useEffect(() => {
     fetchCategories()
+  }, [])
+  useEffect(() => {
+    getData(null)
   }, [])
   const fetchProducts = async () => {
     try {
@@ -276,7 +283,6 @@ function Products(props: ProductsProps) {
         query: searchProducts,
         variables: { limit, from, filter :filter }
       })
-      console.log(res?.data?.searchProducts?.items);
       res.data?.searchProducts?.items.forEach((item: Product) => {
         if (item?.createdAt) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
@@ -289,12 +295,28 @@ function Products(props: ProductsProps) {
       console.log("eror", error)
     }
   }
+  
+  const getData = async (nextToken: string | null = null) => {
+    let count = 0;
+    do {
+      const result: any = await numberOfProducts(nextToken);
+      count += result?.count;
+      nextToken = result?.nextToken;
+    } while (nextToken);
+    setCount(count);
+  }
+  const numberOfProducts = async (token: string | null) => {
+    const res = await API.graphql<GraphQLQuery<SearchProductsQuery>>({
+      query: searchProducts,
+      variables: { limit: 1000, nextToken: token,  }
+    })
+    return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
+  }
   const fetchCategories = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
         query: searchProductCategories,
       })
-      console.log(res?.data?.searchProductCategories);
       setCategories(res?.data?.searchProductCategories?.items || [])
     } catch (error) {
       console.log("eror", error)
@@ -318,11 +340,9 @@ function Products(props: ProductsProps) {
   const handleCategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedCategory(event.target.value);
     setSelectedSubcategory(null);
-    console.log("CATEGORY", event.target.value);
   };
   const handleSubcategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedSubcategory(event.target.value);
-    console.log("SUBCATEGORY", event.target.value);
   };
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
@@ -366,7 +386,6 @@ function Products(props: ProductsProps) {
           },
         },
       });
-      console.log("Product Updated");
       toast.success("Sucessfully Edited Product ")
     } catch (error: any) {
       console.log("ERROR", error);
@@ -387,7 +406,6 @@ function Products(props: ProductsProps) {
 
     } catch (error: any) {
       console.log("ERROR", error);
-
     }
   }
   return (
@@ -516,7 +534,7 @@ function Products(props: ProductsProps) {
               }
 
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing {from + 1} to {from + limit} of {totalProducts} entries</span>
+                <span>Showing {from + 1} to {from + limit} of {count} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
                     <li onClick={prevPage} className={`page-item primary ${from - limit < 0 ? "disabled" : ""}`}><a className="page-link">Previous</a></li>

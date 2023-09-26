@@ -15,15 +15,21 @@ import moment from 'moment';
 // QUERIES START
 const searchOrders = /* GraphQL */ `
   query SearchOrders(
-    $limit: Int
-    $from: Int
     $filter: SearchableOrderFilterInput
+    $sort: [SearchableOrderSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableOrderAggregationInput]
 
   ) {
     searchOrders(
-      limit: $limit
-      from: $from
       filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
     ) {
       items {
         id
@@ -36,6 +42,7 @@ const searchOrders = /* GraphQL */ `
         code
       }
       total
+      nextToken
     }
   }
 `;
@@ -44,6 +51,7 @@ interface SearchOrdersQuery {
   searchOrders?: {
     items: Array<Orders>,
     total?: number
+    nextToken:String|null,
   } | null,
 };
 
@@ -79,6 +87,7 @@ function Orders(props: OrdersProps) {
   const [searchParam, setSearchParam] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState(null);
+  const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchOrders()
@@ -86,7 +95,9 @@ function Orders(props: OrdersProps) {
 
   useEffect(() => {
     fetchOrders()
-  }, [from, searchParam, selectFilter])
+  }, [from, searchParam, selectFilter]);
+    
+ 
 
   const fetchOrders = async () => {
     setIsLoading(true);
@@ -126,6 +137,25 @@ function Orders(props: OrdersProps) {
     } catch (error) {
       console.log("error", error)
     }
+  }
+  useEffect(() => {
+    getData(null)
+  }, [])
+  const getData = async (nextToken: string | null = null) => {
+    let count = 0;
+    do {
+      const result: any = await numberOfOrders(nextToken);
+      count += result?.count;
+      nextToken = result?.nextToken;
+    } while (nextToken);
+    setCount(count);
+  }
+  const numberOfOrders = async (token: string | null) => {
+    const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
+      query: searchOrders,
+      variables: { limit: 1000, nextToken: token,  }
+    })
+    return { count: res?.data?.searchOrders?.items?.length, nextToken: res?.data?.searchOrders?.nextToken };
   }
 
   const prevPage = () => {
@@ -214,7 +244,7 @@ function Orders(props: OrdersProps) {
 
               }
               <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing {from + 1} to {from + limit} of {totalOrders} entries</span>
+                <span>Showing {from + 1} to {from + limit} of {count} entries</span>
                 <nav className="mt-2 mt-md-0">
                   <ul className="pagination mb-0 ">
                     <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>

@@ -153,6 +153,7 @@ interface SearchProductCategoriesQuery {
   searchProductCategories?: {
     items: Array<ProductCategory>,
     total?: number | null,
+    nextToken?: string | null,
   } | null,
 };
 
@@ -177,7 +178,7 @@ function Categories(props: CategoriesProps) {
   const [from, setFrom] = useState(0);
   const router = useRouter();
   const [selectFilter, setSelectFilter] = useState(null);
-
+  const [count, setCount] = useState<number | null>(null)
   useEffect(() => {
     Amplify.configure(awsExports);
     // fetchCategories();
@@ -218,6 +219,28 @@ function Categories(props: CategoriesProps) {
       console.log("error:", error)
     }
   }
+
+  useEffect(() => {
+    getData(null)
+  }, [])
+
+  const getData = async (nextToken: string | null = null) => {
+    let count = 0;
+    do {
+      const result: any = await numberOfCategories(nextToken);
+      count += result?.count;
+      nextToken = result?.nextToken;
+    } while (nextToken);
+    setCount(count);
+  }
+  const numberOfCategories = async (token: string | null) => {
+    const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
+      query: searchProductCategories,
+      variables: { limit: 1000, nextToken: token,  }
+    })
+    return { count: res?.data?.searchProductCategories?.items?.length, nextToken: res?.data?.searchProductCategories?.nextToken };
+  }
+
   const handleRowClick = (categoryId: string) => {
     router.push(`/sub-categories/${categoryId}`);
   };
@@ -606,7 +629,7 @@ function Categories(props: CategoriesProps) {
 
             }
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-              <span>Showing {from + 1} to {from + limit} of {totalCategories} entries</span>
+              <span>Showing {from + 1} to {from + limit} of {count} entries</span>
               <nav className="mt-2 mt-md-0">
                 <ul className="pagination mb-0 ">
                   <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
