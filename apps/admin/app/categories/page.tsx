@@ -187,7 +187,10 @@ function Categories(props: CategoriesProps) {
   useEffect(() => {
     fetchCategories()
   }, [from, searchParam, selectFilter])
+  
+
   const fetchCategories = async () => {
+    console.log('hello function call')
     try {
       setIsLoading(true);
       let filter = {}
@@ -236,7 +239,7 @@ function Categories(props: CategoriesProps) {
   const numberOfCategories = async (token: string | null) => {
     const res = await API.graphql<GraphQLQuery<SearchProductCategoriesQuery>>({
       query: searchProductCategories,
-      variables: { limit: 1000, nextToken: token,  }
+      variables: { limit: 1000, nextToken: token, }
     })
     return { count: res?.data?.searchProductCategories?.items?.length, nextToken: res?.data?.searchProductCategories?.nextToken };
   }
