@@ -100,6 +100,7 @@ function Users(props: UsersProps) {
   const [isLoading,setIsLoading]=useState<boolean>(true)
   const [searchParam, setSearchParam] = useState<string>("");
   const [selectFilter, setSelectFilter] = useState(null);
+  const [role, setRole] = useState<string | null>(null);
   // const[ediUserName,setEditUserName] =useState("");
   // const[editUserEmail,setEditUserEmail] =useState("");
   // const[edituserRole,setEditUserRole] =useState("");
@@ -181,7 +182,8 @@ function Users(props: UsersProps) {
       })
       setUser(queryResult?.data?.searchUsers?.items);
       setTotalUsers((queryResult?.data?.searchUsers?.items)?.length);
-      setIsLoading(false)
+      setIsLoading(false);
+      setRole(res?.data?.searchUsers?.items[0].role)
     } catch (error) {
       console.error("An error occurred:", error);
     }
@@ -199,9 +201,11 @@ function Users(props: UsersProps) {
               <h2>Users</h2>
             </div>
             <div>
+              { role==="VIEWER"&&
               <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
                 Invite Users
               </button>
+}
               {/*INVITE USER MODAL */}
               <div className="modal fade" id="categoryModal" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered" role="document">

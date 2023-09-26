@@ -6,7 +6,7 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import Link from 'next/link';
 import styles from './page.module.css';
 import { useEffect, useState } from 'react';
-import { API } from 'aws-amplify';
+import { API, Auth, graphqlOperation} from 'aws-amplify';
 import { Amplify } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import Image from 'next/image';
@@ -42,6 +42,57 @@ const searchSellersQuery = `
       }
       total
       nextToken
+    }
+  }
+`;
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
     }
   }
 `;
@@ -99,9 +150,7 @@ interface Seller {
 interface SellersProps { }
 
 function Sellers(props: SellersProps) {
-  const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Onboarding', "Status", "Action"];
   const options = ["All", "Active", "Inactive"]
-
   const [sellers, setSellers] = useState<Seller[]>()
   const [totalSellers, setTotalSellers] = useState<number>(0)
   const [limit, setLimit] = useState(10);
@@ -110,6 +159,7 @@ function Sellers(props: SellersProps) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState(null);
   const [count, setCount] = useState<number | null>(null);
+  const [role, setRole] = useState<string | null>(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     fetchSellers();
@@ -121,7 +171,9 @@ function Sellers(props: SellersProps) {
   useEffect(() => {
     getData(null)
   }, [])
-
+  useEffect(() => {
+    fetchUser();
+  }, [])
   const fetchSellers = async () => {
     try {
       setIsLoading(true)
@@ -170,7 +222,22 @@ function Sellers(props: SellersProps) {
     })
     return { count: res?.data?.searchSellers?.items?.length, nextToken: res?.data?.searchSellers?.nextToken };
   }
-  
+  async function fetchUser() {
+    try {
+      const cognito = await Auth.currentAuthenticatedUser();
+      const res = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: { id: { eq: cognito.username } },
+        })
+      );
+      console.log("USER DATA", res?.data?.searchUsers?.items[0].role);
+      setRole(res?.data?.searchUsers?.items[0].role)
+     
+    }
+    catch (e) {
+      console.log(e)
+    }
+  }
   const prevPage = () => {
     if (from - limit > 0) {
       setFrom(from - limit)
@@ -222,11 +289,12 @@ function Sellers(props: SellersProps) {
     true: "Active",
     false: "Inactive",
   }
+  const column = ['Image', 'Name', 'Email', 'Contact no', 'Registered On', 'Onboarding', "Status", "Action"]
 
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Seller Management' activePage='Sellers' btnName='Add Seller' url='/' btnClass='primary' />
+        <Header heading='Seller Management' activePage='Sellers'  url='/' btnClass='primary' />
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
@@ -270,7 +338,7 @@ function Sellers(props: SellersProps) {
                                 </td>
                                 <td> {
                                   seller.verified == true ? (
-                                    <div className="form-check form-switch"><input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={seller?.active == true} onChange={() => handleStatus(seller?.id, seller?.active)} /></div>
+                                    <div className="form-check form-switch"><input className="form-check-input cursor-pointer" disabled={role==="VIEWER"} type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={seller?.active == true} onChange={() => handleStatus(seller?.id, seller?.active)} /></div>
                                   ) :
                                     (
                                       <>Pending</>

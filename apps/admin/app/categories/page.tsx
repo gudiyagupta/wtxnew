@@ -5,7 +5,7 @@ import Layout from '../../components/layout/layout'
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import { useRouter } from "next/navigation";
 import { useEffect, useState, FormEvent, ChangeEvent } from 'react';
-import { API, Amplify, Storage } from 'aws-amplify';
+import { API, Amplify, Auth, Storage,graphqlOperation } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import moment from 'moment';
@@ -50,6 +50,57 @@ query SearchProductCategories(
     nextToken
   }
 }
+`;
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
+    }
+  }
 `;
 // QUERIES END
 
@@ -161,7 +212,6 @@ interface SearchProductCategoriesQuery {
 
 
 function Categories(props: CategoriesProps) {
-  const column = ['Image', 'Category Name', 'Products', 'Subcategories', 'Parent', 'Registered On', "Status", "Action"];
   const options = ["All", "Active", "Inactive"];
   const [categories, setCategories] = useState<Array<ProductCategory>>();
   const [totalCategories, setTotalCategories] = useState<number>(0)
@@ -178,7 +228,8 @@ function Categories(props: CategoriesProps) {
   const [from, setFrom] = useState(0);
   const router = useRouter();
   const [selectFilter, setSelectFilter] = useState(null);
-  const [count, setCount] = useState<number | null>(null)
+  const [count, setCount] = useState<number | null>(null);
+  const [role, setRole] = useState<string | null>(null);
   useEffect(() => {
     Amplify.configure(awsExports);
     // fetchCategories();
@@ -187,10 +238,11 @@ function Categories(props: CategoriesProps) {
   useEffect(() => {
     fetchCategories()
   }, [from, searchParam, selectFilter])
-  
+  useEffect(() => {
+    fetchUser();
+  }, [])
 
   const fetchCategories = async () => {
-    console.log('hello function call')
     try {
       setIsLoading(true);
       let filter = {}
@@ -243,7 +295,22 @@ function Categories(props: CategoriesProps) {
     })
     return { count: res?.data?.searchProductCategories?.items?.length, nextToken: res?.data?.searchProductCategories?.nextToken };
   }
-
+  async function fetchUser() {
+    try {
+      const cognito = await Auth.currentAuthenticatedUser();
+      const res = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: { id: { eq: cognito.username } },
+        })
+      );
+      console.log("USER DATA", res?.data?.searchUsers?.items[0].role);
+      setRole(res?.data?.searchUsers?.items[0].role)
+     
+    }
+    catch (e) {
+      console.log(e)
+    }
+  }
   const handleRowClick = (categoryId: string) => {
     router.push(`/sub-categories/${categoryId}`);
   };
@@ -417,6 +484,7 @@ function Categories(props: CategoriesProps) {
     setEditCategoryName("");
     setEditCategoryImage("");
   }
+    const column = role!=="VIEWER"?['Image', 'Category Name', 'Products', 'Subcategories', 'Parent', 'Registered On', "Status","Action"]:['Image', 'Category Name', 'Products', 'Subcategories', 'Parent', 'Registered On', "Status"];
   return (
     <Layout>
       <div className={styles['container']}>
@@ -427,9 +495,14 @@ function Categories(props: CategoriesProps) {
                 <h2>Categories</h2>
               </div>
               <div>
+                
+               {
+                 role!=="VIEWER" &&
                 <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
                   Add Categories
                 </button>
+                }
+
                 {/* MODAL */}
                 <div className="modal fade" id="categoryModal" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                   <div className="modal-dialog modal-dialog-centered" role="document">
@@ -448,7 +521,7 @@ function Categories(props: CategoriesProps) {
                                 <div className="position-relative">
                                   <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={categoryImage} alt="Image" />
                                   <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                                    <input type="file" className="file-input " onChange={handleFileSelect} required />
+                                    <input type="file" className="file-input "onChange={handleFileSelect} required />
                                     <span className="icon-shape icon-sm rounded-circle bg-white">
                                       <svg xmlns="http://www.w3.org/2000/svg" width={12} height={12} fill="currentColor" className="bi bi-pencil-fill text-muted" viewBox="0 0 16 16">
                                         <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
@@ -544,9 +617,11 @@ function Categories(props: CategoriesProps) {
                             <td>{data?.productType}</td>
                             <td>{data?.createdAt}</td>
                             <td onClick={(e) => e.stopPropagation()}><div className="form-check form-switch">
-                              <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
+                              <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " disabled={role==="VIEWER"} defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
                             </div>
                             </td>
+                            { role!=="VIEWER"?
+                            (
                             <td>
                               <div className="dropdown" onClick={(e) => e.stopPropagation()}>
                                 <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
@@ -622,6 +697,9 @@ function Categories(props: CategoriesProps) {
                                 </form>
                               </div>
                             </td>
+                            ):
+                            (<></>)
+}
                           </tr>
                         ))
                       }

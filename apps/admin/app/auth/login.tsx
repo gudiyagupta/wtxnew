@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import { API, Amplify, Auth } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useEffect } from 'react';
-import { toast } from 'react-toastify';
+import { ToastContainer, toast } from 'react-toastify';
 
 const getUser = /* GraphQL */ `
   query GetUser($id: ID!) {
@@ -67,12 +66,11 @@ const Login = () => {
                     id: user?.attributes?.sub
                 }
             })
-            console.log("Adminuser", adminUser);
             if (adminUser?.data?.getUser?.role) {
                 router.push("/dashboard");
             }
             else {
-                toast.error("Something went wrong")
+                toast.error("Incorrect Password Or Email")
                 Auth.signOut();
             }
         } catch (err) {
@@ -86,6 +84,7 @@ const Login = () => {
             <div className="wrapper">
                 <div className="container">
                     <div className='authContainer'>
+                        <ToastContainer/>
                         <Authenticator components={components}>
                             {({ user }) => { handelLogin(user);; return <></> }}
                         </Authenticator>

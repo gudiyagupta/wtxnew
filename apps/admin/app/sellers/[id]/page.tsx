@@ -4,7 +4,7 @@ import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../../components/layout/layout';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { API, Amplify } from 'aws-amplify';
+import { API, Amplify, Auth,graphqlOperation } from 'aws-amplify';
 import awsExports from '../../../../../src/aws-exports';
 import Star from 'apps/admin/components/star/star';
 import Link from 'next/link';
@@ -44,6 +44,57 @@ const getSeller = `
           unitPrice
         }
       }
+    }
+  }
+`;
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
     }
   }
 `;
@@ -133,10 +184,14 @@ function Id(props: IdProps) {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const params = useParams();
   const Id = params.id;
+  const [role, setRole] = useState<string | null>(null);
   useEffect
     (() => {
       Amplify.configure(awsExports);
       fetchSeller()
+    }, [])
+    useEffect(() => {
+      fetchUser();
     }, [])
   const fetchSeller = async () => {
     setIsLoading(true);
@@ -170,7 +225,22 @@ function Id(props: IdProps) {
       console.log("error", error);
     }
   };
-
+  async function fetchUser() {
+    try {
+      const cognito = await Auth.currentAuthenticatedUser();
+      const res = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: { id: { eq: cognito.username } },
+        })
+      );
+      console.log("USER DATA", res?.data?.searchUsers?.items[0].role);
+      setRole(res?.data?.searchUsers?.items[0].role)
+     
+    }
+    catch (e) {
+      console.log(e)
+    }
+  }
   async function handleApprove() {
     try {
       await API.graphql({
@@ -333,14 +403,16 @@ function Id(props: IdProps) {
                         )}
                       {
                         (
-                          seller?.verified === null && seller?.active === null &&
+                          seller?.verified === null && seller?.active === null && role!=="VIEWER" && 
                           <div className='d-flex mt-6 justify-content-around'>
+                            <>
                             <button className='btn btn-success' onClick={handleApprove}>
                               Approve
                             </button>
                             <button className='btn btn-danger' onClick={handleReject}>
                               Reject
                             </button>
+                            </>
                           </div>
                         )
                       }

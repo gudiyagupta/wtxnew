@@ -5,7 +5,7 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import { useParams } from 'next/navigation';
 import { useState, useEffect, FormEvent } from 'react';
 import awsExports from '../../../../../src/aws-exports';
-import { API, Amplify, Storage } from 'aws-amplify';
+import { API, Amplify, Auth, Storage,graphqlOperation } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-toastify';
 // QUERIES START
@@ -29,6 +29,57 @@ query GetProductCategory($id: ID!) {
     __typename
   }
 }
+`;
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
+    }
+  }
 `;
 // QUERIES END
 
@@ -126,7 +177,7 @@ interface GetProductCategoryQuery {
 export interface IdProps { }
 
 function Id(props: IdProps) {
-  const column = ['Image', 'Category', 'Subcategory Name', "Status", "Action"];
+
   const [subcategories, setSubcategories] = useState<Array<ProductSubCategory>>();
   const [category, setCategory] = useState<ProductCategory | null>(null);
   const [totalSubCategories, setTotalSubCategories] = useState<number>(0)
@@ -139,6 +190,7 @@ function Id(props: IdProps) {
   const [from, setFrom] = useState(0);
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const options = ["Active", "Deactive"];
+  const [role, setRole] = useState<string | null>(null)
   const params = useParams();
   const Id = params.id
   useEffect(() => {
@@ -170,7 +222,9 @@ function Id(props: IdProps) {
       setFrom(0)
     }
   }
-
+  useEffect(() => {
+    fetchUser();
+  }, [])
   const nextPage = () => {
     if (from + limit < totalSubCategories) {
       setFrom(from + limit)
@@ -316,6 +370,23 @@ function Id(props: IdProps) {
     setEditSubcategoryName("");
     setError("");
   }
+  async function fetchUser() {
+    try {
+      const cognito = await Auth.currentAuthenticatedUser();
+      const res = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: { id: { eq: cognito.username } },
+        })
+      );
+      console.log("USER DATA", res?.data?.searchUsers?.items[0].role);
+      setRole(res?.data?.searchUsers?.items[0].role)
+     
+    }
+    catch (e) {
+      console.log(e)
+    }
+  }
+  const column = role !=="VIEWER"?['Image', 'Category', 'Subcategory Name', "Status", "Action"]:['Image', 'Category', 'Subcategory Name', "Status"]
   return (
     <Layout>
       <div className="row mb-8">
@@ -325,9 +396,11 @@ function Id(props: IdProps) {
               <h2>{category?.name}</h2>
             </div>
             <div>
-              <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
+              { role!=="VIEWER" &&
+                <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
                 Add Subcategories
               </button>
+              }
               {/* MODAL */}
               <div className="modal fade" id="categoryModal" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered" role="document">
@@ -410,9 +483,10 @@ function Id(props: IdProps) {
                             <td>{data?.name}</td>
 
                             <td><div className="form-check form-switch">
-                              <input className="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
+                              <input className="form-check-input" type="checkbox" role="switch" disabled={role==="VIEWER"} id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
                             </div>
                             </td>
+                            { role !=="VIEWER" &&
                             <td>
                               <div className="dropdown">
                                 <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
@@ -487,6 +561,7 @@ function Id(props: IdProps) {
                                 </div>
                               </div>
                             </td>
+}
                           </tr>
                         ))
                       }

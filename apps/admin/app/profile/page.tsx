@@ -95,7 +95,7 @@ function Profile(props: ProfileProps) {
   async function fetchUser() {
     try {
       const cognito = await Auth.currentAuthenticatedUser();
-      console.log("COGNITO", cognito.username);
+      // console.log("COGNITO", cognito.username);
       const res = await API.graphql<any>(
         graphqlOperation(searchUsers, {
           filter: { id: { eq: cognito.username } },

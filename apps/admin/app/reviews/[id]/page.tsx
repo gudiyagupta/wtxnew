@@ -4,7 +4,7 @@ import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../../components/layout/layout';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { API, Amplify } from 'aws-amplify';
+import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
 import awsExports from '../../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import Star from 'apps/admin/components/star/star';
@@ -41,6 +41,57 @@ const getSeller = `
           }
         }
       }
+    }
+  }
+`;
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
     }
   }
 `;
@@ -100,21 +151,25 @@ function Id(props: IdProps) {
   const [sellerProducts, setSellerProducts] = useState<GetSellerProduct[]>([])
   const params = useParams();
   const Id = params.id;
+  const [role, setRole] = useState<string | null>(null);
   useEffect
     (() => {
       Amplify.configure(awsExports);
       fetchSeller()
     }, [])
+  useEffect(() => {
+    fetchUser();
+  }, [])
   const fetchSeller = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
         query: getSeller,
         variables: { id: Id }
       });
-    
+
       console.log("res", res.data?.getSeller)
       const sellerData = res?.data?.getSeller;
-      
+
       if (sellerData) {
         try {
           setSeller(sellerData);
@@ -129,6 +184,22 @@ function Id(props: IdProps) {
       console.log("error", error);
     }
   };
+  async function fetchUser() {
+    try {
+      const cognito = await Auth.currentAuthenticatedUser();
+      const res = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: { id: { eq: cognito.username } },
+        })
+      );
+      console.log("USER DATA", res?.data?.searchUsers?.items[0].role);
+      setRole(res?.data?.searchUsers?.items[0].role)
+
+    }
+    catch (e) {
+      console.log(e)
+    }
+  }
   async function handleReviewAccept(ReviewId: string) {
     try {
       await API.graphql({
@@ -235,8 +306,8 @@ function Id(props: IdProps) {
                                                   </div>)
                                                     : (
                                                       <span className='d-flex gap-5 mt-2 mb-2'>
-                                                        <button className='btn btn-success' onClick={() => handleReviewAccept(data?.id)}>Accept</button>
-                                                        <button className='btn btn-danger' onClick={() => handleReviewReject(data?.id)}>Reject</button>
+                                                        <button className='btn btn-success' disabled={role==="VIEWER"} onClick={() => handleReviewAccept(data?.id)}>Accept</button>
+                                                        <button className='btn btn-danger' disabled={role==="VIEWER"} onClick={() => handleReviewReject(data?.id)}>Reject</button>
                                                       </span>
                                                     )
                                                   }
