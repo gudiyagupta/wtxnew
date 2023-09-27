@@ -5,7 +5,7 @@ import Header from '../../../../libs/shared/ui/src/components/header/header';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import styles from './page.module.css';
 import { useEffect, useState, FormEvent } from 'react';
-import { API, Amplify, Storage } from 'aws-amplify';
+import { API, Amplify, Auth, Storage,graphqlOperation } from 'aws-amplify';
 import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useRouter } from "next/navigation";
@@ -76,6 +76,57 @@ const searchProductCategories = /* GraphQL */ `
           }
         }
       }
+    }
+  }
+`;
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
     }
   }
 `;
@@ -230,7 +281,7 @@ interface SearchProductCategoriesQuery {
 export interface ProductsProps { }
 
 function Products(props: ProductsProps) {
-  const column = ['Image', 'Product Name', 'Category', 'Price', 'Created At', 'Status', "Action"];
+  
   const options = ["All","Active","Inactive",]
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<ProductCategory[]>([])
@@ -246,22 +297,26 @@ function Products(props: ProductsProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [count, setCount] = useState<number | null>(null);
+  const [role, setRole] = useState<string | null>(null);
   useEffect(() => {
     Amplify.configure(awsExports);
-    fetchProducts()
+    // fetchProducts()
   }, [])
   useEffect(() => {
     fetchProducts()
   }, [from, searchParam,selectFilter])
   useEffect(() => {
     Amplify.configure(awsExports);
-    fetchCategories()
+    // fetchCategories()
   }, [])
   useEffect(() => {
     fetchCategories()
   }, [])
   useEffect(() => {
     getData(null)
+  }, [])
+  useEffect(() => {
+    fetchUser();
   }, [])
   const fetchProducts = async () => {
     try {
@@ -295,7 +350,22 @@ function Products(props: ProductsProps) {
       console.log("eror", error)
     }
   }
-  
+  async function fetchUser() {
+    try {
+      const cognito = await Auth.currentAuthenticatedUser();
+      const res = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: { id: { eq: cognito.username } },
+        })
+      );
+      console.log("USER DATA", res?.data?.searchUsers?.items[0].role);
+      setRole(res?.data?.searchUsers?.items[0].role)
+     
+    }
+    catch (e) {
+      console.log(e)
+    }
+  }
   const getData = async (nextToken: string | null = null) => {
     let count = 0;
     do {
@@ -408,6 +478,7 @@ function Products(props: ProductsProps) {
       console.log("ERROR", error);
     }
   }
+  const column = role!=="VIEWER"?['Image', 'Product Name', 'Category', 'Price', 'Created At', 'Status', "Action"]:['Image', 'Product Name', 'Category', 'Price', 'Created At', 'Status']
   return (
     <Layout>
       <div className={styles['container']}>
@@ -451,9 +522,10 @@ function Products(props: ProductsProps) {
                                   <td>{data?.createdAt}</td>
                                   <td onClick={(e) => e.stopPropagation()}>
                                     <div className="form-check form-switch">
-                                      <input className="form-check-input cursor-pointer" type="checkbox" role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
+                                      <input className="form-check-input cursor-pointer" type="checkbox" disabled={role==="VIEWER"} role="switch" id="flexSwitchCheckDefault " defaultChecked={data?.active == true} onChange={() => handleStatus(data?.id, data?.active)} />
                                     </div>
                                   </td>
+                                  { role!=="VIEWER"&&
                                   <td><div className="dropdown" onClick={(e) => e.stopPropagation()}>
                                     <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
                                       <i className="feather-icon icon-more-vertical fs-5" />
@@ -523,6 +595,7 @@ function Products(props: ProductsProps) {
                                       </div>
                                     </div>
                                   </div></td>
+}
                                 </tr>
                               ))
                             }

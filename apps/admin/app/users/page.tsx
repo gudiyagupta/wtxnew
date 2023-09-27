@@ -201,7 +201,7 @@ function Users(props: UsersProps) {
               <h2>Users</h2>
             </div>
             <div>
-              { role==="VIEWER"&&
+              { role=="OWNER"&&
               <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
                 Invite Users
               </button>
