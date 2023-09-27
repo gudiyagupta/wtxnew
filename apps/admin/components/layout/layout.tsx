@@ -1,11 +1,18 @@
 /* eslint-disable */
+import algoliasearch from 'algoliasearch';
 import LeftNav from '../../../../libs/shared/ui/src/components/left-nav/left-nav';
-import TopNav from '../../../../libs/shared/ui/src/components/top-nav/top-nav';
+import TopNav from '../top-nav/top-nav';
 
-
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 export interface LayoutProps {
   children: React.ReactNode;
 }
+
+
+export const client = algoliasearch(
+  "9ZATEK0QI5",
+"7ef7a613fec72eac5f7372242ff8c676");
 
 export function Layout(props: LayoutProps) {
   const leftNavData = [
@@ -40,11 +47,6 @@ export function Layout(props: LayoutProps) {
       "icon": "bi bi-shop"
     },
     {
-      "pathname": "/customers",
-      "text": "Customers",
-      "icon": "bi bi-people"
-    },
-    {
       "pathname": "/reviews",
       "text": "Reviews",
       "icon": "bi bi-star"
@@ -67,7 +69,9 @@ export function Layout(props: LayoutProps) {
       <div className="main-wrapper">
         <LeftNav SideNav={leftNavData} />
         <main className="main-content-wrapper">
-          <section className="container">{props.children}</section>
+          <section className="container">
+            {props.children}</section>
+            <ToastContainer />
         </main>
       </div>
     </>

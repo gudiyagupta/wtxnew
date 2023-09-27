@@ -4,13 +4,14 @@ import Header from '../../../../../libs/shared/ui/src/components/header/header';
 import Layout from '../../../components/layout/layout';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { API, Amplify } from 'aws-amplify';
+import { API, Amplify, Auth,graphqlOperation } from 'aws-amplify';
 import awsExports from '../../../../../src/aws-exports';
 import Star from 'apps/admin/components/star/star';
 import Link from 'next/link';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { toast } from 'react-toastify';
 
-
+// QUERIES START
 const getSeller = `
   query GetSeller($id: ID!) {
     getSeller(id: $id) {
@@ -46,7 +47,71 @@ const getSeller = `
     }
   }
 `;
+const searchUsers = /* GraphQL */ `
+  query SearchUsers(
+    $filter: SearchableUserFilterInput
+    $sort: [SearchableUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableUserAggregationInput]
+  ) {
+    searchUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
+    }
+  }
+`;
+// QUERIES END
 
+// MUTATIONS START
+const updateSeller = /* GraphQL */ `
+  mutation UpdateSeller(
+    $input: UpdateSellerInput!
+    $condition: ModelSellerConditionInput
+  ) {
+    updateSeller(input: $input, condition: $condition) {
+      id
+    }
+  }
+`;
+// MUTATIONS END
 interface ProductItem {
   active: boolean,
   createdAt: string,
@@ -108,7 +173,7 @@ export type GetSellerQuery = {
 export interface IdProps { }
 function Id(props: IdProps) {
   const column = ['Image', 'Product Name', 'Category', 'Status', 'Price', 'Created At', ""];
-  const options = ["Active", "Deactive", "On Hold"]
+  const options = ["Active", "Deactive", "On Hold"];
   const [tab, setTab] = useState('details');
   const [seller, setSeller] = useState<Seller>()
   const [sellerProducts, setSellerProducts] = useState<ProductItem[]>()
@@ -116,33 +181,102 @@ function Id(props: IdProps) {
   const [sellerCertificates, setSellerCertificates] = useState<Certificate[]>()
   const [sellerGallery, setSellerGallery] = useState<any>()
   const [sellerDocuments, setSellerDocuments] = useState<Document[]>()
+  const [isLoading, setIsLoading] = useState<boolean>(false)
   const params = useParams();
   const Id = params.id;
+  const [role, setRole] = useState<string | null>(null);
   useEffect
     (() => {
       Amplify.configure(awsExports);
       fetchSeller()
     }, [])
-
+    useEffect(() => {
+      fetchUser();
+    }, [])
   const fetchSeller = async () => {
+    setIsLoading(true);
     try {
       const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
         query: getSeller,
         variables: { id: Id }
-      })
+      });
       console.log("res", res)
-      let images = JSON.parse(res?.data?.getSeller?.images ?? "")
-      setSeller(res.data?.getSeller)
-      setSellerProducts(res.data?.getSeller?.products?.items)
-      setSellerAddress(JSON.parse(res?.data?.getSeller?.address ?? ""))
-      setSellerCertificates(images.certificates ?? [])
-      setSellerGallery(images?.gallery)
-      setSellerDocuments(JSON.parse(res?.data?.getSeller?.documents ?? ""))
+      const sellerData = res?.data?.getSeller;
+      if (sellerData) {
+        try {
+          let images = JSON.parse(sellerData.images || "[]");
+          let address = JSON.parse(sellerData.address || "{}");
+          let certificates = images.certificates || [];
+
+          setSeller(sellerData);
+          setSellerProducts(sellerData.products?.items || []);
+          setSellerAddress(address);
+          setSellerCertificates(certificates);
+          setSellerGallery(images.gallery);
+          setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
+          setIsLoading(false);
+        } catch (error) {
+          console.error("Error parsing JSON data:", error);
+        }
+      } else {
+        console.error("Seller data not found in the response.");
+      }
     } catch (error) {
-      console.log("error", error)
+      console.log("error", error);
+    }
+  };
+  async function fetchUser() {
+    try {
+      const cognito = await Auth.currentAuthenticatedUser();
+      const res = await API.graphql<any>(
+        graphqlOperation(searchUsers, {
+          filter: { id: { eq: cognito.username } },
+        })
+      );
+      console.log("USER DATA", res?.data?.searchUsers?.items[0].role);
+      setRole(res?.data?.searchUsers?.items[0].role)
+     
+    }
+    catch (e) {
+      console.log(e)
     }
   }
-
+  async function handleApprove() {
+    try {
+      await API.graphql({
+        query: updateSeller,
+        variables: {
+          input: {
+            id: Id,
+            active: true,
+            verified: true,
+          },
+        },
+      });
+      toast.success("Seller Approved Successfully")
+    } catch (error: any) {
+      console.log("ERROR", error);
+      toast.error("Something went wrong, Please try again!!");
+    }
+  }
+  async function handleReject() {
+    try {
+      await API.graphql({
+        query: updateSeller,
+        variables: {
+          input: {
+            id: Id,
+            active: false,
+            verified: false,
+          },
+        },
+      });
+      toast.success("Seller Rejected Successfully")
+    } catch (error: any) {
+      console.log("ERROR", error);
+      toast.error("Something went wrong, Please try again!!");
+    }
+  }
   return (
     <Layout>
       <Header heading={seller?.name ?? ""} activePage='Sellers' btnClass='btn-primary' />
@@ -181,97 +315,117 @@ function Id(props: IdProps) {
               </div>
               <div className="card col">
                 <div className=" card-body ">
-                  <div className="row align-items-center pb-2 ">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Seller Name
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.name}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2 ">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Email ID
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.email}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Mobile Number
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.phone ? seller?.phone : <>Number not available</>}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center  pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Registered on
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      <small className="text-muted">
-                        {seller?.createdAt}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Address
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      {
-                        sellerAddress?.address_line1 ? (<small className="text-muted">
-                          {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
-                        </small>)
-                          : (<small className="text-muted">Address not available</small>)
-                      }
-                    </div>
-                  </div>
-                  <div className="row align-items-center pb-2">
-                    <div className="col">
-                      <h6 className="mb-0">
-                        Owner Rating
-                      </h6>
-                    </div>
-                    <div className="col-auto">
-                      {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
-                    </div>
-                  </div>
-                  {
-                    seller?.verified ?
-                      (
-                        <div className="d-flex mt-6 gap-1  justify-content-center">
-                          <h5 className="text-success">
-                            Seller Verified
-                          </h5><i className="bi bi-patch-check text-success"></i></div>
-                      ) :
-                      (
-                        <div className='d-flex mt-6 justify-content-around'>
-                          <button className='btn btn-success'>
-                            Approve
-                          </button>
-                          <button className='btn btn-danger'>
-                            Reject
-                          </button>
+                  {isLoading ?
+                    (<><div className="d-flex justify-content-center align-items-lg-center h-100">
+                      <div className="spinner-border primary" role="status">
+                      </div>
+                    </div></>) : (<>
+                      <div className="row align-items-center pb-2 ">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Seller Name
+                          </h6>
                         </div>
-                      )
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.name}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2 ">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Email ID
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.email}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Mobile Number
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.phone ? seller?.phone : <>Number not available</>}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center  pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Registered on
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          <small className="text-muted">
+                            {seller?.createdAt}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Address
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          {
+                            sellerAddress?.address_line1 ? (<small className="text-muted">
+                              {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
+                            </small>)
+                              : (<small className="text-muted">Address not available</small>)
+                          }
+                        </div>
+                      </div>
+                      <div className="row align-items-center pb-2">
+                        <div className="col">
+                          <h6 className="mb-0">
+                            Owner Rating
+                          </h6>
+                        </div>
+                        <div className="col-auto">
+                          {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
+                        </div>
+                      </div>
+                      {
+                        seller?.verified === true && seller?.active === true &&
+                        (
+                          <div className="d-flex mt-6 gap-1  justify-content-center">
+                            <h5 className="text-success">
+                              Seller Verified
+                            </h5><i className="bi bi-patch-check text-success"></i></div>
+                        )}
+                      {
+                        (
+                          seller?.verified === null && seller?.active === null && role!=="VIEWER" && 
+                          <div className='d-flex mt-6 justify-content-around'>
+                            <>
+                            <button className='btn btn-success' onClick={handleApprove}>
+                              Approve
+                            </button>
+                            <button className='btn btn-danger' onClick={handleReject}>
+                              Reject
+                            </button>
+                            </>
+                          </div>
+                        )
+                      }
+                      {
+                        seller?.verified === false && seller?.active === false &&
+                        (
+                          <div className="d-flex mt-6 gap-1  justify-content-center">
+                            <h5 className="text-danger">
+                              Seller Rejected
+                            </h5><i className="bi bi-x-octagon-fill text-danger"></i></div>
+                        )}
+                    </>)
+
                   }
                 </div>
               </div>
@@ -280,12 +434,19 @@ function Id(props: IdProps) {
               <div className="row">
                 <div className="card col ms-3 pt-3">
                   <h4>About the company</h4>
-                  {
-                    seller?.profile ?
-                      (<p>
-                        {seller?.profile}
-                      </p>)
-                      : (<p>NO DESCRIPTION AVAILABLE</p>)
+                  {isLoading ? (<><div className="d-flex justify-content-center align-items-lg-center h-100">
+                    <div className="spinner-border primary" role="status">
+                    </div>
+                  </div></>) : (<>
+                    {
+                      seller?.profile ?
+                        (<p>
+                          {seller?.profile}
+                        </p>)
+                        : (<p>NO DESCRIPTION AVAILABLE</p>)
+                    }
+                  </>)
+
                   }
                 </div>
               </div>
@@ -328,7 +489,6 @@ function Id(props: IdProps) {
           </>
           :
           <div className='mt-5'>
-
             <div className="card-body p-0">
               {
                 sellerProducts?.length !== 0 ?

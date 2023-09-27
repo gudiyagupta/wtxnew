@@ -36,14 +36,14 @@ const getOrder = /* GraphQL */ `
   }
 `;
 interface GetOrderQuery {
-  getOrder?:  Order
+  getOrder?: Order
 };
 
-interface Order { 
+interface Order {
   id: string,
   code?: string,
   items?: string,
-  buyer?:  BuyerDetails,
+  buyer?: BuyerDetails,
   taxTotal?: number | null,
   subTotal?: number | null,
   total?: number,
@@ -60,10 +60,10 @@ interface OrderItem {
   unit: number,
   quantity: number,
   price: number,
-  name : string
-  thumbnail : string
+  name: string
+  thumbnail: string
 }
-interface OrderDetails{
+interface OrderDetails {
   orderId: string,
   orderDate: string,
   orderStatus: string,
@@ -84,13 +84,13 @@ interface BuyerDetails {
   phone: string
 }
 
-interface DeliveryAddress{
-  address_line1 : string,
-  address_line2 : string,
-  city : string,
-  state : string,
-  country : string,
-  postal_code : string
+interface DeliveryAddress {
+  address_line1: string,
+  address_line2: string,
+  city: string,
+  state: string,
+  country: string,
+  postal_code: string
 }
 enum OrderStatus {
   OPEN = "OPEN",
@@ -127,7 +127,8 @@ function Id(props: IdProps) {
   })
   const [buyerDetails, setBuyerDetails] = useState<BuyerDetails>()
   const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress>()
-  const [orderDetails, setOrderDetails] = useState<OrderDetails>({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" })
+  const [orderDetails, setOrderDetails] = useState<OrderDetails>({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" });
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     Amplify.configure(awsExports);
@@ -138,6 +139,7 @@ function Id(props: IdProps) {
   }, [])
 
   const fetchOrder = async () => {
+    setIsLoading(true)
     try {
       const res = await API.graphql<GraphQLQuery<GetOrderQuery>>({
         query: getOrder,
@@ -151,13 +153,14 @@ function Id(props: IdProps) {
         orderDate: res.data?.getOrder?.orderDate ?? "",
         orderStatus: res.data?.getOrder?.orderStatus ?? "",
         orderTotal: res.data?.getOrder?.total ?? 0
-      })
+      });
       setOrderCharges({
         subTotal: res.data?.getOrder?.subTotal ?? 0,
         taxTotal: res?.data?.getOrder?.taxTotal ?? 0,
         total: res.data?.getOrder?.total ?? 0,
         deliveryTotal: res?.data?.getOrder?.deliveryTotal ?? 0,
-      })
+      });
+      setIsLoading(false);
     } catch (error) {
       console.log("Error Get Order", error)
     }
@@ -172,49 +175,57 @@ function Id(props: IdProps) {
             {/* card */}
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
-                <div className="d-md-flex justify-content-between">
-                  <div className="d-flex align-items-center mb-2 mb-md-0">
-                    <h2 className="mb-0">Order ID: {orderDetails.orderId}</h2>
-                    <span className="badge bg-light-warning text-dark-warning ms-2">{orderDetails.orderStatus}</span>
-                  </div>
-                  {/* select option */}
-                  <div className="mb-2 mb-md-0">
-                    <button className='btn btn-primary rounded' data-bs-toggle="modal" data-bs-target={`#${orderDetails.orderId}`}>Cancel order</button>
-                  </div>
-                  {/* button */}
-                </div>
-                <div className="mt-8">
-                  <div className="row">
-                    {/* address */}
-                    <div className="col-lg-4 col-md-4 col-12">
-                      <div className="mb-6">
-                        <h6>Customer Details</h6>
-                        <p className="mb-1 lh-lg">{buyerDetails?.name}<br />
-                          {buyerDetails?.email}<br />
-                          {buyerDetails?.phone}</p>
+                {isLoading ?
+                  (<><div className="d-flex justify-content-center align-items-lg-center h-100">
+                    <div className="spinner-border primary" role="status">
+                    </div>
+                  </div></>) :
+                  (<>
+                    <div className="d-md-flex justify-content-between">
+                      <div className="d-flex align-items-center mb-2 mb-md-0">
+                        <h2 className="mb-0">Order ID: {orderDetails.orderId}</h2>
+                        <span className="badge bg-light-warning text-dark-warning ms-2">{orderDetails.orderStatus}</span>
+                      </div>
+                      {/* select option */}
+                      <div className="mb-2 mb-md-0">
+                        <button className='btn btn-primary rounded' data-bs-toggle="modal" data-bs-target={`#${orderDetails.orderId}`}>Cancel order</button>
+                      </div>
+                      {/* button */}
+                    </div>
+                    <div className="mt-8">
+                      <div className="row">
+                        {/* address */}
+                        <div className="col-lg-4 col-md-4 col-12">
+                          <div className="mb-6">
+                            <h6>Customer Details</h6>
+                            <p className="mb-1 lh-lg">{buyerDetails?.name}<br />
+                              {buyerDetails?.email}<br />
+                              {buyerDetails?.phone}</p>
+                          </div>
+                        </div>
+                        {/* address */}
+                        <div className="col-lg-4 col-md-4 col-12">
+                          <div className="mb-6">
+                            <h6>Shipping Address</h6>
+                            <p className="mb-1 lh-lg">{deliveryAddress?.address_line1}<br />
+                              {deliveryAddress?.address_line2}<br />
+                              {deliveryAddress?.city}, {deliveryAddress?.state}<br />
+                              {deliveryAddress?.postal_code} {deliveryAddress?.country}</p>
+                          </div>
+                        </div>
+                        {/* address */}
+                        <div className="col-lg-4 col-md-4 col-12">
+                          <div className="mb-6">
+                            <h6>Order Details</h6>
+                            <p className="mb-1 lh-lg">Order ID: <span className="text-dark">{orderDetails.orderId}</span><br />
+                              Order Date: <span className="text-dark">{orderDetails.orderDate}</span><br />
+                              Order Total: <span className="text-dark">${orderDetails.orderTotal}</span></p>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    {/* address */}
-                    <div className="col-lg-4 col-md-4 col-12">
-                      <div className="mb-6">
-                        <h6>Shipping Address</h6>
-                        <p className="mb-1 lh-lg">{deliveryAddress?.address_line1}<br />
-                          {deliveryAddress?.address_line2}<br />
-                          {deliveryAddress?.city}, {deliveryAddress?.state}<br />
-                          {deliveryAddress?.postal_code} {deliveryAddress?.country}</p>
-                      </div>
-                    </div>
-                    {/* address */}
-                    <div className="col-lg-4 col-md-4 col-12">
-                      <div className="mb-6">
-                        <h6>Order Details</h6>
-                        <p className="mb-1 lh-lg">Order ID: <span className="text-dark">{orderDetails.orderId}</span><br />
-                          Order Date: <span className="text-dark">{orderDetails.orderDate}</span><br />
-                          Order Total: <span className="text-dark">${orderDetails.orderTotal}</span></p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  </>)
+                }
               </div>
               <div className="row">
                 <div className="col-12">
@@ -320,7 +331,7 @@ function Id(props: IdProps) {
             <div className="modal-body">
               <div className="row">
                 <div className="col-lg-12 col-12 d-flex justify-content-center">
-                  <h6>Are you sure you want to delete "{orderDetails.orderId}" from categories?</h6>
+                  <h6>Are you sure you want to cancel "{orderDetails.orderId}" ?</h6>
                 </div>
               </div>
             </div>
