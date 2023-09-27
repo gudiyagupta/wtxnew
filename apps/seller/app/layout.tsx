@@ -1,5 +1,8 @@
 
 import './global.css';
+import '@aws-amplify/ui-react/styles.css';
+import './page.css'
+
 
 export const metadata = {
   title: 'Seller | WorldTradeX',

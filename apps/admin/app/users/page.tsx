@@ -88,7 +88,7 @@ export interface UsersProps { }
 
 function Users(props: UsersProps) {
   const column = ['Name', 'Email', 'Role', "Reg. Date", "Action"];
-  const options = ["Active", "Deactive"];
+  const options = ["All", "Owner", "Editor", "Viewer"];
   const [user, setUser] = useState([])
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
@@ -191,7 +191,8 @@ function Users(props: UsersProps) {
   const handleDeleteUser = async (userId: string) => {
     console.log("userID", userId);
   }
-
+  console.log("FILTER DATA:", selectFilter);
+  
   return (
     <Layout>
       <div className="row mb-8">
@@ -201,7 +202,7 @@ function Users(props: UsersProps) {
               <h2>Users</h2>
             </div>
             <div>
-              { role==="VIEWER"&&
+              { role=="OWNER"&&
               <button type='button' data-bs-toggle="modal" data-bs-target="#categoryModal" className={`btn btn-primary`}>
                 Invite Users
               </button>

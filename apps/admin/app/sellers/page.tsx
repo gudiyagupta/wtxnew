@@ -332,7 +332,7 @@ function Sellers(props: SellersProps) {
                                 <td>
                                   {<span className={seller.verified ? "badge bg-light-primary text-dark-primary" : "badge bg-light-danger text-dark-danger"}>
                                     {seller.verified && "Verified"}
-                                    {seller.verified === null && "New"}
+                                    {seller.verified === null && "Pending"}
                                     {seller.verified === false && "Rejected"}
                                   </span>}
                                 </td>

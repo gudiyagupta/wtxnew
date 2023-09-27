@@ -1,0 +1,22 @@
+[
+    {
+        "pathname": "/products",
+        "text": "Product Management",
+        "icon": "bi bi-cart"
+    },
+    {
+        "pathname": "/orders",
+        "text": "Order Management",
+        "icon": "bi bi-bag"
+    },
+    {
+        "pathname": "/users",
+        "text": "User Management",
+        "icon": "bi bi-shop"
+    },
+    {
+        "pathname": "/profile",
+        "text": "Profile",
+        "icon": "bi bi-person"
+    }
+]

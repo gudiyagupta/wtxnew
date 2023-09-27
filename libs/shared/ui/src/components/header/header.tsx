@@ -10,7 +10,7 @@ export interface HeaderProps {
 }
 
 export function Header(props: HeaderProps) {
- 
+
   return (
     <div className={styles['container']}>
       <div className="row mb-8">
@@ -18,7 +18,7 @@ export function Header(props: HeaderProps) {
           <div className="d-md-flex justify-content-between align-items-center">
             <div>
               <h2>{props.heading}</h2>
-                          </div>
+            </div>
             {props.btnName &&
               <div>
                 <a href={props.url} className={`btn btn-${props.btnClass}`}>
