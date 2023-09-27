@@ -3,51 +3,127 @@
 "use client"
 import { Auth } from "aws-amplify";
 import { useRouter } from "next/navigation";
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API } from 'aws-amplify';
 export interface TopNavProps { }
 
+const customGetSeller = /* GraphQL */ `
+  query GetSeller($id: ID!) {
+    getSeller(id: $id) {
+       age
+    address
+    active
+    bank
+    attributes
+    documents
+    email
+    gender
+    name
+    id
+    image
+    images
+    products {
+      items {
+        active
+        attributes
+        createdAt
+        description
+        documents
+        id
+        image
+        images
+        keywords
+        leadTime
+        listPrice
+        name
+        productCategoryId
+        productSubCategoryId
+        rating
+        sellerId
+        stock
+        taxCategoryId
+        taxExempt
+        tierPrice
+        unitPrice
+        unitType
+        updatedAt
+        verified
+        weight
+      }
+    }
+    orders {
+      items {
+        buyerId
+        billingAddress
+        changeLog
+        code
+        createdAt
+        deliveryAddress
+        deliveryInstructions
+        deliveryTotal
+        extCarrierId
+        extShipmentId
+        id
+      }
+    }
+    }
+  }
+`;
+
+interface SellerUsersResponse {
+  getSeller: {
+    age: number | null
+    address: string
+    active: boolean | null
+    bank: string
+    attributes: string | null
+    documents: string | null
+    email: string
+    name: string
+    id: string
+    image: string | null
+    images: string | null
+    products: {
+      items: {}[]
+    }
+    orders: {}[]
+  }
+}
+
 export function TopNav(props: TopNavProps) {
-  const router=useRouter()
+  const sellersString: any = localStorage.getItem('all_sellers');
+  const sellerUser: any = (sellersString ? JSON.parse(sellersString) : null)
+
+  const router = useRouter()
   const signOut = async () => {
     await Auth.signOut({ global: true }).then((res) => {
       router.push("/");
     });
   };
+
+  const handelSelectSeller = async (seller: any) => {
+    try {
+      let sellerData = await API.graphql<GraphQLQuery<SellerUsersResponse>>({
+        query: customGetSeller,
+        variables: {
+          id: seller?.sellerId
+        }
+      })
+      localStorage.setItem('present_seller', JSON.stringify(sellerData.data?.getSeller))
+      location.reload();
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
   return (
-    <nav className="navbar navbar-expand-lg navbar-glass">
+    <nav className="navbar navbar-expand-lg navbar-glasspb-0 container-fluid">
       <div className="container-fluid">
         <div className="d-flex justify-content-between align-items-center w-100">
-          <div className="d-flex align-items-center">
-            <a
-              className="text-inherit d-block d-xl-none me-4"
-              data-bs-toggle="offcanvas"
-              href="#offcanvasExample"
-              role="button"
-              aria-controls="offcanvasExample"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="32"
-                height="32"
-                fill="currentColor"
-                className="bi bi-text-indent-right"
-                viewBox="0 0 16 16"
-              >
-                <path d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm10.646 2.146a.5.5 0 0 1 .708.708L11.707 8l1.647 1.646a.5.5 0 0 1-.708.708l-2-2a.5.5 0 0 1 0-.708l2-2zM2 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"></path>
-              </svg>
-            </a>
-
-            {/* <form role="search">
-              <input
-                className="form-control"
-                type="search"
-                placeholder="Search"
-                aria-label="Search"
-              />
-            </form> */}
-          </div>
+          <div className="d-flex align-items-center" />
           <div>
             <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-              <li className="dropdown-center ">
+              <li className="dropdown-center">
                 <a
                   className="position-relative btn-icon btn-ghost-secondary btn rounded-circle"
                   href="#"
@@ -61,10 +137,7 @@ export function TopNav(props: TopNavProps) {
                   </span>
                 </a>
                 <div className="dropdown-menu dropdown-menu-end dropdown-menu-lg p-0 border-0 ">
-                  <div
-                    className="border-bottom p-5 d-flex
-              justify-content-between align-items-center"
-                  >
+                  <div className="border-bottom p-5 d-flex justify-content-between align-items-center">
                     <div>
                       <h5 className="mb-1">Notifications</h5>
                       <p className="mb-0 small">You have 2 unread messages</p>
@@ -77,17 +150,6 @@ export function TopNav(props: TopNavProps) {
                       data-bs-placement="bottom"
                       data-bs-title="Mark all as read"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        fill="currentColor"
-                        className="bi bi-check2-all text-success"
-                        viewBox="0 0 16 16"
-                      >
-                        <path d="M12.354 4.354a.5.5 0 0 0-.708-.708L5 10.293 1.854 7.146a.5.5 0 1 0-.708.708l3.5 3.5a.5.5 0 0 0 .708 0l7-7zm-4.208 7-.896-.897.707-.707.543.543 6.646-6.647a.5.5 0 0 1 .708.708l-7 7a.5.5 0 0 1-.708 0z"></path>
-                        <path d="m5.354 7.146.896.897-.707.707-.897-.896a.5.5 0 1 1 .708-.708z"></path>
-                      </svg>
                     </a>
                   </div>
                   <div data-simplebar="init" style={{ height: '250px' }}>
@@ -269,30 +331,27 @@ export function TopNav(props: TopNavProps) {
                     className="avatar avatar-md rounded-circle"
                   />
                 </a>
-
                 <div className="dropdown-menu dropdown-menu-end p-0">
-                  <div className="lh-1 px-5 py-4 border-bottom">
-                    <h5 className="mb-1 h6">World Trade X Seller</h5>
-                    <small>Seller@email.com</small>
+                  <div className="lh-1 pt-4">
+                    {sellerUser?.map((item: any, index: number) => (
+                      <>
+                        <div className="px-2 cursor-pointer" onClick={() => handelSelectSeller(item)}>
+                          <div className="d-flex align-items-center my-2 gap-2">
+                            <img src={`${item?.seller?.image}`} alt="seller" className="avatar avatar-md rounded-circle" />
+                            <h5 className="mb-2 h6 p-0" key={index} >{item?.seller?.name}</h5>
+                          </div>
+                        </div>
+                        <hr className="p-0 m-0" />
+                      </>
+                    ))
+                    }
                   </div>
-
-                  <ul className="list-unstyled px-2 py-3">
-                    <li>
-                      <a className="dropdown-item" href="/dashboard">
-                        Home
-                      </a>
-                    </li>
-                    <li>
-                      <a className="dropdown-item" href="/profile">
-                        Profile
-                      </a>
-                    </li>
-                  </ul>
                   <div className="border-top px-5 py-3">
-                    <p className="cursor-pointer" onClick={signOut}>Log Out</p>
+                    <p className="cursor-pointer m-0" onClick={signOut}>Log Out</p>
                   </div>
                 </div>
               </li>
+
             </ul>
           </div>
         </div>

@@ -1,0 +1,137 @@
+:root {
+    --globalRCG-width: 100%;
+    --globalRCG-border-style: none;
+    --globalRCG-background-color: transparent;
+    --globalRCG-box-shadow: transparent;
+    --globalRCG-color-dark: #183b59;
+    --globalRCG-color-white: #fff;
+    --globalRCG-color-danger: #e63757;
+    --globalRCG-color-light: hwb(213 88% 0%);
+    --globalRCG-button-border-radius: 0.375rem;
+    --globalRCG-body-font-size: 0.9375rem;
+    --globalRCG-botton-font-size: 0.9375rem;
+    --globalRCG-botton-font-weight: 400;
+    --globalRCG-input-border-style: 1px solid #d2ddec;
+}
+
+[data-amplify-authenticator] {
+    --amplify-components-authenticator-container-width-max: var(--globalRCG-width);
+    --amplify-components-authenticator-router-border-style: var(--globalRCG-border-style);
+    width: 50% !important;
+    /* border-radius: 1rem;
+    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; */
+}
+
+[data-amplify-authenticator] [data-amplify-router] {
+    background-color: var(--globalRCG-background-color) !important;
+    box-shadow: var(--globalRCG-box-shadow) !important;
+
+}
+
+[data-amplify-authenticator] [data-amplify-form] {
+    padding: 1rem 2rem !important;
+
+}
+
+.wrapper {
+    background: url("../public/Images/background.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.amplify-button {
+    font-size: var(--globalRCG-botton-font-size) !important;
+    font-weight: var(--globalRCG-botton-font-weight) !important;
+}
+
+
+.amplify-button--primary {
+    background-color: var(--globalRCG-color-dark) !important;
+    border-color: var(--globalRCG-color-dark) !important;
+    color: var(--globalRCG-color-white) !important;
+}
+
+.amplify-label {
+    color: var(--amplify-components-field-label-color);
+    font-size: var(--globalRCG-body-font-size) !important;
+}
+
+
+.amplify-button--link {
+    color: var(--globalRCG-color-dark) !important;
+}
+
+.amplify-button--link:hover {
+    background-color: var(--globalRCG-color-light) !important;
+}
+
+.authContainer {
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+}
+
+[data-amplify-container] {
+    width: 100% !important;
+    border-radius: 1rem !important;
+    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+    padding-top: 2rem;
+    background-color: white;
+}
+
+[data-amplify-authenricator] {
+    width: 100% !important;
+}
+
+.federated-sign-in-container {
+    display: none !important;
+}
+
+.amplify-input {
+    display: block !important;
+    width: 100% !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.9375rem !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+    color: #12263f !important;
+    background-color: #fff !important;
+    background-clip: padding-box !important;
+    border: 1px solid #d2ddec !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+}
+
+button.amplify-button.amplify-field-group__control.amplify-field__show-password {
+    border-color: #d2ddec !important;
+}
+
+.amplify-flex.amplify-tabs {
+    display: none !important;
+}
+
+.amplify-select {
+    border-color: #d2ddec !important;
+    font-size: var(--globalRCG-botton-font-size) !important;
+}
+
+.amplify-text--error {
+    color: var(--globalRCG-color-danger) !important;
+}
+
+.logo {
+    margin: 0 auto;
+    display: flex;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.main-content-wrapper{
+    padding: 0;
+    padding-left: 20px;
+    padding-right: 20px;
+}

@@ -1,149 +1,254 @@
 /* eslint-disable */
 'use client';
 import Layout from 'apps/seller/components/layout/layout';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { GraphQLQuery } from '@aws-amplify/api';
 import dynamic from 'next/dynamic'
-const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
+import { API } from 'aws-amplify';
+import Spinner from 'apps/seller/components/spinner';
+import { isOwner } from 'apps/seller/components/helpers';
+// const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
+const customOrdersBySellerId = /* GraphQL */ `
+  query OrdersBySellerId(
+    $sellerId: ID!
+    $filter: ModelOrderFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    ordersBySellerId(
+      sellerId: $sellerId
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+      }
+      nextToken
+    }
+  }
+`;
 
-export interface DashboardProps {}
+const customProductsBySellerId = /* GraphQL */ `
+  query ProductsBySellerId(
+    $sellerId: ID!
+    $filter: ModelProductFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    productsBySellerId(
+      sellerId: $sellerId
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+      }
+      nextToken
+      __typename
+    }
+  }
+`;
 
+interface OrdersBySellerIdProps {
+  ordersBySellerId: {
+    items: {
+      id: string
+    }[]
+    nextToken: string | null
+  }
+}
+
+interface ProductsBySellerIdProps {
+  productsBySellerId: {
+    items: {
+      id: string
+    }[]
+    nextToken: string | null
+  }
+}
+
+export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
-  let apexData = {
-    options: {
-      chart: {
-        id: "basic-bar"
+  const initialUser: any = localStorage.getItem('present_seller')
+  const allSellers: any = localStorage.getItem('all_sellers')
+  const [spinner, showSpinner] = useState<boolean>(false)
+  const [ordersCount, setOrdersCount] = useState<number | null>(null)
+  const [productsCount, setProductsCount] = useState<number | null>(null)
+  // let apexData = {
+  //   options: {
+  //     chart: {
+  //       id: "basic-bar"
+  //     },
+  //     xaxis: {
+  //       categories: [1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999]
+  //     }
+  //   },
+  //   series: [
+  //     {
+  //       name: "series-1",
+  //       data: [30, 40, 45, 50, 49, 60, 70, 91]
+  //     }
+  //   ]
+  // };
+  // let doughnutData: any = {
+  //   options: {
+  //     labels: ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"],
+  //     colors: ['#F44336', '#E91E63', '#9C27B0', '#2196F3', '#4CAF50'],
+  //     legend: {
+  //       show: true,
+  //       position: 'bottom'
+  //     },
+  //     responsive: [{
+  //       breakpoint: 480,
+  //       options: {
+  //         chart: {
+  //           width: 200
+  //         },
+  //         legend: {
+  //           position: 'bottom'
+  //         }
+  //       }
+  //     }]
+  //   },
+  //   series: [44, 55, 13, 43, 22] // Replace this with your actual data
+  // };
+  // const [selectedOption, setSelectedOption] = useState<string>('Seller');
+  // const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+  //   setSelectedOption(event.target.value);
+  // };
+
+  useEffect(() => {
+    handelGetAllOrders(null)
+    handelGetAllProducts(null)
+  }, [])
+
+  const handelGetAllOrders = async (nextToken: string | null = null) => {
+    showSpinner(true)
+    let count = 0;
+    do {
+      const result: any = await numberOfOrders(nextToken);
+      count += result?.count;
+      nextToken = result?.nextToken;
+    } while (nextToken);
+    setOrdersCount(count);
+  }
+
+  const numberOfOrders = async (token: string | null) => {
+    const response = await API.graphql<GraphQLQuery<OrdersBySellerIdProps>>({
+      query: customOrdersBySellerId,
+      variables: {
+        sellerId: JSON.parse(initialUser)?.id,
+        limit: 1000,
+        nextToken: token,
       },
-      xaxis: {
-        categories: [1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999]
-      }
-    },
-    series: [
-      {
-        name: "series-1",
-        data: [30, 40, 45, 50, 49, 60, 70, 91]
-      }
-    ]
-  };
-  let doughnutData: any = {
-    options: {
-      labels: ["Category 1", "Category 2", "Category 3", "Category 4", "Category 5"],
-      colors: ['#F44336', '#E91E63', '#9C27B0', '#2196F3', '#4CAF50'],
-      legend: {
-        show: true,
-        position: 'bottom'
+    });
+    return { count: response?.data?.ordersBySellerId?.items?.length, nextToken: response?.data?.ordersBySellerId?.nextToken };
+  }
+
+  const handelGetAllProducts = async (nextToken: string | null = null) => {
+    let count = 0;
+    do {
+      const result: any = await numberOfProducts(nextToken);
+      count += result?.count;
+      nextToken = result?.nextToken;
+    } while (nextToken);
+    setProductsCount(count);
+    showSpinner(false)
+  }
+
+  const numberOfProducts = async (token: string | null) => {
+    const response = await API.graphql<GraphQLQuery<ProductsBySellerIdProps>>({
+      query: customProductsBySellerId,
+      variables: {
+        sellerId: JSON.parse(initialUser)?.id,
+        limit: 1000,
+        nextToken: token,
       },
-      responsive: [{
-        breakpoint: 480,
-        options: {
-          chart: {
-            width: 200
-          },
-          legend: {
-            position: 'bottom'
-          }
-        }
-      }]
-    },
-    series: [44, 55, 13, 43, 22] // Replace this with your actual data
-  };
-  const [selectedOption, setSelectedOption] = useState<string>('Seller');
-  const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedOption(event.target.value);
-  };
+    });
+    return { count: response?.data?.productsBySellerId?.items?.length, nextToken: response?.data?.productsBySellerId?.nextToken };
+  }
+
   return (
-<Layout>
-<div className="row mb-8">
+    <Layout>
+      <Spinner show={spinner}>
+        <div className="row mb-8">
           <div className="col-md-12">
-          {(() => {
-        console.log('Rendered!'); // This will log every time the component is rendered
-        return null; // Make sure to return null to avoid rendering anything extra
-      })()}
-            {/* card */}
             <div className="card bg-light border-0 rounded-4" style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
               <div className="card-body p-lg-12">
                 <h1>Welcome to World Trade X
                 </h1>
                 <h4>"The Future Of Food"</h4>
-                <a href="/product-management" className="btn btn-primary mt-2 ms-1">
-                  Post Product
-                </a>
+                {isOwner(((JSON.parse(allSellers))?.filter((x: { sellerId: string }) => (x.sellerId === JSON.parse(initialUser)?.id))[0]?.role)) &&
+                  <a href="/products/create" className="btn btn-primary mt-2 ms-1">
+                    Post Product
+                  </a>
+                }
               </div>
             </div>
           </div>
         </div>
 
-        {/* TABLE */}
         <div className="row">
+          {/* <div className="col-lg-4 col-12 mb-6">
+          <div className="card h-100 card-lg">
+            <div className="card-body p-6">
+              <div className="d-flex justify-content-between align-items-center mb-6">
+                <div>
+                  <h4 className="mb-0 fs-5">Earnings</h4>
+                </div>
+                <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
+                  <i className="bi bi-currency-dollar fs-5" />
+                </div>
+              </div>
+              <div className="lh-1">
+                <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
+                <span>Monthly revenue</span>
+              </div>
+            </div>
+          </div>
+        </div> */}
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
-                    <h4 className="mb-0 fs-5">Earnings</h4>
+                    <h4 className="mb-0 fs-5">Total Orders</h4>
                   </div>
-                  <div className="icon-shape icon-md bg-light-danger text-dark-danger rounded-circle">
-                    <i className="bi bi-currency-dollar fs-5" />
+                  <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
+                    <i className="bi bi-bag fs-5" />
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
-                  <span>Monthly revenue</span>
+                  <h1 className=" mb-2 fw-bold fs-2">{ordersCount ? ordersCount : 0}</h1>
+                  {/* <span><span className="text-dark me-1">35+</span>New Sales</span> */}
                 </div>
               </div>
             </div>
           </div>
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
-                    <h4 className="mb-0 fs-5">Orders</h4>
+                    <h4 className="mb-0 fs-5">Total Products</h4>
                   </div>
-                  <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
+                  <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
                     <i className="bi bi-cart fs-5" />
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">42,339</h1>
-                  <span><span className="text-dark me-1">35+</span>New Sales</span>
+                  <h1 className=" mb-2 fw-bold fs-2">{productsCount ? productsCount : 0}</h1>
+                  {/* <span><span className="text-dark me-1">30+</span>new in 2 days</span> */}
                 </div>
               </div>
             </div>
           </div>
-          <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
-            <div className="card h-100 card-lg">
-              {/* card body */}
-              <div className="card-body p-6">
-                {/* heading */}
-                <div className="d-flex justify-content-between align-items-center mb-6">
-                  <div>
-                    <h4 className="mb-0 fs-5">Buyers</h4>
-                  </div>
-                  <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
-                    <i className="bi bi-people fs-5" />
-                  </div>
-                </div>
-                {/* project number */}
-                <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">39,354</h1>
-                  <span><span className="text-dark me-1">30+</span>new in 2 days</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        
+
         </div>
-        <div className="row">
+        {/* <div className="row">
           <div className="col-xl-8 col-lg-6 col-md-12 col-12 mb-6">
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
@@ -153,7 +258,6 @@ function Dashboard(props: DashboardProps) {
                     <small>(+63%) than last year)</small>
                   </div>
                   <div>
-                    {/* select option */}
                     <select className="form-select " onChange={handleChange}>
                       <option value="Seller">Orders</option>
                       <option value="Products">Products</option>
@@ -193,15 +297,14 @@ function Dashboard(props: DashboardProps) {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
         {/* CARD TABLE */}
-        <div className="p-6">
+        {/* <div className="p-6">
           <h3 className="mb-0 fs-5">Recent Order</h3>
-        </div>
+        </div> */}
 
-        
-        <div className="card-body p-0">
-          {/* table */}
+
+        {/* <div className="card-body p-0">
           <div className="table-responsive">
             <table className="table table-centered table-borderless text-nowrap table-hover">
               <thead className="bg-light">
@@ -262,8 +365,9 @@ function Dashboard(props: DashboardProps) {
               </tbody>
             </table>
           </div>
-        </div>
-</Layout>
+        </div> */}
+      </Spinner>
+    </Layout>
   );
 }
 

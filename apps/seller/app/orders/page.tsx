@@ -1,13 +1,165 @@
+"use client"
+import Layout from 'apps/seller/components/layout/layout';
 import styles from './page.module.css';
+import Header from 'libs/shared/ui/src/components/header/header';
+import TableHeader from 'apps/seller/table-header/table-header';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Amplify } from 'aws-amplify';
 
 /* eslint-disable-next-line */
-export interface OrdersProps {}
+interface SearchOrdersQuery {
+  searchOrders?: {
+    items: Array<Orders>,
+    total?: number
+  } | null,
+};
+
+interface Orders {
+  id: string,
+  buyer: {
+    name: string
+  },
+  orderDate: string,
+  orderStatus: string,
+  total: number | string,
+  code: string
+}
+
+interface OrderStatusBadge {
+  [key: string]: {
+    name: string;
+    orderCSS: string;
+  };
+}
+
+interface OrdersProps { }
 
 function Orders(props: OrdersProps) {
+
+  const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At', "Action"];
+  const options = ["Active", "Deactive", "On Hold"]
+
+  const [orders, setOrders] = useState<Array<Orders>>()
+  const [totalOrders, setTotalOrders] = useState<number>(0)
+  const [limit, setLimit] = useState(10);
+  const [from, setFrom] = useState(0);
+  const [searchParam, setSearchParam] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    fetchOrders()
+  }, [])
+
+  useEffect(() => {
+    fetchOrders()
+  }, [from, searchParam])
+
+  const fetchOrders = async () => {
+
+  }
+
+  const prevPage = () => {
+    if (from - limit > 0) {
+      setFrom(from - limit)
+    } else {
+      setFrom(0)
+    }
+  }
+
+  const nextPage = () => {
+    if (from + limit < totalOrders) {
+      setFrom(from + limit)
+    }
+  }
+
+  const orderStatusBadge: OrderStatusBadge = {
+    OPEN: { name: "Open", orderCSS: "badge bg-light-warning text-dark" },
+    READY_FOR_PICKUP: { name: "Ready for Pick-up", orderCSS: "badge bg-gray-200 text-dark" },
+    IN_TRANSIT: { name: "In-transit", orderCSS: "badge bg-gray-200 text-dark" },
+    DELIVERED: { name: "Delivered", orderCSS: "badge bg-light-success text-dark" },
+    RETURN_REQUESTED: { name: "Return Requested", orderCSS: "badge bg-light-info text-dark" },
+    RETURN_ACCEPTED: { name: "Return Accepted", orderCSS: "badge bg-light-info text-dark" },
+    RETURN_REJECTED: { name: "Return Rejected", orderCSS: "badge bg-light-info text-dark" },
+    RETURNED: { name: "Returned", orderCSS: "badge bg-light-info text-dark" },
+    CLOSED: { name: "Closed", orderCSS: "badge bg-light-danger text-dark" },
+    CANCELLED: { name: "Cancelled", orderCSS: "badge bg-light-danger text-dark" }
+  }
+
+
   return (
-    <div className={styles['container']}>
-      <h1>Welcome to Orders!</h1>
-    </div>
+    <Layout>
+      <div className={styles['container']}>
+        <Header heading='Orders Management' btnName='Create Order' btnClass='primary' />
+        <div className="row ">
+          <div className="col-xl-12 col-12 mb-5">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              <TableHeader statusOptions={options} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} />
+              {/* card body */}
+              {
+                // isLoading ?
+                //   (
+                //     <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                //       <div className="spinner-border primary" role="status">
+                //       </div>
+                //     </div>
+                //   ) :
+                (<div className="card-body p-0">
+                  <div className="table-responsive">
+                    <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                      <thead className="bg-light">
+                        <tr>
+                          {column.map((column) => (
+                            <th key={column}>
+                              {column}
+                            </th>))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {
+                          orders && orders.map((order: Orders) => (
+                            <tr key={order.code}>
+                              <td><a href="#" className="text-reset">{order.code}</a></td>
+                              <td>{order.buyer?.name}</td>
+                              <td>
+                                <span className={`${orderStatusBadge[order.orderStatus].orderCSS}`}>{orderStatusBadge[order.orderStatus].name}</span>
+                              </td>
+                              <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
+                              <td>{order.orderDate}</td>
+                              <td>
+                                <div className="dropdown">
+                                  <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i className="feather-icon icon-more-vertical fs-5" />
+                                  </a>
+                                  <ul className="dropdown-menu">
+                                    <li><Link className="dropdown-item" href={`/orders/${order?.id}`}><i className="bi bi-eye me-3" />View</Link></li>
+                                  </ul>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>)
+
+              }
+              <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+                <span>Showing {from + 1} to {from + limit} of {totalOrders} entries</span>
+                <nav className="mt-2 mt-md-0">
+                  <ul className="pagination mb-0 ">
+                    <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                    <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Layout>
   );
 }
 
