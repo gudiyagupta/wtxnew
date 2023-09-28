@@ -131,10 +131,10 @@ export function LeftNav(props: LeftNavProps) {
 
   useEffect(() => {
     handelGetSeller()
-  }, [initialUser])
+  }, [])
 
   return (
-    <>
+    <section>
       <nav className="navbar-vertical-nav d-none d-xl-block" key={key}>
         <div className="navbar-vertical">
           {/* THIS DIV CONTAINS LOGO */}
@@ -151,7 +151,7 @@ export function LeftNav(props: LeftNavProps) {
                   <div className="simplebar-content" style={{ padding: 0 }}>
                     <ul className="navbar-nav flex-column" id="sideNavbar">
                       <li className="nav-item mb-3">
-                        {(seller?.image && seller?.name) ?
+                        {(seller?.image && seller?.name) &&
                           <>
                             <div className="px-2 cursor-pointer">
                               <div className="d-flex align-items-center my-2 gap-2">
@@ -160,7 +160,7 @@ export function LeftNav(props: LeftNavProps) {
                               </div>
                             </div>
                             <hr className="p-0 m-0" />
-                          </> : <>Loading...</>
+                          </>
                         }
                       </li>
                       <li className="nav-item ">
@@ -196,7 +196,7 @@ export function LeftNav(props: LeftNavProps) {
           </div>
         </div>
       </nav>
-    </>
+    </section>
   );
 }
 

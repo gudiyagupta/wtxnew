@@ -3,10 +3,8 @@
 import Layout from 'apps/seller/components/layout/layout';
 import { useState, useEffect } from 'react';
 import { GraphQLQuery } from '@aws-amplify/api';
-import dynamic from 'next/dynamic'
 import { API } from 'aws-amplify';
 import Spinner from 'apps/seller/components/spinner';
-import { isOwner } from 'apps/seller/components/helpers';
 // const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 const customOrdersBySellerId = /* GraphQL */ `
@@ -73,7 +71,7 @@ interface ProductsBySellerIdProps {
 export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
   const initialUser: any = localStorage.getItem('present_seller')
-  const allSellers: any = localStorage.getItem('all_sellers')
+
   const [spinner, showSpinner] = useState<boolean>(false)
   const [ordersCount, setOrdersCount] = useState<number | null>(null)
   const [productsCount, setProductsCount] = useState<number | null>(null)
@@ -181,11 +179,6 @@ function Dashboard(props: DashboardProps) {
                 <h1>Welcome to World Trade X
                 </h1>
                 <h4>"The Future Of Food"</h4>
-                {isOwner(((JSON.parse(allSellers))?.filter((x: { sellerId: string }) => (x.sellerId === JSON.parse(initialUser)?.id))[0]?.role)) &&
-                  <a href="/products/create" className="btn btn-primary mt-2 ms-1">
-                    Post Product
-                  </a>
-                }
               </div>
             </div>
           </div>
