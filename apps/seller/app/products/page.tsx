@@ -4,13 +4,12 @@ import Layout from 'apps/seller/components/layout/layout';
 import Header from '../../../../libs/shared/ui/src/components/header/header'
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from 'react';
-import Spinner from 'apps/seller/components/spinner';
 import { isOwner, isViewer } from 'apps/seller/components/helpers';
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 
 
-export const customSearchProducts = /* GraphQL */ `
+const customSearchProducts = /* GraphQL */ `
   query SearchProducts(
     $filter: SearchableProductFilterInput
     $sort: [SearchableProductSortInput]
@@ -146,7 +145,6 @@ function Products() {
   const [filter, setFilter] = useState<string>('')
   const [products, setProducts] = useState<any>()
   const [search, setSearch] = useState<string>("");
-  const [spinner, showSpinner] = useState<boolean>(false);
   const [nextArr, setNextArr] = useState<any>([])
 
   const handleRowClick = (productID: string) => {
@@ -164,7 +162,7 @@ function Products() {
 
   const handleGetProducts = async (token: string | null, prev: boolean) => {
     try {
-      let productsData = await API.graphql<GraphQLQuery<any>>({
+      let productsData = await API.graphql<GraphQLQuery<CustomSearchProductsProps>>({
         query: customSearchProducts,
         variables: {
           filter: { sellerId: { eq: presentSeller?.id } },
@@ -324,7 +322,6 @@ function Products() {
               </div>
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <Spinner show={spinner}>
                     <table className="table table-centered table-hover text-nowrap table-borderless mb-0">
                       <thead className="bg-light">
                         <tr>
@@ -365,7 +362,6 @@ function Products() {
                         }
                       </tbody>
                     </table>
-                  </Spinner>
                 </div>
               </div>
               {!search &&

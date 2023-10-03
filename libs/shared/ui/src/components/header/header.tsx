@@ -12,7 +12,7 @@ export interface HeaderProps {
 export function Header(props: HeaderProps) {
 
   return (
-    <div className={styles['container']}>
+    <div className='container'>
       <div className="row mb-8">
         <div className="col-md-12">
           <div className="d-md-flex justify-content-between align-items-center">

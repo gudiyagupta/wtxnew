@@ -12,11 +12,16 @@
     {
         "pathname": "/users",
         "text": "User Management",
-        "icon": "bi bi-shop"
+        "icon": "bi bi-people"
     },
     {
-        "pathname": "/profile",
-        "text": "Profile",
-        "icon": "bi bi-person"
+        "pathname": "/reviews",
+        "text": "Reviews",
+        "icon": "bi bi-star"
+    },
+    {
+        "pathname": "/seller-profile",
+        "text": "Seller Profile",
+        "icon": "bi bi-building"
     }
 ]
