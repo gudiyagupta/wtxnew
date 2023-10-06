@@ -5,6 +5,7 @@ import Header from 'libs/shared/ui/src/components/header/header';
 import { useEffect, useState } from 'react';
 import { orderStatusBadge, orderPaymentBadge } from '../../components/helpers/index'
 import { isOwner, isViewer } from 'apps/seller/components/helpers';
+import { useRouter } from "next/navigation";
 import { API } from 'aws-amplify';
 
 const customSearchOrders = /* GraphQL */ `
@@ -155,6 +156,7 @@ interface OrdersProps {
 }
 
 function Orders() {
+  const router = useRouter()
   const presentSeller: any = JSON.parse(localStorage.getItem('present_seller') || '')
   const allSellers: any = JSON.parse(localStorage.getItem('all_sellers') || '')
 
@@ -303,6 +305,10 @@ function Orders() {
     }
   }
 
+  const handleRowClick = (data: any) => {
+    router.push(`/orders/${data?.id}`)
+  }
+
   return (
     <Layout>
       <div className={'container p-0 m-0'}>
@@ -374,7 +380,7 @@ function Orders() {
                     </thead>
                     <tbody>
                       {orders?.map((data: OrdersProps, index: number) => (
-                        <tr key={index}>
+                        <tr key={index} onClick={() => handleRowClick(data?.id)}>
                           <td><a href="#" className="text-reset">{data.code}</a></td>
                           <td>{data.buyer?.name}</td>
                           <td className='text-center'>

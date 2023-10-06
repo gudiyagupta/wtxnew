@@ -290,6 +290,10 @@ function Products() {
     }
   }
 
+  const handleUpdate = (data: any) => {
+    router.push(`/products/${data?.id}/update`)
+  }
+
   return (
     <Layout>
       <div className={'container p-0 m-0'}>
@@ -322,46 +326,45 @@ function Products() {
               </div>
               <div className="card-body p-0">
                 <div className="table-responsive">
-                    <table className="table table-centered table-hover text-nowrap table-borderless mb-0">
-                      <thead className="bg-light">
-                        <tr>
-                          <th>Image</th>
-                          <th>Product Name</th>
-                          <th className='text-start'>Category</th>
-                          <th className='text-center'>Price</th>
-                          <th className='text-center'>Status</th>
-                          {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                            <th className='text-center'>Actions</th>
-                          }
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {
-                          products?.map((data: Product, index: number) => (
-                            <tr key={index} className="cursor-pointer" onClick={() => handleRowClick(data?.id)}>
-                              <td><img src={data?.image} className="icon-shape icon-md" /></td>
-                              <td>{data?.name}</td>
-                              <td className='text-start'>{data?.productCategory?.name}</td>
-                              <td className='text-center'>$ {data?.listPrice}
-                              </td>
-                              <td className='text-center'>{data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Deactive</span>}</td>
-                              {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                                <td className='text-center' onClick={(e) => e.stopPropagation()}>
-                                  <div className="dropdown">
-                                    <a className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                      <i className="feather-icon icon-more-vertical fs-5" />
-                                    </a>
-                                    <ul className="dropdown-menu" >
-                                      <li><button type="button" className="dropdown-item"><i className="bi bi-pencil me-3" />Edit</button></li>
-                                    </ul>
-                                  </div>
-                                </td>
-                              }
-                            </tr>
-                          ))
+                  <table className="table table-centered table-hover text-nowrap table-borderless mb-0">
+                    <thead className="bg-light">
+                      <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th className='text-start'>Category</th>
+                        <th className='text-center'>Price</th>
+                        <th className='text-center'>Status</th>
+                        {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
+                          <th className='text-center'>Actions</th>
                         }
-                      </tbody>
-                    </table>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {
+                        products?.map((data: Product, index: number) => (
+                          <tr key={index} className="cursor-pointer">
+                            <td onClick={() => handleRowClick(data?.id)}><img src={data?.image} className="icon-shape icon-md" /></td>
+                            <td onClick={() => handleRowClick(data?.id)}>{data?.name}</td>
+                            <td className='text-start' onClick={() => handleRowClick(data?.id)}>{data?.productCategory?.name}</td>
+                            <td className='text-center' onClick={() => handleRowClick(data?.id)}>$ {data?.listPrice}</td>
+                            <td className='text-center'>{data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Deactive</span>}</td>
+                            {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
+                              <td className='text-center'>
+                                <div className="dropdown">
+                                  <a className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i className="feather-icon icon-more-vertical fs-5" />
+                                  </a>
+                                  <ul className="dropdown-menu" onClick={() => handleUpdate(data)} >
+                                    <li><button type="button" className="dropdown-item"><i className="bi bi-pencil me-3"/>Edit</button></li>
+                                  </ul>
+                                </div>
+                              </td>
+                            }
+                          </tr>
+                        ))
+                      }
+                    </tbody>
+                  </table>
                 </div>
               </div>
               {!search &&
