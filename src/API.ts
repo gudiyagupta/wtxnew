@@ -173,6 +173,8 @@ export type Seller = {
   documents?: string | null,
   rating?: number | null,
   bank?: string | null,
+  age?: number | null,
+  gender?: Gender | null,
   products?: ModelProductConnection | null,
   orders?: ModelOrderConnection | null,
   users?: ModelSellerUserConnection | null,
@@ -181,6 +183,13 @@ export type Seller = {
   createdAt: string,
   updatedAt: string,
 };
+
+export enum Gender {
+  MALE = "MALE",
+  FEMALE = "FEMALE",
+  OTHER = "OTHER",
+}
+
 
 export type ModelOrderConnection = {
   __typename: "ModelOrderConnection",
@@ -203,6 +212,7 @@ export type Order = {
   deliveryTotal?: number | null,
   subTotal?: number | null,
   total?: number | null,
+  reason?: string | null,
   pickupAddress?: string | null,
   billingAddress?: string | null,
   deliveryAddress?: string | null,
@@ -211,8 +221,12 @@ export type Order = {
   changeLog?: string | null,
   shipmentDetails?: string | null,
   payments?: string | null,
-  paymentIntentId?: string | null,
   orderDate: string,
+  paymentIntentId?: string | null,
+  extCarrierId?: string | null,
+  serviceCode?: string | null,
+  extShipmentId?: string | null,
+  rateId?: string | null,
   specialInstructions?: string | null,
   deliveryInstructions?: string | null,
   createdAt: string,
@@ -239,6 +253,8 @@ export type Buyer = {
   categories?: Array< string | null > | null,
   cart?: Cart | null,
   rating?: number | null,
+  age?: number | null,
+  gender?: Gender | null,
   orders?: ModelOrderConnection | null,
   users?: ModelBuyerUserConnection | null,
   chats?: ModelChatConnection | null,
@@ -383,6 +399,7 @@ export type Notification = {
   senderId: string,
   sender?: User | null,
   title?: string | null,
+  meta?: string | null,
   message?: string | null,
   sent: boolean,
   read: boolean,
@@ -413,6 +430,7 @@ export type ProductFeedback = {
   buyerUser?: BuyerUser | null,
   seller?: Seller | null,
   comment?: string | null,
+  isVerified?: boolean | null,
   rating?: number | null,
   media?: Array< string | null > | null,
   createdAt: string,
@@ -446,7 +464,9 @@ export type Message = {
   chatId: string,
   chat?: Chat | null,
   sellerId?: string | null,
+  seller?: Seller | null,
   buyerId?: string | null,
+  buyer?: Buyer | null,
   parentMessage?: Message | null,
   sender: User,
   content?: string | null,
@@ -469,6 +489,9 @@ export enum OrderStatus {
   READY_FOR_PICKUP = "READY_FOR_PICKUP",
   IN_TRANSIT = "IN_TRANSIT",
   DELIVERED = "DELIVERED",
+  CANCEL_REQUESTED = "CANCEL_REQUESTED",
+  CANCEL_ACCEPTED = "CANCEL_ACCEPTED",
+  CANCEL_REJECTED = "CANCEL_REJECTED",
   RETURN_REQUESTED = "RETURN_REQUESTED",
   RETURN_ACCEPTED = "RETURN_ACCEPTED",
   RETURN_REJECTED = "RETURN_REJECTED",
@@ -559,6 +582,7 @@ export type CreateOrderInput = {
   deliveryTotal?: number | null,
   subTotal?: number | null,
   total?: number | null,
+  reason?: string | null,
   pickupAddress?: string | null,
   billingAddress?: string | null,
   deliveryAddress?: string | null,
@@ -567,8 +591,12 @@ export type CreateOrderInput = {
   changeLog?: string | null,
   shipmentDetails?: string | null,
   payments?: string | null,
-  paymentIntentId?: string | null,
   orderDate: string,
+  paymentIntentId?: string | null,
+  extCarrierId?: string | null,
+  serviceCode?: string | null,
+  extShipmentId?: string | null,
+  rateId?: string | null,
   specialInstructions?: string | null,
   deliveryInstructions?: string | null,
 };
@@ -584,6 +612,7 @@ export type ModelOrderConditionInput = {
   deliveryTotal?: ModelFloatInput | null,
   subTotal?: ModelFloatInput | null,
   total?: ModelFloatInput | null,
+  reason?: ModelStringInput | null,
   pickupAddress?: ModelStringInput | null,
   billingAddress?: ModelStringInput | null,
   deliveryAddress?: ModelStringInput | null,
@@ -592,8 +621,12 @@ export type ModelOrderConditionInput = {
   changeLog?: ModelStringInput | null,
   shipmentDetails?: ModelStringInput | null,
   payments?: ModelStringInput | null,
-  paymentIntentId?: ModelStringInput | null,
   orderDate?: ModelStringInput | null,
+  paymentIntentId?: ModelStringInput | null,
+  extCarrierId?: ModelStringInput | null,
+  serviceCode?: ModelStringInput | null,
+  extShipmentId?: ModelStringInput | null,
+  rateId?: ModelStringInput | null,
   specialInstructions?: ModelStringInput | null,
   deliveryInstructions?: ModelStringInput | null,
   and?: Array< ModelOrderConditionInput | null > | null,
@@ -647,6 +680,7 @@ export type UpdateOrderInput = {
   deliveryTotal?: number | null,
   subTotal?: number | null,
   total?: number | null,
+  reason?: string | null,
   pickupAddress?: string | null,
   billingAddress?: string | null,
   deliveryAddress?: string | null,
@@ -655,8 +689,12 @@ export type UpdateOrderInput = {
   changeLog?: string | null,
   shipmentDetails?: string | null,
   payments?: string | null,
-  paymentIntentId?: string | null,
   orderDate?: string | null,
+  paymentIntentId?: string | null,
+  extCarrierId?: string | null,
+  serviceCode?: string | null,
+  extShipmentId?: string | null,
+  rateId?: string | null,
   specialInstructions?: string | null,
   deliveryInstructions?: string | null,
 };
@@ -722,6 +760,8 @@ export type CreateBuyerInput = {
   documents?: string | null,
   categories?: Array< string | null > | null,
   rating?: number | null,
+  age?: number | null,
+  gender?: Gender | null,
   buyerCartId?: string | null,
 };
 
@@ -742,6 +782,8 @@ export type ModelBuyerConditionInput = {
   documents?: ModelStringInput | null,
   categories?: ModelStringInput | null,
   rating?: ModelFloatInput | null,
+  age?: ModelIntInput | null,
+  gender?: ModelGenderInput | null,
   and?: Array< ModelBuyerConditionInput | null > | null,
   or?: Array< ModelBuyerConditionInput | null > | null,
   not?: ModelBuyerConditionInput | null,
@@ -751,6 +793,11 @@ export type ModelBuyerConditionInput = {
 export type ModelBuyerTypeInput = {
   eq?: BuyerType | null,
   ne?: BuyerType | null,
+};
+
+export type ModelGenderInput = {
+  eq?: Gender | null,
+  ne?: Gender | null,
 };
 
 export type UpdateBuyerInput = {
@@ -771,6 +818,8 @@ export type UpdateBuyerInput = {
   documents?: string | null,
   categories?: Array< string | null > | null,
   rating?: number | null,
+  age?: number | null,
+  gender?: Gender | null,
   buyerCartId?: string | null,
 };
 
@@ -795,6 +844,8 @@ export type CreateSellerInput = {
   documents?: string | null,
   rating?: number | null,
   bank?: string | null,
+  age?: number | null,
+  gender?: Gender | null,
 };
 
 export type ModelSellerConditionInput = {
@@ -813,6 +864,8 @@ export type ModelSellerConditionInput = {
   documents?: ModelStringInput | null,
   rating?: ModelFloatInput | null,
   bank?: ModelStringInput | null,
+  age?: ModelIntInput | null,
+  gender?: ModelGenderInput | null,
   and?: Array< ModelSellerConditionInput | null > | null,
   or?: Array< ModelSellerConditionInput | null > | null,
   not?: ModelSellerConditionInput | null,
@@ -835,6 +888,8 @@ export type UpdateSellerInput = {
   documents?: string | null,
   rating?: number | null,
   bank?: string | null,
+  age?: number | null,
+  gender?: Gender | null,
 };
 
 export type DeleteSellerInput = {
@@ -935,6 +990,7 @@ export type CreateProductFeedbackInput = {
   productId: string,
   buyerUserId: string,
   comment?: string | null,
+  isVerified?: boolean | null,
   rating?: number | null,
   media?: Array< string | null > | null,
   productFeedbackSellerId?: string | null,
@@ -944,6 +1000,7 @@ export type ModelProductFeedbackConditionInput = {
   productId?: ModelIDInput | null,
   buyerUserId?: ModelIDInput | null,
   comment?: ModelStringInput | null,
+  isVerified?: ModelBooleanInput | null,
   rating?: ModelIntInput | null,
   media?: ModelStringInput | null,
   and?: Array< ModelProductFeedbackConditionInput | null > | null,
@@ -957,6 +1014,7 @@ export type UpdateProductFeedbackInput = {
   productId?: string | null,
   buyerUserId?: string | null,
   comment?: string | null,
+  isVerified?: boolean | null,
   rating?: number | null,
   media?: Array< string | null > | null,
   productFeedbackSellerId?: string | null,
@@ -1118,6 +1176,7 @@ export type CreateNotificationInput = {
   app?: App | null,
   senderId: string,
   title?: string | null,
+  meta?: string | null,
   message?: string | null,
   sent: boolean,
   read: boolean,
@@ -1131,6 +1190,7 @@ export type ModelNotificationConditionInput = {
   app?: ModelAppInput | null,
   senderId?: ModelIDInput | null,
   title?: ModelStringInput | null,
+  meta?: ModelStringInput | null,
   message?: ModelStringInput | null,
   sent?: ModelBooleanInput | null,
   read?: ModelBooleanInput | null,
@@ -1153,6 +1213,7 @@ export type UpdateNotificationInput = {
   app?: App | null,
   senderId?: string | null,
   title?: string | null,
+  meta?: string | null,
   message?: string | null,
   sent?: boolean | null,
   read?: boolean | null,
@@ -1230,23 +1291,6 @@ export type UpdateMessageInput = {
 
 export type DeleteMessageInput = {
   id: string,
-};
-
-export type ModelProductCategoryFilterInput = {
-  id?: ModelIDInput | null,
-  productType?: ModelProductTypeInput | null,
-  name?: ModelStringInput | null,
-  image?: ModelStringInput | null,
-  active?: ModelBooleanInput | null,
-  and?: Array< ModelProductCategoryFilterInput | null > | null,
-  or?: Array< ModelProductCategoryFilterInput | null > | null,
-  not?: ModelProductCategoryFilterInput | null,
-};
-
-export type ModelProductCategoryConnection = {
-  __typename: "ModelProductCategoryConnection",
-  items:  Array<ProductCategory | null >,
-  nextToken?: string | null,
 };
 
 export type SearchableProductCategoryFilterInput = {
@@ -1381,23 +1425,6 @@ export type SearchableAggregateBucketResultItem = {
   doc_count: number,
 };
 
-export type ModelProductSubCategoryFilterInput = {
-  id?: ModelIDInput | null,
-  name?: ModelStringInput | null,
-  image?: ModelStringInput | null,
-  active?: ModelBooleanInput | null,
-  productCategoryId?: ModelIDInput | null,
-  and?: Array< ModelProductSubCategoryFilterInput | null > | null,
-  or?: Array< ModelProductSubCategoryFilterInput | null > | null,
-  not?: ModelProductSubCategoryFilterInput | null,
-};
-
-export enum ModelSortDirection {
-  ASC = "ASC",
-  DESC = "DESC",
-}
-
-
 export type SearchableProductSubCategoryFilterInput = {
   id?: SearchableIDFilterInput | null,
   name?: SearchableStringFilterInput | null,
@@ -1452,35 +1479,6 @@ export type SearchableProductSubCategoryConnection = {
   aggregateItems:  Array<SearchableAggregateResult | null >,
 };
 
-export type ModelOrderFilterInput = {
-  id?: ModelIDInput | null,
-  code?: ModelStringInput | null,
-  items?: ModelStringInput | null,
-  rating?: ModelIntInput | null,
-  buyerId?: ModelIDInput | null,
-  sellerId?: ModelIDInput | null,
-  userId?: ModelStringInput | null,
-  taxTotal?: ModelFloatInput | null,
-  deliveryTotal?: ModelFloatInput | null,
-  subTotal?: ModelFloatInput | null,
-  total?: ModelFloatInput | null,
-  pickupAddress?: ModelStringInput | null,
-  billingAddress?: ModelStringInput | null,
-  deliveryAddress?: ModelStringInput | null,
-  orderStatus?: ModelOrderStatusInput | null,
-  paymentStatus?: ModelPaymentStatusInput | null,
-  changeLog?: ModelStringInput | null,
-  shipmentDetails?: ModelStringInput | null,
-  payments?: ModelStringInput | null,
-  paymentIntentId?: ModelStringInput | null,
-  orderDate?: ModelStringInput | null,
-  specialInstructions?: ModelStringInput | null,
-  deliveryInstructions?: ModelStringInput | null,
-  and?: Array< ModelOrderFilterInput | null > | null,
-  or?: Array< ModelOrderFilterInput | null > | null,
-  not?: ModelOrderFilterInput | null,
-};
-
 export type SearchableOrderFilterInput = {
   id?: SearchableIDFilterInput | null,
   code?: SearchableStringFilterInput | null,
@@ -1493,14 +1491,19 @@ export type SearchableOrderFilterInput = {
   deliveryTotal?: SearchableFloatFilterInput | null,
   subTotal?: SearchableFloatFilterInput | null,
   total?: SearchableFloatFilterInput | null,
+  reason?: SearchableStringFilterInput | null,
   pickupAddress?: SearchableStringFilterInput | null,
   billingAddress?: SearchableStringFilterInput | null,
   deliveryAddress?: SearchableStringFilterInput | null,
   changeLog?: SearchableStringFilterInput | null,
   shipmentDetails?: SearchableStringFilterInput | null,
   payments?: SearchableStringFilterInput | null,
-  paymentIntentId?: SearchableStringFilterInput | null,
   orderDate?: SearchableStringFilterInput | null,
+  paymentIntentId?: SearchableStringFilterInput | null,
+  extCarrierId?: SearchableStringFilterInput | null,
+  serviceCode?: SearchableStringFilterInput | null,
+  extShipmentId?: SearchableStringFilterInput | null,
+  rateId?: SearchableStringFilterInput | null,
   specialInstructions?: SearchableStringFilterInput | null,
   deliveryInstructions?: SearchableStringFilterInput | null,
   createdAt?: SearchableStringFilterInput | null,
@@ -1549,14 +1552,19 @@ export enum SearchableOrderSortableFields {
   deliveryTotal = "deliveryTotal",
   subTotal = "subTotal",
   total = "total",
+  reason = "reason",
   pickupAddress = "pickupAddress",
   billingAddress = "billingAddress",
   deliveryAddress = "deliveryAddress",
   changeLog = "changeLog",
   shipmentDetails = "shipmentDetails",
   payments = "payments",
-  paymentIntentId = "paymentIntentId",
   orderDate = "orderDate",
+  paymentIntentId = "paymentIntentId",
+  extCarrierId = "extCarrierId",
+  serviceCode = "serviceCode",
+  extShipmentId = "extShipmentId",
+  rateId = "rateId",
   specialInstructions = "specialInstructions",
   deliveryInstructions = "deliveryInstructions",
   createdAt = "createdAt",
@@ -1582,6 +1590,7 @@ export enum SearchableOrderAggregateField {
   deliveryTotal = "deliveryTotal",
   subTotal = "subTotal",
   total = "total",
+  reason = "reason",
   pickupAddress = "pickupAddress",
   billingAddress = "billingAddress",
   deliveryAddress = "deliveryAddress",
@@ -1590,8 +1599,12 @@ export enum SearchableOrderAggregateField {
   changeLog = "changeLog",
   shipmentDetails = "shipmentDetails",
   payments = "payments",
-  paymentIntentId = "paymentIntentId",
   orderDate = "orderDate",
+  paymentIntentId = "paymentIntentId",
+  extCarrierId = "extCarrierId",
+  serviceCode = "serviceCode",
+  extShipmentId = "extShipmentId",
+  rateId = "rateId",
   specialInstructions = "specialInstructions",
   deliveryInstructions = "deliveryInstructions",
   createdAt = "createdAt",
@@ -1605,56 +1618,6 @@ export type SearchableOrderConnection = {
   nextToken?: string | null,
   total?: number | null,
   aggregateItems:  Array<SearchableAggregateResult | null >,
-};
-
-export type ModelCartFilterInput = {
-  id?: ModelIDInput | null,
-  items?: ModelStringInput | null,
-  subTotal?: ModelFloatInput | null,
-  taxTotal?: ModelFloatInput | null,
-  deliveryTotal?: ModelFloatInput | null,
-  total?: ModelFloatInput | null,
-  lock?: ModelBooleanInput | null,
-  and?: Array< ModelCartFilterInput | null > | null,
-  or?: Array< ModelCartFilterInput | null > | null,
-  not?: ModelCartFilterInput | null,
-  cartBuyerId?: ModelIDInput | null,
-};
-
-export type ModelCartConnection = {
-  __typename: "ModelCartConnection",
-  items:  Array<Cart | null >,
-  nextToken?: string | null,
-};
-
-export type ModelBuyerFilterInput = {
-  id?: ModelIDInput | null,
-  buyerType?: ModelBuyerTypeInput | null,
-  name?: ModelStringInput | null,
-  profile?: ModelStringInput | null,
-  image?: ModelStringInput | null,
-  taxId?: ModelStringInput | null,
-  active?: ModelBooleanInput | null,
-  verified?: ModelBooleanInput | null,
-  phone?: ModelStringInput | null,
-  email?: ModelStringInput | null,
-  website?: ModelStringInput | null,
-  address?: ModelStringInput | null,
-  attributes?: ModelStringInput | null,
-  images?: ModelStringInput | null,
-  documents?: ModelStringInput | null,
-  categories?: ModelStringInput | null,
-  rating?: ModelFloatInput | null,
-  and?: Array< ModelBuyerFilterInput | null > | null,
-  or?: Array< ModelBuyerFilterInput | null > | null,
-  not?: ModelBuyerFilterInput | null,
-  buyerCartId?: ModelIDInput | null,
-};
-
-export type ModelBuyerConnection = {
-  __typename: "ModelBuyerConnection",
-  items:  Array<Buyer | null >,
-  nextToken?: string | null,
 };
 
 export type SearchableBuyerFilterInput = {
@@ -1674,10 +1637,12 @@ export type SearchableBuyerFilterInput = {
   documents?: SearchableStringFilterInput | null,
   categories?: SearchableStringFilterInput | null,
   rating?: SearchableFloatFilterInput | null,
+  age?: SearchableIntFilterInput | null,
   createdAt?: SearchableStringFilterInput | null,
   updatedAt?: SearchableStringFilterInput | null,
   buyerCartId?: SearchableIDFilterInput | null,
   buyerType?: SearchableStringFilterInput | null,
+  gender?: SearchableStringFilterInput | null,
   and?: Array< SearchableBuyerFilterInput | null > | null,
   or?: Array< SearchableBuyerFilterInput | null > | null,
   not?: SearchableBuyerFilterInput | null,
@@ -1705,6 +1670,7 @@ export enum SearchableBuyerSortableFields {
   documents = "documents",
   categories = "categories",
   rating = "rating",
+  age = "age",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
   buyerCartId = "buyerCartId",
@@ -1735,6 +1701,8 @@ export enum SearchableBuyerAggregateField {
   documents = "documents",
   categories = "categories",
   rating = "rating",
+  age = "age",
+  gender = "gender",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
   buyerCartId = "buyerCartId",
@@ -1747,34 +1715,6 @@ export type SearchableBuyerConnection = {
   nextToken?: string | null,
   total?: number | null,
   aggregateItems:  Array<SearchableAggregateResult | null >,
-};
-
-export type ModelSellerFilterInput = {
-  id?: ModelIDInput | null,
-  name?: ModelStringInput | null,
-  profile?: ModelStringInput | null,
-  image?: ModelStringInput | null,
-  taxId?: ModelStringInput | null,
-  active?: ModelBooleanInput | null,
-  verified?: ModelBooleanInput | null,
-  phone?: ModelStringInput | null,
-  email?: ModelStringInput | null,
-  website?: ModelStringInput | null,
-  address?: ModelStringInput | null,
-  attributes?: ModelStringInput | null,
-  images?: ModelStringInput | null,
-  documents?: ModelStringInput | null,
-  rating?: ModelFloatInput | null,
-  bank?: ModelStringInput | null,
-  and?: Array< ModelSellerFilterInput | null > | null,
-  or?: Array< ModelSellerFilterInput | null > | null,
-  not?: ModelSellerFilterInput | null,
-};
-
-export type ModelSellerConnection = {
-  __typename: "ModelSellerConnection",
-  items:  Array<Seller | null >,
-  nextToken?: string | null,
 };
 
 export type SearchableSellerFilterInput = {
@@ -1794,8 +1734,10 @@ export type SearchableSellerFilterInput = {
   documents?: SearchableStringFilterInput | null,
   rating?: SearchableFloatFilterInput | null,
   bank?: SearchableStringFilterInput | null,
+  age?: SearchableIntFilterInput | null,
   createdAt?: SearchableStringFilterInput | null,
   updatedAt?: SearchableStringFilterInput | null,
+  gender?: SearchableStringFilterInput | null,
   and?: Array< SearchableSellerFilterInput | null > | null,
   or?: Array< SearchableSellerFilterInput | null > | null,
   not?: SearchableSellerFilterInput | null,
@@ -1823,6 +1765,7 @@ export enum SearchableSellerSortableFields {
   documents = "documents",
   rating = "rating",
   bank = "bank",
+  age = "age",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
 }
@@ -1851,6 +1794,8 @@ export enum SearchableSellerAggregateField {
   documents = "documents",
   rating = "rating",
   bank = "bank",
+  age = "age",
+  gender = "gender",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
 }
@@ -1862,35 +1807,6 @@ export type SearchableSellerConnection = {
   nextToken?: string | null,
   total?: number | null,
   aggregateItems:  Array<SearchableAggregateResult | null >,
-};
-
-export type ModelProductFilterInput = {
-  id?: ModelIDInput | null,
-  name?: ModelStringInput | null,
-  description?: ModelStringInput | null,
-  image?: ModelStringInput | null,
-  images?: ModelStringInput | null,
-  documents?: ModelStringInput | null,
-  listPrice?: ModelFloatInput | null,
-  unitPrice?: ModelFloatInput | null,
-  tierPrice?: ModelStringInput | null,
-  unitType?: ModelUnitTypeInput | null,
-  taxCategoryId?: ModelStringInput | null,
-  attributes?: ModelStringInput | null,
-  weight?: ModelFloatInput | null,
-  active?: ModelBooleanInput | null,
-  verified?: ModelBooleanInput | null,
-  taxExempt?: ModelBooleanInput | null,
-  keywords?: ModelStringInput | null,
-  leadTime?: ModelStringInput | null,
-  rating?: ModelFloatInput | null,
-  stock?: ModelIntInput | null,
-  sellerId?: ModelIDInput | null,
-  productCategoryId?: ModelIDInput | null,
-  productSubCategoryId?: ModelIDInput | null,
-  and?: Array< ModelProductFilterInput | null > | null,
-  or?: Array< ModelProductFilterInput | null > | null,
-  not?: ModelProductFilterInput | null,
 };
 
 export type SearchableProductFilterInput = {
@@ -2000,24 +1916,12 @@ export type SearchableProductConnection = {
   aggregateItems:  Array<SearchableAggregateResult | null >,
 };
 
-export type ModelProductFeedbackFilterInput = {
-  id?: ModelIDInput | null,
-  productId?: ModelIDInput | null,
-  buyerUserId?: ModelIDInput | null,
-  comment?: ModelStringInput | null,
-  rating?: ModelIntInput | null,
-  media?: ModelStringInput | null,
-  and?: Array< ModelProductFeedbackFilterInput | null > | null,
-  or?: Array< ModelProductFeedbackFilterInput | null > | null,
-  not?: ModelProductFeedbackFilterInput | null,
-  productFeedbackSellerId?: ModelIDInput | null,
-};
-
 export type SearchableProductFeedbackFilterInput = {
   id?: SearchableIDFilterInput | null,
   productId?: SearchableIDFilterInput | null,
   buyerUserId?: SearchableIDFilterInput | null,
   comment?: SearchableStringFilterInput | null,
+  isVerified?: SearchableBooleanFilterInput | null,
   rating?: SearchableIntFilterInput | null,
   media?: SearchableStringFilterInput | null,
   createdAt?: SearchableStringFilterInput | null,
@@ -2038,6 +1942,7 @@ export enum SearchableProductFeedbackSortableFields {
   productId = "productId",
   buyerUserId = "buyerUserId",
   comment = "comment",
+  isVerified = "isVerified",
   rating = "rating",
   media = "media",
   createdAt = "createdAt",
@@ -2057,6 +1962,7 @@ export enum SearchableProductFeedbackAggregateField {
   productId = "productId",
   buyerUserId = "buyerUserId",
   comment = "comment",
+  isVerified = "isVerified",
   rating = "rating",
   media = "media",
   createdAt = "createdAt",
@@ -2071,25 +1977,6 @@ export type SearchableProductFeedbackConnection = {
   nextToken?: string | null,
   total?: number | null,
   aggregateItems:  Array<SearchableAggregateResult | null >,
-};
-
-export type ModelUserFilterInput = {
-  id?: ModelIDInput | null,
-  name?: ModelStringInput | null,
-  photo?: ModelStringInput | null,
-  phone?: ModelStringInput | null,
-  email?: ModelStringInput | null,
-  role?: ModelRoleInput | null,
-  deleted?: ModelBooleanInput | null,
-  and?: Array< ModelUserFilterInput | null > | null,
-  or?: Array< ModelUserFilterInput | null > | null,
-  not?: ModelUserFilterInput | null,
-};
-
-export type ModelUserConnection = {
-  __typename: "ModelUserConnection",
-  items:  Array<User | null >,
-  nextToken?: string | null,
 };
 
 export type SearchableUserFilterInput = {
@@ -2151,77 +2038,6 @@ export type SearchableUserConnection = {
   aggregateItems:  Array<SearchableAggregateResult | null >,
 };
 
-export type ModelSellerUserFilterInput = {
-  id?: ModelIDInput | null,
-  sellerId?: ModelIDInput | null,
-  userId?: ModelIDInput | null,
-  role?: ModelRoleInput | null,
-  and?: Array< ModelSellerUserFilterInput | null > | null,
-  or?: Array< ModelSellerUserFilterInput | null > | null,
-  not?: ModelSellerUserFilterInput | null,
-};
-
-export type ModelBuyerUserFilterInput = {
-  id?: ModelIDInput | null,
-  buyerId?: ModelIDInput | null,
-  userId?: ModelIDInput | null,
-  role?: ModelRoleInput | null,
-  and?: Array< ModelBuyerUserFilterInput | null > | null,
-  or?: Array< ModelBuyerUserFilterInput | null > | null,
-  not?: ModelBuyerUserFilterInput | null,
-};
-
-export type ModelUserDeviceFilterInput = {
-  id?: ModelIDInput | null,
-  userId?: ModelIDInput | null,
-  type?: ModelDeviceTypeInput | null,
-  app?: ModelAppInput | null,
-  name?: ModelStringInput | null,
-  meta?: ModelStringInput | null,
-  token?: ModelStringInput | null,
-  arn?: ModelStringInput | null,
-  and?: Array< ModelUserDeviceFilterInput | null > | null,
-  or?: Array< ModelUserDeviceFilterInput | null > | null,
-  not?: ModelUserDeviceFilterInput | null,
-};
-
-export type ModelNotificationFilterInput = {
-  id?: ModelIDInput | null,
-  userId?: ModelIDInput | null,
-  type?: ModelNotificationTypeInput | null,
-  typeId?: ModelStringInput | null,
-  app?: ModelAppInput | null,
-  senderId?: ModelIDInput | null,
-  title?: ModelStringInput | null,
-  message?: ModelStringInput | null,
-  sent?: ModelBooleanInput | null,
-  read?: ModelBooleanInput | null,
-  createdAt?: ModelStringInput | null,
-  and?: Array< ModelNotificationFilterInput | null > | null,
-  or?: Array< ModelNotificationFilterInput | null > | null,
-  not?: ModelNotificationFilterInput | null,
-};
-
-export type ModelStringKeyConditionInput = {
-  eq?: string | null,
-  le?: string | null,
-  lt?: string | null,
-  ge?: string | null,
-  gt?: string | null,
-  between?: Array< string | null > | null,
-  beginsWith?: string | null,
-};
-
-export type ModelChatFilterInput = {
-  id?: ModelIDInput | null,
-  buyerId?: ModelIDInput | null,
-  sellerId?: ModelIDInput | null,
-  and?: Array< ModelChatFilterInput | null > | null,
-  or?: Array< ModelChatFilterInput | null > | null,
-  not?: ModelChatFilterInput | null,
-  chatMessageId?: ModelIDInput | null,
-};
-
 export type SearchableChatFilterInput = {
   id?: SearchableIDFilterInput | null,
   buyerId?: SearchableIDFilterInput | null,
@@ -2271,21 +2087,6 @@ export type SearchableChatConnection = {
   nextToken?: string | null,
   total?: number | null,
   aggregateItems:  Array<SearchableAggregateResult | null >,
-};
-
-export type ModelMessageFilterInput = {
-  id?: ModelIDInput | null,
-  chatId?: ModelIDInput | null,
-  sellerId?: ModelIDInput | null,
-  buyerId?: ModelIDInput | null,
-  content?: ModelStringInput | null,
-  media?: ModelStringInput | null,
-  readBy?: ModelIDInput | null,
-  and?: Array< ModelMessageFilterInput | null > | null,
-  or?: Array< ModelMessageFilterInput | null > | null,
-  not?: ModelMessageFilterInput | null,
-  messageParentMessageId?: ModelIDInput | null,
-  messageSenderId?: ModelIDInput | null,
 };
 
 export type SearchableMessageFilterInput = {
@@ -2354,6 +2155,305 @@ export type SearchableMessageConnection = {
   aggregateItems:  Array<SearchableAggregateResult | null >,
 };
 
+export type ModelProductCategoryFilterInput = {
+  id?: ModelIDInput | null,
+  productType?: ModelProductTypeInput | null,
+  name?: ModelStringInput | null,
+  image?: ModelStringInput | null,
+  active?: ModelBooleanInput | null,
+  and?: Array< ModelProductCategoryFilterInput | null > | null,
+  or?: Array< ModelProductCategoryFilterInput | null > | null,
+  not?: ModelProductCategoryFilterInput | null,
+};
+
+export type ModelProductCategoryConnection = {
+  __typename: "ModelProductCategoryConnection",
+  items:  Array<ProductCategory | null >,
+  nextToken?: string | null,
+};
+
+export type ModelProductSubCategoryFilterInput = {
+  id?: ModelIDInput | null,
+  name?: ModelStringInput | null,
+  image?: ModelStringInput | null,
+  active?: ModelBooleanInput | null,
+  productCategoryId?: ModelIDInput | null,
+  and?: Array< ModelProductSubCategoryFilterInput | null > | null,
+  or?: Array< ModelProductSubCategoryFilterInput | null > | null,
+  not?: ModelProductSubCategoryFilterInput | null,
+};
+
+export type ModelOrderFilterInput = {
+  id?: ModelIDInput | null,
+  code?: ModelStringInput | null,
+  items?: ModelStringInput | null,
+  rating?: ModelIntInput | null,
+  buyerId?: ModelIDInput | null,
+  sellerId?: ModelIDInput | null,
+  userId?: ModelStringInput | null,
+  taxTotal?: ModelFloatInput | null,
+  deliveryTotal?: ModelFloatInput | null,
+  subTotal?: ModelFloatInput | null,
+  total?: ModelFloatInput | null,
+  reason?: ModelStringInput | null,
+  pickupAddress?: ModelStringInput | null,
+  billingAddress?: ModelStringInput | null,
+  deliveryAddress?: ModelStringInput | null,
+  orderStatus?: ModelOrderStatusInput | null,
+  paymentStatus?: ModelPaymentStatusInput | null,
+  changeLog?: ModelStringInput | null,
+  shipmentDetails?: ModelStringInput | null,
+  payments?: ModelStringInput | null,
+  orderDate?: ModelStringInput | null,
+  paymentIntentId?: ModelStringInput | null,
+  extCarrierId?: ModelStringInput | null,
+  serviceCode?: ModelStringInput | null,
+  extShipmentId?: ModelStringInput | null,
+  rateId?: ModelStringInput | null,
+  specialInstructions?: ModelStringInput | null,
+  deliveryInstructions?: ModelStringInput | null,
+  and?: Array< ModelOrderFilterInput | null > | null,
+  or?: Array< ModelOrderFilterInput | null > | null,
+  not?: ModelOrderFilterInput | null,
+};
+
+export type ModelCartFilterInput = {
+  id?: ModelIDInput | null,
+  items?: ModelStringInput | null,
+  subTotal?: ModelFloatInput | null,
+  taxTotal?: ModelFloatInput | null,
+  deliveryTotal?: ModelFloatInput | null,
+  total?: ModelFloatInput | null,
+  lock?: ModelBooleanInput | null,
+  and?: Array< ModelCartFilterInput | null > | null,
+  or?: Array< ModelCartFilterInput | null > | null,
+  not?: ModelCartFilterInput | null,
+  cartBuyerId?: ModelIDInput | null,
+};
+
+export type ModelCartConnection = {
+  __typename: "ModelCartConnection",
+  items:  Array<Cart | null >,
+  nextToken?: string | null,
+};
+
+export type ModelBuyerFilterInput = {
+  id?: ModelIDInput | null,
+  buyerType?: ModelBuyerTypeInput | null,
+  name?: ModelStringInput | null,
+  profile?: ModelStringInput | null,
+  image?: ModelStringInput | null,
+  taxId?: ModelStringInput | null,
+  active?: ModelBooleanInput | null,
+  verified?: ModelBooleanInput | null,
+  phone?: ModelStringInput | null,
+  email?: ModelStringInput | null,
+  website?: ModelStringInput | null,
+  address?: ModelStringInput | null,
+  attributes?: ModelStringInput | null,
+  images?: ModelStringInput | null,
+  documents?: ModelStringInput | null,
+  categories?: ModelStringInput | null,
+  rating?: ModelFloatInput | null,
+  age?: ModelIntInput | null,
+  gender?: ModelGenderInput | null,
+  and?: Array< ModelBuyerFilterInput | null > | null,
+  or?: Array< ModelBuyerFilterInput | null > | null,
+  not?: ModelBuyerFilterInput | null,
+  buyerCartId?: ModelIDInput | null,
+};
+
+export type ModelBuyerConnection = {
+  __typename: "ModelBuyerConnection",
+  items:  Array<Buyer | null >,
+  nextToken?: string | null,
+};
+
+export type ModelSellerFilterInput = {
+  id?: ModelIDInput | null,
+  name?: ModelStringInput | null,
+  profile?: ModelStringInput | null,
+  image?: ModelStringInput | null,
+  taxId?: ModelStringInput | null,
+  active?: ModelBooleanInput | null,
+  verified?: ModelBooleanInput | null,
+  phone?: ModelStringInput | null,
+  email?: ModelStringInput | null,
+  website?: ModelStringInput | null,
+  address?: ModelStringInput | null,
+  attributes?: ModelStringInput | null,
+  images?: ModelStringInput | null,
+  documents?: ModelStringInput | null,
+  rating?: ModelFloatInput | null,
+  bank?: ModelStringInput | null,
+  age?: ModelIntInput | null,
+  gender?: ModelGenderInput | null,
+  and?: Array< ModelSellerFilterInput | null > | null,
+  or?: Array< ModelSellerFilterInput | null > | null,
+  not?: ModelSellerFilterInput | null,
+};
+
+export type ModelSellerConnection = {
+  __typename: "ModelSellerConnection",
+  items:  Array<Seller | null >,
+  nextToken?: string | null,
+};
+
+export type ModelProductFilterInput = {
+  id?: ModelIDInput | null,
+  name?: ModelStringInput | null,
+  description?: ModelStringInput | null,
+  image?: ModelStringInput | null,
+  images?: ModelStringInput | null,
+  documents?: ModelStringInput | null,
+  listPrice?: ModelFloatInput | null,
+  unitPrice?: ModelFloatInput | null,
+  tierPrice?: ModelStringInput | null,
+  unitType?: ModelUnitTypeInput | null,
+  taxCategoryId?: ModelStringInput | null,
+  attributes?: ModelStringInput | null,
+  weight?: ModelFloatInput | null,
+  active?: ModelBooleanInput | null,
+  verified?: ModelBooleanInput | null,
+  taxExempt?: ModelBooleanInput | null,
+  keywords?: ModelStringInput | null,
+  leadTime?: ModelStringInput | null,
+  rating?: ModelFloatInput | null,
+  stock?: ModelIntInput | null,
+  sellerId?: ModelIDInput | null,
+  productCategoryId?: ModelIDInput | null,
+  productSubCategoryId?: ModelIDInput | null,
+  and?: Array< ModelProductFilterInput | null > | null,
+  or?: Array< ModelProductFilterInput | null > | null,
+  not?: ModelProductFilterInput | null,
+};
+
+export type ModelProductFeedbackFilterInput = {
+  id?: ModelIDInput | null,
+  productId?: ModelIDInput | null,
+  buyerUserId?: ModelIDInput | null,
+  comment?: ModelStringInput | null,
+  isVerified?: ModelBooleanInput | null,
+  rating?: ModelIntInput | null,
+  media?: ModelStringInput | null,
+  and?: Array< ModelProductFeedbackFilterInput | null > | null,
+  or?: Array< ModelProductFeedbackFilterInput | null > | null,
+  not?: ModelProductFeedbackFilterInput | null,
+  productFeedbackSellerId?: ModelIDInput | null,
+};
+
+export type ModelUserFilterInput = {
+  id?: ModelIDInput | null,
+  name?: ModelStringInput | null,
+  photo?: ModelStringInput | null,
+  phone?: ModelStringInput | null,
+  email?: ModelStringInput | null,
+  role?: ModelRoleInput | null,
+  deleted?: ModelBooleanInput | null,
+  and?: Array< ModelUserFilterInput | null > | null,
+  or?: Array< ModelUserFilterInput | null > | null,
+  not?: ModelUserFilterInput | null,
+};
+
+export type ModelUserConnection = {
+  __typename: "ModelUserConnection",
+  items:  Array<User | null >,
+  nextToken?: string | null,
+};
+
+export type ModelSellerUserFilterInput = {
+  id?: ModelIDInput | null,
+  sellerId?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
+  role?: ModelRoleInput | null,
+  and?: Array< ModelSellerUserFilterInput | null > | null,
+  or?: Array< ModelSellerUserFilterInput | null > | null,
+  not?: ModelSellerUserFilterInput | null,
+};
+
+export type ModelBuyerUserFilterInput = {
+  id?: ModelIDInput | null,
+  buyerId?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
+  role?: ModelRoleInput | null,
+  and?: Array< ModelBuyerUserFilterInput | null > | null,
+  or?: Array< ModelBuyerUserFilterInput | null > | null,
+  not?: ModelBuyerUserFilterInput | null,
+};
+
+export type ModelUserDeviceFilterInput = {
+  id?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
+  type?: ModelDeviceTypeInput | null,
+  app?: ModelAppInput | null,
+  name?: ModelStringInput | null,
+  meta?: ModelStringInput | null,
+  token?: ModelStringInput | null,
+  arn?: ModelStringInput | null,
+  and?: Array< ModelUserDeviceFilterInput | null > | null,
+  or?: Array< ModelUserDeviceFilterInput | null > | null,
+  not?: ModelUserDeviceFilterInput | null,
+};
+
+export type ModelNotificationFilterInput = {
+  id?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
+  type?: ModelNotificationTypeInput | null,
+  typeId?: ModelStringInput | null,
+  app?: ModelAppInput | null,
+  senderId?: ModelIDInput | null,
+  title?: ModelStringInput | null,
+  meta?: ModelStringInput | null,
+  message?: ModelStringInput | null,
+  sent?: ModelBooleanInput | null,
+  read?: ModelBooleanInput | null,
+  createdAt?: ModelStringInput | null,
+  and?: Array< ModelNotificationFilterInput | null > | null,
+  or?: Array< ModelNotificationFilterInput | null > | null,
+  not?: ModelNotificationFilterInput | null,
+};
+
+export type ModelChatFilterInput = {
+  id?: ModelIDInput | null,
+  buyerId?: ModelIDInput | null,
+  sellerId?: ModelIDInput | null,
+  and?: Array< ModelChatFilterInput | null > | null,
+  or?: Array< ModelChatFilterInput | null > | null,
+  not?: ModelChatFilterInput | null,
+  chatMessageId?: ModelIDInput | null,
+};
+
+export type ModelMessageFilterInput = {
+  id?: ModelIDInput | null,
+  chatId?: ModelIDInput | null,
+  sellerId?: ModelIDInput | null,
+  buyerId?: ModelIDInput | null,
+  content?: ModelStringInput | null,
+  media?: ModelStringInput | null,
+  readBy?: ModelIDInput | null,
+  and?: Array< ModelMessageFilterInput | null > | null,
+  or?: Array< ModelMessageFilterInput | null > | null,
+  not?: ModelMessageFilterInput | null,
+  messageParentMessageId?: ModelIDInput | null,
+  messageSenderId?: ModelIDInput | null,
+};
+
+export enum ModelSortDirection {
+  ASC = "ASC",
+  DESC = "DESC",
+}
+
+
+export type ModelStringKeyConditionInput = {
+  eq?: string | null,
+  le?: string | null,
+  lt?: string | null,
+  ge?: string | null,
+  gt?: string | null,
+  between?: Array< string | null > | null,
+  beginsWith?: string | null,
+};
+
 export type ModelSubscriptionUserDeviceFilterInput = {
   id?: ModelSubscriptionIDInput | null,
   userId?: ModelSubscriptionIDInput | null,
@@ -2405,6 +2505,7 @@ export type ModelSubscriptionNotificationFilterInput = {
   app?: ModelSubscriptionStringInput | null,
   senderId?: ModelSubscriptionIDInput | null,
   title?: ModelSubscriptionStringInput | null,
+  meta?: ModelSubscriptionStringInput | null,
   message?: ModelSubscriptionStringInput | null,
   sent?: ModelSubscriptionBooleanInput | null,
   read?: ModelSubscriptionBooleanInput | null,
@@ -2644,6 +2745,8 @@ export type CreateOrderMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -2667,6 +2770,8 @@ export type CreateOrderMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -2675,6 +2780,7 @@ export type CreateOrderMutation = {
     deliveryTotal?: number | null,
     subTotal?: number | null,
     total?: number | null,
+    reason?: string | null,
     pickupAddress?: string | null,
     billingAddress?: string | null,
     deliveryAddress?: string | null,
@@ -2683,8 +2789,12 @@ export type CreateOrderMutation = {
     changeLog?: string | null,
     shipmentDetails?: string | null,
     payments?: string | null,
-    paymentIntentId?: string | null,
     orderDate: string,
+    paymentIntentId?: string | null,
+    extCarrierId?: string | null,
+    serviceCode?: string | null,
+    extShipmentId?: string | null,
+    rateId?: string | null,
     specialInstructions?: string | null,
     deliveryInstructions?: string | null,
     createdAt: string,
@@ -2724,6 +2834,8 @@ export type UpdateOrderMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -2747,6 +2859,8 @@ export type UpdateOrderMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -2755,6 +2869,7 @@ export type UpdateOrderMutation = {
     deliveryTotal?: number | null,
     subTotal?: number | null,
     total?: number | null,
+    reason?: string | null,
     pickupAddress?: string | null,
     billingAddress?: string | null,
     deliveryAddress?: string | null,
@@ -2763,8 +2878,12 @@ export type UpdateOrderMutation = {
     changeLog?: string | null,
     shipmentDetails?: string | null,
     payments?: string | null,
-    paymentIntentId?: string | null,
     orderDate: string,
+    paymentIntentId?: string | null,
+    extCarrierId?: string | null,
+    serviceCode?: string | null,
+    extShipmentId?: string | null,
+    rateId?: string | null,
     specialInstructions?: string | null,
     deliveryInstructions?: string | null,
     createdAt: string,
@@ -2804,6 +2923,8 @@ export type DeleteOrderMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -2827,6 +2948,8 @@ export type DeleteOrderMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -2835,6 +2958,7 @@ export type DeleteOrderMutation = {
     deliveryTotal?: number | null,
     subTotal?: number | null,
     total?: number | null,
+    reason?: string | null,
     pickupAddress?: string | null,
     billingAddress?: string | null,
     deliveryAddress?: string | null,
@@ -2843,8 +2967,12 @@ export type DeleteOrderMutation = {
     changeLog?: string | null,
     shipmentDetails?: string | null,
     payments?: string | null,
-    paymentIntentId?: string | null,
     orderDate: string,
+    paymentIntentId?: string | null,
+    extCarrierId?: string | null,
+    serviceCode?: string | null,
+    extShipmentId?: string | null,
+    rateId?: string | null,
     specialInstructions?: string | null,
     deliveryInstructions?: string | null,
     createdAt: string,
@@ -2880,6 +3008,8 @@ export type CreateCartMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -2924,6 +3054,8 @@ export type UpdateCartMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -2968,6 +3100,8 @@ export type DeleteCartMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -3022,6 +3156,8 @@ export type CreateBuyerMutation = {
       cartBuyerId?: string | null,
     } | null,
     rating?: number | null,
+    age?: number | null,
+    gender?: Gender | null,
     orders?:  {
       __typename: "ModelOrderConnection",
       nextToken?: string | null,
@@ -3082,6 +3218,8 @@ export type UpdateBuyerMutation = {
       cartBuyerId?: string | null,
     } | null,
     rating?: number | null,
+    age?: number | null,
+    gender?: Gender | null,
     orders?:  {
       __typename: "ModelOrderConnection",
       nextToken?: string | null,
@@ -3142,6 +3280,8 @@ export type DeleteBuyerMutation = {
       cartBuyerId?: string | null,
     } | null,
     rating?: number | null,
+    age?: number | null,
+    gender?: Gender | null,
     orders?:  {
       __typename: "ModelOrderConnection",
       nextToken?: string | null,
@@ -3188,6 +3328,8 @@ export type CreateSellerMutation = {
     documents?: string | null,
     rating?: number | null,
     bank?: string | null,
+    age?: number | null,
+    gender?: Gender | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -3237,6 +3379,8 @@ export type UpdateSellerMutation = {
     documents?: string | null,
     rating?: number | null,
     bank?: string | null,
+    age?: number | null,
+    gender?: Gender | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -3286,6 +3430,8 @@ export type DeleteSellerMutation = {
     documents?: string | null,
     rating?: number | null,
     bank?: string | null,
+    age?: number | null,
+    gender?: Gender | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -3358,6 +3504,8 @@ export type CreateProductMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3439,6 +3587,8 @@ export type UpdateProductMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3520,6 +3670,8 @@ export type DeleteProductMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3620,10 +3772,13 @@ export type CreateProductFeedbackMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
     comment?: string | null,
+    isVerified?: boolean | null,
     rating?: number | null,
     media?: Array< string | null > | null,
     createdAt: string,
@@ -3698,10 +3853,13 @@ export type UpdateProductFeedbackMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
     comment?: string | null,
+    isVerified?: boolean | null,
     rating?: number | null,
     media?: Array< string | null > | null,
     createdAt: string,
@@ -3776,10 +3934,13 @@ export type DeleteProductFeedbackMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
     comment?: string | null,
+    isVerified?: boolean | null,
     rating?: number | null,
     media?: Array< string | null > | null,
     createdAt: string,
@@ -3924,6 +4085,8 @@ export type CreateSellerUserMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3974,6 +4137,8 @@ export type UpdateSellerUserMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4024,6 +4189,8 @@ export type DeleteSellerUserMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4075,6 +4242,8 @@ export type CreateBuyerUserMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -4131,6 +4300,8 @@ export type UpdateBuyerUserMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -4187,6 +4358,8 @@ export type DeleteBuyerUserMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -4304,6 +4477,7 @@ export type CreateNotificationMutation = {
       updatedAt: string,
     } | null,
     title?: string | null,
+    meta?: string | null,
     message?: string | null,
     sent: boolean,
     read: boolean,
@@ -4339,6 +4513,7 @@ export type UpdateNotificationMutation = {
       updatedAt: string,
     } | null,
     title?: string | null,
+    meta?: string | null,
     message?: string | null,
     sent: boolean,
     read: boolean,
@@ -4374,6 +4549,7 @@ export type DeleteNotificationMutation = {
       updatedAt: string,
     } | null,
     title?: string | null,
+    meta?: string | null,
     message?: string | null,
     sent: boolean,
     read: boolean,
@@ -4411,6 +4587,8 @@ export type CreateChatMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -4434,6 +4612,8 @@ export type CreateChatMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4490,6 +4670,8 @@ export type UpdateChatMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -4513,6 +4695,8 @@ export type UpdateChatMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4569,6 +4753,8 @@ export type DeleteChatMutation = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -4592,6 +4778,8 @@ export type DeleteChatMutation = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4639,7 +4827,55 @@ export type CreateMessageMutation = {
       chatMessageId?: string | null,
     } | null,
     sellerId?: string | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     buyerId?: string | null,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
     parentMessage?:  {
       __typename: "Message",
       id: string,
@@ -4696,7 +4932,55 @@ export type UpdateMessageMutation = {
       chatMessageId?: string | null,
     } | null,
     sellerId?: string | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     buyerId?: string | null,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
     parentMessage?:  {
       __typename: "Message",
       id: string,
@@ -4753,7 +5037,55 @@ export type DeleteMessageMutation = {
       chatMessageId?: string | null,
     } | null,
     sellerId?: string | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     buyerId?: string | null,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
     parentMessage?:  {
       __typename: "Message",
       id: string,
@@ -4787,6 +5119,513 @@ export type DeleteMessageMutation = {
     updatedAt: string,
     messageParentMessageId?: string | null,
     messageSenderId: string,
+  } | null,
+};
+
+export type SearchProductCategoriesQueryVariables = {
+  filter?: SearchableProductCategoryFilterInput | null,
+  sort?: Array< SearchableProductCategorySortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableProductCategoryAggregationInput | null > | null,
+};
+
+export type SearchProductCategoriesQuery = {
+  searchProductCategories?:  {
+    __typename: "SearchableProductCategoryConnection",
+    items:  Array< {
+      __typename: "ProductCategory",
+      id: string,
+      productType?: ProductType | null,
+      name?: string | null,
+      image?: string | null,
+      active?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchProductSubCategoriesQueryVariables = {
+  filter?: SearchableProductSubCategoryFilterInput | null,
+  sort?: Array< SearchableProductSubCategorySortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableProductSubCategoryAggregationInput | null > | null,
+};
+
+export type SearchProductSubCategoriesQuery = {
+  searchProductSubCategories?:  {
+    __typename: "SearchableProductSubCategoryConnection",
+    items:  Array< {
+      __typename: "ProductSubCategory",
+      id: string,
+      name?: string | null,
+      image?: string | null,
+      active?: boolean | null,
+      productCategoryId: string,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchOrdersQueryVariables = {
+  filter?: SearchableOrderFilterInput | null,
+  sort?: Array< SearchableOrderSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableOrderAggregationInput | null > | null,
+};
+
+export type SearchOrdersQuery = {
+  searchOrders?:  {
+    __typename: "SearchableOrderConnection",
+    items:  Array< {
+      __typename: "Order",
+      id: string,
+      code?: string | null,
+      items?: string | null,
+      rating?: number | null,
+      buyerId: string,
+      sellerId: string,
+      userId?: string | null,
+      taxTotal?: number | null,
+      deliveryTotal?: number | null,
+      subTotal?: number | null,
+      total?: number | null,
+      reason?: string | null,
+      pickupAddress?: string | null,
+      billingAddress?: string | null,
+      deliveryAddress?: string | null,
+      orderStatus?: OrderStatus | null,
+      paymentStatus?: PaymentStatus | null,
+      changeLog?: string | null,
+      shipmentDetails?: string | null,
+      payments?: string | null,
+      orderDate: string,
+      paymentIntentId?: string | null,
+      extCarrierId?: string | null,
+      serviceCode?: string | null,
+      extShipmentId?: string | null,
+      rateId?: string | null,
+      specialInstructions?: string | null,
+      deliveryInstructions?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchBuyersQueryVariables = {
+  filter?: SearchableBuyerFilterInput | null,
+  sort?: Array< SearchableBuyerSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableBuyerAggregationInput | null > | null,
+};
+
+export type SearchBuyersQuery = {
+  searchBuyers?:  {
+    __typename: "SearchableBuyerConnection",
+    items:  Array< {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchSellersQueryVariables = {
+  filter?: SearchableSellerFilterInput | null,
+  sort?: Array< SearchableSellerSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableSellerAggregationInput | null > | null,
+};
+
+export type SearchSellersQuery = {
+  searchSellers?:  {
+    __typename: "SearchableSellerConnection",
+    items:  Array< {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchProductsQueryVariables = {
+  filter?: SearchableProductFilterInput | null,
+  sort?: Array< SearchableProductSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableProductAggregationInput | null > | null,
+};
+
+export type SearchProductsQuery = {
+  searchProducts?:  {
+    __typename: "SearchableProductConnection",
+    items:  Array< {
+      __typename: "Product",
+      id: string,
+      name?: string | null,
+      description?: string | null,
+      image?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      listPrice?: number | null,
+      unitPrice?: number | null,
+      tierPrice?: string | null,
+      unitType?: UnitType | null,
+      taxCategoryId?: string | null,
+      attributes?: string | null,
+      weight?: number | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      taxExempt?: boolean | null,
+      keywords?: Array< string | null > | null,
+      leadTime?: string | null,
+      rating?: number | null,
+      stock?: number | null,
+      sellerId: string,
+      productCategoryId: string,
+      productSubCategoryId: string,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchProductFeedbacksQueryVariables = {
+  filter?: SearchableProductFeedbackFilterInput | null,
+  sort?: Array< SearchableProductFeedbackSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableProductFeedbackAggregationInput | null > | null,
+};
+
+export type SearchProductFeedbacksQuery = {
+  searchProductFeedbacks?:  {
+    __typename: "SearchableProductFeedbackConnection",
+    items:  Array< {
+      __typename: "ProductFeedback",
+      id: string,
+      productId: string,
+      buyerUserId: string,
+      comment?: string | null,
+      isVerified?: boolean | null,
+      rating?: number | null,
+      media?: Array< string | null > | null,
+      createdAt: string,
+      updatedAt: string,
+      productFeedbackSellerId?: string | null,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchUsersQueryVariables = {
+  filter?: SearchableUserFilterInput | null,
+  sort?: Array< SearchableUserSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableUserAggregationInput | null > | null,
+};
+
+export type SearchUsersQuery = {
+  searchUsers?:  {
+    __typename: "SearchableUserConnection",
+    items:  Array< {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchChatsQueryVariables = {
+  filter?: SearchableChatFilterInput | null,
+  sort?: Array< SearchableChatSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableChatAggregationInput | null > | null,
+};
+
+export type SearchChatsQuery = {
+  searchChats?:  {
+    __typename: "SearchableChatConnection",
+    items:  Array< {
+      __typename: "Chat",
+      id: string,
+      buyerId: string,
+      sellerId: string,
+      createdAt: string,
+      updatedAt: string,
+      chatMessageId?: string | null,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchMessagesQueryVariables = {
+  filter?: SearchableMessageFilterInput | null,
+  sort?: Array< SearchableMessageSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableMessageAggregationInput | null > | null,
+};
+
+export type SearchMessagesQuery = {
+  searchMessages?:  {
+    __typename: "SearchableMessageConnection",
+    items:  Array< {
+      __typename: "Message",
+      id: string,
+      chatId: string,
+      sellerId?: string | null,
+      buyerId?: string | null,
+      content?: string | null,
+      media?: string | null,
+      readBy?: string | null,
+      createdAt: string,
+      updatedAt: string,
+      messageParentMessageId?: string | null,
+      messageSenderId: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
   } | null,
 };
 
@@ -4835,49 +5674,6 @@ export type ListProductCategoriesQuery = {
       updatedAt: string,
     } | null >,
     nextToken?: string | null,
-  } | null,
-};
-
-export type SearchProductCategoriesQueryVariables = {
-  filter?: SearchableProductCategoryFilterInput | null,
-  sort?: Array< SearchableProductCategorySortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableProductCategoryAggregationInput | null > | null,
-};
-
-export type SearchProductCategoriesQuery = {
-  searchProductCategories?:  {
-    __typename: "SearchableProductCategoryConnection",
-    items:  Array< {
-      __typename: "ProductCategory",
-      id: string,
-      productType?: ProductType | null,
-      name?: string | null,
-      image?: string | null,
-      active?: boolean | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
   } | null,
 };
 
@@ -4935,74 +5731,6 @@ export type ListProductSubCategoriesQuery = {
   } | null,
 };
 
-export type ProductSubCategoriesByProductCategoryIdQueryVariables = {
-  productCategoryId: string,
-  sortDirection?: ModelSortDirection | null,
-  filter?: ModelProductSubCategoryFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ProductSubCategoriesByProductCategoryIdQuery = {
-  productSubCategoriesByProductCategoryId?:  {
-    __typename: "ModelProductSubCategoryConnection",
-    items:  Array< {
-      __typename: "ProductSubCategory",
-      id: string,
-      name?: string | null,
-      image?: string | null,
-      active?: boolean | null,
-      productCategoryId: string,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type SearchProductSubCategoriesQueryVariables = {
-  filter?: SearchableProductSubCategoryFilterInput | null,
-  sort?: Array< SearchableProductSubCategorySortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableProductSubCategoryAggregationInput | null > | null,
-};
-
-export type SearchProductSubCategoriesQuery = {
-  searchProductSubCategories?:  {
-    __typename: "SearchableProductSubCategoryConnection",
-    items:  Array< {
-      __typename: "ProductSubCategory",
-      id: string,
-      name?: string | null,
-      image?: string | null,
-      active?: boolean | null,
-      productCategoryId: string,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
-  } | null,
-};
-
 export type GetOrderQueryVariables = {
   id: string,
 };
@@ -5034,6 +5762,8 @@ export type GetOrderQuery = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -5057,6 +5787,8 @@ export type GetOrderQuery = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5065,6 +5797,7 @@ export type GetOrderQuery = {
     deliveryTotal?: number | null,
     subTotal?: number | null,
     total?: number | null,
+    reason?: string | null,
     pickupAddress?: string | null,
     billingAddress?: string | null,
     deliveryAddress?: string | null,
@@ -5073,8 +5806,12 @@ export type GetOrderQuery = {
     changeLog?: string | null,
     shipmentDetails?: string | null,
     payments?: string | null,
-    paymentIntentId?: string | null,
     orderDate: string,
+    paymentIntentId?: string | null,
+    extCarrierId?: string | null,
+    serviceCode?: string | null,
+    extShipmentId?: string | null,
+    rateId?: string | null,
     specialInstructions?: string | null,
     deliveryInstructions?: string | null,
     createdAt: string,
@@ -5104,6 +5841,7 @@ export type ListOrdersQuery = {
       deliveryTotal?: number | null,
       subTotal?: number | null,
       total?: number | null,
+      reason?: string | null,
       pickupAddress?: string | null,
       billingAddress?: string | null,
       deliveryAddress?: string | null,
@@ -5112,161 +5850,18 @@ export type ListOrdersQuery = {
       changeLog?: string | null,
       shipmentDetails?: string | null,
       payments?: string | null,
-      paymentIntentId?: string | null,
       orderDate: string,
+      paymentIntentId?: string | null,
+      extCarrierId?: string | null,
+      serviceCode?: string | null,
+      extShipmentId?: string | null,
+      rateId?: string | null,
       specialInstructions?: string | null,
       deliveryInstructions?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
     nextToken?: string | null,
-  } | null,
-};
-
-export type OrdersByBuyerIdQueryVariables = {
-  buyerId: string,
-  sortDirection?: ModelSortDirection | null,
-  filter?: ModelOrderFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type OrdersByBuyerIdQuery = {
-  ordersByBuyerId?:  {
-    __typename: "ModelOrderConnection",
-    items:  Array< {
-      __typename: "Order",
-      id: string,
-      code?: string | null,
-      items?: string | null,
-      rating?: number | null,
-      buyerId: string,
-      sellerId: string,
-      userId?: string | null,
-      taxTotal?: number | null,
-      deliveryTotal?: number | null,
-      subTotal?: number | null,
-      total?: number | null,
-      pickupAddress?: string | null,
-      billingAddress?: string | null,
-      deliveryAddress?: string | null,
-      orderStatus?: OrderStatus | null,
-      paymentStatus?: PaymentStatus | null,
-      changeLog?: string | null,
-      shipmentDetails?: string | null,
-      payments?: string | null,
-      paymentIntentId?: string | null,
-      orderDate: string,
-      specialInstructions?: string | null,
-      deliveryInstructions?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type OrdersBySellerIdQueryVariables = {
-  sellerId: string,
-  sortDirection?: ModelSortDirection | null,
-  filter?: ModelOrderFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type OrdersBySellerIdQuery = {
-  ordersBySellerId?:  {
-    __typename: "ModelOrderConnection",
-    items:  Array< {
-      __typename: "Order",
-      id: string,
-      code?: string | null,
-      items?: string | null,
-      rating?: number | null,
-      buyerId: string,
-      sellerId: string,
-      userId?: string | null,
-      taxTotal?: number | null,
-      deliveryTotal?: number | null,
-      subTotal?: number | null,
-      total?: number | null,
-      pickupAddress?: string | null,
-      billingAddress?: string | null,
-      deliveryAddress?: string | null,
-      orderStatus?: OrderStatus | null,
-      paymentStatus?: PaymentStatus | null,
-      changeLog?: string | null,
-      shipmentDetails?: string | null,
-      payments?: string | null,
-      paymentIntentId?: string | null,
-      orderDate: string,
-      specialInstructions?: string | null,
-      deliveryInstructions?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type SearchOrdersQueryVariables = {
-  filter?: SearchableOrderFilterInput | null,
-  sort?: Array< SearchableOrderSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableOrderAggregationInput | null > | null,
-};
-
-export type SearchOrdersQuery = {
-  searchOrders?:  {
-    __typename: "SearchableOrderConnection",
-    items:  Array< {
-      __typename: "Order",
-      id: string,
-      code?: string | null,
-      items?: string | null,
-      rating?: number | null,
-      buyerId: string,
-      sellerId: string,
-      userId?: string | null,
-      taxTotal?: number | null,
-      deliveryTotal?: number | null,
-      subTotal?: number | null,
-      total?: number | null,
-      pickupAddress?: string | null,
-      billingAddress?: string | null,
-      deliveryAddress?: string | null,
-      orderStatus?: OrderStatus | null,
-      paymentStatus?: PaymentStatus | null,
-      changeLog?: string | null,
-      shipmentDetails?: string | null,
-      payments?: string | null,
-      paymentIntentId?: string | null,
-      orderDate: string,
-      specialInstructions?: string | null,
-      deliveryInstructions?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
   } | null,
 };
 
@@ -5297,6 +5892,8 @@ export type GetCartQuery = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -5376,6 +5973,8 @@ export type GetBuyerQuery = {
       cartBuyerId?: string | null,
     } | null,
     rating?: number | null,
+    age?: number | null,
+    gender?: Gender | null,
     orders?:  {
       __typename: "ModelOrderConnection",
       nextToken?: string | null,
@@ -5426,67 +6025,13 @@ export type ListBuyersQuery = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
     } | null >,
     nextToken?: string | null,
-  } | null,
-};
-
-export type SearchBuyersQueryVariables = {
-  filter?: SearchableBuyerFilterInput | null,
-  sort?: Array< SearchableBuyerSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableBuyerAggregationInput | null > | null,
-};
-
-export type SearchBuyersQuery = {
-  searchBuyers?:  {
-    __typename: "SearchableBuyerConnection",
-    items:  Array< {
-      __typename: "Buyer",
-      id: string,
-      buyerType?: BuyerType | null,
-      name?: string | null,
-      profile?: string | null,
-      image?: string | null,
-      taxId?: string | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      attributes?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      categories?: Array< string | null > | null,
-      rating?: number | null,
-      createdAt: string,
-      updatedAt: string,
-      buyerCartId?: string | null,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
   } | null,
 };
 
@@ -5513,6 +6058,8 @@ export type GetSellerQuery = {
     documents?: string | null,
     rating?: number | null,
     bank?: string | null,
+    age?: number | null,
+    gender?: Gender | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -5565,64 +6112,12 @@ export type ListSellersQuery = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
     nextToken?: string | null,
-  } | null,
-};
-
-export type SearchSellersQueryVariables = {
-  filter?: SearchableSellerFilterInput | null,
-  sort?: Array< SearchableSellerSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableSellerAggregationInput | null > | null,
-};
-
-export type SearchSellersQuery = {
-  searchSellers?:  {
-    __typename: "SearchableSellerConnection",
-    items:  Array< {
-      __typename: "Seller",
-      id: string,
-      name?: string | null,
-      profile?: string | null,
-      image?: string | null,
-      taxId?: string | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      attributes?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      rating?: number | null,
-      bank?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
   } | null,
 };
 
@@ -5672,6 +6167,8 @@ export type GetProductQuery = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5740,6 +6237,790 @@ export type ListProductsQuery = {
       sellerId: string,
       productCategoryId: string,
       productSubCategoryId: string,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetProductFeedbackQueryVariables = {
+  id: string,
+};
+
+export type GetProductFeedbackQuery = {
+  getProductFeedback?:  {
+    __typename: "ProductFeedback",
+    id: string,
+    productId: string,
+    product?:  {
+      __typename: "Product",
+      id: string,
+      name?: string | null,
+      description?: string | null,
+      image?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      listPrice?: number | null,
+      unitPrice?: number | null,
+      tierPrice?: string | null,
+      unitType?: UnitType | null,
+      taxCategoryId?: string | null,
+      attributes?: string | null,
+      weight?: number | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      taxExempt?: boolean | null,
+      keywords?: Array< string | null > | null,
+      leadTime?: string | null,
+      rating?: number | null,
+      stock?: number | null,
+      sellerId: string,
+      productCategoryId: string,
+      productSubCategoryId: string,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    buyerUserId: string,
+    buyerUser?:  {
+      __typename: "BuyerUser",
+      id: string,
+      buyerId: string,
+      userId: string,
+      role?: Role | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    comment?: string | null,
+    isVerified?: boolean | null,
+    rating?: number | null,
+    media?: Array< string | null > | null,
+    createdAt: string,
+    updatedAt: string,
+    productFeedbackSellerId?: string | null,
+  } | null,
+};
+
+export type ListProductFeedbacksQueryVariables = {
+  filter?: ModelProductFeedbackFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListProductFeedbacksQuery = {
+  listProductFeedbacks?:  {
+    __typename: "ModelProductFeedbackConnection",
+    items:  Array< {
+      __typename: "ProductFeedback",
+      id: string,
+      productId: string,
+      buyerUserId: string,
+      comment?: string | null,
+      isVerified?: boolean | null,
+      rating?: number | null,
+      media?: Array< string | null > | null,
+      createdAt: string,
+      updatedAt: string,
+      productFeedbackSellerId?: string | null,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetUserQueryVariables = {
+  id: string,
+};
+
+export type GetUserQuery = {
+  getUser?:  {
+    __typename: "User",
+    id: string,
+    name?: string | null,
+    photo?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    role?: Role | null,
+    deleted?: boolean | null,
+    buyers?:  {
+      __typename: "ModelBuyerUserConnection",
+      nextToken?: string | null,
+    } | null,
+    sellers?:  {
+      __typename: "ModelSellerUserConnection",
+      nextToken?: string | null,
+    } | null,
+    devices?:  {
+      __typename: "ModelUserDeviceConnection",
+      nextToken?: string | null,
+    } | null,
+    notifications?:  {
+      __typename: "ModelNotificationConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListUsersQueryVariables = {
+  filter?: ModelUserFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListUsersQuery = {
+  listUsers?:  {
+    __typename: "ModelUserConnection",
+    items:  Array< {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetSellerUserQueryVariables = {
+  id: string,
+};
+
+export type GetSellerUserQuery = {
+  getSellerUser?:  {
+    __typename: "SellerUser",
+    id: string,
+    sellerId: string,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    role?: Role | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListSellerUsersQueryVariables = {
+  filter?: ModelSellerUserFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListSellerUsersQuery = {
+  listSellerUsers?:  {
+    __typename: "ModelSellerUserConnection",
+    items:  Array< {
+      __typename: "SellerUser",
+      id: string,
+      sellerId: string,
+      userId: string,
+      role?: Role | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetBuyerUserQueryVariables = {
+  id: string,
+};
+
+export type GetBuyerUserQuery = {
+  getBuyerUser?:  {
+    __typename: "BuyerUser",
+    id: string,
+    buyerId: string,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    role?: Role | null,
+    productFeedbacks?:  {
+      __typename: "ModelProductFeedbackConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListBuyerUsersQueryVariables = {
+  filter?: ModelBuyerUserFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListBuyerUsersQuery = {
+  listBuyerUsers?:  {
+    __typename: "ModelBuyerUserConnection",
+    items:  Array< {
+      __typename: "BuyerUser",
+      id: string,
+      buyerId: string,
+      userId: string,
+      role?: Role | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetUserDeviceQueryVariables = {
+  id: string,
+};
+
+export type GetUserDeviceQuery = {
+  getUserDevice?:  {
+    __typename: "UserDevice",
+    id: string,
+    userId: string,
+    type?: DeviceType | null,
+    app?: App | null,
+    name?: string | null,
+    meta?: string | null,
+    token?: string | null,
+    arn?: string | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListUserDevicesQueryVariables = {
+  filter?: ModelUserDeviceFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListUserDevicesQuery = {
+  listUserDevices?:  {
+    __typename: "ModelUserDeviceConnection",
+    items:  Array< {
+      __typename: "UserDevice",
+      id: string,
+      userId: string,
+      type?: DeviceType | null,
+      app?: App | null,
+      name?: string | null,
+      meta?: string | null,
+      token?: string | null,
+      arn?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetNotificationQueryVariables = {
+  id: string,
+};
+
+export type GetNotificationQuery = {
+  getNotification?:  {
+    __typename: "Notification",
+    id: string,
+    userId: string,
+    type?: NotificationType | null,
+    typeId?: string | null,
+    app?: App | null,
+    senderId: string,
+    sender?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    title?: string | null,
+    meta?: string | null,
+    message?: string | null,
+    sent: boolean,
+    read: boolean,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListNotificationsQueryVariables = {
+  filter?: ModelNotificationFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListNotificationsQuery = {
+  listNotifications?:  {
+    __typename: "ModelNotificationConnection",
+    items:  Array< {
+      __typename: "Notification",
+      id: string,
+      userId: string,
+      type?: NotificationType | null,
+      typeId?: string | null,
+      app?: App | null,
+      senderId: string,
+      title?: string | null,
+      meta?: string | null,
+      message?: string | null,
+      sent: boolean,
+      read: boolean,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetChatQueryVariables = {
+  id: string,
+};
+
+export type GetChatQuery = {
+  getChat?:  {
+    __typename: "Chat",
+    id: string,
+    buyerId: string,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
+    sellerId: string,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    message?:  {
+      __typename: "Message",
+      id: string,
+      chatId: string,
+      sellerId?: string | null,
+      buyerId?: string | null,
+      content?: string | null,
+      media?: string | null,
+      readBy?: string | null,
+      createdAt: string,
+      updatedAt: string,
+      messageParentMessageId?: string | null,
+      messageSenderId: string,
+    } | null,
+    messages?:  {
+      __typename: "ModelMessageConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+    chatMessageId?: string | null,
+  } | null,
+};
+
+export type ListChatsQueryVariables = {
+  filter?: ModelChatFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListChatsQuery = {
+  listChats?:  {
+    __typename: "ModelChatConnection",
+    items:  Array< {
+      __typename: "Chat",
+      id: string,
+      buyerId: string,
+      sellerId: string,
+      createdAt: string,
+      updatedAt: string,
+      chatMessageId?: string | null,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetMessageQueryVariables = {
+  id: string,
+};
+
+export type GetMessageQuery = {
+  getMessage?:  {
+    __typename: "Message",
+    id: string,
+    chatId: string,
+    chat?:  {
+      __typename: "Chat",
+      id: string,
+      buyerId: string,
+      sellerId: string,
+      createdAt: string,
+      updatedAt: string,
+      chatMessageId?: string | null,
+    } | null,
+    sellerId?: string | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    buyerId?: string | null,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
+    parentMessage?:  {
+      __typename: "Message",
+      id: string,
+      chatId: string,
+      sellerId?: string | null,
+      buyerId?: string | null,
+      content?: string | null,
+      media?: string | null,
+      readBy?: string | null,
+      createdAt: string,
+      updatedAt: string,
+      messageParentMessageId?: string | null,
+      messageSenderId: string,
+    } | null,
+    sender:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    },
+    content?: string | null,
+    media?: string | null,
+    readBy?: string | null,
+    createdAt: string,
+    updatedAt: string,
+    messageParentMessageId?: string | null,
+    messageSenderId: string,
+  } | null,
+};
+
+export type ListMessagesQueryVariables = {
+  filter?: ModelMessageFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListMessagesQuery = {
+  listMessages?:  {
+    __typename: "ModelMessageConnection",
+    items:  Array< {
+      __typename: "Message",
+      id: string,
+      chatId: string,
+      sellerId?: string | null,
+      buyerId?: string | null,
+      content?: string | null,
+      media?: string | null,
+      readBy?: string | null,
+      createdAt: string,
+      updatedAt: string,
+      messageParentMessageId?: string | null,
+      messageSenderId: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type ProductSubCategoriesByProductCategoryIdQueryVariables = {
+  productCategoryId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelProductSubCategoryFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ProductSubCategoriesByProductCategoryIdQuery = {
+  productSubCategoriesByProductCategoryId?:  {
+    __typename: "ModelProductSubCategoryConnection",
+    items:  Array< {
+      __typename: "ProductSubCategory",
+      id: string,
+      name?: string | null,
+      image?: string | null,
+      active?: boolean | null,
+      productCategoryId: string,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type OrdersByBuyerIdQueryVariables = {
+  buyerId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelOrderFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type OrdersByBuyerIdQuery = {
+  ordersByBuyerId?:  {
+    __typename: "ModelOrderConnection",
+    items:  Array< {
+      __typename: "Order",
+      id: string,
+      code?: string | null,
+      items?: string | null,
+      rating?: number | null,
+      buyerId: string,
+      sellerId: string,
+      userId?: string | null,
+      taxTotal?: number | null,
+      deliveryTotal?: number | null,
+      subTotal?: number | null,
+      total?: number | null,
+      reason?: string | null,
+      pickupAddress?: string | null,
+      billingAddress?: string | null,
+      deliveryAddress?: string | null,
+      orderStatus?: OrderStatus | null,
+      paymentStatus?: PaymentStatus | null,
+      changeLog?: string | null,
+      shipmentDetails?: string | null,
+      payments?: string | null,
+      orderDate: string,
+      paymentIntentId?: string | null,
+      extCarrierId?: string | null,
+      serviceCode?: string | null,
+      extShipmentId?: string | null,
+      rateId?: string | null,
+      specialInstructions?: string | null,
+      deliveryInstructions?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type OrdersBySellerIdQueryVariables = {
+  sellerId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelOrderFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type OrdersBySellerIdQuery = {
+  ordersBySellerId?:  {
+    __typename: "ModelOrderConnection",
+    items:  Array< {
+      __typename: "Order",
+      id: string,
+      code?: string | null,
+      items?: string | null,
+      rating?: number | null,
+      buyerId: string,
+      sellerId: string,
+      userId?: string | null,
+      taxTotal?: number | null,
+      deliveryTotal?: number | null,
+      subTotal?: number | null,
+      total?: number | null,
+      reason?: string | null,
+      pickupAddress?: string | null,
+      billingAddress?: string | null,
+      deliveryAddress?: string | null,
+      orderStatus?: OrderStatus | null,
+      paymentStatus?: PaymentStatus | null,
+      changeLog?: string | null,
+      shipmentDetails?: string | null,
+      payments?: string | null,
+      orderDate: string,
+      paymentIntentId?: string | null,
+      extCarrierId?: string | null,
+      serviceCode?: string | null,
+      extShipmentId?: string | null,
+      rateId?: string | null,
+      specialInstructions?: string | null,
+      deliveryInstructions?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -5876,169 +7157,6 @@ export type ProductsByProductSubCategoryIdQuery = {
   } | null,
 };
 
-export type SearchProductsQueryVariables = {
-  filter?: SearchableProductFilterInput | null,
-  sort?: Array< SearchableProductSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableProductAggregationInput | null > | null,
-};
-
-export type SearchProductsQuery = {
-  searchProducts?:  {
-    __typename: "SearchableProductConnection",
-    items:  Array< {
-      __typename: "Product",
-      id: string,
-      name?: string | null,
-      description?: string | null,
-      image?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      listPrice?: number | null,
-      unitPrice?: number | null,
-      tierPrice?: string | null,
-      unitType?: UnitType | null,
-      taxCategoryId?: string | null,
-      attributes?: string | null,
-      weight?: number | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      taxExempt?: boolean | null,
-      keywords?: Array< string | null > | null,
-      leadTime?: string | null,
-      rating?: number | null,
-      stock?: number | null,
-      sellerId: string,
-      productCategoryId: string,
-      productSubCategoryId: string,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
-  } | null,
-};
-
-export type GetProductFeedbackQueryVariables = {
-  id: string,
-};
-
-export type GetProductFeedbackQuery = {
-  getProductFeedback?:  {
-    __typename: "ProductFeedback",
-    id: string,
-    productId: string,
-    product?:  {
-      __typename: "Product",
-      id: string,
-      name?: string | null,
-      description?: string | null,
-      image?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      listPrice?: number | null,
-      unitPrice?: number | null,
-      tierPrice?: string | null,
-      unitType?: UnitType | null,
-      taxCategoryId?: string | null,
-      attributes?: string | null,
-      weight?: number | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      taxExempt?: boolean | null,
-      keywords?: Array< string | null > | null,
-      leadTime?: string | null,
-      rating?: number | null,
-      stock?: number | null,
-      sellerId: string,
-      productCategoryId: string,
-      productSubCategoryId: string,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    buyerUserId: string,
-    buyerUser?:  {
-      __typename: "BuyerUser",
-      id: string,
-      buyerId: string,
-      userId: string,
-      role?: Role | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    seller?:  {
-      __typename: "Seller",
-      id: string,
-      name?: string | null,
-      profile?: string | null,
-      image?: string | null,
-      taxId?: string | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      attributes?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      rating?: number | null,
-      bank?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    comment?: string | null,
-    rating?: number | null,
-    media?: Array< string | null > | null,
-    createdAt: string,
-    updatedAt: string,
-    productFeedbackSellerId?: string | null,
-  } | null,
-};
-
-export type ListProductFeedbacksQueryVariables = {
-  filter?: ModelProductFeedbackFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListProductFeedbacksQuery = {
-  listProductFeedbacks?:  {
-    __typename: "ModelProductFeedbackConnection",
-    items:  Array< {
-      __typename: "ProductFeedback",
-      id: string,
-      productId: string,
-      buyerUserId: string,
-      comment?: string | null,
-      rating?: number | null,
-      media?: Array< string | null > | null,
-      createdAt: string,
-      updatedAt: string,
-      productFeedbackSellerId?: string | null,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
 export type ProductFeedbacksByProductIdQueryVariables = {
   productId: string,
   sortDirection?: ModelSortDirection | null,
@@ -6056,6 +7174,7 @@ export type ProductFeedbacksByProductIdQuery = {
       productId: string,
       buyerUserId: string,
       comment?: string | null,
+      isVerified?: boolean | null,
       rating?: number | null,
       media?: Array< string | null > | null,
       createdAt: string,
@@ -6083,232 +7202,12 @@ export type ProductFeedbacksByBuyerUserIdQuery = {
       productId: string,
       buyerUserId: string,
       comment?: string | null,
+      isVerified?: boolean | null,
       rating?: number | null,
       media?: Array< string | null > | null,
       createdAt: string,
       updatedAt: string,
       productFeedbackSellerId?: string | null,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type SearchProductFeedbacksQueryVariables = {
-  filter?: SearchableProductFeedbackFilterInput | null,
-  sort?: Array< SearchableProductFeedbackSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableProductFeedbackAggregationInput | null > | null,
-};
-
-export type SearchProductFeedbacksQuery = {
-  searchProductFeedbacks?:  {
-    __typename: "SearchableProductFeedbackConnection",
-    items:  Array< {
-      __typename: "ProductFeedback",
-      id: string,
-      productId: string,
-      buyerUserId: string,
-      comment?: string | null,
-      rating?: number | null,
-      media?: Array< string | null > | null,
-      createdAt: string,
-      updatedAt: string,
-      productFeedbackSellerId?: string | null,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
-  } | null,
-};
-
-export type GetUserQueryVariables = {
-  id: string,
-};
-
-export type GetUserQuery = {
-  getUser?:  {
-    __typename: "User",
-    id: string,
-    name?: string | null,
-    photo?: string | null,
-    phone?: string | null,
-    email?: string | null,
-    role?: Role | null,
-    deleted?: boolean | null,
-    buyers?:  {
-      __typename: "ModelBuyerUserConnection",
-      nextToken?: string | null,
-    } | null,
-    sellers?:  {
-      __typename: "ModelSellerUserConnection",
-      nextToken?: string | null,
-    } | null,
-    devices?:  {
-      __typename: "ModelUserDeviceConnection",
-      nextToken?: string | null,
-    } | null,
-    notifications?:  {
-      __typename: "ModelNotificationConnection",
-      nextToken?: string | null,
-    } | null,
-    createdAt: string,
-    updatedAt: string,
-  } | null,
-};
-
-export type ListUsersQueryVariables = {
-  filter?: ModelUserFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListUsersQuery = {
-  listUsers?:  {
-    __typename: "ModelUserConnection",
-    items:  Array< {
-      __typename: "User",
-      id: string,
-      name?: string | null,
-      photo?: string | null,
-      phone?: string | null,
-      email?: string | null,
-      role?: Role | null,
-      deleted?: boolean | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type SearchUsersQueryVariables = {
-  filter?: SearchableUserFilterInput | null,
-  sort?: Array< SearchableUserSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableUserAggregationInput | null > | null,
-};
-
-export type SearchUsersQuery = {
-  searchUsers?:  {
-    __typename: "SearchableUserConnection",
-    items:  Array< {
-      __typename: "User",
-      id: string,
-      name?: string | null,
-      photo?: string | null,
-      phone?: string | null,
-      email?: string | null,
-      role?: Role | null,
-      deleted?: boolean | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
-  } | null,
-};
-
-export type GetSellerUserQueryVariables = {
-  id: string,
-};
-
-export type GetSellerUserQuery = {
-  getSellerUser?:  {
-    __typename: "SellerUser",
-    id: string,
-    sellerId: string,
-    seller?:  {
-      __typename: "Seller",
-      id: string,
-      name?: string | null,
-      profile?: string | null,
-      image?: string | null,
-      taxId?: string | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      attributes?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      rating?: number | null,
-      bank?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    userId: string,
-    user?:  {
-      __typename: "User",
-      id: string,
-      name?: string | null,
-      photo?: string | null,
-      phone?: string | null,
-      email?: string | null,
-      role?: Role | null,
-      deleted?: boolean | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    role?: Role | null,
-    createdAt: string,
-    updatedAt: string,
-  } | null,
-};
-
-export type ListSellerUsersQueryVariables = {
-  filter?: ModelSellerUserFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListSellerUsersQuery = {
-  listSellerUsers?:  {
-    __typename: "ModelSellerUserConnection",
-    items:  Array< {
-      __typename: "SellerUser",
-      id: string,
-      sellerId: string,
-      userId: string,
-      role?: Role | null,
-      createdAt: string,
-      updatedAt: string,
     } | null >,
     nextToken?: string | null,
   } | null,
@@ -6353,83 +7252,6 @@ export type SellerUsersByUserIdQuery = {
       __typename: "SellerUser",
       id: string,
       sellerId: string,
-      userId: string,
-      role?: Role | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type GetBuyerUserQueryVariables = {
-  id: string,
-};
-
-export type GetBuyerUserQuery = {
-  getBuyerUser?:  {
-    __typename: "BuyerUser",
-    id: string,
-    buyerId: string,
-    buyer?:  {
-      __typename: "Buyer",
-      id: string,
-      buyerType?: BuyerType | null,
-      name?: string | null,
-      profile?: string | null,
-      image?: string | null,
-      taxId?: string | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      attributes?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      categories?: Array< string | null > | null,
-      rating?: number | null,
-      createdAt: string,
-      updatedAt: string,
-      buyerCartId?: string | null,
-    } | null,
-    userId: string,
-    user?:  {
-      __typename: "User",
-      id: string,
-      name?: string | null,
-      photo?: string | null,
-      phone?: string | null,
-      email?: string | null,
-      role?: Role | null,
-      deleted?: boolean | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    role?: Role | null,
-    productFeedbacks?:  {
-      __typename: "ModelProductFeedbackConnection",
-      nextToken?: string | null,
-    } | null,
-    createdAt: string,
-    updatedAt: string,
-  } | null,
-};
-
-export type ListBuyerUsersQueryVariables = {
-  filter?: ModelBuyerUserFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListBuyerUsersQuery = {
-  listBuyerUsers?:  {
-    __typename: "ModelBuyerUserConnection",
-    items:  Array< {
-      __typename: "BuyerUser",
-      id: string,
-      buyerId: string,
       userId: string,
       role?: Role | null,
       createdAt: string,
@@ -6487,52 +7309,6 @@ export type BuyerUsersByUserIdQuery = {
   } | null,
 };
 
-export type GetUserDeviceQueryVariables = {
-  id: string,
-};
-
-export type GetUserDeviceQuery = {
-  getUserDevice?:  {
-    __typename: "UserDevice",
-    id: string,
-    userId: string,
-    type?: DeviceType | null,
-    app?: App | null,
-    name?: string | null,
-    meta?: string | null,
-    token?: string | null,
-    arn?: string | null,
-    createdAt: string,
-    updatedAt: string,
-  } | null,
-};
-
-export type ListUserDevicesQueryVariables = {
-  filter?: ModelUserDeviceFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListUserDevicesQuery = {
-  listUserDevices?:  {
-    __typename: "ModelUserDeviceConnection",
-    items:  Array< {
-      __typename: "UserDevice",
-      id: string,
-      userId: string,
-      type?: DeviceType | null,
-      app?: App | null,
-      name?: string | null,
-      meta?: string | null,
-      token?: string | null,
-      arn?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
 export type UserDevicesByUserIdQueryVariables = {
   userId: string,
   sortDirection?: ModelSortDirection | null,
@@ -6561,68 +7337,6 @@ export type UserDevicesByUserIdQuery = {
   } | null,
 };
 
-export type GetNotificationQueryVariables = {
-  id: string,
-};
-
-export type GetNotificationQuery = {
-  getNotification?:  {
-    __typename: "Notification",
-    id: string,
-    userId: string,
-    type?: NotificationType | null,
-    typeId?: string | null,
-    app?: App | null,
-    senderId: string,
-    sender?:  {
-      __typename: "User",
-      id: string,
-      name?: string | null,
-      photo?: string | null,
-      phone?: string | null,
-      email?: string | null,
-      role?: Role | null,
-      deleted?: boolean | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    title?: string | null,
-    message?: string | null,
-    sent: boolean,
-    read: boolean,
-    createdAt: string,
-    updatedAt: string,
-  } | null,
-};
-
-export type ListNotificationsQueryVariables = {
-  filter?: ModelNotificationFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListNotificationsQuery = {
-  listNotifications?:  {
-    __typename: "ModelNotificationConnection",
-    items:  Array< {
-      __typename: "Notification",
-      id: string,
-      userId: string,
-      type?: NotificationType | null,
-      typeId?: string | null,
-      app?: App | null,
-      senderId: string,
-      title?: string | null,
-      message?: string | null,
-      sent: boolean,
-      read: boolean,
-      createdAt: string,
-      updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
 export type NotificationsByDateQueryVariables = {
   userId: string,
   createdAt?: ModelStringKeyConditionInput | null,
@@ -6644,111 +7358,12 @@ export type NotificationsByDateQuery = {
       app?: App | null,
       senderId: string,
       title?: string | null,
+      meta?: string | null,
       message?: string | null,
       sent: boolean,
       read: boolean,
       createdAt: string,
       updatedAt: string,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type GetChatQueryVariables = {
-  id: string,
-};
-
-export type GetChatQuery = {
-  getChat?:  {
-    __typename: "Chat",
-    id: string,
-    buyerId: string,
-    buyer?:  {
-      __typename: "Buyer",
-      id: string,
-      buyerType?: BuyerType | null,
-      name?: string | null,
-      profile?: string | null,
-      image?: string | null,
-      taxId?: string | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      attributes?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      categories?: Array< string | null > | null,
-      rating?: number | null,
-      createdAt: string,
-      updatedAt: string,
-      buyerCartId?: string | null,
-    } | null,
-    sellerId: string,
-    seller?:  {
-      __typename: "Seller",
-      id: string,
-      name?: string | null,
-      profile?: string | null,
-      image?: string | null,
-      taxId?: string | null,
-      active?: boolean | null,
-      verified?: boolean | null,
-      phone?: string | null,
-      email?: string | null,
-      website?: string | null,
-      address?: string | null,
-      attributes?: string | null,
-      images?: string | null,
-      documents?: string | null,
-      rating?: number | null,
-      bank?: string | null,
-      createdAt: string,
-      updatedAt: string,
-    } | null,
-    message?:  {
-      __typename: "Message",
-      id: string,
-      chatId: string,
-      sellerId?: string | null,
-      buyerId?: string | null,
-      content?: string | null,
-      media?: string | null,
-      readBy?: string | null,
-      createdAt: string,
-      updatedAt: string,
-      messageParentMessageId?: string | null,
-      messageSenderId: string,
-    } | null,
-    messages?:  {
-      __typename: "ModelMessageConnection",
-      nextToken?: string | null,
-    } | null,
-    createdAt: string,
-    updatedAt: string,
-    chatMessageId?: string | null,
-  } | null,
-};
-
-export type ListChatsQueryVariables = {
-  filter?: ModelChatFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListChatsQuery = {
-  listChats?:  {
-    __typename: "ModelChatConnection",
-    items:  Array< {
-      __typename: "Chat",
-      id: string,
-      buyerId: string,
-      sellerId: string,
-      createdAt: string,
-      updatedAt: string,
-      chatMessageId?: string | null,
     } | null >,
     nextToken?: string | null,
   } | null,
@@ -6797,131 +7412,6 @@ export type ChatsBySellerIdQuery = {
       createdAt: string,
       updatedAt: string,
       chatMessageId?: string | null,
-    } | null >,
-    nextToken?: string | null,
-  } | null,
-};
-
-export type SearchChatsQueryVariables = {
-  filter?: SearchableChatFilterInput | null,
-  sort?: Array< SearchableChatSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableChatAggregationInput | null > | null,
-};
-
-export type SearchChatsQuery = {
-  searchChats?:  {
-    __typename: "SearchableChatConnection",
-    items:  Array< {
-      __typename: "Chat",
-      id: string,
-      buyerId: string,
-      sellerId: string,
-      createdAt: string,
-      updatedAt: string,
-      chatMessageId?: string | null,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
-  } | null,
-};
-
-export type GetMessageQueryVariables = {
-  id: string,
-};
-
-export type GetMessageQuery = {
-  getMessage?:  {
-    __typename: "Message",
-    id: string,
-    chatId: string,
-    chat?:  {
-      __typename: "Chat",
-      id: string,
-      buyerId: string,
-      sellerId: string,
-      createdAt: string,
-      updatedAt: string,
-      chatMessageId?: string | null,
-    } | null,
-    sellerId?: string | null,
-    buyerId?: string | null,
-    parentMessage?:  {
-      __typename: "Message",
-      id: string,
-      chatId: string,
-      sellerId?: string | null,
-      buyerId?: string | null,
-      content?: string | null,
-      media?: string | null,
-      readBy?: string | null,
-      createdAt: string,
-      updatedAt: string,
-      messageParentMessageId?: string | null,
-      messageSenderId: string,
-    } | null,
-    sender:  {
-      __typename: "User",
-      id: string,
-      name?: string | null,
-      photo?: string | null,
-      phone?: string | null,
-      email?: string | null,
-      role?: Role | null,
-      deleted?: boolean | null,
-      createdAt: string,
-      updatedAt: string,
-    },
-    content?: string | null,
-    media?: string | null,
-    readBy?: string | null,
-    createdAt: string,
-    updatedAt: string,
-    messageParentMessageId?: string | null,
-    messageSenderId: string,
-  } | null,
-};
-
-export type ListMessagesQueryVariables = {
-  filter?: ModelMessageFilterInput | null,
-  limit?: number | null,
-  nextToken?: string | null,
-};
-
-export type ListMessagesQuery = {
-  listMessages?:  {
-    __typename: "ModelMessageConnection",
-    items:  Array< {
-      __typename: "Message",
-      id: string,
-      chatId: string,
-      sellerId?: string | null,
-      buyerId?: string | null,
-      content?: string | null,
-      media?: string | null,
-      readBy?: string | null,
-      createdAt: string,
-      updatedAt: string,
-      messageParentMessageId?: string | null,
-      messageSenderId: string,
     } | null >,
     nextToken?: string | null,
   } | null,
@@ -7014,53 +7504,6 @@ export type MessagesByBuyerIdQuery = {
   } | null,
 };
 
-export type SearchMessagesQueryVariables = {
-  filter?: SearchableMessageFilterInput | null,
-  sort?: Array< SearchableMessageSortInput | null > | null,
-  limit?: number | null,
-  nextToken?: string | null,
-  from?: number | null,
-  aggregates?: Array< SearchableMessageAggregationInput | null > | null,
-};
-
-export type SearchMessagesQuery = {
-  searchMessages?:  {
-    __typename: "SearchableMessageConnection",
-    items:  Array< {
-      __typename: "Message",
-      id: string,
-      chatId: string,
-      sellerId?: string | null,
-      buyerId?: string | null,
-      content?: string | null,
-      media?: string | null,
-      readBy?: string | null,
-      createdAt: string,
-      updatedAt: string,
-      messageParentMessageId?: string | null,
-      messageSenderId: string,
-    } | null >,
-    nextToken?: string | null,
-    total?: number | null,
-    aggregateItems:  Array< {
-      __typename: "SearchableAggregateResult",
-      name: string,
-      result: ( {
-          __typename: "SearchableAggregateScalarResult",
-          value: number,
-        } | {
-          __typename: "SearchableAggregateBucketResult",
-          buckets?:  Array< {
-            __typename: string,
-            key: string,
-            doc_count: number,
-          } | null > | null,
-        }
-      ) | null,
-    } | null >,
-  } | null,
-};
-
 export type OnCreateUserDeviceSubscriptionVariables = {
   filter?: ModelSubscriptionUserDeviceFilterInput | null,
 };
@@ -7147,6 +7590,7 @@ export type OnCreateNotificationSubscription = {
       updatedAt: string,
     } | null,
     title?: string | null,
+    meta?: string | null,
     message?: string | null,
     sent: boolean,
     read: boolean,
@@ -7181,6 +7625,7 @@ export type OnUpdateNotificationSubscription = {
       updatedAt: string,
     } | null,
     title?: string | null,
+    meta?: string | null,
     message?: string | null,
     sent: boolean,
     read: boolean,
@@ -7215,6 +7660,7 @@ export type OnDeleteNotificationSubscription = {
       updatedAt: string,
     } | null,
     title?: string | null,
+    meta?: string | null,
     message?: string | null,
     sent: boolean,
     read: boolean,
@@ -7251,6 +7697,8 @@ export type OnCreateChatSubscription = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -7274,6 +7722,8 @@ export type OnCreateChatSubscription = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7329,6 +7779,8 @@ export type OnUpdateChatSubscription = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -7352,6 +7804,8 @@ export type OnUpdateChatSubscription = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7407,6 +7861,8 @@ export type OnDeleteChatSubscription = {
       documents?: string | null,
       categories?: Array< string | null > | null,
       rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
       buyerCartId?: string | null,
@@ -7430,6 +7886,8 @@ export type OnDeleteChatSubscription = {
       documents?: string | null,
       rating?: number | null,
       bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7476,7 +7934,55 @@ export type OnCreateMessageSubscription = {
       chatMessageId?: string | null,
     } | null,
     sellerId?: string | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     buyerId?: string | null,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
     parentMessage?:  {
       __typename: "Message",
       id: string,
@@ -7532,7 +8038,55 @@ export type OnUpdateMessageSubscription = {
       chatMessageId?: string | null,
     } | null,
     sellerId?: string | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     buyerId?: string | null,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
     parentMessage?:  {
       __typename: "Message",
       id: string,
@@ -7588,7 +8142,55 @@ export type OnDeleteMessageSubscription = {
       chatMessageId?: string | null,
     } | null,
     sellerId?: string | null,
+    seller?:  {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     buyerId?: string | null,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
     parentMessage?:  {
       __typename: "Message",
       id: string,

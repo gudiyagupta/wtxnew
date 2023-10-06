@@ -2,546 +2,203 @@
 /* eslint-disable */
 // this is an auto generated file. This will be overwritten
 
-export const createProductCategory = /* GraphQL */ `
-  mutation CreateProductCategory(
-    $input: CreateProductCategoryInput!
-    $condition: ModelProductCategoryConditionInput
-  ) {
-    createProductCategory(input: $input, condition: $condition) {
+import * as APITypes from "../API";
+type GeneratedMutation<InputType, OutputType> = string & {
+  __generatedMutationInput: InputType;
+  __generatedMutationOutput: OutputType;
+};
+
+export const createProductCategory = /* GraphQL */ `mutation CreateProductCategory(
+  $input: CreateProductCategoryInput!
+  $condition: ModelProductCategoryConditionInput
+) {
+  createProductCategory(input: $input, condition: $condition) {
+    id
+    productType
+    name
+    image
+    active
+    productSubCategories {
+      nextToken
+      __typename
+    }
+    products {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateProductCategoryMutationVariables,
+  APITypes.CreateProductCategoryMutation
+>;
+export const updateProductCategory = /* GraphQL */ `mutation UpdateProductCategory(
+  $input: UpdateProductCategoryInput!
+  $condition: ModelProductCategoryConditionInput
+) {
+  updateProductCategory(input: $input, condition: $condition) {
+    id
+    productType
+    name
+    image
+    active
+    productSubCategories {
+      nextToken
+      __typename
+    }
+    products {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateProductCategoryMutationVariables,
+  APITypes.UpdateProductCategoryMutation
+>;
+export const deleteProductCategory = /* GraphQL */ `mutation DeleteProductCategory(
+  $input: DeleteProductCategoryInput!
+  $condition: ModelProductCategoryConditionInput
+) {
+  deleteProductCategory(input: $input, condition: $condition) {
+    id
+    productType
+    name
+    image
+    active
+    productSubCategories {
+      nextToken
+      __typename
+    }
+    products {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteProductCategoryMutationVariables,
+  APITypes.DeleteProductCategoryMutation
+>;
+export const createProductSubCategory = /* GraphQL */ `mutation CreateProductSubCategory(
+  $input: CreateProductSubCategoryInput!
+  $condition: ModelProductSubCategoryConditionInput
+) {
+  createProductSubCategory(input: $input, condition: $condition) {
+    id
+    name
+    image
+    active
+    productCategoryId
+    productCategory {
       id
       productType
       name
       image
       active
-      productSubCategories {
-        nextToken
-        __typename
-      }
-      products {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
+    products {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const updateProductCategory = /* GraphQL */ `
-  mutation UpdateProductCategory(
-    $input: UpdateProductCategoryInput!
-    $condition: ModelProductCategoryConditionInput
-  ) {
-    updateProductCategory(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateProductSubCategoryMutationVariables,
+  APITypes.CreateProductSubCategoryMutation
+>;
+export const updateProductSubCategory = /* GraphQL */ `mutation UpdateProductSubCategory(
+  $input: UpdateProductSubCategoryInput!
+  $condition: ModelProductSubCategoryConditionInput
+) {
+  updateProductSubCategory(input: $input, condition: $condition) {
+    id
+    name
+    image
+    active
+    productCategoryId
+    productCategory {
       id
       productType
       name
       image
       active
-      productSubCategories {
-        nextToken
-        __typename
-      }
-      products {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
+    products {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const deleteProductCategory = /* GraphQL */ `
-  mutation DeleteProductCategory(
-    $input: DeleteProductCategoryInput!
-    $condition: ModelProductCategoryConditionInput
-  ) {
-    deleteProductCategory(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateProductSubCategoryMutationVariables,
+  APITypes.UpdateProductSubCategoryMutation
+>;
+export const deleteProductSubCategory = /* GraphQL */ `mutation DeleteProductSubCategory(
+  $input: DeleteProductSubCategoryInput!
+  $condition: ModelProductSubCategoryConditionInput
+) {
+  deleteProductSubCategory(input: $input, condition: $condition) {
+    id
+    name
+    image
+    active
+    productCategoryId
+    productCategory {
       id
       productType
       name
       image
       active
-      productSubCategories {
-        nextToken
-        __typename
-      }
-      products {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
-  }
-`;
-export const createProductSubCategory = /* GraphQL */ `
-  mutation CreateProductSubCategory(
-    $input: CreateProductSubCategoryInput!
-    $condition: ModelProductSubCategoryConditionInput
-  ) {
-    createProductSubCategory(input: $input, condition: $condition) {
-      id
-      name
-      image
-      active
-      productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        createdAt
-        updatedAt
-        __typename
-      }
-      products {
-        nextToken
-        __typename
-      }
-      createdAt
-      updatedAt
+    products {
+      nextToken
       __typename
     }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const updateProductSubCategory = /* GraphQL */ `
-  mutation UpdateProductSubCategory(
-    $input: UpdateProductSubCategoryInput!
-    $condition: ModelProductSubCategoryConditionInput
-  ) {
-    updateProductSubCategory(input: $input, condition: $condition) {
-      id
-      name
-      image
-      active
-      productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        createdAt
-        updatedAt
-        __typename
-      }
-      products {
-        nextToken
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const deleteProductSubCategory = /* GraphQL */ `
-  mutation DeleteProductSubCategory(
-    $input: DeleteProductSubCategoryInput!
-    $condition: ModelProductSubCategoryConditionInput
-  ) {
-    deleteProductSubCategory(input: $input, condition: $condition) {
-      id
-      name
-      image
-      active
-      productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        createdAt
-        updatedAt
-        __typename
-      }
-      products {
-        nextToken
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const createOrder = /* GraphQL */ `
-  mutation CreateOrder(
-    $input: CreateOrderInput!
-    $condition: ModelOrderConditionInput
-  ) {
-    createOrder(input: $input, condition: $condition) {
-      id
-      code
-      items
-      rating
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      userId
-      taxTotal
-      deliveryTotal
-      subTotal
-      total
-      pickupAddress
-      billingAddress
-      deliveryAddress
-      orderStatus
-      paymentStatus
-      changeLog
-      shipmentDetails
-      payments
-      paymentIntentId
-      orderDate
-      specialInstructions
-      deliveryInstructions
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const updateOrder = /* GraphQL */ `
-  mutation UpdateOrder(
-    $input: UpdateOrderInput!
-    $condition: ModelOrderConditionInput
-  ) {
-    updateOrder(input: $input, condition: $condition) {
-      id
-      code
-      items
-      rating
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      userId
-      taxTotal
-      deliveryTotal
-      subTotal
-      total
-      pickupAddress
-      billingAddress
-      deliveryAddress
-      orderStatus
-      paymentStatus
-      changeLog
-      shipmentDetails
-      payments
-      paymentIntentId
-      orderDate
-      specialInstructions
-      deliveryInstructions
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const deleteOrder = /* GraphQL */ `
-  mutation DeleteOrder(
-    $input: DeleteOrderInput!
-    $condition: ModelOrderConditionInput
-  ) {
-    deleteOrder(input: $input, condition: $condition) {
-      id
-      code
-      items
-      rating
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      userId
-      taxTotal
-      deliveryTotal
-      subTotal
-      total
-      pickupAddress
-      billingAddress
-      deliveryAddress
-      orderStatus
-      paymentStatus
-      changeLog
-      shipmentDetails
-      payments
-      paymentIntentId
-      orderDate
-      specialInstructions
-      deliveryInstructions
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const createCart = /* GraphQL */ `
-  mutation CreateCart(
-    $input: CreateCartInput!
-    $condition: ModelCartConditionInput
-  ) {
-    createCart(input: $input, condition: $condition) {
-      id
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
-      __typename
-    }
-  }
-`;
-export const updateCart = /* GraphQL */ `
-  mutation UpdateCart(
-    $input: UpdateCartInput!
-    $condition: ModelCartConditionInput
-  ) {
-    updateCart(input: $input, condition: $condition) {
-      id
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
-      __typename
-    }
-  }
-`;
-export const deleteCart = /* GraphQL */ `
-  mutation DeleteCart(
-    $input: DeleteCartInput!
-    $condition: ModelCartConditionInput
-  ) {
-    deleteCart(input: $input, condition: $condition) {
-      id
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
-      __typename
-    }
-  }
-`;
-export const createBuyer = /* GraphQL */ `
-  mutation CreateBuyer(
-    $input: CreateBuyerInput!
-    $condition: ModelBuyerConditionInput
-  ) {
-    createBuyer(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.DeleteProductSubCategoryMutationVariables,
+  APITypes.DeleteProductSubCategoryMutation
+>;
+export const createOrder = /* GraphQL */ `mutation CreateOrder(
+  $input: CreateOrderInput!
+  $condition: ModelOrderConditionInput
+) {
+  createOrder(input: $input, condition: $condition) {
+    id
+    code
+    items
+    rating
+    buyerId
+    buyer {
       id
       buyerType
       name
@@ -558,49 +215,80 @@ export const createBuyer = /* GraphQL */ `
       images
       documents
       categories
-      cart {
-        id
-        items
-        subTotal
-        taxTotal
-        deliveryTotal
-        total
-        lock
-        createdAt
-        updatedAt
-        cartBuyerId
-        __typename
-      }
       rating
-      orders {
-        nextToken
-        __typename
-      }
-      users {
-        nextToken
-        __typename
-      }
-      chats {
-        nextToken
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      age
+      gender
       createdAt
       updatedAt
       buyerCartId
       __typename
     }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    userId
+    taxTotal
+    deliveryTotal
+    subTotal
+    total
+    reason
+    pickupAddress
+    billingAddress
+    deliveryAddress
+    orderStatus
+    paymentStatus
+    changeLog
+    shipmentDetails
+    payments
+    orderDate
+    paymentIntentId
+    extCarrierId
+    serviceCode
+    extShipmentId
+    rateId
+    specialInstructions
+    deliveryInstructions
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const updateBuyer = /* GraphQL */ `
-  mutation UpdateBuyer(
-    $input: UpdateBuyerInput!
-    $condition: ModelBuyerConditionInput
-  ) {
-    updateBuyer(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateOrderMutationVariables,
+  APITypes.CreateOrderMutation
+>;
+export const updateOrder = /* GraphQL */ `mutation UpdateOrder(
+  $input: UpdateOrderInput!
+  $condition: ModelOrderConditionInput
+) {
+  updateOrder(input: $input, condition: $condition) {
+    id
+    code
+    items
+    rating
+    buyerId
+    buyer {
       id
       buyerType
       name
@@ -617,49 +305,80 @@ export const updateBuyer = /* GraphQL */ `
       images
       documents
       categories
-      cart {
-        id
-        items
-        subTotal
-        taxTotal
-        deliveryTotal
-        total
-        lock
-        createdAt
-        updatedAt
-        cartBuyerId
-        __typename
-      }
       rating
-      orders {
-        nextToken
-        __typename
-      }
-      users {
-        nextToken
-        __typename
-      }
-      chats {
-        nextToken
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      age
+      gender
       createdAt
       updatedAt
       buyerCartId
       __typename
     }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    userId
+    taxTotal
+    deliveryTotal
+    subTotal
+    total
+    reason
+    pickupAddress
+    billingAddress
+    deliveryAddress
+    orderStatus
+    paymentStatus
+    changeLog
+    shipmentDetails
+    payments
+    orderDate
+    paymentIntentId
+    extCarrierId
+    serviceCode
+    extShipmentId
+    rateId
+    specialInstructions
+    deliveryInstructions
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const deleteBuyer = /* GraphQL */ `
-  mutation DeleteBuyer(
-    $input: DeleteBuyerInput!
-    $condition: ModelBuyerConditionInput
-  ) {
-    deleteBuyer(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateOrderMutationVariables,
+  APITypes.UpdateOrderMutation
+>;
+export const deleteOrder = /* GraphQL */ `mutation DeleteOrder(
+  $input: DeleteOrderInput!
+  $condition: ModelOrderConditionInput
+) {
+  deleteOrder(input: $input, condition: $condition) {
+    id
+    code
+    items
+    rating
+    buyerId
+    buyer {
       id
       buyerType
       name
@@ -676,49 +395,16 @@ export const deleteBuyer = /* GraphQL */ `
       images
       documents
       categories
-      cart {
-        id
-        items
-        subTotal
-        taxTotal
-        deliveryTotal
-        total
-        lock
-        createdAt
-        updatedAt
-        cartBuyerId
-        __typename
-      }
       rating
-      orders {
-        nextToken
-        __typename
-      }
-      users {
-        nextToken
-        __typename
-      }
-      chats {
-        nextToken
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      age
+      gender
       createdAt
       updatedAt
       buyerCartId
       __typename
     }
-  }
-`;
-export const createSeller = /* GraphQL */ `
-  mutation CreateSeller(
-    $input: CreateSellerInput!
-    $condition: ModelSellerConditionInput
-  ) {
-    createSeller(input: $input, condition: $condition) {
+    sellerId
+    seller {
       id
       name
       profile
@@ -735,38 +421,556 @@ export const createSeller = /* GraphQL */ `
       documents
       rating
       bank
-      products {
-        nextToken
-        __typename
-      }
-      orders {
-        nextToken
-        __typename
-      }
-      users {
-        nextToken
-        __typename
-      }
-      chats {
-        nextToken
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      age
+      gender
       createdAt
       updatedAt
       __typename
     }
+    userId
+    taxTotal
+    deliveryTotal
+    subTotal
+    total
+    reason
+    pickupAddress
+    billingAddress
+    deliveryAddress
+    orderStatus
+    paymentStatus
+    changeLog
+    shipmentDetails
+    payments
+    orderDate
+    paymentIntentId
+    extCarrierId
+    serviceCode
+    extShipmentId
+    rateId
+    specialInstructions
+    deliveryInstructions
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const updateSeller = /* GraphQL */ `
-  mutation UpdateSeller(
-    $input: UpdateSellerInput!
-    $condition: ModelSellerConditionInput
-  ) {
-    updateSeller(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.DeleteOrderMutationVariables,
+  APITypes.DeleteOrderMutation
+>;
+export const createCart = /* GraphQL */ `mutation CreateCart(
+  $input: CreateCartInput!
+  $condition: ModelCartConditionInput
+) {
+  createCart(input: $input, condition: $condition) {
+    id
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    items
+    subTotal
+    taxTotal
+    deliveryTotal
+    total
+    lock
+    createdAt
+    updatedAt
+    cartBuyerId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateCartMutationVariables,
+  APITypes.CreateCartMutation
+>;
+export const updateCart = /* GraphQL */ `mutation UpdateCart(
+  $input: UpdateCartInput!
+  $condition: ModelCartConditionInput
+) {
+  updateCart(input: $input, condition: $condition) {
+    id
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    items
+    subTotal
+    taxTotal
+    deliveryTotal
+    total
+    lock
+    createdAt
+    updatedAt
+    cartBuyerId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateCartMutationVariables,
+  APITypes.UpdateCartMutation
+>;
+export const deleteCart = /* GraphQL */ `mutation DeleteCart(
+  $input: DeleteCartInput!
+  $condition: ModelCartConditionInput
+) {
+  deleteCart(input: $input, condition: $condition) {
+    id
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    items
+    subTotal
+    taxTotal
+    deliveryTotal
+    total
+    lock
+    createdAt
+    updatedAt
+    cartBuyerId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteCartMutationVariables,
+  APITypes.DeleteCartMutation
+>;
+export const createBuyer = /* GraphQL */ `mutation CreateBuyer(
+  $input: CreateBuyerInput!
+  $condition: ModelBuyerConditionInput
+) {
+  createBuyer(input: $input, condition: $condition) {
+    id
+    buyerType
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    categories
+    cart {
+      id
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+    rating
+    age
+    gender
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    buyerCartId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateBuyerMutationVariables,
+  APITypes.CreateBuyerMutation
+>;
+export const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
+  $input: UpdateBuyerInput!
+  $condition: ModelBuyerConditionInput
+) {
+  updateBuyer(input: $input, condition: $condition) {
+    id
+    buyerType
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    categories
+    cart {
+      id
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+    rating
+    age
+    gender
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    buyerCartId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateBuyerMutationVariables,
+  APITypes.UpdateBuyerMutation
+>;
+export const deleteBuyer = /* GraphQL */ `mutation DeleteBuyer(
+  $input: DeleteBuyerInput!
+  $condition: ModelBuyerConditionInput
+) {
+  deleteBuyer(input: $input, condition: $condition) {
+    id
+    buyerType
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    categories
+    cart {
+      id
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+    rating
+    age
+    gender
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    buyerCartId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteBuyerMutationVariables,
+  APITypes.DeleteBuyerMutation
+>;
+export const createSeller = /* GraphQL */ `mutation CreateSeller(
+  $input: CreateSellerInput!
+  $condition: ModelSellerConditionInput
+) {
+  createSeller(input: $input, condition: $condition) {
+    id
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    rating
+    bank
+    age
+    gender
+    products {
+      nextToken
+      __typename
+    }
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateSellerMutationVariables,
+  APITypes.CreateSellerMutation
+>;
+export const updateSeller = /* GraphQL */ `mutation UpdateSeller(
+  $input: UpdateSellerInput!
+  $condition: ModelSellerConditionInput
+) {
+  updateSeller(input: $input, condition: $condition) {
+    id
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    rating
+    bank
+    age
+    gender
+    products {
+      nextToken
+      __typename
+    }
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateSellerMutationVariables,
+  APITypes.UpdateSellerMutation
+>;
+export const deleteSeller = /* GraphQL */ `mutation DeleteSeller(
+  $input: DeleteSellerInput!
+  $condition: ModelSellerConditionInput
+) {
+  deleteSeller(input: $input, condition: $condition) {
+    id
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    rating
+    bank
+    age
+    gender
+    products {
+      nextToken
+      __typename
+    }
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteSellerMutationVariables,
+  APITypes.DeleteSellerMutation
+>;
+export const createProduct = /* GraphQL */ `mutation CreateProduct(
+  $input: CreateProductInput!
+  $condition: ModelProductConditionInput
+) {
+  createProduct(input: $input, condition: $condition) {
+    id
+    name
+    description
+    image
+    images
+    documents
+    listPrice
+    unitPrice
+    tierPrice
+    unitType
+    taxCategoryId
+    attributes
+    weight
+    active
+    verified
+    taxExempt
+    keywords
+    leadTime
+    rating
+    stock
+    sellerId
+    seller {
       id
       name
       profile
@@ -783,38 +987,74 @@ export const updateSeller = /* GraphQL */ `
       documents
       rating
       bank
-      products {
-        nextToken
-        __typename
-      }
-      orders {
-        nextToken
-        __typename
-      }
-      users {
-        nextToken
-        __typename
-      }
-      chats {
-        nextToken
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      age
+      gender
       createdAt
       updatedAt
       __typename
     }
+    productCategoryId
+    productCategory {
+      id
+      productType
+      name
+      image
+      active
+      createdAt
+      updatedAt
+      __typename
+    }
+    productSubCategoryId
+    productSubCategory {
+      id
+      name
+      image
+      active
+      productCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    feedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const deleteSeller = /* GraphQL */ `
-  mutation DeleteSeller(
-    $input: DeleteSellerInput!
-    $condition: ModelSellerConditionInput
-  ) {
-    deleteSeller(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateProductMutationVariables,
+  APITypes.CreateProductMutation
+>;
+export const updateProduct = /* GraphQL */ `mutation UpdateProduct(
+  $input: UpdateProductInput!
+  $condition: ModelProductConditionInput
+) {
+  updateProduct(input: $input, condition: $condition) {
+    id
+    name
+    description
+    image
+    images
+    documents
+    listPrice
+    unitPrice
+    tierPrice
+    unitType
+    taxCategoryId
+    attributes
+    weight
+    active
+    verified
+    taxExempt
+    keywords
+    leadTime
+    rating
+    stock
+    sellerId
+    seller {
       id
       name
       profile
@@ -831,38 +1071,139 @@ export const deleteSeller = /* GraphQL */ `
       documents
       rating
       bank
-      products {
-        nextToken
-        __typename
-      }
-      orders {
-        nextToken
-        __typename
-      }
-      users {
-        nextToken
-        __typename
-      }
-      chats {
-        nextToken
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      age
+      gender
       createdAt
       updatedAt
       __typename
     }
+    productCategoryId
+    productCategory {
+      id
+      productType
+      name
+      image
+      active
+      createdAt
+      updatedAt
+      __typename
+    }
+    productSubCategoryId
+    productSubCategory {
+      id
+      name
+      image
+      active
+      productCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    feedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const createProduct = /* GraphQL */ `
-  mutation CreateProduct(
-    $input: CreateProductInput!
-    $condition: ModelProductConditionInput
-  ) {
-    createProduct(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateProductMutationVariables,
+  APITypes.UpdateProductMutation
+>;
+export const deleteProduct = /* GraphQL */ `mutation DeleteProduct(
+  $input: DeleteProductInput!
+  $condition: ModelProductConditionInput
+) {
+  deleteProduct(input: $input, condition: $condition) {
+    id
+    name
+    description
+    image
+    images
+    documents
+    listPrice
+    unitPrice
+    tierPrice
+    unitType
+    taxCategoryId
+    attributes
+    weight
+    active
+    verified
+    taxExempt
+    keywords
+    leadTime
+    rating
+    stock
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    productCategoryId
+    productCategory {
+      id
+      productType
+      name
+      image
+      active
+      createdAt
+      updatedAt
+      __typename
+    }
+    productSubCategoryId
+    productSubCategory {
+      id
+      name
+      image
+      active
+      productCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    feedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteProductMutationVariables,
+  APITypes.DeleteProductMutation
+>;
+export const createProductFeedback = /* GraphQL */ `mutation CreateProductFeedback(
+  $input: CreateProductFeedbackInput!
+  $condition: ModelProductFeedbackConditionInput
+) {
+  createProductFeedback(input: $input, condition: $condition) {
+    id
+    productId
+    product {
       id
       name
       description
@@ -884,65 +1225,67 @@ export const createProduct = /* GraphQL */ `
       rating
       stock
       sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
       productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        createdAt
-        updatedAt
-        __typename
-      }
       productSubCategoryId
-      productSubCategory {
-        id
-        name
-        image
-        active
-        productCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      feedbacks {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
+    buyerUserId
+    buyerUser {
+      id
+      buyerId
+      userId
+      role
+      createdAt
+      updatedAt
+      __typename
+    }
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    comment
+    isVerified
+    rating
+    media
+    createdAt
+    updatedAt
+    productFeedbackSellerId
+    __typename
   }
-`;
-export const updateProduct = /* GraphQL */ `
-  mutation UpdateProduct(
-    $input: UpdateProductInput!
-    $condition: ModelProductConditionInput
-  ) {
-    updateProduct(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateProductFeedbackMutationVariables,
+  APITypes.CreateProductFeedbackMutation
+>;
+export const updateProductFeedback = /* GraphQL */ `mutation UpdateProductFeedback(
+  $input: UpdateProductFeedbackInput!
+  $condition: ModelProductFeedbackConditionInput
+) {
+  updateProductFeedback(input: $input, condition: $condition) {
+    id
+    productId
+    product {
       id
       name
       description
@@ -964,65 +1307,67 @@ export const updateProduct = /* GraphQL */ `
       rating
       stock
       sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
       productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        createdAt
-        updatedAt
-        __typename
-      }
       productSubCategoryId
-      productSubCategory {
-        id
-        name
-        image
-        active
-        productCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      feedbacks {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
+    buyerUserId
+    buyerUser {
+      id
+      buyerId
+      userId
+      role
+      createdAt
+      updatedAt
+      __typename
+    }
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    comment
+    isVerified
+    rating
+    media
+    createdAt
+    updatedAt
+    productFeedbackSellerId
+    __typename
   }
-`;
-export const deleteProduct = /* GraphQL */ `
-  mutation DeleteProduct(
-    $input: DeleteProductInput!
-    $condition: ModelProductConditionInput
-  ) {
-    deleteProduct(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateProductFeedbackMutationVariables,
+  APITypes.UpdateProductFeedbackMutation
+>;
+export const deleteProductFeedback = /* GraphQL */ `mutation DeleteProductFeedback(
+  $input: DeleteProductFeedbackInput!
+  $condition: ModelProductFeedbackConditionInput
+) {
+  deleteProductFeedback(input: $input, condition: $condition) {
+    id
+    productId
+    product {
       id
       name
       description
@@ -1044,296 +1389,202 @@ export const deleteProduct = /* GraphQL */ `
       rating
       stock
       sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
       productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        createdAt
-        updatedAt
-        __typename
-      }
       productSubCategoryId
-      productSubCategory {
-        id
-        name
-        image
-        active
-        productCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      feedbacks {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
-  }
-`;
-export const createProductFeedback = /* GraphQL */ `
-  mutation CreateProductFeedback(
-    $input: CreateProductFeedbackInput!
-    $condition: ModelProductFeedbackConditionInput
-  ) {
-    createProductFeedback(input: $input, condition: $condition) {
+    buyerUserId
+    buyerUser {
       id
-      productId
-      product {
-        id
-        name
-        description
-        image
-        images
-        documents
-        listPrice
-        unitPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      buyerUserId
-      buyerUser {
-        id
-        buyerId
-        userId
-        role
-        createdAt
-        updatedAt
-        __typename
-      }
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      comment
-      rating
-      media
+      buyerId
+      userId
+      role
       createdAt
       updatedAt
-      productFeedbackSellerId
       __typename
     }
-  }
-`;
-export const updateProductFeedback = /* GraphQL */ `
-  mutation UpdateProductFeedback(
-    $input: UpdateProductFeedbackInput!
-    $condition: ModelProductFeedbackConditionInput
-  ) {
-    updateProductFeedback(input: $input, condition: $condition) {
+    seller {
       id
-      productId
-      product {
-        id
-        name
-        description
-        image
-        images
-        documents
-        listPrice
-        unitPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      buyerUserId
-      buyerUser {
-        id
-        buyerId
-        userId
-        role
-        createdAt
-        updatedAt
-        __typename
-      }
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      comment
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
       rating
-      media
+      bank
+      age
+      gender
       createdAt
       updatedAt
-      productFeedbackSellerId
       __typename
     }
+    comment
+    isVerified
+    rating
+    media
+    createdAt
+    updatedAt
+    productFeedbackSellerId
+    __typename
   }
-`;
-export const deleteProductFeedback = /* GraphQL */ `
-  mutation DeleteProductFeedback(
-    $input: DeleteProductFeedbackInput!
-    $condition: ModelProductFeedbackConditionInput
-  ) {
-    deleteProductFeedback(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.DeleteProductFeedbackMutationVariables,
+  APITypes.DeleteProductFeedbackMutation
+>;
+export const createUser = /* GraphQL */ `mutation CreateUser(
+  $input: CreateUserInput!
+  $condition: ModelUserConditionInput
+) {
+  createUser(input: $input, condition: $condition) {
+    id
+    name
+    photo
+    phone
+    email
+    role
+    deleted
+    buyers {
+      nextToken
+      __typename
+    }
+    sellers {
+      nextToken
+      __typename
+    }
+    devices {
+      nextToken
+      __typename
+    }
+    notifications {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateUserMutationVariables,
+  APITypes.CreateUserMutation
+>;
+export const updateUser = /* GraphQL */ `mutation UpdateUser(
+  $input: UpdateUserInput!
+  $condition: ModelUserConditionInput
+) {
+  updateUser(input: $input, condition: $condition) {
+    id
+    name
+    photo
+    phone
+    email
+    role
+    deleted
+    buyers {
+      nextToken
+      __typename
+    }
+    sellers {
+      nextToken
+      __typename
+    }
+    devices {
+      nextToken
+      __typename
+    }
+    notifications {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateUserMutationVariables,
+  APITypes.UpdateUserMutation
+>;
+export const deleteUser = /* GraphQL */ `mutation DeleteUser(
+  $input: DeleteUserInput!
+  $condition: ModelUserConditionInput
+) {
+  deleteUser(input: $input, condition: $condition) {
+    id
+    name
+    photo
+    phone
+    email
+    role
+    deleted
+    buyers {
+      nextToken
+      __typename
+    }
+    sellers {
+      nextToken
+      __typename
+    }
+    devices {
+      nextToken
+      __typename
+    }
+    notifications {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteUserMutationVariables,
+  APITypes.DeleteUserMutation
+>;
+export const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
+  $input: CreateSellerUserInput!
+  $condition: ModelSellerUserConditionInput
+) {
+  createSellerUser(input: $input, condition: $condition) {
+    id
+    sellerId
+    seller {
       id
-      productId
-      product {
-        id
-        name
-        description
-        image
-        images
-        documents
-        listPrice
-        unitPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      buyerUserId
-      buyerUser {
-        id
-        buyerId
-        userId
-        role
-        createdAt
-        updatedAt
-        __typename
-      }
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      comment
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
       rating
-      media
+      bank
+      age
+      gender
       createdAt
       updatedAt
-      productFeedbackSellerId
       __typename
     }
-  }
-`;
-export const createUser = /* GraphQL */ `
-  mutation CreateUser(
-    $input: CreateUserInput!
-    $condition: ModelUserConditionInput
-  ) {
-    createUser(input: $input, condition: $condition) {
+    userId
+    user {
       id
       name
       photo
@@ -1341,34 +1592,52 @@ export const createUser = /* GraphQL */ `
       email
       role
       deleted
-      buyers {
-        nextToken
-        __typename
-      }
-      sellers {
-        nextToken
-        __typename
-      }
-      devices {
-        nextToken
-        __typename
-      }
-      notifications {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
+    role
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const updateUser = /* GraphQL */ `
-  mutation UpdateUser(
-    $input: UpdateUserInput!
-    $condition: ModelUserConditionInput
-  ) {
-    updateUser(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateSellerUserMutationVariables,
+  APITypes.CreateSellerUserMutation
+>;
+export const updateSellerUser = /* GraphQL */ `mutation UpdateSellerUser(
+  $input: UpdateSellerUserInput!
+  $condition: ModelSellerUserConditionInput
+) {
+  updateSellerUser(input: $input, condition: $condition) {
+    id
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    userId
+    user {
       id
       name
       photo
@@ -1376,34 +1645,52 @@ export const updateUser = /* GraphQL */ `
       email
       role
       deleted
-      buyers {
-        nextToken
-        __typename
-      }
-      sellers {
-        nextToken
-        __typename
-      }
-      devices {
-        nextToken
-        __typename
-      }
-      notifications {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
+    role
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const deleteUser = /* GraphQL */ `
-  mutation DeleteUser(
-    $input: DeleteUserInput!
-    $condition: ModelUserConditionInput
-  ) {
-    deleteUser(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateSellerUserMutationVariables,
+  APITypes.UpdateSellerUserMutation
+>;
+export const deleteSellerUser = /* GraphQL */ `mutation DeleteSellerUser(
+  $input: DeleteSellerUserInput!
+  $condition: ModelSellerUserConditionInput
+) {
+  deleteSellerUser(input: $input, condition: $condition) {
+    id
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    userId
+    user {
       id
       name
       photo
@@ -1411,781 +1698,435 @@ export const deleteUser = /* GraphQL */ `
       email
       role
       deleted
-      buyers {
-        nextToken
-        __typename
-      }
-      sellers {
-        nextToken
-        __typename
-      }
-      devices {
-        nextToken
-        __typename
-      }
-      notifications {
-        nextToken
-        __typename
-      }
       createdAt
       updatedAt
       __typename
     }
+    role
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const createSellerUser = /* GraphQL */ `
-  mutation CreateSellerUser(
-    $input: CreateSellerUserInput!
-    $condition: ModelSellerUserConditionInput
-  ) {
-    createSellerUser(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.DeleteSellerUserMutationVariables,
+  APITypes.DeleteSellerUserMutation
+>;
+export const createBuyerUser = /* GraphQL */ `mutation CreateBuyerUser(
+  $input: CreateBuyerUserInput!
+  $condition: ModelBuyerUserConditionInput
+) {
+  createBuyerUser(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
       id
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      userId
-      user {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      role
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const updateSellerUser = /* GraphQL */ `
-  mutation UpdateSellerUser(
-    $input: UpdateSellerUserInput!
-    $condition: ModelSellerUserConditionInput
-  ) {
-    updateSellerUser(input: $input, condition: $condition) {
-      id
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      userId
-      user {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      role
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const deleteSellerUser = /* GraphQL */ `
-  mutation DeleteSellerUser(
-    $input: DeleteSellerUserInput!
-    $condition: ModelSellerUserConditionInput
-  ) {
-    deleteSellerUser(input: $input, condition: $condition) {
-      id
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      userId
-      user {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      role
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const createBuyerUser = /* GraphQL */ `
-  mutation CreateBuyerUser(
-    $input: CreateBuyerUserInput!
-    $condition: ModelBuyerUserConditionInput
-  ) {
-    createBuyerUser(input: $input, condition: $condition) {
-      id
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      userId
-      user {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      role
-      productFeedbacks {
-        nextToken
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const updateBuyerUser = /* GraphQL */ `
-  mutation UpdateBuyerUser(
-    $input: UpdateBuyerUserInput!
-    $condition: ModelBuyerUserConditionInput
-  ) {
-    updateBuyerUser(input: $input, condition: $condition) {
-      id
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      userId
-      user {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      role
-      productFeedbacks {
-        nextToken
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const deleteBuyerUser = /* GraphQL */ `
-  mutation DeleteBuyerUser(
-    $input: DeleteBuyerUserInput!
-    $condition: ModelBuyerUserConditionInput
-  ) {
-    deleteBuyerUser(input: $input, condition: $condition) {
-      id
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      userId
-      user {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      role
-      productFeedbacks {
-        nextToken
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const createUserDevice = /* GraphQL */ `
-  mutation CreateUserDevice(
-    $input: CreateUserDeviceInput!
-    $condition: ModelUserDeviceConditionInput
-  ) {
-    createUserDevice(input: $input, condition: $condition) {
-      id
-      userId
-      type
-      app
+      buyerType
       name
-      meta
-      token
-      arn
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
       createdAt
       updatedAt
+      buyerCartId
       __typename
     }
-  }
-`;
-export const updateUserDevice = /* GraphQL */ `
-  mutation UpdateUserDevice(
-    $input: UpdateUserDeviceInput!
-    $condition: ModelUserDeviceConditionInput
-  ) {
-    updateUserDevice(input: $input, condition: $condition) {
+    userId
+    user {
       id
-      userId
-      type
-      app
       name
-      meta
-      token
-      arn
+      photo
+      phone
+      email
+      role
+      deleted
       createdAt
       updatedAt
       __typename
     }
+    role
+    productFeedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const deleteUserDevice = /* GraphQL */ `
-  mutation DeleteUserDevice(
-    $input: DeleteUserDeviceInput!
-    $condition: ModelUserDeviceConditionInput
-  ) {
-    deleteUserDevice(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateBuyerUserMutationVariables,
+  APITypes.CreateBuyerUserMutation
+>;
+export const updateBuyerUser = /* GraphQL */ `mutation UpdateBuyerUser(
+  $input: UpdateBuyerUserInput!
+  $condition: ModelBuyerUserConditionInput
+) {
+  updateBuyerUser(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
       id
-      userId
-      type
-      app
+      buyerType
       name
-      meta
-      token
-      arn
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
       createdAt
       updatedAt
+      buyerCartId
       __typename
     }
-  }
-`;
-export const createNotification = /* GraphQL */ `
-  mutation CreateNotification(
-    $input: CreateNotificationInput!
-    $condition: ModelNotificationConditionInput
-  ) {
-    createNotification(input: $input, condition: $condition) {
+    userId
+    user {
       id
-      userId
-      type
-      typeId
-      app
-      senderId
-      sender {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      title
-      message
-      sent
-      read
+      name
+      photo
+      phone
+      email
+      role
+      deleted
       createdAt
       updatedAt
       __typename
     }
+    role
+    productFeedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const updateNotification = /* GraphQL */ `
-  mutation UpdateNotification(
-    $input: UpdateNotificationInput!
-    $condition: ModelNotificationConditionInput
-  ) {
-    updateNotification(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateBuyerUserMutationVariables,
+  APITypes.UpdateBuyerUserMutation
+>;
+export const deleteBuyerUser = /* GraphQL */ `mutation DeleteBuyerUser(
+  $input: DeleteBuyerUserInput!
+  $condition: ModelBuyerUserConditionInput
+) {
+  deleteBuyerUser(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
       id
-      userId
-      type
-      typeId
-      app
-      senderId
-      sender {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      title
-      message
-      sent
-      read
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
       createdAt
       updatedAt
+      buyerCartId
       __typename
     }
-  }
-`;
-export const deleteNotification = /* GraphQL */ `
-  mutation DeleteNotification(
-    $input: DeleteNotificationInput!
-    $condition: ModelNotificationConditionInput
-  ) {
-    deleteNotification(input: $input, condition: $condition) {
+    userId
+    user {
       id
-      userId
-      type
-      typeId
-      app
-      senderId
-      sender {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      title
-      message
-      sent
-      read
+      name
+      photo
+      phone
+      email
+      role
+      deleted
       createdAt
       updatedAt
       __typename
     }
+    role
+    productFeedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const createChat = /* GraphQL */ `
-  mutation CreateChat(
-    $input: CreateChatInput!
-    $condition: ModelChatConditionInput
-  ) {
-    createChat(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.DeleteBuyerUserMutationVariables,
+  APITypes.DeleteBuyerUserMutation
+>;
+export const createUserDevice = /* GraphQL */ `mutation CreateUserDevice(
+  $input: CreateUserDeviceInput!
+  $condition: ModelUserDeviceConditionInput
+) {
+  createUserDevice(input: $input, condition: $condition) {
+    id
+    userId
+    type
+    app
+    name
+    meta
+    token
+    arn
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateUserDeviceMutationVariables,
+  APITypes.CreateUserDeviceMutation
+>;
+export const updateUserDevice = /* GraphQL */ `mutation UpdateUserDevice(
+  $input: UpdateUserDeviceInput!
+  $condition: ModelUserDeviceConditionInput
+) {
+  updateUserDevice(input: $input, condition: $condition) {
+    id
+    userId
+    type
+    app
+    name
+    meta
+    token
+    arn
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateUserDeviceMutationVariables,
+  APITypes.UpdateUserDeviceMutation
+>;
+export const deleteUserDevice = /* GraphQL */ `mutation DeleteUserDevice(
+  $input: DeleteUserDeviceInput!
+  $condition: ModelUserDeviceConditionInput
+) {
+  deleteUserDevice(input: $input, condition: $condition) {
+    id
+    userId
+    type
+    app
+    name
+    meta
+    token
+    arn
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteUserDeviceMutationVariables,
+  APITypes.DeleteUserDeviceMutation
+>;
+export const createNotification = /* GraphQL */ `mutation CreateNotification(
+  $input: CreateNotificationInput!
+  $condition: ModelNotificationConditionInput
+) {
+  createNotification(input: $input, condition: $condition) {
+    id
+    userId
+    type
+    typeId
+    app
+    senderId
+    sender {
       id
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      message {
-        id
-        chatId
-        sellerId
-        buyerId
-        content
-        media
-        readBy
-        createdAt
-        updatedAt
-        messageParentMessageId
-        messageSenderId
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      name
+      photo
+      phone
+      email
+      role
+      deleted
       createdAt
       updatedAt
-      chatMessageId
       __typename
     }
+    title
+    meta
+    message
+    sent
+    read
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const updateChat = /* GraphQL */ `
-  mutation UpdateChat(
-    $input: UpdateChatInput!
-    $condition: ModelChatConditionInput
-  ) {
-    updateChat(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateNotificationMutationVariables,
+  APITypes.CreateNotificationMutation
+>;
+export const updateNotification = /* GraphQL */ `mutation UpdateNotification(
+  $input: UpdateNotificationInput!
+  $condition: ModelNotificationConditionInput
+) {
+  updateNotification(input: $input, condition: $condition) {
+    id
+    userId
+    type
+    typeId
+    app
+    senderId
+    sender {
       id
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      message {
-        id
-        chatId
-        sellerId
-        buyerId
-        content
-        media
-        readBy
-        createdAt
-        updatedAt
-        messageParentMessageId
-        messageSenderId
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      name
+      photo
+      phone
+      email
+      role
+      deleted
       createdAt
       updatedAt
-      chatMessageId
       __typename
     }
+    title
+    meta
+    message
+    sent
+    read
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const deleteChat = /* GraphQL */ `
-  mutation DeleteChat(
-    $input: DeleteChatInput!
-    $condition: ModelChatConditionInput
-  ) {
-    deleteChat(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateNotificationMutationVariables,
+  APITypes.UpdateNotificationMutation
+>;
+export const deleteNotification = /* GraphQL */ `mutation DeleteNotification(
+  $input: DeleteNotificationInput!
+  $condition: ModelNotificationConditionInput
+) {
+  deleteNotification(input: $input, condition: $condition) {
+    id
+    userId
+    type
+    typeId
+    app
+    senderId
+    sender {
       id
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        createdAt
-        updatedAt
-        __typename
-      }
-      message {
-        id
-        chatId
-        sellerId
-        buyerId
-        content
-        media
-        readBy
-        createdAt
-        updatedAt
-        messageParentMessageId
-        messageSenderId
-        __typename
-      }
-      messages {
-        nextToken
-        __typename
-      }
+      name
+      photo
+      phone
+      email
+      role
+      deleted
       createdAt
       updatedAt
-      chatMessageId
       __typename
     }
+    title
+    meta
+    message
+    sent
+    read
+    createdAt
+    updatedAt
+    __typename
   }
-`;
-export const createMessage = /* GraphQL */ `
-  mutation CreateMessage(
-    $input: CreateMessageInput!
-    $condition: ModelMessageConditionInput
-  ) {
-    createMessage(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.DeleteNotificationMutationVariables,
+  APITypes.DeleteNotificationMutation
+>;
+export const createChat = /* GraphQL */ `mutation CreateChat(
+  $input: CreateChatInput!
+  $condition: ModelChatConditionInput
+) {
+  createChat(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    message {
       id
       chatId
-      chat {
-        id
-        buyerId
-        sellerId
-        createdAt
-        updatedAt
-        chatMessageId
-        __typename
-      }
       sellerId
       buyerId
-      parentMessage {
-        id
-        chatId
-        sellerId
-        buyerId
-        content
-        media
-        readBy
-        createdAt
-        updatedAt
-        messageParentMessageId
-        messageSenderId
-        __typename
-      }
-      sender {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
       content
       media
       readBy
@@ -2195,53 +2136,81 @@ export const createMessage = /* GraphQL */ `
       messageSenderId
       __typename
     }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    chatMessageId
+    __typename
   }
-`;
-export const updateMessage = /* GraphQL */ `
-  mutation UpdateMessage(
-    $input: UpdateMessageInput!
-    $condition: ModelMessageConditionInput
-  ) {
-    updateMessage(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.CreateChatMutationVariables,
+  APITypes.CreateChatMutation
+>;
+export const updateChat = /* GraphQL */ `mutation UpdateChat(
+  $input: UpdateChatInput!
+  $condition: ModelChatConditionInput
+) {
+  updateChat(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    message {
       id
       chatId
-      chat {
-        id
-        buyerId
-        sellerId
-        createdAt
-        updatedAt
-        chatMessageId
-        __typename
-      }
       sellerId
       buyerId
-      parentMessage {
-        id
-        chatId
-        sellerId
-        buyerId
-        content
-        media
-        readBy
-        createdAt
-        updatedAt
-        messageParentMessageId
-        messageSenderId
-        __typename
-      }
-      sender {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
       content
       media
       readBy
@@ -2251,53 +2220,81 @@ export const updateMessage = /* GraphQL */ `
       messageSenderId
       __typename
     }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    chatMessageId
+    __typename
   }
-`;
-export const deleteMessage = /* GraphQL */ `
-  mutation DeleteMessage(
-    $input: DeleteMessageInput!
-    $condition: ModelMessageConditionInput
-  ) {
-    deleteMessage(input: $input, condition: $condition) {
+}
+` as GeneratedMutation<
+  APITypes.UpdateChatMutationVariables,
+  APITypes.UpdateChatMutation
+>;
+export const deleteChat = /* GraphQL */ `mutation DeleteChat(
+  $input: DeleteChatInput!
+  $condition: ModelChatConditionInput
+) {
+  deleteChat(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    message {
       id
       chatId
-      chat {
-        id
-        buyerId
-        sellerId
-        createdAt
-        updatedAt
-        chatMessageId
-        __typename
-      }
       sellerId
       buyerId
-      parentMessage {
-        id
-        chatId
-        sellerId
-        buyerId
-        content
-        media
-        readBy
-        createdAt
-        updatedAt
-        messageParentMessageId
-        messageSenderId
-        __typename
-      }
-      sender {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
       content
       media
       readBy
@@ -2307,5 +2304,335 @@ export const deleteMessage = /* GraphQL */ `
       messageSenderId
       __typename
     }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    chatMessageId
+    __typename
   }
-`;
+}
+` as GeneratedMutation<
+  APITypes.DeleteChatMutationVariables,
+  APITypes.DeleteChatMutation
+>;
+export const createMessage = /* GraphQL */ `mutation CreateMessage(
+  $input: CreateMessageInput!
+  $condition: ModelMessageConditionInput
+) {
+  createMessage(input: $input, condition: $condition) {
+    id
+    chatId
+    chat {
+      id
+      buyerId
+      sellerId
+      createdAt
+      updatedAt
+      chatMessageId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    parentMessage {
+      id
+      chatId
+      sellerId
+      buyerId
+      content
+      media
+      readBy
+      createdAt
+      updatedAt
+      messageParentMessageId
+      messageSenderId
+      __typename
+    }
+    sender {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    content
+    media
+    readBy
+    createdAt
+    updatedAt
+    messageParentMessageId
+    messageSenderId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateMessageMutationVariables,
+  APITypes.CreateMessageMutation
+>;
+export const updateMessage = /* GraphQL */ `mutation UpdateMessage(
+  $input: UpdateMessageInput!
+  $condition: ModelMessageConditionInput
+) {
+  updateMessage(input: $input, condition: $condition) {
+    id
+    chatId
+    chat {
+      id
+      buyerId
+      sellerId
+      createdAt
+      updatedAt
+      chatMessageId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    parentMessage {
+      id
+      chatId
+      sellerId
+      buyerId
+      content
+      media
+      readBy
+      createdAt
+      updatedAt
+      messageParentMessageId
+      messageSenderId
+      __typename
+    }
+    sender {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    content
+    media
+    readBy
+    createdAt
+    updatedAt
+    messageParentMessageId
+    messageSenderId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateMessageMutationVariables,
+  APITypes.UpdateMessageMutation
+>;
+export const deleteMessage = /* GraphQL */ `mutation DeleteMessage(
+  $input: DeleteMessageInput!
+  $condition: ModelMessageConditionInput
+) {
+  deleteMessage(input: $input, condition: $condition) {
+    id
+    chatId
+    chat {
+      id
+      buyerId
+      sellerId
+      createdAt
+      updatedAt
+      chatMessageId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    parentMessage {
+      id
+      chatId
+      sellerId
+      buyerId
+      content
+      media
+      readBy
+      createdAt
+      updatedAt
+      messageParentMessageId
+      messageSenderId
+      __typename
+    }
+    sender {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    content
+    media
+    readBy
+    createdAt
+    updatedAt
+    messageParentMessageId
+    messageSenderId
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteMessageMutationVariables,
+  APITypes.DeleteMessageMutation
+>;
