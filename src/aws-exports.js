@@ -3,6 +3,10 @@
 
 const awsmobile = {
     "aws_project_region": "us-east-1",
+    "aws_appsync_graphqlEndpoint": "https://bgwvyvmafffchhwvkqtihi3yue.appsync-api.us-east-1.amazonaws.com/graphql",
+    "aws_appsync_region": "us-east-1",
+    "aws_appsync_authenticationType": "API_KEY",
+    "aws_appsync_apiKey": "da2-dxufwsohsbegrmiupour5yokcu",
     "aws_cognito_identity_pool_id": "us-east-1:b7712e31-c80a-432e-81ed-ed0a6eb350a2",
     "aws_cognito_region": "us-east-1",
     "aws_user_pools_id": "us-east-1_ZQvgdbYir",
@@ -27,11 +31,7 @@ const awsmobile = {
         "EMAIL"
     ],
     "aws_user_files_s3_bucket": "wtx101702-prod",
-    "aws_user_files_s3_bucket_region": "us-east-1",
-    "aws_appsync_graphqlEndpoint": "https://bgwvyvmafffchhwvkqtihi3yue.appsync-api.us-east-1.amazonaws.com/graphql",
-    "aws_appsync_region": "us-east-1",
-    "aws_appsync_authenticationType": "API_KEY",
-    "aws_appsync_apiKey": "da2-dxufwsohsbegrmiupour5yokcu"
+    "aws_user_files_s3_bucket_region": "us-east-1"
 };
 
 
