@@ -9,7 +9,6 @@ import Link from 'next/link';
 import { GraphQLQuery } from '@aws-amplify/api';
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer, toast } from 'react-toastify';
-import { useState } from 'react';
 
 
 const sellerUsersByUserId = /* GraphQL */ `
@@ -161,7 +160,7 @@ export default async function LogIn() {
         },
         Footer() {
             return (
-                <p className='text-center'>Don't have any Restaurents?<Link href='/register' className='text-primary'> Create Restaurent</Link></p>
+                <p className='text-center'>Don't have any Restaurents?<Link href='/signup' className='text-primary'> Create Seller</Link></p>
             );
         },
     }
