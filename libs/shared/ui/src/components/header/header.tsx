@@ -1,5 +1,5 @@
 
-import styles from './header.module.css';
+"use client"
 /* eslint-disable-next-line */
 export interface HeaderProps {
   heading: string;
