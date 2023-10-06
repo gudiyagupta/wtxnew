@@ -2,7 +2,7 @@
 /* eslint-disable */
 // this is an auto generated file. This will be overwritten
 
-import * as APITypes from "../API";
+import * as APITypes from "..\API";
 type GeneratedMutation<InputType, OutputType> = string & {
   __generatedMutationInput: InputType;
   __generatedMutationOutput: OutputType;
@@ -248,6 +248,7 @@ export const createOrder = /* GraphQL */ `mutation CreateOrder(
       __typename
     }
     userId
+    phone
     taxTotal
     deliveryTotal
     subTotal
@@ -338,6 +339,7 @@ export const updateOrder = /* GraphQL */ `mutation UpdateOrder(
       __typename
     }
     userId
+    phone
     taxTotal
     deliveryTotal
     subTotal
@@ -428,6 +430,7 @@ export const deleteOrder = /* GraphQL */ `mutation DeleteOrder(
       __typename
     }
     userId
+    phone
     taxTotal
     deliveryTotal
     subTotal

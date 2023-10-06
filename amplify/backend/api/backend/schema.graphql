@@ -107,6 +107,7 @@ type Order @model(subscriptions: null) @searchable @auth(rules: [{ allow: public
 
   userId: String
 
+  phone: AWSPhone 
   taxTotal: Float
   deliveryTotal: Float
   subTotal: Float
