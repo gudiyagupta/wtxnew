@@ -1,15 +1,14 @@
-"use client"
-/* eslint-disable */
-import '@aws-amplify/ui-react/styles.css';
-import LogIn from './auth/login';
-import { ToastContainer } from 'react-toastify';
+'use client'
+
+import PublicLayout from '../components/public-layout/public-layout';
 
 export default async function Index() {
-
+  console.log('Index')
   return (
-    <>
-      <LogIn />
-      <ToastContainer />
-    </>
+    <PublicLayout>
+      <div>
+        Content
+      </div>
+    </PublicLayout>
   );
 }
