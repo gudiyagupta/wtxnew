@@ -299,7 +299,7 @@ const Register = () => {
     }
 
     useEffect(() => {
-        localStorage.clear()
+        // localStorage.clear()
     }, [])
 
 

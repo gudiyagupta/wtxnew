@@ -70,7 +70,7 @@ interface ProductsBySellerIdProps {
 
 export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
-  const initialUser: any = localStorage.getItem('present_seller')
+  // const initialUser: any = localStorage.getItem('present_seller')
 
   const [spinner, showSpinner] = useState<boolean>(false)
   const [ordersCount, setOrdersCount] = useState<number | null>(null)
@@ -135,15 +135,15 @@ function Dashboard(props: DashboardProps) {
   }
 
   const numberOfOrders = async (token: string | null) => {
-    const response = await API.graphql<GraphQLQuery<OrdersBySellerIdProps>>({
-      query: customOrdersBySellerId,
-      variables: {
-        sellerId: JSON.parse(initialUser)?.id,
-        limit: 1000,
-        nextToken: token,
-      },
-    });
-    return { count: response?.data?.ordersBySellerId?.items?.length, nextToken: response?.data?.ordersBySellerId?.nextToken };
+    // const response = await API.graphql<GraphQLQuery<OrdersBySellerIdProps>>({
+    //   query: customOrdersBySellerId,
+    //   variables: {
+    //     sellerId: JSON.parse(initialUser)?.id,
+    //     limit: 1000,
+    //     nextToken: token,
+    //   },
+    // });
+    // return { count: response?.data?.ordersBySellerId?.items?.length, nextToken: response?.data?.ordersBySellerId?.nextToken };
   }
 
   const handelGetAllProducts = async (nextToken: string | null = null) => {
@@ -158,15 +158,15 @@ function Dashboard(props: DashboardProps) {
   }
 
   const numberOfProducts = async (token: string | null) => {
-    const response = await API.graphql<GraphQLQuery<ProductsBySellerIdProps>>({
-      query: customProductsBySellerId,
-      variables: {
-        sellerId: JSON.parse(initialUser)?.id,
-        limit: 1000,
-        nextToken: token,
-      },
-    });
-    return { count: response?.data?.productsBySellerId?.items?.length, nextToken: response?.data?.productsBySellerId?.nextToken };
+    // const response = await API.graphql<GraphQLQuery<ProductsBySellerIdProps>>({
+    //   query: customProductsBySellerId,
+    //   variables: {
+    //     sellerId: JSON.parse(initialUser)?.id,
+    //     limit: 1000,
+    //     nextToken: token,
+    //   },
+    // });
+    // return { count: response?.data?.productsBySellerId?.items?.length, nextToken: response?.data?.productsBySellerId?.nextToken };
   }
 
   return (

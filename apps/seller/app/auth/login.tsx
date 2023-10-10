@@ -174,14 +174,14 @@ export default async function LogIn() {
                 }
             })
             if (sellerUser?.data?.sellerUsersByUserId?.items?.length ?? 0 > 0) {
-                localStorage.setItem('all_sellers', JSON.stringify(sellerUser?.data?.sellerUsersByUserId?.items))
-                let sellerData = await API.graphql<GraphQLQuery<GetSellerUsersResponse>>({
-                    query: customGetSeller,
-                    variables: {
-                        id: sellerUser?.data?.sellerUsersByUserId?.items[0]?.sellerId
-                    }
-                })
-                localStorage.setItem('present_seller', JSON.stringify(sellerData?.data?.getSeller))
+                // localStorage.setItem('all_sellers', JSON.stringify(sellerUser?.data?.sellerUsersByUserId?.items))
+                // let sellerData = await API.graphql<GraphQLQuery<GetSellerUsersResponse>>({
+                //     query: customGetSeller,
+                //     variables: {
+                //         id: sellerUser?.data?.sellerUsersByUserId?.items[0]?.sellerId
+                //     }
+                // })
+                // localStorage.setItem('present_seller', JSON.stringify(sellerData?.data?.getSeller))
                 router.push('/dashboard')
             } else {
                 Auth.signOut()

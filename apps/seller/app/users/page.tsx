@@ -96,8 +96,8 @@ type SellerProps = {
 }
 
 function Users() {
-  const presentSeller: any = JSON.parse(localStorage.getItem('present_seller') || '')
-  const allSellers: any = JSON.parse(localStorage.getItem('all_sellers') || '')
+  // const presentSeller: any = JSON.parse(localStorage.getItem('present_seller') || '')
+  // const allSellers: any = JSON.parse(localStorage.getItem('all_sellers') || '')
 
   const [filterArr, setFilterArray] = useState<any>([])
   const [filter, setFilter] = useState<string>('')
@@ -115,22 +115,22 @@ function Users() {
 
   const handleGetSellers = async (token: string | null, prev: boolean) => {
     try {
-      const sellerData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-        query: customSellerUsersBySellerId,
-        variables: {
-          sellerId: presentSeller?.id,
-          sort: { direction: 'desc', field: 'createdAt' },
-          limit: 7,
-          nextToken: token
-        }
-      })
-      if (sellerData?.data?.sellerUsersBySellerId?.items?.length) {
-        if (sellerData?.data?.sellerUsersBySellerId?.nextToken && prev) {
-          const newSellers = sellerData?.data?.sellerUsersBySellerId?.nextToken
-          setNextArr((prev: string) => ([...prev, newSellers]))
-        }
-        setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
-      }
+      // const sellerData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+      //   query: customSellerUsersBySellerId,
+      //   variables: {
+      //     sellerId: presentSeller?.id,
+      //     sort: { direction: 'desc', field: 'createdAt' },
+      //     limit: 7,
+      //     nextToken: token
+      //   }
+      // })
+      // if (sellerData?.data?.sellerUsersBySellerId?.items?.length) {
+      //   if (sellerData?.data?.sellerUsersBySellerId?.nextToken && prev) {
+      //     const newSellers = sellerData?.data?.sellerUsersBySellerId?.nextToken
+      //     setNextArr((prev: string) => ([...prev, newSellers]))
+      //   }
+      //   setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
+      // }
     } catch (err) {
       console.log(err)
     }
@@ -175,45 +175,45 @@ function Users() {
   const handelSearchFilter = async (search: string, status: string, token: string | null, prev: boolean) => {
     if (status && search) {
       try {
-        const searchData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-          query: customSellerUsersBySellerId,
-          variables: {
-            sellerId: presentSeller?.id,
-            filter: { role: { eq: status } },
-            sort: { direction: 'desc', field: 'createdAt' },
-            limit: 7,
-            nextToken: token
-          }
-        })
-        if (searchData?.data?.sellerUsersBySellerId?.items?.length) {
-          if (searchData?.data?.sellerUsersBySellerId?.nextToken && prev) {
-            const newProducts = searchData?.data?.sellerUsersBySellerId?.nextToken
-            setFilterArray((prev: string) => ([...prev, newProducts]))
-          }
-          setSellerUser(searchData?.data?.sellerUsersBySellerId?.items)
-        }
+        // const searchData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+        //   query: customSellerUsersBySellerId,
+        //   variables: {
+        //     sellerId: presentSeller?.id,
+        //     filter: { role: { eq: status } },
+        //     sort: { direction: 'desc', field: 'createdAt' },
+        //     limit: 7,
+        //     nextToken: token
+        //   }
+        // })
+        // if (searchData?.data?.sellerUsersBySellerId?.items?.length) {
+        //   if (searchData?.data?.sellerUsersBySellerId?.nextToken && prev) {
+        //     const newProducts = searchData?.data?.sellerUsersBySellerId?.nextToken
+        //     setFilterArray((prev: string) => ([...prev, newProducts]))
+        //   }
+        //   setSellerUser(searchData?.data?.sellerUsersBySellerId?.items)
+        // }
       } catch (err) {
         console.log(err)
       }
     } else if (status) {
       try {
-        const searchData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-          query: customSellerUsersBySellerId,
-          variables: {
-            sellerId: presentSeller?.id,
-            filter: { role: { eq: status } },
-            sort: { direction: 'desc', field: 'createdAt' },
-            limit: 7,
-            nextToken: token
-          }
-        })
-        if (searchData?.data?.sellerUsersBySellerId?.items?.length) {
-          if (searchData?.data?.sellerUsersBySellerId?.nextToken && prev) {
-            const newProducts = searchData?.data?.sellerUsersBySellerId?.nextToken
-            setFilterArray((prev: string) => ([...prev, newProducts]))
-          }
-          setSellerUser(searchData?.data?.sellerUsersBySellerId?.items)
-        }
+        // const searchData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+        //   query: customSellerUsersBySellerId,
+        //   variables: {
+        //     sellerId: presentSeller?.id,
+        //     filter: { role: { eq: status } },
+        //     sort: { direction: 'desc', field: 'createdAt' },
+        //     limit: 7,
+        //     nextToken: token
+        //   }
+        // })
+        // if (searchData?.data?.sellerUsersBySellerId?.items?.length) {
+        //   if (searchData?.data?.sellerUsersBySellerId?.nextToken && prev) {
+        //     const newProducts = searchData?.data?.sellerUsersBySellerId?.nextToken
+        //     setFilterArray((prev: string) => ([...prev, newProducts]))
+        //   }
+        //   setSellerUser(searchData?.data?.sellerUsersBySellerId?.items)
+        // }
       } catch (err) {
         console.log(err)
       }
@@ -238,14 +238,14 @@ function Users() {
                 <div>
                   <h2>Users</h2>
                 </div>
-                {
+                {/* {
                   isOwner((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
                   <div>
                     <a className={`btn btn-primary`}>
                       Invite User
                     </a>
                   </div>
-                }
+                } */}
               </div>
             </div>
           </div>
@@ -288,9 +288,9 @@ function Users() {
                         <th>Email</th>
                         <th className='text-center'>Role</th>
                         <th className='text-center'>Reg.Date</th>
-                        {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
+                        {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
                           <th className='text-center'>Actions</th>
-                        }
+                        } */}
                       </tr>
                     </thead>
                     <tbody>
@@ -304,7 +304,7 @@ function Users() {
                             month: 'short',
                             year: 'numeric',
                           })}</td>
-                          {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
+                          {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
                             <td className='text-center' onClick={(e) => e.stopPropagation()}>
                               <div className="dropdown">
                                 <a className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
@@ -315,7 +315,7 @@ function Users() {
                                 </ul>
                               </div>
                             </td>
-                          }
+                          } */}
                         </tr>
                       ))
                       }

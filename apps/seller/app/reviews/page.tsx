@@ -158,7 +158,7 @@ interface ProductFeedbackProps {
 }
 
 const Reviews = () => {
-    const initialUser: any = JSON.parse(localStorage.getItem('present_seller') || '')
+    // const initialUser: any = JSON.parse(localStorage.getItem('present_seller') || '')
 
     const [modal, showModal] = useState<boolean>(false)
     const [nextArr, setNextArr] = useState<string[]>([])
@@ -172,22 +172,22 @@ const Reviews = () => {
 
     const handleGetFeedback = async (token: string | null, prev: boolean) => {
         try {
-            const feedBack = await API.graphql<GraphQLQuery<ProductFeedbackProps>>({
-                query: customSearchProducts,
-                variables: {
-                    filter: { sellerId: { eq: initialUser?.id } },
-                    sort: { direction: 'desc', field: 'createdAt' },
-                    limit: 7,
-                    nextToken: token
-                }
-            })
-            if (feedBack?.data?.searchProducts?.items?.length) {
-                if (feedBack?.data?.searchProducts?.nextToken && prev) {
-                    let newFeedback = feedBack?.data?.searchProducts?.nextToken
-                    setNextArr((prev: string[]) => ([...prev, newFeedback]))
-                }
-                setFeedback(feedBack?.data?.searchProducts?.items)
-            }
+            // const feedBack = await API.graphql<GraphQLQuery<ProductFeedbackProps>>({
+            //     query: customSearchProducts,
+            //     variables: {
+            //         filter: { sellerId: { eq: initialUser?.id } },
+            //         sort: { direction: 'desc', field: 'createdAt' },
+            //         limit: 7,
+            //         nextToken: token
+            //     }
+            // })
+            // if (feedBack?.data?.searchProducts?.items?.length) {
+            //     if (feedBack?.data?.searchProducts?.nextToken && prev) {
+            //         let newFeedback = feedBack?.data?.searchProducts?.nextToken
+            //         setNextArr((prev: string[]) => ([...prev, newFeedback]))
+            //     }
+            //     setFeedback(feedBack?.data?.searchProducts?.items)
+            // }
         } catch (err) {
             console.log(err)
         }

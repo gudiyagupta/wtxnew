@@ -157,7 +157,7 @@ export type GetSellerQuery = {
 };
 
 function Id() {
-  const presentSeller: any = JSON.parse(localStorage.getItem('present_seller') || '')
+  // const presentSeller: any = JSON.parse(localStorage.getItem('present_seller') || '')
 
   const [seller, setSeller] = useState<Seller>()
   const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
@@ -174,28 +174,28 @@ function Id() {
   const fetchSeller = async () => {
     showSpinner(true)
     try {
-      const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
-        query: customGetSeller,
-        variables: { id: presentSeller?.id, }
-      });
-      const sellerData = res?.data?.getSeller;
-      if (sellerData) {
-        try {
-          let images = JSON.parse(sellerData.images || "[]");
-          let address = JSON.parse(sellerData.address || "{}");
-          let certificates = images.certificates || [];
+      // const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
+      //   query: customGetSeller,
+      //   variables: { id: presentSeller?.id, }
+      // });
+      // const sellerData = res?.data?.getSeller;
+      // if (sellerData) {
+      //   try {
+      //     let images = JSON.parse(sellerData.images || "[]");
+      //     let address = JSON.parse(sellerData.address || "{}");
+      //     let certificates = images.certificates || [];
 
-          setSeller(sellerData);
-          setSellerAddress(address);
-          setSellerCertificates(certificates);
-          setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
-          showSpinner(false)
-        } catch (error) {
-          console.error("Error parsing JSON data:", error);
-        }
-      } else {
-        console.error("Seller data not found in the response.");
-      }
+      //     setSeller(sellerData);
+      //     setSellerAddress(address);
+      //     setSellerCertificates(certificates);
+      //     setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
+      //     showSpinner(false)
+      //   } catch (error) {
+      //     console.error("Error parsing JSON data:", error);
+      //   }
+      // } else {
+      //   console.error("Seller data not found in the response.");
+      // }
     } catch (error) {
       console.log("error", error);
     }
