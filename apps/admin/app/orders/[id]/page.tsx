@@ -105,7 +105,7 @@ enum OrderStatus {
   CANCELLED = "CANCELLED",
 }
 
-export enum PaymentStatus {
+enum PaymentStatus {
   INITIATED = "INITIATED",
   PENDING = "PENDING",
   PROCESSING = "PROCESSING",

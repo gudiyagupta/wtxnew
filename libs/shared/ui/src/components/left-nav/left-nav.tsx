@@ -108,22 +108,22 @@ type SellerProps = {
 export function LeftNav(props: LeftNavProps) {
   const { SideNav } = props
   const pathname = usePathname();
-  const initialUser: any = localStorage.getItem('present_seller')
+  // const initialUser: any = localStorage.getItem('present_seller')
   const [seller, setSeller] = useState<SellerProps>()
   const [key, setKey] = useState<number>(Math.random())
 
   const handelGetSeller = async () => {
     try {
-      if (JSON.parse(initialUser)?.id) {
-        setKey(Math.random())
-        let seller = await API.graphql<GraphQLQuery<SellerUsersResponse>>({
-          query: customGetSeller,
-          variables: {
-            id: JSON.parse(initialUser)?.id
-          }
-        })
-        setSeller(seller?.data?.getSeller)
-      }
+      // if (JSON.parse(initialUser)?.id) {
+      //   setKey(Math.random())
+      //   let seller = await API.graphql<GraphQLQuery<SellerUsersResponse>>({
+      //     query: customGetSeller,
+      //     variables: {
+      //       id: JSON.parse(initialUser)?.id
+      //     }
+      //   })
+      //   setSeller(seller?.data?.getSeller)
+      // }
     } catch (err) {
       console.log(err, 'hello error')
     }

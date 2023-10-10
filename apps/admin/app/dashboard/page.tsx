@@ -1,12 +1,13 @@
 'use client';
 /* eslint-disable */
 import Layout from '../../components/layout/layout';
-import styles from './page.module.css';
-import { useState, useEffect } from 'react';
+// import styles from './page.module.css';
 import { API, Amplify } from 'aws-amplify';
-import awsExports from '../../../../src/aws-exports';
 import moment from 'moment';
-import Chartadmin from 'apps/admin/components/chartadmin/chartadmin';
+import { useEffect, useState } from 'react';
+import awsExports from '../../../../src/aws-exports';
+// import Chartadmin from 'apps/admin/components/chartadmin/chartadmin';
+
 // QUERIES START
 const searchProducts = /* GraphQL */ `
   query SearchProducts(
@@ -203,7 +204,7 @@ function Dashboard(props: DashboardProps) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-      setOrders(res?.data?.searchOrders?.items.slice(0,5));
+      setOrders(res?.data?.searchOrders?.items.slice(0, 5));
       setOrdersCount(res?.data?.searchOrders?.total)
     } catch (error) {
       console.log("error:", error)
@@ -241,7 +242,7 @@ function Dashboard(props: DashboardProps) {
   }
   return (
     <Layout>
-      <div className={styles['container']}>
+      <div>
         <div className="row mb-8">
           <div className="col-md-12">
             {/* card */}
@@ -377,7 +378,7 @@ function Dashboard(props: DashboardProps) {
                     <h4 className="mb-0 fs-5">Support</h4>
                   </div>
                   <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
-                  <i className="bi bi-headset fs-5"></i>
+                    <i className="bi bi-headset fs-5"></i>
                   </div>
                 </div>
                 {/* project number */}
@@ -389,7 +390,7 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
         </div>
-        <Chartadmin/>
+        {/* <Chartadmin/> */}
         {/* CARD TABLE */}
         <div className="p-6">
           <h3 className="mb-0 fs-5">Recent Order</h3>

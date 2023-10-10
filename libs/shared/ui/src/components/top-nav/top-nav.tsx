@@ -92,8 +92,8 @@ interface SellerUsersResponse {
 
 export function TopNav(props: TopNavProps) {
   const router = useRouter()
-  const sellersString: any = localStorage.getItem('all_sellers');
-  const sellerUser: any = (sellersString ? JSON.parse(sellersString) : null)
+  // const sellersString: any = localStorage.getItem('all_sellers');
+  // const sellerUser: any = (sellersString ? JSON.parse(sellersString) : null)
 
   const signOut = async () => {
     await Auth.signOut({ global: true }).then((res) => {
@@ -113,7 +113,7 @@ export function TopNav(props: TopNavProps) {
           id: seller?.sellerId
         }
       })
-      localStorage.setItem('present_seller', JSON.stringify(sellerData.data?.getSeller))
+      // localStorage.setItem('present_seller', JSON.stringify(sellerData.data?.getSeller))
       location.reload();
     } catch (err) {
       console.log(err)
@@ -337,7 +337,7 @@ export function TopNav(props: TopNavProps) {
                 </a>
                 <div className="dropdown-menu dropdown-menu-end p-0">
                   <div className="lh-1 pt-4">
-                    {sellerUser?.map((item: any, index: number) =>
+                    {/* {sellerUser?.map((item: any, index: number) =>
                       <>
                         <div className="px-2 cursor-pointer" onClick={() => handelSelectSeller(item)}>
                           <div className="d-flex align-items-center my-2 gap-2">
@@ -346,7 +346,7 @@ export function TopNav(props: TopNavProps) {
                           </div>
                         </div>
                         <hr className="p-0 m-0" />
-                      </>)}
+                      </>)} */}
                   </div>
                   <div className="cursor-pointer d-flex gap-3 px-5 py-2 align-items-center">
                     <h4 border-rounded className="m-0 p-0">

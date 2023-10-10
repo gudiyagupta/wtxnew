@@ -1,15 +1,15 @@
 /* eslint-disable */
 "use client"
-import styles from './page.module.css';
-import Layout from '../../components/layout/layout'
-import TableHeader from 'apps/admin/components/table-header/table-header';
-import { useRouter } from "next/navigation";
-import { useEffect, useState, FormEvent, ChangeEvent } from 'react';
-import { API, Amplify, Auth, Storage,graphqlOperation } from 'aws-amplify';
-import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
+import TableHeader from 'apps/admin/components/table-header/table-header';
+import { API, Amplify, Auth, Storage, graphqlOperation } from 'aws-amplify';
 import moment from 'moment';
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import awsExports from '../../../../src/aws-exports';
+import Layout from '../../components/layout/layout';
+
 // QUERIES
 const searchProductCategories = /* GraphQL */ `
 query SearchProductCategories(
@@ -487,7 +487,7 @@ function Categories(props: CategoriesProps) {
     const column = role!=="VIEWER"?['Image', 'Category Name', 'Products', 'Subcategories', 'Parent', 'Registered On', "Status","Action"]:['Image', 'Category Name', 'Products', 'Subcategories', 'Parent', 'Registered On', "Status"];
   return (
     <Layout>
-      <div className={styles['container']}>
+      <div>
         <div className="row mb-8">
           <div className="col-md-12">
             <div className="d-md-flex justify-content-between align-items-center">
