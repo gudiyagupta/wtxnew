@@ -1,13 +1,13 @@
 "use client"
 /* eslint-disable */
-import Layout from '../../../../components/layout/layout';
-import Header from '../../../../../../libs/shared/ui/src/components/header/header';
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { API, Amplify } from 'aws-amplify';
-import awsExports from '../../../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import Star from 'apps/admin/components/star/star';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { API, Amplify } from 'aws-amplify';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import Header from '../../../../../../libs/shared/ui/src/components/header/header';
+import awsExports from '../../../../../../src/aws-exports';
 // QUERIES
 const getProduct = /* GraphQL */ `
   query GetProduct($id: ID!) {
@@ -126,7 +126,7 @@ function Id(props: IdProps) {
     }
   }
   return (
-    <Layout>
+    <AdminLayout>
       <div className='pt-3'>
         <Header heading={product?.name || ""} btnName='Back' btnClass='primary' url='/products' />
       </div>
@@ -274,7 +274,7 @@ function Id(props: IdProps) {
             </div>
           </div>
       }
-    </Layout>
+    </AdminLayout>
   );
 }
 

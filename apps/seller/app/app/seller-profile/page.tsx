@@ -5,8 +5,8 @@ import { API } from 'aws-amplify';
 import Star from 'apps/admin/components/star/star';
 import { Modal } from 'react-bootstrap'
 import { GraphQLQuery } from '@aws-amplify/api';
-import Layout from 'apps/seller/components/layout/layout';
-import Spinner from 'apps/seller/components/spinner';
+import { Spinner } from '@wtx/shared/ui'
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 
 // QUERIES START
 const customGetSeller = `
@@ -202,7 +202,7 @@ function Id() {
   };
 
   return (
-    <Layout>
+    <AdminLayout>
       <div className={'container'}>
         <div className="row mb-3">
           <h2 className='p-0 m-0'>{seller?.name ?? ""}</h2>
@@ -365,7 +365,7 @@ function Id() {
           <img className="avatar-img" src={image} alt="..." style={{ 'height': '500px' }} />
         }
       </Modal>
-    </Layout>
+    </AdminLayout>
   );
 }
 

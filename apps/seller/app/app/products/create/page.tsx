@@ -1,12 +1,13 @@
-"use client"
-import Layout from "apps/seller/components/layout/layout"
+
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+
 
 const CreateProduct = () => {
 
     return (
-        <Layout>
+        <AdminLayout>
             <h1>Hello Product</h1>
-        </Layout>
+        </AdminLayout>
     )
 }
 

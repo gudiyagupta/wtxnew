@@ -1,9 +1,8 @@
 "use client"
-import Layout from 'apps/seller/components/layout/layout';
 import { useEffect, useState } from 'react';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
-import { isOwner, isViewer } from 'apps/seller/components/helpers';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 
 /* eslint-disable-next-line */
 const customSellerUsersBySellerId = /* GraphQL */ `
@@ -229,7 +228,7 @@ function Users() {
   }
 
   return (
-    <Layout>
+    <AdminLayout>
       <div className={'container p-0 m-0'}>
         <div className={'container'}>
           <div className="row mb-8">
@@ -337,7 +336,7 @@ function Users() {
           </div>
         </div>
       </div>
-    </Layout>
+    </AdminLayout>
   );
 }
 

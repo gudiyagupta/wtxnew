@@ -1,13 +1,13 @@
 /* eslint-disable */
 "use client"
-import styles from './page.module.css';
 import Header from '../../../../../../libs/shared/ui/src/components/header/header';
-import Layout from '../../../../components/layout/layout';
-import { usePathname } from 'next/navigation';
-import { API, Amplify } from 'aws-amplify';
-import { useEffect, useState } from "react"
-import awsExports from 'src/aws-exports';
+// import Layout from '../../../../components/layout/layout';
 import { GraphQLQuery } from '@aws-amplify/api';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { API, Amplify } from 'aws-amplify';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from "react";
+import awsExports from 'src/aws-exports';
 
 
 interface IdProps { }
@@ -167,8 +167,8 @@ function Id(props: IdProps) {
   }
 
   return (
-    <Layout>
-      <div className={styles['container']}>
+    <AdminLayout>
+      <div>
         <Header heading='Products' activePage='Products' btnName='Back to All Orders ' btnClass='primary' url='/orders' />
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
@@ -343,7 +343,7 @@ function Id(props: IdProps) {
         </div>
       </div>
 
-    </Layout>
+    </AdminLayout>
   );
 }
 
