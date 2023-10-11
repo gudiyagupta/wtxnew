@@ -1,6 +1,6 @@
 import PublicLayout from 'apps/seller/components/public-layout/public-layout';
 
-export function Why() {
+const Why = () => {
   return (
     <PublicLayout>
       <h1>Welcome to Why!</h1>

@@ -1,13 +1,24 @@
 'use client'
 
 import { Authenticator } from '@aws-amplify/ui-react';
+import { storeUser } from '@wtx/helper';
 import PublicLayout from 'apps/seller/components/public-layout/public-layout';
 import Link from 'next/link';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface SigninProps { }
 
-export function Signin(props: SigninProps) {
+const Signin = (props: SigninProps) => {
+
+  const dispatch = useDispatch();
+  const user = useSelector((state: any) => state.slice.user);
+  console.log('user', user);
+
+  useEffect(() => {
+    // dispatch(storeUser({ 'id': 1, 'name': 'puneet' }))
+  }, []);
 
   const components = {
     Header() {

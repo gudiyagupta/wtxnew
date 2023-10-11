@@ -1,12 +1,11 @@
 /* eslint-disable*/
 "use client"
-import Layout from 'apps/seller/components/layout/layout';
 import Header from '../../../../../libs/shared/ui/src/components/header/header'
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from 'react';
-import { isOwner, isViewer } from 'apps/seller/components/helpers';
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 
 
 const customSearchProducts = /* GraphQL */ `
@@ -295,7 +294,7 @@ function Products() {
   }
 
   return (
-    <Layout>
+    <AdminLayout>
       <div className={'container p-0 m-0'}>
         {/* <Header heading='Products' btnName={isOwner((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) ? `Add Product` : ``} btnClass='primary' /> */}
         <div className="row ">
@@ -381,7 +380,7 @@ function Products() {
           </div>
         </div>
       </div>
-    </Layout>
+    </AdminLayout>
   );
 }
 

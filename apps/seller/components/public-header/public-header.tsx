@@ -1,9 +1,100 @@
-export interface PublicHeaderProps { }
+'use client'
+import { useRouter } from 'next/navigation';
+import headerData from '../../data/header.json'
 
-export function PublicHeader(props: PublicHeaderProps) {
+export function PublicHeader() {
+  const router = useRouter()
+
   return (
-    <div>
-      <h1>Welcome to PublicHeader!</h1>
+    <div className='pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 '>
+      <div className='border-bottom '>
+        <div className='pb-3'>
+          <div className='row w-100 align-items-center gx-lg-2 gx-0'>
+            <div className='col-xxl-2 col-lg-3'>
+              <div className='d-flex justify-content-between w-100 d-lg-none'>
+                <a className='navbar-brand'>
+                  <img src='/img/wtx-logo.png' alt='' width={200} />
+                </a>
+                <div className='d-flex align-items-center lh-1 gap-2'>
+                  <div className='d-flex align-items-center gap-3'>
+                    <div className='cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
+                    <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
+                    <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
+                  </div>
+                  <button className='navbar-toggler collapsed' type='button' data-bs-toggle='offcanvas' data-bs-target='#navbar-default' aria-controls='navbar-default' aria-label='Toggle navigation'>
+                    <svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='currentColor' className='bi bi-text-indent-left text-dark' viewBox='0 0 16 16'>
+                      <path d='M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm.646 2.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L4.293 8 2.646 6.354a.5.5 0 0 1 0-.708zM7 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm-5 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z'></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className='d-flex justify-content-between align-items-center'>
+          <nav className='navbar navbar-expand-lg navbar-light navbar-default py-0 pb-lg-4 ' aria-label='Offcanvas navbar large'>
+            <div className='offcanvas offcanvas-start' tabIndex={-1} id='navbar-default' aria-labelledby='navbar-defaultLabel'>
+              <div className='offcanvas-header pb-1'>
+                <img src='/img/wtx-logo.png' alt='eCommerce HTML Template' width={400} />
+                <button type='button' className='btn-close' data-bs-dismiss='offcanvas' aria-label='Close'></button>
+              </div>
+              <div className='offcanvas-body'>
+                <div className='d-block d-lg-none mb-4'>
+                  <div className='text-center'>
+                    <a className='nav-link' href='/'>
+                      <img src='/img/wtx-logo.png' alt='' width={250} height={40} />
+                    </a>
+                  </div>
+                </div>
+                <div className='me-3 d-none d-lg-block'>
+                  <ul className='navbar-nav align-items-center '>
+                    <li className='nav-item dropdown w-100 w-lg-auto'>
+                      <a className='nav-link' href='/'>
+                        <img src='/img/wtx-logo.png' alt='' width={200} height={40} />
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <div className='d-flex align-items-center justify-content-between'>
+                  <ul className='navbar-nav align-items-center'>
+                    {
+                      headerData?.map((data: any, index: number) => (
+                        data?.subMenu?.length ?
+                          <li className='nav-item dropdown w-100 w-lg-auto' key={index}>
+                            <a className='nav-link dropdown-toggle' role='button' data-bs-toggle='dropdown' aria-expanded='false'>
+                              {data?.label}
+                            </a>
+                            <ul className='dropdown-menu'>
+                              {data?.subMenu?.map((subData: any, index: number) => (
+                                <li key={index}>
+                                  <a className='dropdown-item cursor-pointer' href={subData?.link} target='_blank'>
+                                    {subData?.label}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </li> :
+                          <li className='nav-item w-100 w-lg-auto cursor-pointer' key={index}>
+                            <a className='nav-link' href={data?.link} target='_blank'>
+                              {data?.label}
+                            </a>
+                          </li>
+                      ))
+                    }
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <div className='me-4 d-none d-xl-block d-lg-block'>
+            <div className='d-flex align-items-center gap-3 pe-3'>
+              <div className='text-dark cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
+              <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
+              <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

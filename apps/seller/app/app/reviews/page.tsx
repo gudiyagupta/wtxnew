@@ -1,5 +1,5 @@
 "use client"
-import Layout from 'apps/seller/components/layout/layout';
+
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import StarRatings from 'react-star-ratings';
 import Header from 'libs/shared/ui/src/components/header/header';
 import Link from 'next/link';
 import { Modal, ModalBody } from 'react-bootstrap';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 
 const customSearchProducts = /* GraphQL */ `
   query SearchProducts(
@@ -223,7 +224,7 @@ const Reviews = () => {
     }
 
     return (
-        <Layout>
+        <AdminLayout>
             <div className={'container p-0 m-0'}>
                 <Header heading='Reviews' />
                 <div className="row ">
@@ -311,7 +312,7 @@ const Reviews = () => {
                     </button>
                 </Modal.Footer>
             </Modal>
-        </Layout>
+        </AdminLayout>
     )
 }
 

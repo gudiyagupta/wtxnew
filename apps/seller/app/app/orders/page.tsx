@@ -1,12 +1,11 @@
 "use client"
-import Layout from 'apps/seller/components/layout/layout';
 import { GraphQLQuery } from '@aws-amplify/api';
 import Header from 'libs/shared/ui/src/components/header/header';
 import { useEffect, useState } from 'react';
-import { orderStatusBadge, orderPaymentBadge } from '../../../components/helpers/index'
-import { isOwner, isViewer } from 'apps/seller/components/helpers';
+// import { orderStatusBadge, orderPaymentBadge } from '@wtx/shared/ui'
 import { useRouter } from "next/navigation";
 import { API } from 'aws-amplify';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 
 const customSearchOrders = /* GraphQL */ `
   query SearchOrders(
@@ -310,7 +309,7 @@ function Orders() {
   }
 
   return (
-    <Layout>
+    <AdminLayout>
       <div className={'container p-0 m-0'}>
         {/* <Header heading='Orders' btnName={isOwner((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) ? `Add Product` : ``} btnClass='primary' /> */}
         <div className="row ">
@@ -384,10 +383,10 @@ function Orders() {
                           <td><a href="#" className="text-reset">{data.code}</a></td>
                           <td>{data.buyer?.name}</td>
                           <td className='text-center'>
-                            <span className={`${data?.orderStatus && orderStatusBadge[data?.orderStatus]?.orderCSS}`}>{data?.orderStatus && orderStatusBadge[data?.orderStatus]?.name}</span>
+                            <span>{data?.orderStatus}</span>
                           </td>
                           <td className='text-center'>
-                            <span className={`${data?.paymentStatus && orderPaymentBadge[data?.paymentStatus]?.orderCSS}`}>{data?.paymentStatus && orderPaymentBadge[data?.paymentStatus]?.name}</span>
+                            <span className={``}>{data?.paymentStatus}</span>
                           </td>
                           <td className='text-center'>$ {data?.total ? Number(data?.total)?.toFixed(2) : 0}</td>
                           {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
@@ -423,7 +422,7 @@ function Orders() {
           </div>
         </div>
       </div>
-    </Layout>
+    </AdminLayout>
   );
 }
 

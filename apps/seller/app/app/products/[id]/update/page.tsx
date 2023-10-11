@@ -1,10 +1,10 @@
 "use client"
-import Layout from "apps/seller/components/layout/layout"
 import { API, Storage } from "aws-amplify";
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import Spinner from "apps/seller/components/spinner";
+import {Spinner} from "@wtx/shared/ui";
+import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
 
 const customGetProduct = /* GraphQL */ `
     query GetProduct($id: ID!) {
@@ -281,7 +281,7 @@ const UpdateProduct = () => {
 
 
     return (
-        <Layout>
+        <AdminLayout>
             <div className='container'>
                 <div className="row mb-8">
                     <div className="col-md-12">
@@ -471,7 +471,7 @@ const UpdateProduct = () => {
                     </div>
                 </div>
             </div>
-        </Layout>
+        </AdminLayout>
     )
 }
 

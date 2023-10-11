@@ -1,9 +1,9 @@
 "use client"
-import Layout from "apps/seller/components/layout/layout"
 import { API, Auth } from "aws-amplify"
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useEffect, useState } from "react";
-import Spinner from "apps/seller/components/spinner";
+import {Spinner} from "@wtx/shared/ui";
+import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
 // import profiles from '../../public/Images/profile.svg'
 
 const customGetUser = /* GraphQL */ `
@@ -65,7 +65,7 @@ const Profile = () => {
     }
 
     return (
-        <Layout>
+        <AdminLayout>
             <section className="pt-5">
                 <nav className="header">
                     <div className="container">
@@ -115,7 +115,7 @@ const Profile = () => {
                     </div>
                 </div>
             </section>
-        </Layout>
+        </AdminLayout>
     )
 }
 
