@@ -1,0 +1,481 @@
+/* eslint-disable*/
+
+import Card from 'apps/buyer/components/card/card';
+import Carousel from 'apps/buyer/components/carousel/carousel';
+import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
+
+interface CardData {
+  id: number;
+  imageUrl: string;
+  category?: string;
+  title: string;
+  rating?: number;
+  price?: number;
+  originalPrice?: number;
+  discount?: string;
+  badgeText?: string;
+}
+
+const cardsData: CardData[] = [
+  {
+    id: 1,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg",
+    category: "Snack & Munchies",
+    title: "Haldiram's Sev Bhujia",
+    rating: 4.5,
+    price: 18,
+    originalPrice: 24,
+    badgeText: "Sale"
+  },
+  {
+    id: 2,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg",
+    category: "Bakery & Biscuits",
+    title: "NutriChoice Digestive",
+    rating: 4.5,
+    price: 24,
+    originalPrice: 35,
+    discount: "30%"
+  },
+  {
+    id: 3,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg",
+    category: "Bakery & Biscuits",
+    title: "Cadbury 5 Star Chocolate",
+    rating: 5,
+    price: 32,
+    originalPrice: 35,
+  },
+  {
+    id: 4,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-4.jpg",
+    category: "Snack & Munchies",
+    title: "Onion Flavour Potato",
+    rating: 3.5,
+    price: 3,
+    originalPrice: 5,
+    badgeText: "Hot"
+  },
+  {
+    id: 5,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-5.jpg",
+    category: "Instant Food",
+    title: "Salted Instant Popcorn",
+    rating: 4.5,
+    price: 13,
+    originalPrice: 18,
+  },
+  {
+    id: 6,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-6.jpg",
+    category: "Dairy, Bread & Eggs",
+    title: "Blueberry Greek Yogurt",
+    rating: 4.5,
+    price: 18,
+    originalPrice: 24,
+    badgeText: "Sale",
+    discount: "25%"
+  },
+  {
+    id: 7,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-8.jpg",
+    category: "Instant Food",
+    title: "Kellogg's Original Cereals",
+    rating: 4,
+    price: 32,
+    originalPrice: 35,
+  },
+  {
+    id: 8,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-9.jpg",
+    category: "Snack & Munchies",
+    title: "Slurrp Millet Chocolate",
+    rating: 4.5,
+    price: 3,
+    originalPrice: 5,
+  },
+  {
+    id: 9,
+    imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-10.jpg",
+    category: "Dairy, Bread & Eggs",
+    title: "Amul Butter - 500 g",
+    rating: 3.5,
+    price: 13,
+    originalPrice: 18,
+  },
+];
+
+export interface IdProps {}
+
+function Id(props: IdProps) {
+  return (
+    
+    <Layout>
+   <div className=" mt-8 mb-lg-14 mb-8">
+  {/* container */}
+  <div className="container">
+    {/* row */}
+    <div className="row gx-10">
+      {/* col */}
+      <aside className="col-lg-3 col-md-4 mb-6 mb-md-0">
+        <div className="offcanvas offcanvas-start offcanvas-collapse w-md-50 " tabIndex={-1} id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
+          <div className="offcanvas-header d-lg-none">
+            <h5 className="offcanvas-title" id="offcanvasCategoryLabel">Filter</h5>
+            <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
+          </div>
+          <div className="offcanvas-body ps-lg-2 pt-lg-0">
+            <div className="mb-8">
+              {/* title */}
+              <h5 className="mb-3">Categories</h5>
+              {/* nav */}
+              <ul className="nav nav-category" id="categoryCollapseMenu">
+                <li className="nav-item border-bottom w-100 "><a href="#" className="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#categoryFlushOne" aria-expanded="false" aria-controls="categoryFlushOne">Dairy, Bread &amp; Eggs <i className="feather-icon icon-chevron-right" /></a>
+                  {/* accordion collapse */}
+                  <div id="categoryFlushOne" className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu" style={{}}>
+                    <div>
+                      {/* nav */}
+                      <ul className="nav flex-column ms-3">
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Milk</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Milk Drinks</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Curd &amp; Yogurt</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Eggs</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Bread</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Buns &amp; Bakery</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Butter &amp; More</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Cheese</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Paneer &amp; Tofu</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Cream &amp; Whitener</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Condensed Milk</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Vegan Drinks</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+                {/* nav item */}
+                <li className="nav-item border-bottom w-100 "><a href="#" className="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+                    Snacks &amp;
+                    Munchies <i className="feather-icon icon-chevron-right" />
+                  </a>
+                  {/* collapse */}
+                  <div id="flush-collapseTwo" className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu" style={{}}>
+                    <div>
+                      <ul className="nav flex-column ms-3">
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Chips &amp; Crisps</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Nachos</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Popcorn</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Bhujia &amp; Mixtures</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Namkeen Snacks</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Healthy Snacks</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Cakes &amp; Rolls</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Energy Bars</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Papad &amp; Fryums</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Rusks &amp; Wafers</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+                <li className="nav-item border-bottom w-100 "> <a href="#" className="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">Fruits &amp; Vegetables <i className="feather-icon icon-chevron-right" /></a>
+                  {/* collapse */}
+                  <div id="flush-collapseThree" className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu" style={{}}>
+                    <div>
+                      <ul className="nav flex-column ms-3">
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link active" aria-current="page" href="#!">Fresh Vegetables</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Herbs &amp; Seasonings</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Fresh Fruits</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Organic Fruits &amp; Vegetables</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Cuts &amp; Sprouts</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Exotic Fruits &amp; Veggies</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Flower Bouquets, Bunches</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+                <li className="nav-item border-bottom w-100 "> <a href="#" className="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">Cold Drinks &amp; Juices <i className="feather-icon icon-chevron-right" /></a>
+                  {/* collapse */}
+                  <div id="flush-collapseFour" className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu">
+                    <div>
+                      <ul className="nav flex-column ms-3">
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Soft Drinks</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Fruit Juices</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Coldpress</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Energy Drinks</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Water &amp; Ice Cubes</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Soda &amp; Mixers</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Concentrates &amp; Syrups</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Detox &amp; Energy Drinks</a></li>
+                        {/* nav item */}
+                        <li className="nav-item"><a href="#!" className="nav-link">Juice Collection</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+                <li className="nav-item border-bottom w-100 "> <a href="#" className="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseFive" aria-expanded="false" aria-controls="flush-collapseFive">Breakfast &amp; Instant Food <i className="feather-icon icon-chevron-right" /></a>
+                  {/* collapse */}
+                  <div id="flush-collapseFive" className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu">
+                    <div>
+                      <ul className="nav flex-column ms-3">
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link active" aria-current="page" href="#!">Batter</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Breakfast Cereal</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Noodles, Pasta &amp; Soup</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Frozen Non-Veg Snackss</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Frozen Veg</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Vermicelli</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Instant Mixes</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+                <li className="nav-item border-bottom w-100 "> <a href="#" className="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseSix" aria-expanded="false" aria-controls="flush-collapseSix">Bakery &amp; Biscuits <i className="feather-icon icon-chevron-right" /></a>
+                  {/* collapse */}
+                  <div id="flush-collapseSix" className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu">
+                    <div>
+                      <ul className="nav flex-column ms-3">
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link active" aria-current="page" href="#!">Cookies</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Glucose &amp; Marie</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Sweet &amp; Salty</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Healthy &amp; Digestive</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Cream Biscuits</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Rusks &amp; Wafers</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Cakes &amp; Rolls</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">
+                            Buns &amp; Bakery</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+                <li className="nav-item border-bottom w-100 "> <a href="#" className="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseSeven" aria-expanded="false" aria-controls="flush-collapseSeven">Chicken, Meat &amp; Fish <i className="feather-icon icon-chevron-right" /></a>
+                  {/* collapse */}
+                  <div id="flush-collapseSeven" className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu">
+                    <div>
+                      <ul className="nav flex-column ms-3">
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link active" aria-current="page" href="#!">Chicken</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Sausage, Salami &amp; Ham</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Exotic Meat</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Eggs</a>
+                        </li>
+                        {/* nav item */}
+                        <li className="nav-item">
+                          <a className="nav-link" href="#!">Frozen Non-Veg Snacks</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>      
+            <div className="mb-8 position-relative">
+              {/* Banner Design */}
+              {/* Banner Content */}
+              <div className="position-absolute p-5 py-8">
+                <h3 className="mb-0">Fresh Fruits </h3>
+                <p>Get Upto 25% Off</p>
+                <a href="#" className="btn btn-dark">Shop Now<i className="feather-icon icon-arrow-right ms-1" /></a>
+              </div>
+              {/* Banner Content */}
+              {/* Banner Image */}
+              {/* img */}<img src="https://freshcart.codescandy.com/assets/images/banner/assortment-citrus-fruits.png"  className="img-fluid rounded " />
+              {/* Banner Image */}
+            </div>
+          </div>
+        </div>
+      </aside>
+      <section className="col-lg-9 col-md-12">
+      {/* Carousel */}
+      <Carousel />
+        {/* card */}
+        <div className="card mb-4 bg-light border-0">
+          {/* card body */}
+          <div className=" card-body p-9">
+            <h2 className="mb-0 fs-1">Snacks &amp; Munchies</h2>
+          </div>
+        </div>
+        {/* list icon */}
+        <div className="d-lg-flex justify-content-between align-items-center">
+          <div className="mb-3 mb-lg-0">
+            <p className="mb-0"> <span className="text-dark">{cardsData.length} </span> Products found </p>
+          </div>
+          {/* icon */}
+          <div className="d-md-flex justify-content-between align-items-center">
+            <div className="d-flex mt-2 mt-lg-0">
+              <div className="me-2 flex-grow-1">
+                {/* select option */}
+                <select className="form-select">
+                  <option selected>Show: 50</option>
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                  <option value={30}>30</option>
+                </select></div>
+              <div>
+                {/* select option */}
+                <select className="form-select">
+                  <option selected>Sort by: Featured</option>
+                  <option value="Low to High">Price: Low to High</option>
+                  <option value="High to Low"> Price: High to Low</option>
+                  <option value="Release Date"> Release Date</option>
+                  <option value="Avg. Rating"> Avg. Rating</option>
+                </select></div>
+            </div>
+          </div>
+        </div>
+        {/* row */}
+
+        {/* CARDS START */}
+        <div className="row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2">
+          {/* card */}
+          {cardsData.map((data, index) =>(
+            <Card
+              key={data.id}
+              imageUrl={data.imageUrl}
+              category={data.category}
+              title={data.title}
+              rating={data.rating}
+              price={data.price}
+              originalPrice={data.originalPrice}
+              discount={data.discount}
+              badgeText={data.badgeText}
+            />
+          ))}
+          
+        </div>
+        {/* CARDS END */}
+        <div className="row mt-8">
+          <div className="col">
+            {/* nav */}
+            <nav>
+              <ul className="pagination">
+                <li className="page-item disabled">
+                  <a className="page-link  mx-1 " href="#" aria-label="Previous">
+                    <i className="feather-icon icon-chevron-left" />
+                  </a>
+                </li>
+                <li className="page-item "><a className="page-link  mx-1 active" href="#">1</a></li>
+                <li className="page-item"><a className="page-link mx-1 text-body" href="#">2</a></li>
+                <li className="page-item"><a className="page-link mx-1 text-body" href="#">...</a></li>
+                <li className="page-item"><a className="page-link mx-1 text-body" href="#">12</a></li>
+                <li className="page-item">
+                  <a className="page-link mx-1 text-body" href="#" aria-label="Next">
+                    <i className="feather-icon icon-chevron-right" />
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+    </Layout>
+    
+  );
+}
+
+export default Id;

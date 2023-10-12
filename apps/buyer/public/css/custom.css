@@ -1,0 +1,41 @@
+.main-content-wrapper {
+  padding: 16px;
+}
+
+.navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link.active {
+  background-color: var(--fc-dark);
+  color: var(--fc-white);
+}
+
+.text-primary {
+  color: var(--fc-dark) !important;
+}
+
+.right-arrow {
+  position: absolute;
+  top: 50%;
+  right: 32px;
+  font-size: 3rem;
+  color: #000;
+  z-index: 10;
+  cursor: pointer;
+  user-select: none;
+}
+
+.left-arrow {
+  position: absolute;
+  top: 50%;
+  left: 32px;
+  font-size: 3rem;
+  color: #000;
+  z-index: 10;
+  cursor: pointer;
+  user-select: none;
+}
+
+.slider {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

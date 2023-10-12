@@ -1,6 +1,6 @@
 /* eslint-disable*/
 
-import Layout from 'apps/buyer/components/layout/layout';
+import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import styles from './page.module.css';
 
 export interface OrdersProps { }

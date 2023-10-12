@@ -1,0 +1,407 @@
+'use client';
+/* eslint-disable*/
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import Categories from "../../data/categories.json"
+function PublicHeader() {
+  const pathname = usePathname();
+  const router = useRouter();
+  return (
+    <div>
+      <div className="border-bottom">
+        <header className="py-lg-5 py-4 border-bottom border-bottom-lg-0">
+          <div className="container-fluid">
+            <div className="row w-100 align-items-center gx-3">
+              <div className="col-xl-8 col-lg-8">
+                <div className="d-flex align-items-center">
+                  <Link className="navbar-brand d-none d-lg-block" href="/">
+                    <img src="/images/wtx-logo.png" alt="WTX Logo" width={180} />
+                  </Link>
+                  <div className=" w-100 ms-4  d-none d-lg-block ">
+                    <form action="#">
+                      <div className="input-group ">
+                        <input className="form-control rounded" type="search" placeholder="Search for products" />
+                        <span className="input-group-append">
+                          <button className="btn bg-white border border-start-0 ms-n10 rounded-0 rounded-end" type="button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-search">
+                              <circle cx={11} cy={11} r={8} />
+                              <line x1={21} y1={21} x2="16.65" y2="16.65" />
+                            </svg>
+                          </button>
+                        </span>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <div className="col-xl-4 col-lg-4 d-flex align-items-center justify-content-end">
+                <div className="list-inline d-lg-block d-none">
+                  <div className="list-inline-item">
+                    <Link href="../pages/signin.html" className="btn btn-dark d-none d-xl-block">
+                      Sign In
+                    </Link>
+                  </div>
+                  <div className="list-inline-item">
+                    <Link href="../pages/signin.html" className="btn btn-dark d-none d-xl-block">
+                      Sign Up
+                    </Link>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <nav className="navbar navbar-expand-lg navbar-light navbar-default py-0 py-lg-4 " aria-label="Offcanvas navbar large">
+          <div className="container-fluid">
+            <div className="offcanvas offcanvas-start" tabIndex={-1} id="navbar-default" aria-labelledby="navbar-defaultLabel">
+              <div className="offcanvas-body gap-2">
+                <li className="dropdown me-3 d-none d-lg-block">
+                  <button className="btn btn-dark " type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} fill="currentColor" className="bi bi-text-left text-white me-2" viewBox="0 0 16 16">
+                      <path fillRule="evenodd" d="M2 12.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z" />
+                    </svg>
+                    All Categories
+                  </button>
+                  <ul className="dropdown-menu dropdown-menu-lg">
+                    {
+                      Categories.map((data,index) =>
+                      (
+                        <li className="dropdown-menu-list" key={index}>
+                          <Link href="javascript:void(0)" className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
+                            <div>
+                            <img src={data.icon} className='rounded-circle icon-shape icon-sm'/>
+                              <span className="ms-1">{data?.title}</span>
+                            </div>
+                            <div>
+                              <i className="feather-icon icon-chevron-right" />
+                            </div>
+                          </Link>
+                          <div className="dropdown-menu-list-submenu">
+                            <div>
+                              <ul className="list-unstyled">
+                                {
+                                  data?.subcategories.map((data,index)=>
+                                  (
+                                    <li key={index}>
+                                    <Link href="#" className="dropdown-item">{data}</Link>
+                                  </li>
+                                  ))                           
+}
+                              </ul>
+                            </div>
+                            <div>
+                            </div>
+                          </div>
+                        </li>
+
+                      ))
+
+                    }
+                  </ul>
+                </li>
+                <div>
+                  <ul className="navbar-nav align-items-center ">
+                    <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                      <Link className="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Featured Sections
+                      </Link>
+                      <div className=" dropdown-menu pb-0">
+                        <div className="row p-2 p-lg-4">
+                          <div className="col-lg-9 col-md-9">
+                            <div className="row">
+                              {/* CARD */}
+                              <div className="col-lg-4 col-md-4" onClick={() => router.push("/top-ranking")}>
+                                <div className="card text-center py-8 gap-3">
+                                  <div>
+                                    <img src="/images/Top-Ranking.svg" className='rounded-circle icon-shape icon-xl' />
+                                  </div>
+                                  <div>
+                                    <h6>
+                                      Top Ranking
+                                    </h6>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="col-lg-4 col-md-4" onClick={() => router.push("/new-arrivals")}>
+                                <div className="card text-center py-8 gap-3">
+                                  <div>
+                                    <img src="/images/New-Arrivals.svg" className='rounded-circle icon-shape icon-xl' />
+                                  </div>
+                                  <div>
+                                    <h6>
+                                      New Arrivals
+                                    </h6>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="col-lg-4 col-md-4" onClick={() => router.push("/savings-spotlight")}>
+                                <div className="card text-center py-8 gap-3">
+                                  <div>
+                                    <img src="/images/Savings-Spotlight.svg" className='rounded-circle icon-shape icon-xl' />
+                                  </div>
+                                  <div>
+                                    <h6>
+                                      Savings Spotlight
+                                    </h6>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="col-lg-3 col-md-3 border-left pe-3">
+                            <div className='d-flex flex-column gap-3'>
+                              <Link className="dropdown-item" href='/sample-centers'>Sample Centers</Link>
+                              <Link className="dropdown-item" href='/trade-shows'>Trade Shows</Link>
+                              <Link className="dropdown-item" href='/tips'>Tips</Link>
+                              <Link className="dropdown-item" href='/live'>Live</Link>
+                              <Link className="dropdown-item" href='/global-suppiers'>Global Suppliers</Link>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                    <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                      <Link className="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Trade Assurance
+                      </Link>
+                      <div className=" dropdown-menu pb-0">
+                        <div className="row p-2 p-lg-4">
+                          <div className="col-lg-6 col-md-6 py-6">
+                            <div className='d-flex align-items-center gap-3 mb-3'>
+                              <img src="/images/trade-assurance-fill.png" width={50} /><h2>Trade Assurance</h2>
+                            </div>
+                            <h1>Enjoy protection from payment to delivery.</h1>
+                            <button className=" btn btn-dark mt-3" onClick={() => router.push("/trade-assurance")}>Learn More</button>
+                          </div>
+                          <div className="col-lg-6 col-md-6 py-6 ">
+                            <div className="row">
+                              <div className="col-lg-6 col-md-6">
+                                <div className="card card-product" onClick={() => router.push("/safe-and-easy-payments")}>
+                                  <div className="card-body bg-light">
+                                    <div className='p-3 d-flex gap-2 align-items-center'>
+                                      <img src="/images/Safe-and-easy-payments.svg" width={50} />
+                                      <b>Safe and easy payments</b>
+                                      <i className="bi bi-arrow-right"></i>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="col-lg-6 col-md-6">
+                                <div className="card card-product" onClick={() => router.push("/money-back-policy")}>
+                                  <div className="card-body bg-light">
+                                    <div className='p-3 d-flex gap-2 align-items-center'>
+                                      <img src="/images/Money-back-policy.svg" width={50} />
+                                      <b>Money back policy</b>
+                                      <i className="bi bi-arrow-right"></i>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="row mt-3">
+                              <div className="col-lg-6 col-md-6">
+                                <div className="card card-product" onClick={() => router.push("/shipping-and-logisitcs")}>
+                                  <div className="card-body bg-light">
+                                    <div className='p-3 d-flex gap-2 align-items-center'>
+                                      <img src="/images/After-sales-protection.svg" width={50} />
+                                      <b>Shipping & logisitcs service</b>
+                                      <i className="bi bi-arrow-right"></i>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="col-lg-6 col-md-6">
+                                <div className="card card-product" onClick={() => router.push("/after-sales-protection")}>
+                                  <div className="card-body bg-light">
+                                    <div className='p-3 d-flex gap-2 align-items-center'>
+                                      <img src="/images/Shipping-logisitcs.svg" width={50} />
+                                      <b>After sales protection</b>
+                                      <i className="bi bi-arrow-right"></i>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                    <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                      <Link className="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Buyer Central
+                      </Link>
+                      <div className=" dropdown-menu pb-0">
+                        <div className="row p-2 p-lg-4">
+                          <div className="col-lg-1 col-6 mb-4 mb-lg-0">
+                          </div>
+                          <div className="col-lg-2 col-6 mb-4 mb-lg-0">
+                            <h6 className="text-primary ps-3">Get Started</h6>
+                            <Link className="dropdown-item" href="/about-us">What is WorldTradeX</Link>
+                          </div>
+                          <div className="col-lg-2 col-6 mb-4 mb-lg-0">
+                            <h6 className="text-primary ps-3">Why World Trade X</h6>
+                            <Link className="dropdown-item" href="/how-sourcing-works">How sourcing works</Link>
+                            <Link className="dropdown-item" href="/membership-program">Membership Program</Link>
+                          </div>
+                          <div className="col-lg-2 col-12 mb-4 mb-lg-0">
+                            <h6 className="text-primary ps-3">Trade Services</h6>
+                            <Link className="dropdown-item" href="/trade-assurance">Trade Assurance</Link>
+                            <Link className="dropdown-item" href="/logistics-service">Logisitics Service</Link>
+                            <Link className="dropdown-item" href="/letter-of-credit">Letter of credit</Link>
+                            <Link className="dropdown-item" href="/production-monitoring">Production monitoring</Link>
+                          </div>
+                          <div className="col-lg-2 col-12 mb-4 mb-lg-0">
+                            <h6 className="text-primary ps-3">Resources</h6>
+                            <Link className="dropdown-item" href="/sucess-stories">Success Stories</Link>
+                            <Link className="dropdown-item" href="/blogs">Blogs</Link>
+                            <Link className="dropdown-item" href="/industry-reports">Industry Reports</Link>
+                            <Link className="dropdown-item" href="/help-center">Help Center</Link>
+                          </div>
+                          <div className="col-lg-2 col-12 mb-4 mb-lg-0">
+                            <h6 className="text-primary ps-3">Webinars</h6>
+                            <Link className="dropdown-item" href="/overview">Overview</Link>
+                            <Link className="dropdown-item" href="/meet-the-peers">Meet the peers</Link>
+                            <Link className="dropdown-item" href="/academy">E-commerce academy</Link>
+                            <Link className="dropdown-item" href="/how-to-source">How to source</Link>
+                          </div>
+                          <div className="col-lg-1 col-6 mb-4 mb-lg-0">
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                    <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                      <Link className="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Become a supplier
+                      </Link>
+                      <div className=" dropdown-menu pb-0">
+                        <div className="row p-2 p-lg-4">
+                          <div className="row">
+                            {/* CARD */}
+                            <div className='col-lg-2 col-md-2'></div>
+                            <div className="col-lg-3 col-md-2">
+                              <div className="card text-center py-8 gap-3" onClick={() => router.push("/partner-program")}>
+                                <div>
+                                  <img src="/images/Partner-program.svg" className='rounded-circle icon-shape icon-xl' />
+                                </div>
+                                <div>
+                                  <h6>
+                                    Partner program
+                                  </h6>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-lg-3 col-md-4">
+                              <div className="card text-center py-8 gap-3" onClick={() => router.push("/outside-suppliers")}>
+                                <div>
+                                  <img src="/images/outside-china.svg" className='rounded-circle icon-shape icon-xl' />
+                                </div>
+                                <div>
+                                  <h6>
+                                    For suppliers outside mainland China.
+                                  </h6>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-lg-3 col-md-4">
+                              <div className="card text-center py-8 gap-3" onClick={() => router.push("/inside-suppliers")}>
+                                <div>
+                                  <img src="/images/inside-china.svg" className='rounded-circle icon-shape icon-xl' />
+                                </div>
+                                <div>
+                                  <h6>
+                                    For Suppliers based in mainland China.
+                                  </h6>
+                                </div>
+                              </div>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                    <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                      <Link className="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Help Center
+                      </Link>
+                      <div className=" dropdown-menu pb-0">
+                        <div className="row p-2 p-lg-4">
+                          <div className="col-lg-9 col-md-9">
+                            <div className="row">
+                              {/* CARD */}
+                              <div className="col-lg-4 col-md-4">
+
+                              </div>
+                              <div className="col-lg-4 col-md-4">
+                                <div className="card text-center py-8 gap-3" onClick={() => router.push("/buyer-help")}>
+                                  <div>
+                                    <img src="/images/Buyers.svg" className='rounded-circle icon-shape icon-xl' />
+                                  </div>
+                                  <div>
+                                    <h6>
+                                      For Buyers
+                                    </h6>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="col-lg-4 col-md-4">
+                                <div className="card text-center py-8 gap-3" onClick={() => router.push("/seller-help")}>
+                                  <div>
+                                    <img src="/images/suppliers.svg" className='rounded-circle icon-shape icon-xl' />
+                                  </div>
+                                  <div>
+                                    <h6>
+                                      For Suppliers
+                                    </h6>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="col-lg-3 col-md-3 border-left pe-3">
+                            <div className='d-flex flex-column gap-3'>
+                              <Link  className="dropdown-item" href='/open-dispute'>Open a dispute</Link>
+                              <Link className="dropdown-item" href='/report-ipr'>Report IPR infringement</Link>
+                              <Link className="dropdown-item" href='/report-abuse'>Report Abuse</Link>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                    <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                      <Link className="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Get the app
+                      </Link>
+                      <div className=" dropdown-menu pb-0">
+                        <div className="row p-2 p-lg-4">
+                          <div className="col-lg-1 col-md-1">
+                          </div>
+                          <div className='col-lg-4'>
+                            <h3>Get the WorldTradeX app</h3>
+                            <p>Find products, communicate with suppliers, and manage and pay for your orders with the WorldTradeX app anytime, anywhere.</p>
+                            <Link className='text-primary' href="#">See more</Link>
+                          </div>
+                          <div className='col-lg-3 d-flex flex-column gap-4'>
+                            <Link href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg" style={{ width: 140 }} /></Link>
+                            <Link href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg" style={{ width: 140 }} /></Link>
+                          </div>
+                          <div className='col-lg-3'>
+                          <img src="/images/qr.png" width={130} />
+                          </div>
+                          <div className='col-lg-1'>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+export default PublicHeader;

@@ -1,6 +1,6 @@
 import styles from './card.module.css';
 
-/* eslint-disable-next-line */
+/* eslint-disable */
 
 interface CardProps {
   imageUrl: string;

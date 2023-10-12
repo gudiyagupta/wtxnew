@@ -1,6 +1,6 @@
 /* eslint-disable @nx/enforce-module-boundaries */
 'use client';
-import Layout from 'apps/buyer/components/layout/layout';
+import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 
