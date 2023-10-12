@@ -1,10 +1,12 @@
-import { House } from 'react-bootstrap-icons';
-const menuItems = require('./../../data/admin_menu.json');
+'use client'
 
-/* eslint-disable-next-line */
-export interface AdminNavProps { }
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+const items = require('./../../data/admin_menu.json');
 
-export function AdminNav(props: AdminNavProps) {
+const AdminNav = () => {
+  const pathname = usePathname();
+
   return (
     <nav className='navbar-vertical-nav d-none d-xl-block'>
       <div className='navbar-vertical'>
@@ -23,16 +25,22 @@ export function AdminNav(props: AdminNavProps) {
                 <div className='simplebar-content-wrapper'>
                   <div className='simplebar-content'>
                     <ul className='navbar-nav flex-column'>
-                      <li className='nav-item'>
-                        <a className='nav-link active' href='/app/dashboard'>
-                          <div className='d-flex align-items-center'>
-                            <span className='nav-link-icon'>
-                              <House />
-                            </span>
-                            <span className='nav-link-text'>Dashboard</span>
-                          </div>
-                        </a>
-                      </li>
+                      {
+                        items.map((item: any, index: number) => {
+                          return (
+                            <li className='nav-item' key={index}>
+                              <Link className={`nav-link ${item.href == pathname ? 'active' : ''}`} href={item.href}>
+                                <div className='d-flex align-items-center'>
+                                  <span className='nav-link-icon'>
+                                    <i className={`bi bi-${item.icon}`} />
+                                  </span>
+                                  <span className='nav-link-text'>{item.name}</span>
+                                </div>
+                              </Link>
+                            </li>
+                          )
+                        })
+                      }
                     </ul>
                   </div>
                 </div>

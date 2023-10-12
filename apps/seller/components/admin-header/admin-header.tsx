@@ -1,8 +1,6 @@
-import { Bell } from 'react-bootstrap-icons';
+'use client';
 
-export interface AdminHeaderProps { }
-
-export function AdminHeader(props: AdminHeaderProps) {
+const AdminHeader = () => {
   return (
     <nav className='navbar navbar-expand-lg navbar-glass'>
       <div className='container-fluid'>
@@ -21,7 +19,7 @@ export function AdminHeader(props: AdminHeaderProps) {
             <ul className='list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0'>
               <li className='dropdown-center '>
                 <a className='position-relative btn-icon btn-ghost-secondary btn rounded-circle' href='#' role='button' data-bs-toggle='dropdown' aria-expanded='false'>
-                  <Bell className='fs-5' />
+                  <i className="bi bi-bell fs-5" />
                   <span className='position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger mt-2 ms-n2'>
                     2
                     <span className='visually-hidden'>unread messages</span>
@@ -51,57 +49,7 @@ export function AdminHeader(props: AdminHeaderProps) {
                       <div className='simplebar-mask'><div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}>
                         <div className='simplebar-content-wrapper' role='region' aria-label='scrollable content' style={{ height: 'auto', overflow: 'hidden' }}>
                           <div className='simplebar - content' style={{ padding: '0px' }}>
-                            <ul className='list-group list-group-flush notification-list-scroll fs-6'>
-                              < li className='list-group-item px-5 py-4 list-group-item-action active'>
-                                <a href='#!' className='text-muted'>
-                                  <div className='d-flex'>
-                                    <img src='/img/avatar-1.jpg' alt='' className='avatar avatar-md rounded-circle ' />
-                                    <div className='ms-4'>
-                                      <p className='mb-1'>
-                                        <span className='text-dark'>Your order is placed</span> waiting for shipping
-                                      </p>
-                                      <span>
-                                        <svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='currentColor' className='bi bi-clock text-muted' viewBox='0 0 16 16'>
-                                          <path d='M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z'></path>
-                                          <path d='M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z'></path>
-                                        </svg><small className='ms-2'>1 minute ago</small></span>
-                                    </div>
-                                  </div>
-                                </a>
-                              </li>
-                              <li className='list-group-item  px-5 py-4 list-group-item-action'>
-                                <a href='#!' className='text-muted'>
-                                  <div className='d-flex'>
-                                    <img src='/img/avatar-5.jpg' alt='' className='avatar avatar-md rounded-circle' />
-                                    <div className='ms-4'>
-                                      <p className='mb-1'>
-                                        <span className='text-dark'>Jitu Chauhan </span> answered to your pending order list with notes
-                                      </p>
-                                      <span><svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='currentColor' className='bi bi-clock text-muted' viewBox='0 0 16 16'>
-                                        <path d='M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z'></path>
-                                        <path d='M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z'></path>
-                                      </svg><small className='ms-2'>2 days ago</small></span>
-                                    </div>
-                                  </div>
-                                </a>
-                              </li>
-                              <li className='list-group-item px-5 py-4 list-group-item-action'>
-                                <a href='#!' className='text-muted'>
-                                  <div className='d-flex'>
-                                    <img src='/img/avatar-2.jpg' alt='' className='avatar avatar-md rounded-circle ' />
-                                    <div className='ms-4'>
-                                      <p className='mb-1'>
-                                        <span className='text-dark'>You have new messages</span> 2 unread messages
-                                      </p>
-                                      <span><svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='currentColor' className='bi bi-clock text-muted' viewBox='0 0 16 16'>
-                                        <path d='M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z'></path>
-                                        <path d='M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z'></path>
-                                      </svg><small className='ms-2'>3 days ago</small></span>
-                                    </div>
-                                  </div>
-                                </a>
-                              </li>
-                            </ul>
+                            
                           </div>
                         </div>
                       </div>

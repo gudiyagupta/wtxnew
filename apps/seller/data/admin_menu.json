@@ -1,8 +1,42 @@
 [
   {
-    "name": "Dashboard"
+    "name": "Dashboard",
+    "icon": "house",
+    "href": "/app/dashboard"
   },
   {
-    "name": "Orders"
+    "name": "Orders",
+    "icon": "bag",
+    "href": "/app/orders"
+  },
+  {
+    "name": "Payments",
+    "icon": "currency-dollar",
+    "href": "/app/payments"
+  },
+  {
+    "name": "Products",
+    "icon": "cart",
+    "href": "/app/products"
+  },
+  {
+    "name": "Customers",
+    "icon": "people",
+    "href": "/app/customers"
+  },
+  {
+    "name": "Reviews",
+    "icon": "star",
+    "href": "/app/reviews"
+  },
+  {
+    "name": "Chat",
+    "icon": "chat",
+    "href": "/app/chat"
+  },
+  {
+    "name": "Settings",
+    "icon": "gear",
+    "href": "/app/settings"
   }
 ]

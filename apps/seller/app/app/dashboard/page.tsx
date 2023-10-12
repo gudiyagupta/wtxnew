@@ -1,72 +1,10 @@
-/* eslint-disable */
 'use client';
+
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { useEffect, useState } from 'react';
 // const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
-const customOrdersBySellerId = /* GraphQL */ `
-  query OrdersBySellerId(
-    $sellerId: ID!
-    $filter: ModelOrderFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    ordersBySellerId(
-      sellerId: $sellerId
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-      }
-      nextToken
-    }
-  }
-`;
-
-const customProductsBySellerId = /* GraphQL */ `
-  query ProductsBySellerId(
-    $sellerId: ID!
-    $filter: ModelProductFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    productsBySellerId(
-      sellerId: $sellerId
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-      }
-      nextToken
-      __typename
-    }
-  }
-`;
-
-interface OrdersBySellerIdProps {
-  ordersBySellerId: {
-    items: {
-      id: string
-    }[]
-    nextToken: string | null
-  }
-}
-
-interface ProductsBySellerIdProps {
-  productsBySellerId: {
-    items: {
-      id: string
-    }[]
-    nextToken: string | null
-  }
-}
-
-export interface DashboardProps { }
-function Dashboard(props: DashboardProps) {
+function Dashboard() {
   // const initialUser: any = localStorage.getItem('present_seller')
 
   const [spinner, showSpinner] = useState<boolean>(false)
@@ -168,20 +106,20 @@ function Dashboard(props: DashboardProps) {
 
   return (
     <AdminLayout>
-        <div className="row mb-8">
-          <div className="col-md-12">
-            <div className="card bg-light border-0 rounded-4" style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
-              <div className="card-body p-lg-12">
-                <h1>Welcome to World Trade X
-                </h1>
-                <h4>"The Future Of Food"</h4>
-              </div>
+      <div className="row mb-8">
+        <div className="col-md-12">
+          <div className="card bg-light border-0 rounded-4" style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
+            <div className="card-body p-lg-12">
+              <h1>Welcome to World Trade X
+              </h1>
+              <h4>"The Future Of Food"</h4>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="row">
-          {/* <div className="col-lg-4 col-12 mb-6">
+      <div className="row">
+        {/* <div className="col-lg-4 col-12 mb-6">
           <div className="card h-100 card-lg">
             <div className="card-body p-6">
               <div className="d-flex justify-content-between align-items-center mb-6">
@@ -199,45 +137,45 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
         </div> */}
-          <div className="col-lg-4 col-12 mb-6">
-            <div className="card h-100 card-lg">
-              <div className="card-body p-6">
-                <div className="d-flex justify-content-between align-items-center mb-6">
-                  <div>
-                    <h4 className="mb-0 fs-5">Total Orders</h4>
-                  </div>
-                  <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
-                    <i className="bi bi-bag fs-5" />
-                  </div>
+        <div className="col-lg-4 col-12 mb-6">
+          <div className="card h-100 card-lg">
+            <div className="card-body p-6">
+              <div className="d-flex justify-content-between align-items-center mb-6">
+                <div>
+                  <h4 className="mb-0 fs-5">Total Orders</h4>
                 </div>
-                <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">{ordersCount ? ordersCount : 0}</h1>
-                  {/* <span><span className="text-dark me-1">35+</span>New Sales</span> */}
+                <div className="icon-shape icon-md bg-light-warning text-dark-warning rounded-circle">
+                  <i className="bi bi-bag fs-5" />
                 </div>
+              </div>
+              <div className="lh-1">
+                <h1 className=" mb-2 fw-bold fs-2">{ordersCount ? ordersCount : 0}</h1>
+                {/* <span><span className="text-dark me-1">35+</span>New Sales</span> */}
               </div>
             </div>
           </div>
-          <div className="col-lg-4 col-12 mb-6">
-            <div className="card h-100 card-lg">
-              <div className="card-body p-6">
-                <div className="d-flex justify-content-between align-items-center mb-6">
-                  <div>
-                    <h4 className="mb-0 fs-5">Total Products</h4>
-                  </div>
-                  <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
-                    <i className="bi bi-cart fs-5" />
-                  </div>
-                </div>
-                <div className="lh-1">
-                  <h1 className=" mb-2 fw-bold fs-2">{productsCount ? productsCount : 0}</h1>
-                  {/* <span><span className="text-dark me-1">30+</span>new in 2 days</span> */}
-                </div>
-              </div>
-            </div>
-          </div>
-
         </div>
-        {/* <div className="row">
+        <div className="col-lg-4 col-12 mb-6">
+          <div className="card h-100 card-lg">
+            <div className="card-body p-6">
+              <div className="d-flex justify-content-between align-items-center mb-6">
+                <div>
+                  <h4 className="mb-0 fs-5">Total Products</h4>
+                </div>
+                <div className="icon-shape icon-md bg-light-info text-dark-info rounded-circle">
+                  <i className="bi bi-cart fs-5" />
+                </div>
+              </div>
+              <div className="lh-1">
+                <h1 className=" mb-2 fw-bold fs-2">{productsCount ? productsCount : 0}</h1>
+                {/* <span><span className="text-dark me-1">30+</span>new in 2 days</span> */}
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      {/* <div className="row">
           <div className="col-xl-8 col-lg-6 col-md-12 col-12 mb-6">
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
@@ -287,13 +225,13 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
         </div> */}
-        {/* CARD TABLE */}
-        {/* <div className="p-6">
+      {/* CARD TABLE */}
+      {/* <div className="p-6">
           <h3 className="mb-0 fs-5">Recent Order</h3>
         </div> */}
 
 
-        {/* <div className="card-body p-0">
+      {/* <div className="card-body p-0">
           <div className="table-responsive">
             <table className="table table-centered table-borderless text-nowrap table-hover">
               <thead className="bg-light">

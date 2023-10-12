@@ -1,3 +1,5 @@
+'use client';
+
 import AdminHeader from '../admin-header/admin-header';
 import AdminNav from '../admin-nav/admin-nav';
 

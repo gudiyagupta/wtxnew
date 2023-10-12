@@ -42,7 +42,7 @@ export default async function Index() {
                   </div>
                   <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-10 pb-5'>
                     <div className="">
-                      <img src="/Images/wtx-logo.png" className="imageBorderRadius d-block my-2" alt="custom-software-development" />
+                      <img src="/img/logo.png" className="imageBorderRadius d-block my-2" alt="custom-software-development" />
                     </div>
                     <div>
                       <p className="mb-4 mb-lg-8 fs-4">Connect with millions of business buyers from around the world.</p>
