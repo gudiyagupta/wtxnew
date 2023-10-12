@@ -92,7 +92,7 @@ export function PublicHeader() {
             <div className='d-flex align-items-center gap-3 pe-3'>
               <div className='text-dark cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
               <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
-              <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
+              <button type='button' className='btn btn-outline-dark btn-padding'>Upgrade</button>
             </div>
           </div>
         </div>

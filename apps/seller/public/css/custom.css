@@ -6,3 +6,109 @@
   background-color: var(--fc-dark);
   color: var(--fc-white);
 }
+
+.right-arrow {
+  position: absolute;
+  top: 50%;
+  right: 32px;
+  font-size: 3rem;
+  color: #000;
+  z-index: 10;
+  cursor: pointer;
+  user-select: none;
+}
+
+.left-arrow {
+  position: absolute;
+  top: 50%;
+  left: 32px;
+  font-size: 3rem;
+  color: #000;
+  z-index: 10;
+  cursor: pointer;
+  user-select: none;
+}
+
+.slider {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.input:focus {
+  border: black;
+  box-shadow: rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px, rgba(10, 37, 64, 0.35) 0px -2px 6px 0px inset;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.card-shadow {
+  box-shadow: rgba(0, 0, 0, 0.07) 0px 1px 1px, rgba(0, 0, 0, 0.07) 0px 2px 2px, rgba(0, 0, 0, 0.07) 0px 4px 4px, rgba(0, 0, 0, 0.07) 0px 8px 8px, rgba(0, 0, 0, 0.07) 0px 16px 16px;
+}
+
+.why-header {
+  background: url('/img/why.jpg');
+  height: 50vh;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.why-header h2 {
+  position: absolute;
+  left: 100px;
+  bottom: 590px;
+  font-size: 48px;
+  font-weight: 500;
+  color: #FFF;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+  line-height: 65px;
+}
+
+.why-header p {
+  width: 839px;
+  font-size: 20px;
+  color: #fff;
+  line-height: 30px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+  position: absolute;
+  bottom: 500px;
+  left: 100px;
+}
+
+.fw {
+  font-weight: 400 !important;
+}
+
+.fs {
+  font-size: 16px;
+}
+
+.ul-none {
+  list-style-type: none;
+}
+
+.border-left {
+  border-left: 1px solid gray;
+}
+
+.text-blue {
+  color: #285ECF;
+}
+
+.sticky-column {
+  width: 1000px;
+  line-height: 25px;
+  flex: 0 0 300px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+}

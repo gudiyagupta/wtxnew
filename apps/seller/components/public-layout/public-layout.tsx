@@ -1,3 +1,5 @@
+'use client'
+
 import { ToastContainer } from "react-toastify";
 import PublicFooter from "../public-footer/public-footer";
 import PublicHeader from "../public-header/public-header";
@@ -12,7 +14,9 @@ function PublicLayout(props: PublicLayoutProps) {
       <div className="top-nav-bar">
         <PublicHeader />
       </div>
-      {props.children}
+      <section>
+        {props.children}
+      </section>
       <PublicFooter />
       <ToastContainer />
     </div>

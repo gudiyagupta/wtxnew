@@ -13,7 +13,7 @@ export default async function Index() {
             <section className="container">
               <div className='d-lg-flex justify-content-between py-12'>
                 <div>
-                  <p className='fs-3 m-0 mb-3'>Sell on Worldtradex.com</p>
+                  <p className='fs-3 m-0 mb-3'>Sell on WorldTradeX</p>
                   <h1 className='display-6' style={{ width: '400px' }}>Reach millions of B2B buyers globally</h1>
                   <div className='d-flex gap-5 pt-9'>
                     <button className="btn btn-dark btn-radius" type="submit">Start Selling</button>
@@ -38,11 +38,11 @@ export default async function Index() {
               <div className="card bg-white border-gray shadow-sm p-6 px-lg-12">
                 <div className="py-3">
                   <div className="text-center pt-lg-7 px-lg-15 pb-lg-7">
-                    <h1>Worldtradex.com is a leading ecommerce platform that helps SMEs go global</h1>
+                    <h1>WorldTradeX is a leading ecommerce platform that helps SMEs go global</h1>
                   </div>
                   <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-10 pb-5'>
                     <div className="">
-                      <img src="/img/logo.png" className="imageBorderRadius d-block my-2" alt="custom-software-development" />
+                      <img src="/img/logo.png" className="imageBorderRadius d-block my-2" alt="custom-software-development" width={200} />
                     </div>
                     <div>
                       <p className="mb-4 mb-lg-8 fs-4">Connect with millions of business buyers from around the world.</p>
@@ -74,7 +74,7 @@ export default async function Index() {
                   <input
                     type="text"
                     id="name"
-                    className="wtx-input p-3"
+                    className="form-control input"
                     name="name"
                     placeholder="eg Customer Vegetables"
                     defaultValue=""
@@ -89,7 +89,7 @@ export default async function Index() {
         </div>
         <div className='px-16 pb-6  bg-light'>
           <div className='pt-10 container'>
-            <h1 className='text-center py-10'>Success stories from Worldtradex.com sellers</h1>
+            <h1 className='text-center py-10'>Success stories from WorldTradeX sellers</h1>
             <SliderLayout slides={SliderData} />
           </div>
           <div className='text-center pt-8 pb-10'>

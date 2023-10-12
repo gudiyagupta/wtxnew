@@ -1,4 +1,5 @@
 'use client'
+
 import { useState } from "react";
 
 const SliderLayout = (props: any) => {
@@ -25,25 +26,27 @@ const SliderLayout = (props: any) => {
             <h1 className='right-arrow'>
                 <i className="bi bi-arrow-right-circle" onClick={nextSlide}></i>
             </h1>
-            <div className='card bg-white border-gray flex-row' style={{ width: '50rem', height: '30rem' }}>
-                <div className="card-body">
+            <div className='card bg-white border-gray flex-row' style={{ width: '60rem', height: '30rem' }}>
+                <div className="card-body p-0">
                     {
                         props?.slides?.map((slide: any, index: number) => {
                             return (
                                 <div className={index === current ? 'slide active' : 'slide'} key={index}>
                                     {index === current && (
                                         <>
-                                            <div className="d-flex justify-content-between">
-                                                <div>{slide?.content?.map((data: any, index: number) => (
-                                                    <div className="py-10 px-8">
-                                                        <h1>{data?.h1}</h1>
-                                                        <p className="fs-5">
-                                                            {data?.para}
-                                                        </p>
-                                                        <a href="/stories" target="_blank">Read More »</a>
+                                            <div className="d-flex justify-content-between" key={index}>
+                                                {slide?.content?.map((data: any, index: number) => (
+                                                    <div key={index}>
+                                                        <div className="py-10 px-8">
+                                                            <h1>{data?.h1}</h1>
+                                                            <p className="fs-5">
+                                                                {data?.para}
+                                                            </p>
+                                                            <a href="/stories" target="_blank">Read More »</a>
+                                                        </div>
                                                     </div>
-                                                ))}</div>
-                                                <img src={slide.image} alt='travel image' className='' width={400} height={444} />
+                                                ))}
+                                                <img src={slide.image} alt='travel image' className='image-fluid' width={550} height={478} />
                                             </div>
                                         </>
                                     )}
