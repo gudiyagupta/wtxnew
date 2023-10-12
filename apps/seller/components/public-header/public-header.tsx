@@ -1,7 +1,8 @@
-'use client'
+'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import headerData from '../../data/header.json'
+import headerData from '../../data/header.json';
 
 export function PublicHeader() {
   const router = useRouter()
@@ -13,9 +14,9 @@ export function PublicHeader() {
           <div className='row w-100 align-items-center gx-lg-2 gx-0'>
             <div className='col-xxl-2 col-lg-3'>
               <div className='d-flex justify-content-between w-100 d-lg-none'>
-                <a className='navbar-brand'>
+                <Link className='navbar-brand' href='/'>
                   <img src='/img/logo.png' alt='' width={200} />
-                </a>
+                </Link>
                 <div className='d-flex align-items-center lh-1 gap-2'>
                   <div className='d-flex align-items-center gap-3'>
                     <div className='cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
@@ -33,7 +34,7 @@ export function PublicHeader() {
           </div>
         </div>
         <div className='d-flex justify-content-between align-items-center'>
-          <nav className='navbar navbar-expand-lg navbar-light navbar-default py-0 pb-lg-4 ' aria-label='Offcanvas navbar large'>
+          <nav className='navbar navbar-expand-lg navbar-light navbar-default py-3' aria-label='Offcanvas navbar large'>
             <div className='offcanvas offcanvas-start' tabIndex={-1} id='navbar-default' aria-labelledby='navbar-defaultLabel'>
               <div className='offcanvas-header pb-1'>
                 <img src='/img/logo.png' alt='eCommerce HTML Template' width={400} />
@@ -68,7 +69,7 @@ export function PublicHeader() {
                             <ul className='dropdown-menu'>
                               {data?.subMenu?.map((subData: any, index: number) => (
                                 <li key={index}>
-                                  <a className='dropdown-item cursor-pointer' href={subData?.link} target='_blank'>
+                                  <a className='dropdown-item cursor-pointer' href={subData?.link}>
                                     {subData?.label}
                                   </a>
                                 </li>
@@ -76,7 +77,7 @@ export function PublicHeader() {
                             </ul>
                           </li> :
                           <li className='nav-item w-100 w-lg-auto cursor-pointer' key={index}>
-                            <a className='nav-link' href={data?.link} target='_blank'>
+                            <a className='nav-link' href={data?.link} >
                               {data?.label}
                             </a>
                           </li>
@@ -90,8 +91,8 @@ export function PublicHeader() {
           <div className='me-4 d-none d-xl-block d-lg-block'>
             <div className='d-flex align-items-center gap-3 pe-3'>
               <div className='text-dark cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
-              <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
               <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
+              <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
             </div>
           </div>
         </div>

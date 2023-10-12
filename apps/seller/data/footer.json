@@ -1,97 +1,97 @@
 [
-    {
-        "label": "Platform",
-        "subMenu": [
-            {
-                "label": "Why Worldtradex.com",
-                "link": "/why"
-            },
-            {
-                "label": "How to sell Worldtradex.com",
-                "link": "/how-to-sell"
-            },
-            {
-                "label": "Product features",
-                "link": "/features"
-            },
-            {
-                "label": "Services",
-                "link": "/services"
-            },
-            {
-                "label": "RFQ",
-                "link": "/rfq"
-            },
-            {
-                "label": "Storefront",
-                "link": "/storefront"
-            },
-            {
-                "label": "KWA",
-                "link": "/kwa"
-            },
-            {
-                "label":"Keywords trends",
-                "link":"keywords-trends"
-            },
-            {
-                "label": "Product showcase",
-                "link": "product-showcase"
-            }
-        ]
-    },
-    {
-        "label": "Solutions",
-        "subMenu": [
-            {
-                "label": "B2B and wholesale business",
-                "link": "/solutions/b2b-ecommerce"
-            },
-            {
-                "label": "Wholesale ecommerce",
-                "link": "/wholesale-ecommerce"
-            },
-            {
-                "label": "International trade",
-                "link": "/international-trade"
-            },
-            {
-                "label": "Global buy, global sell",
-                "link": "/global-buy-global-sell"
-            }
-        ]
-    },
-    {
-        "label": "Pricing",
-        "link": "/pricing",
-        "sub_label":"Success stories",
-        "sub_link":"/stories",
-        "subMenu": []
-    },
-    {
-        "label": "Resources",
-        "link": "#",
-        "subMenu": [
-            {
-                "label": "Business blogs",
-                "link": "/business-blogs"
-            },
-            {
-                "label": "Webinars",
-                "link": "/webinars"
-            },
-            {
-                "label": "Industry reports",
-                "link": "/industry-reports"
-            },
-            {
-                "label": "Playbooks",
-                "link": "/playbooks"
-            },
-            {
-                "label": "Learning center",
-                "link": "/learning-center"
-            }
-        ]
-    }
+  {
+    "name": "Platform",
+    "items": [
+      {
+        "name": "Why WorldTradeX",
+        "href": "/why"
+      },
+      {
+        "name": "How to sell on WorldTradeX",
+        "href": "/how-to-sell"
+      },
+      {
+        "name": "Product features",
+        "href": "/features"
+      },
+      {
+        "name": "Services",
+        "href": "/services"
+      },
+      {
+        "name": "RFQ",
+        "href": "/rfq"
+      },
+      {
+        "name": "Storefront",
+        "href": "/storefront"
+      },
+      {
+        "name": "KWA",
+        "href": "/kwa"
+      },
+      {
+        "name": "Keywords trends",
+        "href": "/keywords-trends"
+      },
+      {
+        "name": "Product showcase",
+        "href": "/product-showcase"
+      }
+    ]
+  },
+  {
+    "name": "Solutions",
+    "items": [
+      {
+        "name": "B2B and wholesale business",
+        "href": "/solutions/b2b-ecommerce"
+      },
+      {
+        "name": "Wholesale ecommerce",
+        "href": "/wholesale-ecommerce"
+      },
+      {
+        "name": "International trade",
+        "href": "/international-trade"
+      },
+      {
+        "name": "Global buy, global sell",
+        "href": "/global-buy-global-sell"
+      }
+    ]
+  },
+  {
+    "name": "Pricing",
+    "href": "/pricing",
+    "sub_name": "Success stories",
+    "sub_href": "/stories",
+    "items": []
+  },
+  {
+    "name": "Resources",
+    "href": "#",
+    "items": [
+      {
+        "name": "Business blogs",
+        "href": "/business-blogs"
+      },
+      {
+        "name": "Webinars",
+        "href": "/webinars"
+      },
+      {
+        "name": "Industry reports",
+        "href": "/industry-reports"
+      },
+      {
+        "name": "Playbooks",
+        "href": "/playbooks"
+      },
+      {
+        "name": "Learning center",
+        "href": "/learning-center"
+      }
+    ]
+  }
 ]

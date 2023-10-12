@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import PublicLayout from '../components/public-layout/public-layout';
 import SliderLayout from '../components/slider-layout/slider-layout';

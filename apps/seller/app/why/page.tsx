@@ -1,3 +1,5 @@
+'use client';
+
 import PublicLayout from 'apps/seller/components/public-layout/public-layout';
 
 const Why = () => {
