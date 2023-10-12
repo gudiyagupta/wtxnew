@@ -1,15 +1,14 @@
 "use client"
 /* eslint-disable */
-import Header from '../../../../../libs/shared/ui/src/components/header/header';
-import Layout from '../../../components/layout/layout';
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { API, Amplify, Auth,graphqlOperation } from 'aws-amplify';
-import awsExports from '../../../../../src/aws-exports';
-import Star from 'apps/admin/components/star/star';
-import Link from 'next/link';
 import { GraphQLQuery } from '@aws-amplify/api';
+import Star from 'apps/admin/components/star/star';
+import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import awsExports from '../../../../../src/aws-exports';
+import Layout from '../../../components/layout/layout';
 
 // QUERIES START
 const getSeller = `
@@ -279,7 +278,7 @@ function Id(props: IdProps) {
   }
   return (
     <Layout>
-      <Header heading={seller?.name ?? ""} activePage='Sellers' btnClass='btn-primary' />
+      {/* <Header heading={seller?.name ?? ""} activePage='Sellers' btnClass='btn-primary' /> */}
       <ul className="nav nav-tabs nav-overflow header-tabs">
         <li className="nav-item">
           <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Details</div>

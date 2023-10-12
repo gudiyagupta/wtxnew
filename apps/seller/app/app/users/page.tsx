@@ -1,8 +1,6 @@
 "use client"
-import { useEffect, useState } from 'react';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { API } from 'aws-amplify';
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { useEffect, useState } from 'react';
 
 /* eslint-disable-next-line */
 const customSellerUsersBySellerId = /* GraphQL */ `

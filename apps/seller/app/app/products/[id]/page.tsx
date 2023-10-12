@@ -6,7 +6,6 @@ import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { API, Amplify } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import Header from '../../../../../../libs/shared/ui/src/components/header/header';
 import awsExports from '../../../../../../src/aws-exports';
 // QUERIES
 const getProduct = /* GraphQL */ `
@@ -128,7 +127,7 @@ function Id(props: IdProps) {
   return (
     <AdminLayout>
       <div className='pt-3'>
-        <Header heading={product?.name || ""} btnName='Back' btnClass='primary' url='/products' />
+        {/* <Header heading={product?.name || ""} btnName='Back' btnClass='primary' url='/products' /> */}
       </div>
       <div className='d-lg-flex px-3'>
         <div className="col">

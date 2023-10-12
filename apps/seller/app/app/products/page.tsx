@@ -1,12 +1,9 @@
 /* eslint-disable*/
 "use client"
-import Header from '../../../../../libs/shared/ui/src/components/header/header'
-import { useRouter } from "next/navigation";
-import React, { useState, useEffect } from 'react';
-import { API } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
-import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { AdminPageHeader } from '@wtx/shared/ui';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from 'react';
 
 
 const customSearchProducts = /* GraphQL */ `

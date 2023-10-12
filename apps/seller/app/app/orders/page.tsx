@@ -1,12 +1,9 @@
 "use client"
-import { GraphQLQuery } from '@aws-amplify/api';
-import Header from 'libs/shared/ui/src/components/header/header';
 import { useEffect, useState } from 'react';
 // import { orderStatusBadge, orderPaymentBadge } from '@wtx/shared/ui'
-import { useRouter } from "next/navigation";
-import { API } from 'aws-amplify';
-import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { AdminPageHeader } from '@wtx/shared/ui';
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { useRouter } from "next/navigation";
 
 const customSearchOrders = /* GraphQL */ `
   query SearchOrders(

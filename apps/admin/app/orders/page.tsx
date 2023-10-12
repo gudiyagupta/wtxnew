@@ -1,16 +1,14 @@
 /* eslint-disable */
 "use client"
-import Header from '../../../../libs/shared/ui/src/components/header/header';
-import Layout from '../../components/layout/layout';
-import TableHeader from 'apps/admin/components/table-header/table-header';
-import Link from 'next/link';
-import styles from './page.module.css';
-import { API } from 'aws-amplify';
-import { useEffect, useState } from 'react';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { Amplify } from 'aws-amplify';
-import awsExports from '../../../../src/aws-exports';
+import TableHeader from 'apps/admin/components/table-header/table-header';
+import { API, Amplify } from 'aws-amplify';
 import moment from 'moment';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import awsExports from '../../../../src/aws-exports';
+import Layout from '../../components/layout/layout';
+import styles from './page.module.css';
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -188,7 +186,7 @@ function Orders(props: OrdersProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Orders Management' />
+        {/* <Header heading='Orders Management' /> */}
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}

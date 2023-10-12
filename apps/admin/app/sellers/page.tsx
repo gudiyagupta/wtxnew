@@ -1,18 +1,16 @@
 /* eslint-disable */
 "use client"
-import Header from '../../../../libs/shared/ui/src/components/header/header';
-import Layout from '../../components/layout/layout';
-import TableHeader from 'apps/admin/components/table-header/table-header';
-import Link from 'next/link';
-import styles from './page.module.css';
-import { useEffect, useState } from 'react';
-import { API, Auth, graphqlOperation} from 'aws-amplify';
-import { Amplify } from 'aws-amplify';
-import awsExports from '../../../../src/aws-exports';
-import Image from 'next/image';
-import noimage from '../../../../libs/shared/noimage.jpg'
-import moment from 'moment';
 import { GraphQLQuery } from '@aws-amplify/api';
+import TableHeader from 'apps/admin/components/table-header/table-header';
+import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
+import moment from 'moment';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import noimage from '../../../../libs/shared/noimage.jpg';
+import awsExports from '../../../../src/aws-exports';
+import Layout from '../../components/layout/layout';
+import styles from './page.module.css';
 
 // QUERIES START
 const searchSellersQuery = `
@@ -294,7 +292,7 @@ function Sellers(props: SellersProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Seller Management' activePage='Sellers'  url='/' btnClass='primary' />
+        {/* <Header heading='Seller Management' activePage='Sellers'  url='/' btnClass='primary' /> */}
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}

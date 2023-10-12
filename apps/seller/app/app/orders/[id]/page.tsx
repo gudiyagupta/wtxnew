@@ -1,6 +1,5 @@
 /* eslint-disable */
 "use client"
-import Header from '../../../../../../libs/shared/ui/src/components/header/header';
 // import Layout from '../../../../components/layout/layout';
 import { GraphQLQuery } from '@aws-amplify/api';
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
@@ -169,7 +168,7 @@ function Id(props: IdProps) {
   return (
     <AdminLayout>
       <div>
-        <Header heading='Products' activePage='Products' btnName='Back to All Orders ' btnClass='primary' url='/orders' />
+        {/* <Header heading='Products' activePage='Products' btnName='Back to All Orders ' btnClass='primary' url='/orders' /> */}
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}

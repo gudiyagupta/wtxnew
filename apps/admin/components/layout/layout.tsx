@@ -1,6 +1,5 @@
 /* eslint-disable */
 import algoliasearch from 'algoliasearch';
-import LeftNav from '../../../../libs/shared/ui/src/components/left-nav/left-nav';
 import TopNav from '../top-nav/top-nav';
 
 import 'react-toastify/dist/ReactToastify.css';
@@ -66,7 +65,7 @@ export function Layout(props: LayoutProps) {
     <>
       <TopNav />
       <div className="main-wrapper">
-        <LeftNav SideNav={leftNavData} />
+        {/* <LeftNav SideNav={leftNavData} /> */}
         <main className="main-content-wrapper">
           <section className="container">
             {props.children}</section>
