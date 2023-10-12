@@ -1,3 +1,4 @@
+import { AdminPageHeader } from "@wtx/shared/ui";
 import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
 
 export interface PaymentsProps { }
@@ -5,7 +6,7 @@ export interface PaymentsProps { }
 export function Payments(props: PaymentsProps) {
   return (
     <AdminLayout>
-      <h1>Welcome to Payments!</h1>
+      <AdminPageHeader name='Payments' />
     </AdminLayout>
   );
 }

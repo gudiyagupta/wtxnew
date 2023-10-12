@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import Header from './header';
+import AdminMenu from './admin-menu';
 
-describe('Header', () => {
+describe('AdminMenu', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<Header />);
+    const { baseElement } = render(<AdminMenu />);
     expect(baseElement).toBeTruthy();
   });
 });

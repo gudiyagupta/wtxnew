@@ -1,7 +1,8 @@
 'use client';
 
-import AdminHeader from '../admin-header/admin-header';
-import AdminNav from '../admin-nav/admin-nav';
+import { AdminMenu } from '@wtx/shared/ui';
+
+const items = require('./../../data/admin_menu.json');
 
 export interface AdminLayoutProps {
   children: React.ReactNode;
@@ -10,9 +11,8 @@ export interface AdminLayoutProps {
 export function AdminLayout(props: AdminLayoutProps) {
   return (
     <div>
-      <AdminHeader />
       <div className='main-wrapper'>
-        <AdminNav />
+        <AdminMenu items={items} />
         <main className='main-content-wrapper'>
           {props.children}
         </main>

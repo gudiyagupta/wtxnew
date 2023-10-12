@@ -1,4 +1,5 @@
+export * from './lib/admin-menu/admin-menu';
+export * from './lib/admin-page-header/admin-page-header';
 export * from './lib/shared-ui';
-export * from './components/left-nav/left-nav';
-export * from './components/top-nav/top-nav';
-export * from './components/spinner/spinner'
+export * from './lib/spinner/spinner';
+

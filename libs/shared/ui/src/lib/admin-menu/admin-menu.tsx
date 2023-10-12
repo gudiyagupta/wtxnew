@@ -1,10 +1,13 @@
-'use client'
+'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-const items = require('./../../data/admin_menu.json');
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-const AdminNav = () => {
+export interface AdminMenuProps {
+  items?: []
+}
+
+export function AdminMenu(props: AdminMenuProps) {
   const pathname = usePathname();
 
   return (
@@ -26,7 +29,7 @@ const AdminNav = () => {
                   <div className='simplebar-content'>
                     <ul className='navbar-nav flex-column'>
                       {
-                        items.map((item: any, index: number) => {
+                        props.items && props.items.map((item: any, index: number) => {
                           return (
                             <li className='nav-item' key={index}>
                               <Link className={`nav-link ${item.href == pathname ? 'active' : ''}`} href={item.href}>
@@ -53,4 +56,4 @@ const AdminNav = () => {
   );
 }
 
-export default AdminNav;
+export default AdminMenu;

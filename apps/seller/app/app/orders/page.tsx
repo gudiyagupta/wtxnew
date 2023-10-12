@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from "next/navigation";
 import { API } from 'aws-amplify';
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { AdminPageHeader } from '@wtx/shared/ui';
 
 const customSearchOrders = /* GraphQL */ `
   query SearchOrders(
@@ -310,6 +311,8 @@ function Orders() {
 
   return (
     <AdminLayout>
+      <AdminPageHeader name='Orders' /
+      >
       <div className={'container p-0 m-0'}>
         {/* <Header heading='Orders' btnName={isOwner((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) ? `Add Product` : ``} btnClass='primary' /> */}
         <div className="row ">

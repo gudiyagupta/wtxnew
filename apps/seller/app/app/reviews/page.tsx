@@ -1,13 +1,10 @@
 "use client"
 
-import { API } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { useEffect, useState } from 'react';
-import StarRatings from 'react-star-ratings';
-import Header from 'libs/shared/ui/src/components/header/header';
-import Link from 'next/link';
-import { Modal, ModalBody } from 'react-bootstrap';
+import { AdminPageHeader } from '@wtx/shared/ui';
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { useEffect, useState } from 'react';
+import { Modal } from 'react-bootstrap';
+import StarRatings from 'react-star-ratings';
 
 const customSearchProducts = /* GraphQL */ `
   query SearchProducts(
@@ -225,8 +222,8 @@ const Reviews = () => {
 
     return (
         <AdminLayout>
+            <AdminPageHeader name='Ratings & Reviews' />
             <div className={'container p-0 m-0'}>
-                <Header heading='Reviews' />
                 <div className="row ">
                     <div className="col-xl-12 col-12 mb-5">
                         <div className="card h-100 card-lg">
