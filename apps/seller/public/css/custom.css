@@ -112,3 +112,7 @@
   flex: 1;
   overflow-y: auto;
 }
+
+.bg-blue{
+  background-color: #1850c2 !important;
+}

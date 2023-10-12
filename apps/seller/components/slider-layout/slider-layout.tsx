@@ -18,14 +18,21 @@ const SliderLayout = (props: any) => {
         return null;
     }
 
+    console.log(props?.slides)
+
     return (
         <section className='slider'>
-            <h1 className='left-arrow'>
-                <i className="bi bi-arrow-left-circle" onClick={prevSlide}></i>
-            </h1>
-            <h1 className='right-arrow'>
-                <i className="bi bi-arrow-right-circle" onClick={nextSlide}></i>
-            </h1>
+            {
+                props?.slides?.length &&
+                <>
+                    <h1 className='left-arrow'>
+                        <i className="bi bi-arrow-left-circle" onClick={prevSlide}></i>
+                    </h1>
+                    <h1 className='right-arrow'>
+                        <i className="bi bi-arrow-right-circle" onClick={nextSlide}></i>
+                    </h1>
+                </>
+            }
             <div className='card bg-white border-gray flex-row' style={{ width: '60rem', height: '30rem' }}>
                 <div className="card-body p-0">
                     {

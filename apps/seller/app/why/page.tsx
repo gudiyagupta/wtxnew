@@ -136,7 +136,7 @@ const Why = () => {
             </div>
           </section>
         </div>
-        <div className='bg-primary py-8'>
+        <div className='bg-blue py-15'>
           <div className='p-15'>
             <div className="d-flex flex-column align-items-center justify-content-center">
               <span className="fs-1 text-white">Ready to Grow Your Business?</span>
