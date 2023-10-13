@@ -113,6 +113,10 @@
   overflow-y: auto;
 }
 
-.bg-b2b{
+.bg-b2b {
   background: url('/img/b2b.jpg');
+}
+
+.bg-blue {
+  background-color: #1850c2 !important;
 }

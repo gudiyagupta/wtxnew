@@ -3,12 +3,10 @@ import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
 
 export interface PaymentsProps { }
 
-export function Payments(props: PaymentsProps) {
+export default function Payments(props: PaymentsProps) {
   return (
     <AdminLayout>
       <AdminPageHeader name='Payments' />
     </AdminLayout>
   );
 }
-
-export default Payments;

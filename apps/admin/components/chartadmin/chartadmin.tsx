@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import styles from './chartadmin.module.css';
 import dynamic from 'next/dynamic'
 import { client } from '../layout/layout';
-const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 export interface ChartProps { }
 
@@ -286,12 +285,12 @@ export function Chartadmin(props: ChartProps) {
                 <button className='btn btn-primary me-3' onClick={getDataByMonth}>Monthly</button>
                 <button className='btn btn-primary me-3' onClick={getDataByYear}>Yearly</button>
               </div>
-              <Chart
+              {/* <Chart
                 options={apexData.options}
                 series={apexData.series}
                 type="line"
                 width="100%"
-                className="mt-5" />
+                className="mt-5" /> */}
             </div>
           </div>
         </div>
@@ -299,13 +298,13 @@ export function Chartadmin(props: ChartProps) {
           <div className="card h-100 card-lg">
             <div className="card-body p-6">
               <h3 className="mb-0 fs-5">Total Sales </h3>
-              <Chart
+              {/* <Chart
                 options={doughnutData.options}
                 series={doughnutData.series}
                 type="donut"
                 width="100%"
                 height={600}
-              />
+              /> */}
             </div>
           </div>
         </div>

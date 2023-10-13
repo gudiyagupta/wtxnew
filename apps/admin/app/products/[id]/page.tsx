@@ -1,13 +1,12 @@
 "use client"
 /* eslint-disable */
-import Layout from '../../../components/layout/layout';
-import Header from '../../../../../libs/shared/ui/src/components/header/header';
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { API, Amplify } from 'aws-amplify';
-import awsExports from '../../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import Star from 'apps/admin/components/star/star';
+import { API, Amplify } from 'aws-amplify';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import awsExports from '../../../../../src/aws-exports';
+import Layout from '../../../components/layout/layout';
 // QUERIES
 const getProduct = /* GraphQL */ `
   query GetProduct($id: ID!) {
@@ -128,7 +127,7 @@ function Id(props: IdProps) {
   }
   return (
     <Layout>
-      <Header heading={product?.name || ""} />
+      {/* <Header heading={product?.name || ""} /> */}
       <div className='d-lg-flex p-3 mt-5'>
         <div className="col">
           {/* CAROUSEL */}

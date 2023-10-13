@@ -1,19 +1,17 @@
 /* eslint-disable */
 "use client"
-import Layout from '../../components/layout/layout';
-import Header from '../../../../libs/shared/ui/src/components/header/header';
-import TableHeader from 'apps/admin/components/table-header/table-header';
-import styles from './page.module.css';
-import Link from 'next/link';
-import { API, Amplify } from 'aws-amplify';
-import { useEffect, useState } from 'react'
-import awsExports from 'src/aws-exports';
-import Image from 'next/image';
-import noimage from '../../../../libs/shared/noimage.jpg'
-import moment from 'moment';
 import { GraphQLQuery } from '@aws-amplify/api';
-import React from 'react';
 import Star from 'apps/admin/components/star/star';
+import TableHeader from 'apps/admin/components/table-header/table-header';
+import { API, Amplify } from 'aws-amplify';
+import moment from 'moment';
+import Image from 'next/image';
+import Link from 'next/link';
+import React, { useEffect, useState } from 'react';
+import awsExports from 'src/aws-exports';
+import noimage from '../../../../libs/shared/noimage.jpg';
+import Layout from '../../components/layout/layout';
+import styles from './page.module.css';
 
 
 const searchProductFeedbacks = `
@@ -204,7 +202,7 @@ function Reviews(props: ReviewsProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Reviews' />
+        {/* <Header heading='Reviews' /> */}
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}

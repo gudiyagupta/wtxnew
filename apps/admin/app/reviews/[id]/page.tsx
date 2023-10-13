@@ -1,13 +1,12 @@
 "use client"
 /* eslint-disable */
-import Header from '../../../../../libs/shared/ui/src/components/header/header';
-import Layout from '../../../components/layout/layout';
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
-import awsExports from '../../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
 import Star from 'apps/admin/components/star/star';
+import { API, Amplify, Auth, graphqlOperation } from 'aws-amplify';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import awsExports from '../../../../../src/aws-exports';
+import Layout from '../../../components/layout/layout';
 
 // QUERIES START
 const getSeller = `
@@ -232,7 +231,7 @@ function Id(props: IdProps) {
   }
   return (
     <Layout>
-      <Header heading={`${seller?.name} Product Review` ?? ""} activePage='Sellers' btnClass='btn-primary' />
+      {/* <Header heading={`${seller?.name} Product Review` ?? ""} activePage='Sellers' btnClass='btn-primary' /> */}
       <div className='mt-5'>
         <div className="card-body p-0">
           {

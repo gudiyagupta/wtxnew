@@ -1,16 +1,15 @@
 "use client"
 /* eslint-disable */
-import Layout from '../../components/layout/layout';
-import Header from '../../../../libs/shared/ui/src/components/header/header';
-import TableHeader from 'apps/admin/components/table-header/table-header';
-import styles from './page.module.css';
-import { useEffect, useState, FormEvent } from 'react';
-import { API, Amplify, Auth, Storage,graphqlOperation } from 'aws-amplify';
-import awsExports from '../../../../src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useRouter } from "next/navigation";
-import { toast } from 'react-toastify';
+import TableHeader from 'apps/admin/components/table-header/table-header';
+import { API, Amplify, Auth, Storage, graphqlOperation } from 'aws-amplify';
 import moment from 'moment';
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import awsExports from '../../../../src/aws-exports';
+import Layout from '../../components/layout/layout';
+import styles from './page.module.css';
 // QUERIES
 const searchProducts = /* GraphQL */ `
   query SearchProducts(
@@ -482,7 +481,7 @@ function Products(props: ProductsProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Products' />
+        {/* <Header heading='Products' /> */}
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">

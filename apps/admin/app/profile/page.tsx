@@ -1,12 +1,11 @@
 "use client"
 /* eslint-disable */
+import { API, Amplify, Auth, Storage, graphqlOperation } from 'aws-amplify';
+import { FormEvent, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import Header from '../../../../libs/shared/ui/src/components/header/header';
+import awsExports from '../../../../src/aws-exports';
 import Layout from '../../components/layout/layout';
 import styles from './page.module.css';
-import awsExports from '../../../../src/aws-exports';
-import { useState, FormEvent, ChangeEvent, useEffect } from 'react';
-import { API, Amplify, Auth, Storage, graphqlOperation } from 'aws-amplify';
 // QUERIES START
 const searchUsers = /* GraphQL */ `
   query SearchUsers(
@@ -165,7 +164,7 @@ function Profile(props: ProfileProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Profile' />
+        {/* <Header heading='Profile' /> */}
         <div className="row ">
           <div className="col-lg-12 col-12">
             {/* card */}

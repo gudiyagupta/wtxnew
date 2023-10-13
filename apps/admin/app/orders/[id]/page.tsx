@@ -1,13 +1,12 @@
 /* eslint-disable */
 "use client"
-import styles from './page.module.css';
-import Header from '../../../../../libs/shared/ui/src/components/header/header';
-import Layout from '../../../components/layout/layout';
-import { usePathname } from 'next/navigation';
-import { API, Amplify } from 'aws-amplify';
-import { useEffect, useState } from "react"
-import awsExports from 'src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { API, Amplify } from 'aws-amplify';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from "react";
+import awsExports from 'src/aws-exports';
+import Layout from '../../../components/layout/layout';
+import styles from './page.module.css';
 
 
 interface IdProps { }
@@ -169,7 +168,7 @@ function Id(props: IdProps) {
   return (
     <Layout>
       <div className={styles['container']}>
-        <Header heading='Products' activePage='Products' btnName='Back to All Orders ' btnClass='primary' url='/orders' />
+        {/* <Header heading='Products' activePage='Products' btnName='Back to All Orders ' btnClass='primary' url='/orders' /> */}
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
