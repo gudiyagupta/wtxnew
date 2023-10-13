@@ -35,7 +35,11 @@
         "signupAttributes": [
           "EMAIL"
         ],
-        "socialProviders": [],
+        "socialProviders": [
+          "FACEBOOK",
+          "GOOGLE",
+          "APPLE"
+        ],
         "usernameAttributes": [
           "EMAIL"
         ],
