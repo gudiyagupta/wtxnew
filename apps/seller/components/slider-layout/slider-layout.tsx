@@ -18,8 +18,6 @@ const SliderLayout = (props: any) => {
         return null;
     }
 
-    console.log(props?.slides)
-
     return (
         <section className='slider'>
             {

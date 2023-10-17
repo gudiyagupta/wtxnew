@@ -120,3 +120,52 @@
 .bg-blue {
   background-color: #1850c2 !important;
 }
+
+.verified-supplier-banner {
+  background: url('/img/verified-supplier-banner.jpg');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 80vh;
+}
+
+.image-container {
+  position: relative;
+  width: 500px;
+}
+
+.video-img img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bi-play-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 60px;
+  color: black;
+  cursor: pointer;
+}
+
+.modal-video {
+  position: absolute;
+  right: -274px;
+  width: 1000px;
+  height: 700px;
+  top: -71px;
+}
+
+.close-icon {
+  position: absolute;
+  top: -6px;
+  right: -329px;
+  cursor: pointer;
+  color: white;
+}
+
+.btn{
+  border-radius: 20px !important;
+}
