@@ -15,7 +15,7 @@ function PublicHeader() {
               <div className="col-xl-8 col-lg-8">
                 <div className="d-flex align-items-center">
                   <Link className="navbar-brand d-none d-lg-block" href="/">
-                    <img src="/images/wtx-logo.png" alt="WTX Logo" width={180} />
+                    <img src="/img/wtx-logo.png" alt="WTX Logo" width={180} />
                   </Link>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
                     <form action="#">
@@ -114,7 +114,7 @@ function PublicHeader() {
                               <div className="col-lg-4 col-md-4" onClick={() => router.push("/top-ranking")}>
                                 <div className="card text-center py-8 gap-3">
                                   <div>
-                                    <img src="/images/Top-Ranking.svg" className='rounded-circle icon-shape icon-xl' />
+                                    <img src="/img/Top-Ranking.svg" className='rounded-circle icon-shape icon-xl' />
                                   </div>
                                   <div>
                                     <h6>
@@ -126,7 +126,7 @@ function PublicHeader() {
                               <div className="col-lg-4 col-md-4" onClick={() => router.push("/new-arrivals")}>
                                 <div className="card text-center py-8 gap-3">
                                   <div>
-                                    <img src="/images/New-Arrivals.svg" className='rounded-circle icon-shape icon-xl' />
+                                    <img src="/img/New-Arrivals.svg" className='rounded-circle icon-shape icon-xl' />
                                   </div>
                                   <div>
                                     <h6>
@@ -138,7 +138,7 @@ function PublicHeader() {
                               <div className="col-lg-4 col-md-4" onClick={() => router.push("/savings-spotlight")}>
                                 <div className="card text-center py-8 gap-3">
                                   <div>
-                                    <img src="/images/Savings-Spotlight.svg" className='rounded-circle icon-shape icon-xl' />
+                                    <img src="/img/Savings-Spotlight.svg" className='rounded-circle icon-shape icon-xl' />
                                   </div>
                                   <div>
                                     <h6>
@@ -169,7 +169,7 @@ function PublicHeader() {
                         <div className="row p-2 p-lg-4">
                           <div className="col-lg-6 col-md-6 py-6">
                             <div className='d-flex align-items-center gap-3 mb-3'>
-                              <img src="/images/trade-assurance-fill.png" width={50} /><h2>Trade Assurance</h2>
+                              <img src="/img/trade-assurance-fill.png" width={50} /><h2>Trade Assurance</h2>
                             </div>
                             <h1>Enjoy protection from payment to delivery.</h1>
                             <button className=" btn btn-dark mt-3" onClick={() => router.push("/trade-assurance")}>Learn More</button>
@@ -180,7 +180,7 @@ function PublicHeader() {
                                 <div className="card card-product" onClick={() => router.push("/safe-and-easy-payments")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
-                                      <img src="/images/Safe-and-easy-payments.svg" width={50} />
+                                      <img src="/img/Safe-and-easy-payments.svg" width={50} />
                                       <b>Safe and easy payments</b>
                                       <i className="bi bi-arrow-right"></i>
                                     </div>
@@ -191,7 +191,7 @@ function PublicHeader() {
                                 <div className="card card-product" onClick={() => router.push("/money-back-policy")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
-                                      <img src="/images/Money-back-policy.svg" width={50} />
+                                      <img src="/img/Money-back-policy.svg" width={50} />
                                       <b>Money back policy</b>
                                       <i className="bi bi-arrow-right"></i>
                                     </div>
@@ -204,7 +204,7 @@ function PublicHeader() {
                                 <div className="card card-product" onClick={() => router.push("/shipping-and-logisitcs")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
-                                      <img src="/images/After-sales-protection.svg" width={50} />
+                                      <img src="/img/After-sales-protection.svg" width={50} />
                                       <b>Shipping & logisitcs service</b>
                                       <i className="bi bi-arrow-right"></i>
                                     </div>
@@ -215,7 +215,7 @@ function PublicHeader() {
                                 <div className="card card-product" onClick={() => router.push("/after-sales-protection")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
-                                      <img src="/images/Shipping-logisitcs.svg" width={50} />
+                                      <img src="/img/Shipping-logisitcs.svg" width={50} />
                                       <b>After sales protection</b>
                                       <i className="bi bi-arrow-right"></i>
                                     </div>
@@ -282,7 +282,7 @@ function PublicHeader() {
                             <div className="col-lg-3 col-md-2">
                               <div className="card text-center py-8 gap-3" onClick={() => router.push("/partner-program")}>
                                 <div>
-                                  <img src="/images/Partner-program.svg" className='rounded-circle icon-shape icon-xl' />
+                                  <img src="/img/Partner-program.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
                                 <div>
                                   <h6>
@@ -294,7 +294,7 @@ function PublicHeader() {
                             <div className="col-lg-3 col-md-4">
                               <div className="card text-center py-8 gap-3" onClick={() => router.push("/outside-suppliers")}>
                                 <div>
-                                  <img src="/images/outside-china.svg" className='rounded-circle icon-shape icon-xl' />
+                                  <img src="/img/outside-china.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
                                 <div>
                                   <h6>
@@ -306,7 +306,7 @@ function PublicHeader() {
                             <div className="col-lg-3 col-md-4">
                               <div className="card text-center py-8 gap-3" onClick={() => router.push("/inside-suppliers")}>
                                 <div>
-                                  <img src="/images/inside-china.svg" className='rounded-circle icon-shape icon-xl' />
+                                  <img src="/img/inside-china.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
                                 <div>
                                   <h6>
@@ -335,7 +335,7 @@ function PublicHeader() {
                               <div className="col-lg-4 col-md-4">
                                 <div className="card text-center py-8 gap-3" onClick={() => router.push("/buyer-help")}>
                                   <div>
-                                    <img src="/images/Buyers.svg" className='rounded-circle icon-shape icon-xl' />
+                                    <img src="/img/Buyers.svg" className='rounded-circle icon-shape icon-xl' />
                                   </div>
                                   <div>
                                     <h6>
@@ -347,7 +347,7 @@ function PublicHeader() {
                               <div className="col-lg-4 col-md-4">
                                 <div className="card text-center py-8 gap-3" onClick={() => router.push("/seller-help")}>
                                   <div>
-                                    <img src="/images/suppliers.svg" className='rounded-circle icon-shape icon-xl' />
+                                    <img src="/img/suppliers.svg" className='rounded-circle icon-shape icon-xl' />
                                   </div>
                                   <div>
                                     <h6>
@@ -386,7 +386,7 @@ function PublicHeader() {
                             <Link href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg" style={{ width: 140 }} /></Link>
                           </div>
                           <div className='col-lg-3'>
-                          <img src="/images/qr.png" width={130} />
+                          <img src="/img/qr.png" width={130} />
                           </div>
                           <div className='col-lg-1'>
                           </div>

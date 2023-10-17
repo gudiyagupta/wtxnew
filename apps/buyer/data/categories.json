@@ -2,7 +2,7 @@
  [
     {
       "title": "Fruits & Vegetables",
-      "icon": "/images/Fruits.jpg",
+      "icon": "/img/Fruits.jpg",
       "subcategories": [
         "Fresh Vegetables",
         "Herbs & Seasonings",
@@ -16,7 +16,7 @@
     },
     {
       "title": "Snack & Munchies",
-      "icon": "/images/Snacks.jpg",
+      "icon": "/img/Snacks.jpg",
       "subcategories": [
         "Chips & Crisps",
         "Nachos",
@@ -30,7 +30,7 @@
     },
     {
       "title": "Beverages",
-      "icon": "/images/Beverages.webp",
+      "icon": "/img/Beverages.webp",
       "subcategories": [
         "Soda & Soft Drinks",
         "Coffee & Tea",
@@ -44,7 +44,7 @@
     },
     {
       "title": "Dairy & Eggs",
-      "icon": "/images/Dairy.jpg",
+      "icon": "/img/Dairy.jpg",
       "subcategories": [
         "Milk & Cream",
         "Cheese",
@@ -58,7 +58,7 @@
     },
     {
       "title": "Meat & Seafood",
-      "icon": "/images/Meat.jpg",
+      "icon": "/img/Meat.jpg",
       "subcategories": [
         "Chicken",
         "Beef",
@@ -72,7 +72,7 @@
     },
     {
       "title": "Bakery & Bread",
-      "icon": "/images/Bakery.jpg",
+      "icon": "/img/Bakery.jpg",
       "subcategories": [
         "Bread",
         "Cakes",
@@ -86,7 +86,7 @@
     },
     {
       "title": "Pasta & Grains",
-      "icon": "/images/Pasta.jpg",
+      "icon": "/img/Pasta.jpg",
       "subcategories": [
         "Pasta",
         "Rice",
@@ -100,7 +100,7 @@
     },
     {
       "title": "Canned & Jarred",
-      "icon": "/images/Canned.jpg",
+      "icon": "/img/Canned.jpg",
       "subcategories": [
         "Canned Soup",
         "Canned Vegetables",

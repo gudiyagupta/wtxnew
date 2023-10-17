@@ -1,4 +1,5 @@
 'use client'
+import Link from "next/link";
 /* eslint-disable */
 import { useState } from "react";
 
@@ -41,7 +42,7 @@ const SliderLayout = (props: any) => {
                                                         <p className="fs-5">
                                                             {data?.para}
                                                         </p>
-                                                        <a href="/stories" target="_blank">Read More »</a>
+                                                        <Link href="/stories" className="text-primary"><u>Read More »</u></Link>
                                                     </div>
                                                 ))}</div>
                                                 <img src={slide.image} alt='travel image' className='' width={400} height={444} />
