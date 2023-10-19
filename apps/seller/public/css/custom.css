@@ -186,3 +186,27 @@
 .btn {
   border-radius: 20px !important;
 }
+
+.adv-section-1 {
+  background: url('/img/adv-1.jpg');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 70vh;
+}
+
+.adv-section-2 {
+  background: url('/img/adv-2.jpg');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 60vh;
+}
+
+.adv-section-3 {
+  background: url('/img/adv-3.jpg');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 70vh;
+}
