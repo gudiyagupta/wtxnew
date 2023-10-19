@@ -51,7 +51,7 @@ function AfterSalesProtection() {
             <div>
               <div className="title"><h3>Receive service</h3></div>
               <div className="caption"><h6 className="text-gray">Seller provides a solution, or you are eligible for compensation. To view your after-sales requests, go to My WorldTradeX &gt; Orders &gt; Refund Requests &gt; After-sales services.</h6></div>
-              <video className="mt-5" autoPlay src="https://cloud.video.taobao.com/play/u/null/p/1/e/6/t/1/417158826241.mp4?SBizCode=xiaoer" style={{ width: "100%" }} />
+              <img className="mt-5" src="/img/wtx-img.png" style={{ width: "100%" }} />
             </div>
           </div>
        

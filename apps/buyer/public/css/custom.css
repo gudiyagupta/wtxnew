@@ -132,3 +132,27 @@ input:focus {
   grid-template-columns: auto auto auto;
   gap: 2rem;
 }
+
+
+.btn-hover-box:hover .btn-hover-box-dropdown{
+   display: block;
+   cursor: pointer;
+   z-index: 9999;
+}
+
+.btn-hover-box{
+  position: relative;
+}
+
+.btn-hover-box-dropdown{
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: -10%;
+  background-color: #fff;
+  width: 300px;
+  border-radius: 10px;
+  box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+}
+
+

@@ -35,18 +35,30 @@ function PublicHeader() {
                 </div>
               </div>
               <div className="col-xl-4 col-lg-4 d-flex align-items-center justify-content-end">
-                <div className="list-inline d-lg-block d-none">
-                  <div className="list-inline-item">
-                    <Link href="../pages/signin.html" className="btn btn-dark d-none d-xl-block">
-                      Sign In
-                    </Link>
+                  <div className="btn-hover-box me-4">
+                    <button className="btn btn-white" style={{border:"0.5px solid black"}}>
+                    <i className="bi bi-person"></i>   Sign In
+                    </button>
+                    <div className="btn-hover-box-dropdown p-5">
+                      <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
+                   <div style={{display:"grid", placeContent:"center"}}><button className='btn btn-dark mt-2' style={{width:"12rem", height:"2.5rem", borderRadius:"5rem"}}>Sign In</button></div> 
+                     <hr/>
+                    <div className='text-center'>
+                        <Link href='/' ><p className='text-primary'> My WorldTradeX</p></Link>
+                        <Link href='/'><p className='text-primary'> Orders</p></Link>
+                        <Link href='/'><p className='text-primary '> Messages</p></Link>
+                        <Link href='/'><p className='text-primary'> RFQ</p></Link>
+                        <Link href='/'><p className='text-primary'> Favourites</p></Link>
+                        <Link href='/'><p className='text-primary'> Account</p></Link>
+                    </div>
+                  <hr/>
+                  <div className='text-center'><p>Membership Program</p></div>
+                    </div>
                   </div>
                   <div className="list-inline-item">
                     <Link href="../pages/signin.html" className="btn btn-dark d-none d-xl-block">
                       Sign Up
-                    </Link>
-                  </div>
-                  
+                    </Link>                  
                 </div>
               </div>
             </div>
@@ -177,7 +189,7 @@ function PublicHeader() {
                           <div className="col-lg-6 col-md-6 py-6 ">
                             <div className="row">
                               <div className="col-lg-6 col-md-6">
-                                <div className="card card-product" onClick={() => router.push("/safe-and-easy-payments")}>
+                                <div className="card cursor-pointer" onClick={() => router.push("/safe-and-easy-payments")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
                                       <img src="/img/Safe-and-easy-payments.svg" width={50} />
@@ -188,7 +200,7 @@ function PublicHeader() {
                                 </div>
                               </div>
                               <div className="col-lg-6 col-md-6">
-                                <div className="card card-product" onClick={() => router.push("/money-back-policy")}>
+                                <div className="card cursor-pointer" onClick={() => router.push("/money-back-policy")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
                                       <img src="/img/Money-back-policy.svg" width={50} />
@@ -201,7 +213,7 @@ function PublicHeader() {
                             </div>
                             <div className="row mt-3">
                               <div className="col-lg-6 col-md-6">
-                                <div className="card card-product" onClick={() => router.push("/shipping-and-logisitcs")}>
+                                <div className="card cursor-pointer" onClick={() => router.push("/shipping-and-logisitcs")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
                                       <img src="/img/After-sales-protection.svg" width={50} />
@@ -212,7 +224,7 @@ function PublicHeader() {
                                 </div>
                               </div>
                               <div className="col-lg-6 col-md-6">
-                                <div className="card card-product" onClick={() => router.push("/after-sales-protection")}>
+                                <div className="card cursor-pointer" onClick={() => router.push("/after-sales-protection")}>
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
                                       <img src="/img/Shipping-logisitcs.svg" width={50} />
@@ -242,7 +254,7 @@ function PublicHeader() {
                           <div className="col-lg-2 col-6 mb-4 mb-lg-0">
                             <h6 className="text-primary ps-3">Why World Trade X</h6>
                             <Link className="dropdown-item" href="/how-sourcing-works">How sourcing works</Link>
-                            <Link className="dropdown-item" href="/membership-program">Membership Program</Link>
+                            <Link className="dropdown-item" href="https://seller.worldtradex.com/">Membership Program</Link>
                           </div>
                           <div className="col-lg-2 col-12 mb-4 mb-lg-0">
                             <h6 className="text-primary ps-3">Trade Services</h6>
@@ -253,7 +265,7 @@ function PublicHeader() {
                           </div>
                           <div className="col-lg-2 col-12 mb-4 mb-lg-0">
                             <h6 className="text-primary ps-3">Resources</h6>
-                            <Link className="dropdown-item" href="/sucess-stories">Success Stories</Link>
+                            <Link className="dropdown-item" href="/success-stories">Success Stories</Link>
                             <Link className="dropdown-item" href="/blogs">Blogs</Link>
                             <Link className="dropdown-item" href="/industry-reports">Industry Reports</Link>
                             <Link className="dropdown-item" href="/help-center">Help Center</Link>
@@ -280,7 +292,7 @@ function PublicHeader() {
                             {/* CARD */}
                             <div className='col-lg-2 col-md-2'></div>
                             <div className="col-lg-3 col-md-2">
-                              <div className="card text-center py-8 gap-3" onClick={() => router.push("/partner-program")}>
+                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/partner-program")}>
                                 <div>
                                   <img src="/img/Partner-program.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
@@ -292,25 +304,25 @@ function PublicHeader() {
                               </div>
                             </div>
                             <div className="col-lg-3 col-md-4">
-                              <div className="card text-center py-8 gap-3" onClick={() => router.push("/outside-suppliers")}>
+                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/outside-suppliers")}>
                                 <div>
                                   <img src="/img/outside-china.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
                                 <div>
                                   <h6>
-                                    For suppliers outside mainland China.
+                                    For suppliers outside USA.
                                   </h6>
                                 </div>
                               </div>
                             </div>
                             <div className="col-lg-3 col-md-4">
-                              <div className="card text-center py-8 gap-3" onClick={() => router.push("/inside-suppliers")}>
+                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/inside-suppliers")}>
                                 <div>
                                   <img src="/img/inside-china.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
                                 <div>
                                   <h6>
-                                    For Suppliers based in mainland China.
+                                    For Suppliers based in USA.
                                   </h6>
                                 </div>
                               </div>
@@ -333,7 +345,7 @@ function PublicHeader() {
 
                               </div>
                               <div className="col-lg-4 col-md-4">
-                                <div className="card text-center py-8 gap-3" onClick={() => router.push("/buyer-help")}>
+                                <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/buyer-help")}>
                                   <div>
                                     <img src="/img/Buyers.svg" className='rounded-circle icon-shape icon-xl' />
                                   </div>
@@ -345,7 +357,7 @@ function PublicHeader() {
                                 </div>
                               </div>
                               <div className="col-lg-4 col-md-4">
-                                <div className="card text-center py-8 gap-3" onClick={() => router.push("/seller-help")}>
+                                <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/seller-help")}>
                                   <div>
                                     <img src="/img/suppliers.svg" className='rounded-circle icon-shape icon-xl' />
                                   </div>

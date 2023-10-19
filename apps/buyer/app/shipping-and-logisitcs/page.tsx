@@ -96,7 +96,7 @@ function ShippingAndLogisitcs() {
                 <h6 className="text-gray">Collect platform coupons that can be used on future Alibaba.com purchases.
                 </h6>
               </div>
-              <video className="mt-5" autoPlay src="https://cloud.video.taobao.com/play/u/null/p/1/e/6/t/1/417158826241.mp4?SBizCode=xiaoer" style={{ width: "100%" }} />
+              <img className="mt-5" src="/img/wtx-img.png" style={{ width: "100%" }} />
             </div>
             <button className='ms-8 mt-4 btn btn-dark'>Watch step by step tutorials</button>
           </div>
