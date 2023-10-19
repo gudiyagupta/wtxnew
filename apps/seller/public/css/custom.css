@@ -121,6 +121,23 @@
   background-color: #1850c2 !important;
 }
 
+.accordion-button:focus {
+  border-color: #000 !important;
+  background-color: white;
+  box-shadow: none;
+  color: #000 !important;
+}
+
+.accordion-button:not(.collapsed) {
+  border-color: #000 !important;
+  box-shadow: rgba(17, 17, 26, 0.1) 0px 0px 16px !important;
+  background-color: white;
+}
+
+.accordion-button:not(.collapsed) {
+  color: #000 !important;
+}
+
 .verified-supplier-banner {
   background: url('/img/verified-supplier-banner.jpg');
   width: 100%;
@@ -166,6 +183,6 @@
   color: white;
 }
 
-.btn{
+.btn {
   border-radius: 20px !important;
 }
