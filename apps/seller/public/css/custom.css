@@ -187,6 +187,14 @@
   border-radius: 20px !important;
 }
 
+.officialaccountmanager-1 {
+  background: url('/img/officialaccountmanager-1.jpg');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 70vh;
+}
+
 .adv-section-1 {
   background: url('/img/adv-1.jpg');
   width: 100%;
