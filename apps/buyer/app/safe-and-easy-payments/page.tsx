@@ -26,8 +26,8 @@ function SafeAndEasyPayments() {
           <div className="row">
             <div className="col-6">
               <div className="card p-4" style={{ height: "16.25rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Diverse ways to pay</h3>
+                <img src="/img/Diverse-ways-to-pay.png" width={50} />
+                <h3 className="mt-5">Diverse ways to pay</h3>
                 Pay with credit/debit cards, PayPal, Apple Pay, Google Pay, Afterpay/ Clearpay and more through our online checkout.
                 You can also make bank-to-bank wire transfers with escrow protection using the official bank information provided by Alibaba.com.
                 To save you conversion fees on purchases and refunds, we support over 20 currencies you can pay in.
@@ -35,8 +35,8 @@ function SafeAndEasyPayments() {
             </div>
             <div className="col-6">
               <div className="card p-4" style={{ height: "16.25rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Flexible financing</h3>
+                <img src="/img/Flexible-financing.png" width={50} />
+                <h3 className="mt-5">Flexible financing</h3>
                 Use any of the payment methods and currencies available to make an initial payment and settle the remaining balance with our deferred payment service: Payment Terms: 30/60 Days* or contact the supplier directly to settle the terms.
               </div>
             </div>
@@ -82,37 +82,37 @@ function SafeAndEasyPayments() {
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Terms-Conditions.png" width={70} />
                 </div>
-                <h3>Terms & Conditions</h3>
+                <h3 className="mt-5">Terms & Conditions</h3>
                 <Link href="/" className="text-primary"><u>Read</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Trade-assurance-guide.png" width={70} />
                 </div>
-                <h3>Trade Assurance guide</h3>
+                <h3 className="mt-5">Trade Assurance</h3>
                 <Link href="/" className="text-primary"><u>Download</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Customer-Service.png" width={70} />
                 </div>
-                <h3>Customer Service</h3>
+                <h3 className="mt-5">Customer Service</h3>
                 <Link href="/" className="text-primary"><u>Get Help</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Video-tutorials.png" width={70} />
                 </div>
-                <h3>Video tutorials</h3>
-                <Link href="/" className="text-primary"><u>w</u></Link>
+                <h3 className="mt-5">Video tutorials</h3>
+                <Link href="/" className="text-primary"><u>watch</u></Link>
               </div>
             </div>
           </div>

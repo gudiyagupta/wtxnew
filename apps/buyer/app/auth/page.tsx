@@ -2,7 +2,7 @@
 /* eslint-disable */
 import { Authenticator, View, Image, Text, Heading, Button, useTheme, useAuthenticator  } from '@aws-amplify/ui-react';
 import  './page.css'
-import logo from '../../public/wtx-logo-2.png'
+import logo from '../../public/img/wtx-logo.png'
 
 
 const components = {

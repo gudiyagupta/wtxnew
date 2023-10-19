@@ -205,7 +205,7 @@ function PublicHeader() {
                                   <div className="card-body bg-light">
                                     <div className='p-3 d-flex gap-2 align-items-center'>
                                       <img src="/img/After-sales-protection.svg" width={50} />
-                                      <b>Shipping & logisitcs service</b>
+                                      <b>Shipping & logistics service</b>
                                       <i className="bi bi-arrow-right"></i>
                                     </div>
                                   </div>

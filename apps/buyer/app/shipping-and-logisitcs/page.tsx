@@ -26,22 +26,22 @@ function ShippingAndLogisitcs() {
           <div className="row">
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Inventory management</h3>
+                <img src="/img/Inventory-management.png" width={50} />
+                <h3 className="mt-5">Inventory management</h3>
                 Better plan out and manage inventory knowing orders will be delivered on time.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Compensation for delays</h3>
+                <img src="/img/Compensation-for-delays.png" width={50} />
+                <h3 className="mt-5">Compensation for delays</h3>
                 If late delivery occurs, receive a coupon which can be used for future purchases.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Simplified process</h3>
+                <img src="/img/Simplified-process.png" width={50} />
+                <h3 className="mt-5">Simplified process</h3>
                 WorldTradeX reviews your claim directly, saving you time spent negotiating with suppliers*.
               </div>
             </div>
@@ -111,21 +111,21 @@ function ShippingAndLogisitcs() {
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
                 <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Tailored solutions</h3>
+                <h3 className="mt-5">Tailored solutions</h3>
                 Enjoy hassle-free returns at no cost within 30 days from the delivery date.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
                 <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Worldwide coverage</h3>
+                <h3 className="mt-5">Worldwide coverage</h3>
                 Enjoy tracked delivery to most countries and regions around the world.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
                 <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Transparent rates</h3>
+                <h3 className="mt-5">Transparent rates</h3>
                 Get competitive pricing and check rates in real-time.
               </div>
             </div>
@@ -139,36 +139,36 @@ function ShippingAndLogisitcs() {
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Terms-Conditions.png" width={70} />
                 </div>
-                <h3>Terms & Conditions</h3>
+                <h3 className="mt-5">Terms & Conditions</h3>
                 <Link href="/" className="text-primary"><u>Read</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Trade-assurance-guide.png" width={70} />
                 </div>
-                <h3>Trade Assurance guide</h3>
+                <h3 className="mt-5">Trade Assurance</h3>
                 <Link href="/" className="text-primary"><u>Download</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Customer-Service.png" width={70} />
                 </div>
-                <h3>Customer Service</h3>
+                <h3 className="mt-5">Customer Service</h3>
                 <Link href="/" className="text-primary"><u>Get Help</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Video-tutorials.png" width={70} />
                 </div>
-                <h3>Video tutorials</h3>
+                <h3 className="mt-5">Video tutorials</h3>
                 <Link href="/" className="text-primary"><u>Watch</u></Link>
               </div>
             </div>

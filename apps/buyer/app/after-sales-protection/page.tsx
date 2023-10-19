@@ -63,36 +63,36 @@ function AfterSalesProtection() {
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Terms-Conditions.png" width={70} />
                 </div>
-                <h3>Terms & Conditions</h3>
+                <h3 className="mt-5">Terms & Conditions</h3>
                 <Link href="/" className="text-primary"><u>Read</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Trade-assurance-guide.png" width={70} />
                 </div>
-                <h3>Trade Assurance guide</h3>
+                <h3 className="mt-5">Trade Assurance</h3>
                 <Link href="/" className="text-primary"><u>Download</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Customer-Service.png" width={70} />
                 </div>
-                <h3>Customer Service</h3>
+                <h3 className="mt-5">Customer Service</h3>
                 <Link href="/" className="text-primary"><u>Get Help</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{minHeight:"220px"}}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Video-tutorials.png" width={70} />
                 </div>
-                <h3>Video tutorials</h3>
+                <h3 className="mt-5">Video tutorials</h3>
                 <Link href="/" className="text-primary"><u>Watch</u></Link>
               </div>
             </div>

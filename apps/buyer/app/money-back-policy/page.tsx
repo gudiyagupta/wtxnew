@@ -26,22 +26,22 @@ function MoneyBackPolicy() {
           <div className="row">
             <div className="col-4">
               <div className="card p-4" style={{ height: "12rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>30 or 60-day refunds*</h3>
+                <img src="/img/30-or-60-day-refunds.png" width={50} />
+                <h3 className="mt-5">30 or 60-day refunds*</h3>
                 You are entitled to refunds within 30 or 60 days from the delivery date.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "12rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Quick refunds</h3>
+                <img src="/img/Quick-refunds.png" width={50} />
+                <h3 className="mt-5">Quick refunds</h3>
                 If you cancel within 2 hours of payment and the order has not yet shipped, you can claim a full and immediate refund.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "12rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Resolution support</h3>
+                <img src="/img/Resolution-support.png" width={50} />
+                <h3 className="mt-5">Resolution support</h3>
                 If there's a problem with your refund, we will help mediate to get your money back.
               </div>
             </div>
@@ -98,22 +98,22 @@ function MoneyBackPolicy() {
           <div className="row mt-8">
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Easy & free returns</h3>
+                <img src="/img/Easy-and-free-returns.png" width={50} />
+                <h3 className="mt-5">Easy & free returns</h3>
                 Enjoy hassle-free returns at no cost within 30 days from the delivery date.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Save time spent on delivery</h3>
+                <img src="/img/Save-time.png" width={50} />
+                <h3 className="mt-5">Save time spent on delivery</h3>
                 Reduce waiting times with quick delivery to your local warehouse.
               </div>
             </div>
             <div className="col-4">
               <div className="card p-4" style={{ height: "14rem" }}>
-                <img src="/img/trade-assurance-fill.png" width={50} />
-                <h3>Get your money back</h3>
+                <img src="/img/Get-your-money-back.png" width={50} />
+                <h3 className="mt-5">Get your money back</h3>
                 Receive a full refund once the return has been processed.
               </div>
             </div>
@@ -186,36 +186,36 @@ function MoneyBackPolicy() {
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Terms-Conditions.png" width={70} />
                 </div>
-                <h3>Terms & Conditions</h3>
+                <h3 className="mt-5">Terms & Conditions</h3>
                 <Link href="/" className="text-primary"><u>Read</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Trade-assurance-guide.png" width={70} />
                 </div>
-                <h3>Trade Assurance guide</h3>
+                <h3 className="mt-5">Trade Assurance</h3>
                 <Link href="/" className="text-primary"><u>Download</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Customer-Service.png" width={70} />
                 </div>
-                <h3>Customer Service</h3>
+                <h3 className="mt-5">Customer Service</h3>
                 <Link href="/" className="text-primary"><u>Get Help</u></Link>
               </div>
             </div>
             <div className="col-lg-3">
               <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
-                  <img src="/img/trade-assurance-fill.png" width={70} />
+                  <img src="/img/Video-tutorials.png" width={70} />
                 </div>
-                <h3>Video tutorials</h3>
+                <h3 className="mt-5">Video tutorials</h3>
                 <Link href="/" className="text-primary"><u>Watch</u></Link>
               </div>
             </div>

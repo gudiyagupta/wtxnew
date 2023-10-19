@@ -1,17 +1,13 @@
 'use client'
+/* eslint-disable*/
 import { useState } from 'react';
-import styles from './carousel.module.css';
-import slide1 from '../../public/Images/slide-1.png'
-import { Swiper, SwiperSlide } from 'swiper/react';
-import {  Navigation } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
+import slide1 from '../../public/img/slide-1.png';
 
-/* eslint-disable-next-line */
-export interface CarouselProps {
-}
 
-export function Carousel(props: CarouselProps) {
+
+ function Carousel() {
 
   const images = [
     {
