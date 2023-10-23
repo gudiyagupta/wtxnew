@@ -5,10 +5,10 @@ import styles from './card.module.css';
 interface CardProps {
   imageUrl: string;
   category?: string;
-  title: string;
+  title?: string;
   rating?: number;
-  price?: number;
-  originalPrice?: number;
+  price?: string|number;
+  originalPrice?: number|string;
   badgeText?: string;
   discount?: string;
   priceRange?: string;
@@ -27,7 +27,7 @@ export function Card ({
 }: CardProps){
   return (
     <div className="col">
-      <div className="card card-product">
+      <div className="card cursor-pointer">
         <div className="card-body">
           {/* badge */}
           <div className="text-center position-relative">
@@ -35,7 +35,7 @@ export function Card ({
             <span className="badge bg-success">{discount}</span>
             <span className="badge bg-danger">{badgeText}</span>
           </div>
-            <a href="shop-single.html">
+            <a href="/">
               <img src={imageUrl} alt="Product" className="mb-3 img-fluid" />
             </a>
           </div>
@@ -46,9 +46,9 @@ export function Card ({
             </a>
           </div>
           <h2 className="fs-6">
-            <a href="shop-single.html" className="text-inherit text-decoration-none">
+            <p  className="text-inherit text-decoration-none text-primary">
               {title}
-            </a>
+            </p>
           </h2>
           {rating && <div className="text-warning">
             {/* rating */}

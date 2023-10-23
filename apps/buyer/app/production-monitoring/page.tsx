@@ -40,7 +40,31 @@ function ProductionMonitoring( ) {
   </div>
   </div>
   <div className="col-2"><h3>USD 48.00</h3></div>
-  <div className="col-5">HI 5</div>
+  <div className="col-5">
+  <div className="bg-dark text-white rounded p-2">Monitoring</div>
+  <div className="row mt-3">
+    <div className="col-5"><b>Call to confirm production status</b></div>
+    <div className="col-2"></div>
+    <div className="col-5"><b>Periodic phone call</b></div>
+  </div>
+  <div className="bg-dark text-white rounded p-2 mt-2">On-site check (one visit)</div>
+  <div className="row mt-3">
+    <div className="col-5"><b>Quantity check</b></div>
+    <div className="col-2"></div>
+    <div className="col-5"><b>Periodic phone call</b></div>
+  </div>
+  <div className="row mt-3">
+    <div className="col-5"><b>Call to confirm production status</b></div>
+    <div className="col-2"></div>
+    <div className="col-5"><b>Periodic phone call</b></div>
+  </div>
+  <div className="row mt-3">
+    <div className="col-5"><b>Call to confirm production status</b></div>
+    <div className="col-2"></div>
+    <div className="col-5"><b>Periodic phone call</b></div>
+  </div>
+  </div>
+  
 </div>
       </div>
     </div>

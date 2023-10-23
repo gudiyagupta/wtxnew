@@ -1,6 +1,7 @@
  
  [
     {
+      "id":"1",
       "title": "Fruits & Vegetables",
       "icon": "/img/Fruits.jpg",
       "subcategories": [
@@ -15,34 +16,7 @@
       ]
     },
     {
-      "title": "Snack & Munchies",
-      "icon": "/img/Snacks.jpg",
-      "subcategories": [
-        "Chips & Crisps",
-        "Nachos",
-        "Popcorn",
-        "Bhujia & Mixtures",
-        "Namkeen Snacks",
-        "Healthy Snacks",
-        "Cakes & Rolls",
-        "Energy Bars"
-      ]
-    },
-    {
-      "title": "Beverages",
-      "icon": "/img/Beverages.webp",
-      "subcategories": [
-        "Soda & Soft Drinks",
-        "Coffee & Tea",
-        "Fruit Juices",
-        "Milkshakes",
-        "Energy Drinks",
-        "Water",
-        "Protein Shakes",
-        "Lemonades"
-      ]
-    },
-    {
+      "id":"2",
       "title": "Dairy & Eggs",
       "icon": "/img/Dairy.jpg",
       "subcategories": [
@@ -57,20 +31,7 @@
       ]
     },
     {
-      "title": "Meat & Seafood",
-      "icon": "/img/Meat.jpg",
-      "subcategories": [
-        "Chicken",
-        "Beef",
-        "Pork",
-        "Seafood",
-        "Lamb",
-        "Sausages",
-        "Bacon",
-        "Ham"
-      ]
-    },
-    {
+      "id":"3",
       "title": "Bakery & Bread",
       "icon": "/img/Bakery.jpg",
       "subcategories": [
@@ -85,6 +46,7 @@
       ]
     },
     {
+      "id":"4",
       "title": "Pasta & Grains",
       "icon": "/img/Pasta.jpg",
       "subcategories": [
@@ -99,6 +61,7 @@
       ]
     },
     {
+      "id":"5",
       "title": "Canned & Jarred",
       "icon": "/img/Canned.jpg",
       "subcategories": [

@@ -156,3 +156,15 @@ input:focus {
 }
 
 
+.active>.page-link, .page-link.active
+{
+  border-color: black !important;
+  background-color: black !important;
+  color: white !important;
+  z-index: 3 !important;
+}
+.pagination
+{
+  --fc-pagination-hover-bg:orange !important;
+  --fc-pagination-hover-border-color:orange !important;
+}

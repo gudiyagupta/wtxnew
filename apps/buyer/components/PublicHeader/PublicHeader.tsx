@@ -80,7 +80,7 @@ function PublicHeader() {
                       Categories.map((data,index) =>
                       (
                         <li className="dropdown-menu-list" key={index}>
-                          <Link href="javascript:void(0)" className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
+                          <Link href="/product-categories" className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
                             <div>
                             <img src={data.icon} className='rounded-circle icon-shape icon-sm'/>
                               <span className="ms-1">{data?.title}</span>
@@ -96,7 +96,7 @@ function PublicHeader() {
                                   data?.subcategories.map((data,index)=>
                                   (
                                     <li key={index}>
-                                    <Link href="#" className="dropdown-item">{data}</Link>
+                                    <Link href="/product-subcategories" className="dropdown-item">{data}</Link>
                                   </li>
                                   ))                           
 }
@@ -106,9 +106,7 @@ function PublicHeader() {
                             </div>
                           </div>
                         </li>
-
                       ))
-
                     }
                   </ul>
                 </li>
