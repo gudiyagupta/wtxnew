@@ -219,15 +219,23 @@
   height: 70vh;
 }
 
-.webinar{
-  background: url('/img/why.jpg');
-    width: 100%;
-    background-repeat: no-repeat;
-    background-size: cover;
-    height: 30vh;
+.wtx-supplier {
+  background: url('/img/wtx-supplier-1.png');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 70vh;
 }
 
-.webinar-text{
+.webinar {
+  background: url('/img/why.jpg');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 30vh;
+}
+
+.webinar-text {
   position: absolute;
   top: 164px;
   left: 415px;
