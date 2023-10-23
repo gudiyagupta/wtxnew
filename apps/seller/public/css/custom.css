@@ -218,3 +218,31 @@
   background-size: cover;
   height: 70vh;
 }
+
+.webinar{
+  background: url('/img/why.jpg');
+    width: 100%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    height: 30vh;
+}
+
+.webinar-text{
+  position: absolute;
+  top: 164px;
+  left: 415px;
+}
+
+.webinar-image {
+  position: relative;
+}
+
+.webinor-play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 60px;
+  color: black !important;
+  cursor: pointer;
+}
