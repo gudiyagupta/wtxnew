@@ -219,6 +219,14 @@
   height: 70vh;
 }
 
+.industry-reports {
+  background: url('/img/industry-report-1.png');
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 50vh;
+}
+
 .wtx-supplier {
   background: url('/img/wtx-supplier-1.png');
   width: 100%;
