@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './card.module.css';
 
 /* eslint-disable */
@@ -12,6 +13,7 @@ interface CardProps {
   badgeText?: string;
   discount?: string;
   priceRange?: string;
+  id?:string;
 }
 
 export function Card ({
@@ -23,11 +25,13 @@ export function Card ({
   originalPrice,
   badgeText,
   discount,
-  priceRange
+  priceRange,
+  id
 }: CardProps){
   return (
     <div className="col">
       <div className="card cursor-pointer">
+        <Link href={`/app/products/${id}`}>
         <div className="card-body">
           {/* badge */}
           <div className="text-center position-relative">
@@ -35,9 +39,7 @@ export function Card ({
             <span className="badge bg-success">{discount}</span>
             <span className="badge bg-danger">{badgeText}</span>
           </div>
-            <a href="/">
               <img src={imageUrl} alt="Product" className="mb-3 img-fluid" />
-            </a>
           </div>
           {/* heading */}
           <div className="text-small mb-1">
@@ -57,7 +59,6 @@ export function Card ({
                 <i key={index} className={`bi bi-star${rating >= star ? '-fill' : ''}`}/>
               ))}
             </small>{' '}
-            <span className="text-muted small">{rating} (89)</span>
           </div>}
           <div className="d-flex justify-content-between mt-4">
             {priceRange ? 
@@ -72,6 +73,7 @@ export function Card ({
             </div>}
           </div>
         </div>
+        </Link>
       </div>
     </div>
   );

@@ -3,9 +3,69 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Categories from "../../data/categories.json"
+import { API } from 'aws-amplify';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { useEffect,useState } from 'react';
+// QUERIES START
+const searchProductCategories = /* GraphQL */ `
+query SearchProductCategories(
+  $filter: SearchableProductCategoryFilterInput
+  $sort: [SearchableProductCategorySortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableProductCategoryAggregationInput]
+) {
+  searchProductCategories(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      name
+      image
+      productType
+      productSubCategories {
+        items {
+          name
+        }
+      }
+      id
+      products {
+        items {
+          name
+        }
+      }
+      createdAt
+      active
+    }
+    total
+    nextToken
+  }
+}
+`;
+//QUERIES END
 function PublicHeader() {
   const pathname = usePathname();
   const router = useRouter();
+  const [categories, setCategories] = useState<any>()
+  useEffect(() => {
+    fetchCategories()
+  }, [])
+  const fetchCategories = async () => {
+    try {
+      const res = await API.graphql<GraphQLQuery<any>>({
+        query: searchProductCategories,
+      })
+      console.log("res----------->>>>>>>>>>>>>>>>>>",res?.data?.searchProductCategories?.items);
+      setCategories(res?.data?.searchProductCategories.items)
+    } catch (error) {
+      console.log("error:", error)
+    }
+  }
   return (
     <div>
       <div className="border-bottom">
@@ -77,13 +137,13 @@ function PublicHeader() {
                   </button>
                   <ul className="dropdown-menu dropdown-menu-lg">
                     {
-                      Categories.map((data,index) =>
+                     categories?.map((cat:any,index:any) =>
                       (
                         <li className="dropdown-menu-list" key={index}>
-                          <Link href="/product-categories" className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
+                          <Link href={`/app/categories/${cat?.id}`} className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
                             <div>
-                            <img src={data.icon} className='rounded-circle icon-shape icon-sm'/>
-                              <span className="ms-1">{data?.title}</span>
+                            <img src={cat?.image} className='rounded-circle icon-shape icon-sm'/>
+                              <span className="ms-1">{cat?.name}</span>
                             </div>
                             <div>
                               <i className="feather-icon icon-chevron-right" />
@@ -93,10 +153,10 @@ function PublicHeader() {
                             <div>
                               <ul className="list-unstyled">
                                 {
-                                  data?.subcategories.map((data,index)=>
+                                  cat?.productSubCategories?.items?.map((data:any,index:any)=>
                                   (
                                     <li key={index}>
-                                    <Link href="/product-subcategories" className="dropdown-item">{data}</Link>
+                                    <Link href="/product-subcategories" className="dropdown-item">{data?.name}</Link>
                                   </li>
                                   ))                           
 }
@@ -290,7 +350,7 @@ function PublicHeader() {
                             {/* CARD */}
                             <div className='col-lg-2 col-md-2'></div>
                             <div className="col-lg-3 col-md-2">
-                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/partner-program")}>
+                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("https://seller.worldtradex.com/")}>
                                 <div>
                                   <img src="/img/Partner-program.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
@@ -302,7 +362,7 @@ function PublicHeader() {
                               </div>
                             </div>
                             <div className="col-lg-3 col-md-4">
-                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/outside-suppliers")}>
+                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("https://seller.worldtradex.com/")}>
                                 <div>
                                   <img src="/img/outside-china.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>
@@ -314,7 +374,7 @@ function PublicHeader() {
                               </div>
                             </div>
                             <div className="col-lg-3 col-md-4">
-                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("/inside-suppliers")}>
+                              <div className="card cursor-pointer text-center py-8 gap-3" onClick={() => router.push("https://seller.worldtradex.com/")}>
                                 <div>
                                   <img src="/img/inside-china.svg" className='rounded-circle icon-shape icon-xl' />
                                 </div>

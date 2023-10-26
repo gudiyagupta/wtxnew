@@ -1,29 +1,178 @@
+"use client"
 /* eslint-disable */
 import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './page.module.css';
+import { SwiperSlide } from 'swiper/react';
+import { Swiper } from 'swiper/react';
+import 'swiper/css';
+import 'swiper/css/pagination';
+import { Pagination, Navigation } from 'swiper/modules';
+import 'swiper/swiper-bundle.css';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API } from 'aws-amplify';
+import { useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
-
+const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
+  getProduct(id: $id) {
+    id
+    name
+    description
+    image
+    images
+    documents
+    listPrice
+    unitPrice
+    tierPrice
+    unitType
+    taxCategoryId
+    attributes
+    weight
+    active
+    verified
+    taxExempt
+    keywords
+    leadTime
+    rating
+    stock
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    productCategoryId
+    productCategory {
+      id
+      productType
+      name
+      image
+      active
+      createdAt
+      updatedAt
+      __typename
+    }
+    productSubCategoryId
+    productSubCategory {
+      id
+      name
+      image
+      active
+      productCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    feedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
 export interface IdProps { }
 
 function Id(props: IdProps) {
+  const param = useParams();
+  const Id = param.id
+  const [product, setProduct] = useState<any>()
+  const [images, setImages] = useState<any>()
+  const [attributes, setAttributes] = useState<any>()
+  const [seller, setSeller] = useState<any>()
+  const [sellerAddress, setSellerAddress] = useState<any>()
+  const router = useRouter();
+  const [count, setCount] = useState(1);
+
+  const handleIncrement = () => {
+    if (count < 10) {
+      setCount(count + 1);
+    }
+  };
+
+  const handleDecrement = () => {
+    if (count > 1) {
+      setCount(count - 1);
+    }
+  };
+  useEffect(() => {
+    fetchProduct()
+  }, [])
+  const fetchProduct = async () => {
+    try {
+      const res = await API.graphql<GraphQLQuery<any>>({
+        query: getProduct,
+        variables: { id: Id }
+      })
+      console.log("PROD CAT", JSON.parse(res?.data?.getProduct?.seller?.address))
+      setProduct(res?.data?.getProduct)
+      setImages(JSON.parse(res?.data?.getProduct?.images))
+      setAttributes(JSON.parse(res?.data?.getProduct?.attributes))
+      setSeller(res?.data?.getProduct?.seller)
+      setSellerAddress(JSON.parse(res?.data?.getProduct?.seller?.address))
+    } catch (error) {
+      console.log("error", error)
+    }
+  }
   return (
     <Layout>
       <div className="row">
         <div className="col-md-6">
-          SLIDER NEEDS TO BE RENDERED
+          <Swiper
+            pagination={{
+              clickable: true,
+            }}
+            autoplay={{
+              delay: 2500,
+              disableOnInteraction: false,
+            }}
+            navigation={true}
+            modules={[Pagination, Navigation]}
+            className="mySwiper"
+          >
+            {
+              images?.map((data: any, index: any) =>
+              (
+                <SwiperSlide key={index}><img src={data?.url} /></SwiperSlide>
+              ))
+
+            }
+          </Swiper>
         </div>
         <div className="col-md-6">
           <div className="ps-lg-10 mt-6 mt-md-0">
-            <h1 className="mb-1">Apple</h1>
+            <h1 className="mb-1">{product?.name}</h1>
             <div className="mb-4">
               <small className="text-warning"> <i className="bi bi-star-fill" />
                 <i className="bi bi-star-fill" />
                 <i className="bi bi-star-fill" />
                 <i className="bi bi-star-fill" />
-                <i className="bi bi-star-half" /></small><a href="#" className="ms-2">(30 reviews)</a></div>
+                <i className="bi bi-star-half" /></small></div>
             <div className="fs-4  d-flex gap-2">
+              <b>$ {product?.listPrice}</b>
               {/* RANGE PRICE */}
-              <div className="btn btn-outline-secondary"><div className='m0'>$250</div>
+              {/* <div className="btn btn-outline-secondary"><div className='m0'>$250</div>
                 <div>Qty 1 to 50</div>
               </div>
               <div className="btn btn-outline-secondary"><div className='m0'>$200</div>
@@ -34,50 +183,41 @@ function Id(props: IdProps) {
               </div>
               <div className="btn btn-outline-secondary"><div className='m0'>$160</div>
                 <div>Qty 151 to 200</div>
-              </div>
+              </div> */}
               {/* RANGE PRICE ENDS */}
             </div>
             <hr className="my-6" />
             <div>
               {/* COUNTER */}
-              <div className="input-group input-spinner  ">
-                <input type="button" defaultValue="-" className="button-minus  btn  btn-sm " data-field="quantity" />
-                <input type="number" step={1} max={10} defaultValue={1} name="quantity" className="quantity-field form-control-sm form-input   " />
-                <input type="button" defaultValue="+" className="button-plus btn btn-sm " data-field="quantity" />
+              <div className="input-group input-spinner">
+                <input
+                  className="button-minus btn btn-sm"
+                  type="button"
+                  value="-"
+                  onClick={handleDecrement}
+                />
+                <input
+                  className="quantity-field form-control-sm form-input"
+                  type="number"
+                  value={count}
+                  readOnly
+                />
+                <input
+                  className="button-plus btn btn-sm"
+                  type="button"
+                  value="+"
+                  onClick={handleIncrement}
+                />
               </div>
             </div>
             <div className="mt-3 row justify-content-start g-2 align-items-center">
               <div className="col-xxl-4 col-lg-4 col-md-5 col-5 d-grid">
-                <button type="button" className="btn btn-primary"><i className="feather-icon icon-shopping-bag me-2" />Add to
+                <button type="button" className="btn btn-dark" onClick={() => router.push("/app/cart")}><i className="feather-icon icon-shopping-bag me-2" />Add to
                   cart</button>
-              </div>
-              <div className="col-md-4 col-4">
-                <a className="btn btn-light " href="shop-wishlist.html" data-bs-toggle="tooltip" data-bs-html="true" aria-label="Wishlist"><i className="feather-icon icon-heart" /></a>
               </div>
             </div>
             <hr className="my-6" />
-            <div>
-              <table className="table table-borderless mb-0">
-                <tbody>
-                  <tr>
-                    <td className={styles.tableData}>Product Code:</td>
-                    <td>FBB00255</td>
-                  </tr>
-                  <tr>
-                    <td className={styles.tableData}>Availability:</td>
-                    <td>In Stock</td>
-                  </tr>
-                  <tr>
-                    <td className={styles.tableData}>Type:</td>
-                    <td>Fruits</td>
-                  </tr>
-                  <tr>
-                    <td className={styles.tableData}>Shipping:</td>
-                    <td><small>01 day shipping.<span className="text-muted">( Free pickup today)</span></small></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+
           </div>
         </div>
       </div>
@@ -97,7 +237,7 @@ function Id(props: IdProps) {
             </li>
 
             <li className="nav-item" role="presentation">
-              <button className="nav-link" id="sellerInfo-tab" data-bs-toggle="tab" data-bs-target="#sellerInfo-tab-pane" type="button" role="tab" aria-controls="sellerInfo-tab-pane" aria-selected="false" disabled tabIndex={-1}>Seller
+              <button className="nav-link" id="sellerInfo-tab" data-bs-toggle="tab" data-bs-target="#sellerInfo-tab-pane" type="button" role="tab" aria-controls="sellerInfo-tab-pane" aria-selected="false" tabIndex={-1}>Seller
                 Info</button>
             </li>
           </ul>
@@ -106,7 +246,7 @@ function Id(props: IdProps) {
             {/* tab pane */}
             <div className="tab-pane fade active show" id="product-tab-pane" role="tabpanel" aria-labelledby="product-tab" tabIndex={0}>
               <div className="my-8">
-                <p className='mb-0'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Ducimus unde dolore, debitis voluptates itaque voluptatem corporis quae, sapiente dolorum quam atque saepe in! In numquam fuga molestias minus, natus neque reprehenderit quis suscipit magni vel ipsa, necessitatibus dolores sint ad, voluptate laboriosam quod velit. In provident ipsum adipisci repellendus natus saepe placeat magnam quod laudantium repellat, eius necessitatibus modi numquam rem exercitationem ea, quos minima, odio soluta voluptatum autem? Rem molestias beatae cupiditate quibusdam totam omnis corporis aliquid culpa mollitia minima. Facere dicta nostrum eligendi. Vero veritatis esse repellat possimus, itaque non suscipit, officia inventore distinctio velit optio fuga nostrum. </p>
+                <p className='mb-0'>{product?.description} </p>
                 <div>
                 </div>
               </div>
@@ -114,72 +254,21 @@ function Id(props: IdProps) {
                 <div className="col-12">
                   <h4 className="mb-4">Details</h4>
                 </div>
-                <div className="col-12 col-lg-6">
+                <div className="col-12 col-lg-8">
                   <table className="table table-striped">
                     {/* table */}
                     <tbody>
-                      <tr>
-                        <th>Weight</th>
-                        <td>1000 Grams</td>
-                      </tr>
-                      <tr>
-                        <th>Ingredient Type</th>
-                        <td>Vegetarian</td>
-                      </tr>
-                      <tr>
-                        <th>Brand</th>
-                        <td>Dmart</td>
-                      </tr>
-                      <tr>
-                        <th>Item Package Quantity</th>
-                        <td>1</td>
-                      </tr>
-                      <tr>
-                        <th>Form</th>
-                        <td>Larry the Bird</td>
-                      </tr>
-                      <tr>
-                        <th>Manufacturer</th>
-                        <td>Dmart</td>
-                      </tr>
-                      <tr>
-                        <th>Net Quantity</th>
-                        <td>340.0 Gram</td>
-                      </tr>
-                      <tr>
-                        <th>Product Dimensions</th>
-                        <td>9.6 x 7.49 x 18.49 cm</td>
-                      </tr>
+                      {attributes?.map((data: any, index: any) => (
+                        <tr key={index}>
+                          <th>{data?.name}</th>
+                          <td>{data?.value}</td>
+                        </tr>
+                      ))
+                      }
                     </tbody>
                   </table>
                 </div>
-                <div className="col-12 col-lg-6">
-                  <table className="table table-striped">
-                    {/* table */}
-                    <tbody>
-                      <tr>
-                        <th>ASIN</th>
-                        <td>SB0025UJ75W</td>
-                      </tr>
-                      <tr>
-                        <th>Best Sellers Rank</th>
-                        <td>#2 in Fruits</td>
-                      </tr>
-                      <tr>
-                        <th>Date First Available</th>
-                        <td>30 April 2022</td>
-                      </tr>
-                      <tr>
-                        <th>Item Weight</th>
-                        <td>500g</td>
-                      </tr>
-                      <tr>
-                        <th>Generic Name</th>
-                        <td>Banana Robusta</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+
               </div>
             </div>
             {/* tab pane */}
@@ -285,17 +374,6 @@ function Id(props: IdProps) {
                           <p>Product quality is good. But, weight seemed less than 1kg. Since it is being sent in open
                             package, there is a possibility of pilferage in between. FreshCart sends the veggies and
                             fruits through sealed plastic covers and Barcode on the weight etc. .</p>
-                          <div>
-                            <div className="border icon-shape icon-lg border-2 ">
-                              <img src="https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg" className="img-fluid " />
-                            </div>
-                            <div className="border icon-shape icon-lg border-2 ms-1 ">
-                              <img src="https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg" className="img-fluid " />
-                            </div>
-                            <div className="border icon-shape icon-lg border-2 ms-1 ">
-                              <img src="https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg" className="img-fluid " />
-                            </div>
-                          </div>
                         </div>
                       </div>
                       <div>
@@ -307,14 +385,50 @@ function Id(props: IdProps) {
               </div>
             </div>
             {/* tab pane */}
-            <div className="tab-pane fade" id="sellerInfo-tab-pane" role="tabpanel" aria-labelledby="sellerInfo-tab" tabIndex={0}>...</div>
+            <div className="tab-pane fade" id="sellerInfo-tab-pane" role="tabpanel" aria-labelledby="sellerInfo-tab" tabIndex={0}>
+              <div className="my-8">
+                <p className='mb-0'>{seller?.profile} </p>
+                <div>
+                </div>
+              </div>
+              <div className="row">
+                <div className="col-12">
+                  <h4 className="mb-4">Details</h4>
+                </div>
+                <div className="col-12 col-lg-8">
+                  <table className="table table-striped">
+                    {/* table */}
+                    <tbody>
+                      <tr>
+                        <th>Name</th>
+                        <td>{seller?.name}</td>
+                      </tr>
+                      <tr
+                      >
+                        <th>Address</th>
+                        <td>{`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.country}`}</td>
+                      </tr>
+                      <tr><th>Phone</th>
+                        <td>{seller?.phone}</td></tr>
+                      <tr>
+                        <th>Email</th>
+                        <td>{seller?.email}</td>
+                      </tr>
+
+                    </tbody>
+
+                  </table>
+                </div>
+
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Modal for Chat with us */}
       <div className='mb-5'>
-        <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">
+        <button type="button" className="btn btn-dark" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">
           Chat with us
         </button>
         <div className="modal fade" id="exampleModalCenter" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -339,7 +453,7 @@ function Id(props: IdProps) {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" className="btn btn-primary">Send Message</button>
+                <button type="button" className="btn btn-dark">Send Message</button>
               </div>
             </div>
           </div>

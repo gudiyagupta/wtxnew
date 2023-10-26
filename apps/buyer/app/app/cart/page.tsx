@@ -32,7 +32,7 @@ function Cart(props: CartProps) {
                             <img src={cart.image} alt="Ecommerce" className="img-fluid" /></div>
                           <div className="col-4 col-md-5">
                             <a href="shop-single.html" className="text-inherit"><h6 className="mb-0">{cart.name}</h6></a>
-                            <div className="mt-2 small lh-1"> <a href="#!" className="text-decoration-none text-inherit"> <span className="me-1 align-text-bottom">
+                            <div className="mt-2 small lh-1"> <a href="#!" className="text-decoration-none text-inherit "> <span className="me-1 align-text-bottom">
                               <svg xmlns="http://www.w3.org/2000/svg" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2 text-success">
                                 <polyline points="3 6 5 6 21 6" />
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
@@ -85,11 +85,9 @@ function Cart(props: CartProps) {
                     </ul>
                   </div>
                   <div className="d-grid mb-1 mt-4">
-                    <button className="btn btn-primary btn-lg d-flex justify-content-between align-items-center" type="submit" onClick={() => setStep(1)}>
-                      Go to Checkout <span className="fw-bold">$67.00</span></button>
+                    <button className="btn btn-dark btn-lg d-flex justify-content-between align-items-center" type="submit" onClick={() => setStep(1)}>
+                      Go to Checkout <span className="fw-bold">$15.51</span></button>
                   </div>
-                  <p><small>By placing your order, you agree to be bound by the World Trade X <a href="#!">Terms of Service</a>
-                    and <a href="#!">Privacy Policy.</a> </small></p>
                 </div>
               </div>
             </div>
@@ -116,7 +114,7 @@ function Cart(props: CartProps) {
                 <div className="accordion accordion-flush" id="accordionFlushExample">
                   <div className="accordion-item py-4">
                     <div className="d-flex justify-content-between align-items-center">
-                      <a href="#" className="fs-5 text-inherit h4 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+                      <a href="#" className="fs-5 text-inherit text-primary h4 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
                         <i className="feather-icon icon-map-pin me-2 text-muted" />Add delivery address
                       </a>
                       <button type="button" className="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">Add a new address </button>
@@ -128,7 +126,7 @@ function Cart(props: CartProps) {
                           <div className="modal-content">
                             <div className="modal-header">
                               <h5 className="modal-title" id="exampleModalCenterTitle">Add Address</h5>
-                              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                              <button type="button" className="btn-close btn-dark" data-bs-dismiss="modal" aria-label="Close">
                               </button>
                             </div>
                             <div className="modal-body">
@@ -172,7 +170,7 @@ function Cart(props: CartProps) {
                                 </div>
                                
                                 <div className="col-12 text-end">
-                                  <button className="btn btn-primary" type="button">Save Address</button>
+                                  <button className="btn btn-dark" type="button">Save Address</button>
                                 </div>
                               </div>
 
@@ -218,22 +216,22 @@ function Cart(props: CartProps) {
                     </div>
                   </div>
                   <div className="accordion-item py-4">
-                    <a href="#" className="text-inherit h5 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
+                    <a href="#" className="text-inherit h5 collapsed text-primary" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
                       <i className="feather-icon icon-shopping-bag me-2 text-muted" />Delivery instructions </a>
                     <div id="flush-collapseThree" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                       <div className="mt-5">
-                        <label htmlFor="DeliveryInstructions" className="form-label sr-only">Delivery instructions</label>
+                        <label htmlFor="DeliveryInstructions" className="form-label  sr-only">Delivery instructions</label>
                         <textarea className="form-control" id="DeliveryInstructions" rows={3} placeholder="Write delivery instructions " defaultValue={""} />
                         <p className="form-text">Add instructions for how you want your order shopped and/or delivered</p>
                         <div className="mt-5 d-flex justify-content-end">
                           <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">Prev</a>
-                          <a href="#" className="btn btn-primary ms-2 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">Next</a>
+                          <a href="#" className="btn btn-dark ms-2 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">Next</a>
                         </div>
                       </div>
                     </div>
                   </div>
                   <div className="accordion-item py-4">
-                    <a href="#" className="text-inherit h5 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
+                    <a href="#" className="text-inherit h5 collapsed text-primary" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
                       <i className="feather-icon icon-credit-card me-2 text-muted" />Payment Method</a>
                     <div id="flush-collapseFour" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                       <div className="mt-5">
@@ -301,7 +299,7 @@ function Cart(props: CartProps) {
                           </div>
                           <div className="mt-5 d-flex justify-content-end">
                             <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">Prev</a>
-                            <a href="#" className="btn btn-primary ms-2">Place Order</a>
+                            <a href="#" className="btn btn-dark ms-2">Place Order</a>
                           </div>
                         </div>
                       </div>
@@ -346,7 +344,7 @@ function Cart(props: CartProps) {
                             Subtotal
                           </div>
                           <div>
-                            $73.00
+                           $15.51
                           </div>
                         </div>
                       </li>

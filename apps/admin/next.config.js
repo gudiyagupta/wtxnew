@@ -13,7 +13,7 @@ const nextConfig = {
     svgr: false,
   },
   images:{
-    domains:["backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com"]
+    domains:["wtx101702-prod.s3.us-east-1.amazonaws.com"]
   }
 };
 

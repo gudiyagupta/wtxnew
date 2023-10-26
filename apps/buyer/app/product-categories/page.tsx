@@ -128,7 +128,6 @@ function ProductCategories() {
           </div>
         </div>
       </div>
-
     </PublicLayout>
   );
 }

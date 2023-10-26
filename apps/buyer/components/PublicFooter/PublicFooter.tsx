@@ -19,8 +19,8 @@ function PublicFooter() {
                       <div className="col-12">
                         {/* list */}
                         <ul className="nav flex-column">
-                          {data.links.map((link: any) => (
-                            <li className="nav-item mb-2"><Link href={link.url} className="nav-link text-primary">{link.text}</Link></li>
+                          {data.links.map((link: any, index:any) => (
+                            <li className="nav-item mb-2" key={index}><Link href={link.url} className="nav-link text-primary">{link.text}</Link></li>
                           ))
                           }
                         </ul>
