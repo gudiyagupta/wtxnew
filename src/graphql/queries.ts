@@ -315,6 +315,75 @@ export const searchSellers = /* GraphQL */ `query SearchSellers(
   APITypes.SearchSellersQueryVariables,
   APITypes.SearchSellersQuery
 >;
+export const searchProducts = /* GraphQL */ `query SearchProducts(
+  $filter: SearchableProductFilterInput
+  $sort: [SearchableProductSortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableProductAggregationInput]
+) {
+  searchProducts(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      id
+      name
+      description
+      image
+      images
+      documents
+      listPrice
+      unitPrice
+      tierPrice
+      unitType
+      taxCategoryId
+      attributes
+      weight
+      active
+      verified
+      taxExempt
+      keywords
+      leadTime
+      rating
+      stock
+      sellerId
+      productCategoryId
+      productSubCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    total
+    aggregateItems {
+      name
+      result {
+        ... on SearchableAggregateScalarResult {
+          value
+        }
+        ... on SearchableAggregateBucketResult {
+          buckets {
+            key
+            doc_count
+            __typename
+          }
+        }
+      }
+      __typename
+    }
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.SearchProductsQueryVariables,
+  APITypes.SearchProductsQuery
+>;
 export const searchProductFeedbacks = /* GraphQL */ `query SearchProductFeedbacks(
   $filter: SearchableProductFeedbackFilterInput
   $sort: [SearchableProductFeedbackSortInput]
