@@ -20,6 +20,12 @@
       },
       "api": {
         "backend": {}
+      },
+      "function": {
+        "reindex": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/reindex-514c397353367735796f-build.zip"
+        }
       }
     }
   }
