@@ -200,7 +200,7 @@ type Seller @model(subscriptions: null) @searchable @auth(rules: [{ allow: publi
   messages: [Message] @hasMany(indexName: "bySeller", fields: ["id"])
 }
 
-type Product @model(subscriptions: null) @searchable @auth(rules: [{ allow: public }]) {
+type Product @model(subscriptions: null) @auth(rules: [{ allow: public }]) {
   id: ID!
   name: String
   description: String

@@ -69,6 +69,24 @@
       "service": "Lambda"
     }
   },
+  "parameters": {
+    "AMPLIFY_function_reindex_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "reindex"
+        }
+      ]
+    },
+    "AMPLIFY_function_reindex_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "reindex"
+        }
+      ]
+    }
+  },
   "storage": {
     "storage": {
       "dependsOn": [],
