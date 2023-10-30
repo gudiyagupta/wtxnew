@@ -343,6 +343,7 @@ export const searchProducts = /* GraphQL */ `query SearchProducts(
       tierPrice
       unitType
       taxCategoryId
+      attributes
       weight
       active
       verified
@@ -1091,6 +1092,7 @@ export const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
     tierPrice
     unitType
     taxCategoryId
+    attributes
     weight
     active
     verified
@@ -1176,6 +1178,7 @@ export const listProducts = /* GraphQL */ `query ListProducts(
       tierPrice
       unitType
       taxCategoryId
+      attributes
       weight
       active
       verified
@@ -1215,6 +1218,7 @@ export const getProductFeedback = /* GraphQL */ `query GetProductFeedback($id: I
       tierPrice
       unitType
       taxCategoryId
+      attributes
       weight
       active
       verified
@@ -2019,6 +2023,7 @@ export const productsBySellerId = /* GraphQL */ `query ProductsBySellerId(
       tierPrice
       unitType
       taxCategoryId
+      attributes
       weight
       active
       verified
@@ -2068,6 +2073,7 @@ export const productsByProductCategoryId = /* GraphQL */ `query ProductsByProduc
       tierPrice
       unitType
       taxCategoryId
+      attributes
       weight
       active
       verified
@@ -2117,6 +2123,7 @@ export const productsByProductSubCategoryId = /* GraphQL */ `query ProductsByPro
       tierPrice
       unitType
       taxCategoryId
+      attributes
       weight
       active
       verified
