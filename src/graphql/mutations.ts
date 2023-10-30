@@ -963,7 +963,6 @@ export const createProduct = /* GraphQL */ `mutation CreateProduct(
     tierPrice
     unitType
     taxCategoryId
-    attributes
     weight
     active
     verified
@@ -1047,7 +1046,6 @@ export const updateProduct = /* GraphQL */ `mutation UpdateProduct(
     tierPrice
     unitType
     taxCategoryId
-    attributes
     weight
     active
     verified
@@ -1131,7 +1129,6 @@ export const deleteProduct = /* GraphQL */ `mutation DeleteProduct(
     tierPrice
     unitType
     taxCategoryId
-    attributes
     weight
     active
     verified
@@ -1218,7 +1215,6 @@ export const createProductFeedback = /* GraphQL */ `mutation CreateProductFeedba
       tierPrice
       unitType
       taxCategoryId
-      attributes
       weight
       active
       verified
@@ -1300,7 +1296,6 @@ export const updateProductFeedback = /* GraphQL */ `mutation UpdateProductFeedba
       tierPrice
       unitType
       taxCategoryId
-      attributes
       weight
       active
       verified
@@ -1382,7 +1377,6 @@ export const deleteProductFeedback = /* GraphQL */ `mutation DeleteProductFeedba
       tierPrice
       unitType
       taxCategoryId
-      attributes
       weight
       active
       verified

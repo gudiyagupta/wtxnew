@@ -212,7 +212,6 @@ type Product @model(subscriptions: null) @searchable @auth(rules: [{ allow: publ
   tierPrice: AWSJSON
   unitType: UnitType
   taxCategoryId: String
-  attributes: AWSJSON
   weight: Float
   active: Boolean
   verified: Boolean
