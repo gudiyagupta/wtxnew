@@ -56,28 +56,6 @@
   background-size: cover;
 }
 
-.why-header h2 {
-  position: absolute;
-  left: 100px;
-  bottom: 590px;
-  font-size: 48px;
-  font-weight: 500;
-  color: #FFF;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, .2);
-  line-height: 65px;
-}
-
-.why-header p {
-  width: 839px;
-  font-size: 20px;
-  color: #fff;
-  line-height: 30px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, .5);
-  position: absolute;
-  bottom: 500px;
-  left: 100px;
-}
-
 .fw {
   font-weight: 400 !important;
 }

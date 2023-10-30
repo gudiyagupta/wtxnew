@@ -10,10 +10,12 @@ const Why = () => {
     <PublicLayout>
       <section>
         <div className='why-header text-white'>
-          <h2 className='text-white'> Why sell on WorldTradeX</h2>
-          <p className='fw'>
-            WorldTradeX makes ecommerce possible for sellers around the world, connecting you with new customers and the tools necessary to do business on a global scale.
-          </p>
+          <div className='pt-18 w-50 ps-18'>
+            <h2 className='text-white'> Why sell on WorldTradeX</h2>
+            <p className='fw fs'>
+              WorldTradeX makes ecommerce possible for sellers around the world, connecting you with new customers and the tools necessary to do business on a global scale.
+            </p>
+          </div>
         </div>
 
         <div style={{ background: '#F8F8F8' }}>
