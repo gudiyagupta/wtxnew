@@ -1,12 +1,27 @@
 "use client"
 /* eslint-disable*/
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import data from "../../../data/cart.json";
 export interface CartProps { }
 
 function Cart(props: CartProps) {
+  const [cartItem, setCartItem] = useState<any>([]);
   const [step, setStep] = useState(0);
+  const [count, setCount] = useState(1);
+  const handleIncrement = () => {
+    setCount(count + 1);
+  };
+  const handleDecrement = () => {
+    if (count > 1) {
+      setCount(count - 1);
+    }
+  };
+  useEffect(() => {
+    const cartItemString: any = localStorage.getItem('cartItems');
+    setCartItem(JSON.parse(cartItemString));
+  }, []);
+  console.log("cartItem---->>>>", cartItem);
   return (
     <Layout>
       {step === 0 &&
@@ -23,13 +38,13 @@ function Cart(props: CartProps) {
           <div className="row mb-10">
             <div className="col-lg-8 col-md-7">
               <div className="py-3">
-                {data.map((cart) => (
+                {cartItem.map((cart: any) => (
                   <>
                     <ul className="list-group list-group-flush">
                       <li className="list-group-item py-3 py-lg-0 px-0 border-top">
                         <div className="row align-items-center">
                           <div className="col-3 col-md-2">
-                            <img src={cart.image} alt="Ecommerce" className="img-fluid" /></div>
+                            <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" /></div>
                           <div className="col-4 col-md-5">
                             <a href="shop-single.html" className="text-inherit"><h6 className="mb-0">{cart.name}</h6></a>
                             <div className="mt-2 small lh-1"> <a href="#!" className="text-decoration-none text-inherit "> <span className="me-1 align-text-bottom">
@@ -42,14 +57,29 @@ function Cart(props: CartProps) {
                               </svg></span><span className="text-muted">Remove</span></a></div>
                           </div>
                           <div className="col-3 col-md-3 col-lg-2">
-                            <div className="input-group input-spinner  ">
-                              <input type="button" defaultValue="-" className="button-minus  btn  btn-sm " data-field="quantity" />
-                              <input type="number" step={1} max={10} defaultValue={1} name="quantity" className="quantity-field form-control-sm form-input   " />
-                              <input type="button" defaultValue="+" className="button-plus btn btn-sm " data-field="quantity" />
+                            <div className="input-group input-spinner">
+                              <input
+                                className="button-minus btn btn-sm"
+                                type="button"
+                                value="-"
+                                onClick={handleDecrement}
+                              />
+                              <input
+                                className="quantity-field form-control-sm form-input"
+                                type="number"
+                                value={cart.quantity}
+                                readOnly
+                              />
+                              <input
+                                className="button-plus btn btn-sm"
+                                type="button"
+                                value="+"
+                                onClick={handleIncrement}
+                              />
                             </div>
                           </div>
                           <div className="col-2 text-lg-end text-start text-md-end col-md-2">
-                            <span className="fw-bold">{cart.price}</span>
+                            <span className="fw-bold">$ {cart?.price * cart?.quantity}</span>
                           </div>
                         </div>
                       </li>
@@ -168,7 +198,7 @@ function Cart(props: CartProps) {
                                 <div className="col-12">
                                   <input type="text" className="form-control" placeholder="Business Name" />
                                 </div>
-                               
+
                                 <div className="col-12 text-end">
                                   <button className="btn btn-dark" type="button">Save Address</button>
                                 </div>
@@ -344,7 +374,7 @@ function Cart(props: CartProps) {
                             Subtotal
                           </div>
                           <div>
-                           $15.51
+                            $15.51
                           </div>
                         </div>
                       </li>

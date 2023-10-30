@@ -7,15 +7,13 @@ export interface SpinnerProps {
 
 export function Spinner(props: SpinnerProps) {
     return (
-        <>
-            {
-                props?.show ?
-                    <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-                        <div className="spinner-border primary" role="status">
-                        </div>
-                    </div> : <>{props?.children}</>
-            }
-        </>
+
+        props?.show ?
+            <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                <div className="spinner-border primary" role="status">
+                </div>
+            </div> : props?.children
+
     )
 }
 

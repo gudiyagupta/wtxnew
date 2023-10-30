@@ -175,8 +175,6 @@ function Id(props: IdProps) {
                   <h4 className="mt-3">Price:</h4>
                   <p> $ {product?.listPrice}</p>
                 </>)
-
-
             }
           </div>
         </div>

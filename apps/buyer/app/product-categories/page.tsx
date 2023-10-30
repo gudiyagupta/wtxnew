@@ -26,7 +26,7 @@ function ProductCategories() {
                       (
                         <li className="nav-item border-bottom w-100 "><Link href="/product-categories" className="nav-link collapsed text-primary" data-bs-toggle="collapse" data-bs-target={`#${data.id}`} aria-expanded="false" aria-controls="categoryFlushOne">{data.title}<i className="feather-icon icon-chevron-right" /></Link>
                           {
-                            data?.subcategories.map((sub) =>
+                            data?.subcategories?.map((sub) =>
                             (
                               <div id={data.id} className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu" style={{}}>
                                 <div>

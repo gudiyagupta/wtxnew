@@ -175,8 +175,8 @@ function Id() {
   const [category, setCategory] = useState<any>();
   const [products, setProducts] = useState<any>();
   const param = useParams();
-  const Id =param.id
-  
+  const Id = param.id
+
   useEffect(() => {
     fetchCategories()
   }, [])
@@ -208,7 +208,7 @@ function Id() {
   }
   return (
     <Layout>
-    <div className=" mt-8 mb-lg-14 mb-8">
+      <div className=" mt-8 mb-lg-14 mb-8">
         <div className="container">
           <div className="row gx-10">
             <aside className="col-lg-3 col-md-4 mb-6 mb-md-0">
@@ -225,7 +225,7 @@ function Id() {
                       (
                         <li className="nav-item border-bottom w-100 "><Link href={`/app/categories/${categorieslist?.id}`} className="nav-link collapsed text-primary" data-bs-toggle="collapse" data-bs-target={`#${data?.id}`} aria-expanded="false" aria-controls="categoryFlushOne">{data?.name}<i className="feather-icon icon-chevron-right" /></Link>
                           {
-                            data?.productSubCategories?.items?.map((sub:any) =>
+                            data?.productSubCategories?.items?.map((sub: any) =>
                             (
                               <div id={data?.id} className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu" style={{}}>
                                 <div>
@@ -328,7 +328,7 @@ function Id() {
       </div>
 
     </Layout>
-    
+
   );
 }
 

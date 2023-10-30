@@ -1,9 +1,9 @@
 "use client"
 import { useState } from 'react';
 import './page.css';
-  
+
 /* eslint-disable-next-line */
-export interface OnboardingProps {}
+export interface OnboardingProps { }
 const businessType = [
   {
     id: 1,
@@ -60,10 +60,10 @@ function Onboarding(props: OnboardingProps) {
       categoriesArr.splice(categoriesArr.indexOf(index), 1);
       setCategoriesSelected(prev => [...categoriesArr])
     } else {
-      setCategoriesSelected(prev =>  [...prev, index]);
+      setCategoriesSelected(prev => [...prev, index]);
     }
   }
-  
+
 
   const handleButtonClick = (index: any) => {
     setActiveButton(index);
@@ -83,17 +83,16 @@ function Onboarding(props: OnboardingProps) {
           </div>
           <div className="mb-5">
             <label className="form-label">Business Name</label>
-            <input type="text" className="form-control"/>
+            <input type="text" className="form-control" />
           </div>
           <div className="mb-5">
             <label className="form-label">Which of the following best describes your business?</label>
             <div className='d-flex flex-wrap gap-3'>
               {
                 businessType.map((type, index) => (
-                  <button key={type.id} type="button" className={`btn btn-outline-primary rounded-pill ${
-                    activeButton === index ? 'btn-primary text-light' : ''
-                  }`}
-                  onClick={() => handleButtonClick(index)}>{type.name}</button>
+                  <button key={type.id} type="button" className={`btn btn-outline-primary rounded-pill ${activeButton === index ? 'btn-primary text-light' : ''
+                    }`}
+                    onClick={() => handleButtonClick(index)}>{type.name}</button>
                 ))
               }
             </div>
@@ -105,10 +104,9 @@ function Onboarding(props: OnboardingProps) {
             <div className='d-flex flex-wrap gap-3'>
               {
                 categoriesData.map((type, index) => (
-                  <button key={type.id} type="button" className={`btn btn-outline-primary rounded-pill ${
-                    categoriesSelected.includes(index) ? 'btn-primary text-light' : ''
-                  }`}
-                  onClick={() => handleCategorySelect(index)}>{type.name}</button>
+                  <button key={type.id} type="button" className={`btn btn-outline-primary rounded-pill ${categoriesSelected.includes(index) ? 'btn-primary text-light' : ''
+                    }`}
+                    onClick={() => handleCategorySelect(index)}>{type.name}</button>
                 ))
               }
             </div>
@@ -117,11 +115,11 @@ function Onboarding(props: OnboardingProps) {
 
           <button type="submit" className="btn btn-primary rounded-pill mt-5 w-100" >Submit</button>
         </form>
-        :
-        <div className='d-flex flex-column justify-content-center align-items-center mt-20'>
-          <p>John is not linked with any buyer profile</p>
-          <button type="submit" className="btn btn-primary rounded-pill mt-5 w-100" onClick={()=>setOnboarding(true)}>Create Buyer Profile</button>
-        </div>
+          :
+          <div className='d-flex flex-column justify-content-center align-items-center mt-20'>
+            <p>John is not linked with any buyer profile</p>
+            <button type="submit" className="btn btn-primary rounded-pill mt-5 w-100" onClick={() => setOnboarding(true)}>Create Buyer Profile</button>
+          </div>
         }
       </div>
 

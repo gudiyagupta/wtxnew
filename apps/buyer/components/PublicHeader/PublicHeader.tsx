@@ -1,56 +1,108 @@
 'use client';
 /* eslint-disable*/
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Categories from "../../data/categories.json"
-import { API } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { useEffect,useState } from 'react';
-// QUERIES START
-const searchProductCategories = /* GraphQL */ `
-query SearchProductCategories(
-  $filter: SearchableProductCategoryFilterInput
-  $sort: [SearchableProductCategorySortInput]
-  $limit: Int
-  $nextToken: String
-  $from: Int
-  $aggregates: [SearchableProductCategoryAggregationInput]
-) {
-  searchProductCategories(
-    filter: $filter
-    sort: $sort
-    limit: $limit
-    nextToken: $nextToken
-    from: $from
-    aggregates: $aggregates
-  ) {
-    items {
-      name
-      image
-      productType
-      productSubCategories {
-        items {
-          name
-        }
-      }
-      id
-      products {
-        items {
-          name
-        }
-      }
-      createdAt
-      active
-    }
-    total
-    nextToken
+import { Modal, Spinner } from '@wtx/shared/ui'
+import { Authenticator } from '@aws-amplify/ui-react';
+import '@aws-amplify/ui-react/styles.css';
+const onboarding = require('../../data/onboarding.json')
+type selectItemsProps = {
+  buyerType: any,
+  categories: number[]
+}
+
+interface CreateUserProps {
+  createUser: {
+    id: string,
+    email: string
   }
 }
-`;
+
+interface CreateBuyerProps {
+  createBuyer: {
+    id: any,
+    buyerType: any,
+    categories: any[],
+    email: any,
+  }
+}
+
+interface CreateCartProps {
+  createUser: {
+    id: any,
+    cartBuyerId: any,
+  }
+}
+
+interface UpdateBuyerProps {
+  updateBuyer: {
+    id: any,
+    buyerCartId: any,
+  }
+}
+
+interface createBuyerUserProps {
+  updateBuyer: {
+    id: any,
+    buyerId: any,
+    userId: any
+  }
+}
+
+import { API, Auth } from 'aws-amplify';
+import { GraphQLQuery } from '@aws-amplify/api';
+
 //QUERIES END
 function PublicHeader() {
-  const pathname = usePathname();
   const router = useRouter();
+  const [onboardingCounter, setOnboardingCounter] = useState(0)
+  const [selectedItems, setSelectedItems] = useState<selectItemsProps>({
+    buyerType: null,
+    categories: []
+  })
+  const [signupModal, setSignupModal] = useState(false);
+  const [signInModal, setSignInModal] = useState(false);
+  const [auth, setAuth] = useState(false)
+  const [userData, setUserData] = useState()
+  const [authLoader, setAuthLoader] = useState(false)
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: ""
+  })
+
+
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const temp = await Auth.currentAuthenticatedUser();
+      if (temp?.attributes) {
+        setAuth(true)
+      }
+    }
+    checkUser()
+  }, [])
+
+  const onNext = () => {
+    setOnboardingCounter(onboardingCounter + 1)
+  }
+
+  const onBack = () => {
+    setOnboardingCounter(onboardingCounter - 1)
+  }
+
+
+
+  const onSelectItem = (type: string, item: number) => {
+    if (type === "buyerType") {
+      setSelectedItems((prev) => ({ ...prev, buyerType: item }))
+    } else {
+      const temp = { ...selectedItems }
+      setSelectedItems((prev) => ({ ...prev, [type]: [...temp?.categories, item] }))
+    }
+  }
+
   const [categories, setCategories] = useState<any>()
   useEffect(() => {
     fetchCategories()
@@ -60,11 +112,112 @@ function PublicHeader() {
       const res = await API.graphql<GraphQLQuery<any>>({
         query: searchProductCategories,
       })
-      console.log("res----------->>>>>>>>>>>>>>>>>>",res?.data?.searchProductCategories?.items);
       setCategories(res?.data?.searchProductCategories.items)
     } catch (error) {
       console.log("error:", error)
     }
+  }
+
+  const handleSignup = async (user: any) => {
+    try {
+      if (!userData) {
+        const res = await API.graphql<GraphQLQuery<CreateUserProps>>({
+          query: createUser,
+          variables: {
+            input: {
+              id: user?.attributes?.sub,
+              email: user?.attributes?.email,
+              deleted: false
+            }
+          }
+        })
+        if (res) {
+          const userId: any = res?.data?.createUser?.id
+          setUserData(userId)
+        }
+      }
+      setAuthLoader(false)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const onSumit = async (user: any) => {
+    setAuthLoader(true)
+    try {
+      if (userData) {
+        const buyerType = onboarding[0]?.data[selectedItems?.buyerType].value
+        const categories = []
+
+        for (const item of selectedItems?.categories) {
+          categories.push(onboarding[1]?.data[item].value)
+        }
+
+        const buyer = await API.graphql<GraphQLQuery<CreateBuyerProps>>({
+          query: createBuyer,
+          variables: {
+            input: {
+              buyerType: buyerType,
+              categories: categories,
+              email: user?.attributes?.email,
+              name: formData?.name,
+              phone: `+91${formData?.phone}`
+            }
+          }
+        })
+        const buyerId = buyer?.data?.createBuyer?.id
+        if (buyerId) {
+          await API.graphql<GraphQLQuery<UpdateBuyerProps>>({
+            query: updateBuyer,
+            variables: {
+              input: {
+                id: buyerId,
+                buyerCartId: buyerId,
+              }
+            }
+          })
+          await API.graphql<GraphQLQuery<CreateCartProps>>({
+            query: createCart,
+            variables: {
+              input: {
+                id: buyerId,
+                cartBuyerId: buyerId,
+              }
+            }
+          })
+          await API.graphql<GraphQLQuery<createBuyerUserProps>>({
+            query: createBuyerUser,
+            variables: {
+              input: {
+                buyerId: buyerId,
+                userId: userData
+              }
+            }
+          })
+        }
+      }
+      setAuth(true)
+      setAuthLoader(false)
+    } catch (error) {
+      console.log(error)
+      setAuthLoader(false)
+
+    }
+
+  }
+
+  const logout = async () => {
+    try {
+      await Auth.signOut();
+      setAuth(false)
+      // Additional asynchronous operations can go here
+    } catch (error) {
+      // Handle sign out error
+    }
+  }
+
+  const handleChange = (e: any) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
   return (
     <div>
@@ -95,30 +248,96 @@ function PublicHeader() {
                 </div>
               </div>
               <div className="col-xl-4 col-lg-4 d-flex align-items-center justify-content-end">
-                  <div className="btn-hover-box me-4">
-                    <button className="btn btn-white" style={{border:"0.5px solid black"}}>
-                    <i className="bi bi-person"></i>   Sign In
-                    </button>
-                    <div className="btn-hover-box-dropdown p-5">
-                      <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
-                   <div style={{display:"grid", placeContent:"center"}}><button className='btn btn-dark mt-2' style={{width:"12rem", height:"2.5rem", borderRadius:"5rem"}}>Sign In</button></div> 
-                     <hr/>
+                <div className="btn-hover-box me-4">
+                  <button className="btn btn-white" style={{ border: "0.5px solid black" }}>
+                    <i className="bi bi-person"></i> {auth ? 'User' : 'Sign In'}
+                  </button>
+                  <div className="btn-hover-box-dropdown p-5">
+                    <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
+                    <div style={{ display: "grid", placeContent: "center" }}>
+                      {auth ?
+                        <button className='btn btn-dark mt-2' onClick={logout} style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }}>Logout</button>
+                        :
+                        <Modal open={signInModal} setIsOpen={setSignInModal} button={<button className="btn btn-dark mt-2" style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }} >Sign In</button>}>
+                          <h2>Sign In</h2>
+                          <Authenticator initialState='signIn'>
+                            {({ signOut, user }) => {
+                              if (user) {
+                                setAuth(true)
+                                setSignInModal(false)
+                              }
+                              return <>
+                                <main>
+                                  <h3>User created successfully!!</h3>
+                                </main>
+                              </>
+                            }}
+                          </Authenticator>
+                        </Modal>
+                      }
+                    </div>
+                    <hr />
                     <div className='text-center'>
-                        <Link href='/' ><p className='text-primary'> My WorldTradeX</p></Link>
-                        <Link href='/'><p className='text-primary'> Orders</p></Link>
-                        <Link href='/'><p className='text-primary '> Messages</p></Link>
-                        <Link href='/'><p className='text-primary'> RFQ</p></Link>
-                        <Link href='/'><p className='text-primary'> Favourites</p></Link>
-                        <Link href='/'><p className='text-primary'> Account</p></Link>
+                      <Link href='/' ><p className='text-primary'> My WorldTradeX</p></Link>
+                      <Link href='/'><p className='text-primary'> Orders</p></Link>
+                      <Link href='/'><p className='text-primary '> Messages</p></Link>
+                      <Link href='/'><p className='text-primary'> RFQ</p></Link>
+                      <Link href='/'><p className='text-primary'> Favourites</p></Link>
+                      <Link href='/'><p className='text-primary'> Account</p></Link>
                     </div>
-                  <hr/>
-                  <div className='text-center'><p>Membership Program</p></div>
-                    </div>
+                    <hr />
+                    <div className='text-center'><p>Membership Program</p></div>
                   </div>
-                  <div className="list-inline-item">
-                    <Link href="../pages/signin.html" className="btn btn-dark d-none d-xl-block">
-                      Sign Up
-                    </Link>                  
+                </div>
+                <div className="list-inline-item">
+                  {!auth &&
+                    <Modal open={signupModal} setIsOpen={setSignupModal} button={<button className="btn btn-dark d-none d-xl-block" >Sign up</button>}>
+                      {onboardingCounter > 0 && <h6 className='cursor-pointer' onClick={onBack}><i className="bi bi-chevron-left"></i> Back</h6>}
+                      {<>
+                        <Spinner show={authLoader}>
+                          <Authenticator initialState='signUp'>
+                            {({ signOut, user }) => {
+                              setAuthLoader(true)
+                              if (user) {
+                                handleSignup(user)
+                              }
+                              return <>
+                                {onboardingCounter <= 1 && user ?
+                                  <>
+                                    <div>
+                                      <h3 className='pb-3'>{onboarding[onboardingCounter]?.heading}</h3>
+                                      <h4>{onboarding[onboardingCounter]?.subHeading}</h4>
+                                      <h6 className='text-muted pb-3'>{onboarding[onboardingCounter]?.paragraph}</h6>
+                                      <div>
+                                        {onboarding[onboardingCounter]?.data?.map((item: any, index: number) => (
+                                          <>
+                                            <button type="button" className={`btn ${(onboarding[onboardingCounter].type === "buyerType") && (selectedItems?.buyerType === index) ? 'btn-dark text-white' : 'btn-outline-dark'} ${(onboarding[onboardingCounter].type === "categories") && (selectedItems?.categories.includes(index)) ? 'btn-dark text-white' : 'btn-outline-dark'} rounded-pill me-3 mb-3 `} onClick={() => onSelectItem(onboarding[onboardingCounter].type, index)}>{item?.label}</button>
+                                          </>
+                                        ))}
+                                      </div>
+                                    </div>
+                                    <div className='d-flex justify-content-end'>
+                                      <button className='btn btn-dark' onClick={onNext}>Next</button>
+                                    </div>
+                                  </>
+                                  :
+                                  <>
+                                    <label>Name</label>
+                                    <input type='text' placeholder={"Enter name"} name={"name"} value={formData?.name} className='form-control mb-3' onChange={handleChange}></input>
+                                    <label>Phone Number</label>
+                                    <input type='number' placeholder={"Enter phone number"} name={"phone"} value={formData?.phone} className='form-control mb-3' onChange={(e: any) => handleChange(e)}></input>
+                                    <div className='d-flex justify-content-end'>
+                                      <button className='btn btn-dark' onClick={() => onSumit(user)}>Complete</button>
+                                    </div>
+                                  </>
+                                }
+                              </>
+                            }}
+                          </Authenticator>
+                        </Spinner>
+                      </>}
+                    </Modal>
+                  }
                 </div>
               </div>
             </div>
@@ -137,12 +356,12 @@ function PublicHeader() {
                   </button>
                   <ul className="dropdown-menu dropdown-menu-lg">
                     {
-                     categories?.map((cat:any,index:any) =>
+                      categories?.map((cat: any, index: any) =>
                       (
                         <li className="dropdown-menu-list" key={index}>
                           <Link href={`/app/categories/${cat?.id}`} className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
                             <div>
-                            <img src={cat?.image} className='rounded-circle icon-shape icon-sm'/>
+                              <img src={cat?.image} className='rounded-circle icon-shape icon-sm' />
                               <span className="ms-1">{cat?.name}</span>
                             </div>
                             <div>
@@ -153,10 +372,10 @@ function PublicHeader() {
                             <div>
                               <ul className="list-unstyled">
                                 {
-                                  cat?.productSubCategories?.items?.map((data:any,index:any)=>
+                                  cat?.productSubCategories?.items?.map((data: any, index: any) =>
                                   (
                                     <li key={index}>
-                                    <Link href="/product-subcategories" className="dropdown-item">{data?.name}</Link>
+                                    <Link href={`/app/subcategories/${data?.id}`} className="dropdown-item">{data?.name}</Link>
                                   </li>
                                   ))                           
 }
@@ -430,7 +649,7 @@ function PublicHeader() {
                           </div>
                           <div className="col-lg-3 col-md-3 border-left pe-3">
                             <div className='d-flex flex-column gap-3'>
-                              <Link  className="dropdown-item" href='/open-dispute'>Open a dispute</Link>
+                              <Link className="dropdown-item" href='/open-dispute'>Open a dispute</Link>
                               <Link className="dropdown-item" href='/report-ipr'>Report IPR infringement</Link>
                               <Link className="dropdown-item" href='/report-abuse'>Report Abuse</Link>
                             </div>
@@ -456,7 +675,7 @@ function PublicHeader() {
                             <Link href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg" style={{ width: 140 }} /></Link>
                           </div>
                           <div className='col-lg-3'>
-                          <img src="/img/qr.png" width={130} />
+                            <img src="/img/qr.png" width={130} />
                           </div>
                           <div className='col-lg-1'>
                           </div>
@@ -475,3 +694,356 @@ function PublicHeader() {
 }
 
 export default PublicHeader;
+
+// QUERIES START
+const searchProductCategories = /* GraphQL */ `
+query SearchProductCategories(
+  $filter: SearchableProductCategoryFilterInput
+  $sort: [SearchableProductCategorySortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableProductCategoryAggregationInput]
+) {
+  searchProductCategories(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      name
+      image
+      productType
+      productSubCategories {
+        items {
+          id
+          name
+        }
+      }
+      id
+      products {
+        items {
+          name
+        }
+      }
+      createdAt
+      active
+    }
+    total
+    nextToken
+  }
+}
+`;
+
+const createUser = /* GraphQL */ `mutation CreateUser(
+  $input: CreateUserInput!
+  $condition: ModelUserConditionInput
+) {
+  createUser(input: $input, condition: $condition) {
+    id
+    name
+    photo
+    phone
+    email
+    role
+    deleted
+    buyers {
+      nextToken
+      __typename
+    }
+    sellers {
+      nextToken
+      __typename
+    }
+    devices {
+      nextToken
+      __typename
+    }
+    notifications {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
+
+const createBuyer = /* GraphQL */ `mutation CreateBuyer(
+  $input: CreateBuyerInput!
+  $condition: ModelBuyerConditionInput
+) {
+  createBuyer(input: $input, condition: $condition) {
+    id
+    buyerType
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    categories
+    cart {
+      id
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+    rating
+    age
+    gender
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    buyerCartId
+    __typename
+  }
+}
+`
+
+const createCart = /* GraphQL */ `mutation CreateCart(
+  $input: CreateCartInput!
+  $condition: ModelCartConditionInput
+) {
+  createCart(input: $input, condition: $condition) {
+    id
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    items
+    subTotal
+    taxTotal
+    deliveryTotal
+    total
+    lock
+    createdAt
+    updatedAt
+    cartBuyerId
+    __typename
+  }
+}
+`
+const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
+  $input: UpdateBuyerInput!
+  $condition: ModelBuyerConditionInput
+) {
+  updateBuyer(input: $input, condition: $condition) {
+    id
+    buyerType
+    name
+    profile
+    image
+    taxId
+    active
+    verified
+    phone
+    email
+    website
+    address
+    attributes
+    images
+    documents
+    categories
+    cart {
+      id
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+    rating
+    age
+    gender
+    orders {
+      nextToken
+      __typename
+    }
+    users {
+      nextToken
+      __typename
+    }
+    chats {
+      nextToken
+      __typename
+    }
+    messages {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    buyerCartId
+    __typename
+  }
+}
+`
+
+
+const createBuyerUser = /* GraphQL */ `mutation CreateBuyerUser(
+  $input: CreateBuyerUserInput!
+  $condition: ModelBuyerUserConditionInput
+) {
+  createBuyerUser(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    role
+    productFeedbacks {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
+
+const searchUsers = /* GraphQL */ `query SearchUsers(
+  $filter: SearchableUserFilterInput
+  $sort: [SearchableUserSortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableUserAggregationInput]
+) {
+  searchUsers(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    total
+    aggregateItems {
+      name
+      result {
+        ... on SearchableAggregateScalarResult {
+          value
+        }
+        ... on SearchableAggregateBucketResult {
+          buckets {
+            key
+            doc_count
+            __typename
+          }
+        }
+      }
+      __typename
+    }
+    __typename
+  }
+}
+`

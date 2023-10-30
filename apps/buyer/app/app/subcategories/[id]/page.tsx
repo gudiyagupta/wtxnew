@@ -1,11 +1,39 @@
 /* eslint-disable*/
 "use client"
-import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
-import styles from './page.module.css';
-import Carousel from 'apps/buyer/components/carousel/carousel';
-import Card from 'apps/buyer/components/card/card';
-import { useState } from 'react';
+import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
+import Card from "apps/buyer/components/card/card";
+import Carousel from "apps/buyer/components/carousel/carousel";
+import data from "../../../../data/product-categories.json"
+import { useEffect, useState } from "react";
+import { API } from "aws-amplify";
+import { GraphQLQuery } from "@aws-amplify/api";
+import { useParams } from 'next/navigation';
 
+const getProductSubCategory = /* GraphQL */ `query GetProductSubCategory($id: ID!) {
+  getProductSubCategory(id: $id) {
+    id
+    name
+    productCategory {
+      id
+      name
+    }
+    products {
+      items {
+        name
+        rating
+        tierPrice
+        unitPrice
+        listPrice
+        image
+        id
+      }
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
 interface CardData {
   id: number;
   imageUrl: string;
@@ -107,43 +135,66 @@ const cardsData: CardData[] = [
   },
 ];
 
-/* eslint-disable-next-line */
 export interface IdProps { }
 
 function Id(props: IdProps) {
-  const [tab, setTab] = useState('Products');
+  useEffect(() => {
+    fetchSubCategories()
+  }, [])
+ const[subcategory,setSubcategory]=useState<any>()
+ const[products,setProducts]=useState<any>()
+ const param = useParams();
+ const Id =param.id
+  const fetchSubCategories = async () => {
+    try {
+      const res = await API.graphql<GraphQLQuery<any>>({
+        query: getProductSubCategory,
+        variables: { id: Id }
+      })
+      console.log("SUBCATEGORY--------------->>>>>>>>>>>>>>",res?.data?.getProductSubCategory?.products?.items)
+      setSubcategory(res?.data?.getProductSubCategory)
+      setProducts(res?.data?.getProductSubCategory?.products?.items)
+    } catch (error) {
+      console.log("error:", error)
+    }
+  }
   return (
-
-
-    <Layout>
+    <PublicLayout>
       <div className=" mt-8 mb-lg-14 mb-8">
         <div className="container">
           <div className="row gx-10">
-            <section className="col-lg-12 col-md-12">
-              <div className="card mb-4 bg-light border-0">
-                <div className=" card-body p-9">
-                  <h2 className="mb-0 fs-1">Name Of Subcategory</h2>
+            <aside className="col-lg-3 col-md-4 mb-6 mb-md-0">
+              <div className="offcanvas offcanvas-start offcanvas-collapse w-md-50 " tabIndex={-1} id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
+                <div className="offcanvas-header d-lg-none">
+                  <h5 className="offcanvas-title" id="offcanvasCategoryLabel">Filter</h5>
+                  <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
+                </div>
+                <div className="offcanvas-body ps-lg-2 pt-lg-0">
+                  <div className="mb-8 position-relative">
+                    <div className="position-absolute p-5 py-8">
+                      <h3 className="mb-0">Fresh Fruits </h3>
+                      <p>Get Upto 25% Off</p>
+                      <a href="#" className="btn btn-dark">Shop Now<i className="feather-icon icon-arrow-right ms-1" /></a>
+                    </div>
+                    <img src="https://freshcart.codescandy.com/assets/images/banner/assortment-citrus-fruits.png" className="img-fluid rounded " />
+                  </div>
                 </div>
               </div>
-              <ul className="nav nav-tabs nav-overflow header-tabs">
-        <li className="nav-item">
-          <div className={`nav-link ${tab === 'Products' && 'active'}`} aria-current="page" onClick={() => { setTab("Products") }}>All Products</div>
-        </li>
-        <li className="nav-item">
-          <div className={`nav-link ${tab === 'Ship' && 'active'}`} onClick={() => { setTab("Ship") }}>Ready To Ship</div>
-        </li>
-      </ul>
-      { tab==="Products" ?
-             <>
-              <div className="d-lg-flex justify-content-between align-items-center mt-5">
-                <div className="mb-3 mb-lg-0">
-                  <p className="mb-0"> <span className="text-dark">{cardsData.length} </span> Products found </p>
+            </aside>
+            <section className="col-lg-9 col-md-12">
+              <Carousel />
+              <div className="card mb-4 bg-light border-0">
+                <div className=" card-body p-9">
+                  <h2 className="mb-0 fs-1">{subcategory?.name}</h2>
                 </div>
-                {/* icon */}
+              </div>
+              <div className="d-lg-flex justify-content-between align-items-center">
+                <div className="mb-3 mb-lg-0">
+                  <p className="mb-0"> <span className="text-dark">{products?.length} </span> Products found </p>
+                </div>
                 <div className="d-md-flex justify-content-between align-items-center">
                   <div className="d-flex mt-2 mt-lg-0">
                     <div className="me-2 flex-grow-1">
-                      {/* select option */}
                       <select className="form-select">
                         <option selected>Show: 50</option>
                         <option value={10}>10</option>
@@ -151,7 +202,6 @@ function Id(props: IdProps) {
                         <option value={30}>30</option>
                       </select></div>
                     <div>
-                      {/* select option */}
                       <select className="form-select">
                         <option selected>Sort by: Featured</option>
                         <option value="Low to High">Price: Low to High</option>
@@ -162,79 +212,25 @@ function Id(props: IdProps) {
                   </div>
                 </div>
               </div>
-              {/* CARDS START */}
               <div className="row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2">
-                {cardsData.map((data, index) => (
+                {products?.map((data:any, index:any) => (
                   <Card
-                    key={data.id}
-                    imageUrl={data.imageUrl}
-                    category={data.category}
-                    title={data.title}
+                    key={index}
+                    imageUrl={data?.image}
+                    title={data?.name}
+                    price={data?.listPrice}
+                    originalPrice={data?.unitPrice}
                     rating={data.rating}
-                    price={data.price}
-                    originalPrice={data.originalPrice}
-                    discount={data.discount}
-                    badgeText={data.badgeText}
+                    id={data?.id}
                   />
                 ))}
+
               </div>
-              {/* CARDS END */}
-
-             </>:
-    <>
-    <div className="d-lg-flex justify-content-between align-items-center mt-5">
-      <div className="mb-3 mb-lg-0">
-        <p className="mb-0"> <span className="text-dark">{cardsData.length} </span> Products found </p>
-      </div>
-      {/* icon */}
-      <div className="d-md-flex justify-content-between align-items-center">
-        <div className="d-flex mt-2 mt-lg-0">
-          <div className="me-2 flex-grow-1">
-            {/* select option */}
-            <select className="form-select">
-              <option selected>Show: 50</option>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={30}>30</option>
-            </select></div>
-          <div>
-            {/* select option */}
-            <select className="form-select">
-              <option selected>Sort by: Featured</option>
-              <option value="Low to High">Price: Low to High</option>
-              <option value="High to Low"> Price: High to Low</option>
-              <option value="Release Date"> Release Date</option>
-              <option value="Avg. Rating"> Avg. Rating</option>
-            </select></div>
-        </div>
-      </div>
-    </div>
-    {/* CARDS START */}
-    <div className="row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2">
-      {cardsData.map((data, index) => (
-        <Card
-          key={data.id}
-          imageUrl={data.imageUrl}
-          category={data.category}
-          title={data.title}
-          rating={data.rating}
-          price={data.price}
-          originalPrice={data.originalPrice}
-          discount={data.discount}
-          badgeText={data.badgeText}
-        />
-      ))}
-    </div>
-    {/* CARDS END */}
-
-   </>
-}
             </section>
           </div>
         </div>
       </div>
-
-    </Layout>
+    </PublicLayout>
 
   );
 }

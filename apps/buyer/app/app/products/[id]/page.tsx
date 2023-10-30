@@ -105,17 +105,15 @@ function Id(props: IdProps) {
   const router = useRouter();
   const [count, setCount] = useState(1);
 
-  const handleIncrement = () => {
-    if (count < 10) {
+  const handleIncrement = () => {   
       setCount(count + 1);
-    }
   };
-
   const handleDecrement = () => {
     if (count > 1) {
       setCount(count - 1);
     }
   };
+  
   useEffect(() => {
     fetchProduct()
   }, [])
@@ -125,7 +123,7 @@ function Id(props: IdProps) {
         query: getProduct,
         variables: { id: Id }
       })
-      console.log("PROD CAT", JSON.parse(res?.data?.getProduct?.seller?.address))
+      console.log("PROD CAT------->>>>>>>>>", (res?.data?.getProduct))
       setProduct(res?.data?.getProduct)
       setImages(JSON.parse(res?.data?.getProduct?.images))
       setAttributes(JSON.parse(res?.data?.getProduct?.attributes))
@@ -135,6 +133,37 @@ function Id(props: IdProps) {
       console.log("error", error)
     }
   }
+  const handleAddToCart = () => {
+    // Retrieve the existing cart items from local storage
+    const existingCartItemsString = localStorage.getItem('cartItems');
+    const existingCartItems = existingCartItemsString
+      ? JSON.parse(existingCartItemsString)
+      : [];
+  
+    // Create a new cart item object
+    const cartItem = {
+      "id": product?.id,
+      "name": product?.name,
+      "rating": null,
+      "review": null,
+      "quantity": count,          // Quantity is determined by the 'count' state
+      "sellerId": seller?.id,
+      "price": product?.listPrice,
+      "weight": product?.weight,
+      "thumbnail": product?.image,
+      "tierPrice": product?.tierPrice,
+      "unit": product?.unitType
+    };
+  
+    // Add the new cart item to the existing cart items array
+    existingCartItems.push(cartItem);
+  
+    // Convert the updated cart items array to a JSON string
+    const updatedCartItemsString = JSON.stringify(existingCartItems);
+  
+    // Store the updated cart items in the local storage
+    localStorage.setItem('cartItems', updatedCartItemsString);
+  };
   return (
     <Layout>
       <div className="row">
@@ -212,7 +241,7 @@ function Id(props: IdProps) {
             </div>
             <div className="mt-3 row justify-content-start g-2 align-items-center">
               <div className="col-xxl-4 col-lg-4 col-md-5 col-5 d-grid">
-                <button type="button" className="btn btn-dark" onClick={() => router.push("/app/cart")}><i className="feather-icon icon-shopping-bag me-2" />Add to
+                <button type="button" className="btn btn-dark" onClick={handleAddToCart}><i className="feather-icon icon-shopping-bag me-2" />Add to
                   cart</button>
               </div>
             </div>
