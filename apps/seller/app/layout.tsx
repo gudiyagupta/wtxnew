@@ -1,6 +1,6 @@
 'use client';
 
-import { storeUser } from '@wtx/helper';
+import { storeAllSellers, storePresentSeller, storeUser } from '@wtx/helper';
 import { Amplify } from 'aws-amplify';
 import store from 'libs/helper/src/lib/store';
 import { Provider } from 'react-redux';
@@ -15,6 +15,8 @@ if (typeof window !== "undefined") {
   if (data) {
     const json = JSON.parse(data);
     store.dispatch(storeUser(json.user));
+    store.dispatch(storeAllSellers(json.all_sellers))
+    store.dispatch(storePresentSeller(json.present_seller))
   }
 }
 

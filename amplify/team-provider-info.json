@@ -10,23 +10,6 @@
       "StackName": "amplify-backend-prod-101702",
       "StackId": "arn:aws:cloudformation:us-east-1:491715543723:stack/amplify-backend-prod-101702/6669e700-6403-11ee-b2ff-128adef30391",
       "AmplifyAppId": "d26qfm4snpx2mv"
-    },
-    "categories": {
-      "auth": {
-        "backend7d2e3765": {}
-      },
-      "storage": {
-        "storage": {}
-      },
-      "api": {
-        "backend": {}
-      },
-      "function": {
-        "reindex": {
-          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/reindex-514c397353367735796f-build.zip"
-        }
-      }
     }
   }
 }
