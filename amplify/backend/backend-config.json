@@ -291,6 +291,43 @@
       ],
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
+    },
+    "updateLastMessageInChat": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "updateProductRating": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "uploadEmailTemplateToSES": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
     }
   },
   "parameters": {
@@ -531,6 +568,54 @@
         {
           "category": "function",
           "resourceName": "sendPushNotification"
+        }
+      ]
+    },
+    "AMPLIFY_function_updateLastMessageInChat_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "updateLastMessageInChat"
+        }
+      ]
+    },
+    "AMPLIFY_function_updateLastMessageInChat_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "updateLastMessageInChat"
+        }
+      ]
+    },
+    "AMPLIFY_function_updateProductRating_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "updateProductRating"
+        }
+      ]
+    },
+    "AMPLIFY_function_updateProductRating_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "updateProductRating"
+        }
+      ]
+    },
+    "AMPLIFY_function_uploadEmailTemplateToSES_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "uploadEmailTemplateToSES"
+        }
+      ]
+    },
+    "AMPLIFY_function_uploadEmailTemplateToSES_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "uploadEmailTemplateToSES"
         }
       ]
     }
