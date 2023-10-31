@@ -22,6 +22,26 @@
         "reindex": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
           "s3Key": "amplify-builds/reindex-514c397353367735796f-build.zip"
+        },
+        "buyerApproveRejectEmail": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/buyerApproveRejectEmail-704a6178684a584c4138-build.zip"
+        },
+        "orderUpdateEmails": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/orderUpdateEmails-2f7545315569734a7331-build.zip"
+        },
+        "registerUserDeviceForPushNotification": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/registerUserDeviceForPushNotification-4e35626a574c6d49364a-build.zip"
+        },
+        "sellerApproveRejectEmail": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sellerApproveRejectEmail-7770516943786d644267-build.zip"
+        },
+        "sendEmailInvitation": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendEmailInvitation-505571474b346f677736-build.zip"
         }
       },
       "storage": {

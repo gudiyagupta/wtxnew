@@ -52,7 +52,87 @@
     }
   },
   "function": {
+    "buyerApproveRejectEmail": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "orderUpdateEmails": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "registerUserDeviceForPushNotification": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
     "reindex": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sellerApproveRejectEmail": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendEmailInvitation": {
       "build": true,
       "dependsOn": [
         {
@@ -70,6 +150,54 @@
     }
   },
   "parameters": {
+    "AMPLIFY_function_buyerApproveRejectEmail_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "buyerApproveRejectEmail"
+        }
+      ]
+    },
+    "AMPLIFY_function_buyerApproveRejectEmail_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "buyerApproveRejectEmail"
+        }
+      ]
+    },
+    "AMPLIFY_function_orderUpdateEmails_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "orderUpdateEmails"
+        }
+      ]
+    },
+    "AMPLIFY_function_orderUpdateEmails_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "orderUpdateEmails"
+        }
+      ]
+    },
+    "AMPLIFY_function_registerUserDeviceForPushNotification_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "registerUserDeviceForPushNotification"
+        }
+      ]
+    },
+    "AMPLIFY_function_registerUserDeviceForPushNotification_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "registerUserDeviceForPushNotification"
+        }
+      ]
+    },
     "AMPLIFY_function_reindex_deploymentBucketName": {
       "usedBy": [
         {
@@ -83,6 +211,38 @@
         {
           "category": "function",
           "resourceName": "reindex"
+        }
+      ]
+    },
+    "AMPLIFY_function_sellerApproveRejectEmail_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sellerApproveRejectEmail"
+        }
+      ]
+    },
+    "AMPLIFY_function_sellerApproveRejectEmail_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sellerApproveRejectEmail"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendEmailInvitation_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendEmailInvitation"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendEmailInvitation_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendEmailInvitation"
         }
       ]
     }
