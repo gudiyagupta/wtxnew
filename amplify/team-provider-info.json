@@ -42,6 +42,42 @@
         "sendEmailInvitation": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
           "s3Key": "amplify-builds/sendEmailInvitation-505571474b346f677736-build.zip"
+        },
+        "sendPushNotification": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotification-3861716567376776635a-build.zip"
+        },
+        "sendPushNotificationOnMessage": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationOnMessage-37625233374961337a2b-build.zip"
+        },
+        "sendPushNotificationOnOrderDelivery": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationOnOrderDelivery-61537a4a2f4e4a5a6b63-build.zip"
+        },
+        "sendPushNotificationToBuyerOnSellerOrderAccept": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderAccept-4f68393857446961782f-build.zip"
+        },
+        "sendPushNotificationToBuyerOnSellerOrderCancellation": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderCancellation-445157507962614f3663-build.zip"
+        },
+        "sendPushNotificationToSellerAfterOrderPayment": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerAfterOrderPayment-4a484a4e35617846624d-build.zip"
+        },
+        "sendPushNotificationToSellerOnBuyerOrderCancellation": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderCancellation-52664e6b776332716d37-build.zip"
+        },
+        "sendPushNotificationToSellerOnBuyerOrderReturn": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderReturn-773366704b53474e355a-build.zip"
+        },
+        "sendPushNotificationToSellerOnOrderInitiate": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnOrderInitiate-374146306245344c2b43-build.zip"
         }
       },
       "storage": {

@@ -147,6 +147,150 @@
       ],
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
+    },
+    "sendPushNotification": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationOnMessage": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationOnOrderDelivery": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationToBuyerOnSellerOrderAccept": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationToBuyerOnSellerOrderCancellation": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationToSellerAfterOrderPayment": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationToSellerOnBuyerOrderCancellation": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationToSellerOnBuyerOrderReturn": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "sendPushNotificationToSellerOnOrderInitiate": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
     }
   },
   "parameters": {
@@ -243,6 +387,150 @@
         {
           "category": "function",
           "resourceName": "sendEmailInvitation"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationOnMessage_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationOnMessage"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationOnMessage_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationOnMessage"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationOnOrderDelivery_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationOnOrderDelivery"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationOnOrderDelivery_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationOnOrderDelivery"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToBuyerOnSellerOrderAccept_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToBuyerOnSellerOrderAccept"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToBuyerOnSellerOrderAccept_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToBuyerOnSellerOrderAccept"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToBuyerOnSellerOrderCancellation_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToBuyerOnSellerOrderCancellation"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToBuyerOnSellerOrderCancellation_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToBuyerOnSellerOrderCancellation"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerAfterOrderPayment_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerAfterOrderPayment"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerAfterOrderPayment_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerAfterOrderPayment"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerOnBuyerOrderCancellation_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerOnBuyerOrderCancellation"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerOnBuyerOrderCancellation_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerOnBuyerOrderCancellation"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerOnBuyerOrderReturn_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerOnBuyerOrderReturn"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerOnBuyerOrderReturn_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerOnBuyerOrderReturn"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerOnOrderInitiate_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerOnOrderInitiate"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotificationToSellerOnOrderInitiate_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotificationToSellerOnOrderInitiate"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotification_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotification"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendPushNotification_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendPushNotification"
         }
       ]
     }
