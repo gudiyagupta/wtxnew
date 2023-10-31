@@ -292,6 +292,22 @@
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
     },
+    "sendToAlgolia": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
     "updateLastMessageInChat": {
       "build": true,
       "dependsOn": [
@@ -568,6 +584,38 @@
         {
           "category": "function",
           "resourceName": "sendPushNotification"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendToAlgolia_algoliaApiKey": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendToAlgolia"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendToAlgolia_algoliaAppId": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendToAlgolia"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendToAlgolia_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendToAlgolia"
+        }
+      ]
+    },
+    "AMPLIFY_function_sendToAlgolia_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "sendToAlgolia"
         }
       ]
     },
