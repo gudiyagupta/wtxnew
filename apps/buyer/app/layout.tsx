@@ -1,18 +1,17 @@
 'use client';
-import { use, useEffect } from 'react';
-import { Amplify } from 'aws-amplify';
-import { Provider } from 'react-redux';
-import store from 'libs/helper/src/lib/store'
-import { storeUser } from '@wtx/helper';
-import awsExports from 'src/aws-exports';
-import { API, Auth } from 'aws-amplify';
 
+import { storeUser } from '@wtx/helper';
+import { Amplify } from 'aws-amplify';
+import store from 'libs/helper/src/lib/store';
+import { Provider } from 'react-redux';
+import awsExports from 'src/aws-exports';
 
 import '@aws-amplify/ui-react/styles.css';
 
+awsExports.oauth.domain = 'auth.worldtradex.com'
 Amplify.configure(awsExports);
 
-if (typeof window !== "undefined") {
+if (typeof window !== 'undefined') {
   const data: string | null = window.localStorage.getItem('wtx')
   if (data) {
     const json = JSON.parse(data);
@@ -21,9 +20,7 @@ if (typeof window !== "undefined") {
   }
 }
 
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-
   return (
     <html lang='en'>
       <head>

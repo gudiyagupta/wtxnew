@@ -20,8 +20,8 @@ const awsmobile = {
             "profile",
             "aws.cognito.signin.user.admin"
         ],
-        "redirectSignIn": "worldtradex://,https://buy.worldtradex.com/,http://localhost:3000/",
-        "redirectSignOut": "worldtradex://,https://buy.worldtradex.com/,http://localhost:3000/",
+        "redirectSignIn": "worldtradex://,https://buy.worldtradex.com/,http://localhost:4200/",
+        "redirectSignOut": "worldtradex://,https://buy.worldtradex.com/,http://localhost:4200/",
         "responseType": "code"
     },
     "federationTarget": "COGNITO_USER_POOLS",
@@ -29,7 +29,6 @@ const awsmobile = {
         "EMAIL"
     ],
     "aws_cognito_social_providers": [
-        "FACEBOOK",
         "GOOGLE",
         "APPLE"
     ],
