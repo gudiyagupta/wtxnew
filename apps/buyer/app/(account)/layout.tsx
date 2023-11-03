@@ -12,13 +12,21 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
       <div className=" row gx-10">
         <aside className="col-lg-3 col-md-12 mb-6 mb-md-0">
           <div className="d-flex flex-column gap-2 mt-8">
-            <button
+          <button
               className={`btn ${
                 pathname === '/profile' ? 'btn-primary' : 'btn-light'
               } w-100`}
               onClick={() => router.push('/profile')}
             >
-              Edit Account
+              Edit Buyer Profile
+            </button>
+            <button
+              className={`btn ${
+                pathname === '/personal-profile' ? 'btn-primary' : 'btn-light'
+              } w-100`}
+              onClick={() => router.push('/personal-profile')}
+            >
+              Edit Personal Profile
             </button>
             <button
               className={`btn ${
@@ -35,7 +43,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
             >
               Saved Addresses
             </button>
-            <button
+            {/* <button
               className={`btn ${
                 pathname === '/privacyAndSecurity' ? 'btn-primary' : 'btn-light'
               } w-100`}
@@ -50,7 +58,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               data-bs-target="#deleteAccount"
             >
               Delete Account
-            </button>
+            </button> */}
           </div>
         </aside>
         <section className="col-lg-9 col-md-12">{children}</section>

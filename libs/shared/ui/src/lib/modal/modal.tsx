@@ -3,10 +3,10 @@ import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 /* eslint-disable-next-line */
 export interface ModalProps {
-  children: React.ReactNode;
-  button: JSX.Element,
-  open: boolean,
-  setIsOpen: any
+  children?: React.ReactNode;
+  button?: JSX.Element,
+  open?: boolean,
+  setIsOpen?: any
 }
 
 export function Modal(props: ModalProps) {
@@ -29,8 +29,7 @@ export function Modal(props: ModalProps) {
 
   return (
     <>
-      {React.cloneElement(props.button, { onClick: openModal })}
-
+      {props.button && React.cloneElement(props.button, { onClick: openModal })}
       <Popup open={props.open} closeOnDocumentClick contentStyle={customContentStyle} onClose={handleModalClose}>
         {props.children}
       </Popup>

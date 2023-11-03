@@ -2,6 +2,8 @@
 /* eslint-disable */
 import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import React, { useEffect, useRef, useState } from 'react';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import styles from './page.module.css';
 import { SwiperSlide } from 'swiper/react';
 import { Swiper } from 'swiper/react';
@@ -13,6 +15,7 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
+import StarRatings from 'react-star-ratings';
 
 const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
   getProduct(id: $id) {
@@ -105,15 +108,15 @@ function Id(props: IdProps) {
   const router = useRouter();
   const [count, setCount] = useState(1);
 
-  const handleIncrement = () => {   
-      setCount(count + 1);
+  const handleIncrement = () => {
+    setCount(count + 1);
   };
   const handleDecrement = () => {
     if (count > 1) {
       setCount(count - 1);
     }
   };
-  
+
   useEffect(() => {
     fetchProduct()
   }, [])
@@ -123,7 +126,7 @@ function Id(props: IdProps) {
         query: getProduct,
         variables: { id: Id }
       })
-      console.log("PROD CAT------->>>>>>>>>", (res?.data?.getProduct))
+      console.log("PROD DETAILS------->>>>>>>>>",res?.data?.getProduct)
       setProduct(res?.data?.getProduct)
       setImages(JSON.parse(res?.data?.getProduct?.images))
       setAttributes(JSON.parse(res?.data?.getProduct?.attributes))
@@ -134,36 +137,31 @@ function Id(props: IdProps) {
     }
   }
   const handleAddToCart = () => {
-    // Retrieve the existing cart items from local storage
     const existingCartItemsString = localStorage.getItem('cartItems');
-    const existingCartItems = existingCartItemsString
-      ? JSON.parse(existingCartItemsString)
-      : [];
-  
-    // Create a new cart item object
-    const cartItem = {
-      "id": product?.id,
-      "name": product?.name,
-      "rating": null,
-      "review": null,
-      "quantity": count,          // Quantity is determined by the 'count' state
-      "sellerId": seller?.id,
-      "price": product?.listPrice,
-      "weight": product?.weight,
-      "thumbnail": product?.image,
-      "tierPrice": product?.tierPrice,
-      "unit": product?.unitType
-    };
-  
-    // Add the new cart item to the existing cart items array
-    existingCartItems.push(cartItem);
-  
-    // Convert the updated cart items array to a JSON string
+    const existingCartItems = existingCartItemsString ? JSON.parse(existingCartItemsString) : [];
+    const existingCartItem = existingCartItems.find((item: any) => item.id === product?.id);
+    if (existingCartItem) {
+      existingCartItem.quantity += count;
+    } else {
+      const cartItem = {
+        id: product?.id,
+        name: product?.name,
+        rating: null,
+        review: null,
+        quantity: count,
+        sellerId: seller?.id,
+        price: product?.listPrice,
+        weight: product?.weight,
+        thumbnail: product?.image,
+        tierPrice: product?.tierPrice,
+        unit: product?.unitType
+      };
+      existingCartItems.push(cartItem);
+    }
     const updatedCartItemsString = JSON.stringify(existingCartItems);
-  
-    // Store the updated cart items in the local storage
     localStorage.setItem('cartItems', updatedCartItemsString);
   };
+
   return (
     <Layout>
       <div className="row">
@@ -185,35 +183,38 @@ function Id(props: IdProps) {
               (
                 <SwiperSlide key={index}><img src={data?.url} /></SwiperSlide>
               ))
-
             }
           </Swiper>
         </div>
         <div className="col-md-6">
           <div className="ps-lg-10 mt-6 mt-md-0">
             <h1 className="mb-1">{product?.name}</h1>
-            <div className="mb-4">
-              <small className="text-warning"> <i className="bi bi-star-fill" />
-                <i className="bi bi-star-fill" />
-                <i className="bi bi-star-fill" />
-                <i className="bi bi-star-fill" />
-                <i className="bi bi-star-half" /></small></div>
+            <div className="mb-4 mt-4">
+              {product?.rating ?
+                (
+                  <StarRatings rating={product?.rating} starRatedColor='#FFCD3C' starDimension='14px' starSpacing='1px' />
+                ) :
+                (
+                  <b><i>No Ratings Provided</i></b>
+                )
+
+              }
+            </div>
             <div className="fs-4  d-flex gap-2">
-              <b>$ {product?.listPrice}</b>
-              {/* RANGE PRICE */}
-              {/* <div className="btn btn-outline-secondary"><div className='m0'>$250</div>
-                <div>Qty 1 to 50</div>
-              </div>
-              <div className="btn btn-outline-secondary"><div className='m0'>$200</div>
-                <div>Qty 51 to 100</div>
-              </div>
-              <div className="btn btn-outline-secondary"><div className='m0'>$180</div>
-                <div>Qty 101 to 150</div>
-              </div>
-              <div className="btn btn-outline-secondary"><div className='m0'>$160</div>
-                <div>Qty 151 to 200</div>
-              </div> */}
-              {/* RANGE PRICE ENDS */}
+              {product?.tierPrice == null ? (<b>$ {product?.listPrice}</b>) : (
+                <>
+                  {
+                    // RANGE PRICE
+                    JSON.parse(product?.tierPrice).map((data: any, index: any) => (
+                      <div className="btn btn-outline-secondary" key={index}>
+                        <div className='m0'>{`$ ${data?.discountPrice}`}</div>
+                        <div>Qty {data?.minQty} to {data?.maxQty}</div>
+                      </div>
+                    ))
+                  }
+                </>
+              )
+              }
             </div>
             <hr className="my-6" />
             <div>
@@ -250,8 +251,6 @@ function Id(props: IdProps) {
           </div>
         </div>
       </div>
-
-
       {/* TABS */}
       <div className="row">
         <div className="col-md-12">

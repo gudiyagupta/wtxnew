@@ -3,10 +3,15 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import Categories from "../../data/categories.json"
 import { Modal, Spinner } from '@wtx/shared/ui'
 import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
+import { API, Auth } from 'aws-amplify';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { useDispatch } from 'react-redux';
+import { storeUser } from '@wtx/helper';
+
+
 const onboarding = require('../../data/onboarding.json')
 type selectItemsProps = {
   buyerType: any,
@@ -51,12 +56,12 @@ interface createBuyerUserProps {
   }
 }
 
-import { API, Auth } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
+
 
 //QUERIES END
 function PublicHeader() {
   const router = useRouter();
+  const dispatch = useDispatch()
   const [onboardingCounter, setOnboardingCounter] = useState(0)
   const [selectedItems, setSelectedItems] = useState<selectItemsProps>({
     buyerType: null,
@@ -72,9 +77,8 @@ function PublicHeader() {
     phone: ""
   })
 
-
-
   useEffect(() => {
+
     const checkUser = async () => {
       const temp = await Auth.currentAuthenticatedUser();
       if (temp?.attributes) {
@@ -201,7 +205,6 @@ function PublicHeader() {
     } catch (error) {
       console.log(error)
       setAuthLoader(false)
-
     }
 
   }
@@ -209,6 +212,7 @@ function PublicHeader() {
   const logout = async () => {
     try {
       await Auth.signOut();
+      dispatch(storeUser({}))
       setAuth(false)
       // Additional asynchronous operations can go here
     } catch (error) {
@@ -219,6 +223,8 @@ function PublicHeader() {
   const handleChange = (e: any) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
+
+
   return (
     <div>
       <div className="border-bottom">
@@ -248,10 +254,41 @@ function PublicHeader() {
                 </div>
               </div>
               <div className="col-xl-4 col-lg-4 d-flex align-items-center justify-content-end">
+              <div className="list-inline-item me-9">
+                  <Link className="text-muted position-relative " href="/app/chat" role="button" aria-controls="offcanvasRight">
+                  <b><i className="bi bi-chat-left-text" style={{fontSize:"1.5rem"}}></i></b>
+                  </Link>
+                </div>
+                <div className="list-inline-item me-9">
+                  <Link className="text-muted position-relative " href="/app/cart" role="button" aria-controls="offcanvasRight">
+                    <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-shopping-bag">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                      <line x1={3} y1={6} x2={21} y2={6} />
+                      <path d="M16 10a4 4 0 0 1-8 0" />
+                    </svg>
+                    <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">
+                      0
+                      <span className="visually-hidden">unread messages</span>
+                    </span>
+                  </Link>
+                </div>
                 <div className="btn-hover-box me-4">
-                  <button className="btn btn-white" style={{ border: "0.5px solid black" }}>
-                    <i className="bi bi-person"></i> {auth ? 'User' : 'Sign In'}
-                  </button>
+                  {
+                    auth?
+                      (<div className="list-inline-item me-5">
+                        <a href="#!" className="text-muted" data-bs-toggle="modal" data-bs-target="#userModal">
+                          <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-user">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx={12} cy={7} r={4} />
+                          </svg>
+                        </a></div>
+                      )
+                      : (
+                        <button className="btn btn-white" style={{ border: "0.5px solid black" }}>
+                          <i className="bi bi-person"></i> {'Sign In'}
+                        </button>
+                      )
+                  }
                   <div className="btn-hover-box-dropdown p-5">
                     <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
                     <div style={{ display: "grid", placeContent: "center" }}>
@@ -263,6 +300,7 @@ function PublicHeader() {
                           <Authenticator initialState='signIn'>
                             {({ signOut, user }) => {
                               if (user) {
+                                dispatch(storeUser(user?.attributes))
                                 setAuth(true)
                                 setSignInModal(false)
                               }
@@ -283,7 +321,7 @@ function PublicHeader() {
                       <Link href='/'><p className='text-primary '> Messages</p></Link>
                       <Link href='/'><p className='text-primary'> RFQ</p></Link>
                       <Link href='/'><p className='text-primary'> Favourites</p></Link>
-                      <Link href='/'><p className='text-primary'> Account</p></Link>
+                      <Link href='/profile'><p className='text-primary'> Account</p></Link>
                     </div>
                     <hr />
                     <div className='text-center'><p>Membership Program</p></div>
@@ -375,10 +413,10 @@ function PublicHeader() {
                                   cat?.productSubCategories?.items?.map((data: any, index: any) =>
                                   (
                                     <li key={index}>
-                                    <Link href={`/app/subcategories/${data?.id}`} className="dropdown-item">{data?.name}</Link>
-                                  </li>
-                                  ))                           
-}
+                                      <Link href={`/app/subcategories/${data?.id}`} className="dropdown-item">{data?.name}</Link>
+                                    </li>
+                                  ))
+                                }
                               </ul>
                             </div>
                             <div>

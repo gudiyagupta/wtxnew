@@ -27,7 +27,6 @@ export const searchProductCategories = /* GraphQL */ `
         active
         createdAt
         updatedAt
-        __typename
       }
       nextToken
       total
@@ -41,13 +40,10 @@ export const searchProductCategories = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -76,7 +72,6 @@ export const searchProductSubCategories = /* GraphQL */ `
         productCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
       total
@@ -90,13 +85,10 @@ export const searchProductSubCategories = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -149,7 +141,6 @@ export const searchOrders = /* GraphQL */ `
         deliveryInstructions
         createdAt
         updatedAt
-        __typename
       }
       nextToken
       total
@@ -163,13 +154,10 @@ export const searchOrders = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -213,7 +201,6 @@ export const searchBuyers = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       nextToken
       total
@@ -227,13 +214,10 @@ export const searchBuyers = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -275,7 +259,6 @@ export const searchSellers = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       nextToken
       total
@@ -289,13 +272,10 @@ export const searchSellers = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -342,7 +322,6 @@ export const searchProducts = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
       total
@@ -356,13 +335,10 @@ export const searchProducts = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -394,7 +370,6 @@ export const searchProductFeedbacks = /* GraphQL */ `
         createdAt
         updatedAt
         productFeedbackSellerId
-        __typename
       }
       nextToken
       total
@@ -408,13 +383,10 @@ export const searchProductFeedbacks = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -445,7 +417,6 @@ export const searchUsers = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       nextToken
       total
@@ -459,13 +430,10 @@ export const searchUsers = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -493,7 +461,6 @@ export const searchChats = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       nextToken
       total
@@ -507,13 +474,10 @@ export const searchChats = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -546,7 +510,6 @@ export const searchMessages = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       nextToken
       total
@@ -560,13 +523,10 @@ export const searchMessages = /* GraphQL */ `
             buckets {
               key
               doc_count
-              __typename
             }
           }
         }
-        __typename
       }
-      __typename
     }
   }
 `;
@@ -580,15 +540,12 @@ export const getProductCategory = /* GraphQL */ `
       active
       productSubCategories {
         nextToken
-        __typename
       }
       products {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -611,10 +568,8 @@ export const listProductCategories = /* GraphQL */ `
         active
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -634,15 +589,12 @@ export const getProductSubCategory = /* GraphQL */ `
         active
         createdAt
         updatedAt
-        __typename
       }
       products {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -665,10 +617,8 @@ export const listProductSubCategories = /* GraphQL */ `
         productCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -703,7 +653,6 @@ export const getOrder = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       sellerId
       seller {
@@ -727,7 +676,6 @@ export const getOrder = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       userId
       phone
@@ -754,7 +702,6 @@ export const getOrder = /* GraphQL */ `
       deliveryInstructions
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -797,10 +744,8 @@ export const listOrders = /* GraphQL */ `
         deliveryInstructions
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -831,7 +776,6 @@ export const getCart = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       items
       subTotal
@@ -842,7 +786,6 @@ export const getCart = /* GraphQL */ `
       createdAt
       updatedAt
       cartBuyerId
-      __typename
     }
   }
 `;
@@ -864,10 +807,8 @@ export const listCarts = /* GraphQL */ `
         createdAt
         updatedAt
         cartBuyerId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -901,31 +842,25 @@ export const getBuyer = /* GraphQL */ `
         createdAt
         updatedAt
         cartBuyerId
-        __typename
       }
       rating
       age
       gender
       orders {
         nextToken
-        __typename
       }
       users {
         nextToken
-        __typename
       }
       chats {
         nextToken
-        __typename
       }
       messages {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
       buyerCartId
-      __typename
     }
   }
 `;
@@ -959,10 +894,8 @@ export const listBuyers = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -989,27 +922,21 @@ export const getSeller = /* GraphQL */ `
       gender
       products {
         nextToken
-        __typename
       }
       orders {
         nextToken
-        __typename
       }
       users {
         nextToken
-        __typename
       }
       chats {
         nextToken
-        __typename
       }
       messages {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -1041,10 +968,8 @@ export const listSellers = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1093,7 +1018,6 @@ export const getProduct = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       productCategoryId
       productCategory {
@@ -1104,7 +1028,6 @@ export const getProduct = /* GraphQL */ `
         active
         createdAt
         updatedAt
-        __typename
       }
       productSubCategoryId
       productSubCategory {
@@ -1115,15 +1038,12 @@ export const getProduct = /* GraphQL */ `
         productCategoryId
         createdAt
         updatedAt
-        __typename
       }
       feedbacks {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -1160,10 +1080,8 @@ export const listProducts = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1198,7 +1116,6 @@ export const getProductFeedback = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
-        __typename
       }
       buyerUserId
       buyerUser {
@@ -1208,7 +1125,6 @@ export const getProductFeedback = /* GraphQL */ `
         role
         createdAt
         updatedAt
-        __typename
       }
       seller {
         id
@@ -1231,7 +1147,6 @@ export const getProductFeedback = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       comment
       isVerified
@@ -1240,7 +1155,6 @@ export const getProductFeedback = /* GraphQL */ `
       createdAt
       updatedAt
       productFeedbackSellerId
-      __typename
     }
   }
 `;
@@ -1266,10 +1180,8 @@ export const listProductFeedbacks = /* GraphQL */ `
         createdAt
         updatedAt
         productFeedbackSellerId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1285,23 +1197,18 @@ export const getUser = /* GraphQL */ `
       deleted
       buyers {
         nextToken
-        __typename
       }
       sellers {
         nextToken
-        __typename
       }
       devices {
         nextToken
-        __typename
       }
       notifications {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -1322,10 +1229,8 @@ export const listUsers = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1355,7 +1260,6 @@ export const getSellerUser = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       userId
       user {
@@ -1368,12 +1272,10 @@ export const getSellerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       role
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -1391,10 +1293,8 @@ export const listSellerUsers = /* GraphQL */ `
         role
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1426,7 +1326,6 @@ export const getBuyerUser = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       userId
       user {
@@ -1439,16 +1338,13 @@ export const getBuyerUser = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       role
       productFeedbacks {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -1466,10 +1362,8 @@ export const listBuyerUsers = /* GraphQL */ `
         role
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1486,7 +1380,6 @@ export const getUserDevice = /* GraphQL */ `
       arn
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -1508,10 +1401,8 @@ export const listUserDevices = /* GraphQL */ `
         arn
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1534,7 +1425,6 @@ export const getNotification = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       title
       meta
@@ -1543,7 +1433,6 @@ export const getNotification = /* GraphQL */ `
       read
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -1568,10 +1457,8 @@ export const listNotifications = /* GraphQL */ `
         read
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1603,7 +1490,6 @@ export const getChat = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       sellerId
       seller {
@@ -1627,7 +1513,6 @@ export const getChat = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       message {
         id
@@ -1641,16 +1526,13 @@ export const getChat = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       messages {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
       chatMessageId
-      __typename
     }
   }
 `;
@@ -1668,10 +1550,8 @@ export const listChats = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1687,7 +1567,6 @@ export const getMessage = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       sellerId
       seller {
@@ -1711,7 +1590,6 @@ export const getMessage = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       buyerId
       buyer {
@@ -1737,7 +1615,6 @@ export const getMessage = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       parentMessage {
         id
@@ -1751,7 +1628,6 @@ export const getMessage = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       sender {
         id
@@ -1763,7 +1639,6 @@ export const getMessage = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       content
       media
@@ -1772,7 +1647,6 @@ export const getMessage = /* GraphQL */ `
       updatedAt
       messageParentMessageId
       messageSenderId
-      __typename
     }
   }
 `;
@@ -1795,10 +1669,8 @@ export const listMessages = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1825,10 +1697,8 @@ export const productSubCategoriesByProductCategoryId = /* GraphQL */ `
         productCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1879,10 +1749,8 @@ export const ordersByBuyerId = /* GraphQL */ `
         deliveryInstructions
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1933,10 +1801,8 @@ export const ordersBySellerId = /* GraphQL */ `
         deliveryInstructions
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -1981,10 +1847,8 @@ export const productsBySellerId = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2029,10 +1893,8 @@ export const productsByProductCategoryId = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2077,10 +1939,8 @@ export const productsByProductSubCategoryId = /* GraphQL */ `
         productSubCategoryId
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2110,10 +1970,8 @@ export const productFeedbacksByProductId = /* GraphQL */ `
         createdAt
         updatedAt
         productFeedbackSellerId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2143,10 +2001,8 @@ export const productFeedbacksByBuyerUserId = /* GraphQL */ `
         createdAt
         updatedAt
         productFeedbackSellerId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2172,10 +2028,8 @@ export const sellerUsersBySellerId = /* GraphQL */ `
         role
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2201,10 +2055,8 @@ export const sellerUsersByUserId = /* GraphQL */ `
         role
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2230,10 +2082,8 @@ export const buyerUsersByBuyerId = /* GraphQL */ `
         role
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2259,10 +2109,8 @@ export const buyerUsersByUserId = /* GraphQL */ `
         role
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2292,10 +2140,8 @@ export const userDevicesByUserId = /* GraphQL */ `
         arn
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2330,10 +2176,8 @@ export const notificationsByDate = /* GraphQL */ `
         read
         createdAt
         updatedAt
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2359,10 +2203,8 @@ export const chatsByBuyerId = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2388,10 +2230,8 @@ export const chatsBySellerId = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2422,10 +2262,8 @@ export const messagesByChatId = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2456,10 +2294,8 @@ export const messagesBySellerId = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;
@@ -2490,10 +2326,8 @@ export const messagesByBuyerId = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       nextToken
-      __typename
     }
   }
 `;

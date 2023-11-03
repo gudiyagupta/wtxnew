@@ -108,11 +108,11 @@ export default async function Index() {
                 <h5>Top Ranking</h5>
                 <Link className="text-primary" href="/"><u>View more</u></Link>
               </div>
-              <div className='card p-4' style={{maxHeight:"20rem"}}>
+              <div className='card p-4' style={{ maxHeight: "20rem" }}>
                 <b className='text-dark'>Most Popular</b>
                 <p>Poly mailing bags</p>
                 <div className="card">
-                  <img src='/img/popular.jpg' style={{height:"13rem"}} />
+                  <img src='/img/popular.jpg' style={{ height: "13rem" }} />
                 </div>
               </div>
             </div>
@@ -121,11 +121,11 @@ export default async function Index() {
                 <h5>New Arrivals</h5>
                 <Link className="text-primary" href="/"><u>View more</u></Link>
               </div>
-              <div className='card p-4' style={{maxHeight:"20rem"}}>
+              <div className='card p-4' style={{ maxHeight: "20rem" }}>
                 <b className='text-dark'>Recently Added</b>
                 <p>+63500 products added today</p>
                 <div className="card">
-                <img src='/img/recently-added.jpg' style={{height:"13rem"}} />
+                  <img src='/img/recently-added.jpg' style={{ height: "13rem" }} />
                 </div>
               </div>
             </div>
@@ -133,13 +133,13 @@ export default async function Index() {
               <div className='d-flex justify-content-between mb-4'>
                 <h5>Savings Spotlight</h5>
                 <Link className="text-primary" href="/"><u>View more</u></Link>
-                
+
               </div>
-              <div className='card p-4' style={{maxHeight:"20rem"}}>
+              <div className='card p-4' style={{ maxHeight: "20rem" }}>
                 <b className='text-dark'>Deals on bestsellers</b>
                 <p>Lowest Prices in 180 days</p>
                 <div className="card">
-                <img src='/img/savings-spotlight.jpg' style={{height:"13rem"}} />
+                  <img src='/img/savings-spotlight.jpg' style={{ height: "13rem" }} />
                 </div>
               </div>
             </div>

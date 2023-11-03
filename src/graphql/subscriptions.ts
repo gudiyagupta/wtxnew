@@ -17,7 +17,6 @@ export const onCreateUserDevice = /* GraphQL */ `
       arn
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -36,7 +35,6 @@ export const onUpdateUserDevice = /* GraphQL */ `
       arn
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -55,7 +53,6 @@ export const onDeleteUserDevice = /* GraphQL */ `
       arn
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -80,7 +77,6 @@ export const onCreateNotification = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       title
       meta
@@ -89,7 +85,6 @@ export const onCreateNotification = /* GraphQL */ `
       read
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -114,7 +109,6 @@ export const onUpdateNotification = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       title
       meta
@@ -123,7 +117,6 @@ export const onUpdateNotification = /* GraphQL */ `
       read
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -148,7 +141,6 @@ export const onDeleteNotification = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       title
       meta
@@ -157,7 +149,6 @@ export const onDeleteNotification = /* GraphQL */ `
       read
       createdAt
       updatedAt
-      __typename
     }
   }
 `;
@@ -189,7 +180,6 @@ export const onCreateChat = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       sellerId
       seller {
@@ -213,7 +203,6 @@ export const onCreateChat = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       message {
         id
@@ -227,16 +216,13 @@ export const onCreateChat = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       messages {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
       chatMessageId
-      __typename
     }
   }
 `;
@@ -268,7 +254,6 @@ export const onUpdateChat = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       sellerId
       seller {
@@ -292,7 +277,6 @@ export const onUpdateChat = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       message {
         id
@@ -306,16 +290,13 @@ export const onUpdateChat = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       messages {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
       chatMessageId
-      __typename
     }
   }
 `;
@@ -347,7 +328,6 @@ export const onDeleteChat = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       sellerId
       seller {
@@ -371,7 +351,6 @@ export const onDeleteChat = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       message {
         id
@@ -385,16 +364,13 @@ export const onDeleteChat = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       messages {
         nextToken
-        __typename
       }
       createdAt
       updatedAt
       chatMessageId
-      __typename
     }
   }
 `;
@@ -410,7 +386,6 @@ export const onCreateMessage = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       sellerId
       seller {
@@ -434,7 +409,6 @@ export const onCreateMessage = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       buyerId
       buyer {
@@ -460,7 +434,6 @@ export const onCreateMessage = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       parentMessage {
         id
@@ -474,7 +447,6 @@ export const onCreateMessage = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       sender {
         id
@@ -486,7 +458,6 @@ export const onCreateMessage = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       content
       media
@@ -495,7 +466,6 @@ export const onCreateMessage = /* GraphQL */ `
       updatedAt
       messageParentMessageId
       messageSenderId
-      __typename
     }
   }
 `;
@@ -511,7 +481,6 @@ export const onUpdateMessage = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       sellerId
       seller {
@@ -535,7 +504,6 @@ export const onUpdateMessage = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       buyerId
       buyer {
@@ -561,7 +529,6 @@ export const onUpdateMessage = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       parentMessage {
         id
@@ -575,7 +542,6 @@ export const onUpdateMessage = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       sender {
         id
@@ -587,7 +553,6 @@ export const onUpdateMessage = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       content
       media
@@ -596,7 +561,6 @@ export const onUpdateMessage = /* GraphQL */ `
       updatedAt
       messageParentMessageId
       messageSenderId
-      __typename
     }
   }
 `;
@@ -612,7 +576,6 @@ export const onDeleteMessage = /* GraphQL */ `
         createdAt
         updatedAt
         chatMessageId
-        __typename
       }
       sellerId
       seller {
@@ -636,7 +599,6 @@ export const onDeleteMessage = /* GraphQL */ `
         gender
         createdAt
         updatedAt
-        __typename
       }
       buyerId
       buyer {
@@ -662,7 +624,6 @@ export const onDeleteMessage = /* GraphQL */ `
         createdAt
         updatedAt
         buyerCartId
-        __typename
       }
       parentMessage {
         id
@@ -676,7 +637,6 @@ export const onDeleteMessage = /* GraphQL */ `
         updatedAt
         messageParentMessageId
         messageSenderId
-        __typename
       }
       sender {
         id
@@ -688,7 +648,6 @@ export const onDeleteMessage = /* GraphQL */ `
         deleted
         createdAt
         updatedAt
-        __typename
       }
       content
       media
@@ -697,7 +656,6 @@ export const onDeleteMessage = /* GraphQL */ `
       updatedAt
       messageParentMessageId
       messageSenderId
-      __typename
     }
   }
 `;
