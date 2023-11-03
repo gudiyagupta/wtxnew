@@ -21,7 +21,7 @@ export function PublicHeader() {
                   <div className='d-flex align-items-center gap-3'>
                     <div className='cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
                     <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
-                    <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
+                    <button className='btn btn-dark btn-radius' type='submit' onClick={() => router.push('/signup')}>Start Selling</button>
                   </div>
                   <button className='navbar-toggler collapsed' type='button' data-bs-toggle='offcanvas' data-bs-target='#navbar-default' aria-controls='navbar-default' aria-label='Toggle navigation'>
                     <svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='currentColor' className='bi bi-text-indent-left text-dark' viewBox='0 0 16 16'>
@@ -91,7 +91,7 @@ export function PublicHeader() {
           <div className='me-4 d-none d-xl-block d-lg-block'>
             <div className='d-flex align-items-center gap-3 pe-3'>
               <div className='text-dark cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
-              <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
+              <button className='btn btn-dark btn-radius' type='submit' onClick={() => router.push('/signup')}>Start Selling</button>
               <button type='button' className='btn btn-outline-dark btn-padding'>Upgrade</button>
             </div>
           </div>

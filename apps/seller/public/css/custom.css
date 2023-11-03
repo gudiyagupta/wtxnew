@@ -338,3 +338,40 @@ button.amplify-button.amplify-field-group__control.amplify-field__show-password 
 .docs-nav-sidebar .navbar-nav .nav-item .nav-link:hover{
   color: black !important;
 }
+
+.docs-nav-sidebar .navbar-nav .nav-item .nav-link:hover {
+  color: black !important;
+}
+
+.wtx-input:focus {
+  border: black !important;
+}
+
+.input-group-text {
+  border-radius: 10px 0px 0px 10px !important;
+}
+
+.form-control {
+  --bs-input-bg: #fff;
+  --bs-input-border-color: var(--bs-gray-400);
+  --bs-input-color: var(--bs-body-color);
+  --bs-input-focus-bg: #fff;
+  --bs-input-focus-border-color: var(--bs-primary);
+  --bs-input-focus-color: var(--bs-body-color);
+  --bs-input-disabled-bg: #fff;
+  --bs-input-disabled-border-color: ;
+  --bs-input-disabled-color: ;
+  --bs-input-placeholder-color: var(--bs-gray-500);
+  background-color: var(--bs-input-bg) !important;
+  border-color: rgb(201, 201, 201) !important;
+  color: var(--bs-input-color) !important;
+}
+
+.form-control:focus {
+  border-color: black !important;
+  box-shadow: none;
+}
+
+.btn-radius {
+  border-radius: 20px !important;
+}

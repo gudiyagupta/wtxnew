@@ -4,12 +4,12 @@ import { Authenticator } from '@aws-amplify/ui-react';
 import { Spinner } from '@wtx/shared/ui';
 import { API, Auth } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
-import { toast } from 'react-toastify';
-import { useState, useEffect } from 'react'
-import AuthLayout from '../../components/admin-layout/admin-layout'
-import 'react-toastify/dist/ReactToastify.css';
+import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { storePresentSeller, storeAllSellers } from '../../../../libs/helper/src/lib/slice'
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { storeAllSellers, storePresentSeller } from '../../../../libs/helper/src/lib/slice';
+import AuthLayout from '../../components/admin-layout/admin-layout';
 
 const sellerUsersByUserId = /* GraphQL */ `
   query SellerUsersByUserId(
@@ -147,6 +147,7 @@ export default async function SignIn() {
   const router = useRouter()
 
   const handelLogin = async (user: any) => {
+    showSpinner(true)
     try {
       if (user) {
         let sellerUser = await API.graphql<GraphQLQuery<SellerUsersResponse>>({
@@ -171,8 +172,9 @@ export default async function SignIn() {
           Auth.signOut()
         }
       }
+      showSpinner(false)
     } catch (error) {
-
+      showSpinner(false)
     }
   }
 

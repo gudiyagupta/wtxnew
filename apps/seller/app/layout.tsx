@@ -5,6 +5,8 @@ import { Amplify } from 'aws-amplify';
 import store from 'libs/helper/src/lib/store';
 import { Provider } from 'react-redux';
 import awsExports from 'src/aws-exports';
+import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer } from 'react-toastify';
 
 import '@aws-amplify/ui-react/styles.css';
 
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Provider store={store}>
           {children}
+          <ToastContainer />
         </Provider>
       </body>
       <script async src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js' integrity='sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe' crossOrigin='anonymous' />
