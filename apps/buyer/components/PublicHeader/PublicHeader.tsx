@@ -71,12 +71,19 @@ function PublicHeader() {
   const [signInModal, setSignInModal] = useState(false);
   const [auth, setAuth] = useState(false)
   const [userData, setUserData] = useState()
-  const [authLoader, setAuthLoader] = useState(false)
+  const [authLoader, setAuthLoader] = useState(false);
+  const [cartItem, setCartItem] = useState([]);
   const [formData, setFormData] = useState({
     name: "",
     phone: ""
   })
 
+  useEffect(() => {
+    const cartItemString: any = localStorage.getItem('cartItems');
+    setCartItem(JSON.parse(cartItemString));
+  }, []);
+
+  
   useEffect(() => {
 
     const checkUser = async () => {
@@ -216,7 +223,8 @@ function PublicHeader() {
       setAuth(false)
       // Additional asynchronous operations can go here
     } catch (error) {
-      // Handle sign out error
+console.log(error);
+
     }
   }
 
@@ -267,7 +275,7 @@ function PublicHeader() {
                       <path d="M16 10a4 4 0 0 1-8 0" />
                     </svg>
                     <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">
-                      0
+                      {cartItem.length}
                       <span className="visually-hidden">unread messages</span>
                     </span>
                   </Link>
@@ -276,7 +284,7 @@ function PublicHeader() {
                   {
                     auth?
                       (<div className="list-inline-item me-5">
-                        <a href="#!" className="text-muted" data-bs-toggle="modal" data-bs-target="#userModal">
+                        <a href="#!" className="text-muted">
                           <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-user">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                             <circle cx={12} cy={7} r={4} />

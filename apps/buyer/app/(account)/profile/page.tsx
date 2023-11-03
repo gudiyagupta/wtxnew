@@ -5,17 +5,9 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { toast } from 'react-toastify';
+import { toast } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from '@wtx/shared/ui'
-
-
-
-
-
-
-
-
 
 export interface ProfileProps { }
 
@@ -53,7 +45,7 @@ interface updateBuyerProps {
     code: string
     gender: string
     image: string
-    age: number
+    age: string
   }
 }
 
@@ -225,7 +217,7 @@ function Profile(props: ProfileProps) {
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Age</label>
-                  <input type="number" name="age" className="form-control" max={100} onChange={handleChange} placeholder="Enter Age" value={formData?.age} required />
+                  <input type="text" name="age" className="form-control" maxLength={3} onChange={handleChange} placeholder="Enter Age" value={formData?.age} required />
                 </div>
                 <h4 className="h5 mt-3 mb-4">Add Address</h4>
                 <div className="mb-3 col-lg-6">

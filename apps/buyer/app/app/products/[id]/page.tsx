@@ -2,7 +2,6 @@
 /* eslint-disable */
 import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import React, { useEffect, useRef, useState } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import styles from './page.module.css';
 import { SwiperSlide } from 'swiper/react';
@@ -16,7 +15,7 @@ import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import StarRatings from 'react-star-ratings';
-
+import { toast } from 'react-hot-toast';
 const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
   getProduct(id: $id) {
     id
@@ -107,6 +106,7 @@ function Id(props: IdProps) {
   const [sellerAddress, setSellerAddress] = useState<any>()
   const router = useRouter();
   const [count, setCount] = useState(1);
+  const [error, setError] = useState<string>()
 
   const handleIncrement = () => {
     setCount(count + 1);
@@ -126,7 +126,7 @@ function Id(props: IdProps) {
         query: getProduct,
         variables: { id: Id }
       })
-      console.log("PROD DETAILS------->>>>>>>>>",res?.data?.getProduct)
+      console.log("PROD DETAILS------->>>>>>>>>", res?.data?.getProduct?.stock)
       setProduct(res?.data?.getProduct)
       setImages(JSON.parse(res?.data?.getProduct?.images))
       setAttributes(JSON.parse(res?.data?.getProduct?.attributes))
@@ -137,29 +137,38 @@ function Id(props: IdProps) {
     }
   }
   const handleAddToCart = () => {
-    const existingCartItemsString = localStorage.getItem('cartItems');
-    const existingCartItems = existingCartItemsString ? JSON.parse(existingCartItemsString) : [];
-    const existingCartItem = existingCartItems.find((item: any) => item.id === product?.id);
-    if (existingCartItem) {
-      existingCartItem.quantity += count;
-    } else {
-      const cartItem = {
-        id: product?.id,
-        name: product?.name,
-        rating: null,
-        review: null,
-        quantity: count,
-        sellerId: seller?.id,
-        price: product?.listPrice,
-        weight: product?.weight,
-        thumbnail: product?.image,
-        tierPrice: product?.tierPrice,
-        unit: product?.unitType
-      };
-      existingCartItems.push(cartItem);
+
+    if (product?.stock > count) {
+      const existingCartItemsString = localStorage.getItem('cartItems');
+      const existingCartItems = existingCartItemsString ? JSON.parse(existingCartItemsString) : [];
+      const existingCartItem = existingCartItems.find((item: any) => item.id === product?.id);
+      if (existingCartItem) {
+        existingCartItem.quantity += count;
+      } else {
+        const cartItem = {
+          id: product?.id,
+          name: product?.name,
+          rating: null,
+          review: null,
+          quantity: count,
+          sellerId: seller?.id,
+          price: product?.listPrice,
+          weight: product?.weight,
+          thumbnail: product?.image,
+          tierPrice: product?.tierPrice,
+          unit: product?.unitType
+        };
+        existingCartItems.push(cartItem);
+      }
+      const updatedCartItemsString = JSON.stringify(existingCartItems);
+      localStorage.setItem('cartItems', updatedCartItemsString);
+      toast.success("Item Added to cart");
     }
-    const updatedCartItemsString = JSON.stringify(existingCartItems);
-    localStorage.setItem('cartItems', updatedCartItemsString);
+
+    else {
+      setError("Unfortunately we don't have the number of items you are requesting for.");
+      toast.error("Out of stock!!")
+    }
   };
 
   return (
@@ -197,7 +206,6 @@ function Id(props: IdProps) {
                 (
                   <b><i>No Ratings Provided</i></b>
                 )
-
               }
             </div>
             <div className="fs-4  d-flex gap-2">
@@ -245,6 +253,9 @@ function Id(props: IdProps) {
                 <button type="button" className="btn btn-dark" onClick={handleAddToCart}><i className="feather-icon icon-shopping-bag me-2" />Add to
                   cart</button>
               </div>
+              {error &&
+                <p className='text-danger mt-8'>{error}</p>
+              }
             </div>
             <hr className="my-6" />
 
