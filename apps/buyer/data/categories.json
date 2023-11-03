@@ -1,78 +1,77 @@
- 
- [
-    {
-      "id":"1",
-      "title": "Fruits & Vegetables",
-      "icon": "/img/Fruits.jpg",
-      "subcategories": [
-        "Fresh Vegetables",
-        "Herbs & Seasonings",
-        "Fresh Fruits",
-        "Organic Fruits & Vegetables",
-        "Cuts & Sprouts",
-        "Exotic Fruits & Veggies",
-        "Flower Bouquets, Bunches",
-        "Specialty"
-      ]
-    },
-    {
-      "id":"2",
-      "title": "Dairy & Eggs",
-      "icon": "/img/Dairy.jpg",
-      "subcategories": [
-        "Milk & Cream",
-        "Cheese",
-        "Yogurt & Curd",
-        "Butter & Margarine",
-        "Eggs",
-        "Dairy Alternatives",
-        "Lassi",
-        "Paneer"
-      ]
-    },
-    {
-      "id":"3",
-      "title": "Bakery & Bread",
-      "icon": "/img/Bakery.jpg",
-      "subcategories": [
-        "Bread",
-        "Cakes",
-        "Pastries",
-        "Cookies",
-        "Muffins",
-        "Buns & Rolls",
-        "Pies",
-        "Bagels"
-      ]
-    },
-    {
-      "id":"4",
-      "title": "Pasta & Grains",
-      "icon": "/img/Pasta.jpg",
-      "subcategories": [
-        "Pasta",
-        "Rice",
-        "Noodles",
-        "Quinoa",
-        "Couscous",
-        "Buckwheat",
-        "Barley",
-        "Polenta"
-      ]
-    },
-    {
-      "id":"5",
-      "title": "Canned & Jarred",
-      "icon": "/img/Canned.jpg",
-      "subcategories": [
-        "Canned Soup",
-        "Canned Vegetables",
-        "Canned Fruit",
-        "Pickles & Olives",
-        "Canned Meat",
-        "Sauces & Marinades",
-        "Jams & Jellies",
-        "Honey"
-      ]
-    }
+[
+  {
+    "id": "1",
+    "name": "Fruits & Vegetables",
+    "image": "/img/Fruits.jpg",
+    "items": [
+      { "id": "1", "name": "Fresh Vegetables" },
+      { "id": "1", "name": "Herbs & Seasonings" },
+      { "id": "1", "name": "Fresh Fruits" },
+      { "id": "1", "name": "Organic Fruits & Vegetables" },
+      { "id": "1", "name": "Cuts & Sprouts" },
+      { "id": "1", "name": "Exotic Fruits & Veggies" },
+      { "id": "1", "name": "Flower Bouquets, Bunches" },
+      { "id": "1", "name": "Specialty" }
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Dairy & Eggs",
+    "image": "/img/Dairy.jpg",
+    "items": [
+      { "id": "1", "name": "Milk & Cream" },
+      { "id": "1", "name": "Cheese" },
+      { "id": "1", "name": "Yogurt & Curd" },
+      { "id": "1", "name": "Butter & Margarine" },
+      { "id": "1", "name": "Eggs" },
+      { "id": "1", "name": "Dairy Alternatives" },
+      { "id": "1", "name": "Lassi" },
+      { "id": "1", "name": "Paneer" }
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Bakery & Bread",
+    "image": "/img/Bakery.jpg",
+    "items": [
+      { "id": "1", "name": "Bread" },
+      { "id": "1", "name": "Cakes" },
+      { "id": "1", "name": "Pastries" },
+      { "id": "1", "name": "Cookies" },
+      { "id": "1", "name": "Muffins" },
+      { "id": "1", "name": "Buns & Rolls" },
+      { "id": "1", "name": "Pies" },
+      { "id": "1", "name": "Bagels" }
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Pasta & Grains",
+    "image": "/img/Pasta.jpg",
+    "items": [
+      { "id": "1", "name": "Pasta" },
+      { "id": "1", "name": "Rice" },
+      { "id": "1", "name": "Noodles" },
+      { "id": "1", "name": "Quinoa" },
+      { "id": "1", "name": "Couscous" },
+      { "id": "1", "name": "Buckwheat" },
+      { "id": "1", "name": "Barley" },
+      { "id": "1", "name": "Polenta" }
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Canned & Jarred",
+    "image": "/img/Canned.jpg",
+    "items": [
+      { "id": "1", "name": "Canned Soup" },
+      { "id": "1", "name": "Canned Vegetables" },
+      { "id": "1", "name": "Canned Fruit" },
+      { "id": "1", "name": "Pickles & Olives" },
+      { "id": "1", "name": "Canned Meat" },
+      { "id": "1", "name": "Sauces & Marinades" },
+      { "id": "1", "name": "Jams & Jellies" },
+      { "id": "1", "name": "Honey" }
+    ]
+  }
 ]

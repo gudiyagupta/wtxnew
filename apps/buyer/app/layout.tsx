@@ -1,14 +1,13 @@
 // 'use client';
 
 import { Amplify } from 'aws-amplify';
-import awsExports from 'src/aws-exports';
+// import awsExports from 'src/aws-exports';
+// import '@aws-amplify/ui-react/styles.css';
 
-import '@aws-amplify/ui-react/styles.css';
-
-awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = 'https://buy.worldtradex.com/';
-awsExports.oauth.redirectSignOut = 'https://buy.worldtradex.com/';
-Amplify.configure(awsExports);
+// awsExports.oauth.domain = 'auth.worldtradex.com';
+// awsExports.oauth.redirectSignIn = 'https://buy.worldtradex.com/';
+// awsExports.oauth.redirectSignOut = 'https://buy.worldtradex.com/';
+// Amplify.configure(awsExports);
 
 // if (typeof window !== 'undefined') {
 //   const data: string | null = window.localStorage.getItem('wtx')

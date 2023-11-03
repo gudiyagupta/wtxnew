@@ -221,12 +221,16 @@ type Product @model(subscriptions: null) @searchable @auth(rules: [{ allow: publ
   leadTime: String
   rating: Float
   stock: Int
+  
   sellerId: ID! @index(name: "bySeller")
   seller: Seller @belongsTo(fields: ["sellerId"])
+  
   productCategoryId: ID! @index(name: "byProductCategory")
   productCategory: ProductCategory @belongsTo(fields: ["productCategoryId"])
+  
   productSubCategoryId: ID! @index(name: "byProductSubCategory")
   productSubCategory: ProductSubCategory @belongsTo(fields: ["productSubCategoryId"])
+  
   feedbacks: [ProductFeedback] @hasMany(indexName: "byProduct", fields: ["id"]) 
 }
 

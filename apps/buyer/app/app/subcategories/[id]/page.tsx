@@ -1,13 +1,12 @@
 /* eslint-disable*/
 "use client"
+import { GraphQLQuery } from "@aws-amplify/api";
 import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
 import Card from "apps/buyer/components/card/card";
 import Carousel from "apps/buyer/components/carousel/carousel";
-import data from "../../../../data/product-categories.json"
-import { useEffect, useState } from "react";
 import { API } from "aws-amplify";
-import { GraphQLQuery } from "@aws-amplify/api";
 import { useParams } from 'next/navigation';
+import { useEffect, useState } from "react";
 
 const getProductSubCategory = /* GraphQL */ `query GetProductSubCategory($id: ID!) {
   getProductSubCategory(id: $id) {
@@ -141,17 +140,17 @@ function Id(props: IdProps) {
   useEffect(() => {
     fetchSubCategories()
   }, [])
- const[subcategory,setSubcategory]=useState<any>()
- const[products,setProducts]=useState<any>()
- const param = useParams();
- const Id =param.id
+  const [subcategory, setSubcategory] = useState<any>()
+  const [products, setProducts] = useState<any>()
+  const param = useParams();
+  const Id = param.id
   const fetchSubCategories = async () => {
     try {
       const res = await API.graphql<GraphQLQuery<any>>({
         query: getProductSubCategory,
         variables: { id: Id }
       })
-      console.log("SUBCATEGORY--------------->>>>>>>>>>>>>>",res?.data?.getProductSubCategory?.products?.items)
+      console.log("SUBCATEGORY--------------->>>>>>>>>>>>>>", res?.data?.getProductSubCategory?.products?.items)
       setSubcategory(res?.data?.getProductSubCategory)
       setProducts(res?.data?.getProductSubCategory?.products?.items)
     } catch (error) {
@@ -213,7 +212,7 @@ function Id(props: IdProps) {
                 </div>
               </div>
               <div className="row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2">
-                {products?.map((data:any, index:any) => (
+                {products?.map((data: any, index: any) => (
                   <Card
                     key={index}
                     imageUrl={data?.image}
