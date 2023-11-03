@@ -1,15 +1,18 @@
-'use client';
+import { Metadata } from 'next';
 import Link from 'next/link';
-/* eslint-disable*/
-
-import PublicLayout from '../components/PublicLayout/PublicLayout';
 import SliderLayout from '../components/card/slider-layout/slider-layout';
 import Counter from '../components/counter/counter';
-import SliderData from "../data/slider.json"
-export default async function Index() {
+import Layout from '../components/layout/layout';
+import SliderData from "../data/slider.json";
 
+export const metadata: Metadata = {
+  title: 'WorldTradeX',
+  description: '',
+};
+
+export default async function Index() {
   return (
-    <PublicLayout>
+    <Layout>
       <div className='position-relative'>
         <img src='https://freshcart.codescandy.com/assets/images/slider/slide-1.jpg' style={{ width: '100%', height: '100%' }} />
         <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
@@ -259,6 +262,6 @@ export default async function Index() {
           </div>
         </div>
       </div>
-    </PublicLayout>
+    </Layout>
   );
 }

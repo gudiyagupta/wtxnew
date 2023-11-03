@@ -1,10 +1,10 @@
-/* eslint-disable*/
+import Layout from "apps/buyer/components/layout/layout";
 
 function PrivacyPolicy() {
   return (
-    <div>
-      <h1>Welcome to PrivacyPolicy!</h1>
-    </div>
+    <Layout>
+      <h1>Coming in 2024</h1>
+    </Layout>
   );
 }
 

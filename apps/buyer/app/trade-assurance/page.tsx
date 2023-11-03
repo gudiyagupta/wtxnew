@@ -1,16 +1,18 @@
-'use client';
-/* eslint-disable*/
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout"
 import SliderLayout from "apps/buyer/components/card/slider-layout/slider-layout";
 import Counter from "apps/buyer/components/counter/counter";
-import SliderData from "../../data/slider.json"
-import { url } from "inspector";
+import Layout from "apps/buyer/components/layout/layout";
+import { Metadata } from "next";
 import Link from "next/link";
+import SliderData from "../../data/slider.json";
 
+export const metadata: Metadata = {
+  title: 'Trade Assurance - WorldTradeX',
+  description: '',
+};
 
 function TradeAssurance() {
   return (
-    <PublicLayout>
+    <Layout>
       <div className="position-relative">
         <img src="https://s.alicdn.com/@img/imgextra/i1/O1CN01I96Ugt1mIuFYWS4N0_!!6000000004932-0-tps-3840-1360.jpg" className="w-100" />
         <div className="position-absolute" style={{ top: "40%", left: "40%", transform: 'translate(-40%, -30%)' }}>
@@ -86,7 +88,7 @@ function TradeAssurance() {
           </h1>
           <div className="row mt-8">
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -94,7 +96,7 @@ function TradeAssurance() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -102,7 +104,7 @@ function TradeAssurance() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -110,7 +112,7 @@ function TradeAssurance() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -219,7 +221,7 @@ function TradeAssurance() {
         <div className="container text-center py-12">
           <div className="row">
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -228,7 +230,7 @@ function TradeAssurance() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -237,7 +239,7 @@ function TradeAssurance() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -246,7 +248,7 @@ function TradeAssurance() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/trade-assurance-fill.png" width={70} />
                 </div>
@@ -257,8 +259,7 @@ function TradeAssurance() {
           </div>
         </div>
       </div>
-    </PublicLayout>
-
+    </Layout>
   );
 }
 

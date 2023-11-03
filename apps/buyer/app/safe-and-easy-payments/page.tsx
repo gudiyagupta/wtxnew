@@ -1,12 +1,15 @@
-/* eslint-disable*/
-"use client"
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
+import Layout from "apps/buyer/components/layout/layout";
 import Link from "next/link";
+import { Metadata } from 'next';
 
+export const metadata: Metadata = {
+  title: 'Safe and Easy Payments - WorldTradeX',
+  description: '',
+};
 
 function SafeAndEasyPayments() {
   return (
-    <PublicLayout>
+    <Layout>
       <div className="position-relative">
         <img src="https://s.alicdn.com/@img/imgextra/i2/O1CN01jRIyKo21SiyaabZgZ_!!6000000006984-0-tps-3840-800.jpg" className="w-100" />
         <div className="position-absolute" style={{ top: "35%", left: "26%", transform: 'translate(-40%, -2%)' }}>
@@ -70,26 +73,26 @@ function SafeAndEasyPayments() {
             </div>
             <div>
               <div className="title"><h3>Pay using your preferred payment method and currency</h3></div>
-              <img className="mt-5"  src="/img/wtx-img.png" style={{ width: "100%" }} />
+              <img className="mt-5" src="/img/wtx-img.png" style={{ width: "100%" }} />
             </div>
           </div>
-       
+
         </div>
       </div>
       <div className="container-fluid bg-dark mt-12">
         <div className="container text-center py-12">
           <div className="row">
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/Terms-Conditions.png" width={70} />
                 </div>
                 <h3 className="mt-5">Terms & Conditions</h3>
-                <Link href="/" className="text-primary"><u>Read</u></Link>
+                <a href="/terms" className="text-primary"><u>Read</u></a>
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/Trade-assurance-guide.png" width={70} />
                 </div>
@@ -98,7 +101,7 @@ function SafeAndEasyPayments() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/Customer-Service.png" width={70} />
                 </div>
@@ -107,7 +110,7 @@ function SafeAndEasyPayments() {
               </div>
             </div>
             <div className="col-lg-3">
-              <div className="card p-8" style={{minHeight:"220px"}}>
+              <div className="card p-8" style={{ minHeight: "220px" }}>
                 <div className="text-center">
                   <img src="/img/Video-tutorials.png" width={70} />
                 </div>
@@ -118,7 +121,7 @@ function SafeAndEasyPayments() {
           </div>
         </div>
       </div>
-    </PublicLayout>
+    </Layout>
   );
 }
 

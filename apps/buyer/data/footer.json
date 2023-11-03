@@ -1,53 +1,50 @@
-
-
-   [
-    {
-      "title": "Get Support",
-      "links": [
-        { "text": "Help Center", "url": "#!" },
-        { "text": "Live Chat", "url": "#!" },
-        { "text": "Check Order Status", "url": "#!" },
-        { "text": "Refund", "url": "#!" }
-      ]
-    },
-    {
-      "title": "Trade Assurance",
-      "links": [
-        { "text": "Safe and easy payments", "url": "#!" },
-        { "text": "Money-back policy", "url": "#!" },
-        { "text": "On time shipping", "url": "#!" },
-        { "text": "After-sales protections", "url": "#!" },
-        { "text": "Product monitoring services", "url": "#!" }
-      ]
-    },
-    {
-      "title": "Source on WorldTradeX",
-      "links": [
-        { "text": "Request for quotation", "url": "#!" },
-        { "text": "Membership program", "url": "#!" },
-        { "text": "WorldTradeX Logistics", "url": "#!" },
-        { "text": "Sales tax and VAT", "url": "#!" },
-        { "text": "WorldTradeX Reads", "url": "#!" }
-      ]
-    },
-    {
-      "title": "Sell on WorldTradeX",
-      "links": [
-        { "text": "Start Selling", "url": "#!" },
-        { "text": "Seller Central", "url": "#!" },
-        { "text": "Become a Verified Supplier", "url": "#!" },
-        { "text": "Partnerships", "url": "#!" },
-        { "text": "Download the app for suppliers", "url": "#!" }
-      ]
-    },
-    {
-      "title": "Get to know us",
-      "links": [
-        { "text": "About WorldTradeX", "url": "#!" },
-        { "text": "Corporate responsibility", "url": "#!" },
-        { "text": "News center", "url": "#!" },
-        { "text": "Careers", "url": "#!" }
-      ]
-    }
-  ]
-
+[
+  {
+    "title": "Get Support",
+    "links": [
+      { "text": "Help Center", "url": "/help-center" },
+      { "text": "Live Chat", "url": "#!" },
+      { "text": "Check Order Status", "url": "#!" },
+      { "text": "Refund", "url": "#!" }
+    ]
+  },
+  {
+    "title": "Trade Assurance",
+    "links": [
+      { "text": "Safe and easy payments", "url": "/safe-and-easy-payments" },
+      { "text": "Money-back policy", "url": "/money-back-policy" },
+      { "text": "On time shipping", "url": "/shipping-and-logisitcs" },
+      { "text": "After-sales protections", "url": "/after-sales-protection" },
+      { "text": "Product monitoring services", "url": "#!" }
+    ]
+  },
+  {
+    "title": "Source on WorldTradeX",
+    "links": [
+      { "text": "Request for quotation", "url": "#!" },
+      { "text": "Membership program", "url": "#!" },
+      { "text": "WorldTradeX Logistics", "url": "#!" },
+      { "text": "Sales tax and VAT", "url": "#!" },
+      { "text": "WorldTradeX Reads", "url": "#!" }
+    ]
+  },
+  {
+    "title": "Sell on WorldTradeX",
+    "links": [
+      { "text": "Start Selling", "url": "#!" },
+      { "text": "Seller Central", "url": "#!" },
+      { "text": "Become a Verified Supplier", "url": "#!" },
+      { "text": "Partnerships", "url": "#!" },
+      { "text": "Download the app for suppliers", "url": "#!" }
+    ]
+  },
+  {
+    "title": "Get to know us",
+    "links": [
+      { "text": "About WorldTradeX", "url": "#!" },
+      { "text": "Corporate responsibility", "url": "#!" },
+      { "text": "News center", "url": "#!" },
+      { "text": "Careers", "url": "#!" }
+    ]
+  }
+]

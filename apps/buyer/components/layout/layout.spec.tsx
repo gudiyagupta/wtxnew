@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import Header from './PublicHeader';
+import Layout from './layout';
 
-describe('Header', () => {
+describe('Layout', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<Header />);
+    const { baseElement } = render(<Layout />);
     expect(baseElement).toBeTruthy();
   });
 });

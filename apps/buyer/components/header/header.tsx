@@ -1,15 +1,15 @@
 'use client';
 /* eslint-disable*/
-import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { Modal, Spinner } from '@wtx/shared/ui'
+import { GraphQLQuery } from '@aws-amplify/api';
 import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
-import { API, Auth } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { useDispatch } from 'react-redux';
 import { storeUser } from '@wtx/helper';
+import { Modal, Spinner } from '@wtx/shared/ui';
+import { API, Auth } from 'aws-amplify';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 
 
 const onboarding = require('../../data/onboarding.json')
@@ -59,7 +59,7 @@ interface createBuyerUserProps {
 
 
 //QUERIES END
-function PublicHeader() {
+function Header() {
   const router = useRouter();
   const dispatch = useDispatch()
   const [onboardingCounter, setOnboardingCounter] = useState(0)
@@ -83,7 +83,7 @@ function PublicHeader() {
     setCartItem(JSON.parse(cartItemString));
   }, []);
 
-  
+
   useEffect(() => {
 
     const checkUser = async () => {
@@ -223,7 +223,7 @@ function PublicHeader() {
       setAuth(false)
       // Additional asynchronous operations can go here
     } catch (error) {
-console.log(error);
+      console.log(error);
 
     }
   }
@@ -241,9 +241,9 @@ console.log(error);
             <div className="row w-100 align-items-center gx-3">
               <div className="col-xl-8 col-lg-8">
                 <div className="d-flex align-items-center">
-                  <Link className="navbar-brand d-none d-lg-block" href="/">
+                  <a className="navbar-brand d-none d-lg-block" href="/">
                     <img src="/img/wtx-logo.png" alt="WTX Logo" width={180} />
-                  </Link>
+                  </a>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
                     <form action="#">
                       <div className="input-group ">
@@ -262,13 +262,8 @@ console.log(error);
                 </div>
               </div>
               <div className="col-xl-4 col-lg-4 d-flex align-items-center justify-content-end">
-              <div className="list-inline-item me-9">
-                  <Link className="text-muted position-relative " href="/app/chat" role="button" aria-controls="offcanvasRight">
-                  <b><i className="bi bi-chat-left-text" style={{fontSize:"1.5rem"}}></i></b>
-                  </Link>
-                </div>
                 <div className="list-inline-item me-9">
-                  <Link className="text-muted position-relative " href="/app/cart" role="button" aria-controls="offcanvasRight">
+                  <a className="text-muted position-relative " href="/app/cart" role="button" aria-controls="offcanvasRight">
                     <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-shopping-bag">
                       <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                       <line x1={3} y1={6} x2={21} y2={6} />
@@ -278,11 +273,11 @@ console.log(error);
                       {cartItem?.length}
                       <span className="visually-hidden">unread messages</span>
                     </span>
-                  </Link>
+                  </a>
                 </div>
                 <div className="btn-hover-box me-4">
                   {
-                    auth?
+                    auth ?
                       (<div className="list-inline-item me-5">
                         <a href="#!" className="text-muted">
                           <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-user">
@@ -305,7 +300,7 @@ console.log(error);
                         :
                         <Modal open={signInModal} setIsOpen={setSignInModal} button={<button className="btn btn-dark mt-2" style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }} >Sign In</button>}>
                           <h2>Sign In</h2>
-                          <Authenticator initialState='signIn'>
+                          {/* <Authenticator initialState='signIn'>
                             {({ signOut, user }) => {
                               if (user) {
                                 dispatch(storeUser(user?.attributes))
@@ -318,7 +313,7 @@ console.log(error);
                                 </main>
                               </>
                             }}
-                          </Authenticator>
+                          </Authenticator> */}
                         </Modal>
                       }
                     </div>
@@ -739,7 +734,7 @@ console.log(error);
   );
 }
 
-export default PublicHeader;
+export default Header;
 
 // QUERIES START
 const searchProductCategories = /* GraphQL */ `

@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import Footer from './PublicFooter';
+import Header from './header';
 
-describe('Footer', () => {
+describe('Header', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<Footer />);
+    const { baseElement } = render(<Header />);
     expect(baseElement).toBeTruthy();
   });
 });

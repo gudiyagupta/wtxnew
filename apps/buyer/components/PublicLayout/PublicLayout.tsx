@@ -1,11 +1,9 @@
 'use client';
-import { Toaster } from 'react-hot-toast';
-/* eslint-disable*/
-import Footer from '../PublicFooter/PublicFooter';
-import Header from '../PublicHeader/PublicHeader';
-import { ToastContainer} from 'react-toastify';
 
-
+import store from 'libs/helper/src/lib/store';
+import { Provider } from 'react-redux';
+import Footer from '../footer/footer';
+import Header from '../header/header';
 
 
 export interface PublicLayoutProps {
@@ -15,17 +13,17 @@ export interface PublicLayoutProps {
 function PublicLayout(props: PublicLayoutProps) {
   return (
     <div>
-      <Header />
-      <div className='main'>
-        <main className='buyer-main'>
-          <section className='container-fluid'>
-            <Toaster position="top-right"
-              reverseOrder={false} />
-            {props.children}
-          </section>
-        </main>
+      <Provider store={store}>
+        <Header />
+        <div className='main'>
+          <main className='buyer-main'>
+            <section className='container-fluid'>
+              {props.children}
+            </section>
+          </main>
+        </div>
         <Footer />
-      </div>
+      </Provider>
     </div>
   );
 }
