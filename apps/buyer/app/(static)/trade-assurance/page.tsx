@@ -3,7 +3,7 @@ import Counter from "apps/buyer/components/counter/counter";
 import Layout from "apps/buyer/components/layout/layout";
 import { Metadata } from "next";
 import Link from "next/link";
-import SliderData from "../../data/slider.json";
+import SliderData from "../../../data/slider.json";
 
 export const metadata: Metadata = {
   title: 'Trade Assurance - WorldTradeX',

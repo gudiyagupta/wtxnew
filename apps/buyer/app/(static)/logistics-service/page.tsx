@@ -2,7 +2,7 @@
 /* eslint-disable */
 import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
 import LogCard from "apps/buyer/components/log-card/log-card";
-import data from '../../public/data/logisticscard.json'
+import data from '../../../public/data/logisticscard.json'
 
 function LogisticsService() {
   return (

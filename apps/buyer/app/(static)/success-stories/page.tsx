@@ -2,7 +2,7 @@
 /* eslint-disable*/
 
 import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-import data from "../../data/success-stories.json"
+import data from "../../../data/success-stories.json"
 import SuccessCard from "apps/buyer/components/success-card/success-card";
 function SuccessStories() {
   return (

@@ -1,12 +1,11 @@
-'use client';
 /* eslint-disable*/
+
 import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
 import Card from "apps/buyer/components/card/card";
 import Carousel from "apps/buyer/components/carousel/carousel";
-import data from "../../data/product-categories.json"
-import categories from "../../data/categories.json"
-import Link from "next/link";
-function ProductCategories() {
+import data from "../../../data/product-subcategories.json"
+
+function ProductSubcategories() {
   return (
     <PublicLayout>
       <div className=" mt-8 mb-lg-14 mb-8">
@@ -19,41 +18,14 @@ function ProductCategories() {
                   <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
                 </div>
                 <div className="offcanvas-body ps-lg-2 pt-lg-0">
-                  <div className="mb-8">
-                    <h5 className="mb-3">Categories</h5>
-                    <ul className="nav nav-category" id="categoryCollapseMenu">
-                      {categories.map((data) =>
-                      (
-                        <li className="nav-item border-bottom w-100 "><Link href="/product-categories" className="nav-link collapsed text-primary" data-bs-toggle="collapse" data-bs-target={`#${data.id}`} aria-expanded="false" aria-controls="categoryFlushOne">{data.title}<i className="feather-icon icon-chevron-right" /></Link>
-                          {
-                            data?.subcategories?.map((sub) =>
-                            (
-                              <div id={data.id} className="accordion-collapse collapse" data-bs-parent="#categoryCollapseMenu" style={{}}>
-                                <div>
-                                  <ul className="nav flex-column ms-3">
-                                    <li className="nav-item text-primary"><Link href="/product-subcategories" className="nav-link text-primary">{sub}</Link></li>
-                                  </ul>
-                                </div>
-                              </div>
-                            ))
-                          }
-                        </li>
-                      ))
-                      }
-                    </ul>
-                  </div>
+                 
                   <div className="mb-8 position-relative">
-                    {/* Banner Design */}
-                    {/* Banner Content */}
                     <div className="position-absolute p-5 py-8">
                       <h3 className="mb-0">Fresh Fruits </h3>
                       <p>Get Upto 25% Off</p>
                       <a href="#" className="btn btn-dark">Shop Now<i className="feather-icon icon-arrow-right ms-1" /></a>
                     </div>
-                    {/* Banner Content */}
-                    {/* Banner Image */}
-                    {/* img */}<img src="https://freshcart.codescandy.com/assets/images/banner/assortment-citrus-fruits.png" className="img-fluid rounded " />
-                    {/* Banner Image */}
+                    <img src="https://freshcart.codescandy.com/assets/images/banner/assortment-citrus-fruits.png" className="img-fluid rounded " />
                   </div>
                 </div>
               </div>
@@ -132,4 +104,4 @@ function ProductCategories() {
   );
 }
 
-export default ProductCategories;
+export default ProductSubcategories;

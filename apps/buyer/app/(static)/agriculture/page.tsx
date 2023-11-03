@@ -1,12 +1,12 @@
 "use client"
 /* eslint-disable-next-line */
-import PublicLayout from '../../components/PublicLayout/PublicLayout';
-import Carousel from '../../components/carousel/carousel';
-import Card from '../../components/card/card';
+import PublicLayout from '../../../components/PublicLayout/PublicLayout';
+import Carousel from '../../../components/carousel/carousel';
+import Card from '../../../components/card/card';
 import { SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/pagination';
-import CardCarousel from '../../components/card-carousel/card-carousel';
+import CardCarousel from '../../../components/card-carousel/card-carousel';
 
 
 function Agriculture() {

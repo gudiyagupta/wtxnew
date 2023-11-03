@@ -2,7 +2,7 @@
 'use client';
 import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
 import BlogCard from "apps/buyer/components/blog-card/blog-card";
-import data from "../../data/blog.json"
+import data from "../../../data/blog.json"
 
 function Blogs() {
   return (
