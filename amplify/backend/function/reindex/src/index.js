@@ -1,9 +1,9 @@
 /* Amplify Params - DO NOT EDIT
-	API_BACKEND_GRAPHQLAPIENDPOINTOUTPUT
-	API_BACKEND_GRAPHQLAPIIDOUTPUT
-	API_BACKEND_GRAPHQLAPIKEYOUTPUT
-	ENV
-	REGION
+    API_BACKEND_GRAPHQLAPIENDPOINTOUTPUT
+    API_BACKEND_GRAPHQLAPIIDOUTPUT
+    API_BACKEND_GRAPHQLAPIKEYOUTPUT
+    ENV
+    REGION
 Amplify Params - DO NOT EDIT */
 
 const axios = require('axios');
@@ -78,23 +78,23 @@ const updateEntity = async (name, item) => {
 exports.handler = async (event) => {
     console.log(`EVENT: ${JSON.stringify(event)}`);
 
-     await indexEntity('Product', 'Products')
+    // await indexEntity('Product', 'Products')
     // await indexEntity('Buyer', 'Buyers')
     // await indexEntity('Order', 'Orders')
     // await indexEntity('Seller', 'Sellers')
 
     // await indexEntity('User', 'Users')
-    // await indexEntity('ProductCategory', 'ProductCategories')
+    await indexEntity('ProductCategory', 'ProductCategories')
     // await indexEntity('ProductFeedback', 'ProductFeedbacks')
-    // await indexEntity('ProductSubCategory', 'ProductSubCategories')
+    await indexEntity('ProductSubCategory', 'ProductSubCategories')
 
     return {
         statusCode: 200,
-    //  Uncomment below to enable CORS requests
-    //  headers: {
-    //      "Access-Control-Allow-Origin": "*",
-    //      "Access-Control-Allow-Headers": "*"
-    //  },
+        //  Uncomment below to enable CORS requests
+        //  headers: {
+        //      "Access-Control-Allow-Origin": "*",
+        //      "Access-Control-Allow-Headers": "*"
+        //  },
         body: JSON.stringify('Hello from Lambda!'),
     };
 };
