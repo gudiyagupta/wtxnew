@@ -1,12 +1,16 @@
-"use client"
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-
 /* eslint-disable*/
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Outside Suppliers - WorldTradeX',
+  description: '',
+};
  function OutsideSuppliers() {
   return (
-    <PublicLayout>
+    <Layout>
       <h1>Welcome to OutsideSuppliers!</h1>
-    </PublicLayout>
+    </Layout>
 
 
   );

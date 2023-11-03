@@ -1,13 +1,16 @@
-'use client';
 /* eslint-disable-next-line */
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-
+export const metadata: Metadata = {
+  title: 'Letter Of Credit - WorldTradeX',
+  description: '',
+};
 function LetterOfCredit() {
   return (
-    <PublicLayout>
+    <Layout>
       <h1>Welcome to LetterOfCredit!</h1>
-    </PublicLayout>
+    </Layout>
   );
 }
 

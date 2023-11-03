@@ -1,14 +1,17 @@
-"use client"
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-
 /* eslint-disable*/
-interface TopRankingProps {}
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
-function TopRanking(props: TopRankingProps) {
+export const metadata: Metadata = {
+  title: 'Top Ranking - WorldTradeX',
+  description: '',
+};
+
+function TopRanking() {
   return (
-   <PublicLayout>
+   <Layout>
    <h1>Welcome to TopRanking!</h1>
-   </PublicLayout> 
+   </Layout> 
    
    
   );

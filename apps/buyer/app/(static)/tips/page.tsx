@@ -1,15 +1,18 @@
-"use client"
 /* eslint-disable-next-line */
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-
+export const metadata: Metadata = {
+  title: 'Tips - WorldTradeX',
+  description: '',
+};
 
 function Tips() {
   return (
     <div>
-      <PublicLayout>
+      <Layout>
         <h1>Welcome to Tips!</h1>
-      </PublicLayout>
+      </Layout>
 
     </div>
   );

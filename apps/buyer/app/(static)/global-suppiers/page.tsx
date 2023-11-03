@@ -1,13 +1,17 @@
 /* eslint-disable-next-line */
-'use client';
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
+export const metadata: Metadata = {
+  title: 'Global Suppiers - WorldTradeX',
+  description: '',
+};
 
 function GlobalSuppiers() {
   return (
-      <PublicLayout>
+      <Layout>
       <h1>Welcome to GlobalSuppiers!</h1>
-      </PublicLayout>
+      </Layout>
   );
 }
 

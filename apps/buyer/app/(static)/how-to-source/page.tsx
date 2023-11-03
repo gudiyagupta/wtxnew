@@ -1,12 +1,16 @@
 /* eslint-disable-next-line */
-'use client';
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
+export const metadata: Metadata = {
+  title: 'How To Source - WorldTradeX',
+  description: '',
+};
 function HowToSource() {
   return (
-<PublicLayout>
-<h1>Welcome to HowToSource!</h1>
-</PublicLayout>
+    <Layout>
+      <h1>Welcome to HowToSource!</h1>
+    </Layout>
   );
 }
 

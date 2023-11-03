@@ -1,13 +1,17 @@
-"use client"
 /* eslint-disable*/
 
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
+export const metadata: Metadata = {
+  title: 'Overview - WorldTradeX',
+  description: '',
+};
 function Overview() {
   return (
-    <PublicLayout>
+    <Layout>
       <h1>Welcome to Overview!</h1>
-    </PublicLayout>
+    </Layout>
 
   );
 }

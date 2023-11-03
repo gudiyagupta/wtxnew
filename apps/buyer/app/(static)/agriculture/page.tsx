@@ -1,14 +1,17 @@
-"use client"
 /* eslint-disable-next-line */
-import PublicLayout from '../../../components/PublicLayout/PublicLayout';
+import Layout from 'apps/buyer/components/layout/layout';
 import Carousel from '../../../components/carousel/carousel';
 import Card from '../../../components/card/card';
 import { SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import CardCarousel from '../../../components/card-carousel/card-carousel';
+import { Metadata } from 'next';
 
-
+export const metadata: Metadata = {
+  title: 'Agriculture - WorldTradeX',
+  description: '',
+};
 function Agriculture() {
   interface CardData {
     id: number;
@@ -26,111 +29,111 @@ function Agriculture() {
   const popularProducts: CardData[] = [
     {
       id: 1,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg",
-      category: "Snack & Munchies",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-1.jpg',
+      category: 'Snack & Munchies',
       title: "Haldiram's Sev Bhujia",
       rating: 4.5,
       price: 18,
-      badgeText: "Sale",
-      url:"/products/1",
+      badgeText: 'Sale',
+      url:'/products/1',
     },
     {
       id: 2,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg",
-      category: "Bakery & Biscuits",
-      title: "NutriChoice Digestive",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg',
+      category: 'Bakery & Biscuits',
+      title: 'NutriChoice Digestive',
       rating: 4.5,
       price: 24,
-      discount: "30%",
-      url:"/products/1"
+      discount: '30%',
+      url:'/products/1'
     },
     {
       id: 3,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg",
-      category: "Bakery & Biscuits",
-      title: "Cadbury 5 Star Chocolate",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-3.jpg',
+      category: 'Bakery & Biscuits',
+      title: 'Cadbury 5 Star Chocolate',
       rating: 5,
       priceRange: '$32 - $42',
-      url:"/products/1"
+      url:'/products/1'
     },
     {
       id: 4,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-4.jpg",
-      category: "Snack & Munchies",
-      title: "Onion Flavour Potato",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-4.jpg',
+      category: 'Snack & Munchies',
+      title: 'Onion Flavour Potato',
       rating: 3.5,
       price: 3,
-      badgeText: "Hot",
-      url:"/products/1"
+      badgeText: 'Hot',
+      url:'/products/1'
     },
     {
       id: 5,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-5.jpg",
-      category: "Instant Food",
-      title: "Salted Instant Popcorn",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-5.jpg',
+      category: 'Instant Food',
+      title: 'Salted Instant Popcorn',
       rating: 4.5,
       priceRange: '$13 - $18',
-      url:"/products/1",
+      url:'/products/1',
     },
     {
       id: 6,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-6.jpg",
-      category: "Dairy, Bread & Eggs",
-      title: "Blueberry Greek Yogurt",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-6.jpg',
+      category: 'Dairy, Bread & Eggs',
+      title: 'Blueberry Greek Yogurt',
       rating: 4.5,
       price: 18,
-      badgeText: "Sale",
-      discount: "25%",
-      url:"/products/1"
+      badgeText: 'Sale',
+      discount: '25%',
+      url:'/products/1'
     },
     {
       id: 7,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-8.jpg",
-      category: "Instant Food",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-8.jpg',
+      category: 'Instant Food',
       title: "Kellogg's Original Cereals",
       rating: 4,
       price: 32,
-      url:"/products/1",
+      url:'/products/1',
     },
     {
       id: 8,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-9.jpg",
-      category: "Snack & Munchies",
-      title: "Slurrp Millet Chocolate",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-9.jpg',
+      category: 'Snack & Munchies',
+      title: 'Slurrp Millet Chocolate',
       rating: 4.5,
       price: 3,
-      url:"/products/1",
+      url:'/products/1',
     },
     {
       id: 9,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-10.jpg",
-      category: "Dairy, Bread & Eggs",
-      title: "Amul Butter - 500 g",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-10.jpg',
+      category: 'Dairy, Bread & Eggs',
+      title: 'Amul Butter - 500 g',
       rating: 3.5,
       price: 13,
-      url:"/products/1"
+      url:'/products/1'
     },
     {
       id: 10,
-      imageUrl: "https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg",
-      category: "Bakery & Biscuits",
-      title: "NutriChoice Digestive",
+      imageUrl: 'https://freshcart.codescandy.com/assets/images/products/product-img-2.jpg',
+      category: 'Bakery & Biscuits',
+      title: 'NutriChoice Digestive',
       rating: 4.5,
       price: 24,
-      discount: "30%",
-      url:"/products/1",
+      discount: '30%',
+      url:'/products/1',
     },
   ];
   return (
-    <PublicLayout>
+    <Layout>
     <Carousel />
     {/* Trending product starts */}
-    <div className="row my-5 d-flex">
-      <div className="col-sm-6 mb-3 mb-sm-0">
-        <div className="card">
-          <div className="card-body">
-            <CardCarousel title="New Arrivals">
-              <div className="d-flex gap-1">
+    <div className='row my-5 d-flex'>
+      <div className='col-sm-6 mb-3 mb-sm-0'>
+        <div className='card'>
+          <div className='card-body'>
+            <CardCarousel title='New Arrivals'>
+              <div className='d-flex gap-1'>
                 {popularProducts.map((data, index) => (
                   <SwiperSlide key={data.id}>
                     <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
@@ -142,11 +145,11 @@ function Agriculture() {
         </div>
       </div>
 
-      <div className="col-sm-6">
-        <div className="card">
-          <div className="card-body">
-            <CardCarousel title="Top Ranking Products">
-              <div className="d-flex gap-1">
+      <div className='col-sm-6'>
+        <div className='card'>
+          <div className='card-body'>
+            <CardCarousel title='Top Ranking Products'>
+              <div className='d-flex gap-1'>
                 {popularProducts.map((data, index) => (
                   <SwiperSlide key={data.id}>
                     <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
@@ -161,7 +164,7 @@ function Agriculture() {
     </div>
     {/* Trending product ends */}
 
-    <CardCarousel title="Trending">
+    <CardCarousel title='Trending'>
       {popularProducts?.map((data: any) => (
         <SwiperSlide key={data.id}>
           <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
@@ -171,13 +174,13 @@ function Agriculture() {
 
 
     {/* Popular product starts */}
-    <div style={{ margin: "4rem 0 4rem 0" }}>
-      <div className="row" >
-        <div className="col-12 mb-6">
-          <h3 className="mb-0">Popular Products</h3>
+    <div style={{ margin: '4rem 0 4rem 0' }}>
+      <div className='row' >
+        <div className='col-12 mb-6'>
+          <h3 className='mb-0'>Popular Products</h3>
         </div>
       </div>
-      <div className="row g-4 row-cols-lg-5 row-cols-2 row-cols-md-3">
+      <div className='row g-4 row-cols-lg-5 row-cols-2 row-cols-md-3'>
         {popularProducts.map((data, index) => (
           <Card
             key={data.id}
@@ -196,7 +199,7 @@ function Agriculture() {
     </div>
     {/* Popular product ends */}
 
-  </PublicLayout>
+  </Layout>
   );
 }
 

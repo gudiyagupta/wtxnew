@@ -1,14 +1,18 @@
-"use client"
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-
 /* eslint-disable-next-line */
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Sample Centers - WorldTradeX',
+  description: '',
+};
 
 function SampleCenters() {
   return (
     <div>
-      <PublicLayout>
+      <Layout>
       <h1>Welcome to SampleCenters!</h1>
-      </PublicLayout>
+      </Layout>
      
     </div>
   );

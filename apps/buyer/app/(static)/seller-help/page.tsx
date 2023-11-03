@@ -1,13 +1,16 @@
-"use client"
 /* eslint-disable*/
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-
+export const metadata: Metadata = {
+  title: 'Seller Help - WorldTradeX',
+  description: '',
+};
 function SellerHelp() {
   return (
-    <PublicLayout>
+    <Layout>
      <h1>Welcome to SellerHelp!</h1>
-    </PublicLayout>
+    </Layout>
   );
 }
 

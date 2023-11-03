@@ -1,14 +1,17 @@
-"use client"
 /* eslint-disable-next-line */
+import Layout from 'apps/buyer/components/layout/layout';
+import { Metadata } from 'next';
 
-import PublicLayout from "apps/buyer/components/PublicLayout/PublicLayout";
-
+export const metadata: Metadata = {
+  title: 'Live - WorldTradeX',
+  description: '',
+};
 
 function Live() {
   return (
-    <PublicLayout>
+    <Layout>
       <h1>Welcome to Live!</h1>
-    </PublicLayout>
+    </Layout>
 
 
   );
