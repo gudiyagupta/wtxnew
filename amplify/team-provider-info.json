@@ -12,16 +12,12 @@
       "AmplifyAppId": "d26qfm4snpx2mv"
     },
     "categories": {
-      "api": {
-        "backend": {}
-      },
-      "auth": {
-        "backend7d2e3765": {}
-      },
       "function": {
-        "reindex": {
+        "sendToAlgolia": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/reindex-514c397353367735796f-build.zip"
+          "s3Key": "amplify-builds/sendToAlgolia-4e445648533253467a49-build.zip",
+          "algoliaAppId": "3F1EKTQZV9",
+          "algoliaApiKey": "b555c6a0a4229fc9e1a45c276e0bf24a"
         },
         "buyerApproveRejectEmail": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
@@ -34,6 +30,10 @@
         "registerUserDeviceForPushNotification": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
           "s3Key": "amplify-builds/registerUserDeviceForPushNotification-4e35626a574c6d49364a-build.zip"
+        },
+        "reindex": {
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/reindex-514c397353367735796f-build.zip"
         },
         "sellerApproveRejectEmail": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
@@ -90,13 +90,13 @@
         "uploadEmailTemplateToSES": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
           "s3Key": "amplify-builds/uploadEmailTemplateToSES-4e585837767256365848-build.zip"
-        },
-        "sendToAlgolia": {
-          "algoliaAppId": "9ZATEK0QI5",
-          "algoliaApiKey": "c026db583b1df49c561cbefac2a24f1c",
-          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendToAlgolia-2b325a6a396a46436c79-build.zip"
         }
+      },
+      "api": {
+        "backend": {}
+      },
+      "auth": {
+        "backend7d2e3765": {}
       },
       "storage": {
         "storage": {}
