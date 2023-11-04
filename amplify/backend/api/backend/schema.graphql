@@ -79,6 +79,7 @@ type ProductCategory @model(subscriptions: null) @searchable @auth(rules: [{ all
   name: String
   image: AWSURL
   active: Boolean
+  sort: Int
   productSubCategories: [ProductSubCategory] @hasMany(indexName: "byProductCategory", fields: ["id"])
   products: [Product] @hasMany(indexName: "byProductCategory", fields: ["id"])
 }
@@ -88,6 +89,7 @@ type ProductSubCategory @model(subscriptions: null) @searchable @auth(rules: [{ 
   name: String
   image: AWSURL
   active: Boolean
+  sort: Int
   productCategoryId: ID! @index(name: "byProductCategory")
   productCategory: ProductCategory @belongsTo(fields: ["productCategoryId"])
   products: [Product] @hasMany(indexName: "byProductSubCategory", fields: ["id"])
@@ -202,6 +204,7 @@ type Seller @model(subscriptions: null) @searchable @auth(rules: [{ allow: publi
 
 type Product @model(subscriptions: null) @searchable @auth(rules: [{ allow: public }]) {
   id: ID!
+  code: String
   name: String
   description: String
   image: AWSURL

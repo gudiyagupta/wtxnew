@@ -1,12 +1,12 @@
 'use client';
 
-import PublicLayout from '../components/public-layout/public-layout';
+import layout/layout from '../components/public-layout/public-layout';
 import SliderLayout from '../components/slider-layout/slider-layout';
 import SliderData from '../data/sliderData.json'
 
 export default async function Index() {
   return (
-    <PublicLayout>
+    <layout/layout>
       <>
         <div className='bg-light'>
           <div className='pt-4 pb-5'>
@@ -142,6 +142,6 @@ export default async function Index() {
           </div>
         </div>
       </>
-    </PublicLayout>
+    </layout/layout>
   );
 }

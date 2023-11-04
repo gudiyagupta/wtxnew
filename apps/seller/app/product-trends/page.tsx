@@ -1,10 +1,10 @@
-import PublicLayout from "apps/seller/components/public-layout/public-layout"
+import layout/layout from "apps/seller/components/public-layout/public-layout"
 
 const ProductTrends = () => {
     return (
-        <PublicLayout>
+        <layout/layout>
             <h1>Welcome to ProductTrends</h1>
-        </PublicLayout>
+        </layout/layout>
     )
 }
 

@@ -1,5 +1,5 @@
 "use client"
-import Layout from 'apps/buyer/components/PublicLayout/PublicLayout'
+import Layout from 'apps/buyer/components/layout/layout'
 import './page.css'
 import { useRouter } from 'next/navigation';
 

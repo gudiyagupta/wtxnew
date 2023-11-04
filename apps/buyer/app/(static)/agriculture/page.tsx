@@ -1,17 +1,17 @@
+"use client";
+
 /* eslint-disable-next-line */
 import Layout from 'apps/buyer/components/layout/layout';
 import Carousel from '../../../components/carousel/carousel';
-import Card from '../../../components/card/card';
-import { SwiperSlide } from 'swiper/react';
+// import Card from '../../../components/product-card/product-card';
 import 'swiper/css';
 import 'swiper/css/pagination';
-import CardCarousel from '../../../components/card-carousel/card-carousel';
-import { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Agriculture - WorldTradeX',
-  description: '',
-};
+// export const metadata: Metadata = {
+//   title: 'Agriculture - WorldTradeX',
+//   description: '',
+// };
+
 function Agriculture() {
   interface CardData {
     id: number;
@@ -24,7 +24,7 @@ function Agriculture() {
     discount?: string;
     badgeText?: string;
     priceRange?: string;
-    url?:string;
+    url?: string;
   }
   const popularProducts: CardData[] = [
     {
@@ -35,7 +35,7 @@ function Agriculture() {
       rating: 4.5,
       price: 18,
       badgeText: 'Sale',
-      url:'/products/1',
+      url: '/products/1',
     },
     {
       id: 2,
@@ -45,7 +45,7 @@ function Agriculture() {
       rating: 4.5,
       price: 24,
       discount: '30%',
-      url:'/products/1'
+      url: '/products/1'
     },
     {
       id: 3,
@@ -54,7 +54,7 @@ function Agriculture() {
       title: 'Cadbury 5 Star Chocolate',
       rating: 5,
       priceRange: '$32 - $42',
-      url:'/products/1'
+      url: '/products/1'
     },
     {
       id: 4,
@@ -64,7 +64,7 @@ function Agriculture() {
       rating: 3.5,
       price: 3,
       badgeText: 'Hot',
-      url:'/products/1'
+      url: '/products/1'
     },
     {
       id: 5,
@@ -73,7 +73,7 @@ function Agriculture() {
       title: 'Salted Instant Popcorn',
       rating: 4.5,
       priceRange: '$13 - $18',
-      url:'/products/1',
+      url: '/products/1',
     },
     {
       id: 6,
@@ -84,7 +84,7 @@ function Agriculture() {
       price: 18,
       badgeText: 'Sale',
       discount: '25%',
-      url:'/products/1'
+      url: '/products/1'
     },
     {
       id: 7,
@@ -93,7 +93,7 @@ function Agriculture() {
       title: "Kellogg's Original Cereals",
       rating: 4,
       price: 32,
-      url:'/products/1',
+      url: '/products/1',
     },
     {
       id: 8,
@@ -102,7 +102,7 @@ function Agriculture() {
       title: 'Slurrp Millet Chocolate',
       rating: 4.5,
       price: 3,
-      url:'/products/1',
+      url: '/products/1',
     },
     {
       id: 9,
@@ -111,7 +111,7 @@ function Agriculture() {
       title: 'Amul Butter - 500 g',
       rating: 3.5,
       price: 13,
-      url:'/products/1'
+      url: '/products/1'
     },
     {
       id: 10,
@@ -121,85 +121,85 @@ function Agriculture() {
       rating: 4.5,
       price: 24,
       discount: '30%',
-      url:'/products/1',
+      url: '/products/1',
     },
   ];
   return (
     <Layout>
-    <Carousel />
-    {/* Trending product starts */}
-    <div className='row my-5 d-flex'>
-      <div className='col-sm-6 mb-3 mb-sm-0'>
-        <div className='card'>
-          <div className='card-body'>
-            <CardCarousel title='New Arrivals'>
-              <div className='d-flex gap-1'>
-                {popularProducts.map((data, index) => (
-                  <SwiperSlide key={data.id}>
-                    <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
-                  </SwiperSlide>
-                ))}
-              </div>
-            </CardCarousel>
+      <Carousel />
+      {/* Trending product starts */}
+      <div className='row my-5 d-flex'>
+        <div className='col-sm-6 mb-3 mb-sm-0'>
+          <div className='card'>
+            <div className='card-body'>
+              {/* <CardCarousel title='New Arrivals'>
+                <div className='d-flex gap-1'>
+                  {popularProducts.map((data, index) => (
+                    <SwiperSlide key={data.id}>
+                      <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
+                    </SwiperSlide>
+                  ))}
+                </div>
+              </CardCarousel> */}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className='col-sm-6'>
-        <div className='card'>
-          <div className='card-body'>
-            <CardCarousel title='Top Ranking Products'>
-              <div className='d-flex gap-1'>
-                {popularProducts.map((data, index) => (
-                  <SwiperSlide key={data.id}>
-                    <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
-                  </SwiperSlide>
-                ))}
-              </div>
-            </CardCarousel>
+        <div className='col-sm-6'>
+          <div className='card'>
+            <div className='card-body'>
+              {/* <CardCarousel title='Top Ranking Products'>
+                <div className='d-flex gap-1'>
+                  {popularProducts.map((data, index) => (
+                    <SwiperSlide key={data.id}>
+                      <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
+                    </SwiperSlide>
+                  ))}
+                </div>
+              </CardCarousel> */}
+            </div>
           </div>
         </div>
+
       </div>
+      {/* Trending product ends */}
 
-    </div>
-    {/* Trending product ends */}
-
-    <CardCarousel title='Trending'>
-      {popularProducts?.map((data: any) => (
-        <SwiperSlide key={data.id}>
-          <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
-        </SwiperSlide>
-      ))}
-    </CardCarousel>
-
-
-    {/* Popular product starts */}
-    <div style={{ margin: '4rem 0 4rem 0' }}>
-      <div className='row' >
-        <div className='col-12 mb-6'>
-          <h3 className='mb-0'>Popular Products</h3>
-        </div>
-      </div>
-      <div className='row g-4 row-cols-lg-5 row-cols-2 row-cols-md-3'>
-        {popularProducts.map((data, index) => (
-          <Card
-            key={data.id}
-            imageUrl={data.imageUrl}
-            category={data.category}
-            title={data.title}
-            rating={data.rating}
-            price={data.price}
-            originalPrice={data.originalPrice}
-            discount={data.discount}
-            badgeText={data.badgeText}
-            priceRange={data.priceRange}
-          />
+      {/* <CardCarousel title='Trending'>
+        {popularProducts?.map((data: any) => (
+          <SwiperSlide key={data.id}>
+            <Card imageUrl={data.imageUrl} title={data.title} price={data.price} />
+          </SwiperSlide>
         ))}
-      </div>
-    </div>
-    {/* Popular product ends */}
+      </CardCarousel> */}
 
-  </Layout>
+
+      {/* Popular product starts */}
+      <div style={{ margin: '4rem 0 4rem 0' }}>
+        <div className='row' >
+          <div className='col-12 mb-6'>
+            <h3 className='mb-0'>Popular Products</h3>
+          </div>
+        </div>
+        <div className='row g-4 row-cols-lg-5 row-cols-2 row-cols-md-3'>
+          {/* {popularProducts.map((data, index) => (
+            <Card
+              key={data.id}
+              imageUrl={data.imageUrl}
+              category={data.category}
+              title={data.title}
+              rating={data.rating}
+              price={data.price}
+              originalPrice={data.originalPrice}
+              discount={data.discount}
+              badgeText={data.badgeText}
+              priceRange={data.priceRange}
+            />
+          ))} */}
+        </div>
+      </div>
+      {/* Popular product ends */}
+
+    </Layout>
   );
 }
 

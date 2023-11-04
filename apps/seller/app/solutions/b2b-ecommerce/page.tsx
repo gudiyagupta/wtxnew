@@ -1,12 +1,12 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import layout/layout from 'apps/seller/components/public-layout/public-layout'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import SliderData from '../../../data/sliderData.json'
 
 
 const Ecommerce = () => {
     return (
-        <PublicLayout>
+        <layout/layout>
             <section>
                 <div className='bg-b2b'>
                     <div className='container py-15 pb-18 text-white'>
@@ -213,7 +213,7 @@ const Ecommerce = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </layout/layout>
     )
 }
 

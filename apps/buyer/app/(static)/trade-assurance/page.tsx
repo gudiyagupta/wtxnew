@@ -1,4 +1,4 @@
-import SliderLayout from 'apps/buyer/components/card/slider-layout/slider-layout';
+import SliderLayout from 'apps/buyer/components/slider-layout/slider-layout';
 import Counter from 'apps/buyer/components/counter/counter';
 import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
@@ -213,7 +213,7 @@ function TradeAssurance() {
         <div className='container py-12 text-center'>
           <h1>Buyer voices</h1>
           <p>See how Trade Assurance benefits others like you.</p>
-          <SliderLayout slides={SliderData} />
+          {/* <SliderLayout slides={SliderData} /> */}
         </div>
       </div>
       <div className='container-fluid bg-dark'>

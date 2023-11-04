@@ -18,7 +18,7 @@ export function Menu() {
                   categories?.map((category: any, index: any) =>
                   (
                     <li className="dropdown-menu-list" key={index}>
-                      <a href={`/app/categories/${category?.id}`} className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
+                      <a href={`/category/${category?.id}`} className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
                         <div>
                           <img src={category?.image} className='rounded-circle icon-shape icon-sm' />
                           <span className="ms-1">{category?.name}</span>
@@ -34,7 +34,7 @@ export function Menu() {
                               category?.items?.map((subcategory: any, index: any) =>
                               (
                                 <li key={index}>
-                                  <a href={`/app/subcategories/${subcategory?.id}`} className="dropdown-item">{subcategory?.name}</a>
+                                  <a href={`/sub-category/${subcategory?.id}`} className="dropdown-item">{subcategory?.name}</a>
                                 </li>
                               ))
                             }

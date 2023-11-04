@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import SliderLayout from '../components/card/slider-layout/slider-layout';
+// import SliderLayout from '../components/slider-layout/slider-layout';
 import Counter from '../components/counter/counter';
 import Layout from '../components/layout/layout';
 import SliderData from "../data/slider.json";
@@ -217,7 +217,7 @@ export default async function Index() {
         <div className='pt-10 container'>
           <h1 className='text-center py-10'>Personalise your trading experiences with curated benefits</h1>
           <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Quibusdam praesentium cumque pariatur architecto similique dolorem omnis impedit sunt excepturi modi, nobis saepe quod ab, rerum maxime quaerat! Quaerat rerum similique illum, et est veniam commodi tempore error nam nisi harum consectetur veritatis dolores necessitatibus laborum voluptatum quas cumque rem blanditiis!</p>
-          <SliderLayout slides={SliderData} />
+          {/* <SliderLayout slides={SliderData} /> */}
         </div>
         <div className='text-center pt-8 pb-10'>
           <button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button>

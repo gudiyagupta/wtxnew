@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import './page.css';
-import { Metadata } from 'next';
+"use client";
 
-export const metadata: Metadata = {
-  title: 'Onboarding - WorldTradeX',
-  description: '',
-};
+import { Metadata } from 'next';
+import { useState } from 'react';
+
+// export const metadata: Metadata = {
+//   title: 'Onboarding - WorldTradeX',
+//   description: '',
+// };
 /* eslint-disable-next-line */
 export interface OnboardingProps { }
 const businessType = [

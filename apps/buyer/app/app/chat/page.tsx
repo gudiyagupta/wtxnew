@@ -1,6 +1,6 @@
 "use client"
 /* eslint-disable */
-import Layout from "apps/buyer/components/PublicLayout/PublicLayout"
+import Layout from "apps/buyer/components/layout/layout"
 import { contacts, userChats } from "./constants"
 import Image from "next/image";
 import "./page.css"

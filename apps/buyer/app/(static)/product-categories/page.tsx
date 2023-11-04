@@ -1,15 +1,15 @@
 /* eslint-disable*/
 import Layout from 'apps/buyer/components/layout/layout';
-import Card from 'apps/buyer/components/card/card';
-import Carousel from 'apps/buyer/components/carousel/carousel';
-import data from '../../../data/product-categories.json'
-import categories from '../../../data/categories.json'
-import { Metadata } from 'next';
+// import Card from 'apps/buyer/components/product-card/product-card';
+// import Carousel from 'apps/buyer/components/carousel/carousel';
+// import data from '../../../data/product-categories.json'
+// import categories from '../../../data/categories.json'
+// import { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Product Categories - WorldTradeX',
-  description: '',
-};
+// export const metadata: Metadata = {
+//   title: 'Product Categories - WorldTradeX',
+//   description: '',
+// };
 
 function ProductCategories() {
   return (
@@ -26,7 +26,7 @@ function ProductCategories() {
                 <div className='offcanvas-body ps-lg-2 pt-lg-0'>
                   <div className='mb-8'>
                     <h5 className='mb-3'>Categories</h5>
-                    <ul className='nav nav-category' id='categoryCollapseMenu'>
+                    {/* <ul className='nav nav-category' id='categoryCollapseMenu'>
                       {categories.map((data) =>
                       (
                         <li className='nav-item border-bottom w-100 '><a href='/product-categories' className='nav-link collapsed text-primary' data-bs-toggle='collapse' data-bs-target={`#${data.id}`} aria-expanded='false' aria-controls='categoryFlushOne'>{data.title}<i className='feather-icon icon-chevron-right' /></a>
@@ -45,7 +45,7 @@ function ProductCategories() {
                         </li>
                       ))
                       }
-                    </ul>
+                    </ul> */}
                   </div>
                   <div className='mb-8 position-relative'>
                     {/* Banner Design */}
@@ -64,7 +64,7 @@ function ProductCategories() {
               </div>
             </aside>
             <section className='col-lg-9 col-md-12'>
-              <Carousel />
+              {/* <Carousel /> */}
               <div className='card mb-4 bg-light border-0'>
                 <div className=' card-body p-9'>
                   <h2 className='mb-0 fs-1'>Products</h2>
@@ -95,7 +95,7 @@ function ProductCategories() {
                 </div>
               </div>
               <div className='row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2'>
-                {data.map((data, index) => (
+                {/* {data.map((data, index) => (
                   <Card
                     key={index}
                     imageUrl={data.imageUrl}
@@ -104,8 +104,7 @@ function ProductCategories() {
                     originalPrice={data.originalPrice}
                     rating={data.rating}
                   />
-                ))}
-
+                ))} */}
               </div>
               <div className='row mt-8'>
                 <div className='col'>

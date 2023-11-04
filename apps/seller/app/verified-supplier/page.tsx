@@ -1,5 +1,5 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import layout/layout from 'apps/seller/components/public-layout/public-layout'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import { useState } from 'react'
 import { Modal } from 'react-bootstrap'
@@ -8,7 +8,7 @@ import VerifiedSupplierData from '../../data/verifiedSupplierData.json'
 const VerifiedSupplier = () => {
     const [modal, showModal] = useState(false)
     return (
-        <PublicLayout>
+        <layout/layout>
             <section>
                 <div className='verified-supplier-banner'>
                     <div className='py-17 ps-18 ms-10'>
@@ -244,7 +244,7 @@ const VerifiedSupplier = () => {
                     </h1>
                 </div>
             </Modal>
-        </PublicLayout>
+        </layout/layout>
     )
 }
 

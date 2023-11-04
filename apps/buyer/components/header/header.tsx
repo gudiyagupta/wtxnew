@@ -1,8 +1,7 @@
 'use client';
-/* eslint-disable*/
+
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Authenticator } from '@aws-amplify/ui-react';
-import '@aws-amplify/ui-react/styles.css';
 import { storeUser } from '@wtx/helper';
 import { Modal, Spinner } from '@wtx/shared/ui';
 import { API, Auth } from 'aws-amplify';
@@ -11,8 +10,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 
-
 const onboarding = require('../../data/onboarding.json')
+
 type selectItemsProps = {
   buyerType: any,
   categories: number[]
@@ -111,21 +110,6 @@ function Header() {
     } else {
       const temp = { ...selectedItems }
       setSelectedItems((prev) => ({ ...prev, [type]: [...temp?.categories, item] }))
-    }
-  }
-
-  const [categories, setCategories] = useState<any>()
-  useEffect(() => {
-    fetchCategories()
-  }, [])
-  const fetchCategories = async () => {
-    try {
-      const res = await API.graphql<GraphQLQuery<any>>({
-        query: searchProductCategories,
-      })
-      setCategories(res?.data?.searchProductCategories.items)
-    } catch (error) {
-      console.log("error:", error)
     }
   }
 

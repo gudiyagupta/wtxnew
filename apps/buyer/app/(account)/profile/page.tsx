@@ -1,6 +1,6 @@
 /* eslint-disable*/
 'use client';
-import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
+import Layout from 'apps/buyer/components/layout/layout';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { API } from 'aws-amplify';

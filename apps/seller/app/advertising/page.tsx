@@ -1,5 +1,5 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import layout/layout from 'apps/seller/components/public-layout/public-layout'
 import AdvContentOne from '../../data/adv-1.json'
 import { useEffect, useState } from 'react'
 import { Spinner } from '@wtx/shared/ui'
@@ -26,7 +26,7 @@ const Advertising = () => {
     }
 
     return (
-        <PublicLayout>
+        <layout/layout>
             <Spinner show={spinner}>
                 <section>
 
@@ -219,7 +219,7 @@ const Advertising = () => {
                     </div>
                 </section>
             </Spinner>
-        </PublicLayout>
+        </layout/layout>
     )
 }
 

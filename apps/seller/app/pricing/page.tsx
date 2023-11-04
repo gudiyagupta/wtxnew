@@ -1,9 +1,9 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import layout/layout from 'apps/seller/components/public-layout/public-layout'
 
 const Pricing = () => {
     return (
-        <PublicLayout>
+        <layout/layout>
             <section>
 
                 <div className='bg-white'>
@@ -29,7 +29,7 @@ const Pricing = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </layout/layout>
     )
 }
 

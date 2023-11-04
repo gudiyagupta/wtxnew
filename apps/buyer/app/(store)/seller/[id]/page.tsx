@@ -1,7 +1,7 @@
 "use client"
 /* eslint-disable */
-import Card from 'apps/buyer/components/card/card';
-import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
+import Card from 'apps/buyer/components/product-card/product-card';
+import Layout from 'apps/buyer/components/layout/layout';
 import { useState } from 'react';
 
 

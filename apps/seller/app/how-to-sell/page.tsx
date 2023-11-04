@@ -1,11 +1,11 @@
 'use client';
 
-import PublicLayout from 'apps/seller/components/public-layout/public-layout';
+import layout/layout from 'apps/seller/components/public-layout/public-layout';
 
 const HowToSell = () => {
 
     return (
-        <PublicLayout>
+        <layout/layout>
             <section>
                 <div style={{ background: '#F8F8F8' }} className='py-13 pb-16'>
                     <div className='container'>
@@ -462,7 +462,7 @@ const HowToSell = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </layout/layout>
     );
 }
 

@@ -1,9 +1,9 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import layout/layout from 'apps/seller/components/public-layout/public-layout'
 
 const ProductShowcase = () => {
     return (
-        <PublicLayout>
+        <layout/layout>
             <section>
 
                 <div style={{ background: '#f8f8f8' }} className='py-13 pb-16'>
@@ -262,7 +262,7 @@ const ProductShowcase = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </layout/layout>
     )
 }
 

@@ -1,9 +1,9 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import layout/layout from 'apps/seller/components/public-layout/public-layout'
 
 const Features = () => {
     return (
-        <PublicLayout>
+        <layout/layout>
             <section>
                 <div style={{ background: '#F8F8F8' }}>
                     <div className='container py-16'>
@@ -381,7 +381,7 @@ const Features = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </layout/layout>
     )
 }
 

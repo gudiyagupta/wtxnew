@@ -1,7 +1,7 @@
 /* eslint-disable*/
 
 import Layout from 'apps/buyer/components/layout/layout';
-import Card from 'apps/buyer/components/card/card';
+import Card from 'apps/buyer/components/product-card/product-card';
 import Carousel from 'apps/buyer/components/carousel/carousel';
 import data from '../../../data/product-subcategories.json'
 import { Metadata } from 'next';
@@ -67,7 +67,7 @@ function ProductSubcategories() {
                 </div>
               </div>
               <div className='row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2'>
-                {data.map((data, index) => (
+                {/* {data.map((data, index) => (
                   <Card
                     key={index}
                     imageUrl={data.imageUrl}
@@ -76,7 +76,7 @@ function ProductSubcategories() {
                     originalPrice={data.originalPrice}
                     rating={data.rating}
                   />
-                ))}
+                ))} */}
 
               </div>
               <div className='row mt-8'>
