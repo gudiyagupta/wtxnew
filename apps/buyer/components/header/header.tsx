@@ -4,12 +4,15 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { Authenticator } from '@aws-amplify/ui-react';
 import { storeUser } from '@wtx/helper';
 import { Modal, Spinner } from '@wtx/shared/ui';
+import algoliasearch from 'algoliasearch/lite';
 import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import AsyncSelect from 'react-select/async';
 
+const algolia = algoliasearch("3F1EKTQZV9", "d53537a2c2ad07b694530cf08f59dc9b");
 const onboarding = require('../../data/onboarding.json')
 
 type selectItemsProps = {
@@ -216,6 +219,18 @@ function Header() {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
+  const searchProducts = (keyword: string) =>
+    new Promise<any[]>((resolve) => {
+      setTimeout(() => {
+        algolia.initIndex('product').search(keyword, { 'hitsPerPage': 25 }).then(({ hits }: any) => {
+          let items = [];
+          for (var hit of hits) {
+            items.push({ 'label': hit.name, 'value': hit.id })
+          }
+          resolve(items);
+        });
+      }, 1000);
+    });
 
   return (
     <div>
@@ -229,19 +244,7 @@ function Header() {
                     <img src="/img/wtx-logo.png" alt="WTX Logo" width={180} />
                   </a>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
-                    <form action="#">
-                      <div className="input-group ">
-                        <input className="form-control rounded" type="search" placeholder="Search for products" />
-                        <span className="input-group-append">
-                          <button className="btn bg-white border border-start-0 ms-n10 rounded-0 rounded-end" type="button">
-                            <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-search">
-                              <circle cx={11} cy={11} r={8} />
-                              <line x1={21} y1={21} x2="16.65" y2="16.65" />
-                            </svg>
-                          </button>
-                        </span>
-                      </div>
-                    </form>
+                    <AsyncSelect placeholder="Search products" loadOptions={searchProducts} onChange={(value: any) => window.location.href = `/product/${value.value}`} />
                   </div>
                 </div>
               </div>
