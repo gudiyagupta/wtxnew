@@ -1,4 +1,3 @@
-"use client"
 /* eslint-disable */
 import Card from 'apps/buyer/components/product-card/product-card';
 import Layout from 'apps/buyer/components/layout/layout';

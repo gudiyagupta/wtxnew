@@ -1,11 +1,7 @@
-"use client";
-
 /* eslint-disable-next-line */
 import Layout from 'apps/buyer/components/layout/layout';
 import Carousel from '../../../components/carousel/carousel';
 // import Card from '../../../components/product-card/product-card';
-import 'swiper/css';
-import 'swiper/css/pagination';
 
 // export const metadata: Metadata = {
 //   title: 'Agriculture - WorldTradeX',
