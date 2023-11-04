@@ -1,35 +1,39 @@
-import algoliasearch from 'algoliasearch';
+import { GraphQLQuery } from '@aws-amplify/api';
 import Layout from 'apps/buyer/components/layout/layout';
 import { ProductCard } from 'apps/buyer/components/product-card/product-card';
+import { API } from 'aws-amplify';
 import { Metadata } from 'next';
-
-const algolia = algoliasearch("3F1EKTQZV9", "d53537a2c2ad07b694530cf08f59dc9b");
+import { getProductCategory, productSubCategoriesByProductCategoryId, searchProducts } from 'src/graphql/queries';
 
 async function getCategory(productCategoryId: string) {
-  const response = await algolia.initIndex('product-category')
-    .findObject((item: any) => item.id == productCategoryId)
+  const response: any = await API.graphql<GraphQLQuery<any>>({
+    query: getProductCategory,
+    variables: { id: productCategoryId }
+  });
 
-  return response.object;
+  return response.data.getProductCategory;
 }
 
 async function getSubCategories(productCategoryId: string) {
-  const response: any = await algolia.initIndex('product-subcategory').search('', {
-    'filters': `productCategoryId:${productCategoryId}`,
-    'hitsPerPage': 100,
-    'page': 0
-  })
+  const response: any = await API.graphql<GraphQLQuery<any>>({
+    query: productSubCategoriesByProductCategoryId,
+    variables: { productCategoryId: productCategoryId }
+  });
 
-  return response.hits;
+  return response.data.productSubCategoriesByProductCategoryId.items;
 }
 
 async function getProducts(productCategoryId: string) {
-  const response: any = await algolia.initIndex('product').search('', {
-    'filters': `productCategoryId:${productCategoryId}`,
-    'hitsPerPage': 100,
-    'page': 0
-  });
+  const response: any = await API.graphql<GraphQLQuery<any>>({
+    query: searchProducts,
+    variables: {
+      filter: {
+        productCategoryId: { eq: productCategoryId }
+      }
+    }
+  })
 
-  return response.hits;
+  return response.data.searchProducts.items;
 }
 
 type Props = {
