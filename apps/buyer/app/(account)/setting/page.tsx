@@ -1,13 +1,8 @@
 'use client';
 
 import React from 'react'
-import { Authenticator } from '@aws-amplify/ui-react';
-import { useDispatch } from 'react-redux';
-
-
 
 const Settings = () => {
-  const dispatch = useDispatch()
 
   return (
     <div className='container  mt-5'>
