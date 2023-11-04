@@ -47,7 +47,7 @@ export function AdminLayout(props: AdminLayoutProps) {
                         {
 
                         }
-                        <img src='/img/logo.png' width={200} alt='' className='avatar avatar-md rounded-circle' />
+                        <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt='' className='avatar avatar-md rounded-circle' />
                       </a>
                       <div className='dropdown-menu dropdown-menu-end p-0'>
                         <div className='border-top px-1 py-1'>
@@ -84,7 +84,7 @@ export function AdminLayout(props: AdminLayoutProps) {
               <div className='navbar-vertical'>
                 <div className='px-4 py-5'>
                   <a href='../index.html' className='navbar-brand'>
-                    <img src='/img/logo.png' width={200} alt='' />
+                    <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt='' />
                   </a>
                 </div>
                 <div className='navbar-vertical-content flex-grow-1' data-simplebar='init'><div className='simplebar-wrapper' style={{ margin: '0px' }}><div className='simplebar-height-auto-observer-wrapper'><div className='simplebar-height-auto-observer'></div></div><div className='simplebar-mask'><div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}><div className='simplebar-content-wrapper' tabIndex={0} role='region' aria-label='scrollable content'><div className='simplebar-content' style={{ padding: '0px' }}>

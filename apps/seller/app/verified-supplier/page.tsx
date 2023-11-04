@@ -24,7 +24,7 @@ const VerifiedSupplier = () => {
                             </div>
                             <div className='d-flex justify-content-between align-items-center'>
                                 <div className='image-container video-img'>
-                                    <img src='/img/verified-supplier-video-image.jpg' alt='' width='500' />
+                                    <img src='https://cdn.worldtradex.com/img/verified-supplier-video-image.jpg' alt='' width='500' />
                                     <h1 onClick={() => showModal(true)}>
                                         <i className="bi bi-play-circle"></i>
                                     </h1>
@@ -44,11 +44,11 @@ const VerifiedSupplier = () => {
 
                     <div style={{ background: 'rgb(242, 244, 250)' }}>
                         <div className='bg-verified-supplier-SGS'>
-                            <img src="/img/verified-supplier-1.jpg" alt="" className='img-fluid' />
+                            <img src="https://cdn.worldtradex.com/img/verified-supplier-1.jpg" alt="" className='img-fluid' />
                         </div>
 
                         <div className='bg-verified-supplier-SGS'>
-                            <img src="/img/verified-supplier-2.jpg" alt="" className='img-fluid' />
+                            <img src="https://cdn.worldtradex.com/img/verified-supplier-2.jpg" alt="" className='img-fluid' />
                         </div>
                         <div className='container py-13'>
                             <div className='d-flex justify-content-between align-items-center'>
@@ -94,7 +94,7 @@ const VerifiedSupplier = () => {
                                     </div>
                                 </div>
                                 <div>
-                                    <img src='/img/verified-supplier-4.jpg' alt='' />
+                                    <img src='https://cdn.worldtradex.com/img/verified-supplier-4.jpg' alt='' />
                                 </div>
                             </div>
                         </div>
@@ -106,7 +106,7 @@ const VerifiedSupplier = () => {
                         <div className='container py-13'>
                             <div className='d-flex justify-content-between align-items-center'>
                                 <div style={{ boxShadow: '0 0 200px 0 rgba(37,53,85,.25)' }}>
-                                    <img src='/img/verified-supplier-5.jpg' alt='' />
+                                    <img src='https://cdn.worldtradex.com/img/verified-supplier-5.jpg' alt='' />
                                 </div>
                                 <div className='w-40'>
                                     <h1 className='display-5'>Stay ahead of your competition</h1>
@@ -213,7 +213,7 @@ const VerifiedSupplier = () => {
                                         </div>
                                     </div>
                                     <div style={{ boxShadow: '0 0 200px 0 rgba(37,53,85,.25)' }}>
-                                        <img src='/img/verified-supplier-6.jpg' alt='' />
+                                        <img src='https://cdn.worldtradex.com/img/verified-supplier-6.jpg' alt='' />
                                     </div>
                                 </div>
                             </div>

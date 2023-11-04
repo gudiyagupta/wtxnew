@@ -16,7 +16,7 @@ const StoreFront = () => {
                                 </p>
                             </div>
                             <div>
-                                <img src='/img/how-to-sell.png' alt='' width={400} height={350} />
+                                <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' width={400} height={350} />
                             </div>
                         </div>
                     </div>
@@ -82,7 +82,7 @@ const StoreFront = () => {
                                         <div className='container p-10'>
                                             <div className='d-flex justify-content-between align-items-center'>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                                 <div className='ps-9'>
                                                     <span className='text-blue fs-3'>01</span>
@@ -112,7 +112,7 @@ const StoreFront = () => {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                             </div>
                                         </div>
@@ -124,7 +124,7 @@ const StoreFront = () => {
                                         <div className='container p-10'>
                                             <div className='d-flex justify-content-between align-items-center'>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                                 <div className='ps-9'>
                                                     <span className='text-blue fs-3'>03</span>
@@ -155,7 +155,7 @@ const StoreFront = () => {
                                         <div className='container p-10'>
                                             <div className='d-flex justify-content-between align-items-center'>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                                 <div className='ps-9'>
                                                     <span className='text-blue fs-3'>01</span>
@@ -188,7 +188,7 @@ const StoreFront = () => {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                             </div>
                                         </div>
@@ -200,7 +200,7 @@ const StoreFront = () => {
                                         <div className='container p-10'>
                                             <div className='d-flex justify-content-between align-items-center'>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                                 <div className='ps-9'>
                                                     <span className='text-blue fs-3'>03</span>
@@ -238,7 +238,7 @@ const StoreFront = () => {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                             </div>
                                         </div>
@@ -250,7 +250,7 @@ const StoreFront = () => {
                                         <div className='container p-10'>
                                             <div className='d-flex justify-content-between align-items-center'>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                                 <div className='ps-9'>
                                                     <span className='text-blue fs-3'>02</span>
@@ -290,7 +290,7 @@ const StoreFront = () => {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                             </div>
                                         </div>
@@ -312,7 +312,7 @@ const StoreFront = () => {
                                         <div className='container p-10'>
                                             <div className='d-flex justify-content-between align-items-center'>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                                 <div className='ps-9'>
                                                     <span className='text-blue fs-3'>01</span>
@@ -353,7 +353,7 @@ const StoreFront = () => {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <img src='/img/how-to-sell.png' alt='' height={400} />
+                                                    <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' height={400} />
                                                 </div>
                                             </div>
                                         </div>

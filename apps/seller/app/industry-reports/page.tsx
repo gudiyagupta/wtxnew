@@ -33,27 +33,13 @@ const IndustryReports = () => {
                     <div className='mb-10'>
                         <div className='row'>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className='mb-10'>
-                        <div className='row'>
-                            <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
-                            </div>
-                            <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
-                            </div>
-                            <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                         </div>
                     </div>
@@ -61,13 +47,27 @@ const IndustryReports = () => {
                     <div className='mb-10'>
                         <div className='row'>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className='mb-10'>
+                        <div className='row'>
+                            <div className='col-lg-4 col-md-6'>
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
+                            </div>
+                            <div className='col-lg-4 col-md-6'>
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
+                            </div>
+                            <div className='col-lg-4 col-md-6'>
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                         </div>
                     </div>

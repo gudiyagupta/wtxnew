@@ -137,7 +137,7 @@ function AboutUs() {
           <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/random-person-1.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/random-person-1.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -151,7 +151,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/random-person-3.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/random-person-3.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -163,7 +163,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/random-person-2.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/random-person-2.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -187,7 +187,7 @@ function AboutUs() {
           <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/laptop-user.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/laptop-user.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -199,7 +199,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/containers.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/containers.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -211,7 +211,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/paper.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/paper.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>

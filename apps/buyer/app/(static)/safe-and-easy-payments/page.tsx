@@ -13,7 +13,7 @@ function SafeAndEasyPayments() {
       <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01jRIyKo21SiyaabZgZ_!!6000000006984-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '35%', left: '26%', transform: 'translate(-40%, -2%)' }}>
-          <h3 className='text-white'><img src='/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
+          <h3 className='text-white'><img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
           <h1 className='text-white'>Safe and easy payments</h1>
           <h5 className='text-white'>Pay using your preferred payment method and currency</h5>
         </div>
@@ -29,7 +29,7 @@ function SafeAndEasyPayments() {
           <div className='row'>
             <div className='col-6'>
               <div className='card p-4' style={{ height: '16.25rem' }}>
-                <img src='/img/Diverse-ways-to-pay.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/Diverse-ways-to-pay.png' width={50} />
                 <h3 className='mt-5'>Diverse ways to pay</h3>
                 Pay with credit/debit cards, PayPal, Apple Pay, Google Pay, Afterpay/ Clearpay and more through our online checkout.
                 You can also make bank-to-bank wire transfers with escrow protection using the official bank information provided by Alibaba.com.
@@ -38,7 +38,7 @@ function SafeAndEasyPayments() {
             </div>
             <div className='col-6'>
               <div className='card p-4' style={{ height: '16.25rem' }}>
-                <img src='/img/Flexible-financing.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/Flexible-financing.png' width={50} />
                 <h3 className='mt-5'>Flexible financing</h3>
                 Use any of the payment methods and currencies available to make an initial payment and settle the remaining balance with our deferred payment service: Payment Terms: 30/60 Days* or contact the supplier directly to settle the terms.
               </div>
@@ -73,7 +73,7 @@ function SafeAndEasyPayments() {
             </div>
             <div>
               <div className='title'><h3>Pay using your preferred payment method and currency</h3></div>
-              <img className='mt-5' src='/img/wtx-img.png' style={{ width: '100%' }} />
+              <img className='mt-5' src='https://cdn.worldtradex.com/img/wtx-img.png' style={{ width: '100%' }} />
             </div>
           </div>
 
@@ -85,7 +85,7 @@ function SafeAndEasyPayments() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Terms-Conditions.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Terms-Conditions.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Terms & Conditions</h3>
                 <a href='/terms' className='text-primary'><u>Read</u></a>
@@ -94,7 +94,7 @@ function SafeAndEasyPayments() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Trade-assurance-guide.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Trade-assurance-guide.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Trade Assurance</h3>
                 <Link href='/' className='text-primary'><u>Download</u></Link>
@@ -103,7 +103,7 @@ function SafeAndEasyPayments() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Customer-Service.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Customer-Service.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Customer Service</h3>
                 <Link href='/' className='text-primary'><u>Get Help</u></Link>
@@ -112,7 +112,7 @@ function SafeAndEasyPayments() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Video-tutorials.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Video-tutorials.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Video tutorials</h3>
                 <Link href='/' className='text-primary'><u>watch</u></Link>

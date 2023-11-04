@@ -42,7 +42,7 @@ export default async function Index() {
                   </div>
                   <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-10 pb-5'>
                     <div className=''>
-                      <img src='/img/logo.png' className='imageBorderRadius d-block my-2' alt='custom-software-development' width={200} />
+                      <img src='https://cdn.worldtradex.com/img/logo.png' className='imageBorderRadius d-block my-2' alt='custom-software-development' width={200} />
                     </div>
                     <div>
                       <p className='mb-4 mb-lg-8 fs-4'>Connect with millions of business buyers from around the world.</p>
@@ -105,7 +105,7 @@ export default async function Index() {
             <div className='row'>
               <div className='col-lg-4 col-md-6 mt-3'>
                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                  <img src='/img/vegetables.jpg' className='rounded-top' alt='' height={300} />
+                  <img src='https://cdn.worldtradex.com/img/vegetables.jpg' className='rounded-top' alt='' height={300} />
                   <div className='p-3'>
                     <span className='fs-3 text-dark pt-3 pb-1 mb-2'>Ignite Your Online Business with these 12 Makeup Trends in 2023</span>
                   </div>
@@ -113,7 +113,7 @@ export default async function Index() {
               </div>
               <div className='col-lg-4 col-md-6 mt-3'>
                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                  <img src='/img/invest.jpg' className='rounded-top' alt='' height={300} />
+                  <img src='https://cdn.worldtradex.com/img/invest.jpg' className='rounded-top' alt='' height={300} />
                   <div className='p-3'>
                     <span className='fs-3 text-dark pt-3 pb-1 mb-2'>7 Low investment ideas to start online</span>
                   </div>

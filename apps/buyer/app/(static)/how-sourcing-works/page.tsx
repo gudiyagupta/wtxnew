@@ -16,7 +16,7 @@ function HowSourcingWorks() {
   return (
     <Layout>
       <div className='position-relative'>
-        <img src='/img/logistics-banner.jpg' className='w-100' height={300} />
+        <img src='https://cdn.worldtradex.com/img/logistics-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
           <h1 className='text-white w-50'>How end-to-end sourcing on WorldTradeX works</h1>
           <p className='text-white w-50'>Your business can find or create exactly what you’re looking for here on one of the world’s largest wholesale marketplaces. Then pay for it, ensure its quality, and ship it to your final destination.</p>
@@ -58,7 +58,7 @@ function HowSourcingWorks() {
           </div>
           <div className='row mt-12'>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
             <div className='col-6'>
               <h2 className='text-primary'>How to find sellers</h2>
@@ -81,7 +81,7 @@ function HowSourcingWorks() {
               </ul>
             </div>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
 
@@ -107,7 +107,7 @@ function HowSourcingWorks() {
           </div>
           <div className='row mt-8'>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
             <div className='col-6'>
               <h2 className='text-primary'>How to connect with sellers</h2>
@@ -142,7 +142,7 @@ function HowSourcingWorks() {
           </div>
           <div className='row mt-8'>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
             <div className='col-6'>
               <h2 className='text-primary'>WorldTradeX Trade Assurance protections</h2>
@@ -165,7 +165,7 @@ function HowSourcingWorks() {
               </ul>
             </div>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
 
@@ -192,7 +192,7 @@ function HowSourcingWorks() {
               </div>
             </div>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
 
@@ -214,7 +214,7 @@ function HowSourcingWorks() {
               </div>
             </div>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
 

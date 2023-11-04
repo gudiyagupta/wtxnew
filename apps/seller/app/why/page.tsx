@@ -30,7 +30,7 @@ const Why = () => {
                 </p>
               </div>
               <div>
-                <img src="/img/invest.jpg" alt="" height={400} />
+                <img src="https://cdn.worldtradex.com/img/invest.jpg" alt="" height={400} />
               </div>
             </div>
           </div>
@@ -45,7 +45,7 @@ const Why = () => {
               </div>
               <div className='d-flex justify-content-between align-items-center'>
                 <div>
-                  <img src="/img/invest.jpg" alt="" height={400} />
+                  <img src="https://cdn.worldtradex.com/img/invest.jpg" alt="" height={400} />
                 </div>
                 <div className='ps-18'>
                   <h2 className='mb-5'>Reach millions of business buyers globally</h2>
@@ -73,7 +73,7 @@ const Why = () => {
                   </p>
                 </div>
                 <div>
-                  <img src="/img/invest.jpg" alt="" height={400} />
+                  <img src="https://cdn.worldtradex.com/img/invest.jpg" alt="" height={400} />
                 </div>
               </div>
             </div>
@@ -81,7 +81,7 @@ const Why = () => {
             <div className='py-16'>
               <div className='d-flex justify-content-between align-items-center'>
                 <div>
-                  <img src="/img/invest.jpg" alt="" height={400} />
+                  <img src="https://cdn.worldtradex.com/img/invest.jpg" alt="" height={400} />
                 </div>
                 <div className='ps-18'>
                   <h2 className='mb-5'>Unlock your success with professional services</h2>
@@ -113,7 +113,7 @@ const Why = () => {
             <div className="row">
               <div className="col-lg-4 col-md-6 mt-3">
                 <div className="card p-0 h-100 card-body card-hover card-shadow">
-                  <img src="/img/vegetables.jpg" className="rounded-top" alt="" height={300} />
+                  <img src="https://cdn.worldtradex.com/img/vegetables.jpg" className="rounded-top" alt="" height={300} />
                   <div className="p-3">
                     <span className="fs-3 text-dark pt-3 pb-1 mb-2">What are Incoterms? A beginner's guide</span>
                   </div>
@@ -121,7 +121,7 @@ const Why = () => {
               </div>
               <div className="col-lg-4 col-md-6 mt-3">
                 <div className="card p-0 h-100 card-body card-hover card-shadow">
-                  <img src="/img/invest.jpg" className="rounded-top" alt="" height={300} />
+                  <img src="https://cdn.worldtradex.com/img/invest.jpg" className="rounded-top" alt="" height={300} />
                   <div className="p-3">
                     <span className="fs-3 text-dark pt-3 pb-1 mb-2">Trading vs manufacturing, which business to start?</span>
                   </div>

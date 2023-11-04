@@ -208,7 +208,7 @@ const Features = () => {
                     <div className='container py-13'>
                         <div className='d-flex justify-content-between align-items-center'>
                             <div style={{ boxShadow: '20px 30px 200px 0 rgba(37,53,85,.25)' }}>
-                                <img src='/img/feactures-1.jpg' alt='' width={600} />
+                                <img src='https://cdn.worldtradex.com/img/feactures-1.jpg' alt='' width={600} />
                             </div>
                             <div className='w-40'>
                                 <p className='text-blue fs'>Ads and lead generation</p>
@@ -268,7 +268,7 @@ const Features = () => {
 
                 <div style={{ background: 'rgb(242, 244, 248)' }}>
                     <div className='bg-verified-supplier-SGS'>
-                        <img src='/img/verified-supplier-1.jpg' alt='' className='img-fluid' />
+                        <img src='https://cdn.worldtradex.com/img/verified-supplier-1.jpg' alt='' className='img-fluid' />
                     </div>
                     <div className='container py-13'>
                         <div className='d-flex justify-content-between align-items-center'>
@@ -324,12 +324,12 @@ const Features = () => {
                                 </div>
                             </div>
                             <div style={{ boxShadow: '20px 30px 200px 0 rgba(37,53,85,.25)' }}>
-                                <img src='/img/feactures-1.jpg' alt='' width={600} />
+                                <img src='https://cdn.worldtradex.com/img/feactures-1.jpg' alt='' width={600} />
                             </div>
                         </div>
                     </div>
                     <div className='bg-verified-supplier-SGS'>
-                        <img src='/img/verified-supplier-2.jpg' alt='' className='img-fluid' />
+                        <img src='https://cdn.worldtradex.com/img/verified-supplier-2.jpg' alt='' className='img-fluid' />
                     </div>
                 </div>
 

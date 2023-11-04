@@ -241,7 +241,7 @@ function Header() {
               <div className="col-xl-8 col-lg-8">
                 <div className="d-flex align-items-center">
                   <a className="navbar-brand d-none d-lg-block" href="/">
-                    <img src="/img/wtx-logo.png" alt="WTX Logo" width={180} />
+                    <img src="https://cdn.worldtradex.com/img/wtx-logo.png" alt="WTX Logo" width={180} />
                   </a>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
                     <AsyncSelect placeholder="Search products" loadOptions={searchProducts} onChange={(value: any) => window.location.href = `/product/${value.value}`} />

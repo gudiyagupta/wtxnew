@@ -11,7 +11,7 @@ const Pricing = () => {
                         <div className='text-center mt-16'>
                             <h1 style={{ color: '#2c2d69', fontSize: '40px', lineHeight: '55px', fontWeight: '600' }}>Please consult your local sales for more <br /> information</h1>
                             <div className='mt-16 mb-12'>
-                                <img src='/img/pricingSvg.png' alt='' width={772} />
+                                <img src='https://cdn.worldtradex.com/img/pricingSvg.png' alt='' width={772} />
                             </div>
                         </div>
                     </div>

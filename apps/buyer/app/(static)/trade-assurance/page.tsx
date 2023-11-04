@@ -15,7 +15,7 @@ function TradeAssurance() {
       <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i1/O1CN01I96Ugt1mIuFYWS4N0_!!6000000004932-0-tps-3840-1360.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '40%', left: '40%', transform: 'translate(-40%, -30%)' }}>
-          <h3 className='text-white'><img src='/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
+          <h3 className='text-white'><img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
           <h1 className='text-white w-50'>Enjoy protection from payment to delivery on WorldTradeX</h1>
           <button className='btn btn-dark mt-2 w-25'><span className='me-2'><i className='bi bi-camera-video-fill'></i></span>See how it works</button>
         </div>
@@ -89,7 +89,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>Safe & easy payments</h3>
               </div>
@@ -97,7 +97,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>Money back policy</h3>
               </div>
@@ -105,7 +105,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>Shipping and logistics</h3>
               </div>
@@ -113,7 +113,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>After sales protection</h3>
               </div>
@@ -142,7 +142,7 @@ function TradeAssurance() {
             <div className='col-lg-1'></div>
             <div className='col-lg-5'>
               <video style={{ height: '464px' }} autoPlay loop muted>
-                <source src='/img/easy-payments.mp4' type='video/mp4' />
+                <source src='https://cdn.worldtradex.com/img/easy-payments.mp4' type='video/mp4' />
               </video>
             </div>
           </div>
@@ -154,7 +154,7 @@ function TradeAssurance() {
           <div className='row'>
             <div className='col-lg-6'>
               <video style={{ height: '464px' }} autoPlay loop muted>
-                <source src='/img/easy-payments.mp4' type='video/mp4' />
+                <source src='https://cdn.worldtradex.com/img/easy-payments.mp4' type='video/mp4' />
               </video>
             </div>
             <div className='col-lg-6'>
@@ -189,7 +189,7 @@ function TradeAssurance() {
           <div className='row'>
             <div className='col-lg-6'>
               <video style={{ height: '464px' }} autoPlay loop muted>
-                <source src='/img/easy-payments.mp4' type='video/mp4' />
+                <source src='https://cdn.worldtradex.com/img/easy-payments.mp4' type='video/mp4' />
               </video>
             </div>
             <div className='col-lg-6'>
@@ -222,7 +222,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>Terms & Conditions</h3>
                 <a href='/' className='text-primary'><u>Read more</u></a>
@@ -231,7 +231,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>Trade Assurance guide</h3>
                 <a href='/' className='text-primary'><u>Read more</u></a>
@@ -240,7 +240,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>Customer Service</h3>
                 <a href='/' className='text-primary'><u>Read more</u></a>
@@ -249,7 +249,7 @@ function TradeAssurance() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/trade-assurance-fill.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={70} />
                 </div>
                 <h3>Video tutorials</h3>
                 <a href='/' className='text-primary'><u>Read more</u></a>

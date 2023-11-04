@@ -141,7 +141,7 @@ const Advertising = () => {
                                         }
                                     </div>
                                     <div>
-                                        <img src='/img/b2b-3.png' alt='' width={500} />
+                                        <img src='https://cdn.worldtradex.com/img/b2b-3.png' alt='' width={500} />
                                     </div>
                                 </div>
                             </div>
@@ -189,7 +189,7 @@ const Advertising = () => {
                                         }
                                     </div>
                                     <div>
-                                        <img src='/img/b2b-3.png' alt='' width={500} />
+                                        <img src='https://cdn.worldtradex.com/img/b2b-3.png' alt='' width={500} />
                                     </div>
                                 </div>
                             </div>

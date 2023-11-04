@@ -46,7 +46,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -59,7 +59,7 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -73,7 +73,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -86,62 +86,7 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div className='row'>
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className='row'>
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -156,7 +101,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -169,7 +114,7 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -183,7 +128,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -196,7 +141,62 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className='row'>
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className='row'>
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -298,7 +298,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -311,7 +311,7 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -325,7 +325,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -338,62 +338,7 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div className='row'>
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className='row'>
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -408,7 +353,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -421,7 +366,7 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -435,7 +380,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -448,7 +393,62 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className='row'>
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className='row'>
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -550,7 +550,7 @@ const Webinars = () => {
                                                 <div className='row'>
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
@@ -563,7 +563,7 @@ const Webinars = () => {
 
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
-                                                            <img src='/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
+                                                            <img src='https://cdn.worldtradex.com/img/webinar-1.jpg' width={313} height={250} className='rounded-top' />
                                                             <div className='card-body'>
                                                                 <p className='text-muted fs-6'>Live Webinars</p>
                                                                 <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
@@ -578,7 +578,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                            <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -596,7 +596,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -616,7 +616,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -634,7 +634,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -653,7 +653,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -671,7 +671,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -691,7 +691,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -709,7 +709,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -728,7 +728,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -746,7 +746,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -852,7 +852,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -870,7 +870,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -889,7 +889,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -907,82 +907,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
-                                                                <h1 className='rounded-circle'>
-                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
-                                                                </h1>
-                                                            </div>
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div className='row'>
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
-                                                                <h1 className='rounded-circle'>
-                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
-                                                                </h1>
-                                                            </div>
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
-                                                                <h1 className='rounded-circle'>
-                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
-                                                                </h1>
-                                                            </div>
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className='row'>
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
-                                                                <h1 className='rounded-circle'>
-                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
-                                                                </h1>
-                                                            </div>
-                                                            <div className='card-body'>
-                                                                <p className='text-muted fs-6'>Live Webinars</p>
-                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
-                                                                <div className='pt-10'>
-                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='col-lg-6 mt-3'>
-                                                        <div className='card h-100'>
-                                                             <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -1002,7 +927,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -1020,7 +945,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -1039,7 +964,7 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>
@@ -1057,7 +982,82 @@ const Webinars = () => {
                                                     <div className='col-lg-6 mt-3'>
                                                         <div className='card h-100'>
                                                              <div className='webinar-image video-img'>
-                                                                <img src='/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <h1 className='rounded-circle'>
+                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
+                                                                </h1>
+                                                            </div>
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className='row'>
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                             <div className='webinar-image video-img'>
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <h1 className='rounded-circle'>
+                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
+                                                                </h1>
+                                                            </div>
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                             <div className='webinar-image video-img'>
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <h1 className='rounded-circle'>
+                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
+                                                                </h1>
+                                                            </div>
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>White Label Produkte im B2B-E-Commerce: eine große Chance für...</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className='row'>
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                             <div className='webinar-image video-img'>
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
+                                                                <h1 className='rounded-circle'>
+                                                                    <i className='bi bi-play-btn-fill webinor-play-icon'></i>
+                                                                </h1>
+                                                            </div>
+                                                            <div className='card-body'>
+                                                                <p className='text-muted fs-6'>Live Webinars</p>
+                                                                <h1 className='h2 pt-3 pb-1 mb-2' style={{ fontWeight: '500', fontSize: '24px' }}>WorldTradeX: l’acceleratore per l’export delle PMI italiane</h1>
+                                                                <div className='pt-10'>
+                                                                    <button className='btn btn-outline-dark px-12 py-2 fs fw'>Play</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className='col-lg-6 mt-3'>
+                                                        <div className='card h-100'>
+                                                             <div className='webinar-image video-img'>
+                                                                <img src='https://cdn.worldtradex.com/img/webinar-video.png' alt='' width={313} className='rounded-top' />
                                                                 <h1 className='rounded-circle'>
                                                                     <i className='bi bi-play-btn-fill webinor-play-icon'></i>
                                                                 </h1>

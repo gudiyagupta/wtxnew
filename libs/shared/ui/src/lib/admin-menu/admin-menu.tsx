@@ -15,7 +15,7 @@ export function AdminMenu(props: AdminMenuProps) {
       <div className='navbar-vertical'>
         <div className='px-4 py-5'>
           <a href='/' className='navbar-brand'>
-            <img src='/img/logo.png' alt='WorldTradeX' className='img-fluid' />
+            <img src='https://cdn.worldtradex.com/img/logo.png' alt='WorldTradeX' className='img-fluid' />
           </a>
         </div>
         <div className='navbar-vertical-content flex-grow-1 simplebar-scrollable-y'>

@@ -12,7 +12,7 @@ function Blogs() {
   return (
     <Layout>
       <div className='position-relative'>
-        <img src='/img/success-banner.jpg' className='w-100' height={300} />
+        <img src='https://cdn.worldtradex.com/img/success-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
           <h1 className='text-white'>WorldTradeX Blogs</h1>
         </div>
@@ -24,7 +24,7 @@ function Blogs() {
       <div className='col-12 col-md-12 col-lg-8'><a href='#!'>
           {/* img */}
           <div className='img-zoom'>
-            <img src='/img/agri-blog.jpg' className='img-fluid w-100' />
+            <img src='https://cdn.worldtradex.com/img/agri-blog.jpg' className='img-fluid w-100' />
           </div>
         </a></div>
       {/* text */}

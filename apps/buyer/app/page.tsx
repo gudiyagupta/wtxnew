@@ -43,7 +43,7 @@ export default async function Index() {
             <div className='col-md-6 col-lg-3'>
               <div className='card p-6' style={{ minHeight: '18rem' }} >
                 <div className='mb-8 mb-xl-0'>
-                  <div className='mb-6'><img src='/img/suppliers.svg' className='rounded-circle icon-shape icon-xl' /></div>
+                  <div className='mb-6'><img src='https://cdn.worldtradex.com/img/suppliers.svg' className='rounded-circle icon-shape icon-xl' /></div>
                   <h3 className='h5 mb-3'>
                     Millions of business offerings
                   </h3>
@@ -54,7 +54,7 @@ export default async function Index() {
             <div className='col-md-6 col-lg-3'>
               <div className='card p-6' style={{ minHeight: '18rem' }} >
                 <div className='mb-8 mb-xl-0'>
-                  <div className='mb-6'><img src='/img/outside-china.svg' className='rounded-circle icon-shape icon-xl' /></div>
+                  <div className='mb-6'><img src='https://cdn.worldtradex.com/img/outside-china.svg' className='rounded-circle icon-shape icon-xl' /></div>
                   <h3 className='h5 mb-3'>
                     Millions of business offerings
                   </h3>
@@ -65,7 +65,7 @@ export default async function Index() {
             <div className='col-md-6 col-lg-3'>
               <div className='card p-6' style={{ minHeight: '18rem' }} >
                 <div className='mb-8 mb-xl-0'>
-                  <div className='mb-6'><img src='/img/inside-china.svg' className='rounded-circle icon-shape icon-xl' /></div>
+                  <div className='mb-6'><img src='https://cdn.worldtradex.com/img/inside-china.svg' className='rounded-circle icon-shape icon-xl' /></div>
                   <h3 className='h5 mb-3'>
                     Millions of business offerings
                   </h3>
@@ -76,7 +76,7 @@ export default async function Index() {
             <div className='col-md-6 col-lg-3'>
               <div className='card p-6' style={{ minHeight: '18rem' }} >
                 <div className='mb-8 mb-xl-0'>
-                  <div className='mb-6'><img src='/img/Buyers.svg' className='rounded-circle icon-shape icon-xl' /></div>
+                  <div className='mb-6'><img src='https://cdn.worldtradex.com/img/Buyers.svg' className='rounded-circle icon-shape icon-xl' /></div>
                   <h3 className='h5 mb-3'>
                     Millions of business offerings
                   </h3>
@@ -114,7 +114,7 @@ export default async function Index() {
                 <b className='text-dark'>Most Popular</b>
                 <p>Poly mailing bags</p>
                 <div className="card">
-                  <img src='/img/popular.jpg' style={{ height: "13rem" }} />
+                  <img src='https://cdn.worldtradex.com/img/popular.jpg' style={{ height: "13rem" }} />
                 </div>
               </div>
             </div>
@@ -127,7 +127,7 @@ export default async function Index() {
                 <b className='text-dark'>Recently Added</b>
                 <p>+63500 products added today</p>
                 <div className="card">
-                  <img src='/img/recently-added.jpg' style={{ height: "13rem" }} />
+                  <img src='https://cdn.worldtradex.com/img/recently-added.jpg' style={{ height: "13rem" }} />
                 </div>
               </div>
             </div>
@@ -141,7 +141,7 @@ export default async function Index() {
                 <b className='text-dark'>Deals on bestsellers</b>
                 <p>Lowest Prices in 180 days</p>
                 <div className="card">
-                  <img src='/img/savings-spotlight.jpg' style={{ height: "13rem" }} />
+                  <img src='https://cdn.worldtradex.com/img/savings-spotlight.jpg' style={{ height: "13rem" }} />
                 </div>
               </div>
             </div>
@@ -155,7 +155,7 @@ export default async function Index() {
           <div className="row mt-8">
             <div className="col-4">
               <div className="card position-relative">
-                <img src='/img/factories.jpg' style={{ height: "15rem", filter: "opacity(70%)" }} />
+                <img src='https://cdn.worldtradex.com/img/factories.jpg' style={{ height: "15rem", filter: "opacity(70%)" }} />
                 <div className="position-absolute" style={{ top: "5%", left: "10%" }}>
                   <h5>Take factory live tours</h5>
                 </div>
@@ -163,7 +163,7 @@ export default async function Index() {
             </div>
             <div className="col-4">
               <div className="card position-relative">
-                <img src='/img/samples.jpg' style={{ height: "15rem", filter: "opacity(70%)" }} />
+                <img src='https://cdn.worldtradex.com/img/samples.jpg' style={{ height: "15rem", filter: "opacity(70%)" }} />
                 <div className="position-absolute" style={{ top: "5%", left: "5%" }}>
                   <h5>Get Samples</h5>
                 </div>
@@ -171,7 +171,7 @@ export default async function Index() {
             </div>
             <div className="col-4">
               <div className="card position-relative">
-                <img src='/img/most-popular.jpg' style={{ height: "15rem", filter: "opacity(70%)" }} />
+                <img src='https://cdn.worldtradex.com/img/most-popular.jpg' style={{ height: "15rem", filter: "opacity(70%)" }} />
                 <div className="position-absolute" style={{ top: "5%", left: "5%" }}>
                   <h5>Connect with top manufacturers</h5>
                 </div>
