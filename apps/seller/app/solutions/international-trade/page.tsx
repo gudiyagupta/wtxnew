@@ -1,12 +1,12 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import SliderData from '../../../data/sliderData.json'
 
 
 const InternationalTrade = () => {
     return (
-        <PublicLayout>
+        <Layout>
             <section>
                 <div style={{ background: '#245BCE' }}>
                     <div className='container py-15 pb-18 text-white'>
@@ -26,7 +26,7 @@ const InternationalTrade = () => {
                                 </div>
                             </div>
                             <div>
-                                <img src='/img/vegetables.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                             </div>
                         </div>
                     </div>
@@ -54,7 +54,7 @@ const InternationalTrade = () => {
                                     </p>
                                 </div>
                                 <div>
-                                    <img src='/img/vegetables.jpg' alt='' />
+                                    <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                                 </div>
                             </div>
                         </div>
@@ -80,7 +80,7 @@ const InternationalTrade = () => {
                                         </p>
                                     </div>
                                     <div>
-                                        <img src='/img/vegetables.jpg' alt='' />
+                                        <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                                     </div>
                                 </div>
                             </div>
@@ -90,7 +90,7 @@ const InternationalTrade = () => {
                             <div className='container py-15'>
                                 <div className='d-flex justify-content-between align-items-center'>
                                     <div>
-                                        <img src='/img/vegetables.jpg' alt='' />
+                                        <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                                     </div>
                                     <div className='w-50'>
                                         <h1 className='fs-3'>Test the market and expand strategically</h1>
@@ -116,7 +116,7 @@ const InternationalTrade = () => {
                                         </p>
                                     </div>
                                     <div>
-                                        <img src='/img/vegetables.jpg' alt='' />
+                                        <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                                     </div>
                                 </div>
                             </div>
@@ -126,7 +126,7 @@ const InternationalTrade = () => {
                             <div className='container py-15'>
                                 <div className='d-flex justify-content-between align-items-center'>
                                     <div>
-                                        <img src='/img/vegetables.jpg' alt='' />
+                                        <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                                     </div>
                                     <div className='w-50'>
                                         <h1 className='fs-3'>Facilitate cross-border communication anytime, anywhere</h1>
@@ -151,7 +151,7 @@ const InternationalTrade = () => {
                                         </p>
                                     </div>
                                     <div>
-                                        <img src='/img/vegetables.jpg' alt='' />
+                                        <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                                     </div>
                                 </div>
                             </div>
@@ -212,7 +212,7 @@ const InternationalTrade = () => {
                         <div className='row mt-14'>
                             <div className='col-lg-4 col-md-6 mt-3'>
                                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                                    <img src='/img/vegetables.jpg' className='rounded-top' alt='' height={300} />
+                                    <img src='https://cdn.worldtradex.com/img/vegetables.jpg' className='rounded-top' alt='' height={300} />
                                     <div className='p-3'>
                                         <span className='fs-3 text-dark pt-3 pb-1 mb-2'>How to start exporting: the ultimate guide</span>
                                     </div>
@@ -220,7 +220,7 @@ const InternationalTrade = () => {
                             </div>
                             <div className='col-lg-4 col-md-6 mt-3'>
                                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                                    <img src='/img/invest.jpg' className='rounded-top' alt='' height={300} />
+                                    <img src='https://cdn.worldtradex.com/img/invest.jpg' className='rounded-top' alt='' height={300} />
                                     <div className='p-3'>
                                         <span className='fs-3 text-dark pt-3 pb-1 mb-2'>Export from India: a guide for Indian SME Exporters</span>
                                     </div>
@@ -249,7 +249,7 @@ const InternationalTrade = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </Layout>
     )
 }
 

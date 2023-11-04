@@ -491,7 +491,7 @@ const CreateSeller = () => {
                                                         </div>
                                                         :
                                                         <h1>
-                                                            <img src='/img/profile.png' alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px' }} />
+                                                            <img src='https://cdn.worldtradex.com/img/profile.png' alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px' }} />
                                                         </h1>
                                                 }
                                             </div>
@@ -608,7 +608,7 @@ const CreateSeller = () => {
                                                 <h4>Company Images and videos</h4>
                                                 <div className='form-group d-flex'>
                                                     <label htmlFor='VideoUpload' className='bg-gray'>
-                                                        <img src='/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
+                                                        <img src='https://cdn.worldtradex.com/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
                                                     </label>
                                                     <input
                                                         id='VideoUpload'
@@ -644,7 +644,7 @@ const CreateSeller = () => {
                                                 <h4>Images of Awards and Recognitions</h4>
                                                 <div className='form-group d-flex'>
                                                     <label htmlFor='fileUpload'>
-                                                        <img src='/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
+                                                        <img src='https://cdn.worldtradex.com/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
                                                     </label>
                                                     <input
                                                         id='fileUpload'

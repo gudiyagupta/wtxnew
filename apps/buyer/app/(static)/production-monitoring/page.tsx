@@ -11,7 +11,7 @@ function ProductionMonitoring() {
   return (
     <Layout>
       <div className='position-relative'>
-        <img src='/img/success-banner.jpg' className='w-100' height={300} />
+        <img src='https://cdn.worldtradex.com/img/success-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
           <h1 className='text-white'>Production monitoring</h1>
         </div>
@@ -37,7 +37,7 @@ function ProductionMonitoring() {
                       <li className='text-primary'>View product details before shipment</li>
                     </ul>
                     <div className='d-flex ms-3 align-items-center gap-5'>
-                      <img src='/img/Customer-Service.png' width={50} />
+                      <img src='https://cdn.worldtradex.com/img/Customer-Service.png' width={50} />
                       <h6>WTX SERVICES</h6>
                     </div>
                   </div>

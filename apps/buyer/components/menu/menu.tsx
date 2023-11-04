@@ -1,4 +1,5 @@
 import categories from '../../data/categories.json';
+import QRCode from 'react-qr-code'
 
 export function Menu() {
   return (
@@ -18,7 +19,7 @@ export function Menu() {
                   categories?.map((category: any, index: any) =>
                   (
                     <li className="dropdown-menu-list" key={index}>
-                      <a href={`/app/categories/${category?.id}`} className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
+                      <a href={`/category/${category?.id}`} className="dropdown-item d-flex justify-content-between mb-1 py-1 ">
                         <div>
                           <img src={category?.image} className='rounded-circle icon-shape icon-sm' />
                           <span className="ms-1">{category?.name}</span>
@@ -34,7 +35,7 @@ export function Menu() {
                               category?.items?.map((subcategory: any, index: any) =>
                               (
                                 <li key={index}>
-                                  <a href={`/app/subcategories/${subcategory?.id}`} className="dropdown-item">{subcategory?.name}</a>
+                                  <a href={`/sub-category/${subcategory?.id}`} className="dropdown-item">{subcategory?.name}</a>
                                 </li>
                               ))
                             }
@@ -58,10 +59,10 @@ export function Menu() {
                     <div className="row p-2 p-lg-4">
                       <div className="col-lg-9 col-md-9">
                         <div className="row">
-                          <a className="col-lg-4 col-md-4" href="/top-ranking">
+                          <a className="col-lg-4 col-md-4" href="/coming-soon">
                             <div className="card text-center py-8 gap-3">
                               <div>
-                                <img src="/img/Top-Ranking.svg" className='rounded-circle icon-shape icon-xl' />
+                                <img src="https://cdn.worldtradex.com/img/Top-Ranking.svg" className='rounded-circle icon-shape icon-xl' />
                               </div>
                               <div>
                                 <h6>
@@ -70,10 +71,10 @@ export function Menu() {
                               </div>
                             </div>
                           </a>
-                          <a className="col-lg-4 col-md-4" href="/new-arrivals">
+                          <a className="col-lg-4 col-md-4" href="/coming-soon">
                             <div className="card text-center py-8 gap-3">
                               <div>
-                                <img src="/img/New-Arrivals.svg" className='rounded-circle icon-shape icon-xl' />
+                                <img src="https://cdn.worldtradex.com/img/New-Arrivals.svg" className='rounded-circle icon-shape icon-xl' />
                               </div>
                               <div>
                                 <h6>
@@ -82,10 +83,10 @@ export function Menu() {
                               </div>
                             </div>
                           </a>
-                          <a className="col-lg-4 col-md-4" href="/savings-spotlight">
+                          <a className="col-lg-4 col-md-4" href="/coming-soon">
                             <div className="card text-center py-8 gap-3">
                               <div>
-                                <img src="/img/Savings-Spotlight.svg" className='rounded-circle icon-shape icon-xl' />
+                                <img src="https://cdn.worldtradex.com/img/Savings-Spotlight.svg" className='rounded-circle icon-shape icon-xl' />
                               </div>
                               <div>
                                 <h6>
@@ -98,11 +99,11 @@ export function Menu() {
                       </div>
                       <div className="col-lg-3 col-md-3 border-left pe-3">
                         <div className='d-flex flex-column gap-3'>
-                          <a className="dropdown-item" href='/sample-centers'>Sample Centers</a>
-                          <a className="dropdown-item" href='/trade-shows'>Trade Shows</a>
-                          <a className="dropdown-item" href='/tips'>Tips</a>
-                          <a className="dropdown-item" href='/live'>Live</a>
-                          <a className="dropdown-item" href='/global-suppiers'>Global Suppliers</a>
+                          <a className="dropdown-item" href='/coming-soon'>Sample Centers</a>
+                          <a className="dropdown-item" href='/coming-soon'>Trade Shows</a>
+                          <a className="dropdown-item" href='/coming-soon'>Tips</a>
+                          <a className="dropdown-item" href='/coming-soon'>Live</a>
+                          <a className="dropdown-item" href='/coming-soon'>Global Suppliers</a>
                         </div>
                       </div>
                     </div>
@@ -116,7 +117,7 @@ export function Menu() {
                     <div className="row p-2 p-lg-4">
                       <div className="col-lg-6 col-md-6 py-6">
                         <div className='d-flex align-items-center gap-3 mb-3'>
-                          <img src="/img/trade-assurance-fill.png" width={50} /><h2>Trade Assurance</h2>
+                          <img src="https://cdn.worldtradex.com/img/trade-assurance-fill.png" width={50} /><h2>Trade Assurance</h2>
                         </div>
                         <h1>Enjoy protection from payment to delivery.</h1>
                         <a className=" btn btn-dark mt-3" href="/trade-assurance">Learn More</a>
@@ -127,7 +128,7 @@ export function Menu() {
                             <a className="card cursor-pointer" href="/safe-and-easy-payments">
                               <div className="card-body bg-light">
                                 <div className='p-3 d-flex gap-2 align-items-center'>
-                                  <img src="/img/Safe-and-easy-payments.svg" width={50} />
+                                  <img src="https://cdn.worldtradex.com/img/Safe-and-easy-payments.svg" width={50} />
                                   <b>Safe and easy payments</b>
                                   <i className="bi bi-arrow-right"></i>
                                 </div>
@@ -138,7 +139,7 @@ export function Menu() {
                             <a className="card cursor-pointer" href="/money-back-policy">
                               <div className="card-body bg-light">
                                 <div className='p-3 d-flex gap-2 align-items-center'>
-                                  <img src="/img/Money-back-policy.svg" width={50} />
+                                  <img src="https://cdn.worldtradex.com/img/Money-back-policy.svg" width={50} />
                                   <b>Money back policy</b>
                                   <i className="bi bi-arrow-right"></i>
                                 </div>
@@ -151,7 +152,7 @@ export function Menu() {
                             <a className="card cursor-pointer" href="/shipping-and-logisitcs">
                               <div className="card-body bg-light">
                                 <div className='p-3 d-flex gap-2 align-items-center'>
-                                  <img src="/img/After-sales-protection.svg" width={50} />
+                                  <img src="https://cdn.worldtradex.com/img/After-sales-protection.svg" width={50} />
                                   <b>Shipping & logistics service</b>
                                   <i className="bi bi-arrow-right"></i>
                                 </div>
@@ -162,7 +163,7 @@ export function Menu() {
                             <a className="card cursor-pointer" href="/after-sales-protection">
                               <div className="card-body bg-light">
                                 <div className='p-3 d-flex gap-2 align-items-center'>
-                                  <img src="/img/Shipping-logisitcs.svg" width={50} />
+                                  <img src="https://cdn.worldtradex.com/img/Shipping-logisitcs.svg" width={50} />
                                   <b>After sales protection</b>
                                   <i className="bi bi-arrow-right"></i>
                                 </div>
@@ -207,10 +208,10 @@ export function Menu() {
                       </div>
                       <div className="col-lg-2 col-12 mb-4 mb-lg-0">
                         <h6 className="text-primary ps-3">Webinars</h6>
-                        <a className="dropdown-item" href="/overview">Overview</a>
-                        <a className="dropdown-item" href="/meet-the-peers">Meet the peers</a>
-                        <a className="dropdown-item" href="/academy">E-commerce academy</a>
-                        <a className="dropdown-item" href="/how-to-source">How to source</a>
+                        <a className="dropdown-item" href="/coming-soon">Overview</a>
+                        <a className="dropdown-item" href="/coming-soon">Meet the peers</a>
+                        <a className="dropdown-item" href="/coming-soon">E-commerce academy</a>
+                        <a className="dropdown-item" href="/coming-soon">How to source</a>
                       </div>
                       <div className="col-lg-1 col-6 mb-4 mb-lg-0">
                       </div>
@@ -229,7 +230,7 @@ export function Menu() {
                         <div className="col-lg-3 col-md-2">
                           <a className="card cursor-pointer text-center py-8 gap-3" href="https://seller.worldtradex.com/">
                             <div>
-                              <img src="/img/Partner-program.svg" className='rounded-circle icon-shape icon-xl' />
+                              <img src="https://cdn.worldtradex.com/img/Partner-program.svg" className='rounded-circle icon-shape icon-xl' />
                             </div>
                             <div>
                               <h6>
@@ -241,7 +242,7 @@ export function Menu() {
                         <div className="col-lg-3 col-md-4">
                           <a className="card cursor-pointer text-center py-8 gap-3" href="https://seller.worldtradex.com/">
                             <div>
-                              <img src="/img/outside-china.svg" className='rounded-circle icon-shape icon-xl' />
+                              <img src="https://cdn.worldtradex.com/img/outside-china.svg" className='rounded-circle icon-shape icon-xl' />
                             </div>
                             <div>
                               <h6>
@@ -253,7 +254,7 @@ export function Menu() {
                         <div className="col-lg-3 col-md-4">
                           <a className="card cursor-pointer text-center py-8 gap-3" href="https://seller.worldtradex.com/">
                             <div>
-                              <img src="/img/inside-china.svg" className='rounded-circle icon-shape icon-xl' />
+                              <img src="https://cdn.worldtradex.com/img/inside-china.svg" className='rounded-circle icon-shape icon-xl' />
                             </div>
                             <div>
                               <h6>
@@ -280,9 +281,9 @@ export function Menu() {
 
                           </div>
                           <div className="col-lg-4 col-md-4">
-                            <a className="card cursor-pointer text-center py-8 gap-3" href="/buyer-help">
+                            <a className="card cursor-pointer text-center py-8 gap-3" href="/help-center">
                               <div>
-                                <img src="/img/Buyers.svg" className='rounded-circle icon-shape icon-xl' />
+                                <img src="https://cdn.worldtradex.com/img/Buyers.svg" className='rounded-circle icon-shape icon-xl' />
                               </div>
                               <div>
                                 <h6>
@@ -292,9 +293,9 @@ export function Menu() {
                             </a>
                           </div>
                           <div className="col-lg-4 col-md-4">
-                            <a className="card cursor-pointer text-center py-8 gap-3" href="/seller-help">
+                            <a className="card cursor-pointer text-center py-8 gap-3" href="/help-center">
                               <div>
-                                <img src="/img/suppliers.svg" className='rounded-circle icon-shape icon-xl' />
+                                <img src="https://cdn.worldtradex.com/img/suppliers.svg" className='rounded-circle icon-shape icon-xl' />
                               </div>
                               <div>
                                 <h6>
@@ -307,9 +308,9 @@ export function Menu() {
                       </div>
                       <div className="col-lg-3 col-md-3 border-left pe-3">
                         <div className='d-flex flex-column gap-3'>
-                          <a className="dropdown-item" href='/open-dispute'>Open a dispute</a>
-                          <a className="dropdown-item" href='/report-ipr'>Report IPR infringement</a>
-                          <a className="dropdown-item" href='/report-abuse'>Report Abuse</a>
+                          <a className="dropdown-item" href='/coming-soon'>Open a dispute</a>
+                          <a className="dropdown-item" href='/feedback'>Report IPR infringement</a>
+                          <a className="dropdown-item" href='https://worldtradex.com/'>Report Abuse</a>
                         </div>
                       </div>
                     </div>
@@ -329,11 +330,14 @@ export function Menu() {
                         <a className='text-primary' href="#">See more</a>
                       </div>
                       <div className='col-lg-3 d-flex flex-column gap-4'>
-                        <a href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg" style={{ width: 140 }} /></a>
-                        <a href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg" style={{ width: 140 }} /></a>
+                        <a href="https://testflight.apple.com/join/Lqom7mZE"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg" style={{ width: 140 }} /></a>
+                        <a href="https://appdistribution.firebase.dev/i/4f8391a88051acde"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg" style={{ width: 140 }} /></a>
                       </div>
-                      <div className='col-lg-3'>
-                        <img src="/img/qr.png" width={130} />
+                      <div className='col-lg-4'>
+                        <QRCode
+                          value={`https://appdistribution.firebase.dev/i/4f8391a88051acde`}
+                          size={150}
+                        />
                       </div>
                       <div className='col-lg-1'>
                       </div>
@@ -345,7 +349,7 @@ export function Menu() {
           </div>
         </div>
       </div>
-    </nav>
+    </nav >
   );
 }
 

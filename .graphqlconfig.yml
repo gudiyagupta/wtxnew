@@ -8,7 +8,7 @@ projects:
     extensions:
       amplify:
         codeGenTarget: typescript
-        generatedFileName: graphql
+        generatedFileName: graphql.ts
         docsFilePath: src/graphql
         region: us-east-1
         apiId: null

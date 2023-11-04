@@ -91,7 +91,7 @@ export default async function Index() {
                     <div className='col-12 col-md-5 col-xl-4 order-md-1 my-5'>
                         <div className='text-center'>
                             <h1 className='display-4 text-dark'>Sign Up</h1>
-                            <img src='/img/logo.png' width={200} alt='' />
+                            <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt='' />
                             <p className='text-muted mb-5'>Free access to our dashboard.</p>
                         </div>
                         <Spinner show={spinner}>

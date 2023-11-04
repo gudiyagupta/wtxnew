@@ -12,7 +12,7 @@ function LogisticsService() {
   return (
     <Layout>
       <div className='position-relative'>
-        <img src='/img/logistics-banner.jpg' className='w-100' height={300} />
+        <img src='https://cdn.worldtradex.com/img/logistics-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
           <h1 className='text-primary'>Logistics Services</h1>
         </div>

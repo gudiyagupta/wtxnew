@@ -3,7 +3,7 @@
     "title": "Get Support",
     "links": [
       { "text": "Help Center", "url": "/help-center" },
-      { "text": "Live Chat", "url": "#!" },
+      { "text": "Live Chat", "url": "/coming-soon" },
       { "text": "Check Order Status", "url": "#!" },
       { "text": "Refund", "url": "#!" }
     ]
@@ -21,11 +21,11 @@
   {
     "title": "Source on WorldTradeX",
     "links": [
-      { "text": "Request for quotation", "url": "#!" },
-      { "text": "Membership program", "url": "#!" },
-      { "text": "WorldTradeX Logistics", "url": "#!" },
-      { "text": "Sales tax and VAT", "url": "#!" },
-      { "text": "WorldTradeX Reads", "url": "#!" }
+      { "text": "Request for quotation", "url": "/coming-soon" },
+      { "text": "Membership program", "url": "https://seller.worldtradex.com" },
+      { "text": "WorldTradeX Logistics", "url": "/coming-soon" },
+      { "text": "Sales tax and VAT", "url": "/coming-soon" },
+      { "text": "WorldTradeX Reads", "url": "/coming-soon" }
     ]
   },
   {
@@ -34,17 +34,17 @@
       { "text": "Start Selling", "url": "https://seller.worldtradex.com/signup" },
       { "text": "Seller Central", "url": "https://seller.worldtradex.com/signup" },
       { "text": "Become a Verified Supplier", "url": "https://seller.worldtradex.com/verified-supplier" },
-      { "text": "Partnerships", "url": "#!" },
-      { "text": "Download the app for suppliers", "url": "#!" }
+      { "text": "Partnerships", "url": "/coming-soon" },
+      { "text": "Download the app for suppliers", "url": "https://appdistribution.firebase.dev/i/4f8391a88051acde" }
     ]
   },
   {
     "title": "Get to know us",
     "links": [
       { "text": "About WorldTradeX", "url": "/about-us" },
-      { "text": "Corporate responsibility", "url": "#!" },
-      { "text": "News center", "url": "#!" },
-      { "text": "Careers", "url": "#!" }
+      { "text": "Corporate responsibility", "url": "https://worldtradex.com/" },
+      { "text": "News center", "url": "https://worldtradex.com/" },
+      { "text": "Careers", "url": "https://worldtradex.com/" }
     ]
   }
 ]

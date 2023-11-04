@@ -1,19 +1,19 @@
 /* eslint-disable*/
-import Counter from 'apps/buyer/components/counter/counter';
+// import Counter from 'apps/buyer/components/counter/counter';
 import Layout from 'apps/buyer/components/layout/layout';
-import { Metadata } from 'next';
+// import { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'scroll To Section - WorldTradeX',
-  description: '',
-};
+// export const metadata: Metadata = {
+//   title: 'scroll To Section - WorldTradeX',
+//   description: '',
+// };
 function AboutUs() {
-  const scrollToSection = (sectionId:any) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  // const scrollToSection = (sectionId:any) => {
+  //   const element = document.getElementById(sectionId);
+  //   if (element) {
+  //     element.scrollIntoView({ behavior: 'smooth' });
+  //   }
+  // };
 
   return (
     <Layout>
@@ -29,7 +29,7 @@ function AboutUs() {
             <ul className='navbar-nav align-items-center bg-danger p-3'>
               <li className='text-white cursor-pointer'>What is WorldTradeX</li>
             </ul>
-            <ul className='navbar-nav align-items-center p-3'>
+            {/* <ul className='navbar-nav align-items-center p-3'>
               <li className='text-white cursor-pointer' onClick={() => scrollToSection('stepper')}>New sourcing on WorldTradeX</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
@@ -37,12 +37,12 @@ function AboutUs() {
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
               <li className='text-white cursor-pointer' onClick={() => scrollToSection('latest')}>Latest from WorldTradeX</li>
-            </ul>
+            </ul> */}
           </nav>
 
         </div>
       </div>
-      <Counter heading='What is World Trade X'
+      {/* <Counter heading='What is World Trade X'
         text='WorldTradeX is one of the world’s largest wholesale marketplaces, with 20 years of experience helping business-to-business (B2B) companies buy and sell their goods around the world.'
         linkText='Watch to learn more'
         counter1='190+'
@@ -54,7 +54,7 @@ function AboutUs() {
         counterDescription3='Product categories'
         counterDescription4='Languages translated'
         url='/'
-      />
+      /> */}
       <div className='container-fluid py-12' id='stepper'>
         <div className='container'>
           <div className='row'>
@@ -137,7 +137,7 @@ function AboutUs() {
           <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/random-person-1.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/random-person-1.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -151,7 +151,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/random-person-3.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/random-person-3.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -163,7 +163,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/random-person-2.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/random-person-2.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -187,7 +187,7 @@ function AboutUs() {
           <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/laptop-user.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/laptop-user.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -199,7 +199,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/containers.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/containers.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>
@@ -211,7 +211,7 @@ function AboutUs() {
             <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
-                  <img src='/img/paper.jpg' className='img-fluid w-100 h-50' />
+                  <img src='https://cdn.worldtradex.com/img/paper.jpg' className='img-fluid w-100 h-50' />
                 </div>
               </div>
               <div>

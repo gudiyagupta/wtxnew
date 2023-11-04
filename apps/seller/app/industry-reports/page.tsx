@@ -1,9 +1,9 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const IndustryReports = () => {
     return (
-        <PublicLayout>
+        <Layout>
             <section>
                 <div className='px-18'>
                     <div className='industry-reports' />
@@ -33,27 +33,13 @@ const IndustryReports = () => {
                     <div className='mb-10'>
                         <div className='row'>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className='mb-10'>
-                        <div className='row'>
-                            <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
-                            </div>
-                            <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
-                            </div>
-                            <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                         </div>
                     </div>
@@ -61,13 +47,27 @@ const IndustryReports = () => {
                     <div className='mb-10'>
                         <div className='row'>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                             <div className='col-lg-4 col-md-6'>
-                                <img src='/img/industry-reports-2.png' width={400} alt='' />
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className='mb-10'>
+                        <div className='row'>
+                            <div className='col-lg-4 col-md-6'>
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
+                            </div>
+                            <div className='col-lg-4 col-md-6'>
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
+                            </div>
+                            <div className='col-lg-4 col-md-6'>
+                                <img src='https://cdn.worldtradex.com/img/industry-reports-2.png' width={400} alt='' />
                             </div>
                         </div>
                     </div>
@@ -85,7 +85,7 @@ const IndustryReports = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </Layout>
     )
 }
 

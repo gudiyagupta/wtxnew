@@ -1,9 +1,9 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const OfficialAccountManager = () => {
     return (
-        <PublicLayout>
+        <Layout>
             <section>
 
                 <div className='officialaccountmanager-1'>
@@ -19,7 +19,7 @@ const OfficialAccountManager = () => {
                             </div>
                             <div className='d-flex justify-content-between align-items-center'>
                                 <div style={{ boxShadow: '0 0 200px 0 rgba(37,53,85,.25)' }}>
-                                    <img src='/img/officialaccountmanager-2.jpg' alt='' />
+                                    <img src='https://cdn.worldtradex.com/img/officialaccountmanager-2.jpg' alt='' />
                                 </div>
                                 <div className='w-50'>
                                     <p className='fs fw'>
@@ -77,7 +77,7 @@ const OfficialAccountManager = () => {
                                 </div>
                             </div>
                             <div style={{ boxShadow: '0 0 200px 0 rgba(37,53,85,.25)' }}>
-                                <img src='/img/officialaccountmanager-3.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/officialaccountmanager-3.jpg' alt='' />
                             </div>
                         </div>
                     </div>
@@ -85,7 +85,7 @@ const OfficialAccountManager = () => {
                     <div className='container py-13'>
                         <div className='d-flex justify-content-between align-items-center'>
                             <div style={{ boxShadow: '0 0 200px 0 rgba(37,53,85,.25)' }}>
-                                <img src='/img/officialaccountmanager-4.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/officialaccountmanager-4.jpg' alt='' />
                             </div>
                             <div className='w-40'>
                                 <h1 className='display-5'>Difficult in operations?</h1>
@@ -160,7 +160,7 @@ const OfficialAccountManager = () => {
                                 </div>
                             </div>
                             <div style={{ boxShadow: '0 0 200px 0 rgba(37,53,85,.25)' }}>
-                                <img src='/img/officialaccountmanager-5.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/officialaccountmanager-5.jpg' alt='' />
                             </div>
                         </div>
                     </div>
@@ -269,7 +269,7 @@ const OfficialAccountManager = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </Layout>
     )
 }
 

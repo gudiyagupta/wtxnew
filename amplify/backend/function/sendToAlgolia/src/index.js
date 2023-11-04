@@ -5,7 +5,6 @@ const ALGOLIA = require('algoliasearch')(process.env.ALGOLIA_APP_ID, process.env
 const AXIOS = require('axios');
 const moment = require('moment');
 
-
 //#region Product
 
 const getProduct = async (id) => {
@@ -13,6 +12,7 @@ const getProduct = async (id) => {
         query GetProduct($id: ID!) {
             getProduct(id: $id) { 
               id
+              code
               name
               rating
               active
@@ -42,7 +42,6 @@ const getProduct = async (id) => {
                 id
                 name
                 active
-                productCategoryId
               }
               createdAt
               updatedAt
@@ -58,9 +57,8 @@ const getProduct = async (id) => {
     if (response.data.data) {
       console.log(response.data.data)
       let data = response.data.data.getProduct;
-      const createdAt = data.createdAt;
-      const unixTimestamp = moment(createdAt).unix();
-      data.modified_createdAt = unixTimestamp;
+      data.createdAt = moment(data.createdAt).unix();
+      data.updatedAt = moment(data.updatedAt).unix();
       data.objectID = data.id
       return data
     } else {
@@ -96,12 +94,7 @@ const getProductCategory = async (id) => {
               name
               image
               active
-              productSubCategories {
-                nextToken
-              }
-              products {
-                nextToken
-              }
+              sort
             }
         }
     `;
@@ -129,7 +122,7 @@ const updateProductCategory = async (id) => {
   const item = await getProductCategory(id)
   if (item) {
     console.log('productCategory', item)
-    await ALGOLIA.initIndex('productCategory').saveObject(item)
+    await ALGOLIA.initIndex('product-category').saveObject(item)
     console.log('productCategory saved in algolia')
   } else {
     console.log('productCategory not found', id)
@@ -145,20 +138,15 @@ const getProductSubCategory = async (id) => {
         query GetProductSubCategory($id: ID!) {
             getProductSubCategory(id: $id) { 
               id
+              name
               image
               active
+              sort
               productCategoryId
               productCategory {
                 id
-                productType
                 name
                 image
-                active
-                createdAt
-                updatedAt
-              }
-              products {
-                nextToken
               }
             }
         }
@@ -170,7 +158,6 @@ const getProductSubCategory = async (id) => {
   try {
     const response = await AXIOS.post(API_URL, JSON.stringify({ query, variables }), headers)
     if (response.data.data) {
-      console.log(response.data.data)
       let data = response.data.data.getProductSubCategory;
       data.objectID = data.id
       return data
@@ -178,7 +165,7 @@ const getProductSubCategory = async (id) => {
       return null
     }
   } catch (error) {
-    console.log('getProductSubCategory', error)
+    console.log('getProduct-SubCategory', error)
   }
 }
 
@@ -187,7 +174,7 @@ const updateProductSubCategory = async (id) => {
   const item = await getProductSubCategory(id)
   if (item) {
     console.log('productSubCategory', item)
-    await ALGOLIA.initIndex('productSubCategory').saveObject(item)
+    await ALGOLIA.initIndex('product-subcategory').saveObject(item)
     console.log('productSubCategory saved in algolia')
   } else {
     console.log('productSubCategory not found', id)
@@ -213,8 +200,8 @@ exports.handler = async (event) => {
       case 'REMOVE':
         let event = '';
         if (record.eventSourceARN.includes('Product-')) event = 'product';
-        if (record.eventSourceARN.includes('ProductCategory-')) event = 'productCategory';
-        if (record.eventSourceARN.includes('ProductSubCategory-')) event = 'productSubCategory'
+        if (record.eventSourceARN.includes('ProductCategory-')) event = 'product-category';
+        if (record.eventSourceARN.includes('ProductSubCategory-')) event = 'product-subcategory'
         await ALGOLIA.initIndex(event).deleteObject(id);
         break;
       default:

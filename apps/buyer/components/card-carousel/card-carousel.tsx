@@ -1,6 +1,8 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+"use client";
+
+import { ReactNode, useEffect, useState } from 'react';
+import { Navigation } from 'swiper/modules';
 import { Swiper } from 'swiper/react';
-import {  Navigation } from 'swiper/modules';
 
 /* eslint-disable-next-line */
 export interface CardCarouselProps {
@@ -15,12 +17,12 @@ function generateRandomString(length: number) {
   return randomString.join("");
 }
 
-export function CardCarousel(props : any) {
+export function CardCarousel(props: any) {
   const [uniqueVal, setUniqueVal] = useState("");
 
-  useEffect(() =>{
+  useEffect(() => {
     setUniqueVal(generateRandomString(6));
-  },[])
+  }, [])
   // const uniqueVal = props.title.toLowerCase().split(' ').join('');
   return (
     <div className='d-flex flex-wrap-reverse'>
@@ -37,13 +39,13 @@ export function CardCarousel(props : any) {
           nextEl: `.next${uniqueVal}`,
         } : false}
       >
-      {props.children}
+        {props.children}
       </Swiper>
       <div className="d-flex justify-content-between w-100 align-items-center mb-2">
         <p className='fs-4 fw-bold m-0'>{props?.title}</p>
         <div className='d-flex gap-1'>
-          <button className={`btn btn-secondary rounded-circle btn-sm text-center w-24 h-24 ${uniqueVal ? 'prev'+uniqueVal : ''}`}>{'<'}</button>
-          <button className={`btn btn-secondary rounded-circle btn-sm text-center w-24 h-24 ${uniqueVal ? 'next'+uniqueVal : ''}`}>{'>'}</button>
+          <button className={`btn btn-secondary rounded-circle btn-sm text-center w-24 h-24 ${uniqueVal ? 'prev' + uniqueVal : ''}`}>{'<'}</button>
+          <button className={`btn btn-secondary rounded-circle btn-sm text-center w-24 h-24 ${uniqueVal ? 'next' + uniqueVal : ''}`}>{'>'}</button>
         </div>
       </div>
     </div>

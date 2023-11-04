@@ -1,9 +1,9 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const ProductShowcase = () => {
     return (
-        <PublicLayout>
+        <Layout>
             <section>
 
                 <div style={{ background: '#f8f8f8' }} className='py-13 pb-16'>
@@ -17,7 +17,7 @@ const ProductShowcase = () => {
                                 </p>
                             </div>
                             <div>
-                                <img src='/img/how-to-sell.png' alt='' width={400} height={350} />
+                                <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' width={400} height={350} />
                             </div>
                         </div>
                     </div>
@@ -84,7 +84,7 @@ const ProductShowcase = () => {
                                 </div>
                             </div>
                             <div>
-                                <img src='/img/verified-supplier-4.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/verified-supplier-4.jpg' alt='' />
                             </div>
                             d</div>
                     </div>
@@ -160,7 +160,7 @@ const ProductShowcase = () => {
                                 </div>
                             </div>
                             <div>
-                                <img src='/img/verified-supplier-4.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/verified-supplier-4.jpg' alt='' />
                             </div>
                         </div>
                     </div>
@@ -262,7 +262,7 @@ const ProductShowcase = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </Layout>
     )
 }
 

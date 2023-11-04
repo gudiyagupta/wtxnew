@@ -1,12 +1,15 @@
 'use client';
 
-import PublicLayout from '../components/public-layout/public-layout';
+import Layout from '../components/public-layout/public-layout';
 import SliderLayout from '../components/slider-layout/slider-layout';
 import SliderData from '../data/sliderData.json'
+import { useState } from 'react'
+import { Modal } from 'react-bootstrap'
 
 export default async function Index() {
+  const [modal, showModal] = useState(false)
   return (
-    <PublicLayout>
+    <Layout>
       <>
         <div className='bg-light'>
           <div className='pt-4 pb-5'>
@@ -41,8 +44,11 @@ export default async function Index() {
                     <h1>WorldTradeX is a leading ecommerce platform that helps SMEs go global</h1>
                   </div>
                   <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-10 pb-5'>
-                    <div className=''>
-                      <img src='/img/logo.png' className='imageBorderRadius d-block my-2' alt='custom-software-development' width={200} />
+                    <div className='image-container video-img'>
+                      <img src='https://cdn.worldtradex.com/img/verified-supplier-video-image.jpg' alt='' width='500' />
+                      <h1 onClick={() => showModal(true)}>
+                        <i className="bi bi-play-circle"></i>
+                      </h1>
                     </div>
                     <div>
                       <p className='mb-4 mb-lg-8 fs-4'>Connect with millions of business buyers from around the world.</p>
@@ -105,7 +111,7 @@ export default async function Index() {
             <div className='row'>
               <div className='col-lg-4 col-md-6 mt-3'>
                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                  <img src='/img/vegetables.jpg' className='rounded-top' alt='' height={300} />
+                  <img src='https://cdn.worldtradex.com/img/vegetables.jpg' className='rounded-top' alt='' height={300} />
                   <div className='p-3'>
                     <span className='fs-3 text-dark pt-3 pb-1 mb-2'>Ignite Your Online Business with these 12 Makeup Trends in 2023</span>
                   </div>
@@ -113,7 +119,7 @@ export default async function Index() {
               </div>
               <div className='col-lg-4 col-md-6 mt-3'>
                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                  <img src='/img/invest.jpg' className='rounded-top' alt='' height={300} />
+                  <img src='https://cdn.worldtradex.com/img/invest.jpg' className='rounded-top' alt='' height={300} />
                   <div className='p-3'>
                     <span className='fs-3 text-dark pt-3 pb-1 mb-2'>7 Low investment ideas to start online</span>
                   </div>
@@ -141,7 +147,18 @@ export default async function Index() {
             </div>
           </div>
         </div>
+
+        <Modal show={modal} onHide={() => showModal(false)} className='pt-10'>
+          <div className="modal-video-container">
+            <video controls className="modal-video" width={500} autoPlay loop muted>
+              <source src={'/img/verified-supplier-video.mp4'} type="video/mp4" />
+            </video>
+            <h1 className='m-0 p-0 display-5'>
+              <span className='cursor-pointer close-icon' onClick={() => showModal(false)}><i className="bi bi-x-circle-fill" /></span>
+            </h1>
+          </div>
+        </Modal>
       </>
-    </PublicLayout>
+    </Layout>
   );
 }

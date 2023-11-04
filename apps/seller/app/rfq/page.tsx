@@ -1,9 +1,9 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const Rfq = () => {
     return (
-        <PublicLayout>
+        <Layout>
             <section>
                 <div style={{ background: '#F8F8F8' }} className='py-13 pb-16'>
                     <div className='container'>
@@ -15,7 +15,7 @@ const Rfq = () => {
                                 </p>
                             </div>
                             <div>
-                                <img src='/img/how-to-sell.png' alt='' width={400} height={350} />
+                                <img src='https://cdn.worldtradex.com/img/how-to-sell.png' alt='' width={400} height={350} />
                             </div>
                         </div>
                     </div>
@@ -149,7 +149,7 @@ const Rfq = () => {
 
                             </div>
                             <div>
-                                <img src='/img/rfq-1.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/rfq-1.jpg' alt='' />
                             </div>
                         </div>
                     </div>
@@ -159,7 +159,7 @@ const Rfq = () => {
                     <div className='container py-13'>
                         <div className='d-flex justify-content-between align-items-center'>
                             <div>
-                                <img src='/img/rfq-2.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/rfq-2.jpg' alt='' />
                             </div>
                             <div className='w-40'>
                                 <p className='text-blue fs'>How it works</p>
@@ -267,7 +267,7 @@ const Rfq = () => {
                                 </div>
                             </div>
                             <div>
-                                <img src='/img/rfq-2.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/rfq-2.jpg' alt='' />
                             </div>
                         </div>
                     </div>
@@ -285,7 +285,7 @@ const Rfq = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </Layout>
     )
 }
 

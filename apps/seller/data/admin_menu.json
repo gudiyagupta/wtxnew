@@ -30,11 +30,6 @@
     "href": "/app/reviews"
   },
   {
-    "name": "Chat",
-    "icon": "chat",
-    "href": "/app/chat"
-  },
-  {
     "name": "Settings",
     "icon": "gear",
     "href": "/app/settings"

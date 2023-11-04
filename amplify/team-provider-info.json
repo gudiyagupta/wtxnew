@@ -15,7 +15,7 @@
       "function": {
         "sendToAlgolia": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendToAlgolia-4e445648533253467a49-build.zip",
+          "s3Key": "amplify-builds/sendToAlgolia-4b61537449574f413132-build.zip",
           "algoliaAppId": "3F1EKTQZV9",
           "algoliaApiKey": "b555c6a0a4229fc9e1a45c276e0bf24a"
         },
@@ -33,7 +33,7 @@
         },
         "reindex": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/reindex-514c397353367735796f-build.zip"
+          "s3Key": "amplify-builds/reindex-38306d6b6a576474784a-build.zip"
         },
         "sellerApproveRejectEmail": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",

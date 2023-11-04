@@ -1,22 +1,22 @@
 /* eslint-disable */
 import Layout from 'apps/buyer/components/layout/layout';
-import { Metadata } from 'next';
+// import { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'How Sourcing Works - WorldTradeX',
-  description: '',
-};
+// export const metadata: Metadata = {
+//   title: 'How Sourcing Works - WorldTradeX',
+//   description: '',
+// };
 function HowSourcingWorks() {
-  const scrollToSection = (sectionId:any) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  // const scrollToSection = (sectionId: any) => {
+  //   const element = document.getElementById(sectionId);
+  //   if (element) {
+  //     element.scrollIntoView({ behavior: 'smooth' });
+  //   }
+  // };
   return (
     <Layout>
       <div className='position-relative'>
-        <img src='/img/logistics-banner.jpg' className='w-100' height={300} />
+        <img src='https://cdn.worldtradex.com/img/logistics-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
           <h1 className='text-white w-50'>How end-to-end sourcing on WorldTradeX works</h1>
           <p className='text-white w-50'>Your business can find or create exactly what you’re looking for here on one of the world’s largest wholesale marketplaces. Then pay for it, ensure its quality, and ship it to your final destination.</p>
@@ -28,18 +28,18 @@ function HowSourcingWorks() {
             <ul className='navbar-nav align-items-center p-3' style={{ backgroundColor: '#fd5b01' }}>
               <li className='text-white cursor-pointer'>1. Find product and suppliers </li>
             </ul>
-            <ul className='navbar-nav align-items-center p-3'>
+            {/* <ul className='navbar-nav align-items-center p-3'>
               <li className='text-white cursor-pointer' onClick={() => scrollToSection('step2')}>2. Connect with sellers</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
-              <li className='text-white cursor-pointer'onClick={() => scrollToSection('step3')} >3. Place and protect your orders</li>
+              <li className='text-white cursor-pointer' onClick={() => scrollToSection('step3')} >3. Place and protect your orders</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
               <li className='text-white cursor-pointer' onClick={() => scrollToSection('step4')}>4. Pay on WorldTradeX</li>
             </ul>
             <ul className='navbar-nav align-items-center p-3'>
-              <li className='text-white cursor-pointer'onClick={() => scrollToSection('step5')}>5. Ship and receive your goods</li>
-            </ul>
+              <li className='text-white cursor-pointer' onClick={() => scrollToSection('step5')}>5. Ship and receive your goods</li>
+            </ul> */}
           </nav>
 
         </div>
@@ -58,7 +58,7 @@ function HowSourcingWorks() {
           </div>
           <div className='row mt-12'>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
             <div className='col-6'>
               <h2 className='text-primary'>How to find sellers</h2>
@@ -81,7 +81,7 @@ function HowSourcingWorks() {
               </ul>
             </div>
             <div className='col-6'>
-              <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
 
@@ -107,11 +107,11 @@ function HowSourcingWorks() {
           </div>
           <div className='row mt-8'>
             <div className='col-6'>
-            <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
             <div className='col-6'>
-            <h2 className='text-primary'>How to connect with sellers</h2>
-            <ul>
+              <h2 className='text-primary'>How to connect with sellers</h2>
+              <ul>
                 <li className='text-primary mt-5'>Write a detailed message.Start an inquiry by clicking “Contact Seller” on the product detail page.</li>
                 <li className='text-primary mt-5'>Keep track of conversations.Find all your messages within “My WorldTradeX” in the Message Center.</li>
                 <li className='text-primary mt-5'>Use the mobile app.Simplify communication with real-time translation and video chat features to simplify communication.</li>
@@ -119,7 +119,7 @@ function HowSourcingWorks() {
               </ul>
             </div>
           </div>
-          
+
         </div>
       </div>
       <div className='container-fluid py-8 bg-warning'>
@@ -142,11 +142,11 @@ function HowSourcingWorks() {
           </div>
           <div className='row mt-8'>
             <div className='col-6'>
-            <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
             <div className='col-6'>
-            <h2 className='text-primary'>WorldTradeX Trade Assurance protections</h2>
-            <ul>
+              <h2 className='text-primary'>WorldTradeX Trade Assurance protections</h2>
+              <ul>
                 <li className='text-primary mt-5'>Product quality.Ensure your product is made according to your specifications..</li>
                 <li className='text-primary mt-5'>On-time shipping.Have your product shipped by the date you</li>
                 <li className='text-primary mt-5'>Payment security.Trust that your payment is secure and your seller will send you your order.</li>
@@ -156,8 +156,8 @@ function HowSourcingWorks() {
           </div>
           <div className='row mt-8'>
             <div className='col-6'>
-            <h2 className='text-primary'>Additional ways you can protect your order</h2>
-            <ul>
+              <h2 className='text-primary'>Additional ways you can protect your order</h2>
+              <ul>
                 <li className='text-primary mt-5'>Detailed purchase orders.Create a purchase order (PO) detailing all aspects of the order and shipping..</li>
                 <li className='text-primary mt-5'>Request a sample.Ensure the product meets your specifications before placing the full order.</li>
                 <li className='text-primary mt-5'>Production monitoring and inspection services.A local team will visit the seller’s location to ensure everything runs smoothly.</li>
@@ -165,10 +165,10 @@ function HowSourcingWorks() {
               </ul>
             </div>
             <div className='col-6'>
-            <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
-          
+
         </div>
       </div>
       <div className='container-fluid py-8 bg-warning'>
@@ -184,19 +184,19 @@ function HowSourcingWorks() {
             <div className='col-6'>
               <h1 className='text-primary'>Step 4:Pay on WorldTradeX</h1>
               <p className='text-primary'>Paying suppliers on WorldTradeX is easy and secure. Once you and the seller agree on payment terms, you’ll typically pay an initial balance. The remainder is due when the items are shipped. Buyers can make secure Alibaba.com Trade Assurance payments through the options shown on the right.</p>
-            <div className='bg-warning py-6 px-5 mt-8'>
-              <h4 className='text-primary'>
-              WorldTradeX Trade Assurance tip
-              </h4>
-              <p className='text-primary'>You must pay for your order on WorldTradeX, not through third parties (exception: wire transfer) for your order to qualify for Trade Assurance protection.</p>
-               </div>
+              <div className='bg-warning py-6 px-5 mt-8'>
+                <h4 className='text-primary'>
+                  WorldTradeX Trade Assurance tip
+                </h4>
+                <p className='text-primary'>You must pay for your order on WorldTradeX, not through third parties (exception: wire transfer) for your order to qualify for Trade Assurance protection.</p>
+              </div>
             </div>
             <div className='col-6'>
-            <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
-         
-          
+
+
         </div>
       </div>
       <div className='container-fluid py-8'>
@@ -206,32 +206,32 @@ function HowSourcingWorks() {
             <div className='col-6'>
               <h1 className='text-primary'>Step 5: Ship and receive your goods</h1>
               <p className='text-primary'>WorldTradeX Logistics has partnered with major players in the industry to provide our customers with reliable and transparent multi-modal shipping solutions.</p>
-            <div className='bg-warning py-6 px-5 mt-8'>
-              <h4 className='text-primary'>
-              WorldTradeX Trade Assurance tip
-              </h4>
-              <p className='text-primary'>Trade Assurance protects your order for 30 days after you receive it.</p>
-               </div>
+              <div className='bg-warning py-6 px-5 mt-8'>
+                <h4 className='text-primary'>
+                  WorldTradeX Trade Assurance tip
+                </h4>
+                <p className='text-primary'>Trade Assurance protects your order for 30 days after you receive it.</p>
+              </div>
             </div>
             <div className='col-6'>
-            <img src='/img/web-interface-1.png' className='w-100' />
+              <img src='https://cdn.worldtradex.com/img/web-interface-1.png' className='w-100' />
             </div>
           </div>
-         
-          
+
+
         </div>
       </div>
       <div className='container-fluid py-4 bg-warning'>
-<div className='row'>
-  <div className='col-9 d-flex align-items-center'>
-<h2 className='text-primary'>Did you know you can source your items on Alibaba.com and sell them wholesale on the platform as well?</h2>
-  </div>
-  <div className='col-3  d-flex align-items-center'>
-    <button className='btn btn-dark'>
-      Start Selling
-    </button>
-  </div>
-</div>
+        <div className='row'>
+          <div className='col-9 d-flex align-items-center'>
+            <h2 className='text-primary'>Did you know you can source your items on Alibaba.com and sell them wholesale on the platform as well?</h2>
+          </div>
+          <div className='col-3  d-flex align-items-center'>
+            <button className='btn btn-dark'>
+              Start Selling
+            </button>
+          </div>
+        </div>
       </div>
     </Layout>
 

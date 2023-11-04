@@ -12,7 +12,7 @@ function AfterSalesProtection() {
         <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01fJft1c1NhIxG9CPQf_!!6000000001601-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '35%', left: '26%', transform: 'translate(-40%, -2%)' }}>
-          <h3 className='text-white'><img src='/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
+          <h3 className='text-white'><img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
           <h1 className='text-white'>After-sales protections</h1>
           <h5 className='text-white'>Additional services and support for eligible products</h5>
         </div>
@@ -53,7 +53,7 @@ function AfterSalesProtection() {
             <div>
               <div className='title'><h3>Receive service</h3></div>
               <div className='caption'><h6 className='text-gray'>Seller provides a solution, or you are eligible for compensation. To view your after-sales requests, go to My WorldTradeX &gt; Orders &gt; Refund Requests &gt; After-sales services.</h6></div>
-              <img className='mt-5' src='/img/wtx-img.png' style={{ width: '100%' }} />
+              <img className='mt-5' src='https://cdn.worldtradex.com/img/wtx-img.png' style={{ width: '100%' }} />
             </div>
           </div>
        
@@ -65,7 +65,7 @@ function AfterSalesProtection() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{minHeight:'220px'}}>
                 <div className='text-center'>
-                  <img src='/img/Terms-Conditions.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Terms-Conditions.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Terms & Conditions</h3>
                 <a href='/' className='text-primary'><u>Read</u></a>
@@ -74,7 +74,7 @@ function AfterSalesProtection() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{minHeight:'220px'}}>
                 <div className='text-center'>
-                  <img src='/img/Trade-assurance-guide.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Trade-assurance-guide.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Trade Assurance</h3>
                 <a href='/' className='text-primary'><u>Download</u></a>
@@ -83,7 +83,7 @@ function AfterSalesProtection() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{minHeight:'220px'}}>
                 <div className='text-center'>
-                  <img src='/img/Customer-Service.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Customer-Service.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Customer Service</h3>
                 <a href='/' className='text-primary'><u>Get Help</u></a>
@@ -92,7 +92,7 @@ function AfterSalesProtection() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{minHeight:'220px'}}>
                 <div className='text-center'>
-                  <img src='/img/Video-tutorials.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Video-tutorials.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Video tutorials</h3>
                 <a href='/' className='text-primary'><u>Watch</u></a>

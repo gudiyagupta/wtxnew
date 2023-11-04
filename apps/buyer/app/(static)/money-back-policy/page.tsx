@@ -13,7 +13,7 @@ function MoneyBackPolicy() {
       <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i4/O1CN01PogENa20bb28NCZwL_!!6000000006868-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '40%', left: '40%', transform: 'translate(-40%, -40%)' }}>
-          <h3 className='text-white'><img src='/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
+          <h3 className='text-white'><img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
           <h1 className='text-white w-75'>Money Back Policy</h1>
           <h5 className='text-white w-50'>We will assist you in reaching a satisfactory resolution, including refunds or compensation, for product quality issues or other breaches of our terms and conditions</h5>
         </div>
@@ -29,21 +29,21 @@ function MoneyBackPolicy() {
           <div className='row'>
             <div className='col-4'>
               <div className='card p-4' style={{ height: '12rem' }}>
-                <img src='/img/30-or-60-day-refunds.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/30-or-60-day-refunds.png' width={50} />
                 <h3 className='mt-5'>30 or 60-day refunds*</h3>
                 You are entitled to refunds within 30 or 60 days from the delivery date.
               </div>
             </div>
             <div className='col-4'>
               <div className='card p-4' style={{ height: '12rem' }}>
-                <img src='/img/Quick-refunds.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/Quick-refunds.png' width={50} />
                 <h3 className='mt-5'>Quick refunds</h3>
                 If you cancel within 2 hours of payment and the order has not yet shipped, you can claim a full and immediate refund.
               </div>
             </div>
             <div className='col-4'>
               <div className='card p-4' style={{ height: '12rem' }}>
-                <img src='/img/Resolution-support.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/Resolution-support.png' width={50} />
                 <h3 className='mt-5'>Resolution support</h3>
                 If there's a problem with your refund, we will help mediate to get your money back.
               </div>
@@ -87,7 +87,7 @@ function MoneyBackPolicy() {
               <div className='caption'>
                 <h6 className='text-gray'>Receive your refund after the case is processed.</h6>
               </div>
-              <img className='mt-5' src='/img/wtx-img.png' style={{ width: '100%' }} />
+              <img className='mt-5' src='https://cdn.worldtradex.com/img/wtx-img.png' style={{ width: '100%' }} />
             </div>
             <button className='ms-8 mt-4 btn btn-dark'>Watch step by step tutorials</button>
           </div>
@@ -101,21 +101,21 @@ function MoneyBackPolicy() {
           <div className='row mt-8'>
             <div className='col-4'>
               <div className='card p-4' style={{ height: '14rem' }}>
-                <img src='/img/Easy-and-free-returns.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/Easy-and-free-returns.png' width={50} />
                 <h3 className='mt-5'>Easy & free returns</h3>
                 Enjoy hassle-free returns at no cost within 30 days from the delivery date.
               </div>
             </div>
             <div className='col-4'>
               <div className='card p-4' style={{ height: '14rem' }}>
-                <img src='/img/Save-time.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/Save-time.png' width={50} />
                 <h3 className='mt-5'>Save time spent on delivery</h3>
                 Reduce waiting times with quick delivery to your local warehouse.
               </div>
             </div>
             <div className='col-4'>
               <div className='card p-4' style={{ height: '14rem' }}>
-                <img src='/img/Get-your-money-back.png' width={50} />
+                <img src='https://cdn.worldtradex.com/img/Get-your-money-back.png' width={50} />
                 <h3 className='mt-5'>Get your money back</h3>
                 Receive a full refund once the return has been processed.
               </div>
@@ -175,7 +175,7 @@ function MoneyBackPolicy() {
                   <div className='caption'>
                     <h6 className='text-gray'>Receive your refund after the case is processed.</h6>
                   </div>
-                  <img className='mt-5' src='/img/wtx-img.png' style={{ width: '100%' }} />
+                  <img className='mt-5' src='https://cdn.worldtradex.com/img/wtx-img.png' style={{ width: '100%' }} />
                 </div>
                 <button className='ms-8 mt-4 btn btn-dark'>Watch step by step tutorials</button>
               </div>
@@ -189,7 +189,7 @@ function MoneyBackPolicy() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Terms-Conditions.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Terms-Conditions.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Terms & Conditions</h3>
                 <Link href='/' className='text-primary'><u>Read</u></Link>
@@ -198,7 +198,7 @@ function MoneyBackPolicy() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Trade-assurance-guide.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Trade-assurance-guide.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Trade Assurance</h3>
                 <Link href='/' className='text-primary'><u>Download</u></Link>
@@ -207,7 +207,7 @@ function MoneyBackPolicy() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Customer-Service.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Customer-Service.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Customer Service</h3>
                 <Link href='/' className='text-primary'><u>Get Help</u></Link>
@@ -216,7 +216,7 @@ function MoneyBackPolicy() {
             <div className='col-lg-3'>
               <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
-                  <img src='/img/Video-tutorials.png' width={70} />
+                  <img src='https://cdn.worldtradex.com/img/Video-tutorials.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Video tutorials</h3>
                 <Link href='/' className='text-primary'><u>Watch</u></Link>

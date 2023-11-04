@@ -1,12 +1,12 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import SliderData from '../../../data/sliderData.json'
 
 
 const Ecommerce = () => {
     return (
-        <PublicLayout>
+        <Layout>
             <section>
                 <div className='bg-b2b'>
                     <div className='container py-15 pb-18 text-white'>
@@ -26,7 +26,7 @@ const Ecommerce = () => {
                                 </div>
                             </div>
                             <div>
-                                <img src='/img/vegetables.jpg' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/vegetables.jpg' alt='' />
                             </div>
                         </div>
                     </div>
@@ -101,7 +101,7 @@ const Ecommerce = () => {
                                 </p>
                             </div>
                             <div>
-                                <img src='/img/network.png' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/network.png' alt='' />
                             </div>
                         </div>
                     </div>
@@ -111,7 +111,7 @@ const Ecommerce = () => {
                     <div className='container py-13'>
                         <div className='d-flex justify-content-between align-items-center'>
                             <div>
-                                <img src='/img/trades-incr.png' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/trades-incr.png' alt='' />
                             </div>
                             <div className='w-40'>
                                 <h1 className='fs-3 w-60'>Low upfront costs, high return on investment</h1>
@@ -133,7 +133,7 @@ const Ecommerce = () => {
                                 </p>
                             </div>
                             <div>
-                                <img src='/img/b2b-3.png' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/b2b-3.png' alt='' />
                             </div>
                         </div>
                     </div>
@@ -143,7 +143,7 @@ const Ecommerce = () => {
                     <div className='container py-13'>
                         <div className='d-flex justify-content-between align-items-center'>
                             <div>
-                                <img src='/img/b2b-4.png' alt='' />
+                                <img src='https://cdn.worldtradex.com/img/b2b-4.png' alt='' />
                             </div>
                             <div className='w-40'>
                                 <h1 className='fs-3 w-60'>A suite of tools to help you work efficiently</h1>
@@ -175,7 +175,7 @@ const Ecommerce = () => {
                         <div className='row pt-6'>
                             <div className='col-lg-4 col-md-6 mt-3'>
                                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                                    <img src='/img/b2b-card-1.jpg' className='rounded-top' alt='' height={300} />
+                                    <img src='https://cdn.worldtradex.com/img/b2b-card-1.jpg' className='rounded-top' alt='' height={300} />
                                     <div className='p-3'>
                                         <span className='fs-3 text-dark pt-3 pb-1 mb-2'>B2B vs. B2C eCommerce: understand the key differences</span>
                                     </div>
@@ -183,7 +183,7 @@ const Ecommerce = () => {
                             </div>
                             <div className='col-lg-4 col-md-6 mt-3'>
                                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                                    <img src='/img/b2b-card-2.jpg' className='rounded-top' alt='' height={300} />
+                                    <img src='https://cdn.worldtradex.com/img/b2b-card-2.jpg' className='rounded-top' alt='' height={300} />
                                     <div className='p-3'>
                                         <span className='fs-3 text-dark pt-3 pb-1 mb-2'>5 B2B sales challenges and how to overcome them</span>
                                     </div>
@@ -191,7 +191,7 @@ const Ecommerce = () => {
                             </div>
                             <div className='col-lg-4 col-md-6 mt-3'>
                                 <div className='card p-0 h-100 card-body card-hover card-shadow'>
-                                    <img src='/img/b2b-card-3.jpg ' className='rounded-top' alt='' height={300} />
+                                    <img src='https://cdn.worldtradex.com/img/b2b-card-3.jpg ' className='rounded-top' alt='' height={300} />
                                     <div className='p-3'>
                                         <span className='fs-3 text-dark pt-3 pb-1 mb-2'>B2B sales pipeline management: a comprehensive guide</span>
                                     </div>
@@ -213,7 +213,7 @@ const Ecommerce = () => {
                     </div>
                 </div>
             </section>
-        </PublicLayout>
+        </Layout>
     )
 }
 

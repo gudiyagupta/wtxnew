@@ -1,18 +1,8 @@
-'use client';
-/* eslint-disable*/
-import { GraphQLQuery } from '@aws-amplify/api';
-import { Authenticator } from '@aws-amplify/ui-react';
-import '@aws-amplify/ui-react/styles.css';
-import { storeUser } from '@wtx/helper';
-import { Modal, Spinner } from '@wtx/shared/ui';
-import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
 
+// const algolia = algoliasearch("3F1EKTQZV9", "d53537a2c2ad07b694530cf08f59dc9b");
+// const onboarding = require('../../data/onboarding.json')
 
-const onboarding = require('../../data/onboarding.json')
 type selectItemsProps = {
   buyerType: any,
   categories: number[]
@@ -60,178 +50,175 @@ interface createBuyerUserProps {
 
 //QUERIES END
 function Header() {
-  const router = useRouter();
-  const dispatch = useDispatch()
-  const [onboardingCounter, setOnboardingCounter] = useState(0)
-  const [selectedItems, setSelectedItems] = useState<selectItemsProps>({
-    buyerType: null,
-    categories: []
-  })
-  const [signupModal, setSignupModal] = useState(false);
-  const [signInModal, setSignInModal] = useState(false);
-  const [auth, setAuth] = useState(false)
-  const [userData, setUserData] = useState()
-  const [authLoader, setAuthLoader] = useState(false);
-  const [cartItem, setCartItem] = useState([]);
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: ""
-  })
+  // const router = useRouter();
+  // const dispatch = useDispatch()
+  // const [onboardingCounter, setOnboardingCounter] = useState(0)
+  // const [selectedItems, setSelectedItems] = useState<selectItemsProps>({
+  //   buyerType: null,
+  //   categories: []
+  // })
+  // const [signupModal, setSignupModal] = useState(false);
+  // const [signInModal, setSignInModal] = useState(false);
+  // const [auth, setAuth] = useState(false)
+  // const [userData, setUserData] = useState()
+  // const [authLoader, setAuthLoader] = useState(false);
+  // const [cartItem, setCartItem] = useState([]);
+  // const [formData, setFormData] = useState({
+  //   name: "",
+  //   phone: ""
+  // })
 
-  useEffect(() => {
-    const cartItemString: any = localStorage.getItem('cartItems');
-    setCartItem(JSON.parse(cartItemString));
-  }, []);
-
-
-  useEffect(() => {
-
-    const checkUser = async () => {
-      const temp = await Auth.currentAuthenticatedUser();
-      if (temp?.attributes) {
-        setAuth(true)
-      }
-    }
-    checkUser()
-  }, [])
-
-  const onNext = () => {
-    setOnboardingCounter(onboardingCounter + 1)
-  }
-
-  const onBack = () => {
-    setOnboardingCounter(onboardingCounter - 1)
-  }
+  // useEffect(() => {
+  //   const cartItemString: any = localStorage.getItem('cartItems');
+  //   setCartItem(JSON.parse(cartItemString));
+  // }, []);
 
 
+  // useEffect(() => {
 
-  const onSelectItem = (type: string, item: number) => {
-    if (type === "buyerType") {
-      setSelectedItems((prev) => ({ ...prev, buyerType: item }))
-    } else {
-      const temp = { ...selectedItems }
-      setSelectedItems((prev) => ({ ...prev, [type]: [...temp?.categories, item] }))
-    }
-  }
+  //   const checkUser = async () => {
+  //     const temp = await Auth.currentAuthenticatedUser();
+  //     if (temp?.attributes) {
+  //       setAuth(true)
+  //     }
+  //   }
+  //   checkUser()
+  // }, [])
 
-  const [categories, setCategories] = useState<any>()
-  useEffect(() => {
-    fetchCategories()
-  }, [])
-  const fetchCategories = async () => {
-    try {
-      const res = await API.graphql<GraphQLQuery<any>>({
-        query: searchProductCategories,
-      })
-      setCategories(res?.data?.searchProductCategories.items)
-    } catch (error) {
-      console.log("error:", error)
-    }
-  }
+  // const onNext = () => {
+  //   setOnboardingCounter(onboardingCounter + 1)
+  // }
 
-  const handleSignup = async (user: any) => {
-    try {
-      if (!userData) {
-        const res = await API.graphql<GraphQLQuery<CreateUserProps>>({
-          query: createUser,
-          variables: {
-            input: {
-              id: user?.attributes?.sub,
-              email: user?.attributes?.email,
-              deleted: false
-            }
-          }
-        })
-        if (res) {
-          const userId: any = res?.data?.createUser?.id
-          setUserData(userId)
-        }
-      }
-      setAuthLoader(false)
-    } catch (error) {
-      console.log(error)
-    }
-  }
+  // const onBack = () => {
+  //   setOnboardingCounter(onboardingCounter - 1)
+  // }
 
-  const onSumit = async (user: any) => {
-    setAuthLoader(true)
-    try {
-      if (userData) {
-        const buyerType = onboarding[0]?.data[selectedItems?.buyerType].value
-        const categories = []
 
-        for (const item of selectedItems?.categories) {
-          categories.push(onboarding[1]?.data[item].value)
-        }
 
-        const buyer = await API.graphql<GraphQLQuery<CreateBuyerProps>>({
-          query: createBuyer,
-          variables: {
-            input: {
-              buyerType: buyerType,
-              categories: categories,
-              email: user?.attributes?.email,
-              name: formData?.name,
-              phone: `+91${formData?.phone}`
-            }
-          }
-        })
-        const buyerId = buyer?.data?.createBuyer?.id
-        if (buyerId) {
-          await API.graphql<GraphQLQuery<UpdateBuyerProps>>({
-            query: updateBuyer,
-            variables: {
-              input: {
-                id: buyerId,
-                buyerCartId: buyerId,
-              }
-            }
-          })
-          await API.graphql<GraphQLQuery<CreateCartProps>>({
-            query: createCart,
-            variables: {
-              input: {
-                id: buyerId,
-                cartBuyerId: buyerId,
-              }
-            }
-          })
-          await API.graphql<GraphQLQuery<createBuyerUserProps>>({
-            query: createBuyerUser,
-            variables: {
-              input: {
-                buyerId: buyerId,
-                userId: userData
-              }
-            }
-          })
-        }
-      }
-      setAuth(true)
-      setAuthLoader(false)
-    } catch (error) {
-      console.log(error)
-      setAuthLoader(false)
-    }
+  // const onSelectItem = (type: string, item: number) => {
+  //   if (type === "buyerType") {
+  //     setSelectedItems((prev) => ({ ...prev, buyerType: item }))
+  //   } else {
+  //     const temp = { ...selectedItems }
+  //     setSelectedItems((prev) => ({ ...prev, [type]: [...temp?.categories, item] }))
+  //   }
+  // }
 
-  }
+  // const handleSignup = async (user: any) => {
+  //   try {
+  //     if (!userData) {
+  //       const res = await API.graphql<GraphQLQuery<CreateUserProps>>({
+  //         query: createUser,
+  //         variables: {
+  //           input: {
+  //             id: user?.attributes?.sub,
+  //             email: user?.attributes?.email,
+  //             deleted: false
+  //           }
+  //         }
+  //       })
+  //       if (res) {
+  //         const userId: any = res?.data?.createUser?.id
+  //         setUserData(userId)
+  //       }
+  //     }
+  //     setAuthLoader(false)
+  //   } catch (error) {
+  //     console.log(error)
+  //   }
+  // }
 
-  const logout = async () => {
-    try {
-      await Auth.signOut();
-      dispatch(storeUser({}))
-      setAuth(false)
-      // Additional asynchronous operations can go here
-    } catch (error) {
-      console.log(error);
+  // const onSumit = async (user: any) => {
+  //   setAuthLoader(true)
+  //   try {
+  //     if (userData) {
+  //       const buyerType = onboarding[0]?.data[selectedItems?.buyerType].value
+  //       const categories = []
 
-    }
-  }
+  //       for (const item of selectedItems?.categories) {
+  //         categories.push(onboarding[1]?.data[item].value)
+  //       }
 
-  const handleChange = (e: any) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
+  //       const buyer = await API.graphql<GraphQLQuery<CreateBuyerProps>>({
+  //         query: createBuyer,
+  //         variables: {
+  //           input: {
+  //             buyerType: buyerType,
+  //             categories: categories,
+  //             email: user?.attributes?.email,
+  //             name: formData?.name,
+  //             phone: `+91${formData?.phone}`
+  //           }
+  //         }
+  //       })
+  //       const buyerId = buyer?.data?.createBuyer?.id
+  //       if (buyerId) {
+  //         await API.graphql<GraphQLQuery<UpdateBuyerProps>>({
+  //           query: updateBuyer,
+  //           variables: {
+  //             input: {
+  //               id: buyerId,
+  //               buyerCartId: buyerId,
+  //             }
+  //           }
+  //         })
+  //         await API.graphql<GraphQLQuery<CreateCartProps>>({
+  //           query: createCart,
+  //           variables: {
+  //             input: {
+  //               id: buyerId,
+  //               cartBuyerId: buyerId,
+  //             }
+  //           }
+  //         })
+  //         await API.graphql<GraphQLQuery<createBuyerUserProps>>({
+  //           query: createBuyerUser,
+  //           variables: {
+  //             input: {
+  //               buyerId: buyerId,
+  //               userId: userData
+  //             }
+  //           }
+  //         })
+  //       }
+  //     }
+  //     setAuth(true)
+  //     setAuthLoader(false)
+  //   } catch (error) {
+  //     console.log(error)
+  //     setAuthLoader(false)
+  //   }
 
+  // }
+
+  // const logout = async () => {
+  //   try {
+  //     await Auth.signOut();
+  //     dispatch(storeUser({}))
+  //     setAuth(false)
+  //     // Additional asynchronous operations can go here
+  //   } catch (error) {
+  //     console.log(error);
+
+  //   }
+  // }
+
+  // const handleChange = (e: any) => {
+  //   setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+  // }
+
+  // const searchProducts = (keyword: string) =>
+  //   new Promise<any[]>((resolve) => {
+  //     setTimeout(() => {
+  //       algolia.initIndex('product').search(keyword, { 'hitsPerPage': 25 }).then(({ hits }: any) => {
+  //         let items = [];
+  //         for (var hit of hits) {
+  //           items.push({ 'label': hit.name, 'value': hit.id })
+  //         }
+  //         resolve(items);
+  //       });
+  //     }, 1000);
+  //   });
 
   return (
     <div>
@@ -242,28 +229,16 @@ function Header() {
               <div className="col-xl-8 col-lg-8">
                 <div className="d-flex align-items-center">
                   <a className="navbar-brand d-none d-lg-block" href="/">
-                    <img src="/img/wtx-logo.png" alt="WTX Logo" width={180} />
+                    <img src="https://cdn.worldtradex.com/img/wtx-logo.png" alt="WTX Logo" width={180} />
                   </a>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
-                    <form action="#">
-                      <div className="input-group ">
-                        <input className="form-control rounded" type="search" placeholder="Search for products" />
-                        <span className="input-group-append">
-                          <button className="btn bg-white border border-start-0 ms-n10 rounded-0 rounded-end" type="button">
-                            <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-search">
-                              <circle cx={11} cy={11} r={8} />
-                              <line x1={21} y1={21} x2="16.65" y2="16.65" />
-                            </svg>
-                          </button>
-                        </span>
-                      </div>
-                    </form>
+                    {/* <AsyncSelect placeholder="Search products" loadOptions={searchProducts} onChange={(value: any) => window.location.href = `/product/${value.value}`} /> */}
                   </div>
                 </div>
               </div>
               <div className="col-xl-4 col-lg-4 d-flex align-items-center justify-content-end">
                 <div className="list-inline-item me-9">
-                  <a className="text-muted position-relative " href="/app/cart" role="button" aria-controls="offcanvasRight">
+                  <a className="text-muted position-relative " href="/cart" role="button" aria-controls="offcanvasRight">
                     <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-shopping-bag">
                       <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                       <line x1={3} y1={6} x2={21} y2={6} />
@@ -275,7 +250,7 @@ function Header() {
                   </a>
                 </div>
                 <div className="btn-hover-box me-4">
-                  {
+                  {/* {
                     auth ?
                       (<div className="list-inline-item me-5">
                         <a href="#!" className="text-muted">
@@ -290,15 +265,15 @@ function Header() {
                           <i className="bi bi-person"></i> {'Sign In'}
                         </button>
                       )
-                  }
+                  } */}
                   <div className="btn-hover-box-dropdown p-5">
                     <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
                     <div style={{ display: "grid", placeContent: "center" }}>
-                      {auth ?
+                      {/* {auth ?
                         <button className='btn btn-dark mt-2' onClick={logout} style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }}>Logout</button>
                         :
                         <Modal open={signInModal} setIsOpen={setSignInModal} button={<button className="btn btn-dark mt-2" style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }} >Sign In</button>}>
-                          <h2>Sign Innn</h2>
+                          <h2>Sign In</h2>
                           <Authenticator initialState='signIn'>
                             {({ signOut, user }) => {
                               if (user) {
@@ -314,7 +289,7 @@ function Header() {
                             }}
                           </Authenticator>
                         </Modal>
-                      }
+                      } */}
                     </div>
                     <hr />
                     <div className='text-center'>
@@ -329,7 +304,7 @@ function Header() {
                     <div className='text-center'><p>Membership Program</p></div>
                   </div>
                 </div>
-                <div className="list-inline-item">
+                {/* <div className="list-inline-item">
                   {!auth &&
                     <Modal open={signupModal} setIsOpen={setSignupModal} button={<button className="btn btn-dark d-none d-xl-block" >Sign up</button>}>
                       {onboardingCounter > 0 && <h6 className='cursor-pointer' onClick={onBack}><i className="bi bi-chevron-left"></i> Back</h6>}
@@ -378,7 +353,7 @@ function Header() {
                       </>}
                     </Modal>
                   }
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
@@ -513,14 +488,6 @@ const createBuyer = /* GraphQL */ `mutation CreateBuyer(
       nextToken
       __typename
     }
-    chats {
-      nextToken
-      __typename
-    }
-    messages {
-      nextToken
-      __typename
-    }
     createdAt
     updatedAt
     buyerCartId
@@ -615,10 +582,6 @@ const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
       __typename
     }
     users {
-      nextToken
-      __typename
-    }
-    chats {
       nextToken
       __typename
     }

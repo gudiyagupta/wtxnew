@@ -1,10 +1,11 @@
 'use client'
-import PublicLayout from 'apps/seller/components/public-layout/public-layout'
 import AdvContentOne from '../../data/adv-1.json'
 import { useEffect, useState } from 'react'
 import { Spinner } from '@wtx/shared/ui'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import SliderData from '../../data/sliderData.json'
+import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const Advertising = () => {
     const [active, setActive] = useState<string>('ul-1')
@@ -26,7 +27,7 @@ const Advertising = () => {
     }
 
     return (
-        <PublicLayout>
+        <Layout>
             <Spinner show={spinner}>
                 <section>
 
@@ -141,7 +142,7 @@ const Advertising = () => {
                                         }
                                     </div>
                                     <div>
-                                        <img src='/img/b2b-3.png' alt='' width={500} />
+                                        <img src='https://cdn.worldtradex.com/img/b2b-3.png' alt='' width={500} />
                                     </div>
                                 </div>
                             </div>
@@ -189,7 +190,7 @@ const Advertising = () => {
                                         }
                                     </div>
                                     <div>
-                                        <img src='/img/b2b-3.png' alt='' width={500} />
+                                        <img src='https://cdn.worldtradex.com/img/b2b-3.png' alt='' width={500} />
                                     </div>
                                 </div>
                             </div>
@@ -219,7 +220,7 @@ const Advertising = () => {
                     </div>
                 </section>
             </Spinner>
-        </PublicLayout>
+        </Layout>
     )
 }
 
