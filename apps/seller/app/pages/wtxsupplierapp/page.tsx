@@ -1,9 +1,9 @@
 'use client'
-import layout/layout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const WtxSupplierApp = () => {
     return (
-        <layout/layout>
+        <Layout>
             <section>
                 <div className='wtx-supplier'>
                     <div className='container text-white pt-18'>
@@ -76,7 +76,7 @@ const WtxSupplierApp = () => {
                     </div>
                 </div>
             </section>
-        </layout/layout>
+        </Layout>
     )
 }
 

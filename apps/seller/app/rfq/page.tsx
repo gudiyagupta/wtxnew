@@ -1,9 +1,9 @@
 'use client'
-import layout/layout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const Rfq = () => {
     return (
-        <layout/layout>
+        <Layout>
             <section>
                 <div style={{ background: '#F8F8F8' }} className='py-13 pb-16'>
                     <div className='container'>
@@ -285,7 +285,7 @@ const Rfq = () => {
                     </div>
                 </div>
             </section>
-        </layout/layout>
+        </Layout>
     )
 }
 

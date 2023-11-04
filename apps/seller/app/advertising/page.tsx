@@ -1,10 +1,11 @@
 'use client'
-import layout/layout from 'apps/seller/components/public-layout/public-layout'
 import AdvContentOne from '../../data/adv-1.json'
 import { useEffect, useState } from 'react'
 import { Spinner } from '@wtx/shared/ui'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import SliderData from '../../data/sliderData.json'
+import PublicLayout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const Advertising = () => {
     const [active, setActive] = useState<string>('ul-1')
@@ -26,7 +27,7 @@ const Advertising = () => {
     }
 
     return (
-        <layout/layout>
+        <Layout>
             <Spinner show={spinner}>
                 <section>
 
@@ -219,7 +220,7 @@ const Advertising = () => {
                     </div>
                 </section>
             </Spinner>
-        </layout/layout>
+        </Layout>
     )
 }
 

@@ -1,9 +1,9 @@
 'use client'
-import layout/layout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const Webinars = () => {
     return (
-        <layout/layout>
+        <Layout>
             <section>
                 <div className='px-18 mx-10'>
                     <div className='webinar text-white'>
@@ -1177,7 +1177,7 @@ const Webinars = () => {
                     </div>
                 </div>
             </section>
-        </layout/layout>
+        </Layout>
     )
 }
 
