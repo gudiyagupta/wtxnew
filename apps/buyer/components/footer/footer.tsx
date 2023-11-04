@@ -41,7 +41,7 @@ function Footer() {
                   </a>
                 </li>
                 <li className='list-inline-item'>
-                  <a href='#!' className='text-primary'>
+                  <a href='https://www.linkedin.com/company/world-tradex-inc/about/' className='text-primary'>
                     <i className='bi bi-linkedin'></i>
                   </a>
                 </li>
@@ -51,7 +51,7 @@ function Footer() {
                   </a>
                 </li>
                 <li className='list-inline-item'>
-                  <a href='#!' className='text-primary'>
+                  <a href='https://instagram.com/worldtrade_x?igshid=OGQ5ZDc2ODk2ZA==' className='text-primary'>
                     <i className='bi bi-instagram'></i>
                   </a>
                 </li>

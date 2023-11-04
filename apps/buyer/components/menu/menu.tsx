@@ -1,4 +1,5 @@
 import categories from '../../data/categories.json';
+import QRCode from 'react-qr-code'
 
 export function Menu() {
   return (
@@ -58,7 +59,7 @@ export function Menu() {
                     <div className="row p-2 p-lg-4">
                       <div className="col-lg-9 col-md-9">
                         <div className="row">
-                          <a className="col-lg-4 col-md-4" href="/top-ranking">
+                          <a className="col-lg-4 col-md-4" href="/coming-soon">
                             <div className="card text-center py-8 gap-3">
                               <div>
                                 <img src="https://cdn.worldtradex.com/img/Top-Ranking.svg" className='rounded-circle icon-shape icon-xl' />
@@ -70,7 +71,7 @@ export function Menu() {
                               </div>
                             </div>
                           </a>
-                          <a className="col-lg-4 col-md-4" href="/new-arrivals">
+                          <a className="col-lg-4 col-md-4" href="/coming-soon">
                             <div className="card text-center py-8 gap-3">
                               <div>
                                 <img src="https://cdn.worldtradex.com/img/New-Arrivals.svg" className='rounded-circle icon-shape icon-xl' />
@@ -82,7 +83,7 @@ export function Menu() {
                               </div>
                             </div>
                           </a>
-                          <a className="col-lg-4 col-md-4" href="/savings-spotlight">
+                          <a className="col-lg-4 col-md-4" href="/coming-soon">
                             <div className="card text-center py-8 gap-3">
                               <div>
                                 <img src="https://cdn.worldtradex.com/img/Savings-Spotlight.svg" className='rounded-circle icon-shape icon-xl' />
@@ -98,11 +99,11 @@ export function Menu() {
                       </div>
                       <div className="col-lg-3 col-md-3 border-left pe-3">
                         <div className='d-flex flex-column gap-3'>
-                          <a className="dropdown-item" href='/sample-centers'>Sample Centers</a>
-                          <a className="dropdown-item" href='/trade-shows'>Trade Shows</a>
-                          <a className="dropdown-item" href='/tips'>Tips</a>
-                          <a className="dropdown-item" href='/live'>Live</a>
-                          <a className="dropdown-item" href='/global-suppiers'>Global Suppliers</a>
+                          <a className="dropdown-item" href='/coming-soon'>Sample Centers</a>
+                          <a className="dropdown-item" href='/coming-soon'>Trade Shows</a>
+                          <a className="dropdown-item" href='/coming-soon'>Tips</a>
+                          <a className="dropdown-item" href='/coming-soon'>Live</a>
+                          <a className="dropdown-item" href='/coming-soon'>Global Suppliers</a>
                         </div>
                       </div>
                     </div>
@@ -207,10 +208,10 @@ export function Menu() {
                       </div>
                       <div className="col-lg-2 col-12 mb-4 mb-lg-0">
                         <h6 className="text-primary ps-3">Webinars</h6>
-                        <a className="dropdown-item" href="/overview">Overview</a>
-                        <a className="dropdown-item" href="/meet-the-peers">Meet the peers</a>
-                        <a className="dropdown-item" href="/academy">E-commerce academy</a>
-                        <a className="dropdown-item" href="/how-to-source">How to source</a>
+                        <a className="dropdown-item" href="/coming-soon">Overview</a>
+                        <a className="dropdown-item" href="/coming-soon">Meet the peers</a>
+                        <a className="dropdown-item" href="/coming-soon">E-commerce academy</a>
+                        <a className="dropdown-item" href="/coming-soon">How to source</a>
                       </div>
                       <div className="col-lg-1 col-6 mb-4 mb-lg-0">
                       </div>
@@ -280,7 +281,7 @@ export function Menu() {
 
                           </div>
                           <div className="col-lg-4 col-md-4">
-                            <a className="card cursor-pointer text-center py-8 gap-3" href="/buyer-help">
+                            <a className="card cursor-pointer text-center py-8 gap-3" href="/help-center">
                               <div>
                                 <img src="https://cdn.worldtradex.com/img/Buyers.svg" className='rounded-circle icon-shape icon-xl' />
                               </div>
@@ -292,7 +293,7 @@ export function Menu() {
                             </a>
                           </div>
                           <div className="col-lg-4 col-md-4">
-                            <a className="card cursor-pointer text-center py-8 gap-3" href="/seller-help">
+                            <a className="card cursor-pointer text-center py-8 gap-3" href="/help-center">
                               <div>
                                 <img src="https://cdn.worldtradex.com/img/suppliers.svg" className='rounded-circle icon-shape icon-xl' />
                               </div>
@@ -307,9 +308,9 @@ export function Menu() {
                       </div>
                       <div className="col-lg-3 col-md-3 border-left pe-3">
                         <div className='d-flex flex-column gap-3'>
-                          <a className="dropdown-item" href='/open-dispute'>Open a dispute</a>
-                          <a className="dropdown-item" href='/report-ipr'>Report IPR infringement</a>
-                          <a className="dropdown-item" href='/report-abuse'>Report Abuse</a>
+                          <a className="dropdown-item" href='/coming-soon'>Open a dispute</a>
+                          <a className="dropdown-item" href='/feedback'>Report IPR infringement</a>
+                          <a className="dropdown-item" href='https://worldtradex.com/'>Report Abuse</a>
                         </div>
                       </div>
                     </div>
@@ -329,11 +330,14 @@ export function Menu() {
                         <a className='text-primary' href="#">See more</a>
                       </div>
                       <div className='col-lg-3 d-flex flex-column gap-4'>
-                        <a href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg" style={{ width: 140 }} /></a>
-                        <a href="#!"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg" style={{ width: 140 }} /></a>
+                        <a href="https://testflight.apple.com/join/Lqom7mZE"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/appstore-btn.svg" style={{ width: 140 }} /></a>
+                        <a href="https://appdistribution.firebase.dev/i/4f8391a88051acde"> <img src="	https://freshcart.codescandy.com/assets/images/appbutton/googleplay-btn.svg" style={{ width: 140 }} /></a>
                       </div>
-                      <div className='col-lg-3'>
-                        <img src="https://cdn.worldtradex.com/img/qr.png" width={130} />
+                      <div className='col-lg-4'>
+                        <QRCode
+                          value={`https://appdistribution.firebase.dev/i/4f8391a88051acde`}
+                          size={150}
+                        />
                       </div>
                       <div className='col-lg-1'>
                       </div>
@@ -345,7 +349,7 @@ export function Menu() {
           </div>
         </div>
       </div>
-    </nav>
+    </nav >
   );
 }
 
