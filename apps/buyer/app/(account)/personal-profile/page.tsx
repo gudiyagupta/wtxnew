@@ -1,17 +1,143 @@
-import React from 'react'
+/* eslint-disable*/
+'use client';
+import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { API } from 'aws-amplify';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { toast } from 'react-hot-toast';
+import 'react-toastify/dist/ReactToastify.css';
+import { Spinner } from '@wtx/shared/ui'
+import 'react-phone-number-input/style.css'
+import PhoneInput from 'react-phone-number-input'
 
 export interface ProfileProps { }
 
-const PersonalProfile = (props: ProfileProps) => {
+interface getBuyerByUserProps {
+  buyerUsersByUserId: {
+    userId: string,
+    items: any
+  }
+}
+interface getUserProps {
+  getUser: {
+    id: string,
+    name: string
+    phone: string
+    email: string
+    role: string
+    image: string
+  }
+}
+
+interface updateBuyerProps {
+  getBuyer: {
+    id: string,
+    name: string
+    phone: string
+    email: string
+    role: string
+    image: string
+  }
+}
+
+function PersonalProfile(props: ProfileProps) {
+  const reduxState = useSelector((state: any) => state.slice)
+  const [spinner, setSpinner] = useState(false)
+  const [phone, setphone] = useState<any>()
+  const [userData, setuserData] = useState<any>()
+  const [formData, setFormData] = useState<any>({
+    name: '',
+    phone: '',
+    email: '',
+    role: '',
+    image: '',
+  })
+
+  useEffect(() => {
+    if(reduxState?.user?.sub){
+      async function getbuyerId(){
+          const user = await API.graphql<GraphQLQuery<getUserProps>>({
+            query: getUser,
+            variables: {
+                id: reduxState?.user?.sub,
+            }
+          })
+          console.log("asdfasdf", user?.data?.getUser)
+          if(user?.data?.getUser){
+            const data = {
+              id: user?.data?.getUser?.id,
+              name:  user?.data?.getUser?.name,
+              email:  user?.data?.getUser?.email,
+              role:  user?.data?.getUser?.role,
+              image:  user?.data?.getUser?.image,
+            }
+            if(user?.data?.getUser?.phone){
+              setphone(user?.data?.getUser?.phone)
+            }
+            setuserData(data)
+          }
+        }
+      getbuyerId()
+    }
+  },[])
+
+  useEffect(() => {
+    if(userData){
+      setSpinner(true)
+      setFormData({
+        id: userData?.id,
+        name: userData?.name,
+        phone: userData?.phone,
+        email: userData?.email,
+        role: userData?.role,
+        image: userData?.image,
+      })
+    setSpinner(false)
+    }
+  },[userData])
+
+
+  const handleChange = (e: any) => {
+    setFormData((prev: any) => ({...prev, [e.target.name]: e.target.value}))
+  }
+
+  const onSubmit = async (e:any) => {
+    e.preventDefault()
+    setSpinner(true)
+    try {
+      await API.graphql<GraphQLQuery<updateBuyerProps>>({
+        query: updateUser,
+        variables: {
+          input: {
+            id: userData?.id,
+            name: formData?.name,
+            phone: phone,
+            role: formData?.role,
+            image: formData?.image,
+          }
+        }
+      })
+      toast.success("Profile updated!!")
+      setSpinner(false)
+    } catch (error: any) {
+      console.log(error)
+      toast.error(error)
+    setSpinner(false)
+    }
+  }
+  
   return (
+    <Spinner show={spinner}>
     <div className="container">
-      
         <div className="row mt-5">
         <div className="col-lg-12 col-12">
           {/* card */}
-          <div className="card mb-6 shadow border-0">
             {/* card body */}
-            <div className="card-body p-6 ">
+            <div className=" p-6 ">
+            <h2>My Profile</h2>
+           
+
               <h4 className="mb-5 h5">Profile Image</h4>
               <div className="mb-4 d-flex">
                 <div className="position-relative">
@@ -27,57 +153,134 @@ const PersonalProfile = (props: ProfileProps) => {
                 </div>
               </div>
               <h4 className="mb-4 h5 mt-5">Profile Information</h4>
+              <form onSubmit={onSubmit}>
               <div className="row">
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Full Name</label>
-                  <input type="text" className="form-control" placeholder="Full Name" required />
-                </div>
-                <div className="mb-3 col-lg-12">
-                  <label className="form-label">Phone number</label>
-                  <input type="email" className="form-control" placeholder="Enter Phone number With Countrty Code" required />
+                  <input type="text" name="name" className="form-control" onChange={handleChange} placeholder="Full Name" value={formData?.name} required />
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Email</label>
-                  <input type="email" className="form-control" placeholder="Enter Email" required />
+                  <input disabled type="email" name="email" className="form-control" onChange={handleChange} placeholder="Enter Email" value={formData?.email} required />
                 </div>
-                <h4 className="h5 mt-3 mb-4">Add Address</h4>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">Line 1</label>
-                  <input type="text" className="form-control" placeholder="Enter Line 1" required />
+                
+                <div className="mb-3 col-lg-12">
+                  <label className="form-label">Phone number</label>
+                  <PhoneInput placeholder="Enter phone number" value={phone} onChange={setphone}/>
                 </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">Line 2</label>
-                  <input type="text" className="form-control" placeholder="Enter Line 2" required />
-                </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">City</label>
-                  <input type="text" className="form-control" placeholder="Enter CIty" required />
-                </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">State</label>
-                  <input type="text" className="form-control" placeholder="Enter Email" required />
-                </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">Postal code</label>
-                  <input type="text" className="form-control" placeholder="Enter Postal Code" required />
+                <div className="mb-3 col-lg-12">
+                  <label className="form-label">Role</label>
+                  <select className="form-control" name="role" onChange={handleChange} value={formData?.role} required >
+                    <option value="OWNER">Owner</option>
+                    <option value="EDITOR">Editor</option>
+                    <option value="VIEWER">Viewer</option>
+                  </select>
                 </div>
                 <div>
                 </div>
                 {/* input */}
-
-                <div className="col-lg-12 d-flex justify-content-end mt-3">
-                  <button className="btn btn-primary">
+                <div className="col-lg-12  mt-3">
+                  <button type='submit' className="btn btn-dark">
                     Update
                   </button>
                 </div>
               </div>
+              </form>
             </div>
-          </div>
         </div>
         </div>
 
     </div>
-  )
+    </Spinner>
+  );
 }
 
-export default PersonalProfile
+export default PersonalProfile;
+
+const buyerUsersByUserId = /* GraphQL */ `
+  query BuyerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelBuyerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    buyerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        buyerId
+        userId
+        role
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`;
+
+const getUser = /* GraphQL */ `
+query GetUser($id: ID!) {
+  getUser(id: $id) {
+    id
+    name
+    photo
+    phone
+    email
+    role
+    deleted
+    buyers {
+      nextToken
+    }
+    sellers {
+      nextToken
+    }
+    devices {
+      nextToken
+    }
+    notifications {
+      nextToken
+    }
+    createdAt
+    updatedAt
+  }
+}
+`;
+const updateUser = /* GraphQL */ `
+  mutation UpdateUser(
+    $input: UpdateUserInput!
+    $condition: ModelUserConditionInput
+  ) {
+    updateUser(input: $input, condition: $condition) {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      buyers {
+        nextToken
+      }
+      sellers {
+        nextToken
+      }
+      devices {
+        nextToken
+      }
+      notifications {
+        nextToken
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`;

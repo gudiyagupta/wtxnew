@@ -298,8 +298,8 @@ function Header() {
                         <button className='btn btn-dark mt-2' onClick={logout} style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }}>Logout</button>
                         :
                         <Modal open={signInModal} setIsOpen={setSignInModal} button={<button className="btn btn-dark mt-2" style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }} >Sign In</button>}>
-                          <h2>Sign In</h2>
-                          {/* <Authenticator initialState='signIn'>
+                          <h2>Sign Innn</h2>
+                          <Authenticator initialState='signIn'>
                             {({ signOut, user }) => {
                               if (user) {
                                 dispatch(storeUser(user?.attributes))
@@ -312,7 +312,7 @@ function Header() {
                                 </main>
                               </>
                             }}
-                          </Authenticator> */}
+                          </Authenticator>
                         </Modal>
                       }
                     </div>

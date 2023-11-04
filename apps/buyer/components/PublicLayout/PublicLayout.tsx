@@ -17,7 +17,7 @@ function PublicLayout(props: PublicLayoutProps) {
         <Header />
         <div className='main'>
           <main className='buyer-main'>
-            <section className='container-fluid'>
+            <section className='container'>
               {props.children}
             </section>
           </main>

@@ -1,6 +1,7 @@
 // 'use client';
 
 import { Amplify } from 'aws-amplify';
+import './buyer.css'
 // import awsExports from 'src/aws-exports';
 // import '@aws-amplify/ui-react/styles.css';
 
