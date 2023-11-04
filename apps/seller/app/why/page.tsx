@@ -1,13 +1,13 @@
 'use client';
 
-import layout/layout from 'apps/seller/components/public-layout/public-layout';
+import Layout from 'apps/seller/components/public-layout/public-layout';
 import SliderData from '../../data/sliderData.json'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout';
 import Link from 'next/link';
 
 const Why = () => {
   return (
-    <layout/layout>
+    <Layout>
       <section>
         <div className='why-header text-white'>
           <div className='pt-18 w-50 ps-18'>
@@ -150,7 +150,7 @@ const Why = () => {
           </div>
         </div>
       </section>
-    </layout/layout>
+    </Layout>
   );
 }
 

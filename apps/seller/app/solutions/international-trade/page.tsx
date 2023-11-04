@@ -1,12 +1,12 @@
 'use client'
-import layout/layout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import SliderData from '../../../data/sliderData.json'
 
 
 const InternationalTrade = () => {
     return (
-        <layout/layout>
+        <Layout>
             <section>
                 <div style={{ background: '#245BCE' }}>
                     <div className='container py-15 pb-18 text-white'>
@@ -249,7 +249,7 @@ const InternationalTrade = () => {
                     </div>
                 </div>
             </section>
-        </layout/layout>
+        </Layout>
     )
 }
 

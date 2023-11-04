@@ -1,9 +1,9 @@
 'use client'
-import layout/layout from 'apps/seller/components/public-layout/public-layout'
+import Layout from 'apps/seller/components/public-layout/public-layout'
 
 const OfficialAccountManager = () => {
     return (
-        <layout/layout>
+        <Layout>
             <section>
 
                 <div className='officialaccountmanager-1'>
@@ -269,7 +269,7 @@ const OfficialAccountManager = () => {
                     </div>
                 </div>
             </section>
-        </layout/layout>
+        </Layout>
     )
 }
 

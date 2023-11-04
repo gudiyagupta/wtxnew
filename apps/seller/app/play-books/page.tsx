@@ -1,10 +1,10 @@
-import layout/layout from "apps/seller/components/public-layout/public-layout"
+import Layout from "apps/seller/components/public-layout/public-layout"
 
 const PlayBooks = () => {
     return (
-        <layout/layout>
+        <Layout>
             <h1>Welcome to PlayBooks</h1>
-        </layout/layout>
+        </Layout>
     )
 }
 

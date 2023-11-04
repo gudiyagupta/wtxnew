@@ -4,11 +4,11 @@ import { ToastContainer } from "react-toastify";
 import PublicFooter from "../public-footer/public-footer";
 import PublicHeader from "../public-header/public-header";
 
-interface layout/layoutProps {
+interface LayoutProps {
   children: React.ReactNode;
 }
 
-function layout/layout(props: layout/layoutProps) {
+function Layout(props: LayoutProps) {
   return (
     <div>
       <div className="top-nav-bar">
@@ -23,4 +23,4 @@ function layout/layout(props: layout/layoutProps) {
   );
 }
 
-export default layout/layout;
+export default Layout;
