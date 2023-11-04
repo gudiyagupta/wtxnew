@@ -1,8 +1,10 @@
-'use client'
+'use client';
+
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   user: {},
+  cart: [],
   present_seller: {},
   all_sellers: [],
 };
@@ -21,6 +23,10 @@ const slice = createSlice({
       state.user = action.payload;
       storeInSession(state);
     },
+    storeCart(state, action) {
+      state.cart = action.payload;
+      storeInSession(state);
+    },
     storePresentSeller(state, action) {
       state.present_seller = action.payload;
       storeInSession(state);
@@ -30,8 +36,9 @@ const slice = createSlice({
       storeInSession(state);
     },
   },
-})
+});
 
-export const { storeUser, storePresentSeller, storeAllSellers } = slice.actions;
+export const { storeUser, storeCart, storePresentSeller, storeAllSellers } =
+  slice.actions;
 
 export default slice.reducer;

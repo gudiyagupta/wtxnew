@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 export function ProductCard(props: any) {
-  console.log('product', props.product);
   return (
     <div className="col">
       <div className="card cursor-pointer h-100">

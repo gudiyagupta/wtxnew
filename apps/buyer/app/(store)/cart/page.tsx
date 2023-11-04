@@ -5,7 +5,7 @@
 // import Layout from 'apps/buyer/components/layout/layout';
 // import { API } from 'aws-amplify';
 // import { useEffect, useState } from 'react';
-// import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 // const onboarding = require('../../../data/onboarding.json')
 
@@ -68,7 +68,8 @@ export interface CartProps { }
 
 function Cart(props: CartProps) {
   // const dispatch = useDispatch()
-  // const reduxState = useSelector((state: any) => state.slice)
+  // const cart = useSelector((state: any) => state.slice.cart)
+
   // const [cartItem, setCartItem] = useState<any>([]);
   // const [step, setStep] = useState(0);
   // const [count, setCount] = useState(1);
@@ -653,25 +654,25 @@ function Cart(props: CartProps) {
     //         </>
     //       </>}
     //     </Modal>
-        //  <Modal open={signInModal} setIsOpen={setSignInModal} button={<button className="d-none"></button>}>
-        //                   <h2>Sign In</h2>
-        //                   <Authenticator initialState='signIn'>
-        //                     {({ signOut, user }) => {
-        //                       if (user) {
-        //                         setSpinner(true)
-        //                         dispatch(storeUser(user?.attributes))
-        //                         setSignInModal(false)
-        //                         onCheckOut()
-        //                         setSpinner(false)
-        //                       }
-        //                       return <>
-        //                         <main>
-        //                           <h3>User created successfully!!</h3>
-        //                         </main>
-        //                       </>
-        //                     }}
-        //                   </Authenticator>
-        //                 </Modal>
+    //  <Modal open={signInModal} setIsOpen={setSignInModal} button={<button className="d-none"></button>}>
+    //                   <h2>Sign In</h2>
+    //                   <Authenticator initialState='signIn'>
+    //                     {({ signOut, user }) => {
+    //                       if (user) {
+    //                         setSpinner(true)
+    //                         dispatch(storeUser(user?.attributes))
+    //                         setSignInModal(false)
+    //                         onCheckOut()
+    //                         setSpinner(false)
+    //                       }
+    //                       return <>
+    //                         <main>
+    //                           <h3>User created successfully!!</h3>
+    //                         </main>
+    //                       </>
+    //                     }}
+    //                   </Authenticator>
+    //                 </Modal>
     // </Layout>
     // </Spinner>
   );

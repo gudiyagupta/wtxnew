@@ -3,7 +3,6 @@ import Link from 'next/link';
 // import SliderLayout from '../components/slider-layout/slider-layout';
 import Counter from '../components/counter/counter';
 import Layout from '../components/layout/layout';
-import SliderData from "../data/slider.json";
 
 export const metadata: Metadata = {
   title: 'WorldTradeX',
