@@ -68,7 +68,7 @@ export default async function Id({ params }: Props) {
                         categories?.map((category: any) =>
                         (
                           <li className="nav-item border-bottom w-100 ">
-                            <a href={`/sub-category/${category?.id}`} className="nav-link collapsed text-primary">
+                            <a href={`/category/${category?.id}`} className="nav-link collapsed text-primary">
                               {category?.name} <i className="feather-icon icon-chevron-right" />
                             </a>
                           </li>
