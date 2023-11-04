@@ -500,14 +500,6 @@ const createBuyer = /* GraphQL */ `mutation CreateBuyer(
       nextToken
       __typename
     }
-    chats {
-      nextToken
-      __typename
-    }
-    messages {
-      nextToken
-      __typename
-    }
     createdAt
     updatedAt
     buyerCartId
@@ -602,10 +594,6 @@ const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
       __typename
     }
     users {
-      nextToken
-      __typename
-    }
-    chats {
       nextToken
       __typename
     }
