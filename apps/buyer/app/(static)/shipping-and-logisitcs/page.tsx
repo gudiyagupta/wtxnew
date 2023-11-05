@@ -1,5 +1,5 @@
 /* eslint-disable */
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 function ShippingAndLogisitcs() {
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i1/O1CN01RrtGbY1MnQdThpd0u_!!6000000001479-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '40%', left: '40%', transform: 'translate(-40%, -40%)' }}>
@@ -178,7 +178,7 @@ function ShippingAndLogisitcs() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

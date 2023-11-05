@@ -1,42 +1,61 @@
-/* eslint-disable @nx/enforce-module-boundaries */
 'use client';
-import Layout from 'apps/buyer/components/layout/layout';
-import { usePathname } from 'next/navigation';
-import { useRouter } from 'next/navigation';
+
+import { Auth } from 'aws-amplify';
+import { usePathname, useRouter } from 'next/navigation';
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
+
+  const handleLogout = async () => {
+    await Auth.signOut();
+    window.location.href = "/";
+  }
+
   return (
-    <Layout>
-      <div className='row gx-10'>
-      <aside className="col-lg-3 col-md-12 mb-6 mb-md-0 border-end">
+    <div className='container-fluid'>
+      <div className='row mx-1'>
+        <aside className="col-lg-3 col-md-12 mb-6 mb-md-0 border-end">
           <div className="d-flex flex-column gap-2 mt-8">
             <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
-                <li className="nav-item">
-                  <a className={`nav-link ${pathname === '/orders' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/orders')}><i className="feather-icon icon-bell me-2"></i>My Orders</a>
-                </li>
-                <li className="nav-item">
-                  <a className={`nav-link ${pathname === '/profile' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/profile')}><i className="feather-icon icon-shopping-bag me-2"></i>Buyers Profile</a>
-                </li>
-                <li className="nav-item">
-                  <a className={`nav-link ${pathname === '/personal-profile' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/personal-profile')}><i className="feather-icon icon-settings me-2"></i>My Profile</a>
-                </li>
-                <li className="nav-item">
-                  <a className={`nav-link ${pathname === '/setting' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/setting')}><i className="feather-icon icon-credit-card me-2"></i>Settings</a>
-                </li>
-                <li className="nav-item">
-                  <a className={`nav-link ${pathname === '/address' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/address')}><i className="feather-icon icon-map-pin me-2"></i>Address</a>
-                </li>
-                <li className="nav-item">
-                  <a className={`nav-link ${pathname === '/notification' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/notification')}><i className="feather-icon icon-bell me-2"></i>Notification</a>
-                </li>
-                <li className="nav-item">
-                  <hr></hr>
-                </li>
-                <li className="nav-item">
-                  <a className="nav-link " href="../index.html"><i className="feather-icon icon-log-out me-2"></i>Log out</a>
-                </li>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/orders' ? 'active' : ''} cursor-pointer`} href='/orders'>
+                  <i className="feather-icon icon-bell me-2"></i> My Orders
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/profile' ? 'active' : ''} cursor-pointer`} href='/profile'>
+                  <i className="feather-icon icon-shopping-bag me-2"></i> Buyers Profile
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/personal-profile' ? 'active' : ''} cursor-pointer`} href='/personal-profile'>
+                  <i className="feather-icon icon-settings me-2"></i>My Profile
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/setting' ? 'active' : ''} cursor-pointer`} href='/setting'>
+                  <i className="feather-icon icon-credit-card me-2"></i>Settings
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/address' ? 'active' : ''} cursor-pointer`} href='/address'>
+                  <i className="feather-icon icon-map-pin me-2"></i>Address
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/notification' ? 'active' : ''} cursor-pointer`} href='/notification'>
+                  <i className="feather-icon icon-bell me-2"></i>Notification
+                </a>
+              </li>
+              <li className="nav-item">
+                <hr></hr>
+              </li>
+              <li className="nav-item">
+                <button className="nav-link " onClick={() => handleLogout()}>
+                  <i className="feather-icon icon-log-out me-2"></i>Log out
+                </button>
+              </li>
             </ul>
           </div>
       </aside>
@@ -85,7 +104,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </div>
       </div>
-    </Layout>
+    </div>
   );
 };
 

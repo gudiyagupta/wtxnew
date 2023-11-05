@@ -1,5 +1,4 @@
 /* eslint-disable */
-import Layout from 'apps/buyer/components/layout/layout';
 import styles from './page.module.css';
 
 

@@ -1,5 +1,5 @@
 /* eslint-disable */
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 function TradeShows() {
   return (
     <div>
-      <Layout>
+      <>
       <h1>Welcome to TradeShows!</h1>
-      </Layout>
+      </>
 
     </div>
   );

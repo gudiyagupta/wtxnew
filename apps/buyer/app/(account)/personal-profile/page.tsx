@@ -42,7 +42,7 @@ interface updateBuyerProps {
 }
 
 function PersonalProfile(props: ProfileProps) {
-  const reduxState = useSelector((state: any) => state.slice)
+  // const reduxState = useSelector((state: any) => state.slice)
   const [spinner, setSpinner] = useState(false)
   const [phone, setphone] = useState<any>()
   const [userData, setuserData] = useState<any>()
@@ -55,35 +55,35 @@ function PersonalProfile(props: ProfileProps) {
   })
 
   useEffect(() => {
-    if(reduxState?.user?.sub){
-      async function getbuyerId(){
-          const user = await API.graphql<GraphQLQuery<getUserProps>>({
-            query: getUser,
-            variables: {
-                id: reduxState?.user?.sub,
-            }
-          })
-          console.log("asdfasdf", user?.data?.getUser)
-          if(user?.data?.getUser){
-            const data = {
-              id: user?.data?.getUser?.id,
-              name:  user?.data?.getUser?.name,
-              email:  user?.data?.getUser?.email,
-              role:  user?.data?.getUser?.role,
-              image:  user?.data?.getUser?.image,
-            }
-            if(user?.data?.getUser?.phone){
-              setphone(user?.data?.getUser?.phone)
-            }
-            setuserData(data)
-          }
-        }
-      getbuyerId()
-    }
-  },[])
+    // if(reduxState?.user?.sub){
+    //   async function getbuyerId(){
+    //       const user = await API.graphql<GraphQLQuery<getUserProps>>({
+    //         query: getUser,
+    //         variables: {
+    //             id: reduxState?.user?.sub,
+    //         }
+    //       })
+    //       console.log("asdfasdf", user?.data?.getUser)
+    //       if(user?.data?.getUser){
+    //         const data = {
+    //           id: user?.data?.getUser?.id,
+    //           name:  user?.data?.getUser?.name,
+    //           email:  user?.data?.getUser?.email,
+    //           role:  user?.data?.getUser?.role,
+    //           image:  user?.data?.getUser?.image,
+    //         }
+    //         if(user?.data?.getUser?.phone){
+    //           setphone(user?.data?.getUser?.phone)
+    //         }
+    //         setuserData(data)
+    //       }
+    //     }
+    //   getbuyerId()
+    // }
+  }, [])
 
   useEffect(() => {
-    if(userData){
+    if (userData) {
       setSpinner(true)
       setFormData({
         id: userData?.id,
@@ -93,16 +93,16 @@ function PersonalProfile(props: ProfileProps) {
         role: userData?.role,
         image: userData?.image,
       })
-    setSpinner(false)
+      setSpinner(false)
     }
-  },[userData])
+  }, [userData])
 
 
   const handleChange = (e: any) => {
-    setFormData((prev: any) => ({...prev, [e.target.name]: e.target.value}))
+    setFormData((prev: any) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  const onSubmit = async (e:any) => {
+  const onSubmit = async (e: any) => {
     e.preventDefault()
     setSpinner(true)
     try {
@@ -123,21 +123,19 @@ function PersonalProfile(props: ProfileProps) {
     } catch (error: any) {
       console.log(error)
       toast.error(error)
-    setSpinner(false)
+      setSpinner(false)
     }
   }
-  
+
   return (
     <Spinner show={spinner}>
-    <div className="container">
+      <div className="container">
         <div className="row mt-5">
-        <div className="col-lg-12 col-12">
-          {/* card */}
+          <div className="col-lg-12 col-12">
+            {/* card */}
             {/* card body */}
             <div className=" p-6 ">
-            <h2>My Profile</h2>
-           
-
+              <h2>My Profile</h2>
               <h4 className="mb-5 h5">Profile Image</h4>
               <div className="mb-4 d-flex">
                 <div className="position-relative">
@@ -154,42 +152,41 @@ function PersonalProfile(props: ProfileProps) {
               </div>
               <h4 className="mb-4 h5 mt-5">Profile Information</h4>
               <form onSubmit={onSubmit}>
-              <div className="row">
-                <div className="mb-3 col-lg-12">
-                  <label className="form-label">Full Name</label>
-                  <input type="text" name="name" className="form-control" onChange={handleChange} placeholder="Full Name" value={formData?.name} required />
+                <div className="row">
+                  <div className="mb-3 col-lg-12">
+                    <label className="form-label">Full Name</label>
+                    <input type="text" name="name" className="form-control" onChange={handleChange} placeholder="Full Name" value={formData?.name} required />
+                  </div>
+                  <div className="mb-3 col-lg-12">
+                    <label className="form-label">Email</label>
+                    <input disabled type="email" name="email" className="form-control" onChange={handleChange} placeholder="Enter Email" value={formData?.email} required />
+                  </div>
+
+                  <div className="mb-3 col-lg-12">
+                    <label className="form-label">Phone number</label>
+                    <PhoneInput placeholder="Enter phone number" value={phone} onChange={setphone} />
+                  </div>
+                  <div className="mb-3 col-lg-12">
+                    <label className="form-label">Role</label>
+                    <select className="form-control" name="role" onChange={handleChange} value={formData?.role} required >
+                      <option value="OWNER">Owner</option>
+                      <option value="EDITOR">Editor</option>
+                      <option value="VIEWER">Viewer</option>
+                    </select>
+                  </div>
+                  <div>
+                  </div>
+                  {/* input */}
+                  <div className="col-lg-12  mt-3">
+                    <button type='submit' className="btn btn-dark">
+                      Update
+                    </button>
+                  </div>
                 </div>
-                <div className="mb-3 col-lg-12">
-                  <label className="form-label">Email</label>
-                  <input disabled type="email" name="email" className="form-control" onChange={handleChange} placeholder="Enter Email" value={formData?.email} required />
-                </div>
-                
-                <div className="mb-3 col-lg-12">
-                  <label className="form-label">Phone number</label>
-                  <PhoneInput placeholder="Enter phone number" value={phone} onChange={setphone}/>
-                </div>
-                <div className="mb-3 col-lg-12">
-                  <label className="form-label">Role</label>
-                  <select className="form-control" name="role" onChange={handleChange} value={formData?.role} required >
-                    <option value="OWNER">Owner</option>
-                    <option value="EDITOR">Editor</option>
-                    <option value="VIEWER">Viewer</option>
-                  </select>
-                </div>
-                <div>
-                </div>
-                {/* input */}
-                <div className="col-lg-12  mt-3">
-                  <button type='submit' className="btn btn-dark">
-                    Update
-                  </button>
-                </div>
-              </div>
               </form>
             </div>
         </div>
-        </div>
-
+      </div>
     </div>
     </Spinner>
   );

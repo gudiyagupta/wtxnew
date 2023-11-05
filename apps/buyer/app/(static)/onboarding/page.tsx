@@ -1,4 +1,4 @@
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { useState } from 'react';
 
 // export const metadata: Metadata = {
@@ -72,9 +72,9 @@ function Onboarding(props: OnboardingProps) {
   //   setActiveButton(index);
   // };
   return (
-    <Layout>
+    <>
       <h1 className='text-center'>Coming Soon</h1>
-    </Layout>
+    </>
     // <div className='container p-5'>
     //   <div className='onboarding-header d-flex justify-content-between w-100'>
     //     {onboarding ? <h2>Tell us more about you</h2> : <h2>Hey, John</h2>}

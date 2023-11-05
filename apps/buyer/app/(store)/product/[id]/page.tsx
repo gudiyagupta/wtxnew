@@ -1,5 +1,5 @@
 import { GraphQLQuery } from "@aws-amplify/api";
-import Layout from "apps/buyer/components/layout/layout";
+// import Layout from "apps/buyer/components/layout/layout";
 import { API } from "aws-amplify";
 import { Metadata } from "next";
 import { getProduct } from "src/graphql/queries";
@@ -39,7 +39,7 @@ export default async function Id({ params }: Props) {
   const product = await getProductById(id);
 
   return (
-    <Layout>
+    <>
       <div className="container">
         <div className="row">
           <div className="col-md-6">
@@ -302,6 +302,6 @@ export default async function Id({ params }: Props) {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }

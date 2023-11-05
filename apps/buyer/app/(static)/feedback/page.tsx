@@ -1,8 +1,6 @@
-import Layout from 'apps/buyer/components/layout/layout'
-
 const Feedback = () => {
     return (
-        <Layout>
+        <>
             <div className='container my-10 px-18 mb-16'>
                 <div className='text-center'>
                     <h2 className='mb-5'>WorldTradeX Help Center Satisfaction Survey</h2>
@@ -32,7 +30,7 @@ const Feedback = () => {
                     </div>
                 </div>
             </div>
-        </Layout>
+        </>
     )
 }
 

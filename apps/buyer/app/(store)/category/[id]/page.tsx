@@ -1,5 +1,5 @@
 import { GraphQLQuery } from '@aws-amplify/api';
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { ProductCard } from 'apps/buyer/components/product-card/product-card';
 import { API } from 'aws-amplify';
 import { Metadata } from 'next';
@@ -55,7 +55,7 @@ export default async function Id({ params }: Props) {
   const [category, subCategories, products] = await Promise.all([getCategory(id), getSubCategories(id), getProducts(id)]);
 
   return (
-    <Layout>
+    <>
       <div className="mt-8 mb-lg-14 mb-8">
         <div className="container-fluid">
           <div className="row gx-10 px-3">
@@ -114,6 +114,6 @@ export default async function Id({ params }: Props) {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import AuthControl from '../auth-control/auth-control';
 
 // const algolia = algoliasearch("3F1EKTQZV9", "d53537a2c2ad07b694530cf08f59dc9b");
 // const onboarding = require('../../data/onboarding.json')
@@ -249,23 +249,8 @@ function Header() {
                     </span>
                   </a>
                 </div>
+                <AuthControl />
                 <div className="btn-hover-box me-4">
-                  {/* {
-                    auth ?
-                      (<div className="list-inline-item me-5">
-                        <a href="#!" className="text-muted">
-                          <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-user">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                            <circle cx={12} cy={7} r={4} />
-                          </svg>
-                        </a></div>
-                      )
-                      : (
-                        <button className="btn btn-white" style={{ border: "0.5px solid black" }}>
-                          <i className="bi bi-person"></i> {'Sign In'}
-                        </button>
-                      )
-                  } */}
                   <div className="btn-hover-box-dropdown p-5">
                     <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>
                     <div style={{ display: "grid", placeContent: "center" }}>
@@ -291,17 +276,6 @@ function Header() {
                         </Modal>
                       } */}
                     </div>
-                    <hr />
-                    <div className='text-center'>
-                      <Link href='/' ><p className='text-primary'> My WorldTradeX</p></Link>
-                      <Link href='/'><p className='text-primary'> Orders</p></Link>
-                      <Link href='/'><p className='text-primary '> Messages</p></Link>
-                      <Link href='/'><p className='text-primary'> RFQ</p></Link>
-                      <Link href='/'><p className='text-primary'> Favourites</p></Link>
-                      <Link href='/profile'><p className='text-primary'> Account</p></Link>
-                    </div>
-                    <hr />
-                    <div className='text-center'><p>Membership Program</p></div>
                   </div>
                 </div>
                 {/* <div className="list-inline-item">

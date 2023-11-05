@@ -1,5 +1,5 @@
 /* eslint-disable */
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import LogCard from 'apps/buyer/components/log-card/log-card';
 import data from '../../../public/data/logisticscard.json'
 import { Metadata } from 'next';
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 function LogisticsService() {
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
         <img src='https://cdn.worldtradex.com/img/logistics-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
@@ -218,7 +218,7 @@ function LogisticsService() {
         </div>
       </div>
 
-    </Layout>
+    </>
   );
 }
 
