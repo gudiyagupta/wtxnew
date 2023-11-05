@@ -1,3 +1,11 @@
+import { PAGE_TITLE } from '@wtx/helper';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: `Feedback - ${PAGE_TITLE}`,
+    description: '',
+};
+
 const Feedback = () => {
     return (
         <>

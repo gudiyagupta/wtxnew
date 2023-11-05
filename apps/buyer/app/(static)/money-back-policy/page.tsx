@@ -1,12 +1,11 @@
-/* eslint-disable*/
-// import Layout from 'apps/buyer/components/layout/layout';
-import Link from 'next/link';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Money Back Policy - WorldTradeX',
+  title: `Money Back Policy - ${PAGE_TITLE}`,
   description: '',
 };
+
 function MoneyBackPolicy() {
   return (
     <>
@@ -192,7 +191,7 @@ function MoneyBackPolicy() {
                   <img src='https://cdn.worldtradex.com/img/Terms-Conditions.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Terms & Conditions</h3>
-                <Link href='/' className='text-primary'><u>Read</u></Link>
+                <a href='/' className='text-primary'><u>Read</u></a>
               </div>
             </div>
             <div className='col-lg-3'>
@@ -201,7 +200,7 @@ function MoneyBackPolicy() {
                   <img src='https://cdn.worldtradex.com/img/Trade-assurance-guide.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Trade Assurance</h3>
-                <Link href='/' className='text-primary'><u>Download</u></Link>
+                <a href='/' className='text-primary'><u>Download</u></a>
               </div>
             </div>
             <div className='col-lg-3'>
@@ -210,7 +209,7 @@ function MoneyBackPolicy() {
                   <img src='https://cdn.worldtradex.com/img/Customer-Service.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Customer Service</h3>
-                <Link href='/' className='text-primary'><u>Get Help</u></Link>
+                <a href='/' className='text-primary'><u>Get Help</u></a>
               </div>
             </div>
             <div className='col-lg-3'>
@@ -219,7 +218,7 @@ function MoneyBackPolicy() {
                   <img src='https://cdn.worldtradex.com/img/Video-tutorials.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Video tutorials</h3>
-                <Link href='/' className='text-primary'><u>Watch</u></Link>
+                <a href='/' className='text-primary'><u>Watch</u></a>
               </div>
             </div>
           </div>

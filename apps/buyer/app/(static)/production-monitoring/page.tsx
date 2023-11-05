@@ -1,9 +1,8 @@
-/* eslint-disable*/
-// import Layout from 'apps/buyer/components/layout/layout';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Production Monitoring - WorldTradeX',
+  title: `Production Monitoring - ${PAGE_TITLE}`,
   description: '',
 };
 
@@ -66,7 +65,6 @@ function ProductionMonitoring() {
                       <div className='col-5'><b>Periodic phone call</b></div>
                     </div>
                   </div>
-
                 </div>
               </div>
             </div>

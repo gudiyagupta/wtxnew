@@ -1,8 +1,8 @@
-// import Layout from 'apps/buyer/components/layout/layout';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Help Center - WorldTradeX',
+  title: `Help Center - ${PAGE_TITLE}`,
   description: '',
 };
 

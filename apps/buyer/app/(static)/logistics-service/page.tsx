@@ -1,13 +1,11 @@
-/* eslint-disable */
-// import Layout from 'apps/buyer/components/layout/layout';
-import LogCard from 'apps/buyer/components/log-card/log-card';
-import data from '../../../public/data/logisticscard.json'
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Logistics Service - WorldTradeX',
+  title: `Logistics Service- ${PAGE_TITLE}`,
   description: '',
 };
+
 function LogisticsService() {
   return (
     <>
@@ -38,31 +36,31 @@ function LogisticsService() {
                   <div className='my-8'>
                     <h1>Recommended logistics solutions</h1>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                     <h1 className='mt-8'>Discover more solutions</h1>
                     <h4 className='mt-8'> Economy logistics solutions</h4>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                     <h4 className='mt-8'>Premium logistics solutions</h4>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                   </div>
                 </div>
@@ -70,31 +68,31 @@ function LogisticsService() {
                   <div className='my-8'>
                     <h1>Recommended logistics solutions</h1>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                     <h1 className='mt-8'>Discover more solutions</h1>
                     <h4 className='mt-8'> Economy logistics solutions</h4>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                     <h4 className='mt-8'>Premium logistics solutions</h4>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                   </div>
                 </div>
@@ -102,35 +100,34 @@ function LogisticsService() {
                   <div className='my-8'>
                     <h1>Recommended logistics solutions</h1>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                     <h1 className='mt-8'>Discover more solutions</h1>
                     <h4 className='mt-8'> Economy logistics solutions</h4>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                     <h4 className='mt-8'>Premium logistics solutions</h4>
                     <div className='row mt-8 grid-3'>
-                      {data.map((card, index) =>
-                      (
-                        <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
-                      ))
-
-                      }
+                      {/* {
+                        data.map((card, index) =>
+                        (
+                          <LogCard from={card.From} to={card.To} price={card.Price} days={card.Estimate} weight={card.DefaultLoad} logistics={card.Logistics} key={index} />
+                        ))
+                      } */}
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
@@ -186,7 +183,7 @@ function LogisticsService() {
                     </div>
                   </div>
                   <div className='col-6'>
-                  <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01Qsy5yu1JuoAlaygC2_!!6000000001089-0-tps-555-282.jpg' className='w-100'/>
+                    <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01Qsy5yu1JuoAlaygC2_!!6000000001089-0-tps-555-282.jpg' className='w-100' />
                   </div>
                 </div>
               </div>
@@ -201,7 +198,7 @@ function LogisticsService() {
                       <div className='col-6'>
                         <p>Ideal for large-volume shipping with economical rates.</p>
                         <i>Ocean Freight FCL + Trucking</i>
-                     <button className='btn btn-dark mt-8'>View more</button>
+                        <button className='btn btn-dark mt-8'>View more</button>
                       </div>
                       <div className='col-6'>
                         <p>Your cargoes are handled by major carriers from 2M, THE, and Ocean Alliances</p>
@@ -209,7 +206,7 @@ function LogisticsService() {
                     </div>
                   </div>
                   <div className='col-6'>
-                  <img src='https://s.alicdn.com/@img/imgextra/i1/O1CN01elnNxn1EODulAEcly_!!6000000000341-0-tps-555-282.jpg' className='w-100'/>
+                    <img src='https://s.alicdn.com/@img/imgextra/i1/O1CN01elnNxn1EODulAEcly_!!6000000000341-0-tps-555-282.jpg' className='w-100' />
                   </div>
                 </div>
               </div>
@@ -217,7 +214,6 @@ function LogisticsService() {
           </div>
         </div>
       </div>
-
     </>
   );
 }

@@ -1,9 +1,8 @@
-// import Layout from 'apps/buyer/components/layout/layout';
-import Link from 'next/link';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Safe and Easy Payments - WorldTradeX',
+  title: `Safe and Easy Payments - ${PAGE_TITLE}`,
   description: '',
 };
 
@@ -97,7 +96,7 @@ function SafeAndEasyPayments() {
                   <img src='https://cdn.worldtradex.com/img/Trade-assurance-guide.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Trade Assurance</h3>
-                <Link href='/' className='text-primary'><u>Download</u></Link>
+                <a href='/' className='text-primary'><u>Download</u></a>
               </div>
             </div>
             <div className='col-lg-3'>
@@ -106,7 +105,7 @@ function SafeAndEasyPayments() {
                   <img src='https://cdn.worldtradex.com/img/Customer-Service.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Customer Service</h3>
-                <Link href='/' className='text-primary'><u>Get Help</u></Link>
+                <a href='/' className='text-primary'><u>Get Help</u></a>
               </div>
             </div>
             <div className='col-lg-3'>
@@ -115,7 +114,7 @@ function SafeAndEasyPayments() {
                   <img src='https://cdn.worldtradex.com/img/Video-tutorials.png' width={70} />
                 </div>
                 <h3 className='mt-5'>Video tutorials</h3>
-                <Link href='/' className='text-primary'><u>watch</u></Link>
+                <a href='/' className='text-primary'><u>watch</u></a>
               </div>
             </div>
           </div>

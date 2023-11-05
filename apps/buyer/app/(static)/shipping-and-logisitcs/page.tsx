@@ -1,9 +1,8 @@
-/* eslint-disable */
-// import Layout from 'apps/buyer/components/layout/layout';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Shipping And Logisitcs - WorldTradeX',
+  title: `Shipping & Logisitcs - ${PAGE_TITLE}`,
   description: '',
 };
 

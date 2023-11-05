@@ -1,13 +1,11 @@
-/* eslint-disable*/
-// import Layout from 'apps/buyer/components/layout/layout';
-import data from '../../../data/success-stories.json'
-import SuccessCard from 'apps/buyer/components/success-card/success-card';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Success Stories - WorldTradeX',
+  title: `Success Stories - ${PAGE_TITLE}`,
   description: '',
 };
+
 function SuccessStories() {
   return (
     <>
@@ -20,9 +18,9 @@ function SuccessStories() {
       <div className='container-fluid py-12'>
         <div className='container'>
           <div className='row grid-3'>
-            {data.map((card, index) => (
+            {/* {data.map((card, index) => (
               <SuccessCard image={card.imageSrc} category={card.category} heading={card.title} text={card.description} key={index} />
-            ))}
+            ))} */}
           </div>
         </div>
       </div>
