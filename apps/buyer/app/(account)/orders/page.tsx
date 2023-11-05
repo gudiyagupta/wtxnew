@@ -8,15 +8,14 @@ export interface OrdersProps { }
 function Orders(props: OrdersProps) {
   return (
     <div className='container'>
-      <div className="row mb-8 mt-10">
+      <div className="row mt-10">
         <div className="col-md-12">
           <h2>Your Orders</h2>
         </div>
       </div>
 
-      <div className='card h-100 card-lg mb-10'>
-        <div className=" p-6 ">
-          <div className="row justify-content-between">
+      <div className='h-100 '>
+          <div className="row justify-content-between mb-5">
             <div className="col-md-4 col-12 mb-2 mb-md-0">
               <form className="d-flex" role="search">
                 <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
@@ -30,7 +29,6 @@ function Orders(props: OrdersProps) {
                 <option value="Cancel">Cancel</option>
               </select>
             </div>
-          </div>
         </div>
 
         <div className="table-responsive-xxl border-0">
