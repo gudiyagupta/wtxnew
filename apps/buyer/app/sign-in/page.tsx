@@ -1,7 +1,7 @@
 "use client";
 
 import { Authenticator } from "@aws-amplify/ui-react";
-import Layout from "apps/buyer/components/layout/layout";
+// import Layout from "apps/buyer/components/layout/layout";
 
 export function SignIn() {
   return (

@@ -1,5 +1,5 @@
 import { GraphQLQuery } from "@aws-amplify/api";
-import Layout from "apps/buyer/components/layout/layout";
+// import Layout from "apps/buyer/components/layout/layout";
 import { API } from "aws-amplify";
 import { Metadata } from "next";
 import { getProduct } from "src/graphql/queries";
