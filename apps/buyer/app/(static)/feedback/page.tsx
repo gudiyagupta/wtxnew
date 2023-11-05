@@ -1,5 +1,3 @@
-import Layout from 'apps/buyer/components/layout/layout'
-
 const Feedback = () => {
     return (
         <>
