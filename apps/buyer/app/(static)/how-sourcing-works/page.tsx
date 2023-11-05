@@ -1,18 +1,12 @@
-/* eslint-disable */
-// import Layout from 'apps/buyer/components/layout/layout';
-// import { Metadata } from 'next';
+import { PAGE_TITLE } from '@wtx/helper';
+import { Metadata } from 'next';
 
-// export const metadata: Metadata = {
-//   title: 'How Sourcing Works - WorldTradeX',
-//   description: '',
-// };
+export const metadata: Metadata = {
+  title: `How Sourcing Works - ${PAGE_TITLE}`,
+  description: '',
+};
+
 function HowSourcingWorks() {
-  // const scrollToSection = (sectionId: any) => {
-  //   const element = document.getElementById(sectionId);
-  //   if (element) {
-  //     element.scrollIntoView({ behavior: 'smooth' });
-  //   }
-  // };
   return (
     <>
       <div className='position-relative'>
@@ -234,7 +228,6 @@ function HowSourcingWorks() {
         </div>
       </div>
     </>
-
   );
 }
 

@@ -1,6 +1,6 @@
 [
   {
-    "imageSrc": "/img/blog-1.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-1.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Optimizing Crop Yields: Best Practices",
     "description": "Learn about the latest techniques and technologies for maximizing crop yields and improving agricultural productivity.",
@@ -8,7 +8,7 @@
     "readTime": "12min"
   },
   {
-    "imageSrc": "/img/blog-2.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-2.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Organic Farming: Sustainable Agriculture",
     "description": "Discover the benefits of organic farming and how it contributes to sustainable and eco-friendly agricultural practices.",
@@ -16,7 +16,7 @@
     "readTime": "10min"
   },
   {
-    "imageSrc": "/img/blog-3.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-3.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Raising Healthy Livestock: Tips for Farmers",
     "description": "Explore essential tips and best practices for maintaining the health and well-being of your livestock on the farm.",
@@ -24,7 +24,7 @@
     "readTime": "8min"
   },
   {
-    "imageSrc": "/img/blog-4.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-4.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Precision Agriculture and IoT: A Revolution",
     "description": "Learn how precision agriculture and IoT technologies are transforming the way farmers manage their fields and resources.",
@@ -32,7 +32,7 @@
     "readTime": "15min"
   },
   {
-    "imageSrc": "/img/blog-5.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-5.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Farm-to-Table Movement: Connecting Consumers",
     "description": "Discover how the farm-to-table movement is bridging the gap between farmers and consumers, emphasizing fresh and local produce.",
@@ -40,7 +40,7 @@
     "readTime": "14min"
   },
   {
-    "imageSrc": "/img/blog-6.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-6.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Soil Health and Fertilization Strategies",
     "description": "Explore effective soil health management and fertilization strategies to ensure the productivity and sustainability of your farm.",
@@ -48,7 +48,7 @@
     "readTime": "9min"
   },
   {
-    "imageSrc": "/img/blog-7.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-7.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Agricultural Innovations: Future of Farming",
     "description": "Stay updated on the latest agricultural innovations and how they are shaping the future of the farming industry.",
@@ -56,7 +56,7 @@
     "readTime": "11min"
   },
   {
-    "imageSrc": "/img/blog-8.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-8.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Pest Control in Agriculture: Effective Strategies",
     "description": "Learn about pest control methods and strategies to protect your crops and ensure a bountiful harvest.",
@@ -64,7 +64,7 @@
     "readTime": "13min"
   },
   {
-    "imageSrc": "/img/blog-9.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-9.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Agricultural Sustainability Practices",
     "description": "Discover sustainable farming practices and how they benefit both the environment and the agricultural industry.",
@@ -72,7 +72,7 @@
     "readTime": "10min"
   },
   {
-    "imageSrc": "/img/blog-10.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-10.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Modernizing Farm Management: Digital Tools",
     "description": "Explore the digital tools and technologies that are modernizing farm management, from crop monitoring to inventory control.",
@@ -80,7 +80,7 @@
     "readTime": "16min"
   },
   {
-    "imageSrc": "/img/blog-11.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-11.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Pest Control in Agriculture: Effective Strategies",
     "description": "Learn about pest control methods and strategies to protect your crops and ensure a bountiful harvest.",
@@ -88,7 +88,7 @@
     "readTime": "13min"
   },
   {
-    "imageSrc": "/img/blog-20.jpg",
+    "imageSrc": "https://cdn.worldtradex.com/img/blog-20.jpg",
     "imageClassName": "img-fluid w-100",
     "title": "Pest Control in Agriculture: Effective Strategies",
     "description": "Learn about pest control methods and strategies to protect your crops and ensure a bountiful harvest.",

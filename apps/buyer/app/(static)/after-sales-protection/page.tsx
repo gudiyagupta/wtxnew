@@ -1,11 +1,11 @@
-/* eslint-disable*/
-// import Layout from 'apps/buyer/components/layout/layout';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'After Sales Protection - WorldTradeX',
+  title: `After Sales Protection - ${PAGE_TITLE}`,
   description: '',
 };
+
 function AfterSalesProtection() {
   return (
     <>
@@ -102,8 +102,6 @@ function AfterSalesProtection() {
         </div>
       </div>
     </>
-
-
   );
 }
 

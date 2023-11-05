@@ -1,11 +1,8 @@
-import SliderLayout from 'apps/buyer/components/slider-layout/slider-layout';
-import Counter from 'apps/buyer/components/counter/counter';
-// import Layout from 'apps/buyer/components/layout/layout';
+import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import SliderData from '../../../data/slider.json';
 
 export const metadata: Metadata = {
-  title: 'Trade Assurance - WorldTradeX',
+  title: `Trade Assurance - ${PAGE_TITLE}`,
   description: '',
 };
 
@@ -20,7 +17,7 @@ function TradeAssurance() {
           <button className='btn btn-dark mt-2 w-25'><span className='me-2'><i className='bi bi-camera-video-fill'></i></span>See how it works</button>
         </div>
       </div>
-      <Counter heading='Trade Assurance covers every stage of your purchasing journey'
+      {/* <Counter heading='Trade Assurance covers every stage of your purchasing journey'
         text='We provide buyers on Alibaba.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
         linkText='Watch to learn more'
         counter1='160M+'
@@ -32,7 +29,7 @@ function TradeAssurance() {
         counterDescription3='Suppliers'
         counterDescription4='Products'
         url='/'
-      />
+      /> */}
       {/* PROTECT PURCHASES CONTENT */}
       <div className='container-fluid py-5'>
         <div className='container'>

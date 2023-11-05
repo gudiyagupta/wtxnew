@@ -1,19 +1,12 @@
-/* eslint-disable*/
-// import Counter from 'apps/buyer/components/counter/counter';
-// import { Metadata } from 'next';
+import { PAGE_TITLE } from "@wtx/helper";
+import { Metadata } from "next";
 
-// export const metadata: Metadata = {
-//   title: 'scroll To Section - WorldTradeX',
-//   description: '',
-// };
+export const metadata: Metadata = {
+  title: `About Us - ${PAGE_TITLE}`,
+  description: '',
+};
+
 function AboutUs() {
-  // const scrollToSection = (sectionId:any) => {
-  //   const element = document.getElementById(sectionId);
-  //   if (element) {
-  //     element.scrollIntoView({ behavior: 'smooth' });
-  //   }
-  // };
-
   return (
     <>
       <div className='position-relative'>
@@ -41,19 +34,6 @@ function AboutUs() {
 
         </div>
       </div>
-      {/* <Counter heading='What is World Trade X'
-        text='WorldTradeX is one of the world’s largest wholesale marketplaces, with 20 years of experience helping business-to-business (B2B) companies buy and sell their goods around the world.'
-        linkText='Watch to learn more'
-        counter1='190+'
-        counter2='40+'
-        counter3='5900+'
-        counter4='16'
-        counterDescription1='Countries and regions'
-        counterDescription2='Industries'
-        counterDescription3='Product categories'
-        counterDescription4='Languages translated'
-        url='/'
-      /> */}
       <div className='container-fluid py-12' id='stepper'>
         <div className='container'>
           <div className='row'>
