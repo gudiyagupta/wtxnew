@@ -1,5 +1,61 @@
+'use client';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { useEffect, useState } from "react";
+import { API, Auth } from 'aws-amplify';
+import moment from 'moment'
+
+interface getBuyerByUserProps {
+  buyerUsersByUserId: {
+    userId: string,
+    items: any
+  }
+}
+
+
+interface fetchOrdersProps {
+  searchOrders: {
+    items: any
+  }
+}
+
 
 function Orders() {
+const [orders, setOrders] = useState([])
+
+  useEffect(() => {
+    Auth.currentUserInfo().then((user: any) => {
+      if(user?.attributes?.sub){
+        async function getbuyerId(){
+          const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+            query: buyerUsersByUserId,
+            variables: {
+              userId: user?.attributes?.sub,
+            }
+          })
+
+  
+          if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+            let sort = { field: 'createdAt', direction: 'desc' }
+            const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
+            const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
+              query: searchOrders,
+              variables: {
+                limit: 100,
+                filter: filter,
+                sort: sort,
+              }
+            })
+            setOrders(orders?.data?.searchOrders?.items)
+          }
+        }
+        getbuyerId()
+      }
+  })
+
+  },[])
+
+
+
   return (
     <div className='container'>
       <div className="row mt-10">
@@ -10,11 +66,11 @@ function Orders() {
 
       <div className='h-100 '>
         <div className="row justify-content-between mb-5">
-          <div className="col-md-4 col-12 mb-2 mb-md-0">
+          {/* <div className="col-md-4 col-12 mb-2 mb-md-0">
             <form className="d-flex" role="search">
               <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
             </form>
-          </div>
+          </div> */}
           <div className="col-lg-2 col-md-4 col-12">
             {/* <select className="form-select">
               <option selected>Status</option>
@@ -31,7 +87,6 @@ function Orders() {
             {/* Table Head */}
             <thead className="bg-light">
               <tr>
-                <th>Product Info</th>
                 <th>Order Id</th>
                 <th>Date</th>
                 <th>Items</th>
@@ -42,177 +97,32 @@ function Orders() {
             </thead>
             <tbody>
               {/* Table body */}
+              {orders?.map((item: any) => (
               <tr>
-
                 <td className="align-middle border-top-0">
-                  <a href="#" className="fw-semi-bold text-inherit">
-                    <h6 className="mb-0">Haldiram's Nagpur Aloo Bhujia</h6>
-                  </a>
-                  <span><small className="text-muted">400g</small></span>
+                  <a href="#" className="text-inherit">{item?.code}</a>
                 </td>
                 <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">#14899</a>
+                 {moment(item?.createdAt).format('DD-MM-yyyy')}
                 </td>
                 <td className="align-middle border-top-0">
-                  March 5, 2023
+                  {JSON.parse(item?.items).length}
                 </td>
                 <td className="align-middle border-top-0">
-                  1
+                  <span className="badge bg-warning">{item?.orderStatus}</span>
                 </td>
                 <td className="align-middle border-top-0">
-                  <span className="badge bg-warning">Processing</span>
+                  ${item.total}
                 </td>
-                <td className="align-middle border-top-0">
-                  $15.00
-                </td>
-                <td className="text-muted align-middle border-top-0">
+                {/* <td className="text-muted align-middle border-top-0">
                   <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-                </td>
+                </td> */}
               </tr>
-              <tr>
-
-                <td className="align-middle border-top-0">
-                  <a href="#" className="fw-semi-bold text-inherit">
-                    <h6 className="mb-0">Nutri Choise Biscuit</h6>
-                  </a>
-                  <span><small className="text-muted">2 Pkt</small></span>
-                </td>
-                <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">#14658
-                  </a>
-                </td>
-                <td className="align-middle border-top-0">
-                  July 9, 2023
-                </td>
-                <td className="align-middle border-top-0">
-                  2
-                </td>
-                <td className="align-middle border-top-0">
-                  <span className="badge bg-success">Completed</span>
-                </td>
-                <td className="align-middle border-top-0">
-                  $45.00
-                </td>
-                <td className="text-muted align-middle border-top-0">
-                  <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-                </td>
-              </tr>
-              <tr>
-
-                <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">
-                    <h6 className="mb-0">Cadbury Dairy Milk 5 Star Bites </h6>
-                    <span><small className="text-muted">202 g</small></span>
-                  </a>
-                </td>
-                <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">#13778
-                  </a>
-                </td>
-                <td className="align-middle border-top-0">
-                  Oct 03, 2023
-                </td>
-                <td className="align-middle border-top-0">
-                  4
-                </td>
-                <td className="align-middle border-top-0">
-                  <span className="badge bg-success">Completed</span>
-                </td>
-                <td className="align-middle border-top-0">
-                  $99.00
-                </td>
-                <td className="text-muted align-middle border-top-0">
-                  <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-                </td>
-              </tr>
-              <tr>
-
-                <td className="align-middle border-top-0">
-                  <a href="#" className="fw-semi-bold text-inherit">
-                    <h6 className="mb-0">Onion Flavour Potato </h6>
-                  </a>
-                  <span><small className="text-muted">100 g</small></span>
-                </td>
-                <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">#13746
-                  </a>
-                </td>
-                <td className="align-middle border-top-0">
-                  March 5, 2023
-                </td>
-                <td className="align-middle border-top-0">
-                  1
-                </td>
-                <td className="align-middle border-top-0">
-                  <span className="badge bg-success">Completed</span>
-                </td>
-                <td className="align-middle border-top-0">
-                  $12.00
-                </td>
-                <td className="text-muted align-middle border-top-0">
-                  <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-                </td>
-              </tr>
-              <tr>
-
-                <td className="align-middle border-top-0">
-                  <a href="#" className="fw-semi-bold text-inherit">
-                    <h6 className="mb-0">Salted Instant Popcorn </h6>
-                  </a>
-                  <span><small className="text-muted">500 g</small></span>
-                </td>
-                <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">#13566
-                  </a>
-                </td>
-                <td className="align-middle border-top-0">
-                  July 9, 2023
-                </td>
-                <td className="align-middle border-top-0">
-                  2
-                </td>
-                <td className="align-middle border-top-0">
-                  <span className="badge bg-danger">Cancel</span>
-                </td>
-                <td className="align-middle border-top-0">
-                  $6.00
-                </td>
-                <td className="text-muted align-middle border-top-0">
-                  <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-                </td>
-              </tr>
-              <tr>
-
-                <td className="align-middle border-top-0">
-                  <a href="#" className="fw-semi-bold text-inherit">
-                    <h6 className="mb-0">Blueberry Greek Yogurt </h6>
-                  </a>
-                  <span><small className="text-muted">500 g</small></span>
-                </td>
-                <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">#12094
-                  </a>
-                </td>
-                <td className="align-middle border-top-0">
-                  Oct 03, 2023
-                </td>
-                <td className="align-middle border-top-0">
-                  4
-                </td>
-                <td className="align-middle border-top-0">
-                  <span className="badge bg-success">Completed</span>
-                </td>
-                <td className="align-middle border-top-0">
-                  $18.00
-                </td>
-                <td className="text-muted align-middle border-top-0">
-                  <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-                </td>
-              </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        <div className="border-top d-md-flex justify-content-between align-items-center p-6">
+        {/* <div className="border-top d-md-flex justify-content-between align-items-center p-6">
           <span>Showing 1 to 8 of 12 entries</span>
           <nav className="mt-2 mt-md-0">
             <ul className="pagination mb-0 ">
@@ -223,7 +133,7 @@ function Orders() {
               <li className="page-item"><a className="page-link" href="#!">Next</a></li>
             </ul>
           </nav>
-        </div>
+        </div> */}
 
       </div>
     </div>
@@ -231,3 +141,107 @@ function Orders() {
 }
 
 export default Orders;
+
+
+const buyerUsersByUserId = /* GraphQL */ `
+  query BuyerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelBuyerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    buyerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        buyerId
+        userId
+        role
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`;
+
+export const searchOrders = /* GraphQL */ `query SearchOrders(
+  $filter: SearchableOrderFilterInput
+  $sort: [SearchableOrderSortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableOrderAggregationInput]
+) {
+  searchOrders(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      id
+      code
+      items
+      rating
+      buyerId
+      sellerId
+      userId
+      phone
+      taxTotal
+      deliveryTotal
+      subTotal
+      total
+      reason
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      orderStatus
+      paymentStatus
+      changeLog
+      shipmentDetails
+      payments
+      orderDate
+      paymentIntentId
+      extCarrierId
+      serviceCode
+      extShipmentId
+      rateId
+      specialInstructions
+      deliveryInstructions
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    total
+    aggregateItems {
+      name
+      result {
+        ... on SearchableAggregateScalarResult {
+          value
+        }
+        ... on SearchableAggregateBucketResult {
+          buckets {
+            key
+            doc_count
+            __typename
+          }
+        }
+      }
+      __typename
+    }
+    __typename
+  }
+}
+` 

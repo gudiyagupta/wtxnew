@@ -2,11 +2,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { API } from 'aws-amplify';
+import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from '@wtx/shared/ui'
+import PhoneInput from 'react-phone-number-input'
+
 
 export interface ProfileProps { }
 
@@ -44,9 +46,9 @@ function Profile(props: ProfileProps) {
   // const reduxState = useSelector((state: any) => state.slice)
   const [spinner, setSpinner] = useState(true)
   const [buyerData, setBuyerData] = useState<any>()
+  const [phone, setphone] = useState<any>()
   const [formData, setFormData] = useState<any>({
     name: '',
-    phone: '',
     email: '',
     gender: '',
     image: '',
@@ -54,39 +56,44 @@ function Profile(props: ProfileProps) {
   })
 
   useEffect(() => {
-    // if(reduxState?.user?.sub){
-    //   async function getbuyerId(){
-    //     const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
-    //       query: buyerUsersByUserId,
-    //       variables: {
-    //         userId: reduxState?.user?.sub,
-    //       }
-    //     })
+    Auth.currentUserInfo().then((user: any) => {
+      if(user?.attributes?.sub){
+        async function getbuyerId(){
+          const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+            query: buyerUsersByUserId,
+            variables: {
+              userId: user?.attributes?.sub,
+            }
+          })
 
-    //     if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
-    //       const buyer = await API.graphql<GraphQLQuery<getBuyerProps>>({
-    //         query: getBuyer,
-    //         variables: {
-    //             id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
-    //         }
-    //       })
-    //       if(buyer?.data?.getBuyer){
-    //         const data = {
-    //           id: buyer?.data?.getBuyer?.id,
-    //           name:  buyer?.data?.getBuyer?.name,
-    //           phone:  buyer?.data?.getBuyer?.phone,
-    //           email:  buyer?.data?.getBuyer?.email,
-    //           gender:  buyer?.data?.getBuyer?.gender,
-    //           image:  buyer?.data?.getBuyer?.image,
-    //           age:  buyer?.data?.getBuyer?.age
-    //         }
+          if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+            
+            const buyer = await API.graphql<GraphQLQuery<getBuyerProps>>({
+              query: getBuyer,
+              variables: {
+                  id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
+              }
+            })
+            if(buyer?.data?.getBuyer){
+              const data = {
+                id: buyer?.data?.getBuyer?.id,
+                name:  buyer?.data?.getBuyer?.name,
+                email:  buyer?.data?.getBuyer?.email,
+                gender:  buyer?.data?.getBuyer?.gender,
+                image:  buyer?.data?.getBuyer?.image,
+                age:  buyer?.data?.getBuyer?.age
+              }
+              if(buyer?.data?.getBuyer?.phone){
+                setphone(buyer?.data?.getBuyer?.phone)
+              }
+              setBuyerData(data)
+            }
+          }
+        }
+        getbuyerId()
+      }
+  })
 
-    //         setBuyerData(data)
-    //       }
-    //     }
-    //   }
-    //   getbuyerId()
-    // }
   },[])
 
   useEffect(() => {
@@ -95,7 +102,6 @@ function Profile(props: ProfileProps) {
       setFormData({
         id: buyerData?.id,
         name: buyerData?.name,
-        phone: buyerData?.phone,
         email: buyerData?.email,
         gender: buyerData?.gender,
         image: buyerData?.image,
@@ -120,7 +126,7 @@ function Profile(props: ProfileProps) {
           input: {
             id: buyerData?.id,
             name: formData?.name,
-            phone: `+${String(formData?.phone)}`,
+            phone: phone,
             email: formData?.email,
             gender: formData?.gender,
             image: formData?.image,
@@ -169,7 +175,7 @@ function Profile(props: ProfileProps) {
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Phone number</label>
-                  <input type="number" name="phone" className="form-control" onChange={handleChange} placeholder="Enter Phone number With Countrty Code" value={Number(formData?.phone)} required />
+                  <PhoneInput placeholder="Enter phone number" value={phone} onChange={setphone} />
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Email</label>
