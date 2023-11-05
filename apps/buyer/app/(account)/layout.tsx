@@ -1,64 +1,46 @@
 /* eslint-disable @nx/enforce-module-boundaries */
 'use client';
-import { usePathname } from 'next/navigation';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
   return (
     <>
-      <div className=" row gx-10">
-        <aside className="col-lg-3 col-md-12 mb-6 mb-md-0">
+      <div className='row gx-10'>
+      <aside className="col-lg-3 col-md-12 mb-6 mb-md-0 border-end">
           <div className="d-flex flex-column gap-2 mt-8">
-            <button
-              className={`btn ${pathname === '/profile' ? 'btn-primary' : 'btn-light'
-                } w-100`}
-              onClick={() => router.push('/profile')}
-            >
-              Edit Buyer Profile
-            </button>
-            <button
-              className={`btn ${pathname === '/personal-profile' ? 'btn-primary' : 'btn-light'
-                } w-100`}
-              onClick={() => router.push('/personal-profile')}
-            >
-              Edit Personal Profile
-            </button>
-            <button
-              className={`btn ${pathname.includes('/orders') ? 'btn-primary' : 'btn-light'
-                } w-100`}
-              onClick={() => router.push('/orders')}
-            >
-              Orders
-            </button>
-            <button
-              className={`btn ${pathname === '/savedAddresses' ? 'btn-primary' : 'btn-light'
-                } w-100`}
-            >
-              Saved Addresses
-            </button>
-            {/* <button
-              className={`btn ${
-                pathname === '/privacyAndSecurity' ? 'btn-primary' : 'btn-light'
-              } w-100`}
-            >
-              Privacy and Security
-            </button>
-            <button className={`btn btn-light w-100`}>Help and Support</button>
-            <button className={`btn btn-light w-100`}>Logout</button>
-            <button
-              className={`btn btn-danger w-100`}
-              data-bs-toggle="modal"
-              data-bs-target="#deleteAccount"
-            >
-              Delete Account
-            </button> */}
+            <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
+                <li className="nav-item">
+                  <a className={`nav-link ${pathname === '/orders' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/orders')}><i className="feather-icon icon-bell me-2"></i>My Orders</a>
+                </li>
+                <li className="nav-item">
+                  <a className={`nav-link ${pathname === '/profile' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/profile')}><i className="feather-icon icon-shopping-bag me-2"></i>Buyers Profile</a>
+                </li>
+                <li className="nav-item">
+                  <a className={`nav-link ${pathname === '/personal-profile' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/personal-profile')}><i className="feather-icon icon-settings me-2"></i>My Profile</a>
+                </li>
+                <li className="nav-item">
+                  <a className={`nav-link ${pathname === '/setting' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/setting')}><i className="feather-icon icon-credit-card me-2"></i>Settings</a>
+                </li>
+                <li className="nav-item">
+                  <a className={`nav-link ${pathname === '/address' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/address')}><i className="feather-icon icon-map-pin me-2"></i>Address</a>
+                </li>
+                <li className="nav-item">
+                  <a className={`nav-link ${pathname === '/notification' ? 'active' : ''} cursor-pointer`} onClick={() => router.push('/notification')}><i className="feather-icon icon-bell me-2"></i>Notification</a>
+                </li>
+                <li className="nav-item">
+                  <hr></hr>
+                </li>
+                <li className="nav-item">
+                  <a className="nav-link " href="../index.html"><i className="feather-icon icon-log-out me-2"></i>Log out</a>
+                </li>
+            </ul>
           </div>
-        </aside>
-        <section className="col-lg-9 col-md-12">{children}</section>
+      </aside>
+      <section className="col-lg-9 col-md-12">{children}</section>
       </div>
-
+      
       {/* Modal for Delete Account */}
       <div>
         <div

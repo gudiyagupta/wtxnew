@@ -22,10 +22,6 @@ interface getBuyerProps {
     name: string
     phone: string
     email: string
-    address: string
-    city: string
-    state: string
-    code: string
     gender: string
     image: string
     age: number
@@ -38,10 +34,6 @@ interface updateBuyerProps {
     name: string
     phone: string
     email: string
-    address: string
-    city: string
-    state: string
-    code: string
     gender: string
     image: string
     age: string
@@ -56,11 +48,6 @@ function Profile(props: ProfileProps) {
     name: '',
     phone: '',
     email: '',
-    address1: '',
-    address2: '',
-    city: '',
-    state: '',
-    code: '',
     gender: '',
     image: '',
     age: ''
@@ -84,21 +71,16 @@ function Profile(props: ProfileProps) {
             }
           })
           if(buyer?.data?.getBuyer){
-            const address = JSON.parse(buyer?.data?.getBuyer?.address)
             const data = {
               id: buyer?.data?.getBuyer?.id,
               name:  buyer?.data?.getBuyer?.name,
               phone:  buyer?.data?.getBuyer?.phone,
               email:  buyer?.data?.getBuyer?.email,
-              address1: address?.address1,
-              address2: address?.address2,
-              city: address?.city,
-              state: address?.state,
-              code: address?.code,
               gender:  buyer?.data?.getBuyer?.gender,
               image:  buyer?.data?.getBuyer?.image,
               age:  buyer?.data?.getBuyer?.age
             }
+
             setBuyerData(data)
           }
         }
@@ -108,18 +90,13 @@ function Profile(props: ProfileProps) {
   },[])
 
   useEffect(() => {
-    setSpinner(true)
     if(buyerData){
+      setSpinner(true)
       setFormData({
         id: buyerData?.id,
         name: buyerData?.name,
         phone: buyerData?.phone,
         email: buyerData?.email,
-        address1: buyerData?.address1,
-        address2: buyerData?.address2,
-        city: buyerData?.city,
-        state: buyerData?.state,
-        code: buyerData?.code,
         gender: buyerData?.gender,
         image: buyerData?.image,
         age: buyerData?.age
@@ -137,13 +114,6 @@ function Profile(props: ProfileProps) {
     e.preventDefault()
     setSpinner(true)
     try {
-      const address = {
-              address1: formData?.address1,
-              address2: formData?.address2,
-              city: formData?.city,
-              state: formData?.state,
-              code: formData?.code
-      }
       await API.graphql<GraphQLQuery<updateBuyerProps>>({
         query: updateBuyer,
         variables: {
@@ -155,7 +125,6 @@ function Profile(props: ProfileProps) {
             gender: formData?.gender,
             image: formData?.image,
             age: formData?.age,
-            address: JSON.stringify(address)
           }
         }
       })
@@ -174,9 +143,9 @@ function Profile(props: ProfileProps) {
         <div className="row mt-5">
         <div className="col-lg-12 col-12">
           {/* card */}
-          <div className="card mb-6 shadow border-0">
             {/* card body */}
-            <div className="card-body p-6 ">
+            <div className=" p-6 ">
+            <h2>Buyer Profile</h2>
               <h4 className="mb-5 h5">Profile Image</h4>
               <div className="mb-4 d-flex">
                 <div className="position-relative">
@@ -204,7 +173,7 @@ function Profile(props: ProfileProps) {
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Email</label>
-                  <input type="email" name="email" className="form-control" onChange={handleChange} placeholder="Enter Email" value={formData?.email} required />
+                  <input disabled type="email" name="email" className="form-control" onChange={handleChange} placeholder="Enter Email" value={formData?.email} required />
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Gender</label>
@@ -218,39 +187,17 @@ function Profile(props: ProfileProps) {
                   <label className="form-label">Age</label>
                   <input type="text" name="age" className="form-control" maxLength={3} onChange={handleChange} placeholder="Enter Age" value={formData?.age} required />
                 </div>
-                <h4 className="h5 mt-3 mb-4">Add Address</h4>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">Line 1</label>
-                  <input type="text" name="address1" value={formData?.address1} className="form-control" onChange={handleChange} placeholder="Enter Line 1" required />
-                </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">Line 2</label>
-                  <input type="text" name="address2" value={formData?.address2} className="form-control" onChange={handleChange} placeholder="Enter Line 2" required />
-                </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">City</label>
-                  <input type="text" name="city" value={formData?.city} className="form-control" onChange={handleChange} placeholder="Enter CIty" required />
-                </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">State</label>
-                  <input type="text" name="state" value={formData?.state} className="form-control" onChange={handleChange} placeholder="Enter Email" required />
-                </div>
-                <div className="mb-3 col-lg-6">
-                  <label className="form-label">Postal code</label>
-                  <input type="number" name="code" value={formData?.code} className="form-control" onChange={handleChange} placeholder="Enter Postal Code" required />
-                </div>
                 <div>
                 </div>
                 {/* input */}
-                <div className="col-lg-12 d-flex justify-content-end mt-3">
-                  <button type='submit' className="btn btn-primary">
+                <div className="col-lg-12  mt-3">
+                  <button type='submit' className="btn btn-dark">
                     Update
                   </button>
                 </div>
               </div>
               </form>
             </div>
-          </div>
         </div>
         </div>
 
