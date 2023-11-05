@@ -41,7 +41,7 @@ interface updateBuyerProps {
 }
 
 function Profile(props: ProfileProps) {
-  const reduxState = useSelector((state: any) => state.slice)
+  // const reduxState = useSelector((state: any) => state.slice)
   const [spinner, setSpinner] = useState(true)
   const [buyerData, setBuyerData] = useState<any>()
   const [formData, setFormData] = useState<any>({
@@ -54,39 +54,39 @@ function Profile(props: ProfileProps) {
   })
 
   useEffect(() => {
-    if(reduxState?.user?.sub){
-      async function getbuyerId(){
-        const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
-          query: buyerUsersByUserId,
-          variables: {
-            userId: reduxState?.user?.sub,
-          }
-        })
+    // if(reduxState?.user?.sub){
+    //   async function getbuyerId(){
+    //     const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+    //       query: buyerUsersByUserId,
+    //       variables: {
+    //         userId: reduxState?.user?.sub,
+    //       }
+    //     })
 
-        if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
-          const buyer = await API.graphql<GraphQLQuery<getBuyerProps>>({
-            query: getBuyer,
-            variables: {
-                id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
-            }
-          })
-          if(buyer?.data?.getBuyer){
-            const data = {
-              id: buyer?.data?.getBuyer?.id,
-              name:  buyer?.data?.getBuyer?.name,
-              phone:  buyer?.data?.getBuyer?.phone,
-              email:  buyer?.data?.getBuyer?.email,
-              gender:  buyer?.data?.getBuyer?.gender,
-              image:  buyer?.data?.getBuyer?.image,
-              age:  buyer?.data?.getBuyer?.age
-            }
+    //     if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+    //       const buyer = await API.graphql<GraphQLQuery<getBuyerProps>>({
+    //         query: getBuyer,
+    //         variables: {
+    //             id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
+    //         }
+    //       })
+    //       if(buyer?.data?.getBuyer){
+    //         const data = {
+    //           id: buyer?.data?.getBuyer?.id,
+    //           name:  buyer?.data?.getBuyer?.name,
+    //           phone:  buyer?.data?.getBuyer?.phone,
+    //           email:  buyer?.data?.getBuyer?.email,
+    //           gender:  buyer?.data?.getBuyer?.gender,
+    //           image:  buyer?.data?.getBuyer?.image,
+    //           age:  buyer?.data?.getBuyer?.age
+    //         }
 
-            setBuyerData(data)
-          }
-        }
-      }
-      getbuyerId()
-    }
+    //         setBuyerData(data)
+    //       }
+    //     }
+    //   }
+    //   getbuyerId()
+    // }
   },[])
 
   useEffect(() => {
