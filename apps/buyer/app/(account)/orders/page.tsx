@@ -1,10 +1,5 @@
-/* eslint-disable*/
 
-import styles from './page.module.css';
-
-export interface OrdersProps { }
-
-function Orders(props: OrdersProps) {
+function Orders() {
   return (
     <div className='container'>
       <div className="row mt-10">
@@ -14,20 +9,20 @@ function Orders(props: OrdersProps) {
       </div>
 
       <div className='h-100 '>
-          <div className="row justify-content-between mb-5">
-            <div className="col-md-4 col-12 mb-2 mb-md-0">
-              <form className="d-flex" role="search">
-                <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
-              </form>
-            </div>
-            <div className="col-lg-2 col-md-4 col-12">
-              <select className="form-select">
-                <option selected>Status</option>
-                <option value="Success">Success</option>
-                <option value="Pending">Pending</option>
-                <option value="Cancel">Cancel</option>
-              </select>
-            </div>
+        <div className="row justify-content-between mb-5">
+          <div className="col-md-4 col-12 mb-2 mb-md-0">
+            <form className="d-flex" role="search">
+              <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
+            </form>
+          </div>
+          <div className="col-lg-2 col-md-4 col-12">
+            {/* <select className="form-select">
+              <option selected>Status</option>
+              <option value="Success">Success</option>
+              <option value="Pending">Pending</option>
+              <option value="Cancel">Cancel</option>
+            </select> */}
+          </div>
         </div>
 
         <div className="table-responsive-xxl border-0">
