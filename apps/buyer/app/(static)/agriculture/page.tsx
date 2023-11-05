@@ -1,5 +1,5 @@
 /* eslint-disable-next-line */
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import Carousel from '../../../components/carousel/carousel';
 // import Card from '../../../components/product-card/product-card';
 
@@ -121,7 +121,7 @@ function Agriculture() {
     },
   ];
   return (
-    <Layout>
+    <>
       <Carousel />
       {/* Trending product starts */}
       <div className='row my-5 d-flex'>
@@ -195,7 +195,7 @@ function Agriculture() {
       </div>
       {/* Popular product ends */}
 
-    </Layout>
+    </>
   );
 }
 

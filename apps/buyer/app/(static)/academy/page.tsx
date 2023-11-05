@@ -1,4 +1,3 @@
-import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -8,9 +7,7 @@ export const metadata: Metadata = {
 
 function Academy() {
   return (
-    <Layout>
-      <h1>Welcome to Academy!</h1>
-    </Layout>
+    <h1>Coming in 2024</h1>
   );
 }
 

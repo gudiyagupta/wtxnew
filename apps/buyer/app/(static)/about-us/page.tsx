@@ -1,6 +1,5 @@
 /* eslint-disable*/
 // import Counter from 'apps/buyer/components/counter/counter';
-import Layout from 'apps/buyer/components/layout/layout';
 // import { Metadata } from 'next';
 
 // export const metadata: Metadata = {
@@ -16,7 +15,7 @@ function AboutUs() {
   // };
 
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01fJft1c1NhIxG9CPQf_!!6000000001601-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '35%', left: '40%', transform: 'translate(-40%, -35%)' }}>
@@ -134,7 +133,7 @@ function AboutUs() {
         <div className='container'>
           <h1 className='text-center mb-8'>Hear from our buyers</h1>
           <div className='row'>
-          <div className='col-4'>
+            <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
                   <img src='https://cdn.worldtradex.com/img/random-person-1.jpg' className='img-fluid w-100 h-50' />
@@ -177,14 +176,14 @@ function AboutUs() {
 
           </div>
           <div className='d-flex mt-8 justify-content-center'><button className='btn btn-dark'>See More</button></div>
- 
+
         </div>
       </div>
       <div className='container-fluid py-12' id='latest'>
         <div className='container'>
           <h1 className='text-center mb-8'>Latest from WorldTradeX</h1>
           <div className='row'>
-          <div className='col-4'>
+            <div className='col-4'>
               <div className='mb-4'>
                 <div className='img-zoom'>
                   <img src='https://cdn.worldtradex.com/img/laptop-user.jpg' className='img-fluid w-100 h-50' />
@@ -225,12 +224,10 @@ function AboutUs() {
 
           </div>
           <div className='d-flex mt-8 justify-content-center'><button className='btn btn-dark'>See More</button></div>
- 
+
         </div>
       </div>
-    </Layout>
-
-
+    </>
   );
 }
 

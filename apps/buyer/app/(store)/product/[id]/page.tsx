@@ -39,7 +39,7 @@ export default async function Id({ params }: Props) {
   const product = await getProductById(id);
 
   return (
-    <Layout>
+    <>
       <div className="container">
         <div className="row">
           <div className="col-md-6">
@@ -302,6 +302,6 @@ export default async function Id({ params }: Props) {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }

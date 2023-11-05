@@ -1,5 +1,5 @@
 /* eslint-disable*/
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 // import Card from 'apps/buyer/components/product-card/product-card';
 // import Carousel from 'apps/buyer/components/carousel/carousel';
 // import data from '../../../data/product-categories.json'
@@ -13,7 +13,7 @@ import Layout from 'apps/buyer/components/layout/layout';
 
 function ProductCategories() {
   return (
-    <Layout>
+    <>
       <div className=' mt-8 mb-lg-14 mb-8'>
         <div className='container'>
           <div className='row gx-10'>
@@ -132,7 +132,7 @@ function ProductCategories() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

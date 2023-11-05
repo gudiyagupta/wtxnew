@@ -1,4 +1,4 @@
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -8,9 +8,9 @@ export const metadata: Metadata = {
 
 function HelpCenter() {
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
-        <img src='/img/help-center-banner.jpg' className='w-100' height={300} />
+        <img src='https://cdn.worldtradex.com/img/help-center-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -30%)' }}>
           <div className=' w-100 ms-4  d-none d-lg-block '>
             <form action='#'>
@@ -35,7 +35,7 @@ function HelpCenter() {
               <div className='card-body' style={{ boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px' }}>
                 <a className='nav-link cursor-pointer' href='/coming-soon'>
                   <div className='text-center'>
-                    <img src='/img/learning-center-2.png' width={100} alt='' />
+                    <img src='https://cdn.worldtradex.com/img/learning-center-2.png' width={100} alt='' />
                     <h4> Sourcing on WorldTradeX</h4>
                     <p className='m-0 p-0'>Your guide to</p>
                     <p>Sourcing, Ordering, and Shipping</p>
@@ -49,7 +49,7 @@ function HelpCenter() {
               <div className='card-body' style={{ boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px' }}>
                 <a className='nav-link cursor-pointer' href='/trade-assurance'>
                   <div className='text-center'>
-                    <img src='/img/learning-center-1.png' width={100} alt='' />
+                    <img src='https://cdn.worldtradex.com/img/learning-center-1.png' width={100} alt='' />
                     <h4>Trade Assurance</h4>
                     <p className='m-0 p-0'> Protect Your WorldTradeX Orders</p>
                     <p> See How It Works</p>
@@ -63,7 +63,7 @@ function HelpCenter() {
               <div className='card-body' style={{ boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px' }}>
                 <a className='nav-link cursor-pointer' href='https://testflight.apple.com/join/Lqom7mZE'>
                   <div className='text-center'>
-                    <img src='/img/learning-center-3.png' width={100} alt='' />
+                    <img src='https://cdn.worldtradex.com/img/learning-center-3.png' width={100} alt='' />
                     <h4>Get the APP</h4>
                     <p className='m-0 p-0'>WorldTradeX APP</p>
                     <p>Get Download Link</p>
@@ -77,7 +77,7 @@ function HelpCenter() {
               <div className='card-body' style={{ boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px' }}>
                 <a className='nav-link cursor-pointer' href='/coming-soon'>
                   <div className='text-center'>
-                    <img src='/img/learning-center-4.png' width={100} alt='' />
+                    <img src='https://cdn.worldtradex.com/img/learning-center-4.png' width={100} alt='' />
                     <h4>WorldTradeX Logistics</h4>
                     <p className='m-0 p-0'>Smart logistics services</p>
                     <p>for global B2B buyers</p>
@@ -98,7 +98,7 @@ function HelpCenter() {
                 <a href='/coming-soon'>
                   <div className='d-flex align-items-center gap-3'>
                     <div>
-                      <img src='/img/headphones.png' width={50} alt='' />
+                      <img src='https://cdn.worldtradex.com/img/headphones.png' width={50} alt='' />
                     </div>
                     <div>
                       <h5>Online Service Center</h5>
@@ -113,7 +113,7 @@ function HelpCenter() {
                 <a href='/feedback'>
                   <div className='d-flex align-items-center gap-3'>
                     <div>
-                      <img src='/img/form-filling.png' width={50} alt='' />
+                      <img src='https://cdn.worldtradex.com/img/form-filling.png' width={50} alt='' />
                     </div>
                     <div>
                       <h5>Survey</h5>
@@ -126,7 +126,7 @@ function HelpCenter() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

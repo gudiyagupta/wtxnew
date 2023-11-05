@@ -1,5 +1,5 @@
 /* eslint-disable*/
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import data from '../../../data/success-stories.json'
 import SuccessCard from 'apps/buyer/components/success-card/success-card';
 import { Metadata } from 'next';
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 function SuccessStories() {
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
         <img src='https://cdn.worldtradex.com/img/success-banner.jpg' className='w-100' height={300} />
         <div className='position-absolute' style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
@@ -26,7 +26,7 @@ function SuccessStories() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
 
   );
 }

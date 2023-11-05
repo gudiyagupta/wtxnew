@@ -2,16 +2,16 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 // import SliderLayout from '../components/slider-layout/slider-layout';
 import Counter from '../components/counter/counter';
-import Layout from '../components/layout/layout';
+// import Layout from '../components/layout/layout';
 
 export const metadata: Metadata = {
-  title: 'WorldTradeX',
+  title: 'World Trade X - Global Commodity Trading Platform',
   description: '',
 };
 
 export default async function Index() {
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
         <img src='https://freshcart.codescandy.com/assets/images/slider/slide-1.jpg' style={{ width: '100%', height: '100%' }} />
         <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
@@ -261,6 +261,6 @@ export default async function Index() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 /* eslint-disable*/
 // import { GraphQLQuery } from '@aws-amplify/api';
 // import { Modal, Spinner } from '@wtx/shared/ui';
-// import Layout from 'apps/buyer/components/layout/layout';
+// // import Layout from 'apps/buyer/components/layout/layout';
 // import { API } from 'aws-amplify';
 // import { useEffect, useState } from 'react';
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { useDispatch, useSelector } from 'react-redux';
 
 // const onboarding = require('../../../data/onboarding.json')
@@ -252,13 +252,13 @@ function Cart(props: CartProps) {
   // }
 
   return (
-    <Layout>
+    <>
       <div className='container'>
         <h1 className='text-center'>Coming Soon</h1>
       </div>
-    </Layout>
+    </>
     // <Spinner show={spinner}>
-    //   <Layout>
+    //   <>
     //     {step > 0 && <button className='btn btn-dark mt-5' onClick={() => setStep(0)}>Back</button>}
     //     {step === 0 &&
     //       <>
@@ -677,7 +677,7 @@ function Cart(props: CartProps) {
     //                     }}
     //                   </Authenticator>
     //                 </Modal>
-    // </Layout>
+    // </>
     // </Spinner>
   );
 }

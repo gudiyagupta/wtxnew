@@ -1,6 +1,6 @@
 import SliderLayout from 'apps/buyer/components/slider-layout/slider-layout';
 import Counter from 'apps/buyer/components/counter/counter';
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
 import SliderData from '../../../data/slider.json';
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 function TradeAssurance() {
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i1/O1CN01I96Ugt1mIuFYWS4N0_!!6000000004932-0-tps-3840-1360.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '40%', left: '40%', transform: 'translate(-40%, -30%)' }}>
@@ -258,7 +258,7 @@ function TradeAssurance() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

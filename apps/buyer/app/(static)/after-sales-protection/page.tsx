@@ -1,5 +1,5 @@
 /* eslint-disable*/
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 };
 function AfterSalesProtection() {
   return (
-    <Layout>
-        <div className='position-relative'>
+    <>
+      <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01fJft1c1NhIxG9CPQf_!!6000000001601-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '35%', left: '26%', transform: 'translate(-40%, -2%)' }}>
           <h3 className='text-white'><img src='https://cdn.worldtradex.com/img/trade-assurance-fill.png' width={50} />Trade Assurance</h3>
@@ -34,7 +34,7 @@ function AfterSalesProtection() {
               <div className='title'>
                 <h3>Find products that support after-sales services</h3>
                 <div className='caption'><h6 className='text-gray'>Find product that support 'On-site service and free replacement parts' or 'Free replacement parts'.</h6></div>
-                </div>
+              </div>
             </div>
           </div>
           <div className='step mt-8'>
@@ -56,14 +56,14 @@ function AfterSalesProtection() {
               <img className='mt-5' src='https://cdn.worldtradex.com/img/wtx-img.png' style={{ width: '100%' }} />
             </div>
           </div>
-       
+
         </div>
       </div>
       <div className='container-fluid bg-dark mt-12'>
         <div className='container text-center py-12'>
           <div className='row'>
             <div className='col-lg-3'>
-              <div className='card p-8' style={{minHeight:'220px'}}>
+              <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
                   <img src='https://cdn.worldtradex.com/img/Terms-Conditions.png' width={70} />
                 </div>
@@ -72,7 +72,7 @@ function AfterSalesProtection() {
               </div>
             </div>
             <div className='col-lg-3'>
-              <div className='card p-8' style={{minHeight:'220px'}}>
+              <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
                   <img src='https://cdn.worldtradex.com/img/Trade-assurance-guide.png' width={70} />
                 </div>
@@ -81,7 +81,7 @@ function AfterSalesProtection() {
               </div>
             </div>
             <div className='col-lg-3'>
-              <div className='card p-8' style={{minHeight:'220px'}}>
+              <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
                   <img src='https://cdn.worldtradex.com/img/Customer-Service.png' width={70} />
                 </div>
@@ -90,7 +90,7 @@ function AfterSalesProtection() {
               </div>
             </div>
             <div className='col-lg-3'>
-              <div className='card p-8' style={{minHeight:'220px'}}>
+              <div className='card p-8' style={{ minHeight: '220px' }}>
                 <div className='text-center'>
                   <img src='https://cdn.worldtradex.com/img/Video-tutorials.png' width={70} />
                 </div>
@@ -101,7 +101,7 @@ function AfterSalesProtection() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
 
 
   );

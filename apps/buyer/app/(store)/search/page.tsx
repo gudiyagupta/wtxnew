@@ -6,7 +6,7 @@ export interface SearchProps {}
 
 function Search(props: SearchProps) {
   return (
-    <Layout>
+    <>
     <div className={styles['container']}>
 <div className="mt-8 mb-lg-14 mb-8">
   {/* container */}
@@ -760,7 +760,7 @@ function Search(props: SearchProps) {
 
 
     </div>
-    </Layout>
+    </>
   );
 }
 

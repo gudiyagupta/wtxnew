@@ -1,5 +1,5 @@
 /* eslint-disable*/
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 function PartnerProgram() {
   return (
-      <Layout>
+      <>
       <h1>Welcome to PartnerProgram!</h1>
-      </Layout>
+      </>
   );
 }
 

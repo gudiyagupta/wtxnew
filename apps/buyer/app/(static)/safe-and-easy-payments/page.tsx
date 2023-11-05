@@ -1,4 +1,4 @@
-import Layout from 'apps/buyer/components/layout/layout';
+// import Layout from 'apps/buyer/components/layout/layout';
 import Link from 'next/link';
 import { Metadata } from 'next';
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 function SafeAndEasyPayments() {
   return (
-    <Layout>
+    <>
       <div className='position-relative'>
         <img src='https://s.alicdn.com/@img/imgextra/i2/O1CN01jRIyKo21SiyaabZgZ_!!6000000006984-0-tps-3840-800.jpg' className='w-100' />
         <div className='position-absolute' style={{ top: '35%', left: '26%', transform: 'translate(-40%, -2%)' }}>
@@ -121,7 +121,7 @@ function SafeAndEasyPayments() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

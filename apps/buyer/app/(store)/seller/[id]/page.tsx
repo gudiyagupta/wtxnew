@@ -1,8 +1,5 @@
 /* eslint-disable */
 import Card from 'apps/buyer/components/product-card/product-card';
-import Layout from 'apps/buyer/components/layout/layout';
-import { useState } from 'react';
-
 
 interface CardData {
   id: number;
@@ -19,7 +16,6 @@ export interface IdProps { }
 
 function Id(props: IdProps) {
 
-  const [tab, setTab] = useState('details');
   const cardsData: CardData[] = [
     {
       id: 1,
@@ -108,23 +104,21 @@ function Id(props: IdProps) {
       originalPrice: 18,
     },
   ];
+
   return (
-    
-    <Layout>
+    <>
       <div className="card bg-light border-0 rounded-4 mt-10" style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg)', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
         <div className="card-body p-lg-12">
           <h1>Organic Farms
           </h1>
         </div>
       </div>
-
-
       <ul className="nav nav-tabs nav-overflow header-tabs mt-5">
         <li className="nav-item">
-          <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Details</div>
+          {/* <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Details</div> */}
         </li>
         <li className="nav-item">
-          <div className={`nav-link ${tab === 'products' && 'active'}`} onClick={() => { setTab("products") }}>Products</div>
+          {/* <div className={`nav-link ${tab === 'products' && 'active'}`} onClick={() => { setTab("products") }}>Products</div> */}
         </li>
       </ul>
       <div className="tab-content mb-10" id="myTabContent">
@@ -282,27 +276,26 @@ function Id(props: IdProps) {
           </>
           :
           <div>
-       <div className="row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2">
-       {cardsData.map((data, index) =>(
-            <Card
-              key={data.id}
-              imageUrl={data.imageUrl}
-              category={data.category}
-              title={data.title}
-              rating={data.rating}
-              price={data.price}
-              originalPrice={data.originalPrice}
-              discount={data.discount}
-              badgeText={data.badgeText}
-            />
-          ))}
-          </div>
+            <div className="row g-4 row-cols-xl-4 row-cols-lg-3 row-cols-2 row-cols-md-2 mt-2">
+              {cardsData.map((data, index) => (
+                <Card
+                  key={data.id}
+                  imageUrl={data.imageUrl}
+                  category={data.category}
+                  title={data.title}
+                  rating={data.rating}
+                  price={data.price}
+                  originalPrice={data.originalPrice}
+                  discount={data.discount}
+                  badgeText={data.badgeText}
+                />
+              ))}
+            </div>
           </div>
         }
 
       </div>
-
-    </Layout >
+    </>
   );
 }
 

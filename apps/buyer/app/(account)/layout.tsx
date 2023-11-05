@@ -1,6 +1,5 @@
 /* eslint-disable @nx/enforce-module-boundaries */
 'use client';
-import Layout from 'apps/buyer/components/layout/layout';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 
@@ -8,38 +7,34 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
   return (
-    <Layout>
+    <>
       <div className=" row gx-10">
         <aside className="col-lg-3 col-md-12 mb-6 mb-md-0">
           <div className="d-flex flex-column gap-2 mt-8">
-          <button
-              className={`btn ${
-                pathname === '/profile' ? 'btn-primary' : 'btn-light'
-              } w-100`}
+            <button
+              className={`btn ${pathname === '/profile' ? 'btn-primary' : 'btn-light'
+                } w-100`}
               onClick={() => router.push('/profile')}
             >
               Edit Buyer Profile
             </button>
             <button
-              className={`btn ${
-                pathname === '/personal-profile' ? 'btn-primary' : 'btn-light'
-              } w-100`}
+              className={`btn ${pathname === '/personal-profile' ? 'btn-primary' : 'btn-light'
+                } w-100`}
               onClick={() => router.push('/personal-profile')}
             >
               Edit Personal Profile
             </button>
             <button
-              className={`btn ${
-                pathname.includes('/orders') ? 'btn-primary' : 'btn-light'
-              } w-100`}
+              className={`btn ${pathname.includes('/orders') ? 'btn-primary' : 'btn-light'
+                } w-100`}
               onClick={() => router.push('/orders')}
             >
               Orders
             </button>
             <button
-              className={`btn ${
-                pathname === '/savedAddresses' ? 'btn-primary' : 'btn-light'
-              } w-100`}
+              className={`btn ${pathname === '/savedAddresses' ? 'btn-primary' : 'btn-light'
+                } w-100`}
             >
               Saved Addresses
             </button>
@@ -106,7 +101,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 };
 

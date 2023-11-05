@@ -1,6 +1,6 @@
 {
   "name": "buyer",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "dependencies": {
     "@aws-amplify/api": "5.4.5",
     "@aws-amplify/ui-react": "5.3.1",
