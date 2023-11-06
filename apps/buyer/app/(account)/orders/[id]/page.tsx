@@ -1,18 +1,9 @@
-/* eslint-disable */
-'use client';
 
-import styles from './page.module.css';
-import { useEffect, useState } from "react";
-import { useParams } from 'next/navigation';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
+import { Metadata } from "next";
 import moment from 'moment'
-
-
-
-
-
-export interface IdProps { }
+import { getOrder } from 'src/graphql/queries';
 
 interface getBuyerByUserProps {
   getOrder: {
@@ -21,36 +12,37 @@ interface getBuyerByUserProps {
   }
 }
 
-function Id(props: IdProps) {
-  const params = useParams()
-  const [ orderData, setOrderData] = useState<any>()
-
-  useEffect(() => {
-    if(params.id){
-      fetchData()
+async function getOrderById(id: string) {
+  const res: any  = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+    query: getOrder,
+    variables: {
+      id: id,
     }
-  },[]) 
+  })
+
+  const data = res?.data?.getOrder
+  return data
+}
 
 
-  const fetchData = async () => {
-    try {
-      const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
-        query: getOrder,
-        variables: {
-          id: params.id,
-        }
-      })
-      if( res?.data?.getOrder){
-        setOrderData(res?.data?.getOrder)
-      }
-    } catch (error) {
-      console.log(error)
-    }
+type Props = {
+  params: { id: string }
+  searchParams: { [key: string]: string | string[] | undefined }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = params.id
+  const order = await getOrderById(id)
+
+  return {
+    title: `WorldTradeX - ${order.id?.split('-'[0])}`,
   }
+}
 
-  const getAddress = () => {
-    
-  }
+export default async function Id({ params }: Props) {
+
+  const id = params.id
+  const orderData = await getOrderById(id);
 
   return (
     <div className='container'>
@@ -233,91 +225,3 @@ function Id(props: IdProps) {
   );
 }
 
-export default Id;
-
-
-const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
-  getOrder(id: $id) {
-    id
-    code
-    items
-    rating
-    buyerId
-    buyer {
-      id
-      buyerType
-      name
-      profile
-      image
-      taxId
-      active
-      verified
-      phone
-      email
-      website
-      address
-      attributes
-      images
-      documents
-      categories
-      rating
-      age
-      gender
-      createdAt
-      updatedAt
-      buyerCartId
-      __typename
-    }
-    sellerId
-    seller {
-      id
-      name
-      profile
-      image
-      taxId
-      active
-      verified
-      phone
-      email
-      website
-      address
-      attributes
-      images
-      documents
-      rating
-      bank
-      age
-      gender
-      createdAt
-      updatedAt
-      __typename
-    }
-    userId
-    phone
-    taxTotal
-    deliveryTotal
-    subTotal
-    total
-    reason
-    pickupAddress
-    billingAddress
-    deliveryAddress
-    orderStatus
-    paymentStatus
-    changeLog
-    shipmentDetails
-    payments
-    orderDate
-    paymentIntentId
-    extCarrierId
-    serviceCode
-    extShipmentId
-    rateId
-    specialInstructions
-    deliveryInstructions
-    createdAt
-    updatedAt
-    __typename
-  }
-}
-`
