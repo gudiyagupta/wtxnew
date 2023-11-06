@@ -74,6 +74,7 @@ function Profile(props: ProfileProps) {
                   id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
               }
             })
+            console.log("eeeeeeeeeeeeeeeee",buyer?.data?.getBuyer?.id )
             if(buyer?.data?.getBuyer){
               const data = {
                 id: buyer?.data?.getBuyer?.id,

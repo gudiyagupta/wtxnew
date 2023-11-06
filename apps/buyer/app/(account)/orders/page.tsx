@@ -3,6 +3,7 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { useEffect, useState } from "react";
 import { API, Auth } from 'aws-amplify';
 import moment from 'moment'
+import { Spinner } from '@wtx/shared/ui'
 
 interface getBuyerByUserProps {
   buyerUsersByUserId: {
@@ -10,7 +11,6 @@ interface getBuyerByUserProps {
     items: any
   }
 }
-
 
 interface fetchOrdersProps {
   searchOrders: {
@@ -21,49 +21,58 @@ interface fetchOrdersProps {
 
 function Orders() {
 const [orders, setOrders] = useState([])
+const [spinner, setSpinner] = useState(true)
 
   useEffect(() => {
-    Auth.currentUserInfo().then((user: any) => {
-      if(user?.attributes?.sub){
-        async function getbuyerId(){
-          const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
-            query: buyerUsersByUserId,
-            variables: {
-              userId: user?.attributes?.sub,
-            }
-          })
-
-  
-          if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
-            let sort = { field: 'createdAt', direction: 'desc' }
-            const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
-            const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
-              query: searchOrders,
+    try {
+      Auth.currentUserInfo().then((user: any) => {
+        if(user?.attributes?.sub){
+          async function getbuyerId(){
+            const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+              query: buyerUsersByUserId,
               variables: {
-                limit: 100,
-                filter: filter,
-                sort: sort,
+                userId: user?.attributes?.sub,
               }
             })
-            setOrders(orders?.data?.searchOrders?.items)
+  
+    
+            if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+              let sort = { field: 'createdAt', direction: 'desc' }
+              const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
+              const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
+                query: searchOrders,
+                variables: {
+                  limit: 100,
+                  filter: filter,
+                  sort: sort,
+                }
+              })
+              setOrders(orders?.data?.searchOrders?.items)
+              setSpinner(false)
+            }
           }
+          getbuyerId()
+        }else{
+          setSpinner(false)
         }
-        getbuyerId()
-      }
-  })
+    })
+    } catch (error) {
+      setSpinner(false)
+    }
+  
 
   },[])
 
 
 
   return (
+    <Spinner show={spinner}>
     <div className='container'>
       <div className="row mt-10">
         <div className="col-md-12">
           <h2>Your Orders</h2>
         </div>
       </div>
-
       <div className='h-100 '>
         <div className="row justify-content-between mb-5">
           {/* <div className="col-md-4 col-12 mb-2 mb-md-0">
@@ -80,7 +89,6 @@ const [orders, setOrders] = useState([])
             </select> */}
           </div>
         </div>
-
         <div className="table-responsive-xxl border-0">
           {/* Table */}
           <table className="table mb-0 text-nowrap table-centered ">
@@ -100,7 +108,7 @@ const [orders, setOrders] = useState([])
               {orders?.map((item: any) => (
               <tr>
                 <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit">{item?.code}</a>
+                  <a href="#" className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
                 </td>
                 <td className="align-middle border-top-0">
                  {moment(item?.createdAt).format('DD-MM-yyyy')}
@@ -114,9 +122,9 @@ const [orders, setOrders] = useState([])
                 <td className="align-middle border-top-0">
                   ${item.total}
                 </td>
-                {/* <td className="text-muted align-middle border-top-0">
-                  <a href="#" className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
-                </td> */}
+                <td className="text-muted align-middle border-top-0">
+                  <a href={`/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
+                </td>
               </tr>
               ))}
             </tbody>
@@ -125,18 +133,18 @@ const [orders, setOrders] = useState([])
         {/* <div className="border-top d-md-flex justify-content-between align-items-center p-6">
           <span>Showing 1 to 8 of 12 entries</span>
           <nav className="mt-2 mt-md-0">
-            <ul className="pagination mb-0 ">
-              <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
-              <li className="page-item"><a className="page-link active" href="#!">1</a></li>
+          <ul className="pagination mb-0 ">
+          <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
+          <li className="page-item"><a className="page-link active" href="#!">1</a></li>
               <li className="page-item"><a className="page-link" href="#!">2</a></li>
               <li className="page-item"><a className="page-link" href="#!">3</a></li>
               <li className="page-item"><a className="page-link" href="#!">Next</a></li>
             </ul>
           </nav>
         </div> */}
-
       </div>
     </div>
+    </Spinner>
   );
 }
 
