@@ -1,7 +1,6 @@
 /* eslint-disable*/
 'use client';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-hot-toast';
@@ -74,7 +73,6 @@ function Profile(props: ProfileProps) {
                   id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
               }
             })
-            console.log("eeeeeeeeeeeeeeeee",buyer?.data?.getBuyer?.id )
             if(buyer?.data?.getBuyer){
               const data = {
                 id: buyer?.data?.getBuyer?.id,
