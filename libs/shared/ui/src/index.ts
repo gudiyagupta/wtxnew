@@ -5,4 +5,5 @@ export * from './lib/spinner/spinner';
 export * from './lib/modal/modal';
 export * from './lib/terms/termsAndConditions'
 export * from './lib/privacyPolicy/privacyPolacy'
+export * from './lib/swiperCarousel/swiperCarousel'
 
