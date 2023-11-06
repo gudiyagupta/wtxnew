@@ -224,9 +224,7 @@ export default async function Index() {
         <div className='container text-center p-8'>
           <h1> Ready to get started</h1>
           <p>Explore from millions of products from trusted suppliers by signing up today.</p>
-          <a href='/sign-up' className='nav-link'>
-            <button className='btn btn-dark'>Sign up</button>
-          </a>
+          <button className='btn btn-dark'>Sign up</button>
         </div>
       </div>
       <div className='container-fluid'>
