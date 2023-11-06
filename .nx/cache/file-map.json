@@ -842,7 +842,7 @@
       },
       {
         "file": "apps/buyer/app/page.tsx",
-        "hash": "9432839943434918478",
+        "hash": "10668485265805658568",
         "deps": [
           "helper",
           "npm:next"
@@ -938,7 +938,7 @@
       },
       {
         "file": "apps/buyer/components/cartCounter/cartCounter.tsx",
-        "hash": "14994604494630942260",
+        "hash": "5015131715252817731",
         "deps": [
           "npm:@aws-amplify/api",
           "npm:aws-amplify",
@@ -1175,6 +1175,14 @@
       {
         "file": "apps/buyer/tsconfig.spec.json",
         "hash": "4919308245432237962"
+      },
+      {
+        "file": "apps/buyer/components/search-producet/search-product.tsx",
+        "hash": "14298373826998027640",
+        "deps": [
+          "helper",
+          "npm:react"
+        ]
       }
     ],
     "admin": [
@@ -1703,7 +1711,10 @@
       },
       {
         "file": "libs/helper/src/lib/helper.ts",
-        "hash": "6006221702830477874"
+        "hash": "8381229809727732790",
+        "deps": [
+          "npm:algoliasearch"
+        ]
       },
       {
         "file": "libs/helper/src/lib/slice.ts",

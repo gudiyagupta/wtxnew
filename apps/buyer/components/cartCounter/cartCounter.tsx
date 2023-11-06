@@ -131,8 +131,7 @@ const Counter = (props: CounterProps) => {
     };
     return (
         <>
-            <div>
-                {/* COUNTER */}
+            <div
                 <div className="input-group input-spinner">
                     <input
                         className="button-minus btn btn-sm"

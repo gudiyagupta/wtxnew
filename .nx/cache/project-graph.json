@@ -16426,6 +16426,11 @@
     "helper": [
       {
         "source": "helper",
+        "target": "npm:algoliasearch",
+        "type": "static"
+      },
+      {
+        "source": "helper",
         "target": "npm:@reduxjs/toolkit",
         "type": "static"
       }
