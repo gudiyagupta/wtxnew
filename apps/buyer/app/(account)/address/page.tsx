@@ -1,10 +1,12 @@
 'use client';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Modal } from '@wtx/shared/ui';
-import { API } from 'aws-amplify';
+import { API, Auth } from 'aws-amplify';
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useSelector } from 'react-redux';
+import { Spinner } from '@wtx/shared/ui'  
+
 
 
 interface getBuyerByUserProps {
@@ -42,6 +44,8 @@ const page = () => {
   const [buyerData, setBuyerData] = useState<any>()
   const [buyerId, setBuyerId] = useState([])
   const [edit, setEdit] = useState(false)
+  const [spinner, setSpinner] = useState(true)
+  const [modalSpinner, setModalSpinner] = useState(false)
   const [formData, setFormData] = useState({
     id: generateRandomAlphanumeric(),
     address1: '',
@@ -66,36 +70,39 @@ const page = () => {
 
 
   useEffect(() => {
-    // if(reduxState?.user?.sub){
-    //   async function getbuyerId(){
-    //     const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
-    //       query: buyerUsersByUserId,
-    //       variables: {
-    //         userId: reduxState?.user?.sub,
-    //       }
-    //     })
-
-    //     if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
-    //       setBuyerId(res?.data?.buyerUsersByUserId?.items[0].buyerId)
-    //       const buyer = await API.graphql<GraphQLQuery<getBuyerProps>>({
-    //         query: getBuyer,
-    //         variables: {
-    //             id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
-    //         }
-    //       })
-    //       if(buyer?.data?.getBuyer?.address){
-    //         const address = JSON.parse(buyer?.data?.getBuyer?.address)
-    //         setBuyerData(address)
-    //       }
-    //     }
-    //   }
-    //   getbuyerId()
-    // }
+    Auth.currentUserInfo().then((user: any) => {
+      if(user?.attributes?.sub){
+        async function getbuyerId(){
+          const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+            query: buyerUsersByUserId,
+            variables: {
+              userId: user?.attributes?.sub,
+            }
+          })
+          if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+            setBuyerId(res?.data?.buyerUsersByUserId?.items[0].buyerId)
+            const buyer = await API.graphql<GraphQLQuery<getBuyerProps>>({
+              query: getBuyer,
+              variables: {
+                  id: res?.data?.buyerUsersByUserId?.items[0].buyerId,
+              }
+            })
+            if(buyer?.data?.getBuyer?.address){
+              const address = JSON.parse(buyer?.data?.getBuyer?.address)
+              setBuyerData(address)
+              setSpinner(false)
+            }
+          }
+        }
+        getbuyerId()
+      }
+    })
   }, [])
 
 
   const onsubmit = async (e: any) => {
     e.preventDefault()
+    setModalSpinner(true)
     let data: any;
     data = [...buyerData, formData]
     if (edit) {
@@ -135,6 +142,7 @@ const page = () => {
         console.log(error)
       }
     }
+    setModalSpinner(false)
   }
 
 
@@ -175,6 +183,7 @@ const page = () => {
   }
 
   const onDelete = async (id: string) => {
+    setSpinner(true)
     const filter = buyerData?.filter((x: any) => x?.id !== id)
 
     try {
@@ -190,12 +199,15 @@ const page = () => {
       setBuyerData(filter)
       setModal(false)
       toast.success("Address added successfully!!")
+      setSpinner(false)
     } catch (error) {
       console.log(error)
+      setSpinner(false)
     }
   }
 
   return (
+    <Spinner show={spinner}>
     <div className="container">
       <div className="row mt-5">
         <div className="col-lg-12 col-12">
@@ -205,6 +217,7 @@ const page = () => {
             <div className="d-flex justify-content-between mb-5">
               <h3>Address</h3>
               <Modal open={modal} setIsOpen={setModal} button={<button className="btn btn-dark mt-2" style={{ width: "12rem", height: "2.5rem", borderRadius: "5rem" }} >Add a new address</button>}>
+                <Spinner show={modalSpinner}>
                 <div className="modal-content">
                   <div className="modal-body p-6">
                     <div className="d-flex justify-content-between mb-5">
@@ -239,14 +252,6 @@ const page = () => {
                         <div className="col-12">
                           <input type="text" className="form-control" name="businessName" value={formData?.businessName} onChange={onChangeHandler} placeholder="Business Name" />
                         </div>
-                        <div className="col-12">
-                          <div className="form-check">
-                            <input className="form-check-input" type="checkbox" id="flexCheckDefault" name="default" checked={formData?.default} onChange={() => setFormData((prev) => ({ ...prev, default: !prev.default }))} />
-                            <label className="form-check-label" >
-                              Set as Default
-                            </label>
-                          </div>
-                        </div>
                         <div className="col-12 text-end">
                           <button className="btn btn-dark" type="submit">{edit ? 'Update' : 'Save Address'}</button>
                         </div>
@@ -254,6 +259,7 @@ const page = () => {
                     </form>
                   </div>
                 </div>
+                </Spinner>
               </Modal>
             </div>
             <div className="row">
@@ -282,6 +288,7 @@ const page = () => {
         </div>
       </div>
     </div>
+    </Spinner>
   )
 }
 

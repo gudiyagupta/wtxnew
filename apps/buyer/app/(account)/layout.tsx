@@ -1,16 +1,21 @@
 'use client';
 
-import { Auth } from 'aws-amplify';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import Logout from './Logout';
+
+
+export async function getServerSideProps(context: any) {
+  const { pathname } = context.req.url;
+  return {
+    props: {
+      pathname,
+    },
+  };
+}
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  const router = useRouter();
 
-  const handleLogout = async () => {
-    await Auth.signOut();
-    window.location.href = "/";
-  }
 
   return (
     <div className='container-fluid'>
@@ -51,17 +56,13 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               <li className="nav-item">
                 <hr></hr>
               </li>
-              <li className="nav-item">
-                <button className="nav-link " onClick={() => handleLogout()}>
-                  <i className="feather-icon icon-log-out me-2"></i>Log out
-                </button>
-              </li>
+              <Logout />
             </ul>
           </div>
-        </aside>
-        <section className="col-lg-9 col-md-12">{children}</section>
+      </aside>
+      <section className="col-lg-9 col-md-12">{children}</section>
       </div>
-
+      
       {/* Modal for Delete Account */}
       <div>
         <div

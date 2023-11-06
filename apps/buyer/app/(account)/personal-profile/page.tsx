@@ -3,12 +3,11 @@
 import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { API } from 'aws-amplify';
+import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
-import { Spinner } from '@wtx/shared/ui'
-import 'react-phone-number-input/style.css'
+import { Spinner } from '@wtx/shared/ui'  
 import PhoneInput from 'react-phone-number-input'
 
 export interface ProfileProps { }
@@ -43,43 +42,44 @@ interface updateBuyerProps {
 
 function PersonalProfile(props: ProfileProps) {
   // const reduxState = useSelector((state: any) => state.slice)
-  const [spinner, setSpinner] = useState(false)
+  const [spinner, setSpinner] = useState(true)
   const [phone, setphone] = useState<any>()
   const [userData, setuserData] = useState<any>()
   const [formData, setFormData] = useState<any>({
     name: '',
-    phone: '',
     email: '',
     role: '',
     image: '',
   })
 
   useEffect(() => {
-    // if(reduxState?.user?.sub){
-    //   async function getbuyerId(){
-    //       const user = await API.graphql<GraphQLQuery<getUserProps>>({
-    //         query: getUser,
-    //         variables: {
-    //             id: reduxState?.user?.sub,
-    //         }
-    //       })
-    //       console.log("asdfasdf", user?.data?.getUser)
-    //       if(user?.data?.getUser){
-    //         const data = {
-    //           id: user?.data?.getUser?.id,
-    //           name:  user?.data?.getUser?.name,
-    //           email:  user?.data?.getUser?.email,
-    //           role:  user?.data?.getUser?.role,
-    //           image:  user?.data?.getUser?.image,
-    //         }
-    //         if(user?.data?.getUser?.phone){
-    //           setphone(user?.data?.getUser?.phone)
-    //         }
-    //         setuserData(data)
-    //       }
-    //     }
-    //   getbuyerId()
-    // }
+    Auth.currentUserInfo().then((res: any) => {
+      if(res?.attributes?.sub){
+        async function getbuyerId(){
+            const user = await API.graphql<GraphQLQuery<getUserProps>>({
+              query: getUser,
+              variables: {
+                  id: res?.attributes?.sub,
+              }
+            })
+            if(user?.data?.getUser){
+              const data = {
+                id: user?.data?.getUser?.id,
+                name:  user?.data?.getUser?.name,
+                email:  user?.data?.getUser?.email,
+                role:  user?.data?.getUser?.role,
+                image:  user?.data?.getUser?.image,
+              }
+              if(user?.data?.getUser?.phone){
+                setphone(user?.data?.getUser?.phone)
+              }
+              setuserData(data)
+            }
+          }
+        getbuyerId()
+      }
+})
+  
   }, [])
 
   useEffect(() => {
@@ -88,7 +88,6 @@ function PersonalProfile(props: ProfileProps) {
       setFormData({
         id: userData?.id,
         name: userData?.name,
-        phone: userData?.phone,
         email: userData?.email,
         role: userData?.role,
         image: userData?.image,
@@ -136,8 +135,6 @@ function PersonalProfile(props: ProfileProps) {
             {/* card body */}
             <div className=" p-6 ">
               <h2>My Profile</h2>
-
-
               <h4 className="mb-5 h5">Profile Image</h4>
               <div className="mb-4 d-flex">
                 <div className="position-relative">
@@ -187,10 +184,9 @@ function PersonalProfile(props: ProfileProps) {
                 </div>
               </form>
             </div>
-          </div>
         </div>
-
       </div>
+    </div>
     </Spinner>
   );
 }
