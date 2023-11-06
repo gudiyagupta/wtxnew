@@ -5,8 +5,11 @@ import { useEffect, useState } from 'react';
 import awsExports from 'src/aws-exports';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = 'http://localhost:4200/';
-awsExports.oauth.redirectSignOut = 'http://localhost:4200/';
+// awsExports.oauth.redirectSignIn = 'http://localhost:4200/';
+// awsExports.oauth.redirectSignOut = 'http://localhost:4200/';
+awsExports.oauth.redirectSignIn = 'https://buy.worldtradex.com/';
+awsExports.oauth.redirectSignOut = 'https://buy.worldtradex.com/';
+
 Amplify.configure(awsExports);
 
 export interface AuthProps { }
@@ -16,7 +19,7 @@ function AuthControl(props: AuthProps) {
 
   useEffect(() => {
     Auth.currentUserInfo().then((user: any) => {
-            if (user) setIsLoggedIn(true);
+      if (user) setIsLoggedIn(true);
     })
   }, [])
 
