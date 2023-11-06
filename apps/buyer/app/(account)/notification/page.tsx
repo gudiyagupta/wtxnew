@@ -1,5 +1,3 @@
-import React from 'react'
-
 const notification = () => {
   return (
     <div className="py-6 p-md-6 p-lg-10">

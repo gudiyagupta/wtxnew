@@ -213,7 +213,7 @@ function Orders(props: OrdersProps) {
                       </thead>
                       <tbody>
                         {
-                          orders && orders.map((order: Orders) => (
+                          orders ? orders.map((order: Orders) => (
                             <tr key={order.code}>
                               <td><a href="#" className="text-reset">{order.code}</a></td>
                               <td>{order.buyer?.name}</td>
@@ -234,6 +234,10 @@ function Orders(props: OrdersProps) {
                               </td>
                             </tr>
                           ))
+                          :
+                          <tr>
+                          <td>No data avialable</td>
+                          </tr>
                         }
                       </tbody>
                     </table>
