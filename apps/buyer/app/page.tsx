@@ -11,7 +11,7 @@ export default async function Index() {
   return (
     <>
       <div className='position-relative'>
-        <img src='https://freshcart.codescandy.com/assets/images/slider/slide-1.jpg' style={{ width: '100%', height: '100%' }} />
+        <img src='https://cdn.worldtradex.com/img/buyer-homepage-banner.png' style={{ width: '100%', height: '100%' }} />
         <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
           <h4><i className='bi bi-play-circle-fill'></i> Learn About World Trade X</h4>
           <h1>The Leading Platform for E-commerce</h1>
