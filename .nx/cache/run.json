@@ -1,0 +1,21 @@
+{
+  "run": {
+    "command": "nx run buyer:build",
+    "startTime": "2023-11-06T16:10:03.867Z",
+    "endTime": "2023-11-06T16:10:04.149Z",
+    "inner": false
+  },
+  "tasks": [
+    {
+      "taskId": "helper:build",
+      "target": "build",
+      "projectName": "helper",
+      "hash": "7559350397276113811",
+      "startTime": "2023-11-06T16:10:03.878Z",
+      "endTime": "2023-11-06T16:10:04.145Z",
+      "params": "",
+      "cacheStatus": "cache-miss",
+      "status": 1
+    }
+  ]
+}
