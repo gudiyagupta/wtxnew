@@ -1,12 +1,11 @@
 "use client"
-import { SwiperSlide } from 'swiper/react';
-import { Swiper } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/pagination';
-import { Pagination, Navigation } from 'swiper/modules';
+import { Navigation, Pagination } from 'swiper/modules';
+import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/swiper-bundle.css';
 
-const SwiperCarousel = ({ images, autoplayDelay = 2500, clickablePagination = true }) => {
+const SwiperCarousel = ({ images, autoplayDelay = 2500, clickablePagination = true }: any) => {
   return (
     <Swiper
       pagination={{

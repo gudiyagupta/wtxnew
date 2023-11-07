@@ -69,7 +69,7 @@ interface CounterProps {
 
 const Counter = (props: CounterProps) => {
     const [count, setCount] = useState(1);
-    const [prod,setProd]=useState<any>([])
+    const [prod, setProd] = useState<any>([])
     console.log("PRODUCT ID=====>>>>>>", props?.ProductID);
 
     useEffect(() => {
@@ -83,7 +83,7 @@ const Counter = (props: CounterProps) => {
                 id: props?.ProductID
             }
         })
-        console.log("PRODUCT DATA=======>>>>>>>>>",ProductData?.data?.getProduct)
+        console.log("PRODUCT DATA=======>>>>>>>>>", ProductData?.data?.getProduct)
         setProd(ProductData?.data?.getProduct)
     }
 
@@ -131,7 +131,7 @@ const Counter = (props: CounterProps) => {
     };
     return (
         <>
-            <div
+            <div>
                 <div className="input-group input-spinner">
                     <input
                         className="button-minus btn btn-sm"
