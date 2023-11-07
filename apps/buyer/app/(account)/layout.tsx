@@ -4,14 +4,14 @@ import { usePathname } from 'next/navigation';
 import Logout from './Logout';
 
 
-export async function getServerSideProps(context: any) {
-  const { pathname } = context.req.url;
-  return {
-    props: {
-      pathname,
-    },
-  };
-}
+// export async function getServerSideProps(context: any) {
+//   const { pathname } = context.req.url;
+//   return {
+//     props: {
+//       pathname,
+//     },
+//   };
+// }
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();

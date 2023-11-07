@@ -1,0 +1,48 @@
+- [36minfo[39m Loaded env from /Users/puneet/Documents/Projects/WTX/wtx/apps/buyer/.env
+- [36minfo[39m Creating an optimized production build...
+(node:48837) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(Use `node --trace-deprecation ...` to show where the warning was created)
+- [33mwarn[39m Compiled with warnings
+
+../../node_modules/aws-crt/dist/native/binding.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+../../node_modules/aws-crt/dist/native/binding.js
+../../node_modules/aws-crt/dist/native/auth.js
+../../node_modules/aws-crt/dist/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/runtimeConfig.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/LexRuntimeServiceClient.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/index.js
+../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexProvider.js
+../../node_modules/@aws-amplify/interactions/lib/index.js
+../../node_modules/aws-amplify/lib/index.js
+./app/(store)/cart/page.tsx
+
+- [36minfo[39m Skipping linting
+- [36minfo[39m Checking validity of types...
+[31mFailed to compile.[39m
+[31m[39m
+[36m../../libs/shared/ui/src/lib/swiperCarousel/swiperCarousel.tsx[39m:[33m9[39m:[33m27[39m
+[31m[1mType error[22m[39m: Binding element 'images' implicitly has an 'any' type.
+
+[0m [90m  7 | [39m[36mimport[39m [32m'swiper/swiper-bundle.css'[39m[33m;[39m[0m
+[0m [90m  8 | [39m[0m
+[0m[31m[1m>[22m[39m[90m  9 | [39m[36mconst[39m [33mSwiperCarousel[39m [33m=[39m ({ images[33m,[39m autoplayDelay [33m=[39m [35m2500[39m[33m,[39m clickablePagination [33m=[39m [36mtrue[39m }) [33m=>[39m {[0m
+[0m [90m    | [39m                          [31m[1m^[22m[39m[0m
+[0m [90m 10 | [39m  [36mreturn[39m ([0m
+[0m [90m 11 | [39m    [33m<[39m[33mSwiper[39m[0m
+[0m [90m 12 | [39m      pagination[33m=[39m{{[0m
+[1m[31mError occurred while trying to run the npx next build [39m[22m
+[1m[31mError: Command failed: npx next build [39m[22m
+[1m[31m    at checkExecSyncError (node:child_process:861:11)[39m[22m
+[1m[31m    at execSync (node:child_process:932:15)[39m[22m
+[1m[31m    at /Users/puneet/Documents/Projects/WTX/wtx/node_modules/@nx/next/src/executors/build/build.impl.js:49:42[39m[22m
+[1m[31m    at Generator.next (<anonymous>)[39m[22m
+[1m[31m    at /Users/puneet/Documents/Projects/WTX/wtx/node_modules/tslib/tslib.js:169:75[39m[22m
+[1m[31m    at new Promise (<anonymous>)[39m[22m
+[1m[31m    at Object.__awaiter (/Users/puneet/Documents/Projects/WTX/wtx/node_modules/tslib/tslib.js:165:16)[39m[22m
+[1m[31m    at buildExecutor (/Users/puneet/Documents/Projects/WTX/wtx/node_modules/@nx/next/src/executors/build/build.impl.js:20:20)[39m[22m
+[1m[31m    at /Users/puneet/Documents/Projects/WTX/wtx/node_modules/nx/src/command-line/run/run.js:101:23[39m[22m

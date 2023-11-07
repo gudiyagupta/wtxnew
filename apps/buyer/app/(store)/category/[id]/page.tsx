@@ -70,9 +70,9 @@ export default async function Id({ params }: Props) {
                   <div className="mb-8">
                     <ul className="nav nav-category" id="categoryCollapseMenu">
                       {
-                        subCategories?.map((subCategory: any) =>
+                        subCategories?.map((subCategory: any, index: number) =>
                         (
-                          <li className="nav-item border-bottom w-100 ">
+                          <li className="nav-item border-bottom w-100 " key={index}>
                             <a href={`/sub-category/${subCategory?.id}`} className="nav-link collapsed text-primary">
                               {subCategory?.name} <i className="feather-icon icon-chevron-right" />
                             </a>

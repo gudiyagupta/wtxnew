@@ -7,6 +7,13 @@ const awsmobile = {
     "aws_appsync_region": "us-east-1",
     "aws_appsync_authenticationType": "API_KEY",
     "aws_appsync_apiKey": "da2-dxufwsohsbegrmiupour5yokcu",
+    "aws_cloud_logic_custom": [
+        {
+            "name": "rest",
+            "endpoint": "https://wzj1ejcqud.execute-api.us-east-1.amazonaws.com/prod",
+            "region": "us-east-1"
+        }
+    ],
     "aws_cognito_identity_pool_id": "us-east-1:b7712e31-c80a-432e-81ed-ed0a6eb350a2",
     "aws_cognito_region": "us-east-1",
     "aws_user_pools_id": "us-east-1_ZQvgdbYir",
