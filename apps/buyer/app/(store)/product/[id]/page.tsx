@@ -3,14 +3,15 @@ import { GraphQLQuery } from "@aws-amplify/api";
 import { API } from "aws-amplify";
 import { Metadata } from "next";
 import { getProduct } from "src/graphql/queries";
+import SwiperCarousel from "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel";
+import Counter from "apps/buyer/components/cartCounter/cartCounter";
 
 async function getProductById(id: string) {
   const response: any = await API.graphql<GraphQLQuery<any>>({
     query: getProduct,
     variables: { id: id }
   })
-
-  let product = response.data.getProduct;
+  const product = response.data.getProduct;
   product.tierPrice = JSON.parse(product?.tierPrice)
   product.attributes = JSON.parse(product?.attributes)
   product.documents = JSON.parse(product?.documents)
@@ -19,6 +20,8 @@ async function getProductById(id: string) {
 
   return product;
 }
+
+
 
 type Props = {
   params: { id: string }
@@ -43,16 +46,7 @@ export default async function Id({ params }: Props) {
       <div className="container">
         <div className="row">
           <div className="col-md-6">
-            {/* <Swiper modules={[Pagination, Navigation]} className="mySwiper">
-              {
-                product?.images?.map((data: any, index: any) =>
-                (
-                  <SwiperSlide key={index}>
-                    <img src={data?.url} />
-                  </SwiperSlide>
-                ))
-              }
-            </Swiper> */}
+            <SwiperCarousel images={product?.images} />
           </div>
           <div className="col-md-6">
             <div className="ps-lg-10 mt-6 mt-md-0">
@@ -65,7 +59,7 @@ export default async function Id({ params }: Props) {
 
               <div className="fs-4 d-flex gap-2">
                 {
-                  product?.tierPrice == null ? (<b>$ {product?.listPrice}</b>) : (
+                  product?.tierPrice == null ? (<b>${product?.listPrice}</b>) : (
                     <>
                       {
                         product?.tierPrice.map((data: any, index: any) => (
@@ -79,24 +73,8 @@ export default async function Id({ params }: Props) {
                   )
                 }
               </div>
-
               <hr className="my-6" />
-
-              <div>
-                <div className="input-group input-spinner">
-                  {/* <input className="button-minus btn btn-sm" type="button" value="-" onClick={handleDecrement} />
-                  <input className="quantity-field form-control-sm form-input" type="number" value={count} readOnly />
-                  <input className="button-plus btn btn-sm" type="button" value="+" onClick={handleIncrement} /> */}
-                </div>
-              </div>
-              <div className="mt-3 row justify-content-start g-2 align-items-center">
-                <div className="col-xxl-4 col-lg-4 col-md-5 col-5 d-grid">
-                  {/* <button type="button" className="btn btn-dark" onClick={handleAddToCart}><i className="feather-icon icon-shopping-bag me-2" />
-                    Add to Cart
-                  </button> */}
-                </div>
-              </div>
-
+              <Counter ProductID={product?.id} />
               <hr className="my-6" />
 
               <table className="table table-borderless mb-0">

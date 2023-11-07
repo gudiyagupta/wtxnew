@@ -1,25 +1,64 @@
-/* eslint-disable */
-import styles from './page.module.css';
+
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API } from 'aws-amplify';
+import { Metadata } from "next";
+import moment from 'moment'
+import { getOrder } from 'src/graphql/queries';
+
+interface getBuyerByUserProps {
+  getOrder: {
+    id: string,
+    items: any
+  }
+}
+
+async function getOrderById(id: string) {
+  const res: any  = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+    query: getOrder,
+    variables: {
+      id: id,
+    }
+  })
+
+  const data = res?.data?.getOrder
+  return data
+}
 
 
-export interface IdProps { }
+type Props = {
+  params: { id: string }
+  searchParams: { [key: string]: string | string[] | undefined }
+}
 
-function Id(props: IdProps) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = params.id
+  const order = await getOrderById(id)
+
+  return {
+    title: `WorldTradeX - ${order.id?.split('-'[0])}`,
+  }
+}
+
+export default async function Id({ params }: Props) {
+
+  const id = params.id
+  const orderData = await getOrderById(id);
+
   return (
     <div className='container'>
       <div className="card h-100 card-lg mt-10 mb-10">
         <div className="card-body p-6">
           <div className="d-md-flex justify-content-between">
             <div className="d-flex align-items-center mb-2 mb-md-0">
-              <h2 className="mb-0">Order ID: #FC001</h2>
-              <span className="badge bg-light-warning text-dark-warning ms-2">Pending</span>
+              <h2 className="mb-0 text-uppercase">Order ID: #{orderData?.id.split('-')[0]}</h2>
+              <span className="badge bg-light-warning text-dark-warning ms-2">{orderData?.orderStatus}</span>
             </div>
             <div className="d-md-flex">
               <div>
                 {/* Cancel Button modal */}
-                <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">
+                {/* <button type="button" className="btn btn-dark" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">
                   Cancel Order
-                </button>
+                </button> */}
                 {/* Cancel Modal */}
                 <div className="modal fade" id="exampleModalCenter" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                   <div className="modal-dialog modal-dialog-centered" role="document">
@@ -33,10 +72,10 @@ function Id(props: IdProps) {
                       <div className="modal-body">
                         Are you sure you want to cancel this order?
                       </div>
-                      <div className="modal-footer">
-                        <button type="button" className="btn btn-primary">Yes, I am sure </button>
+                      {/* <div className="modal-footer">
+                        <button type="button" className="btn btn-dark">Yes, I am sure </button>
                         <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">No, don't cancel</button>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>
@@ -45,42 +84,53 @@ function Id(props: IdProps) {
           </div>
           <div className="mt-8">
             <div className="row">
-
               <div className="col-lg-3 col-md-3 col-12">
                 <div className="mb-6">
                   <h6>Seller Details</h6>
-                  <p className="mb-1 lh-lg">Organic Farms<br />
-                    anderalex@example.com<br />
-                    +998 99 22123456</p>
-                  <a href="#">View Profile</a>
+                  <p className="mb-1 lh-lg">{orderData?.seller?.name}<br />
+                  {orderData?.seller?.email}<br />
+                  {orderData?.seller?.phone}</p>
+                  {/* <a href="#">View Profile</a> */}
                 </div>
               </div>
-
               <div className="col-lg-3 col-md-3 col-12">
                 <div className="mb-6">
                   <h6>Shipping Address</h6>
-                  <p className="mb-1 lh-lg">Gerg Harvell<br />
-                    568, Suite Ave.<br />
-                    Austrlia, 235153 <br />
-                    Contact No. +91 99999 12345</p>
+                  <h6>{orderData?.deliveryAddress && 
+                    `${JSON.parse(orderData?.deliveryAddress)?.label}
+                    `}</h6>
+                  <p className="mb-1 lh-lg">
+                    {orderData?.deliveryAddress && 
+                    `${JSON.parse(orderData?.deliveryAddress)?.address_line1 && JSON.parse(orderData?.deliveryAddress)?.address_line1},
+                    ${JSON.parse(orderData?.deliveryAddress)?.address_line2 && JSON.parse(orderData?.deliveryAddress)?.address_line2 },
+                    ${JSON.parse(orderData?.deliveryAddress)?.city && JSON.parse(orderData?.deliveryAddress)?.city },
+                    ${JSON.parse(orderData?.deliveryAddress)?.state && JSON.parse(orderData?.deliveryAddress)?.state },
+                    ${JSON.parse(orderData?.deliveryAddress)?.postal_code && JSON.parse(orderData?.deliveryAddress)?.postal_code }
+                    `}
+                  </p>
                 </div>
               </div>
               <div className="col-lg-3 col-md-3 col-12">
                 <div className="mb-6">
                   <h6>Billing Address</h6>
-                  <p className="mb-1 lh-lg">Gerg Harvell<br />
-                    568, Suite Ave.<br />
-                    Austrlia, 235153 <br />
-                    Contact No. +91 99999 12345</p>
+                  <p className="mb-1 lh-lg">
+                    {orderData?.seller?.address && 
+                    `${JSON.parse(orderData?.seller?.address)?.address_line1 ? JSON.parse(orderData?.seller?.address)?.address_line1 : ''}
+                    ${JSON.parse(orderData?.seller?.address)?.address_line2 ? JSON.parse(orderData?.seller?.address)?.address_line2 : ''}
+                    ${JSON.parse(orderData?.seller?.address)?.city ? JSON.parse(orderData?.seller?.address)?.city : '' }
+                    ${JSON.parse(orderData?.seller?.address)?.state ? JSON.parse(orderData?.seller?.address)?.state : '' }
+                    ${JSON.parse(orderData?.seller?.address)?.postal_code ? JSON.parse(orderData?.seller?.address)?.postal_code : '' }
+                    `}
+                  </p>
                 </div>
               </div>
               {/* address */}
               <div className="col-lg-3 col-md-3 col-12">
                 <div className="mb-6">
                   <h6>Order Details</h6>
-                  <p className="mb-1 lh-lg">Order ID: <span className="text-dark">FC001</span><br />
-                    Order Date: <span className="text-dark">October 22, 2023</span><br />
-                    Order Total: <span className="text-dark">$734.28</span></p>
+                  <p className="mb-1 lh-lg">Order ID: <span className="text-dark">#{orderData?.id.split('-')[0]}</span><br />
+                    Order Date: <span className="text-dark"> {moment(orderData?.createdAt).format('DD-MM-yyyy')}</span><br />
+                    Order Total: <span className="text-dark">${orderData?.total}</span></p>
                 </div>
               </div>
             </div>
@@ -98,99 +148,36 @@ function Id(props: IdProps) {
                     <th>Price</th>
                     <th>Quantity</th>
                     <th>Total</th>
-                    <th>Review</th>
+                    {/* <th>Review</th> */}
                   </tr>
                 </thead>
                 {/* tbody */}
                 <tbody>
+                  {orderData?.items && JSON.parse(orderData?.items)?.map((item: any) => (
                   <tr>
-                    <td>
+                  <td>
                       <a href="#" className="text-inherit">
                         <div className="d-flex align-items-center">
                           <div>
-                            <img src="../assets/images/products/product-img-1.jpg" className="icon-shape icon-lg" />
+                            <img src={item?.thumbnail} className="icon-shape icon-lg" />
                           </div>
                           <div className="ms-lg-4 mt-2 mt-lg-0">
                             <h5 className="mb-0 h6">
-                              Haldiram's Sev Bhujia
+                              {item?.name}
                             </h5>
                           </div>
                         </div>
                       </a>
                     </td>
-                    <td><span className="text-body">$18.0</span></td>
-                    <td>1</td>
-                    <td>$18.00</td>
-                    <td>
-                      <a href="#" className="btn btn-primary">Review Product</a>
-                    </td>
+                    <td><span className="text-body">${item?.price}</span></td>
+                    <td>{item?.quantity}</td>
+                    <td>${item?.price * item?.quantity}</td>
+                    {/* <td>
+                      <a href="#" className="btn btn-dark">Review Product</a>
+                    </td> */}
                   </tr>
-                  <tr>
-                    <td>
-                      <a href="#" className="text-inherit">
-                        <div className="d-flex align-items-center">
-                          <div>
-                            <img src="../assets/images/products/product-img-2.jpg" className="icon-shape icon-lg" />
-                          </div>
-                          <div className="ms-lg-4 mt-2 mt-lg-0">
-                            <h5 className="mb-0 h6">
-                              NutriChoice Digestive
-                            </h5>
-                          </div>
-                        </div>
-                      </a>
-                    </td>
-                    <td><span className="text-body">$24.0</span></td>
-                    <td>1</td>
-                    <td>$24.00</td>
-                    <td>
-                      <a href="#" className="btn btn-primary">Review Product</a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <a href="#" className="text-inherit">
-                        <div className="d-flex align-items-center">
-                          <div>
-                            <img src="../assets/images/products/product-img-3.jpg" className="icon-shape icon-lg" />
-                          </div>
-                          <div className="ms-lg-4 mt-2 mt-lg-0">
-                            <h5 className="mb-0 h6">
-                              Cadbury 5 Star Chocolate
-                            </h5>
-                          </div>
-                        </div>
-                      </a>
-                    </td>
-                    <td><span className="text-body">$32.0</span></td>
-                    <td>1</td>
-                    <td>$32.0</td>
-                    <td>
-                      <a href="#" className="btn btn-primary">Review Product</a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <a href="#" className="text-inherit">
-                        <div className="d-flex align-items-center">
-                          <div>
-                            <img src="../assets/images/products/product-img-4.jpg" className="icon-shape icon-lg" />
-                          </div>
-                          <div className="ms-lg-4 mt-2 mt-lg-0">
-                            <h5 className="mb-0 h6">
-                              Onion Flavour Potato
-                            </h5>
-                          </div>
-                        </div>
-                      </a>
-                    </td>
-                    <td><span className="text-body">$3.0</span></td>
-                    <td>2</td>
-                    <td>$6.0</td>
-                    <td>
-                      <a href="#" className="btn btn-primary">Review Product</a>
-                    </td>
-                  </tr>
+                  ))}
+                
                   <tr>
                     <td className="border-bottom-0 pb-0" />
                     <td className="border-bottom-0 pb-0" />
@@ -200,7 +187,7 @@ function Id(props: IdProps) {
                     </td>
                     <td className="fw-medium text-dark ">
                       {/* text */}
-                      $80.00
+                      ${orderData?.subTotal}
                     </td>
                   </tr>
                   <tr>
@@ -208,11 +195,11 @@ function Id(props: IdProps) {
                     <td className="border-bottom-0 pb-0" />
                     <td colSpan={1} className="fw-medium text-dark ">
                       {/* text */}
-                      Shipping Cost
+                      Tax
                     </td>
                     <td className="fw-medium text-dark  ">
                       {/* text */}
-                      $10.00
+                      ${orderData?.taxTotal}
                     </td>
                   </tr>
                   <tr>
@@ -224,7 +211,7 @@ function Id(props: IdProps) {
                     </td>
                     <td className="fw-semi-bold text-dark ">
                       {/* text */}
-                      $90.00
+                      ${orderData?.total}
                     </td>
                   </tr>
                 </tbody>
@@ -238,4 +225,3 @@ function Id(props: IdProps) {
   );
 }
 
-export default Id;

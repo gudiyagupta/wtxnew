@@ -1,6 +1,7 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import SearchProduct from '../components/search-producet/search-product';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -11,25 +12,13 @@ export default async function Index() {
   return (
     <>
       <div className='position-relative'>
-        <img src='https://freshcart.codescandy.com/assets/images/slider/slide-1.jpg' style={{ width: '100%', height: '100%' }} />
+        <img src='https://cdn.worldtradex.com/img/buyer-homepage-banner.png' style={{ width: '100%', height: '100%' }} />
         <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
           <h4><i className='bi bi-play-circle-fill'></i> Learn About World Trade X</h4>
           <h1>The Leading Platform for E-commerce</h1>
           <h2>platform for trade</h2>
           <div className='col-lg-12 d-none d-lg-block'>
-            <form action='#'>
-              <div className='input-group '>
-                <input className='form-control rounded' type='search' placeholder='Search' />
-                <span className='input-group-append'>
-                  <button className='btn bg-white border border-start-0 ms-n10 rounded-0 rounded-end' type='button'>
-                    <svg xmlns='http://www.w3.org/2000/svg' width={16} height={16} viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth={2} strokeLinecap='round' strokeLinejoin='round' className='feather feather-search'>
-                      <circle cx={11} cy={11} r={8} />
-                      <line x1={21} y1={21} x2='16.65' y2='16.65' />
-                    </svg>
-                  </button>
-                </span>
-              </div>
-            </form>
+            <SearchProduct />
           </div>
 
         </div>
