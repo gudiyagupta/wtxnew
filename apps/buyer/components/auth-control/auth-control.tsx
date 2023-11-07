@@ -43,9 +43,15 @@ function AuthControl(props: AuthProps) {
               </a>
             </div>
           </div>
-        </> : <a className='btn btn-dark' href='/sign-in'>
+        </> : 
+        <>   
+        <a className='btn btn-dark me-3' href='/sign-in'>
           Sign In
         </a>
+        <a className='btn btn-outline-dark' href='/sign-up'>
+        Sign Up
+      </a>
+        </>
       }
     </div>
   );
