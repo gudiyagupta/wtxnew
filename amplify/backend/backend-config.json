@@ -17,6 +17,20 @@
       },
       "providerPlugin": "awscloudformation",
       "service": "AppSync"
+    },
+    "rest": {
+      "dependsOn": [
+        {
+          "attributes": [
+            "Name",
+            "Arn"
+          ],
+          "category": "function",
+          "resourceName": "stripe"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "API Gateway"
     }
   },
   "auth": {
@@ -292,6 +306,22 @@
       "service": "Lambda"
     },
     "sendToAlgolia": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "stripe": {
       "build": true,
       "dependsOn": [
         {
@@ -615,6 +645,38 @@
         {
           "category": "function",
           "resourceName": "sendToAlgolia"
+        }
+      ]
+    },
+    "AMPLIFY_function_stripe_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "stripe"
+        }
+      ]
+    },
+    "AMPLIFY_function_stripe_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "stripe"
+        }
+      ]
+    },
+    "AMPLIFY_function_stripe_stripePublishableKey": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "stripe"
+        }
+      ]
+    },
+    "AMPLIFY_function_stripe_stripeSecretKey": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "stripe"
         }
       ]
     },
