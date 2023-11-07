@@ -8061,3 +8061,89 @@ fatal: no path specified
 [NX Daemon Server] - 2023-11-07T02:56:19.907Z - [REQUEST]: 224062320080391157,11916945930284896995
 [NX Daemon Server] - 2023-11-07T02:56:19.907Z - [REQUEST]: .nx/cache/project-graph.json~444894bb,.nx/cache/file-map.json~444894bb
 [NX Daemon Server] - 2023-11-07T02:56:19.943Z - Time taken for 'hash changed files from watcher' 15.878417015075684ms
+[NX Daemon Server] - 2023-11-07T02:56:20.003Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:20.004Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:20.125Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:20.125Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:20.125Z - [REQUEST]: .nx/cache/project-graph.json~22ee4688,.nx/cache/file-map.json~22ee4688
+[NX Daemon Server] - 2023-11-07T02:56:20.152Z - Time taken for 'hash changed files from watcher' 9.551666975021362ms
+[NX Daemon Server] - 2023-11-07T02:56:20.214Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:20.214Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:20.341Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:20.341Z - [REQUEST]: 224062320080391157,11916945930284896995
+[NX Daemon Server] - 2023-11-07T02:56:20.341Z - [REQUEST]: .nx/cache/file-map.json~9bb341fa,.nx/cache/project-graph.json~9bb341fa
+[NX Daemon Server] - 2023-11-07T02:56:20.375Z - Time taken for 'hash changed files from watcher' 14.457957983016968ms
+[NX Daemon Server] - 2023-11-07T02:56:20.437Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:20.438Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:20.567Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:20.567Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:20.567Z - [REQUEST]: .nx/cache/project-graph.json~09dec961,.nx/cache/file-map.json~09dec961
+[NX Daemon Server] - 2023-11-07T02:56:20.601Z - Time taken for 'hash changed files from watcher' 14.992375135421753ms
+[NX Daemon Server] - 2023-11-07T02:56:20.663Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:20.664Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:20.787Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:20.787Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:20.787Z - [REQUEST]: .nx/cache/project-graph.json~20310164,.nx/cache/file-map.json~20310164
+[NX Daemon Server] - 2023-11-07T02:56:20.817Z - Time taken for 'hash changed files from watcher' 11.267250061035156ms
+[NX Daemon Server] - 2023-11-07T02:56:20.879Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:20.880Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:21.003Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:21.003Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:21.003Z - [REQUEST]: .nx/cache/file-map.json~21191011,.nx/cache/project-graph.json~21191011
+[NX Daemon Server] - 2023-11-07T02:56:21.034Z - Time taken for 'hash changed files from watcher' 11.270333051681519ms
+[NX Daemon Server] - 2023-11-07T02:56:21.095Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:21.096Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:21.225Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:21.225Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:21.225Z - [REQUEST]: .nx/cache/file-map.json~c7b7458d,.nx/cache/project-graph.json~c7b7458d
+[NX Daemon Server] - 2023-11-07T02:56:21.259Z - Time taken for 'hash changed files from watcher' 16.44129204750061ms
+[NX Daemon Server] - 2023-11-07T02:56:21.320Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:21.320Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:21.454Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:21.454Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:21.454Z - [REQUEST]: .nx/cache/file-map.json~c112284f,.nx/cache/project-graph.json~c112284f
+[NX Daemon Server] - 2023-11-07T02:56:21.488Z - Time taken for 'hash changed files from watcher' 17.51533317565918ms
+[NX Daemon Server] - 2023-11-07T02:56:21.549Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:21.550Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:21.672Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:21.673Z - [REQUEST]: 224062320080391157,11916945930284896995
+[NX Daemon Server] - 2023-11-07T02:56:21.673Z - [REQUEST]: .nx/cache/project-graph.json~ac1d5955,.nx/cache/file-map.json~ac1d5955
+[NX Daemon Server] - 2023-11-07T02:56:21.703Z - Time taken for 'hash changed files from watcher' 10.955958127975464ms
+[NX Daemon Server] - 2023-11-07T02:56:21.765Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:21.765Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:21.900Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:21.900Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:21.900Z - [REQUEST]: .nx/cache/project-graph.json~56d9b877,.nx/cache/file-map.json~56d9b877
+[NX Daemon Server] - 2023-11-07T02:56:21.935Z - Time taken for 'hash changed files from watcher' 19.909082889556885ms
+[NX Daemon Server] - 2023-11-07T02:56:21.996Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:21.996Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:22.115Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:22.115Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:22.115Z - [REQUEST]: .nx/cache/file-map.json~e9f43626,.nx/cache/project-graph.json~e9f43626
+[NX Daemon Server] - 2023-11-07T02:56:22.141Z - Time taken for 'hash changed files from watcher' 8.013458967208862ms
+[NX Daemon Server] - 2023-11-07T02:56:22.205Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:22.205Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:22.327Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:22.327Z - [REQUEST]: 224062320080391157,11916945930284896995
+[NX Daemon Server] - 2023-11-07T02:56:22.327Z - [REQUEST]: .nx/cache/project-graph.json~51eebddd,.nx/cache/file-map.json~51eebddd
+[NX Daemon Server] - 2023-11-07T02:56:22.357Z - Time taken for 'hash changed files from watcher' 10.929500102996826ms
+[NX Daemon Server] - 2023-11-07T02:56:22.420Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:22.420Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:22.551Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:22.551Z - [REQUEST]: 11916945930284896995,224062320080391157
+[NX Daemon Server] - 2023-11-07T02:56:22.551Z - [REQUEST]: .nx/cache/file-map.json~e38ebeb7,.nx/cache/project-graph.json~e38ebeb7
+[NX Daemon Server] - 2023-11-07T02:56:22.586Z - Time taken for 'hash changed files from watcher' 18.296249866485596ms
+[NX Daemon Server] - 2023-11-07T02:56:22.647Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:22.648Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:22.782Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:22.782Z - [REQUEST]: 224062320080391157,11916945930284896995
+[NX Daemon Server] - 2023-11-07T02:56:22.782Z - [REQUEST]: .nx/cache/project-graph.json~9eb05059,.nx/cache/file-map.json~9eb05059
+[NX Daemon Server] - 2023-11-07T02:56:22.818Z - Time taken for 'hash changed files from watcher' 20.698958158493042ms
+[NX Daemon Server] - 2023-11-07T02:56:22.879Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:22.880Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
+[NX Daemon Server] - 2023-11-07T02:56:23.016Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-07T02:56:23.016Z - [REQUEST]: 224062320080391157,11916945930284896995
+[NX Daemon Server] - 2023-11-07T02:56:23.016Z - [REQUEST]: .nx/cache/project-graph.json~2d126ca0,.nx/cache/file-map.json~2d126ca0
+[NX Daemon Server] - 2023-11-07T02:56:23.051Z - Time taken for 'hash changed files from watcher' 21.68495798110962ms
+[NX Daemon Server] - 2023-11-07T02:56:23.112Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-07T02:56:23.113Z - [WATCHER]: 2 file(s) created or restored, 0 file(s) modified, 2 file(s) deleted
