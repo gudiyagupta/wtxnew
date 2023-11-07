@@ -23,6 +23,11 @@ function AuthControl(props: AuthProps) {
     })
   }, [])
 
+  const logout = async () => {
+    await Auth.signOut()
+    window.location.href = "/";
+  }
+
   return (
     <div className='btn-hover-box me-4'>
       {
@@ -40,6 +45,9 @@ function AuthControl(props: AuthProps) {
               </a>
               <a href='/profile'>
                 <p className='text-primary'> Account</p>
+              </a>
+              <a onClick={logout}>
+                <p className='text-primary'> Logout</p>
               </a>
             </div>
           </div>

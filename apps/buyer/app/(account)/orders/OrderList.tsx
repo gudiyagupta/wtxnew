@@ -20,7 +20,7 @@ interface fetchOrdersProps {
 
 
 function OrderList() {
-const [orders, setOrders] = useState([])
+const [orders, setOrders] = useState<any[]>([])
 const [spinner, setSpinner] = useState(true)
 
   useEffect(() => {
@@ -105,7 +105,7 @@ const [spinner, setSpinner] = useState(true)
             </thead>
             <tbody>
               {/* Table body */}
-              {orders?.map((item: any) => (
+              { orders?.length ? orders?.map((item: any) => (
               <tr>
                 <td className="align-middle border-top-0">
                   <a href="#" className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
@@ -126,7 +126,11 @@ const [spinner, setSpinner] = useState(true)
                   <a href={`/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
                 </td>
               </tr>
-              ))}
+              )) : 
+              <tr>
+                <td>No Orders</td>
+              </tr>
+              }
             </tbody>
           </table>
         </div>
