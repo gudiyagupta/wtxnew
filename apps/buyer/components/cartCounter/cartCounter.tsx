@@ -1,5 +1,6 @@
 "use client"
 import { GraphQLQuery } from '@aws-amplify/api';
+import { Spinner } from '@wtx/shared/ui';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
@@ -71,6 +72,7 @@ interface CounterProps {
 const Counter = (props: CounterProps) => {
     const [count, setCount] = useState(1);
     const [prod, setProd] = useState<any>([])
+    const [spinner, showSpinner] = useState<boolean>(false)
 
     useEffect(() => {
         handleGetProduct()
@@ -96,6 +98,7 @@ const Counter = (props: CounterProps) => {
         }
     };
     const handleAddToCart = () => {
+        showSpinner(true)
         if (prod?.stock > count) {
             const existingCartItemsString = localStorage.getItem('cartItems');
             const existingCartItems = existingCartItemsString ? JSON.parse(existingCartItemsString) : [];
@@ -122,6 +125,7 @@ const Counter = (props: CounterProps) => {
             localStorage.setItem('cartItems', updatedCartItemsString);
             toast.success("Item Added to cart");
             setTimeout(() => {
+                showSpinner(false)
                 window.location.reload()
             }, 2000)
         }
@@ -132,7 +136,7 @@ const Counter = (props: CounterProps) => {
         }
     };
     return (
-        <>
+        <Spinner show={spinner}>
             <div>
                 <div className="input-group input-spinner">
                     <input
@@ -163,7 +167,7 @@ const Counter = (props: CounterProps) => {
                 </div>
             </div>
             <Toaster />
-        </>
+        </Spinner>
     );
 };
 
