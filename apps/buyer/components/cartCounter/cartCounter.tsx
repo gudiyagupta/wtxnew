@@ -121,6 +121,9 @@ const Counter = (props: CounterProps) => {
             const updatedCartItemsString = JSON.stringify(existingCartItems);
             localStorage.setItem('cartItems', updatedCartItemsString);
             toast.success("Item Added to cart");
+            setTimeout(() => {
+                window.location.reload()
+            }, 2000)
         }
 
         else {
