@@ -90,7 +90,7 @@ export function PublicHeader() {
           </nav>
           <div className='me-4 d-none d-xl-block d-lg-block'>
             <div className='d-flex align-items-center gap-3 pe-3'>
-              <div className='text-dark cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
+              <a className='text-dark cursor-pointer' href="signin">Sign In</a>
               <button className='btn btn-dark btn-radius' type='submit' onClick={() => router.push('/signup')}>Start Selling</button>
               <button type='button' className='btn btn-outline-dark btn-padding'>Upgrade</button>
             </div>

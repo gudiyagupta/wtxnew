@@ -362,10 +362,10 @@
       },
       {
         "file": "apps/seller/app/layout.tsx",
-        "hash": "14199585973234111644",
+        "hash": "6134504581252534405",
         "deps": [
-          "helper",
           "npm:aws-amplify",
+          "helper",
           "npm:react-redux",
           "npm:src/aws-exports",
           "npm:react-toastify",
@@ -426,7 +426,7 @@
       },
       {
         "file": "apps/seller/app/signin/page.tsx",
-        "hash": "4951645524475471925",
+        "hash": "15355053767541878264",
         "deps": [
           "npm:@aws-amplify/api",
           "npm:@aws-amplify/ui-react",
@@ -434,7 +434,6 @@
           "npm:aws-amplify",
           "npm:next",
           "npm:react",
-          "npm:react-redux",
           "npm:react-toastify",
           "helper"
         ]
@@ -532,7 +531,7 @@
       },
       {
         "file": "apps/seller/components/public-header/public-header.tsx",
-        "hash": "2463577254071319049",
+        "hash": "15713518230294021610",
         "deps": [
           "npm:next"
         ]
@@ -869,6 +868,21 @@
       {
         "file": "apps/seller/tsconfig.spec.json",
         "hash": "4919308245432237962"
+      },
+      {
+        "file": "apps/seller/app/signin/temp.tsx",
+        "hash": "4951645524475471925",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:@aws-amplify/ui-react",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-redux",
+          "npm:react-toastify",
+          "helper"
+        ]
       }
     ],
     "admin": [
