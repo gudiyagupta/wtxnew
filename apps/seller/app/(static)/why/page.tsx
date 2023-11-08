@@ -1,7 +1,7 @@
 'use client';
 
 import Layout from 'apps/seller/components/public-layout/public-layout';
-import SliderData from '../../data/sliderData.json'
+import SliderData from '../../../data/sliderData.json'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout';
 import Link from 'next/link';
 

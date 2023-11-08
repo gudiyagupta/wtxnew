@@ -3,7 +3,7 @@ import Layout from 'apps/seller/components/public-layout/public-layout'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import { useState } from 'react'
 import { Modal } from 'react-bootstrap'
-import VerifiedSupplierData from '../../data/verifiedSupplierData.json'
+import VerifiedSupplierData from '../../../data/verifiedSupplierData.json'
 
 const VerifiedSupplier = () => {
     const [modal, showModal] = useState(false)

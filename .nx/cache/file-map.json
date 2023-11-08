@@ -883,6 +883,33 @@
           "npm:react-toastify",
           "helper"
         ]
+      },
+      {
+        "file": "apps/seller/app/(static)/pricing/page.tsx",
+        "hash": "14716349557865842447"
+      },
+      {
+        "file": "apps/seller/app/(static)/why/page.tsx",
+        "hash": "4821601641988929553",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/seller/app/(static)/advertising/page.tsx",
+        "hash": "14673622178933942762",
+        "deps": [
+          "npm:react",
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/(static)/verified-supplier/page.tsx",
+        "hash": "8096198704716144465",
+        "deps": [
+          "npm:react",
+          "npm:react-bootstrap"
+        ]
       }
     ],
     "admin": [
@@ -2486,21 +2513,4 @@
         "hash": "17341819486505642070"
       },
       {
-        "file": "apps/admin-e2e/src/support/app.po.ts",
-        "hash": "5364106453863571025"
-      },
-      {
-        "file": "apps/admin-e2e/src/support/commands.ts",
-        "hash": "11031723810997510506"
-      },
-      {
-        "file": "apps/admin-e2e/src/support/e2e.ts",
-        "hash": "15928825062325902088"
-      },
-      {
-        "file": "apps/admin-e2e/tsconfig.json",
-        "hash": "6711070650399197251"
-      }
-    ]
-  }
-}
+        "file": "apps/admin-e2e/src
