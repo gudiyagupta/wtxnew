@@ -1856,14 +1856,7 @@
       },
       {
         "file": "apps/buyer/app/(store)/cart/page.tsx",
-        "hash": "2687588639372046486",
-        "deps": [
-          "npm:react",
-          "npm:aws-amplify",
-          "npm:@aws-amplify/api",
-          "shared-ui",
-          "npm:@aws-amplify/ui-react"
-        ]
+        "hash": "15033412246547902224"
       },
       {
         "file": "apps/buyer/app/(store)/category/[id]/page.tsx",
@@ -2146,10 +2139,11 @@
       },
       {
         "file": "apps/buyer/app/layout.tsx",
-        "hash": "3211069465753444100",
+        "hash": "18040592966949258955",
         "deps": [
           "npm:aws-amplify",
           "npm:src/aws-exports",
+          "npm:react-toastify",
           "npm:@aws-amplify/ui-react",
           "npm:react-phone-number-input"
         ]
@@ -2172,7 +2166,7 @@
       },
       {
         "file": "apps/buyer/app/sign-in/sign-in-control.tsx",
-        "hash": "8098680939611429572",
+        "hash": "3948362851937906793",
         "deps": [
           "npm:@aws-amplify/ui-react"
         ]
@@ -2210,7 +2204,7 @@
       },
       {
         "file": "apps/buyer/components/auth-control/auth-control.tsx",
-        "hash": "10247539897762809470",
+        "hash": "24837755511293027",
         "deps": [
           "npm:aws-amplify",
           "npm:react",
@@ -2268,7 +2262,7 @@
       },
       {
         "file": "apps/buyer/components/cartCounter/cartCounter.tsx",
-        "hash": "2016660620990889613",
+        "hash": "13564127604730064451",
         "deps": [
           "npm:@aws-amplify/api",
           "npm:aws-amplify",
@@ -2314,7 +2308,7 @@
       },
       {
         "file": "apps/buyer/components/header/header.tsx",
-        "hash": "7083145932602623367"
+        "hash": "10916475162364942002"
       },
       {
         "file": "apps/buyer/components/log-card/log-card.module.css",
@@ -2516,6 +2510,34 @@
       {
         "file": "apps/buyer/tsconfig.spec.json",
         "hash": "4919308245432237962"
+      },
+      {
+        "file": "apps/buyer/components/header/headerCartCounter.tsx",
+        "hash": "12747524650962240167",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/buyer/app/(store)/cart/cartPage.tsx",
+        "hash": "3964207192889035928",
+        "deps": [
+          "npm:react",
+          "npm:aws-amplify",
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/buyer/app/(store)/checkout/checkoutPage.tsx",
+        "hash": "9644170699005358961",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/buyer/app/(store)/checkout/page.tsx",
+        "hash": "3674946326742734785"
       }
     ]
   }

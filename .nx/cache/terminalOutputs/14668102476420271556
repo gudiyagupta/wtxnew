@@ -1,5 +1,5 @@
 - [36minfo[39m Creating an optimized production build...
-(node:4544) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(node:6432) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
 (Use `node --trace-deprecation ...` to show where the warning was created)
 - [33mwarn[39m Compiled with warnings
 

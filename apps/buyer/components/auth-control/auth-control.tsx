@@ -15,6 +15,11 @@ Amplify.configure(awsExports);
 function AuthControl() {
   const [currentUser, setCurrentUser] = useState<any>()
 
+  useEffect(() => {
+    getCurrentUser()
+  }, [])
+
+  
   const getCurrentUser = async () => {
     try {
       const user = await Auth.currentAuthenticatedUser()
@@ -25,15 +30,6 @@ function AuthControl() {
       console.log(error)
     }
   }
-
-  useEffect(() => {
-    getCurrentUser()
-  }, [])
-
-  const logout = async () => {
-    await Auth.signOut()
-    window.location.href = "/";
-
 
   return (
     <div className='btn-hover-box me-4'>
@@ -53,9 +49,9 @@ function AuthControl() {
               <a href='/profile'>
                 <p className='text-primary'> Account</p>
               </a>
-              <a onClick={logout}>
+              {/* <a onClick={logout}>
                 <p className='text-primary'> Logout</p>
-              </a>
+              </a> */}
             </div>
           </div>
         </> : 
@@ -71,6 +67,5 @@ function AuthControl() {
     </div>
   );
 }
-}
 
-export default AuthControl
+export default AuthControl;
