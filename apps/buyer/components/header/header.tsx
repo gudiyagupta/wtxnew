@@ -1,6 +1,8 @@
 import AuthControl from '../auth-control/auth-control';
+import HeaderCartCounter from './headerCartCounter';
 
 function Header() {
+
   return (
     <div>
       <div className="border-bottom">
@@ -18,18 +20,7 @@ function Header() {
                 </div>
               </div>
               <div className="col-xl-4 col-lg-4 d-flex align-items-center justify-content-end">
-                <div className="list-inline-item me-9">
-                  <a className="text-muted position-relative " href="/cart" role="button" aria-controls="offcanvasRight">
-                    <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-shopping-bag">
-                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                      <line x1={3} y1={6} x2={21} y2={6} />
-                      <path d="M16 10a4 4 0 0 1-8 0" />
-                    </svg>
-                    <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">
-                      <span className="visually-hidden">unread messages</span>
-                    </span>
-                  </a>
-                </div>
+                <HeaderCartCounter />
                 <AuthControl />
                 <div className="btn-hover-box me-4">
                   <div className="btn-hover-box-dropdown p-5">
