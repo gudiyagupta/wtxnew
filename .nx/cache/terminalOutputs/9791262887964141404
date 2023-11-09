@@ -1,0 +1,63 @@
+- [36minfo[39m Creating an optimized production build...
+(node:20728) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(Use `node --trace-deprecation ...` to show where the warning was created)
+- [33mwarn[39m Compiled with warnings
+
+../../node_modules/aws-crt/dist/native/binding.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+../../node_modules/aws-crt/dist/native/binding.js
+../../node_modules/aws-crt/dist/native/crt.js
+../../node_modules/aws-crt/dist/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/runtimeConfig.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/LexRuntimeServiceClient.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/index.js
+../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexProvider.js
+../../node_modules/@aws-amplify/interactions/lib/index.js
+../../node_modules/aws-amplify/lib/index.js
+./app/layout.tsx
+
+../../libs/shared/ui/src/index.ts
+The requested module './lib/admin-page-header/admin-page-header' contains conflicting star exports for the names '$$typeof', '__esModule' with the previous requested module './lib/admin-menu/admin-menu'
+
+Import trace for requested module:
+../../libs/shared/ui/src/index.ts
+./app/(account)/settings/page.tsx
+
+../../libs/shared/ui/src/index.ts
+The requested module './lib/shared-ui' contains conflicting star exports for the names '$$typeof', '__esModule' with the previous requested module './lib/admin-menu/admin-menu'
+
+Import trace for requested module:
+../../libs/shared/ui/src/index.ts
+./app/(account)/settings/page.tsx
+
+- [36minfo[39m Skipping linting
+- [36minfo[39m Checking validity of types...
+[31mFailed to compile.[39m
+[31m[39m
+[36m.next/types/app/signup/page.ts[39m:[33m8[39m:[33m13[39m
+[31m[1mType error[22m[39m: Type 'OmitWithTag<typeof import("C:/Users/wwwpr/Documents/myPortfolio/wtx/apps/seller/app/signup/page"), "metadata" | "default" | "config" | "generateStaticParams" | "revalidate" | "dynamic" | ... 4 more ... | "generateMetadata", "">' does not satisfy the constraint '{ [x: string]: never; }'.
+  Property 'createUser' is incompatible with index signature.
+    Type 'string' is not assignable to type 'never'.
+
+[0m [90m  6 | [39m[0m
+[0m [90m  7 | [39m[90m// Check that the entry is a valid entry[39m[0m
+[0m[31m[1m>[22m[39m[90m  8 | [39mcheckFields[33m<[39m[33mDiff[39m[33m<[39m{[0m
+[0m [90m    | [39m            [31m[1m^[22m[39m[0m
+[0m [90m  9 | [39m  [36mdefault[39m[33m:[39m [33mFunction[39m[0m
+[0m [90m 10 | [39m  config[33m?[39m[33m:[39m {}[0m
+[0m [90m 11 | [39m  generateStaticParams[33m?[39m[33m:[39m [33mFunction[39m[0m
+[1m[31mError occurred while trying to run the npx next build [39m[22m
+[1m[31mError: Command failed: npx next build [39m[22m
+[1m[31m    at checkExecSyncError (node:child_process:885:11)[39m[22m
+[1m[31m    at execSync (node:child_process:957:15)[39m[22m
+[1m[31m    at C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\@nx\next\src\executors\build\build.impl.js:49:42[39m[22m
+[1m[31m    at Generator.next (<anonymous>)[39m[22m
+[1m[31m    at C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\tslib\tslib.js:169:75[39m[22m
+[1m[31m    at new Promise (<anonymous>)[39m[22m
+[1m[31m    at Object.__awaiter (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\tslib\tslib.js:165:16)[39m[22m
+[1m[31m    at buildExecutor (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\@nx\next\src\executors\build\build.impl.js:20:20)[39m[22m
+[1m[31m    at C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\nx\src\command-line\run\run.js:101:23[39m[22m

@@ -49,11 +49,20 @@ function AuthControl() {
               <a href='/profile'>
                 <p className='text-primary'> Account</p>
               </a>
+              {/* <a onClick={logout}>
+                <p className='text-primary'> Logout</p>
+              </a> */}
             </div>
           </div>
-        </> : <a className='btn btn-dark' href='/sign-in'>
+        </> : 
+        <>   
+        <a className='btn btn-dark me-3' href='/sign-in'>
           Sign In
         </a>
+        <a className='btn btn-outline-dark' href='/sign-up'>
+        Sign Up
+      </a>
+        </>
       }
     </div>
   );

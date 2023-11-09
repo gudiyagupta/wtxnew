@@ -1,9 +1,9 @@
 'use client'
-import AdvContentOne from '../../data/adv-1.json'
+import AdvContentOne from '../../../data/adv-1.json'
 import { useEffect, useState } from 'react'
 import { Spinner } from '@wtx/shared/ui'
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
-import SliderData from '../../data/sliderData.json'
+import SliderData from '../../../data/sliderData.json'
 import PublicLayout from 'apps/seller/components/public-layout/public-layout'
 import Layout from 'apps/seller/components/public-layout/public-layout'
 

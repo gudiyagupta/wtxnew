@@ -1,0 +1,259 @@
+'use client';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { useEffect, useState } from "react";
+import { API, Auth } from 'aws-amplify';
+import moment from 'moment'
+import { Spinner } from '@wtx/shared/ui'
+
+interface getBuyerByUserProps {
+  buyerUsersByUserId: {
+    userId: string,
+    items: any
+  }
+}
+
+interface fetchOrdersProps {
+  searchOrders: {
+    items: any
+  }
+}
+
+
+function OrderList() {
+const [orders, setOrders] = useState<any[]>([])
+const [spinner, setSpinner] = useState(true)
+
+  useEffect(() => {
+    try {
+      Auth.currentUserInfo().then((user: any) => {
+        if(user?.attributes?.sub){
+          async function getbuyerId(){
+            const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+              query: buyerUsersByUserId,
+              variables: {
+                userId: user?.attributes?.sub,
+              }
+            })
+  
+    
+            if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+              let sort = { field: 'createdAt', direction: 'desc' }
+              const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
+              const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
+                query: searchOrders,
+                variables: {
+                  limit: 100,
+                  filter: filter,
+                  sort: sort,
+                }
+              })
+              setOrders(orders?.data?.searchOrders?.items)
+              setSpinner(false)
+            }
+          }
+          getbuyerId()
+        }else{
+          setSpinner(false)
+        }
+    })
+    } catch (error) {
+      setSpinner(false)
+    }
+  
+
+  },[])
+
+
+
+  return (
+    <Spinner show={spinner}>
+    <div className='container'>
+      <div className="row mt-10">
+        <div className="col-md-12">
+          <h2>Your Orders</h2>
+        </div>
+      </div>
+      <div className='h-100 '>
+        <div className="row justify-content-between mb-5">
+          {/* <div className="col-md-4 col-12 mb-2 mb-md-0">
+            <form className="d-flex" role="search">
+              <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
+            </form>
+          </div> */}
+          <div className="col-lg-2 col-md-4 col-12">
+            {/* <select className="form-select">
+              <option selected>Status</option>
+              <option value="Success">Success</option>
+              <option value="Pending">Pending</option>
+              <option value="Cancel">Cancel</option>
+            </select> */}
+          </div>
+        </div>
+        <div className="table-responsive-xxl border-0">
+          {/* Table */}
+          <table className="table mb-0 text-nowrap table-centered ">
+            {/* Table Head */}
+            <thead className="bg-light">
+              <tr>
+                <th>Order Id</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Status</th>
+                <th>Amount</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {/* Table body */}
+              { orders?.length ? orders?.map((item: any) => (
+              <tr>
+                <td className="align-middle border-top-0">
+                  <a href="#" className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
+                </td>
+                <td className="align-middle border-top-0">
+                 {moment(item?.createdAt).format('DD-MM-yyyy')}
+                </td>
+                <td className="align-middle border-top-0">
+                  {JSON.parse(item?.items).length}
+                </td>
+                <td className="align-middle border-top-0">
+                  <span className="badge bg-warning">{item?.orderStatus}</span>
+                </td>
+                <td className="align-middle border-top-0">
+                  ${item.total}
+                </td>
+                <td className="text-muted align-middle border-top-0">
+                  <a href={`/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
+                </td>
+              </tr>
+              )) : 
+              <tr>
+                <td>No Orders</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        {/* <div className="border-top d-md-flex justify-content-between align-items-center p-6">
+          <span>Showing 1 to 8 of 12 entries</span>
+          <nav className="mt-2 mt-md-0">
+          <ul className="pagination mb-0 ">
+          <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
+          <li className="page-item"><a className="page-link active" href="#!">1</a></li>
+              <li className="page-item"><a className="page-link" href="#!">2</a></li>
+              <li className="page-item"><a className="page-link" href="#!">3</a></li>
+              <li className="page-item"><a className="page-link" href="#!">Next</a></li>
+            </ul>
+          </nav>
+        </div> */}
+      </div>
+    </div>
+    </Spinner>
+  );
+}
+
+export default OrderList;
+
+
+const buyerUsersByUserId = /* GraphQL */ `
+  query BuyerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelBuyerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    buyerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        buyerId
+        userId
+        role
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`;
+
+export const searchOrders = /* GraphQL */ `query SearchOrders(
+  $filter: SearchableOrderFilterInput
+  $sort: [SearchableOrderSortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableOrderAggregationInput]
+) {
+  searchOrders(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      id
+      code
+      items
+      rating
+      buyerId
+      sellerId
+      userId
+      phone
+      taxTotal
+      deliveryTotal
+      subTotal
+      total
+      reason
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      orderStatus
+      paymentStatus
+      changeLog
+      shipmentDetails
+      payments
+      orderDate
+      paymentIntentId
+      extCarrierId
+      serviceCode
+      extShipmentId
+      rateId
+      specialInstructions
+      deliveryInstructions
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    total
+    aggregateItems {
+      name
+      result {
+        ... on SearchableAggregateScalarResult {
+          value
+        }
+        ... on SearchableAggregateBucketResult {
+          buckets {
+            key
+            doc_count
+            __typename
+          }
+        }
+      }
+      __typename
+    }
+    __typename
+  }
+}
+` 
