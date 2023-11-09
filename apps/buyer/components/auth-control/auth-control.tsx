@@ -12,28 +12,35 @@ awsExports.oauth.redirectSignOut = 'https://buy.worldtradex.com/';
 
 Amplify.configure(awsExports);
 
-export interface AuthProps { }
+function AuthControl() {
+  const [currentUser, setCurrentUser] = useState<any>()
 
-function AuthControl(props: AuthProps) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const getCurrentUser = async () => {
+    try {
+      const user = await Auth.currentAuthenticatedUser()
+      if (user?.attributes?.sub) {
+        setCurrentUser(user?.attributes)
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
   useEffect(() => {
-    Auth.currentUserInfo().then((user: any) => {
-      if (user) setIsLoggedIn(true);
-    })
+    getCurrentUser()
   }, [])
 
   const logout = async () => {
     await Auth.signOut()
     window.location.href = "/";
-  }
+
 
   return (
     <div className='btn-hover-box me-4'>
       {
-        isLoggedIn ? <>
+        currentUser?.sub ? <>
           <button className='btn btn-dark'>
-            Hi, User
+            Hi, {currentUser?.name}
           </button>
           <div className='btn-hover-box-dropdown p-5'>
             <div>
@@ -64,5 +71,6 @@ function AuthControl(props: AuthProps) {
     </div>
   );
 }
+}
 
-export default AuthControl;
+export default AuthControl

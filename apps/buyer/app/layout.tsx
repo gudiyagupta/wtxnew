@@ -3,9 +3,9 @@ import awsExports from 'src/aws-exports';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import Menu from '../components/menu/menu';
+import 'react-toastify/dist/ReactToastify.css';
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css'
-// import './buyer.css'
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';

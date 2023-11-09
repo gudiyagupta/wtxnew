@@ -12,9 +12,7 @@ export function SignInControl() {
               if (user) {
                 window.location.href = '/'
               }
-              return <>
-
-              </>
+              return <></>
             }
           }
         </Authenticator>
