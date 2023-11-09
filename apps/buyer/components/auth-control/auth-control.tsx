@@ -19,7 +19,7 @@ function AuthControl() {
     getCurrentUser()
   }, [])
 
-  
+
   const getCurrentUser = async () => {
     try {
       const user = await Auth.currentAuthenticatedUser()
