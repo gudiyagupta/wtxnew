@@ -16314,11 +16314,6 @@
     "seller": [
       {
         "source": "seller",
-        "target": "npm:react",
-        "type": "static"
-      },
-      {
-        "source": "seller",
         "target": "shared-ui",
         "type": "static"
       },
@@ -16340,6 +16335,11 @@
       {
         "source": "seller",
         "target": "npm:next",
+        "type": "static"
+      },
+      {
+        "source": "seller",
+        "target": "npm:react",
         "type": "static"
       },
       {
@@ -16415,6 +16415,16 @@
       {
         "source": "seller",
         "target": "npm:react-dom",
+        "type": "static"
+      },
+      {
+        "source": "seller",
+        "target": "npm:reactjs-popup",
+        "type": "static"
+      },
+      {
+        "source": "seller",
+        "target": "npm:swiper",
         "type": "static"
       },
       {

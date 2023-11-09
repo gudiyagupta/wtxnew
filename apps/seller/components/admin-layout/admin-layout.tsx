@@ -1,13 +1,5 @@
-'use client';
-
-import { storeAllSellers, storePresentSeller, storeUser } from '@wtx/helper';
-import { Auth } from 'aws-amplify';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-
-const items = require('./../../data/admin_menu.json');
+import AdminController from './admin-controller';
+import Logout from './logout';
 
 export interface AdminLayoutProps {
   children: React.ReactNode;
@@ -15,15 +7,6 @@ export interface AdminLayoutProps {
 }
 
 export function AdminLayout(props: AdminLayoutProps) {
-  const dispatch = useDispatch()
-  const pathname = usePathname();
-  const presentSeller = useSelector((store: any) => store?.slice)
-
-
-
-  const handleSignOut = () => {
-    Auth.signOut()
-  }
 
   return (
     <div>
@@ -59,15 +42,11 @@ export function AdminLayout(props: AdminLayoutProps) {
                             </ul>
                             <ul className='list-unstyled py-3'>
                               <li>
-                                <Link className='dropdown-item' href='/app/profile'>
+                                <a className='dropdown-item' href='/app/profile'>
                                   Profile
-                                </Link>
+                                </a>
                               </li>
-                              <li>
-                                <div className='dropdown-item' onClick={() => handleSignOut()}>
-                                  Log Out
-                                </div>
-                              </li>
+                              <Logout />
                             </ul>
                           </div>
                         </div>
@@ -87,7 +66,8 @@ export function AdminLayout(props: AdminLayoutProps) {
                     <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt='' />
                   </a>
                 </div>
-                <div className='navbar-vertical-content flex-grow-1' data-simplebar='init'><div className='simplebar-wrapper' style={{ margin: '0px' }}><div className='simplebar-height-auto-observer-wrapper'><div className='simplebar-height-auto-observer'></div></div><div className='simplebar-mask'><div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}><div className='simplebar-content-wrapper' tabIndex={0} role='region' aria-label='scrollable content'><div className='simplebar-content' style={{ padding: '0px' }}>
+                <div className='navbar-vertical-content flex-grow-1' data-simplebar='init'><div className='simplebar-wrapper' style={{ margin: '0px' }}><div className='simplebar-height-auto-observer-wrapper'><div className='simplebar-height-auto-observer'></div></div><div className='simplebar-mask'><div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}><div className='simplebar-content-wrapper' tabIndex={0} role='region' aria-label='scrollable content'>
+                {/* <div className='simplebar-content' style={{ padding: '0px' }}>
                   <ul className='navbar-nav flex-column' id='sideNavbar'>
                     {
                       items && items.map((item: any, index: number) => {
@@ -104,7 +84,9 @@ export function AdminLayout(props: AdminLayoutProps) {
                       })
                     }
                   </ul>
-                </div></div></div></div><div className='simplebar-placeholder' style={{ width: '279px', height: '1066px' }}></div></div><div className='simplebar-track simplebar-horizontal' style={{ visibility: 'hidden' }}><div className='simplebar-scrollbar' style={{ width: '0px', display: 'none' }}></div></div><div className='simplebar-track simplebar-vertical' style={{ visibility: 'visible' }}><div className='simplebar-scrollbar' style={{ height: '744px', transform: 'translate3d(0px, 0px, 0px)', display: 'block' }}></div></div></div>
+                </div> */}
+                <AdminController />
+                </div></div></div><div className='simplebar-placeholder' style={{ width: '279px', height: '1066px' }}></div></div><div className='simplebar-track simplebar-horizontal' style={{ visibility: 'hidden' }}><div className='simplebar-scrollbar' style={{ width: '0px', display: 'none' }}></div></div><div className='simplebar-track simplebar-vertical' style={{ visibility: 'visible' }}><div className='simplebar-scrollbar' style={{ height: '744px', transform: 'translate3d(0px, 0px, 0px)', display: 'block' }}></div></div></div>
               </div>
             </nav>
 
@@ -116,7 +98,8 @@ export function AdminLayout(props: AdminLayoutProps) {
                   </a>
                   <button type='button' className='btn-close' data-bs-dismiss='offcanvas' aria-label='Close'></button>
                 </div>
-                <div className='navbar-vertical-content flex-grow-1 simplebar-scrollable-y' data-simplebar='init'><div className='simplebar-wrapper' style={{ margin: '0px' }}><div className='simplebar-height-auto-observer-wrapper'><div className='simplebar-height-auto-observer'></div></div><div className='simplebar-mask'><div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}><div className='simplebar-content-wrapper' tabIndex={0} role='region' aria-label='scrollable content' style={{ height: '100%', overflow: 'hidden scroll' }}><div className='simplebar-content' style={{ padding: '0px' }}>
+                <div className='navbar-vertical-content flex-grow-1 simplebar-scrollable-y' data-simplebar='init'><div className='simplebar-wrapper' style={{ margin: '0px' }}><div className='simplebar-height-auto-observer-wrapper'><div className='simplebar-height-auto-observer'></div></div><div className='simplebar-mask'><div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}><div className='simplebar-content-wrapper' tabIndex={0} role='region' aria-label='scrollable content' style={{ height: '100%', overflow: 'hidden scroll' }}>
+                {/* <div className='simplebar-content' style={{ padding: '0px' }}>
                   <ul className='navbar-nav flex-column'>
                     {
                       items && items.map((item: any, index: number) => {
@@ -135,7 +118,9 @@ export function AdminLayout(props: AdminLayoutProps) {
                       })
                     }
                   </ul>
-                </div></div></div></div><div className='simplebar-placeholder' style={{ width: '279px', height: '1014px' }}></div></div><div className='simplebar-track simplebar-horizontal' style={{ visibility: 'hidden' }}><div className='simplebar-scrollbar' style={{ width: '0px', display: 'none' }}></div></div><div className='simplebar-track simplebar-vertical' style={{ visibility: 'visible' }}><div className='simplebar-scrollbar' style={{ height: '782px', transform: 'translate3d(0px, 0px, 0px)', display: 'block' }}></div></div></div>
+                </div> */}
+                <AdminController />
+                </div></div></div><div className='simplebar-placeholder' style={{ width: '279px', height: '1014px' }}></div></div><div className='simplebar-track simplebar-horizontal' style={{ visibility: 'hidden' }}><div className='simplebar-scrollbar' style={{ width: '0px', display: 'none' }}></div></div><div className='simplebar-track simplebar-vertical' style={{ visibility: 'visible' }}><div className='simplebar-scrollbar' style={{ height: '782px', transform: 'translate3d(0px, 0px, 0px)', display: 'block' }}></div></div></div>
               </div>
             </nav>
             <main className='main-content-wrapper mt-14'>
