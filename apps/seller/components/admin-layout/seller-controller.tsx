@@ -5,24 +5,44 @@ import { GraphQLQuery } from '@aws-amplify/api';
 
 const SellerController = () => {
     const [presentSeller, setPresentSeller] = useState<any>()
-    const allSellers = JSON.parse(localStorage.getItem('allSellers') || '')
+    const [allSellers, setAllSellers] = useState<any>()
 
     useEffect(() => {
-        handleGetPresentSeller(JSON.parse(localStorage.getItem('allSellers') || '')[0]?.sellerId)
+        handleGetPresentSeller(null)
     }, [])
 
-    const handleGetPresentSeller = async (id: string) => {
-        console.log('hello function call')
+    const handleGetPresentSeller = async (id: string | null) => {
         const user = await Auth.currentAuthenticatedUser()
-        const selectedSellerData = await API.graphql<GraphQLQuery<any>>({
-            query: sellerUsersByUserId,
-            variables: {
-                filter: { sellerId: { eq: id } },
-                userId: user?.attributes?.sub
-            }
-        })
-        localStorage.setItem('presentSeller', JSON.stringify(selectedSellerData?.data?.sellerUsersByUserId?.items[0]))
-        setPresentSeller(selectedSellerData?.data?.sellerUsersByUserId?.items[0])
+        if (id) {
+            const selectedSellerData = await API.graphql<GraphQLQuery<any>>({
+                query: sellerUsersByUserId,
+                variables: {
+                    filter: { sellerId: { eq: id } },
+                    userId: user?.attributes?.sub
+                }
+            })
+            localStorage.setItem('presentSeller', JSON.stringify(selectedSellerData?.data?.sellerUsersByUserId?.items[0]))
+            // setAllSellers(JSON.parse(localStorage.getItem('allSellers') || ''))
+            setPresentSeller(selectedSellerData?.data?.sellerUsersByUserId?.items[0])
+        } else {
+            const SellerData = await API.graphql<GraphQLQuery<any>>({
+                query: sellerUsersByUserId,
+                variables: {
+                    userId: user?.attributes?.sub
+                }
+            })
+            setAllSellers(SellerData?.data?.sellerUsersByUserId?.items)
+            localStorage.setItem('allSellers', JSON.stringify(SellerData?.data?.sellerUsersByUserId?.items))
+            const selectedSellerData = await API.graphql<GraphQLQuery<any>>({
+                query: sellerUsersByUserId,
+                variables: {
+                    filter: { sellerId: { eq: SellerData?.data?.sellerUsersByUserId?.items[0]?.sellerId } },
+                    userId: user?.attributes?.sub
+                }
+            })
+            localStorage.setItem('presentSeller', JSON.stringify(selectedSellerData?.data?.sellerUsersByUserId?.items[0]))
+            setPresentSeller(selectedSellerData?.data?.sellerUsersByUserId?.items[0])
+        }
     }
 
     return (
@@ -31,7 +51,7 @@ const SellerController = () => {
                 <li className='dropdown ms-4'>
                     <a href='#' role='button' data-bs-toggle='dropdown' aria-expanded='false'>
                         {presentSeller?.seller?.image ?
-                            <img src={presentSeller?.seller?.image} width={200} alt='' className='avatar avatar-md rounded-circle' />:
+                            <img src={presentSeller?.seller?.image} width={200} alt='' className='avatar avatar-md rounded-circle' /> :
                             <img src='https://wtx-cdn.s3.amazonaws.com/img/profile.png' width={200} alt='' className='avatar avatar-md rounded-circle' />
                         }
                     </a>
