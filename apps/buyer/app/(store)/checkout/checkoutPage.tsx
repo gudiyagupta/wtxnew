@@ -1,9 +1,14 @@
 'use client'
-import { Auth } from 'aws-amplify';
-import { useEffect, useState } from 'react';
+import { useGlobalContext } from '../../Context/store';
 
 const CheckoutPage = () => {
-    const [cartItem, setCartItem] = useState<any>([]);
+    const { cartItems } = useGlobalContext();
+
+    const totalAmount = cartItems.reduce((acc: any, data: any) => {
+        acc = acc + (data?.unitPrice * data?.quantity)
+        return acc
+    }, 0)
+    
     
     return (
         <>
@@ -223,25 +228,24 @@ const CheckoutPage = () => {
                                 <ul className="list-group list-group-flush">
 
                                     {
-                                        cartItem?.map((cart: any, index: any) =>
+                                        cartItems?.map((cart: any, index: any) =>
                                         (
                                             <li className="list-group-item px-4 py-3" key={index}>
                                                 <div className="row align-items-center">
                                                     <div className="col-2 col-md-2">
-                                                        <img src={cart.thumbnail} alt="Ecommerce" className="img-fluid" /></div>
+                                                        <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" /></div>
                                                     <div className="col-5 col-md-5">
-                                                        <h6 className="mb-0">{cart.name}</h6>
+                                                        <h6 className="mb-0">{cart?.name}</h6>
                                                     </div>
-                                                    <div className="col-2 col-md-2 text-center text-muted">
-                                                        <span>1</span>
+                                                    <div className="col-1 col-md-1 text-center text-muted">
+                                                        <span>{cart?.quantity}</span>
                                                     </div>
-                                                    <div className="col-3 text-lg-end text-start text-md-end col-md-3">
-                                                        <span className="fw-bold"> $ {cart.price}</span>
+                                                    <div className="col-4 text-lg-end text-start text-md-end col-md-4">
+                                                        <span className="fw-bold"> {`(${cart?.unitPrice} * ${cart?.quantity}) =`} ${`${cart?.unitPrice * cart?.quantity}`}</span>
                                                     </div>
                                                 </div>
                                             </li>
                                         ))
-
                                     }
                                     {/* list group item */}
                                     <li className="list-group-item px-4 py-3">
@@ -250,7 +254,7 @@ const CheckoutPage = () => {
                                                 Subtotal
                                             </div>
                                             <div>
-                                                {/* $ {total} */}
+                                                {totalAmount}
                                             </div>
                                         </div>
                                     </li>

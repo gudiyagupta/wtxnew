@@ -1,5 +1,6 @@
 "use client"
 import { GraphQLQuery } from '@aws-amplify/api';
+import { useGlobalContext } from 'apps/buyer/app/Context/store';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
@@ -69,8 +70,12 @@ interface CounterProps {
 }
 
 const Counter = (props: CounterProps) => {
+    const { handleAddToCart  } = useGlobalContext();
     const [count, setCount] = useState(1);
-    const [prod, setProd] = useState<any>([])
+    const [prod, setProd] = useState<any>([]);
+
+    console.log(prod, "prod");
+    
 
     useEffect(() => {
         handleGetProduct()
@@ -95,42 +100,36 @@ const Counter = (props: CounterProps) => {
             setCount(count - 1);
         }
     };
-    const handleAddToCart = () => {
-        if (prod?.stock > count) {
-            const existingCartItemsString = localStorage.getItem('cartItems');
-            const existingCartItems = existingCartItemsString ? JSON.parse(existingCartItemsString) : [];
-            const existingCartItem = existingCartItems.find((item: any) => item.id === prod?.id);
-            if (existingCartItem) {
-                existingCartItem.quantity += count;
-            } else {
-                const cartItem = {
-                    id: prod?.id,
-                    name: prod?.name,
-                    rating: null,
-                    review: null,
-                    quantity: count,
-                    sellerId: prod?.id,
-                    price: prod?.listPrice,
-                    weight: prod?.weight,
-                    thumbnail: prod?.image,
-                    tierPrice: prod?.tierPrice,
-                    unit: prod?.unitType
-                };
-                existingCartItems.push(cartItem);
-            }
-            const updatedCartItemsString = JSON.stringify(existingCartItems);
-            localStorage.setItem('cartItems', updatedCartItemsString);
-            toast.success("Item Added to cart");
-            setTimeout(() => {
-                window.location.reload()
-            }, 2000)
-        }
+    const handleAddToCartLocal = () => {
+        if (prod.stock > count) {
+            const cartItem = {
+                id: prod?.id,
+                name: prod?.name,
+                image: prod?.image,
+                rating: null,
+                review: null,
+                quantity: count,
+                sellerId: prod?.sellerId,
+                price: prod?.listPrice,
+                weight: prod?.weight,
+                thumbnail: prod?.image,
+                tierPrice: prod?.tierPrice,
+                unit: prod?.unitType,
+                stock: prod?.stock,
+                unitPrice: prod?.unitPrice
+            };
+            
+            // Call handleAddToCart from your store.js file
+            handleAddToCart(cartItem, count);
 
-        else {
-            // setError("Unfortunately we don't have the number of items you are requesting for.");
-            toast.error("Out of stock!!")
+            toast.success("Item Added to cart");
+        } else {
+            toast.error("Out of stock!!");
         }
     };
+
+
+
     return (
         <>
             <div>
@@ -157,7 +156,7 @@ const Counter = (props: CounterProps) => {
             </div>
             <div className="mt-3 row justify-content-start g-2 align-items-center">
                 <div className="col-xxl-4 col-lg-4 col-md-5 col-5 d-grid">
-                    <button type="button" className="btn btn-dark" onClick={handleAddToCart}><i className="feather-icon icon-shopping-bag me-2" />
+                    <button type="button" className="btn btn-dark" onClick={handleAddToCartLocal}><i className="feather-icon icon-shopping-bag me-2" />
                         Add to Cart
                     </button>
                 </div>
