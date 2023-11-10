@@ -16349,6 +16349,11 @@
       },
       {
         "source": "seller",
+        "target": "helper",
+        "type": "static"
+      },
+      {
+        "source": "seller",
         "target": "npm:react-bootstrap",
         "type": "static"
       },
@@ -16369,6 +16374,11 @@
       },
       {
         "source": "seller",
+        "target": "npm:react-hot-toast",
+        "type": "static"
+      },
+      {
+        "source": "seller",
         "target": "npm:@react-google-maps/api",
         "type": "static"
       },
@@ -16380,11 +16390,6 @@
       {
         "source": "seller",
         "target": "npm:react-places-autocomplete",
-        "type": "static"
-      },
-      {
-        "source": "seller",
-        "target": "helper",
         "type": "static"
       },
       {
