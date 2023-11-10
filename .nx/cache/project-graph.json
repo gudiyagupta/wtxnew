@@ -102,6 +102,38 @@
         "root": "apps/admin-e2e"
       }
     },
+    "shared-ui": {
+      "name": "shared-ui",
+      "type": "lib",
+      "data": {
+        "name": "shared-ui",
+        "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+        "sourceRoot": "libs/shared/ui/src",
+        "projectType": "library",
+        "tags": [],
+        "targets": {
+          "lint": {
+            "inputs": [
+              "default",
+              "{workspaceRoot}/.eslintrc.json",
+              "{workspaceRoot}/.eslintignore"
+            ],
+            "executor": "@nx/linter:eslint",
+            "outputs": [
+              "{options.outputFile}"
+            ],
+            "options": {
+              "lintFilePatterns": [
+                "libs/shared/ui/**/*.{ts,tsx,js,jsx}"
+              ]
+            },
+            "configurations": {}
+          }
+        },
+        "root": "libs/shared/ui",
+        "implicitDependencies": []
+      }
+    },
     "buyer-e2e": {
       "name": "buyer-e2e",
       "type": "e2e",
@@ -153,16 +185,37 @@
         "root": "apps/buyer-e2e"
       }
     },
-    "shared-ui": {
-      "name": "shared-ui",
+    "helper": {
+      "name": "helper",
       "type": "lib",
       "data": {
-        "name": "shared-ui",
-        "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-        "sourceRoot": "libs/shared/ui/src",
+        "name": "helper",
+        "$schema": "../../node_modules/nx/schemas/project-schema.json",
+        "sourceRoot": "libs/helper/src",
         "projectType": "library",
-        "tags": [],
         "targets": {
+          "build": {
+            "dependsOn": [
+              "^build"
+            ],
+            "inputs": [
+              "production",
+              "^production"
+            ],
+            "executor": "@nx/js:tsc",
+            "outputs": [
+              "{options.outputPath}"
+            ],
+            "options": {
+              "outputPath": "dist/libs/helper",
+              "main": "libs/helper/src/index.ts",
+              "tsConfig": "libs/helper/tsconfig.lib.json",
+              "assets": [
+                "libs/helper/*.md"
+              ]
+            },
+            "configurations": {}
+          },
           "lint": {
             "inputs": [
               "default",
@@ -175,13 +228,35 @@
             ],
             "options": {
               "lintFilePatterns": [
-                "libs/shared/ui/**/*.{ts,tsx,js,jsx}"
+                "libs/helper/**/*.ts"
               ]
             },
             "configurations": {}
+          },
+          "test": {
+            "inputs": [
+              "default",
+              "^production",
+              "{workspaceRoot}/jest.preset.js"
+            ],
+            "executor": "@nx/jest:jest",
+            "outputs": [
+              "{workspaceRoot}/coverage/{projectRoot}"
+            ],
+            "options": {
+              "jestConfig": "libs/helper/jest.config.ts",
+              "passWithNoTests": true
+            },
+            "configurations": {
+              "ci": {
+                "ci": true,
+                "codeCoverage": true
+              }
+            }
           }
         },
-        "root": "libs/shared/ui",
+        "tags": [],
+        "root": "libs/helper",
         "implicitDependencies": []
       }
     },
@@ -291,15 +366,21 @@
         "implicitDependencies": []
       }
     },
-    "helper": {
-      "name": "helper",
-      "type": "lib",
+    "buyer": {
+      "name": "buyer",
+      "type": "app",
       "data": {
-        "name": "helper",
+        "name": "buyer",
         "$schema": "../../node_modules/nx/schemas/project-schema.json",
-        "sourceRoot": "libs/helper/src",
-        "projectType": "library",
+        "sourceRoot": "apps/buyer",
+        "projectType": "application",
         "targets": {
+          "start": {
+            "executor": "nx:run-script",
+            "options": {
+              "script": "start"
+            }
+          },
           "build": {
             "dependsOn": [
               "^build"
@@ -308,19 +389,65 @@
               "production",
               "^production"
             ],
-            "executor": "@nx/js:tsc",
+            "executor": "@nx/next:build",
             "outputs": [
               "{options.outputPath}"
             ],
+            "defaultConfiguration": "production",
             "options": {
-              "outputPath": "dist/libs/helper",
-              "main": "libs/helper/src/index.ts",
-              "tsConfig": "libs/helper/tsconfig.lib.json",
-              "assets": [
-                "libs/helper/*.md"
-              ]
+              "outputPath": "dist/apps/buyer"
             },
-            "configurations": {}
+            "configurations": {
+              "development": {
+                "outputPath": "apps/buyer"
+              },
+              "production": {}
+            }
+          },
+          "serve": {
+            "executor": "@nx/next:server",
+            "defaultConfiguration": "development",
+            "options": {
+              "buildTarget": "buyer:build",
+              "dev": true
+            },
+            "configurations": {
+              "development": {
+                "buildTarget": "buyer:build:development",
+                "dev": true
+              },
+              "production": {
+                "buildTarget": "buyer:build:production",
+                "dev": false
+              }
+            }
+          },
+          "export": {
+            "executor": "@nx/next:export",
+            "options": {
+              "buildTarget": "buyer:build:production"
+            }
+          },
+          "test": {
+            "inputs": [
+              "default",
+              "^production",
+              "{workspaceRoot}/jest.preset.js"
+            ],
+            "executor": "@nx/jest:jest",
+            "outputs": [
+              "{workspaceRoot}/coverage/{projectRoot}"
+            ],
+            "options": {
+              "jestConfig": "apps/buyer/jest.config.ts",
+              "passWithNoTests": true
+            },
+            "configurations": {
+              "ci": {
+                "ci": true,
+                "codeCoverage": true
+              }
+            }
           },
           "lint": {
             "inputs": [
@@ -334,35 +461,14 @@
             ],
             "options": {
               "lintFilePatterns": [
-                "libs/helper/**/*.ts"
+                "apps/buyer/**/*.{ts,tsx,js,jsx}"
               ]
             },
             "configurations": {}
-          },
-          "test": {
-            "inputs": [
-              "default",
-              "^production",
-              "{workspaceRoot}/jest.preset.js"
-            ],
-            "executor": "@nx/jest:jest",
-            "outputs": [
-              "{workspaceRoot}/coverage/{projectRoot}"
-            ],
-            "options": {
-              "jestConfig": "libs/helper/jest.config.ts",
-              "passWithNoTests": true
-            },
-            "configurations": {
-              "ci": {
-                "ci": true,
-                "codeCoverage": true
-              }
-            }
           }
         },
         "tags": [],
-        "root": "libs/helper",
+        "root": "apps/buyer",
         "implicitDependencies": []
       }
     },
@@ -469,112 +575,6 @@
         },
         "tags": [],
         "root": "apps/admin",
-        "implicitDependencies": []
-      }
-    },
-    "buyer": {
-      "name": "buyer",
-      "type": "app",
-      "data": {
-        "name": "buyer",
-        "$schema": "../../node_modules/nx/schemas/project-schema.json",
-        "sourceRoot": "apps/buyer",
-        "projectType": "application",
-        "targets": {
-          "start": {
-            "executor": "nx:run-script",
-            "options": {
-              "script": "start"
-            }
-          },
-          "build": {
-            "dependsOn": [
-              "^build"
-            ],
-            "inputs": [
-              "production",
-              "^production"
-            ],
-            "executor": "@nx/next:build",
-            "outputs": [
-              "{options.outputPath}"
-            ],
-            "defaultConfiguration": "production",
-            "options": {
-              "outputPath": "dist/apps/buyer"
-            },
-            "configurations": {
-              "development": {
-                "outputPath": "apps/buyer"
-              },
-              "production": {}
-            }
-          },
-          "serve": {
-            "executor": "@nx/next:server",
-            "defaultConfiguration": "development",
-            "options": {
-              "buildTarget": "buyer:build",
-              "dev": true
-            },
-            "configurations": {
-              "development": {
-                "buildTarget": "buyer:build:development",
-                "dev": true
-              },
-              "production": {
-                "buildTarget": "buyer:build:production",
-                "dev": false
-              }
-            }
-          },
-          "export": {
-            "executor": "@nx/next:export",
-            "options": {
-              "buildTarget": "buyer:build:production"
-            }
-          },
-          "test": {
-            "inputs": [
-              "default",
-              "^production",
-              "{workspaceRoot}/jest.preset.js"
-            ],
-            "executor": "@nx/jest:jest",
-            "outputs": [
-              "{workspaceRoot}/coverage/{projectRoot}"
-            ],
-            "options": {
-              "jestConfig": "apps/buyer/jest.config.ts",
-              "passWithNoTests": true
-            },
-            "configurations": {
-              "ci": {
-                "ci": true,
-                "codeCoverage": true
-              }
-            }
-          },
-          "lint": {
-            "inputs": [
-              "default",
-              "{workspaceRoot}/.eslintrc.json",
-              "{workspaceRoot}/.eslintignore"
-            ],
-            "executor": "@nx/linter:eslint",
-            "outputs": [
-              "{options.outputFile}"
-            ],
-            "options": {
-              "lintFilePatterns": [
-                "apps/buyer/**/*.{ts,tsx,js,jsx}"
-              ]
-            },
-            "configurations": {}
-          }
-        },
-        "tags": [],
-        "root": "apps/buyer",
         "implicitDependencies": []
       }
     }
@@ -16267,23 +16267,6 @@
         "type": "static"
       }
     ],
-    "buyer-e2e": [
-      {
-        "source": "buyer-e2e",
-        "target": "buyer",
-        "type": "implicit"
-      },
-      {
-        "source": "buyer-e2e",
-        "target": "npm:cypress",
-        "type": "static"
-      },
-      {
-        "source": "buyer-e2e",
-        "target": "npm:@nx/cypress",
-        "type": "static"
-      }
-    ],
     "shared-ui": [
       {
         "source": "shared-ui",
@@ -16308,6 +16291,35 @@
       {
         "source": "shared-ui",
         "target": "npm:swiper",
+        "type": "static"
+      }
+    ],
+    "buyer-e2e": [
+      {
+        "source": "buyer-e2e",
+        "target": "buyer",
+        "type": "implicit"
+      },
+      {
+        "source": "buyer-e2e",
+        "target": "npm:cypress",
+        "type": "static"
+      },
+      {
+        "source": "buyer-e2e",
+        "target": "npm:@nx/cypress",
+        "type": "static"
+      }
+    ],
+    "helper": [
+      {
+        "source": "helper",
+        "target": "npm:algoliasearch",
+        "type": "static"
+      },
+      {
+        "source": "helper",
+        "target": "npm:@reduxjs/toolkit",
         "type": "static"
       }
     ],
@@ -16433,80 +16445,6 @@
         "type": "static"
       }
     ],
-    "helper": [
-      {
-        "source": "helper",
-        "target": "npm:algoliasearch",
-        "type": "static"
-      },
-      {
-        "source": "helper",
-        "target": "npm:@reduxjs/toolkit",
-        "type": "static"
-      }
-    ],
-    "admin": [
-      {
-        "source": "admin",
-        "target": "npm:@aws-amplify/ui-react",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:next",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:aws-amplify",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:@aws-amplify/api",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:react-toastify",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:moment",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:react",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:@testing-library/react",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:algoliasearch",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:@nx/next",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:react-dom",
-        "type": "static"
-      },
-      {
-        "source": "admin",
-        "target": "npm:typescript",
-        "type": "static"
-      }
-    ],
     "buyer": [
       {
         "source": "buyer",
@@ -16615,6 +16553,68 @@
       },
       {
         "source": "buyer",
+        "target": "npm:typescript",
+        "type": "static"
+      }
+    ],
+    "admin": [
+      {
+        "source": "admin",
+        "target": "npm:@aws-amplify/ui-react",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:next",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:aws-amplify",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:@aws-amplify/api",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:react-toastify",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:moment",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:react",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:@testing-library/react",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:algoliasearch",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:@nx/next",
+        "type": "static"
+      },
+      {
+        "source": "admin",
+        "target": "npm:react-dom",
+        "type": "static"
+      },
+      {
+        "source": "admin",
         "target": "npm:typescript",
         "type": "static"
       }
