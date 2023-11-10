@@ -16364,12 +16364,17 @@
       },
       {
         "source": "seller",
+        "target": "npm:react-toastify",
+        "type": "static"
+      },
+      {
+        "source": "seller",
         "target": "npm:@aws-amplify/ui-react",
         "type": "static"
       },
       {
         "source": "seller",
-        "target": "npm:react-toastify",
+        "target": "npm:react-hot-toast",
         "type": "static"
       },
       {
