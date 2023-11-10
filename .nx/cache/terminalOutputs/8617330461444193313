@@ -1,0 +1,112 @@
+npm WARN config global `--global`, `--local` are deprecated. Use `--location=global` instead.
+- [36minfo[39m Loaded env from C:\neetable-projects\world-trade-x\wtx\apps\buyer\.env
+- [36minfo[39m Creating an optimized production build...
+(node:13408) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(Use `node --trace-deprecation ...` to show where the warning was created)
+- [33mwarn[39m Compiled with warnings
+
+../../node_modules/aws-crt/dist/native/binding.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+../../node_modules/aws-crt/dist/native/binding.js
+../../node_modules/aws-crt/dist/native/auth.js
+../../node_modules/aws-crt/dist/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/runtimeConfig.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/LexRuntimeServiceClient.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/index.js
+../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexProvider.js
+../../node_modules/@aws-amplify/interactions/lib/index.js
+../../node_modules/aws-amplify/lib/index.js
+./app/(account)/orders/OrderList.tsx
+
+- [36minfo[39m Skipping linting
+- [36minfo[39m Checking validity of types...
+- [36minfo[39m Collecting page data...
+- [36minfo[39m Generating static pages (0/59)
+- [36minfo[39m Generating static pages (14/59)
+- [36minfo[39m Generating static pages (29/59)
+- [36minfo[39m Generating static pages (44/59)
+- [36minfo[39m Generating static pages (59/59)
+- [36minfo[39m Finalizing page optimization...
+
+[4mRoute (app)[24m                                [4mSize[24m     [4mFirst Load JS[24m
+┌ ○ /                                      9.51 kB        [32m92.5 kB[39m
+├ ○ /about-us                              0 B                [32m0 B[39m
+├ ○ /academy                               0 B                [32m0 B[39m
+├ ○ /address                               0 B                [32m0 B[39m
+├ ○ /after-sales-protection                0 B                [32m0 B[39m
+├ ○ /agriculture                           0 B                [32m0 B[39m
+├ ○ /blog                                  0 B                [32m0 B[39m
+├ ○ /buyer-help                            0 B                [32m0 B[39m
+├ ○ /cart                                  0 B                [32m0 B[39m
+├ λ /category/[id]                         0 B                [32m0 B[39m
+├ ○ /checkout                              0 B                [32m0 B[39m
+├ ○ /feedback                              0 B                [32m0 B[39m
+├ ○ /global-suppliers                      0 B                [32m0 B[39m
+├ ○ /help-center                           0 B                [32m0 B[39m
+├ ○ /how-sourcing-works                    0 B                [32m0 B[39m
+├ ○ /how-to-source                         0 B                [32m0 B[39m
+├ ○ /industry-reports                      0 B                [32m0 B[39m
+├ ○ /inside-suppliers                      0 B                [32m0 B[39m
+├ ○ /letter-of-credit                      0 B                [32m0 B[39m
+├ ○ /live                                  0 B                [32m0 B[39m
+├ ○ /logistics                             0 B                [32m0 B[39m
+├ ○ /logistics-service                     0 B                [32m0 B[39m
+├ ○ /meet-the-peers                        0 B                [32m0 B[39m
+├ ○ /membership-program                    0 B                [32m0 B[39m
+├ ○ /money-back-policy                     0 B                [32m0 B[39m
+├ ○ /new-arrivals                          0 B                [32m0 B[39m
+├ ○ /notification                          0 B                [32m0 B[39m
+├ ○ /onboarding                            0 B                [32m0 B[39m
+├ ○ /open-dispute                          0 B                [32m0 B[39m
+├ ○ /orders                                0 B                [32m0 B[39m
+├ λ /orders/[id]                           0 B                [32m0 B[39m
+├ ○ /outside-suppliers                     0 B                [32m0 B[39m
+├ ○ /overview                              0 B                [32m0 B[39m
+├ ○ /partner-program                       0 B                [32m0 B[39m
+├ ○ /partnership                           0 B                [32m0 B[39m
+├ ○ /personal-profile                      0 B                [32m0 B[39m
+├ ○ /privacy-policy                        0 B                [32m0 B[39m
+├ λ /product/[id]                          0 B                [32m0 B[39m
+├ ○ /production-monitoring                 0 B                [32m0 B[39m
+├ ○ /profile                               0 B                [32m0 B[39m
+├ ○ /reads                                 0 B                [32m0 B[39m
+├ ○ /report-abuse                          0 B                [32m0 B[39m
+├ ○ /report-ipr                            0 B                [32m0 B[39m
+├ ○ /rfq                                   0 B                [32m0 B[39m
+├ ○ /safe-and-easy-payments                0 B                [32m0 B[39m
+├ ○ /sales-tax                             0 B                [32m0 B[39m
+├ ○ /sample-centers                        0 B                [32m0 B[39m
+├ ○ /savings-spotlight                     0 B                [32m0 B[39m
+├ ○ /search                                0 B                [32m0 B[39m
+├ ○ /seller-help                           0 B                [32m0 B[39m
+├ ○ /setting                               0 B                [32m0 B[39m
+├ ○ /shipping-and-logisitcs                0 B                [32m0 B[39m
+├ ○ /sign-in                               394 B           [31m[1m235 kB[22m[39m
+├ ○ /sign-up                               2.56 kB         [31m[1m309 kB[22m[39m
+├ λ /sub-category/[id]                     0 B                [32m0 B[39m
+├ ○ /success-stories                       0 B                [32m0 B[39m
+├ ○ /terms                                 0 B                [32m0 B[39m
+├ ○ /tips                                  0 B                [32m0 B[39m
+├ ○ /top-ranking                           0 B                [32m0 B[39m
+├ ○ /trade-assurance                       0 B                [32m0 B[39m
+└ ○ /trade-shows                           0 B                [32m0 B[39m
++ First Load JS shared by all              [32m77.3 kB[39m
+  ├ chunks/3009-cb3e92b149f04e75.js        24.6 kB
+  ├ chunks/7fd0f9f1-5b707ad1af3196b8.js    50.5 kB
+  ├ chunks/main-app-bd1c2f36b1b7cdb4.js    222 B
+  └ chunks/webpack-70bff9ca967b28f7.js     1.94 kB
+
+[4mRoute (pages)[24m                              [4mSize[24m     [4mFirst Load JS[24m
+─ ○ /404                                   182 B          [32m86.5 kB[39m
++ First Load JS shared by all              [32m86.3 kB[39m
+  ├ chunks/main-9dd88ef013f4fd35.js        84.2 kB
+  ├ chunks/pages/_app-9fb1bb2ba3b27245.js  195 B
+  └ chunks/webpack-70bff9ca967b28f7.js     1.94 kB
+
+λ  (Server)  server-side renders at runtime (uses [36mgetInitialProps[39m or [36mgetServerSideProps[39m)
+○  (Static)  automatically rendered as static HTML (uses no initial props)
+
