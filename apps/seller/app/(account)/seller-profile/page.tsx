@@ -7,6 +7,7 @@ import { Modal } from 'react-bootstrap'
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui'
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
+import { useSelector } from 'react-redux';
 
 // QUERIES START
 const customGetSeller = `
@@ -158,8 +159,9 @@ export type GetSellerQuery = {
 
 function Id() {
   // const presentSeller: any = JSON.parse(localStorage.getItem('present_seller') || '')
+  const presentSellerData = useSelector((state: any) => state.slice)
 
-  const [seller, setSeller] = useState<Seller>()
+  const [seller, setSeller] = useState<any>()
   const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
   const [sellerCertificates, setSellerCertificates] = useState<Certificate[]>()
   const [sellerDocuments, setSellerDocuments] = useState<Document[]>()
@@ -174,28 +176,29 @@ function Id() {
   const fetchSeller = async () => {
     showSpinner(true)
     try {
-      // const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
-      //   query: customGetSeller,
-      //   variables: { id: presentSeller?.id, }
-      // });
-      // const sellerData = res?.data?.getSeller;
-      // if (sellerData) {
-      //   try {
-      //     let images = JSON.parse(sellerData.images || "[]");
-      //     let address = JSON.parse(sellerData.address || "{}");
-      //     let certificates = images.certificates || [];
+      const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
+        query: customGetSeller,
+        variables: { id: presentSellerData?.present_seller?.sellerId, }
+      });
+      const sellerData = res?.data?.getSeller;
+      console.log(res?.data?.getSeller, 'res?.data?.getSeller')
+      if (sellerData) {
+        try {
+          let images = JSON.parse(sellerData.images || "[]").gallery;
+          let address = JSON.parse(sellerData.address || "{}");
+          let certificates = JSON.parse(sellerData?.images || '').certificates;
 
-      //     setSeller(sellerData);
-      //     setSellerAddress(address);
-      //     setSellerCertificates(certificates);
-      //     setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
-      //     showSpinner(false)
-      //   } catch (error) {
-      //     console.error("Error parsing JSON data:", error);
-      //   }
-      // } else {
-      //   console.error("Seller data not found in the response.");
-      // }
+          setSeller(sellerData);
+          setSellerAddress(address);
+          setSellerCertificates(certificates);
+          setSellerDocuments(JSON.parse(sellerData.documents || "[]"));
+          showSpinner(false)
+        } catch (error) {
+          console.error("Error parsing JSON data:", error);
+        }
+      } else {
+        console.error("Seller data not found in the response.");
+      }
     } catch (error) {
       console.log("error", error);
     }
@@ -336,7 +339,7 @@ function Id() {
         </div>
         <h4 className='p-3'>Company Awards And Achievements</h4>
         <div className='row ms-2'>
-          {sellerCertificates ? sellerCertificates?.map((certificate: Certificate) =>
+          {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
             <div key={certificate.url} className="card col-lg-3 p-1" onClick={() => { setImage(certificate.url); showModal(true) }}>
               <img className="d-block w-100" width="200px" height="200px" src={certificate?.url} />
             </div>)
@@ -349,11 +352,18 @@ function Id() {
         <h4 className='p-3'>Registration Certificates</h4>
         <div className='row ms-2'>
           {
-            sellerDocuments ? sellerDocuments?.map((document: Document) =>
-              <div key={document.url} className="card col-lg-3 p-4">
-                <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.name}</h5></div>
-                <img className="d-block w-100" width="200px" height="200px" src={document?.url} onClick={() => { setImage(document.url); showModal(true) }} />
-              </div>) :
+            (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any) =>
+              <div>
+                {
+                  document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
+                    <div key={item.url} className="card col-lg-3 p-4">
+                      <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{item?.name}</h5></div>
+                      <img className="d-block w-100" width="200px" height="200px" src={item?.url} onClick={() => { setImage(item.url); showModal(true) }} />
+                    </div>
+                  ))
+                }
+              </div>)
+              :
               <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
                 <p>No Certificates Uploaded</p>
               </div>
