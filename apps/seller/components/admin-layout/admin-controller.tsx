@@ -20,7 +20,6 @@ const AdminController = () => {
     const user = await Auth.currentAuthenticatedUser()
     if (user?.attributes?.sub) {
       try {
-        console.log(user?.attributes?.sub, 'user current')
         const allSellers: any = await API.graphql<GraphQLQuery<any>>({
           query: sellerUsersByUserId,
           variables: {

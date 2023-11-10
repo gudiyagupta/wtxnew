@@ -464,7 +464,7 @@
       },
       {
         "file": "apps/seller/components/admin-layout/admin-controller.tsx",
-        "hash": "5805948858761635449",
+        "hash": "13381102977554321560",
         "deps": [
           "npm:@aws-amplify/api",
           "helper",
