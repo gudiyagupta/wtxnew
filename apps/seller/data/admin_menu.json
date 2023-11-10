@@ -30,6 +30,11 @@
     "href": "/reviews"
   },
   {
+    "name": "Users",
+    "icon": "star",
+    "href": "/users"
+  },
+  {
     "name": "Settings",
     "icon": "gear",
     "href": "/settings"

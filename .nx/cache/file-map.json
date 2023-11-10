@@ -1808,7 +1808,7 @@
       },
       {
         "file": "apps/seller/app/(account)/users/invite/page.tsx",
-        "hash": "11401188712384240777",
+        "hash": "17721460115716650872",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
@@ -2080,7 +2080,7 @@
       },
       {
         "file": "apps/seller/components/admin-layout/seller-controller.tsx",
-        "hash": "7589152168529832219",
+        "hash": "8673527057690898124",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
@@ -2138,7 +2138,7 @@
       },
       {
         "file": "apps/seller/data/admin_menu.json",
-        "hash": "8123267659247036685"
+        "hash": "4953136100771082093"
       },
       {
         "file": "apps/seller/data/adv-1.json",

@@ -28,10 +28,19 @@ const page = () => {
     try {
       const user = await Auth.currentUserInfo();
       const myUserId = user?.username;
-      const res = await API.graphql<GraphQLQuery<searchUsersProps>>({
-        query: searchUsers,
-        variables: { filter: { email: { eq: formData?.email } } },
+      const sellerId = await API.graphql<GraphQLQuery<searchUsersProps>>({
+        query: sellerUsersByUserId,
+        variables: {
+          userId: myUserId,
+        },
       });
+
+      console.log('sellllers', sellerId);
+
+      //   const res = await API.graphql<GraphQLQuery<searchUsersProps>>({
+      //     query: searchUsers,
+      //     variables: { filter: { email: { eq: formData?.email } } },
+      //   });
 
       // if(res?.data?.searchUsers?.items?.length > 0){
       //     const userId = res?.data?.searchUsers?.items[0]?.id
@@ -44,7 +53,7 @@ const page = () => {
       //         },
       //       });
       // }
-      console.log('userssssssss', res?.data?.searchUsers?.items[0]);
+      //   console.log('userssssssss', res?.data?.searchUsers?.items[0]);
     } catch (error) {
       console.log(error);
     }
@@ -153,6 +162,40 @@ const createSellerUser = /* GraphQL */ `
       sellerId
       userId
       role
+    }
+  }
+`;
+
+const sellerUsersByUserId = /* GraphQL */ `
+  query SellerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelSellerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    sellerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        sellerId
+        userId
+        role
+        createdAt
+        updatedAt
+        seller {
+          id
+          name
+          image
+        }
+        __typename
+      }
+      nextToken
     }
   }
 `;

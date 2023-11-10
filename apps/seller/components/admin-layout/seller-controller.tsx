@@ -5,30 +5,6 @@ import { GraphQLQuery } from '@aws-amplify/api';
 
 const SellerController = () => {
   const [presentSeller, setPresentSeller] = useState<any>();
-  const allSellers = JSON.parse(localStorage.getItem('allSellers') || '');
-
-  useEffect(() => {
-    handleGetPresentSeller(
-      JSON.parse(localStorage.getItem('allSellers') || '')[0]?.sellerId
-    );
-  }, []);
-
-  const handleGetPresentSeller = async (id: string) => {
-    console.log('hello function call');
-    const user = await Auth.currentAuthenticatedUser();
-    const selectedSellerData = await API.graphql<GraphQLQuery<any>>({
-      query: sellerUsersByUserId,
-      variables: {
-        filter: { sellerId: { eq: id } },
-        userId: user?.attributes?.sub,
-      },
-    });
-    localStorage.setItem(
-      'presentSeller',
-      JSON.stringify(selectedSellerData?.data?.sellerUsersByUserId?.items[0])
-    );
-    setPresentSeller(selectedSellerData?.data?.sellerUsersByUserId?.items[0]);
-  };
 
   return (
     <div>
@@ -60,7 +36,7 @@ const SellerController = () => {
             <div className="border-top px-1 py-1">
               <div>
                 <ul className="list-unstyled px-2 py-3">
-                  {allSellers?.map((item: any, index: number) => (
+                  {/* {allSellers?.map((item: any, index: number) => (
                     <li key={index} className="mb-1">
                       <div
                         className="d-flex gap-1 align-items-center cursor-pointer"
@@ -75,7 +51,7 @@ const SellerController = () => {
                         <p>{item?.seller?.name}</p>
                       </div>
                     </li>
-                  ))}
+                  ))} */}
                 </ul>
                 <hr className="p-0 m-0" />
                 <ul className="list-unstyled py-3">
