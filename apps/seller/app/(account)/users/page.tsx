@@ -243,6 +243,11 @@ function Users() {
                     </a>
                   </div>
                 } */}
+                 <div>
+                    <a className={`btn btn-dark`} href={'/users/invite'}>
+                      Invite User
+                    </a>
+                  </div>
               </div>
             </div>
           </div>

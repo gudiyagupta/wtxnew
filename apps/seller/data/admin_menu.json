@@ -30,9 +30,9 @@
     "href": "/reviews"
   },
   {
-    "name": "Seller Profile",
-    "icon": "person",
-    "href": "/seller-profile"
+    "name": "Users",
+    "icon": "star",
+    "href": "/users"
   },
   {
     "name": "Settings",
