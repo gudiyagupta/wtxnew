@@ -1,5 +1,5 @@
 'use client'
-import { useState,useEffect } from "react"
+import { useState, useEffect } from "react"
 import Logout from "./logout"
 import { storeAllSellers, storePresentSeller } from '@wtx/helper';
 import { API, Auth } from 'aws-amplify';
@@ -8,22 +8,28 @@ import { useDispatch, useSelector } from "react-redux";
 
 const SellerController = () => {
     const dispatch = useDispatch()
+    const [spinner, showSpinner] = useState(false)
     const allSellers: any = useSelector((store: any) => store.slice)
     const [presentSeller, setPresentSeller] = useState<any>()
 
-    useEffect(()=>{
+    useEffect(() => {
         setPresentSeller(allSellers?.present_seller)
-    },[])
+    }, [])
 
-    const handleGetPresentSeller = (seller: any) => {
-        const presentSellerData: any = API.graphql<GraphQLQuery<any>>({
-            query: sellerUsersByUserId,
-            variables: {
-                filter: { sellerId: { eq: seller?.sellerId } },
-                userId: seller?.userId
-            }
-        })
-        dispatch(storePresentSeller(presentSellerData?.data?.sellerUsersByUserId?.items[0]))
+    const handleGetPresentSeller = async (seller: any) => {
+        console.log(seller, 'hello seller')
+        try {
+            const presentSellerData: any = await API.graphql<GraphQLQuery<any>>({
+                query: sellerUsersByUserId,
+                variables: {
+                    filter: { sellerId: { eq: seller?.sellerId } },
+                    userId: seller?.userId
+                }
+            })
+            dispatch(storePresentSeller(presentSellerData?.data?.sellerUsersByUserId?.items[0]))
+        } catch (err) {
+            console.log(err)
+        }
     }
 
     return (
