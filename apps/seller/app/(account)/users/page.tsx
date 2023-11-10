@@ -1,6 +1,12 @@
 "use client"
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { useEffect, useState } from 'react';
+import { API, Auth } from 'aws-amplify';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { useSelector } from 'react-redux';
+
+
+
 
 /* eslint-disable-next-line */
 const customSellerUsersBySellerId = /* GraphQL */ `
@@ -93,8 +99,8 @@ type SellerProps = {
 }
 
 function Users() {
-  // const presentSeller: any = JSON.parse(localStorage.getItem('present_seller') || '')
-  // const allSellers: any = JSON.parse(localStorage.getItem('all_sellers') || '')
+  const reduxState = useSelector((state: any) => state.slice);
+
 
   const [filterArr, setFilterArray] = useState<any>([])
   const [filter, setFilter] = useState<string>('')
@@ -106,119 +112,48 @@ function Users() {
     handleGetSellers(null, true)
   }, [])
 
-  useEffect(() => {
-    setSellerUser([])
-  }, [filter])
+
 
   const handleGetSellers = async (token: string | null, prev: boolean) => {
     try {
-      // const sellerData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-      //   query: customSellerUsersBySellerId,
-      //   variables: {
-      //     sellerId: presentSeller?.id,
-      //     sort: { direction: 'desc', field: 'createdAt' },
-      //     limit: 7,
-      //     nextToken: token
-      //   }
-      // })
-      // if (sellerData?.data?.sellerUsersBySellerId?.items?.length) {
-      //   if (sellerData?.data?.sellerUsersBySellerId?.nextToken && prev) {
-      //     const newSellers = sellerData?.data?.sellerUsersBySellerId?.nextToken
-      //     setNextArr((prev: string) => ([...prev, newSellers]))
-      //   }
-      //   setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
-      // }
+      const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+        query: customSellerUsersBySellerId,
+        variables: {
+          sellerId: reduxState?.present_seller?.sellerId,
+          sort: { direction: 'desc', field: 'createdAt' },
+          limit: 7,
+          nextToken: token
+        }
+      })
+      if (sellerData?.data?.sellerUsersBySellerId?.items?.length > 0) {
+        setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
+      }
     } catch (err) {
       console.log(err)
     }
   }
 
-  const nextPage = () => {
-    if (!filter) {
-      if (nextArr[nextArr.length - 1] !== null) {
-        handleGetSellers(nextArr[nextArr.length - 1], true)
+
+  const onDelete = async (id: any) => {
+    const deleteUser: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+      query: deleteSellerUser,
+      variables: {
+        input: {
+          id: id
+        }
       }
-    } else {
-      if (filterArr[filterArr.length - 1] !== null) {
-        handelSearchFilter(search, filter, filterArr[filterArr.length - 1], true)
-      }
+    })
+    if (deleteUser) {
+      const filter = sellerUser?.filter((item: any) => item?.id !== id)
+      setSellerUser(filter)
     }
   }
 
-  const prevPage = () => {
-    if (!filter) {
-      if (nextArr.length <= 3) {
-        handleGetSellers(null, false)
-        if (nextArr.length === 3) {
-          setNextArr(nextArr.slice(0, -1))
-        }
-      } else {
-        handleGetSellers(nextArr[nextArr.length - 3], false)
-        setNextArr(nextArr.slice(0, -1))
-      }
-    } else {
-      if (filterArr.length <= 3) {
-        handelSearchFilter(search, filter, null, false)
-        if (filterArr.length === 3) {
-          setFilterArray(filterArr.slice(0, -1))
-        }
-      } else {
-        handelSearchFilter(search, filter, filterArr[filterArr.length - 3], false)
-        setFilterArray(filterArr.slice(0, -1))
-      }
-    }
-  }
+
+
 
   const handelSearchFilter = async (search: string, status: string, token: string | null, prev: boolean) => {
-    if (status && search) {
-      try {
-        // const searchData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-        //   query: customSellerUsersBySellerId,
-        //   variables: {
-        //     sellerId: presentSeller?.id,
-        //     filter: { role: { eq: status } },
-        //     sort: { direction: 'desc', field: 'createdAt' },
-        //     limit: 7,
-        //     nextToken: token
-        //   }
-        // })
-        // if (searchData?.data?.sellerUsersBySellerId?.items?.length) {
-        //   if (searchData?.data?.sellerUsersBySellerId?.nextToken && prev) {
-        //     const newProducts = searchData?.data?.sellerUsersBySellerId?.nextToken
-        //     setFilterArray((prev: string) => ([...prev, newProducts]))
-        //   }
-        //   setSellerUser(searchData?.data?.sellerUsersBySellerId?.items)
-        // }
-      } catch (err) {
-        console.log(err)
-      }
-    } else if (status) {
-      try {
-        // const searchData = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-        //   query: customSellerUsersBySellerId,
-        //   variables: {
-        //     sellerId: presentSeller?.id,
-        //     filter: { role: { eq: status } },
-        //     sort: { direction: 'desc', field: 'createdAt' },
-        //     limit: 7,
-        //     nextToken: token
-        //   }
-        // })
-        // if (searchData?.data?.sellerUsersBySellerId?.items?.length) {
-        //   if (searchData?.data?.sellerUsersBySellerId?.nextToken && prev) {
-        //     const newProducts = searchData?.data?.sellerUsersBySellerId?.nextToken
-        //     setFilterArray((prev: string) => ([...prev, newProducts]))
-        //   }
-        //   setSellerUser(searchData?.data?.sellerUsersBySellerId?.items)
-        // }
-      } catch (err) {
-        console.log(err)
-      }
-    }
-    else {
-      setSearch('')
-      handleGetSellers(nextArr[nextArr.length - 2], false)
-    }
+
   }
 
   const handleSearch = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -235,19 +170,11 @@ function Users() {
                 <div>
                   <h2>Users</h2>
                 </div>
-                {/* {
-                  isOwner((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                  <div>
-                    <a className={`btn btn-primary`}>
-                      Invite User
-                    </a>
-                  </div>
-                } */}
-                 <div>
-                    <a className={`btn btn-dark`} href={'/users/invite'}>
-                      Invite User
-                    </a>
-                  </div>
+                <div>
+                  <a className={`btn btn-dark`} href={'/users/invite'}>
+                    Invite User
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -256,7 +183,7 @@ function Users() {
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">
               <div className="px-6 py-6 ">
-                <div className="d-flex justify-content-between" role="search">
+                {/* <div className="d-flex justify-content-between" role="search">
                   <div className="col-lg-4 col-md-6 col-12 mb-2 mb-lg-0">
                     <input className="form-control" type="search" placeholder='Search User By Name' aria-label="Search" value={search} onChange={(e) => { handleSearch(e) }} />
                   </div>
@@ -279,7 +206,7 @@ function Users() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
               </div>
               <div className="card-body p-0">
                 <div className="table-responsive">
@@ -289,10 +216,7 @@ function Users() {
                         <th>Name</th>
                         <th>Email</th>
                         <th className='text-center'>Role</th>
-                        <th className='text-center'>Reg.Date</th>
-                        {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                          <th className='text-center'>Actions</th>
-                        } */}
+                        <th >Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -301,23 +225,10 @@ function Users() {
                           <td>{data?.user?.name}</td>
                           <td>{data.user?.email}</td>
                           <td className='text-center'>{data?.role === 'OWNER' ? 'Owner' : data?.role === 'VIEWER' ? 'Viewer' : data?.role === 'EDITOR' && 'Editor'}</td>
-                          <td className='text-center'>{data?.createdAt && new Date(data?.createdAt).toLocaleDateString('en-US', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                          })}</td>
-                          {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                            <td className='text-center' onClick={(e) => e.stopPropagation()}>
-                              <div className="dropdown">
-                                <a className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                  <i className="feather-icon icon-more-vertical fs-5" />
-                                </a>
-                                <ul className="dropdown-menu" >
-                                  <li><button type="button" className="dropdown-item"><i className="bi bi-pencil me-3" />Edit</button></li>
-                                </ul>
-                              </div>
-                            </td>
-                          } */}
+                          <td>
+                            {(reduxState?.present_seller?.role === 'EDITOR' || reduxState?.present_seller?.role === 'OWNER') && <a href={`/users/edit/${data?.id}`}><i className="bi bi-pencil-square me-3"></i></a>}
+                            {reduxState?.present_seller?.role === 'OWNER' && <i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(data?.id)}></i>}
+                          </td>
                         </tr>
                       ))
                       }
@@ -325,16 +236,6 @@ function Users() {
                   </table>
                 </div>
               </div>
-              {!search &&
-                <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                  <nav className="mt-2 mt-md-0">
-                    <ul className="pagination mb-0 ">
-                      <li onClick={prevPage} className={`btn btn-primary`}><a className="text-light">Previous</a></li>
-                      <li onClick={nextPage} className={`btn btn-primary ms-2`}><a className="text-light">Next</a></li>
-                    </ul>
-                  </nav>
-                </div>
-              }
             </div>
           </div>
         </div>
@@ -344,3 +245,54 @@ function Users() {
 }
 
 export default Users;
+
+const deleteSellerUser = /* GraphQL */ `mutation DeleteSellerUser(
+  $input: DeleteSellerUserInput!
+  $condition: ModelSellerUserConditionInput
+) {
+  deleteSellerUser(input: $input, condition: $condition) {
+    id
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    role
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
