@@ -16379,11 +16379,6 @@
       },
       {
         "source": "seller",
-        "target": "npm:react-hot-toast",
-        "type": "static"
-      },
-      {
-        "source": "seller",
         "target": "npm:@react-google-maps/api",
         "type": "static"
       },

@@ -86,177 +86,6 @@
   },
   "nxJsonPlugins": [],
   "projectFileMap": {
-    "helper": [
-      {
-        "file": "libs/helper/.eslintrc.json",
-        "hash": "14921153827776288937"
-      },
-      {
-        "file": "libs/helper/README.md",
-        "hash": "6561655599395775223"
-      },
-      {
-        "file": "libs/helper/jest.config.ts",
-        "hash": "6785068460563447656"
-      },
-      {
-        "file": "libs/helper/package.json",
-        "hash": "15078921444279352419"
-      },
-      {
-        "file": "libs/helper/project.json",
-        "hash": "9122839895041818635"
-      },
-      {
-        "file": "libs/helper/src/index.ts",
-        "hash": "9334818734675068009"
-      },
-      {
-        "file": "libs/helper/src/lib/helper.spec.ts",
-        "hash": "16834787052100655820"
-      },
-      {
-        "file": "libs/helper/src/lib/helper.ts",
-        "hash": "8381229809727732790",
-        "deps": [
-          "npm:algoliasearch"
-        ]
-      },
-      {
-        "file": "libs/helper/src/lib/slice.ts",
-        "hash": "13219804463757291519",
-        "deps": [
-          "npm:@reduxjs/toolkit"
-        ]
-      },
-      {
-        "file": "libs/helper/src/lib/store.ts",
-        "hash": "3536440911446940788",
-        "deps": [
-          "npm:@reduxjs/toolkit"
-        ]
-      },
-      {
-        "file": "libs/helper/tsconfig.json",
-        "hash": "10294729341131714718"
-      },
-      {
-        "file": "libs/helper/tsconfig.lib.json",
-        "hash": "17512648156706774563"
-      },
-      {
-        "file": "libs/helper/tsconfig.spec.json",
-        "hash": "11194536110028348959"
-      }
-    ],
-    "shared-ui": [
-      {
-        "file": "libs/shared/ui/.babelrc",
-        "hash": "15003411175763814189"
-      },
-      {
-        "file": "libs/shared/ui/.eslintrc.json",
-        "hash": "12835607312082306239"
-      },
-      {
-        "file": "libs/shared/ui/README.md",
-        "hash": "11864345613422501252"
-      },
-      {
-        "file": "libs/shared/ui/project.json",
-        "hash": "6334366084644145302"
-      },
-      {
-        "file": "libs/shared/ui/src/components/spinner/spinner.tsx",
-        "hash": "609053728493432428"
-      },
-      {
-        "file": "libs/shared/ui/src/index.ts",
-        "hash": "8093608019134743978"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.spec.tsx",
-        "hash": "10567597340415344903",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.tsx",
-        "hash": "15707474854995787185",
-        "deps": [
-          "npm:next"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.spec.tsx",
-        "hash": "4168568087996482022",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx",
-        "hash": "8895873466244489753"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.css",
-        "hash": "16928533376388719914"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.module.css",
-        "hash": "16928533376388719914"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.spec.tsx",
-        "hash": "17547350936354274425",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.tsx",
-        "hash": "16542333633867004345",
-        "deps": [
-          "npm:react",
-          "npm:reactjs-popup"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/privacyPolicy/privacyPolacy.tsx",
-        "hash": "13792232332336426851"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/shared-ui.tsx",
-        "hash": "13473101550872957741"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/spinner/spinner.tsx",
-        "hash": "2237402385725707708",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel.tsx",
-        "hash": "16078497920051958977",
-        "deps": [
-          "npm:swiper"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/terms/termsAndConditions.tsx",
-        "hash": "1440755274848262014"
-      },
-      {
-        "file": "libs/shared/ui/tsconfig.json",
-        "hash": "2926369140116110789"
-      },
-      {
-        "file": "libs/shared/ui/tsconfig.lib.json",
-        "hash": "1225381246097103917"
-      }
-    ],
     "admin": [
       {
         "file": "apps/admin/.eslintrc.json",
@@ -656,7 +485,7 @@
       },
       {
         "file": "apps/admin/package.json",
-        "hash": "9125075774665495698",
+        "hash": "16809191583678346912",
         "deps": [
           "npm:@aws-amplify/api",
           "npm:@aws-amplify/ui-react",
@@ -752,90 +581,6 @@
         "hash": "4919308245432237962"
       }
     ],
-    "seller-e2e": [
-      {
-        "file": "apps/seller-e2e/.eslintrc.json",
-        "hash": "10799368048025705622"
-      },
-      {
-        "file": "apps/seller-e2e/cypress.config.ts",
-        "hash": "10128070837426886452",
-        "deps": [
-          "npm:cypress",
-          "npm:@nx/cypress"
-        ]
-      },
-      {
-        "file": "apps/seller-e2e/project.json",
-        "hash": "12007654586698710051"
-      },
-      {
-        "file": "apps/seller-e2e/src/e2e/app.cy.ts",
-        "hash": "438097436586992337"
-      },
-      {
-        "file": "apps/seller-e2e/src/fixtures/example.json",
-        "hash": "17341819486505642070"
-      },
-      {
-        "file": "apps/seller-e2e/src/support/app.po.ts",
-        "hash": "5364106453863571025"
-      },
-      {
-        "file": "apps/seller-e2e/src/support/commands.ts",
-        "hash": "11031723810997510506"
-      },
-      {
-        "file": "apps/seller-e2e/src/support/e2e.ts",
-        "hash": "15928825062325902088"
-      },
-      {
-        "file": "apps/seller-e2e/tsconfig.json",
-        "hash": "6711070650399197251"
-      }
-    ],
-    "buyer-e2e": [
-      {
-        "file": "apps/buyer-e2e/.eslintrc.json",
-        "hash": "10799368048025705622"
-      },
-      {
-        "file": "apps/buyer-e2e/cypress.config.ts",
-        "hash": "10128070837426886452",
-        "deps": [
-          "npm:cypress",
-          "npm:@nx/cypress"
-        ]
-      },
-      {
-        "file": "apps/buyer-e2e/project.json",
-        "hash": "13561047973532953615"
-      },
-      {
-        "file": "apps/buyer-e2e/src/e2e/app.cy.ts",
-        "hash": "5006372964753360940"
-      },
-      {
-        "file": "apps/buyer-e2e/src/fixtures/example.json",
-        "hash": "17341819486505642070"
-      },
-      {
-        "file": "apps/buyer-e2e/src/support/app.po.ts",
-        "hash": "5364106453863571025"
-      },
-      {
-        "file": "apps/buyer-e2e/src/support/commands.ts",
-        "hash": "11031723810997510506"
-      },
-      {
-        "file": "apps/buyer-e2e/src/support/e2e.ts",
-        "hash": "15928825062325902088"
-      },
-      {
-        "file": "apps/buyer-e2e/tsconfig.json",
-        "hash": "6711070650399197251"
-      }
-    ],
     "seller": [
       {
         "file": "apps/seller/.eslintrc.json",
@@ -869,13 +614,9 @@
       },
       {
         "file": "apps/seller/app/(account)/orders/page.tsx",
-        "hash": "12473423946861660161",
+        "hash": "3916157293090374904",
         "deps": [
-          "npm:react",
-          "shared-ui",
-          "npm:next",
-          "npm:aws-amplify",
-          "npm:@aws-amplify/api"
+          "shared-ui"
         ]
       },
       {
@@ -918,16 +659,29 @@
       },
       {
         "file": "apps/seller/app/(account)/products/page.tsx",
-        "hash": "18080770130108674415",
+        "hash": "15393578327775055843",
         "deps": [
-          "shared-ui",
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/(account)/products/productPageLayout.tsx",
+        "hash": "1287027049283770916",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "helper",
           "npm:next",
-          "npm:react"
+          "npm:react",
+          "npm:react-redux"
         ]
       },
       {
         "file": "apps/seller/app/(account)/profile/page.tsx",
-        "hash": "14264315063345062958",
+        "hash": "14591571019518034817"
+      },
+      {
+        "file": "apps/seller/app/(account)/profile/profileLayout.tsx",
+        "hash": "9820359013238110196",
         "deps": [
           "npm:aws-amplify",
           "npm:@aws-amplify/api",
@@ -947,14 +701,15 @@
       },
       {
         "file": "apps/seller/app/(account)/seller-profile/page.tsx",
-        "hash": "17132829163440412879",
+        "hash": "10099190096091443815",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
           "admin",
           "npm:react-bootstrap",
           "npm:@aws-amplify/api",
-          "shared-ui"
+          "shared-ui",
+          "npm:react-redux"
         ]
       },
       {
@@ -962,6 +717,17 @@
         "hash": "16719178230594755126",
         "deps": [
           "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/(account)/users/edit/[id]/page.tsx",
+        "hash": "3232101591489528635",
+        "deps": [
+          "npm:next",
+          "npm:react",
+          "npm:aws-amplify",
+          "npm:@aws-amplify/api",
+          "npm:react-toastify"
         ]
       },
       {
@@ -1218,7 +984,7 @@
       },
       {
         "file": "apps/seller/components/admin-layout/admin-controller.tsx",
-        "hash": "5805948858761635449",
+        "hash": "2284714218364027956",
         "deps": [
           "npm:@aws-amplify/api",
           "helper",
@@ -1238,7 +1004,7 @@
       },
       {
         "file": "apps/seller/components/admin-layout/admin-layout.tsx",
-        "hash": "6922821518395914590"
+        "hash": "8113194018802030915"
       },
       {
         "file": "apps/seller/components/admin-layout/logout.tsx",
@@ -1309,7 +1075,7 @@
       },
       {
         "file": "apps/seller/data/admin_menu.json",
-        "hash": "4953136100771082093"
+        "hash": "14671096519901150742"
       },
       {
         "file": "apps/seller/data/adv-1.json",
@@ -1352,7 +1118,7 @@
       },
       {
         "file": "apps/seller/package.json",
-        "hash": "10225650352516458487",
+        "hash": "13344158564275090735",
         "deps": [
           "npm:@aws-amplify/api",
           "npm:@aws-amplify/ui-react",
@@ -1366,6 +1132,7 @@
           "npm:react",
           "npm:react-bootstrap",
           "npm:react-dom",
+          "npm:react-hot-toast",
           "npm:react-number-format",
           "npm:react-places-autocomplete",
           "npm:react-redux",
@@ -1623,17 +1390,6 @@
       {
         "file": "apps/seller/tsconfig.spec.json",
         "hash": "4919308245432237962"
-      },
-      {
-        "file": "apps/seller/app/(account)/users/edit/[id]/page.tsx",
-        "hash": "3232101591489528635",
-        "deps": [
-          "npm:next",
-          "npm:react",
-          "npm:aws-amplify",
-          "npm:@aws-amplify/api",
-          "npm:react-toastify"
-        ]
       }
     ],
     "buyer": [
@@ -2544,6 +2300,261 @@
       {
         "file": "apps/buyer/tsconfig.spec.json",
         "hash": "4919308245432237962"
+      }
+    ],
+    "buyer-e2e": [
+      {
+        "file": "apps/buyer-e2e/.eslintrc.json",
+        "hash": "10799368048025705622"
+      },
+      {
+        "file": "apps/buyer-e2e/cypress.config.ts",
+        "hash": "10128070837426886452",
+        "deps": [
+          "npm:cypress",
+          "npm:@nx/cypress"
+        ]
+      },
+      {
+        "file": "apps/buyer-e2e/project.json",
+        "hash": "13561047973532953615"
+      },
+      {
+        "file": "apps/buyer-e2e/src/e2e/app.cy.ts",
+        "hash": "5006372964753360940"
+      },
+      {
+        "file": "apps/buyer-e2e/src/fixtures/example.json",
+        "hash": "17341819486505642070"
+      },
+      {
+        "file": "apps/buyer-e2e/src/support/app.po.ts",
+        "hash": "5364106453863571025"
+      },
+      {
+        "file": "apps/buyer-e2e/src/support/commands.ts",
+        "hash": "11031723810997510506"
+      },
+      {
+        "file": "apps/buyer-e2e/src/support/e2e.ts",
+        "hash": "15928825062325902088"
+      },
+      {
+        "file": "apps/buyer-e2e/tsconfig.json",
+        "hash": "6711070650399197251"
+      }
+    ],
+    "seller-e2e": [
+      {
+        "file": "apps/seller-e2e/.eslintrc.json",
+        "hash": "10799368048025705622"
+      },
+      {
+        "file": "apps/seller-e2e/cypress.config.ts",
+        "hash": "10128070837426886452",
+        "deps": [
+          "npm:cypress",
+          "npm:@nx/cypress"
+        ]
+      },
+      {
+        "file": "apps/seller-e2e/project.json",
+        "hash": "12007654586698710051"
+      },
+      {
+        "file": "apps/seller-e2e/src/e2e/app.cy.ts",
+        "hash": "438097436586992337"
+      },
+      {
+        "file": "apps/seller-e2e/src/fixtures/example.json",
+        "hash": "17341819486505642070"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/app.po.ts",
+        "hash": "5364106453863571025"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/commands.ts",
+        "hash": "11031723810997510506"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/e2e.ts",
+        "hash": "15928825062325902088"
+      },
+      {
+        "file": "apps/seller-e2e/tsconfig.json",
+        "hash": "6711070650399197251"
+      }
+    ],
+    "helper": [
+      {
+        "file": "libs/helper/.eslintrc.json",
+        "hash": "14921153827776288937"
+      },
+      {
+        "file": "libs/helper/README.md",
+        "hash": "6561655599395775223"
+      },
+      {
+        "file": "libs/helper/jest.config.ts",
+        "hash": "6785068460563447656"
+      },
+      {
+        "file": "libs/helper/package.json",
+        "hash": "15078921444279352419"
+      },
+      {
+        "file": "libs/helper/project.json",
+        "hash": "9122839895041818635"
+      },
+      {
+        "file": "libs/helper/src/index.ts",
+        "hash": "9334818734675068009"
+      },
+      {
+        "file": "libs/helper/src/lib/helper.spec.ts",
+        "hash": "16834787052100655820"
+      },
+      {
+        "file": "libs/helper/src/lib/helper.ts",
+        "hash": "8381229809727732790",
+        "deps": [
+          "npm:algoliasearch"
+        ]
+      },
+      {
+        "file": "libs/helper/src/lib/slice.ts",
+        "hash": "13219804463757291519",
+        "deps": [
+          "npm:@reduxjs/toolkit"
+        ]
+      },
+      {
+        "file": "libs/helper/src/lib/store.ts",
+        "hash": "3536440911446940788",
+        "deps": [
+          "npm:@reduxjs/toolkit"
+        ]
+      },
+      {
+        "file": "libs/helper/tsconfig.json",
+        "hash": "10294729341131714718"
+      },
+      {
+        "file": "libs/helper/tsconfig.lib.json",
+        "hash": "17512648156706774563"
+      },
+      {
+        "file": "libs/helper/tsconfig.spec.json",
+        "hash": "11194536110028348959"
+      }
+    ],
+    "shared-ui": [
+      {
+        "file": "libs/shared/ui/.babelrc",
+        "hash": "15003411175763814189"
+      },
+      {
+        "file": "libs/shared/ui/.eslintrc.json",
+        "hash": "12835607312082306239"
+      },
+      {
+        "file": "libs/shared/ui/README.md",
+        "hash": "11864345613422501252"
+      },
+      {
+        "file": "libs/shared/ui/project.json",
+        "hash": "6334366084644145302"
+      },
+      {
+        "file": "libs/shared/ui/src/components/spinner/spinner.tsx",
+        "hash": "609053728493432428"
+      },
+      {
+        "file": "libs/shared/ui/src/index.ts",
+        "hash": "8093608019134743978"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.spec.tsx",
+        "hash": "10567597340415344903",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.tsx",
+        "hash": "15707474854995787185",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.spec.tsx",
+        "hash": "4168568087996482022",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx",
+        "hash": "8895873466244489753"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.css",
+        "hash": "16928533376388719914"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.module.css",
+        "hash": "16928533376388719914"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.spec.tsx",
+        "hash": "17547350936354274425",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.tsx",
+        "hash": "16542333633867004345",
+        "deps": [
+          "npm:react",
+          "npm:reactjs-popup"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/privacyPolicy/privacyPolacy.tsx",
+        "hash": "13792232332336426851"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/shared-ui.tsx",
+        "hash": "13473101550872957741"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/spinner/spinner.tsx",
+        "hash": "2237402385725707708",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel.tsx",
+        "hash": "16078497920051958977",
+        "deps": [
+          "npm:swiper"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/terms/termsAndConditions.tsx",
+        "hash": "1440755274848262014"
+      },
+      {
+        "file": "libs/shared/ui/tsconfig.json",
+        "hash": "2926369140116110789"
+      },
+      {
+        "file": "libs/shared/ui/tsconfig.lib.json",
+        "hash": "1225381246097103917"
       }
     ],
     "admin-e2e": [

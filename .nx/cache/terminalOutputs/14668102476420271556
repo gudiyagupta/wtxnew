@@ -1,6 +1,6 @@
 npm WARN config global `--global`, `--local` are deprecated. Use `--location=global` instead.
 - [36minfo[39m Creating an optimized production build...
-(node:11272) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(node:14820) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
 (Use `node --trace-deprecation ...` to show where the warning was created)
 - [33mwarn[39m Compiled with warnings
 
@@ -11,12 +11,12 @@ Import trace for requested module:
 ../../node_modules/aws-crt/dist/native/binding.js
 ../../node_modules/aws-crt/dist/native/auth.js
 ../../node_modules/aws-crt/dist/index.js
-../../node_modules/@aws-sdk/client-lex-runtime-v2/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
-../../node_modules/@aws-sdk/client-lex-runtime-v2/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
-../../node_modules/@aws-sdk/client-lex-runtime-v2/dist-cjs/runtimeConfig.js
-../../node_modules/@aws-sdk/client-lex-runtime-v2/dist-cjs/LexRuntimeV2Client.js
-../../node_modules/@aws-sdk/client-lex-runtime-v2/dist-cjs/index.js
-../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexV2Provider.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/runtimeConfig.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/LexRuntimeServiceClient.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/index.js
+../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexProvider.js
 ../../node_modules/@aws-amplify/interactions/lib/index.js
 ../../node_modules/aws-amplify/lib/index.js
 ./app/categories/page.tsx

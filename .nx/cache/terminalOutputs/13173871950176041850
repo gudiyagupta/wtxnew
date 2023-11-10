@@ -1,0 +1,19 @@
+npm WARN config global `--global`, `--local` are deprecated. Use `--location=global` instead.
+- [36minfo[39m Creating an optimized production build...
+uncaughtException [Error: EPERM: operation not permitted, open 'C:\wtx2\wtx\apps\seller\.next\trace'] {
+  errno: -4048,
+  code: 'EPERM',
+  syscall: 'open',
+  path: 'C:\\wtx2\\wtx\\apps\\seller\\.next\\trace'
+}
+[1m[31mError occurred while trying to run the npx next build [39m[22m
+[1m[31mError: Command failed: npx next build [39m[22m
+[1m[31m    at checkExecSyncError (node:child_process:828:11)[39m[22m
+[1m[31m    at execSync (node:child_process:899:15)[39m[22m
+[1m[31m    at C:\wtx2\wtx\node_modules\@nx\next\src\executors\build\build.impl.js:49:42[39m[22m
+[1m[31m    at Generator.next (<anonymous>)[39m[22m
+[1m[31m    at C:\wtx2\wtx\node_modules\tslib\tslib.js:169:75[39m[22m
+[1m[31m    at new Promise (<anonymous>)[39m[22m
+[1m[31m    at Object.__awaiter (C:\wtx2\wtx\node_modules\tslib\tslib.js:165:16)[39m[22m
+[1m[31m    at buildExecutor (C:\wtx2\wtx\node_modules\@nx\next\src\executors\build\build.impl.js:20:20)[39m[22m
+[1m[31m    at C:\wtx2\wtx\node_modules\nx\src\command-line\run\run.js:101:23[39m[22m
