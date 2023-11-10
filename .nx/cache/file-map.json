@@ -966,7 +966,7 @@
       },
       {
         "file": "apps/seller/app/(account)/users/invite/page.tsx",
-        "hash": "13034729072969411901",
+        "hash": "9448509627839357197",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
@@ -1626,7 +1626,7 @@
       },
       {
         "file": "apps/seller/app/(account)/users/edit/[id]/page.tsx",
-        "hash": "11110135261385682514",
+        "hash": "3232101591489528635",
         "deps": [
           "npm:next",
           "npm:react",
