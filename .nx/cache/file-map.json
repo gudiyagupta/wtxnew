@@ -86,6 +86,198 @@
   },
   "nxJsonPlugins": [],
   "projectFileMap": {
+    "shared-ui": [
+      {
+        "file": "libs/shared/ui/.babelrc",
+        "hash": "2946678488919325452"
+      },
+      {
+        "file": "libs/shared/ui/.eslintrc.json",
+        "hash": "15946965712701950674"
+      },
+      {
+        "file": "libs/shared/ui/README.md",
+        "hash": "1173670062938964454"
+      },
+      {
+        "file": "libs/shared/ui/project.json",
+        "hash": "4925797734677642704"
+      },
+      {
+        "file": "libs/shared/ui/src/components/spinner/spinner.tsx",
+        "hash": "14726402917079023"
+      },
+      {
+        "file": "libs/shared/ui/src/index.ts",
+        "hash": "12136441809201320939"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.spec.tsx",
+        "hash": "1025704989900553276",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.tsx",
+        "hash": "3215330106315111469",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.spec.tsx",
+        "hash": "9481400877950555998",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx",
+        "hash": "3694234977592579540"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.css",
+        "hash": "9023761883355855350"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.module.css",
+        "hash": "9023761883355855350"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.spec.tsx",
+        "hash": "11650884768289166783",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/modal/modal.tsx",
+        "hash": "12710138137828567348",
+        "deps": [
+          "npm:react",
+          "npm:reactjs-popup"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/privacyPolicy/privacyPolacy.tsx",
+        "hash": "456596958185517845"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/shared-ui.tsx",
+        "hash": "10244808556076785656"
+      },
+      {
+        "file": "libs/shared/ui/src/lib/spinner/spinner.tsx",
+        "hash": "2793061903412210274",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel.tsx",
+        "hash": "16789335778355033259",
+        "deps": [
+          "npm:swiper"
+        ]
+      },
+      {
+        "file": "libs/shared/ui/src/lib/terms/termsAndConditions.tsx",
+        "hash": "3691102883072885740"
+      },
+      {
+        "file": "libs/shared/ui/tsconfig.json",
+        "hash": "9466653708934095578"
+      },
+      {
+        "file": "libs/shared/ui/tsconfig.lib.json",
+        "hash": "1261950536210511632"
+      }
+    ],
+    "seller-e2e": [
+      {
+        "file": "apps/seller-e2e/.eslintrc.json",
+        "hash": "14060216369337943343"
+      },
+      {
+        "file": "apps/seller-e2e/cypress.config.ts",
+        "hash": "15414076024138857470",
+        "deps": [
+          "npm:cypress",
+          "npm:@nx/cypress"
+        ]
+      },
+      {
+        "file": "apps/seller-e2e/project.json",
+        "hash": "6759771931543772382"
+      },
+      {
+        "file": "apps/seller-e2e/src/e2e/app.cy.ts",
+        "hash": "18045677742170260298"
+      },
+      {
+        "file": "apps/seller-e2e/src/fixtures/example.json",
+        "hash": "11614668686582597233"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/app.po.ts",
+        "hash": "11157016311132186162"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/commands.ts",
+        "hash": "7314691991044890572"
+      },
+      {
+        "file": "apps/seller-e2e/src/support/e2e.ts",
+        "hash": "3666078656922506009"
+      },
+      {
+        "file": "apps/seller-e2e/tsconfig.json",
+        "hash": "1788248097864730386"
+      }
+    ],
+    "buyer-e2e": [
+      {
+        "file": "apps/buyer-e2e/.eslintrc.json",
+        "hash": "14060216369337943343"
+      },
+      {
+        "file": "apps/buyer-e2e/cypress.config.ts",
+        "hash": "15414076024138857470",
+        "deps": [
+          "npm:cypress",
+          "npm:@nx/cypress"
+        ]
+      },
+      {
+        "file": "apps/buyer-e2e/project.json",
+        "hash": "9051946673483072087"
+      },
+      {
+        "file": "apps/buyer-e2e/src/e2e/app.cy.ts",
+        "hash": "8752478959586935339"
+      },
+      {
+        "file": "apps/buyer-e2e/src/fixtures/example.json",
+        "hash": "11614668686582597233"
+      },
+      {
+        "file": "apps/buyer-e2e/src/support/app.po.ts",
+        "hash": "11157016311132186162"
+      },
+      {
+        "file": "apps/buyer-e2e/src/support/commands.ts",
+        "hash": "7314691991044890572"
+      },
+      {
+        "file": "apps/buyer-e2e/src/support/e2e.ts",
+        "hash": "3666078656922506009"
+      },
+      {
+        "file": "apps/buyer-e2e/tsconfig.json",
+        "hash": "1788248097864730386"
+      }
+    ],
     "admin": [
       {
         "file": "apps/admin/.eslintrc.json",
@@ -578,941 +770,6 @@
       },
       {
         "file": "apps/admin/tsconfig.spec.json",
-        "hash": "6922413205408300107"
-      }
-    ],
-    "helper": [
-      {
-        "file": "libs/helper/.eslintrc.json",
-        "hash": "13800677001662881425"
-      },
-      {
-        "file": "libs/helper/README.md",
-        "hash": "584595585147736125"
-      },
-      {
-        "file": "libs/helper/jest.config.ts",
-        "hash": "12081131512412627500"
-      },
-      {
-        "file": "libs/helper/package.json",
-        "hash": "6765747572921714649"
-      },
-      {
-        "file": "libs/helper/project.json",
-        "hash": "9287207433343791701"
-      },
-      {
-        "file": "libs/helper/src/index.ts",
-        "hash": "2944962669499889712"
-      },
-      {
-        "file": "libs/helper/src/lib/helper.spec.ts",
-        "hash": "5977796333841207938"
-      },
-      {
-        "file": "libs/helper/src/lib/helper.ts",
-        "hash": "8624623871016931275",
-        "deps": [
-          "npm:algoliasearch"
-        ]
-      },
-      {
-        "file": "libs/helper/src/lib/slice.ts",
-        "hash": "3171631148567568745",
-        "deps": [
-          "npm:@reduxjs/toolkit"
-        ]
-      },
-      {
-        "file": "libs/helper/src/lib/store.ts",
-        "hash": "14395318413511834395",
-        "deps": [
-          "npm:@reduxjs/toolkit"
-        ]
-      },
-      {
-        "file": "libs/helper/tsconfig.json",
-        "hash": "5840880287502376438"
-      },
-      {
-        "file": "libs/helper/tsconfig.lib.json",
-        "hash": "3632393694954060084"
-      },
-      {
-        "file": "libs/helper/tsconfig.spec.json",
-        "hash": "11550347367511341917"
-      }
-    ],
-    "admin-e2e": [
-      {
-        "file": "apps/admin-e2e/.eslintrc.json",
-        "hash": "14060216369337943343"
-      },
-      {
-        "file": "apps/admin-e2e/cypress.config.ts",
-        "hash": "15414076024138857470",
-        "deps": [
-          "npm:cypress",
-          "npm:@nx/cypress"
-        ]
-      },
-      {
-        "file": "apps/admin-e2e/project.json",
-        "hash": "14848697000311762634"
-      },
-      {
-        "file": "apps/admin-e2e/src/e2e/app.cy.ts",
-        "hash": "16884771756213499868"
-      },
-      {
-        "file": "apps/admin-e2e/src/fixtures/example.json",
-        "hash": "11614668686582597233"
-      },
-      {
-        "file": "apps/admin-e2e/src/support/app.po.ts",
-        "hash": "11157016311132186162"
-      },
-      {
-        "file": "apps/admin-e2e/src/support/commands.ts",
-        "hash": "7314691991044890572"
-      },
-      {
-        "file": "apps/admin-e2e/src/support/e2e.ts",
-        "hash": "3666078656922506009"
-      },
-      {
-        "file": "apps/admin-e2e/tsconfig.json",
-        "hash": "1788248097864730386"
-      }
-    ],
-    "shared-ui": [
-      {
-        "file": "libs/shared/ui/.babelrc",
-        "hash": "2946678488919325452"
-      },
-      {
-        "file": "libs/shared/ui/.eslintrc.json",
-        "hash": "15946965712701950674"
-      },
-      {
-        "file": "libs/shared/ui/README.md",
-        "hash": "1173670062938964454"
-      },
-      {
-        "file": "libs/shared/ui/project.json",
-        "hash": "4925797734677642704"
-      },
-      {
-        "file": "libs/shared/ui/src/components/spinner/spinner.tsx",
-        "hash": "14726402917079023"
-      },
-      {
-        "file": "libs/shared/ui/src/index.ts",
-        "hash": "12136441809201320939"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.spec.tsx",
-        "hash": "1025704989900553276",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-menu/admin-menu.tsx",
-        "hash": "3215330106315111469",
-        "deps": [
-          "npm:next"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.spec.tsx",
-        "hash": "9481400877950555998",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/admin-page-header/admin-page-header.tsx",
-        "hash": "3694234977592579540"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.css",
-        "hash": "9023761883355855350"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.module.css",
-        "hash": "9023761883355855350"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.spec.tsx",
-        "hash": "11650884768289166783",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/modal/modal.tsx",
-        "hash": "12710138137828567348",
-        "deps": [
-          "npm:react",
-          "npm:reactjs-popup"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/privacyPolicy/privacyPolacy.tsx",
-        "hash": "456596958185517845"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/shared-ui.tsx",
-        "hash": "10244808556076785656"
-      },
-      {
-        "file": "libs/shared/ui/src/lib/spinner/spinner.tsx",
-        "hash": "2793061903412210274",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel.tsx",
-        "hash": "16789335778355033259",
-        "deps": [
-          "npm:swiper"
-        ]
-      },
-      {
-        "file": "libs/shared/ui/src/lib/terms/termsAndConditions.tsx",
-        "hash": "3691102883072885740"
-      },
-      {
-        "file": "libs/shared/ui/tsconfig.json",
-        "hash": "9466653708934095578"
-      },
-      {
-        "file": "libs/shared/ui/tsconfig.lib.json",
-        "hash": "1261950536210511632"
-      }
-    ],
-    "seller": [
-      {
-        "file": "apps/seller/.eslintrc.json",
-        "hash": "15674148047398419539"
-      },
-      {
-        "file": "apps/seller/app/advertising/page.tsx",
-        "hash": "751380743505691713",
-        "deps": [
-          "npm:react",
-          "shared-ui"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/customers/page.tsx",
-        "hash": "14686643210786767715",
-        "deps": [
-          "shared-ui"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/dashboard/page.tsx",
-        "hash": "16781460940104715265",
-        "deps": [
-          "shared-ui",
-          "npm:react-redux"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/orders/[id]/page.tsx",
-        "hash": "3636655410884800480",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:src/aws-exports"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/orders/page.tsx",
-        "hash": "14065059290529974099",
-        "deps": [
-          "npm:react",
-          "shared-ui",
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/payments/page.tsx",
-        "hash": "2302422035962386483",
-        "deps": [
-          "shared-ui"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/products/[id]/page.module.css",
-        "hash": "125145030238681982"
-      },
-      {
-        "file": "apps/seller/app/app/products/[id]/page.tsx",
-        "hash": "15973602282772282632",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "admin",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:../../../../../../src/aws-exports"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/products/[id]/update/page.tsx",
-        "hash": "18244576534926736634",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:@aws-amplify/api",
-          "npm:next",
-          "npm:react",
-          "shared-ui"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/products/create/page.tsx",
-        "hash": "12631359441858490699"
-      },
-      {
-        "file": "apps/seller/app/app/products/page.tsx",
-        "hash": "17774755500375551908",
-        "deps": [
-          "shared-ui",
-          "npm:next",
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/profile/page.tsx",
-        "hash": "12533066362407624395",
-        "deps": [
-          "npm:aws-amplify",
-          "npm:@aws-amplify/api",
-          "npm:react",
-          "shared-ui"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/reviews/page.tsx",
-        "hash": "14132457739979758328",
-        "deps": [
-          "shared-ui",
-          "npm:react",
-          "npm:react-bootstrap",
-          "npm:react-star-ratings"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/seller-profile/page.tsx",
-        "hash": "13032563160616163643",
-        "deps": [
-          "npm:react",
-          "npm:aws-amplify",
-          "admin",
-          "npm:react-bootstrap",
-          "npm:@aws-amplify/api",
-          "shared-ui"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/settings/page.tsx",
-        "hash": "6070388212318357137",
-        "deps": [
-          "shared-ui"
-        ]
-      },
-      {
-        "file": "apps/seller/app/app/users/page.tsx",
-        "hash": "15913169080828110866",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/seller/app/auth/sign-in.tsx",
-        "hash": "8886615712125847755",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:@aws-amplify/ui-react",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react-toastify"
-        ]
-      },
-      {
-        "file": "apps/seller/app/auth/signup.tsx",
-        "hash": "9903965575830093935",
-        "deps": [
-          "npm:react",
-          "npm:@aws-amplify/ui-react",
-          "npm:react-toastify",
-          "npm:next",
-          "npm:aws-amplify",
-          "npm:@aws-amplify/api"
-        ]
-      },
-      {
-        "file": "apps/seller/app/business-blogs/page.tsx",
-        "hash": "12885116318989622212"
-      },
-      {
-        "file": "apps/seller/app/create/seller/[id]/page.tsx",
-        "hash": "9505030501665397586",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:@react-google-maps/api",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-number-format",
-          "npm:react-places-autocomplete",
-          "npm:react-toastify"
-        ]
-      },
-      {
-        "file": "apps/seller/app/features/page.tsx",
-        "hash": "9007037110354598627"
-      },
-      {
-        "file": "apps/seller/app/global-buy-global-sell/page.tsx",
-        "hash": "5378002513586596411"
-      },
-      {
-        "file": "apps/seller/app/how-to-sell/page.tsx",
-        "hash": "3451226919501450257"
-      },
-      {
-        "file": "apps/seller/app/industry-reports/page.tsx",
-        "hash": "10285316021412667379"
-      },
-      {
-        "file": "apps/seller/app/international-trade/page.tsx",
-        "hash": "7081554899134659224"
-      },
-      {
-        "file": "apps/seller/app/keywords-trends/page.tsx",
-        "hash": "3715793629305785560"
-      },
-      {
-        "file": "apps/seller/app/kwa/page.tsx",
-        "hash": "12955887984097863907"
-      },
-      {
-        "file": "apps/seller/app/layout.tsx",
-        "hash": "3466289399889249568",
-        "deps": [
-          "helper",
-          "npm:aws-amplify",
-          "npm:react-redux",
-          "npm:src/aws-exports",
-          "npm:react-toastify",
-          "npm:@aws-amplify/ui-react"
-        ]
-      },
-      {
-        "file": "apps/seller/app/learning-center/page.tsx",
-        "hash": "17946367810391220461"
-      },
-      {
-        "file": "apps/seller/app/page.tsx",
-        "hash": "4616223282235808594",
-        "deps": [
-          "npm:react",
-          "npm:react-bootstrap"
-        ]
-      },
-      {
-        "file": "apps/seller/app/pages/free-trail/page.tsx",
-        "hash": "11776389112541516257"
-      },
-      {
-        "file": "apps/seller/app/pages/officialaccountmanager/page.tsx",
-        "hash": "13249294735387811457"
-      },
-      {
-        "file": "apps/seller/app/pages/wtxsupplierapp/page.tsx",
-        "hash": "2387784963169798789"
-      },
-      {
-        "file": "apps/seller/app/play-books/page.tsx",
-        "hash": "2093363824451428280"
-      },
-      {
-        "file": "apps/seller/app/playbooks/page.tsx",
-        "hash": "2093363824451428280"
-      },
-      {
-        "file": "apps/seller/app/pricing/page.tsx",
-        "hash": "13700648866075901287"
-      },
-      {
-        "file": "apps/seller/app/product-showcase/page.tsx",
-        "hash": "2038294727047302441"
-      },
-      {
-        "file": "apps/seller/app/product-trends/page.tsx",
-        "hash": "4666699932439512054"
-      },
-      {
-        "file": "apps/seller/app/rfq/page.tsx",
-        "hash": "3763626904938630892"
-      },
-      {
-        "file": "apps/seller/app/services/page.tsx",
-        "hash": "7710059159018894934"
-      },
-      {
-        "file": "apps/seller/app/signin/page.tsx",
-        "hash": "8550887970170517910",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:@aws-amplify/ui-react",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-redux",
-          "npm:react-toastify",
-          "helper"
-        ]
-      },
-      {
-        "file": "apps/seller/app/signup/page.tsx",
-        "hash": "2303752075492207891",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:@aws-amplify/ui-react",
-          "shared-ui",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-toastify"
-        ]
-      },
-      {
-        "file": "apps/seller/app/solutions/b2b-ecommerce/page.tsx",
-        "hash": "15132676084608935588"
-      },
-      {
-        "file": "apps/seller/app/solutions/international-trade/page.tsx",
-        "hash": "16926900503853360216"
-      },
-      {
-        "file": "apps/seller/app/storefront/page.tsx",
-        "hash": "13474282857163754420"
-      },
-      {
-        "file": "apps/seller/app/stories/page.tsx",
-        "hash": "13252822050182418782"
-      },
-      {
-        "file": "apps/seller/app/verified-supplier/page.tsx",
-        "hash": "1836769409540304010",
-        "deps": [
-          "npm:react",
-          "npm:react-bootstrap"
-        ]
-      },
-      {
-        "file": "apps/seller/app/webinars/page.tsx",
-        "hash": "2675993940111859278"
-      },
-      {
-        "file": "apps/seller/app/wholesale-ecommerce/page.tsx",
-        "hash": "8182210740103032056"
-      },
-      {
-        "file": "apps/seller/app/why/page.tsx",
-        "hash": "17728255527635063553",
-        "deps": [
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/seller/components/admin-layout/admin-layout.spec.tsx",
-        "hash": "14021099579156502047",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/seller/components/admin-layout/admin-layout.tsx",
-        "hash": "17983682915114385700",
-        "deps": [
-          "helper",
-          "npm:aws-amplify",
-          "npm:next",
-          "npm:react",
-          "npm:react-redux"
-        ]
-      },
-      {
-        "file": "apps/seller/components/public-footer/public-footer.spec.tsx",
-        "hash": "8979800576969233602",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/seller/components/public-footer/public-footer.tsx",
-        "hash": "15133860444089845561",
-        "deps": [
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/seller/components/public-header/public-header.spec.tsx",
-        "hash": "13000652389988147168",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/seller/components/public-header/public-header.tsx",
-        "hash": "12624459931263140706",
-        "deps": [
-          "npm:next"
-        ]
-      },
-      {
-        "file": "apps/seller/components/public-layout/public-layout.spec.tsx",
-        "hash": "13672504870010143783",
-        "deps": [
-          "npm:@testing-library/react"
-        ]
-      },
-      {
-        "file": "apps/seller/components/public-layout/public-layout.tsx",
-        "hash": "1067637320149078",
-        "deps": [
-          "npm:react-toastify"
-        ]
-      },
-      {
-        "file": "apps/seller/components/slider-layout/slider-layout.tsx",
-        "hash": "13996417646842340107",
-        "deps": [
-          "npm:react"
-        ]
-      },
-      {
-        "file": "apps/seller/data/admin_menu.json",
-        "hash": "12108907577368764768"
-      },
-      {
-        "file": "apps/seller/data/adv-1.json",
-        "hash": "11147261557629118108"
-      },
-      {
-        "file": "apps/seller/data/footer.json",
-        "hash": "13823676545606105789"
-      },
-      {
-        "file": "apps/seller/data/header.json",
-        "hash": "8045315614932025339"
-      },
-      {
-        "file": "apps/seller/data/sliderData.json",
-        "hash": "12443071944569728651"
-      },
-      {
-        "file": "apps/seller/data/verifiedSupplierData.json",
-        "hash": "12671000687365516612"
-      },
-      {
-        "file": "apps/seller/index.d.ts",
-        "hash": "5498222895072842432"
-      },
-      {
-        "file": "apps/seller/jest.config.ts",
-        "hash": "6563042976113358743"
-      },
-      {
-        "file": "apps/seller/next-env.d.ts",
-        "hash": "5909181270615354023"
-      },
-      {
-        "file": "apps/seller/next.config.js",
-        "hash": "4080162476201212392",
-        "deps": [
-          "npm:@nx/next"
-        ]
-      },
-      {
-        "file": "apps/seller/package.json",
-        "hash": "13733607449031736023",
-        "deps": [
-          "npm:@aws-amplify/api",
-          "npm:@aws-amplify/ui-react",
-          "npm:@nx/next",
-          "npm:@reduxjs/toolkit",
-          "npm:algoliasearch",
-          "npm:aws-amplify",
-          "npm:moment",
-          "npm:next",
-          "npm:react",
-          "npm:react-bootstrap",
-          "npm:react-dom",
-          "npm:react-redux",
-          "npm:react-star-ratings",
-          "npm:react-toastify",
-          "npm:typescript"
-        ]
-      },
-      {
-        "file": "apps/seller/project.json",
-        "hash": "15677380830303010502"
-      },
-      {
-        "file": "apps/seller/public/.gitkeep",
-        "hash": "3244421341483603138"
-      },
-      {
-        "file": "apps/seller/public/css/custom.css",
-        "hash": "10036903381376748624"
-      },
-      {
-        "file": "apps/seller/public/css/custom.old.css",
-        "hash": "17956665106455034985"
-      },
-      {
-        "file": "apps/seller/public/css/feather-icons.css",
-        "hash": "343250726898064215"
-      },
-      {
-        "file": "apps/seller/public/css/theme.min.css",
-        "hash": "13769540232304882734"
-      },
-      {
-        "file": "apps/seller/public/favicon.ico",
-        "hash": "9303420814833116677"
-      },
-      {
-        "file": "apps/seller/public/favicon.png",
-        "hash": "239919464852658509"
-      },
-      {
-        "file": "apps/seller/public/fonts/feather-icons.woff",
-        "hash": "2730271182029528635"
-      },
-      {
-        "file": "apps/seller/public/img/QRCode-Android.png",
-        "hash": "3296936895418788602"
-      },
-      {
-        "file": "apps/seller/public/img/QRCode-Apple.png",
-        "hash": "2282130796002807908"
-      },
-      {
-        "file": "apps/seller/public/img/adv-1.jpg",
-        "hash": "14683766653849763120"
-      },
-      {
-        "file": "apps/seller/public/img/adv-2.jpg",
-        "hash": "898155960266544261"
-      },
-      {
-        "file": "apps/seller/public/img/adv-3.jpg",
-        "hash": "7260854436764839302"
-      },
-      {
-        "file": "apps/seller/public/img/android.jpg",
-        "hash": "4622359515725620277"
-      },
-      {
-        "file": "apps/seller/public/img/avatar-1.jpg",
-        "hash": "6002808834289179244"
-      },
-      {
-        "file": "apps/seller/public/img/b2b-3.png",
-        "hash": "2820832990591917489"
-      },
-      {
-        "file": "apps/seller/public/img/b2b-4.png",
-        "hash": "9792076405916087111"
-      },
-      {
-        "file": "apps/seller/public/img/b2b-card-1.jpg",
-        "hash": "16355646471718027591"
-      },
-      {
-        "file": "apps/seller/public/img/b2b-card-2.jpg",
-        "hash": "5561091839054467729"
-      },
-      {
-        "file": "apps/seller/public/img/b2b-card-3.jpg",
-        "hash": "1237941546085430390"
-      },
-      {
-        "file": "apps/seller/public/img/b2b.jpg",
-        "hash": "8846076673915340002"
-      },
-      {
-        "file": "apps/seller/public/img/background.png",
-        "hash": "10805432211592082419"
-      },
-      {
-        "file": "apps/seller/public/img/feactures-1.jpg",
-        "hash": "2386447881058841725"
-      },
-      {
-        "file": "apps/seller/public/img/how-to-sell.png",
-        "hash": "14370899283391461778"
-      },
-      {
-        "file": "apps/seller/public/img/industry-report-1.png",
-        "hash": "12578565620898911821"
-      },
-      {
-        "file": "apps/seller/public/img/industry-reports-2.png",
-        "hash": "9397930560072340805"
-      },
-      {
-        "file": "apps/seller/public/img/invest.jpg",
-        "hash": "6320477960194269678"
-      },
-      {
-        "file": "apps/seller/public/img/ios.jpg",
-        "hash": "13416810682273950012"
-      },
-      {
-        "file": "apps/seller/public/img/logo.png",
-        "hash": "14728023825187141649"
-      },
-      {
-        "file": "apps/seller/public/img/network.png",
-        "hash": "17416622139539327005"
-      },
-      {
-        "file": "apps/seller/public/img/officialaccountmanager-1.jpg",
-        "hash": "4576787261340719440"
-      },
-      {
-        "file": "apps/seller/public/img/officialaccountmanager-2.jpg",
-        "hash": "12914162570098403441"
-      },
-      {
-        "file": "apps/seller/public/img/officialaccountmanager-3.jpg",
-        "hash": "4546113496900459161"
-      },
-      {
-        "file": "apps/seller/public/img/officialaccountmanager-4.jpg",
-        "hash": "8310584422864527215"
-      },
-      {
-        "file": "apps/seller/public/img/officialaccountmanager-5.jpg",
-        "hash": "13236692273825220307"
-      },
-      {
-        "file": "apps/seller/public/img/pricingSvg.png",
-        "hash": "15830525044781540989"
-      },
-      {
-        "file": "apps/seller/public/img/profile.svg",
-        "hash": "7560865627258717244"
-      },
-      {
-        "file": "apps/seller/public/img/rfq-1.jpg",
-        "hash": "14486086944332604953"
-      },
-      {
-        "file": "apps/seller/public/img/rfq-2.jpg",
-        "hash": "13654392988437429726"
-      },
-      {
-        "file": "apps/seller/public/img/trades-incr.png",
-        "hash": "1174518733288536302"
-      },
-      {
-        "file": "apps/seller/public/img/vegetables.jpg",
-        "hash": "1360082917209206376"
-      },
-      {
-        "file": "apps/seller/public/img/verified-stories-1.jpg",
-        "hash": "13464323741902094242"
-      },
-      {
-        "file": "apps/seller/public/img/verified-stories-2.jpg",
-        "hash": "1677885460233652785"
-      },
-      {
-        "file": "apps/seller/public/img/verified-stories-3.jpg",
-        "hash": "15043255434007130045"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-1.jpg",
-        "hash": "7642985423008140784"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-2.jpg",
-        "hash": "17292987379098275746"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-4.jpg",
-        "hash": "5885192086679463216"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-5.jpg",
-        "hash": "15265987163123562316"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-6.jpg",
-        "hash": "9201105482993177938"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-banner.jpg",
-        "hash": "2298204336047700797"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-video-image.jpg",
-        "hash": "13123487326076079635"
-      },
-      {
-        "file": "apps/seller/public/img/verified-supplier-video.mp4",
-        "hash": "6597780011647373062"
-      },
-      {
-        "file": "apps/seller/public/img/webinar-1.jpg",
-        "hash": "10853657361928726779"
-      },
-      {
-        "file": "apps/seller/public/img/webinar-video.png",
-        "hash": "16076895149520255455"
-      },
-      {
-        "file": "apps/seller/public/img/why.jpg",
-        "hash": "2266927650709557659"
-      },
-      {
-        "file": "apps/seller/public/img/wtx-supplier-1.png",
-        "hash": "15850920887966452292"
-      },
-      {
-        "file": "apps/seller/public/img/wtx-supplier-2.jpg",
-        "hash": "6511234579094613734"
-      },
-      {
-        "file": "apps/seller/public/img/wtx-supplier-3.jpg",
-        "hash": "4183600823769203123"
-      },
-      {
-        "file": "apps/seller/public/img/wtx-supplier-4.jpg",
-        "hash": "1957544520096484332"
-      },
-      {
-        "file": "apps/seller/tsconfig.json",
-        "hash": "11082913650325617239"
-      },
-      {
-        "file": "apps/seller/tsconfig.spec.json",
         "hash": "6922413205408300107"
       }
     ],
@@ -2381,13 +1638,13 @@
         "hash": "6922413205408300107"
       }
     ],
-    "buyer-e2e": [
+    "admin-e2e": [
       {
-        "file": "apps/buyer-e2e/.eslintrc.json",
+        "file": "apps/admin-e2e/.eslintrc.json",
         "hash": "14060216369337943343"
       },
       {
-        "file": "apps/buyer-e2e/cypress.config.ts",
+        "file": "apps/admin-e2e/cypress.config.ts",
         "hash": "15414076024138857470",
         "deps": [
           "npm:cypress",
@@ -2395,74 +1652,817 @@
         ]
       },
       {
-        "file": "apps/buyer-e2e/project.json",
-        "hash": "9051946673483072087"
+        "file": "apps/admin-e2e/project.json",
+        "hash": "14848697000311762634"
       },
       {
-        "file": "apps/buyer-e2e/src/e2e/app.cy.ts",
-        "hash": "8752478959586935339"
+        "file": "apps/admin-e2e/src/e2e/app.cy.ts",
+        "hash": "16884771756213499868"
       },
       {
-        "file": "apps/buyer-e2e/src/fixtures/example.json",
+        "file": "apps/admin-e2e/src/fixtures/example.json",
         "hash": "11614668686582597233"
       },
       {
-        "file": "apps/buyer-e2e/src/support/app.po.ts",
+        "file": "apps/admin-e2e/src/support/app.po.ts",
         "hash": "11157016311132186162"
       },
       {
-        "file": "apps/buyer-e2e/src/support/commands.ts",
+        "file": "apps/admin-e2e/src/support/commands.ts",
         "hash": "7314691991044890572"
       },
       {
-        "file": "apps/buyer-e2e/src/support/e2e.ts",
+        "file": "apps/admin-e2e/src/support/e2e.ts",
         "hash": "3666078656922506009"
       },
       {
-        "file": "apps/buyer-e2e/tsconfig.json",
+        "file": "apps/admin-e2e/tsconfig.json",
         "hash": "1788248097864730386"
       }
     ],
-    "seller-e2e": [
+    "helper": [
       {
-        "file": "apps/seller-e2e/.eslintrc.json",
-        "hash": "14060216369337943343"
+        "file": "libs/helper/.eslintrc.json",
+        "hash": "13800677001662881425"
       },
       {
-        "file": "apps/seller-e2e/cypress.config.ts",
-        "hash": "15414076024138857470",
+        "file": "libs/helper/README.md",
+        "hash": "584595585147736125"
+      },
+      {
+        "file": "libs/helper/jest.config.ts",
+        "hash": "12081131512412627500"
+      },
+      {
+        "file": "libs/helper/package.json",
+        "hash": "6765747572921714649"
+      },
+      {
+        "file": "libs/helper/project.json",
+        "hash": "9287207433343791701"
+      },
+      {
+        "file": "libs/helper/src/index.ts",
+        "hash": "2944962669499889712"
+      },
+      {
+        "file": "libs/helper/src/lib/helper.spec.ts",
+        "hash": "5977796333841207938"
+      },
+      {
+        "file": "libs/helper/src/lib/helper.ts",
+        "hash": "8624623871016931275",
         "deps": [
-          "npm:cypress",
-          "npm:@nx/cypress"
+          "npm:algoliasearch"
         ]
       },
       {
-        "file": "apps/seller-e2e/project.json",
-        "hash": "6759771931543772382"
+        "file": "libs/helper/src/lib/slice.ts",
+        "hash": "3171631148567568745",
+        "deps": [
+          "npm:@reduxjs/toolkit"
+        ]
       },
       {
-        "file": "apps/seller-e2e/src/e2e/app.cy.ts",
-        "hash": "18045677742170260298"
+        "file": "libs/helper/src/lib/store.ts",
+        "hash": "14395318413511834395",
+        "deps": [
+          "npm:@reduxjs/toolkit"
+        ]
       },
       {
-        "file": "apps/seller-e2e/src/fixtures/example.json",
-        "hash": "11614668686582597233"
+        "file": "libs/helper/tsconfig.json",
+        "hash": "5840880287502376438"
       },
       {
-        "file": "apps/seller-e2e/src/support/app.po.ts",
-        "hash": "11157016311132186162"
+        "file": "libs/helper/tsconfig.lib.json",
+        "hash": "3632393694954060084"
       },
       {
-        "file": "apps/seller-e2e/src/support/commands.ts",
-        "hash": "7314691991044890572"
+        "file": "libs/helper/tsconfig.spec.json",
+        "hash": "11550347367511341917"
+      }
+    ],
+    "seller": [
+      {
+        "file": "apps/seller/.eslintrc.json",
+        "hash": "15674148047398419539"
       },
       {
-        "file": "apps/seller-e2e/src/support/e2e.ts",
-        "hash": "3666078656922506009"
+        "file": "apps/seller/app/advertising/page.tsx",
+        "hash": "751380743505691713",
+        "deps": [
+          "npm:react",
+          "shared-ui"
+        ]
       },
       {
-        "file": "apps/seller-e2e/tsconfig.json",
-        "hash": "1788248097864730386"
+        "file": "apps/seller/app/app/customers/page.tsx",
+        "hash": "14686643210786767715",
+        "deps": [
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/dashboard/page.tsx",
+        "hash": "16781460940104715265",
+        "deps": [
+          "shared-ui",
+          "npm:react-redux"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/orders/[id]/page.tsx",
+        "hash": "3636655410884800480",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:src/aws-exports"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/orders/page.tsx",
+        "hash": "14065059290529974099",
+        "deps": [
+          "npm:react",
+          "shared-ui",
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/payments/page.tsx",
+        "hash": "2302422035962386483",
+        "deps": [
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/products/[id]/page.module.css",
+        "hash": "125145030238681982"
+      },
+      {
+        "file": "apps/seller/app/app/products/[id]/page.tsx",
+        "hash": "15973602282772282632",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "admin",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:../../../../../../src/aws-exports"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/products/[id]/update/page.tsx",
+        "hash": "18244576534926736634",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:@aws-amplify/api",
+          "npm:next",
+          "npm:react",
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/products/create/page.tsx",
+        "hash": "12631359441858490699"
+      },
+      {
+        "file": "apps/seller/app/app/products/page.tsx",
+        "hash": "17774755500375551908",
+        "deps": [
+          "shared-ui",
+          "npm:next",
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/profile/page.tsx",
+        "hash": "12533066362407624395",
+        "deps": [
+          "npm:aws-amplify",
+          "npm:@aws-amplify/api",
+          "npm:react",
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/reviews/page.tsx",
+        "hash": "14132457739979758328",
+        "deps": [
+          "shared-ui",
+          "npm:react",
+          "npm:react-bootstrap",
+          "npm:react-star-ratings"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/seller-profile/page.tsx",
+        "hash": "13032563160616163643",
+        "deps": [
+          "npm:react",
+          "npm:aws-amplify",
+          "admin",
+          "npm:react-bootstrap",
+          "npm:@aws-amplify/api",
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/settings/page.tsx",
+        "hash": "6070388212318357137",
+        "deps": [
+          "shared-ui"
+        ]
+      },
+      {
+        "file": "apps/seller/app/app/users/page.tsx",
+        "hash": "15913169080828110866",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/seller/app/auth/sign-in.tsx",
+        "hash": "8886615712125847755",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:@aws-amplify/ui-react",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react-toastify"
+        ]
+      },
+      {
+        "file": "apps/seller/app/auth/signup.tsx",
+        "hash": "9903965575830093935",
+        "deps": [
+          "npm:react",
+          "npm:@aws-amplify/ui-react",
+          "npm:react-toastify",
+          "npm:next",
+          "npm:aws-amplify",
+          "npm:@aws-amplify/api"
+        ]
+      },
+      {
+        "file": "apps/seller/app/business-blogs/page.tsx",
+        "hash": "12885116318989622212"
+      },
+      {
+        "file": "apps/seller/app/create/seller/[id]/page.tsx",
+        "hash": "9505030501665397586",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:@react-google-maps/api",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-number-format",
+          "npm:react-places-autocomplete",
+          "npm:react-toastify"
+        ]
+      },
+      {
+        "file": "apps/seller/app/features/page.tsx",
+        "hash": "9007037110354598627"
+      },
+      {
+        "file": "apps/seller/app/global-buy-global-sell/page.tsx",
+        "hash": "5378002513586596411"
+      },
+      {
+        "file": "apps/seller/app/how-to-sell/page.tsx",
+        "hash": "3451226919501450257"
+      },
+      {
+        "file": "apps/seller/app/industry-reports/page.tsx",
+        "hash": "10285316021412667379"
+      },
+      {
+        "file": "apps/seller/app/international-trade/page.tsx",
+        "hash": "7081554899134659224"
+      },
+      {
+        "file": "apps/seller/app/keywords-trends/page.tsx",
+        "hash": "3715793629305785560"
+      },
+      {
+        "file": "apps/seller/app/kwa/page.tsx",
+        "hash": "12955887984097863907"
+      },
+      {
+        "file": "apps/seller/app/layout.tsx",
+        "hash": "3466289399889249568",
+        "deps": [
+          "helper",
+          "npm:aws-amplify",
+          "npm:react-redux",
+          "npm:src/aws-exports",
+          "npm:react-toastify",
+          "npm:@aws-amplify/ui-react"
+        ]
+      },
+      {
+        "file": "apps/seller/app/learning-center/page.tsx",
+        "hash": "17946367810391220461"
+      },
+      {
+        "file": "apps/seller/app/page.tsx",
+        "hash": "4616223282235808594",
+        "deps": [
+          "npm:react",
+          "npm:react-bootstrap"
+        ]
+      },
+      {
+        "file": "apps/seller/app/pages/free-trail/page.tsx",
+        "hash": "11776389112541516257"
+      },
+      {
+        "file": "apps/seller/app/pages/officialaccountmanager/page.tsx",
+        "hash": "13249294735387811457"
+      },
+      {
+        "file": "apps/seller/app/pages/wtxsupplierapp/page.tsx",
+        "hash": "2387784963169798789"
+      },
+      {
+        "file": "apps/seller/app/play-books/page.tsx",
+        "hash": "2093363824451428280"
+      },
+      {
+        "file": "apps/seller/app/playbooks/page.tsx",
+        "hash": "2093363824451428280"
+      },
+      {
+        "file": "apps/seller/app/pricing/page.tsx",
+        "hash": "13700648866075901287"
+      },
+      {
+        "file": "apps/seller/app/product-showcase/page.tsx",
+        "hash": "2038294727047302441"
+      },
+      {
+        "file": "apps/seller/app/product-trends/page.tsx",
+        "hash": "4666699932439512054"
+      },
+      {
+        "file": "apps/seller/app/rfq/page.tsx",
+        "hash": "3763626904938630892"
+      },
+      {
+        "file": "apps/seller/app/services/page.tsx",
+        "hash": "7710059159018894934"
+      },
+      {
+        "file": "apps/seller/app/signin/page.tsx",
+        "hash": "8550887970170517910",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:@aws-amplify/ui-react",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-redux",
+          "npm:react-toastify",
+          "helper"
+        ]
+      },
+      {
+        "file": "apps/seller/app/signup/page.tsx",
+        "hash": "2303752075492207891",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:@aws-amplify/ui-react",
+          "shared-ui",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-toastify"
+        ]
+      },
+      {
+        "file": "apps/seller/app/solutions/b2b-ecommerce/page.tsx",
+        "hash": "15132676084608935588"
+      },
+      {
+        "file": "apps/seller/app/solutions/international-trade/page.tsx",
+        "hash": "16926900503853360216"
+      },
+      {
+        "file": "apps/seller/app/storefront/page.tsx",
+        "hash": "13474282857163754420"
+      },
+      {
+        "file": "apps/seller/app/stories/page.tsx",
+        "hash": "13252822050182418782"
+      },
+      {
+        "file": "apps/seller/app/verified-supplier/page.tsx",
+        "hash": "1836769409540304010",
+        "deps": [
+          "npm:react",
+          "npm:react-bootstrap"
+        ]
+      },
+      {
+        "file": "apps/seller/app/webinars/page.tsx",
+        "hash": "2675993940111859278"
+      },
+      {
+        "file": "apps/seller/app/wholesale-ecommerce/page.tsx",
+        "hash": "8182210740103032056"
+      },
+      {
+        "file": "apps/seller/app/why/page.tsx",
+        "hash": "17728255527635063553",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/seller/components/admin-layout/admin-layout.spec.tsx",
+        "hash": "14021099579156502047",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/seller/components/admin-layout/admin-layout.tsx",
+        "hash": "17983682915114385700",
+        "deps": [
+          "helper",
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react",
+          "npm:react-redux"
+        ]
+      },
+      {
+        "file": "apps/seller/components/public-footer/public-footer.spec.tsx",
+        "hash": "8979800576969233602",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/seller/components/public-footer/public-footer.tsx",
+        "hash": "15133860444089845561",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/seller/components/public-header/public-header.spec.tsx",
+        "hash": "13000652389988147168",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/seller/components/public-header/public-header.tsx",
+        "hash": "12624459931263140706",
+        "deps": [
+          "npm:next"
+        ]
+      },
+      {
+        "file": "apps/seller/components/public-layout/public-layout.spec.tsx",
+        "hash": "13672504870010143783",
+        "deps": [
+          "npm:@testing-library/react"
+        ]
+      },
+      {
+        "file": "apps/seller/components/public-layout/public-layout.tsx",
+        "hash": "1067637320149078",
+        "deps": [
+          "npm:react-toastify"
+        ]
+      },
+      {
+        "file": "apps/seller/components/slider-layout/slider-layout.tsx",
+        "hash": "13996417646842340107",
+        "deps": [
+          "npm:react"
+        ]
+      },
+      {
+        "file": "apps/seller/data/admin_menu.json",
+        "hash": "12108907577368764768"
+      },
+      {
+        "file": "apps/seller/data/adv-1.json",
+        "hash": "11147261557629118108"
+      },
+      {
+        "file": "apps/seller/data/footer.json",
+        "hash": "13823676545606105789"
+      },
+      {
+        "file": "apps/seller/data/header.json",
+        "hash": "8045315614932025339"
+      },
+      {
+        "file": "apps/seller/data/sliderData.json",
+        "hash": "12443071944569728651"
+      },
+      {
+        "file": "apps/seller/data/verifiedSupplierData.json",
+        "hash": "12671000687365516612"
+      },
+      {
+        "file": "apps/seller/index.d.ts",
+        "hash": "5498222895072842432"
+      },
+      {
+        "file": "apps/seller/jest.config.ts",
+        "hash": "6563042976113358743"
+      },
+      {
+        "file": "apps/seller/next-env.d.ts",
+        "hash": "5909181270615354023"
+      },
+      {
+        "file": "apps/seller/next.config.js",
+        "hash": "4080162476201212392",
+        "deps": [
+          "npm:@nx/next"
+        ]
+      },
+      {
+        "file": "apps/seller/package.json",
+        "hash": "13733607449031736023",
+        "deps": [
+          "npm:@aws-amplify/api",
+          "npm:@aws-amplify/ui-react",
+          "npm:@nx/next",
+          "npm:@reduxjs/toolkit",
+          "npm:algoliasearch",
+          "npm:aws-amplify",
+          "npm:moment",
+          "npm:next",
+          "npm:react",
+          "npm:react-bootstrap",
+          "npm:react-dom",
+          "npm:react-redux",
+          "npm:react-star-ratings",
+          "npm:react-toastify",
+          "npm:typescript"
+        ]
+      },
+      {
+        "file": "apps/seller/project.json",
+        "hash": "15677380830303010502"
+      },
+      {
+        "file": "apps/seller/public/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "apps/seller/public/css/custom.css",
+        "hash": "10036903381376748624"
+      },
+      {
+        "file": "apps/seller/public/css/custom.old.css",
+        "hash": "17956665106455034985"
+      },
+      {
+        "file": "apps/seller/public/css/feather-icons.css",
+        "hash": "343250726898064215"
+      },
+      {
+        "file": "apps/seller/public/css/theme.min.css",
+        "hash": "13769540232304882734"
+      },
+      {
+        "file": "apps/seller/public/favicon.ico",
+        "hash": "9303420814833116677"
+      },
+      {
+        "file": "apps/seller/public/favicon.png",
+        "hash": "239919464852658509"
+      },
+      {
+        "file": "apps/seller/public/fonts/feather-icons.woff",
+        "hash": "2730271182029528635"
+      },
+      {
+        "file": "apps/seller/public/img/QRCode-Android.png",
+        "hash": "3296936895418788602"
+      },
+      {
+        "file": "apps/seller/public/img/QRCode-Apple.png",
+        "hash": "2282130796002807908"
+      },
+      {
+        "file": "apps/seller/public/img/adv-1.jpg",
+        "hash": "14683766653849763120"
+      },
+      {
+        "file": "apps/seller/public/img/adv-2.jpg",
+        "hash": "898155960266544261"
+      },
+      {
+        "file": "apps/seller/public/img/adv-3.jpg",
+        "hash": "7260854436764839302"
+      },
+      {
+        "file": "apps/seller/public/img/android.jpg",
+        "hash": "4622359515725620277"
+      },
+      {
+        "file": "apps/seller/public/img/avatar-1.jpg",
+        "hash": "6002808834289179244"
+      },
+      {
+        "file": "apps/seller/public/img/b2b-3.png",
+        "hash": "2820832990591917489"
+      },
+      {
+        "file": "apps/seller/public/img/b2b-4.png",
+        "hash": "9792076405916087111"
+      },
+      {
+        "file": "apps/seller/public/img/b2b-card-1.jpg",
+        "hash": "16355646471718027591"
+      },
+      {
+        "file": "apps/seller/public/img/b2b-card-2.jpg",
+        "hash": "5561091839054467729"
+      },
+      {
+        "file": "apps/seller/public/img/b2b-card-3.jpg",
+        "hash": "1237941546085430390"
+      },
+      {
+        "file": "apps/seller/public/img/b2b.jpg",
+        "hash": "8846076673915340002"
+      },
+      {
+        "file": "apps/seller/public/img/background.png",
+        "hash": "10805432211592082419"
+      },
+      {
+        "file": "apps/seller/public/img/feactures-1.jpg",
+        "hash": "2386447881058841725"
+      },
+      {
+        "file": "apps/seller/public/img/how-to-sell.png",
+        "hash": "14370899283391461778"
+      },
+      {
+        "file": "apps/seller/public/img/industry-report-1.png",
+        "hash": "12578565620898911821"
+      },
+      {
+        "file": "apps/seller/public/img/industry-reports-2.png",
+        "hash": "9397930560072340805"
+      },
+      {
+        "file": "apps/seller/public/img/invest.jpg",
+        "hash": "6320477960194269678"
+      },
+      {
+        "file": "apps/seller/public/img/ios.jpg",
+        "hash": "13416810682273950012"
+      },
+      {
+        "file": "apps/seller/public/img/logo.png",
+        "hash": "14728023825187141649"
+      },
+      {
+        "file": "apps/seller/public/img/network.png",
+        "hash": "17416622139539327005"
+      },
+      {
+        "file": "apps/seller/public/img/officialaccountmanager-1.jpg",
+        "hash": "4576787261340719440"
+      },
+      {
+        "file": "apps/seller/public/img/officialaccountmanager-2.jpg",
+        "hash": "12914162570098403441"
+      },
+      {
+        "file": "apps/seller/public/img/officialaccountmanager-3.jpg",
+        "hash": "4546113496900459161"
+      },
+      {
+        "file": "apps/seller/public/img/officialaccountmanager-4.jpg",
+        "hash": "8310584422864527215"
+      },
+      {
+        "file": "apps/seller/public/img/officialaccountmanager-5.jpg",
+        "hash": "13236692273825220307"
+      },
+      {
+        "file": "apps/seller/public/img/pricingSvg.png",
+        "hash": "15830525044781540989"
+      },
+      {
+        "file": "apps/seller/public/img/profile.svg",
+        "hash": "7560865627258717244"
+      },
+      {
+        "file": "apps/seller/public/img/rfq-1.jpg",
+        "hash": "14486086944332604953"
+      },
+      {
+        "file": "apps/seller/public/img/rfq-2.jpg",
+        "hash": "13654392988437429726"
+      },
+      {
+        "file": "apps/seller/public/img/trades-incr.png",
+        "hash": "1174518733288536302"
+      },
+      {
+        "file": "apps/seller/public/img/vegetables.jpg",
+        "hash": "1360082917209206376"
+      },
+      {
+        "file": "apps/seller/public/img/verified-stories-1.jpg",
+        "hash": "13464323741902094242"
+      },
+      {
+        "file": "apps/seller/public/img/verified-stories-2.jpg",
+        "hash": "1677885460233652785"
+      },
+      {
+        "file": "apps/seller/public/img/verified-stories-3.jpg",
+        "hash": "15043255434007130045"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-1.jpg",
+        "hash": "7642985423008140784"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-2.jpg",
+        "hash": "17292987379098275746"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-4.jpg",
+        "hash": "5885192086679463216"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-5.jpg",
+        "hash": "15265987163123562316"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-6.jpg",
+        "hash": "9201105482993177938"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-banner.jpg",
+        "hash": "2298204336047700797"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-video-image.jpg",
+        "hash": "13123487326076079635"
+      },
+      {
+        "file": "apps/seller/public/img/verified-supplier-video.mp4",
+        "hash": "6597780011647373062"
+      },
+      {
+        "file": "apps/seller/public/img/webinar-1.jpg",
+        "hash": "10853657361928726779"
+      },
+      {
+        "file": "apps/seller/public/img/webinar-video.png",
+        "hash": "16076895149520255455"
+      },
+      {
+        "file": "apps/seller/public/img/why.jpg",
+        "hash": "2266927650709557659"
+      },
+      {
+        "file": "apps/seller/public/img/wtx-supplier-1.png",
+        "hash": "15850920887966452292"
+      },
+      {
+        "file": "apps/seller/public/img/wtx-supplier-2.jpg",
+        "hash": "6511234579094613734"
+      },
+      {
+        "file": "apps/seller/public/img/wtx-supplier-3.jpg",
+        "hash": "4183600823769203123"
+      },
+      {
+        "file": "apps/seller/public/img/wtx-supplier-4.jpg",
+        "hash": "1957544520096484332"
+      },
+      {
+        "file": "apps/seller/tsconfig.json",
+        "hash": "11082913650325617239"
+      },
+      {
+        "file": "apps/seller/tsconfig.spec.json",
+        "hash": "6922413205408300107"
       }
     ]
   }
