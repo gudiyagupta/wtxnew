@@ -1,9 +1,24 @@
 "use client"
 import { useGlobalContext } from "apps/buyer/app/Context/store";
+import { Auth } from "aws-amplify";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 const HeaderCartCounter = () => {
     const { cartItems } = useGlobalContext();
-    
+    const [user, setUser] = useState<any>(null);
+
+    useEffect(() => {
+        handleGetUser();
+    }, []);
+
+    const handleGetUser = async () => {
+        try {
+            const currentUser = await Auth.currentAuthenticatedUser();
+            setUser(currentUser?.attributes);
+        } catch (error) {
+            console.error("Error fetching user: ", error);
+        }
+    };
 
     return (
         <>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Auth } from "aws-amplify";
 import { createContext, useContext, Dispatch, SetStateAction, useState, useEffect } from "react";
 import toast from "react-hot-toast";
 
@@ -9,6 +10,7 @@ interface ContextProps {
     handleDecrement: (index: number) => void;
     handleRemove: (index: number) => void;
     cartItems: any[];
+    user: any | null;
 }
 
 const GlobalContext = createContext<ContextProps>({
@@ -16,21 +18,37 @@ const GlobalContext = createContext<ContextProps>({
     handleIncrement: (index: number) => { },
     handleDecrement: (index: number) => { },
     handleRemove: (index: number) => { },
-    cartItems: []
+    cartItems: [],
+    user: null,
 })
 interface GlobalContextProviderProps {
     children: React.ReactNode;
 }
 
 export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
+    const [user, setUser] = useState<any | null>(null);
     const [cartItems, setCartItems] = useState<any[]>([]);
     const [key, setKey] = useState(0);
 
+   
     useEffect(() => {
         // Get existing cart items from local storage when the component mounts
         const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
         setCartItems(existingCartItems);
+
+        // Get user information
+        handleGetUser()
     }, [key]);
+
+    const handleGetUser = async () => {
+        try {
+            const currentUser = await Auth.currentAuthenticatedUser();
+            setUser(currentUser?.attributes);
+        } catch (error) {
+            console.error("Error fetching user: ", error);
+        }
+    };
+
 
     const handleAddToCart = (prod: any, count: number) => {
 
@@ -71,6 +89,8 @@ export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
        
     };
 
+    
+
     const handleIncrement = (index: number) => {
         // Increment the quantity of the item at the specified index
         const updatedCartItems = [...cartItems];
@@ -104,7 +124,7 @@ export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
     };
 
     return (
-        <GlobalContext.Provider value={{ handleAddToCart, cartItems, handleIncrement, handleDecrement, handleRemove  }}>
+        <GlobalContext.Provider value={{ handleAddToCart, cartItems, handleIncrement, handleDecrement, handleRemove, user   }}>
             {props?.children}
         </GlobalContext.Provider>
     )

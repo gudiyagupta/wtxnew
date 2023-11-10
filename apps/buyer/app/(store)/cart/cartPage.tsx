@@ -10,17 +10,17 @@ function CartPage() {
     const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
     const [spinner, showSpinner] = useState<boolean>(false)
 
-    console.log(cartItems, "cartItems");
-    
+    console.log(user, "user");    
 
     useEffect(() => {
         handleGetUser();
     }, []);
 
     const handleGetUser = async () => {
+      showSpinner(true)
         try {
             const currentUser = await Auth.currentAuthenticatedUser();
-            setUser(currentUser.attributes);
+            setUser(currentUser?.attributes);
             showSpinner(false)
         } catch (error) {
             console.error("Error fetching user: ", error);

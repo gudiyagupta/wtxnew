@@ -128,8 +128,6 @@ const Counter = (props: CounterProps) => {
         }
     };
 
-
-
     return (
         <>
             <div>

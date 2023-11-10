@@ -1,14 +1,185 @@
 'use client'
+import { useEffect, useState } from 'react';
 import { useGlobalContext } from '../../Context/store';
+import { API, Auth } from 'aws-amplify';
+import { GraphQLQuery } from '@aws-amplify/api';
+
+const buyerUsersByUserId = /* GraphQL */ `query BuyerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelBuyerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    buyerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        buyerId
+        userId
+        role
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`
+
+const getBuyer = /* GraphQL */ `query GetBuyer($id: ID!) {
+    getBuyer(id: $id) {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      cart {
+        id
+        items
+        subTotal
+        taxTotal
+        deliveryTotal
+        total
+        lock
+        createdAt
+        updatedAt
+        cartBuyerId
+        __typename
+      }
+      rating
+      age
+      gender
+      orders {
+        nextToken
+        __typename
+      }
+      users {
+        nextToken
+        __typename
+      }
+      chats {
+        nextToken
+        __typename
+      }
+      messages {
+        nextToken
+        __typename
+      }
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+  }
+  `
+
+type buyerUsersByUserIdProps = {
+    id: string;
+    buyerId: string;
+    userId: string;
+    role: string;
+    createdAt: string;
+    updatedAt: string;
+    __typename: string;
+
+}[]
+
+interface BuyerUsersByUserIdQueryResult {
+    buyerUsersByUserId: {
+        items: buyerUsersByUserIdProps;
+    };
+}
 
 const CheckoutPage = () => {
     const { cartItems } = useGlobalContext();
+    const { user } = useGlobalContext();
+    const [buyerUserId, setBuyerUserId] = useState<string | undefined>(undefined);
+    const [buyerAddress, setBuyerAddress] = useState<any>([]);
 
-    const totalAmount = cartItems.reduce((acc: any, data: any) => {
-        acc = acc + (data?.unitPrice * data?.quantity)
-        return acc
-    }, 0)
+    const addressData = JSON.parse(buyerAddress?.address || '[]');
     
+    console.log(addressData, "addressData");
+    
+
+    useEffect(() => {
+        if(user?.sub){
+            handleFetchBuyerUser();
+        }
+    }, [user?.sub]);
+
+
+    useEffect(() => {
+        if(buyerUserId){
+            getBuyUser();
+        }
+    }, [buyerUserId]);
+
+   
+
+    // handleFetchBuyerUser 
+    const handleFetchBuyerUser = async () => {
+        try {
+          const response = await API.graphql<GraphQLQuery<BuyerUsersByUserIdQueryResult>>({
+            query: buyerUsersByUserId,
+            variables: { userId: user?.sub }
+          });
+      
+          const buyerResponse = response?.data?.buyerUsersByUserId?.items;
+      
+          if (buyerResponse && buyerResponse.length > 0) {
+            const firstBuyer = buyerResponse[0];
+      
+            setBuyerUserId(firstBuyer?.buyerId);
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      }
+      
+    
+      const getBuyUser = async () => {
+        try {
+          if (buyerUserId) {
+            const response = await API.graphql<any>({
+              query: getBuyer,
+              variables: { id: buyerUserId }
+            });
+            setBuyerAddress(response?.data?.getBuyer);
+          } else {
+            console.error("buyerUserId is null or undefined");
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      }
+      
+
+    // totalAmount 
+    const totalAmount = cartItems?.reduce((acc: any, data: any) => {
+        acc = acc + (data?.unitPrice * data?.quantity)
+        return acc;
+    }, 0)
+
+    console.log(buyerUserId, "buyerUserId");
+    console.log(user, "user");
     
     return (
         <>
@@ -97,21 +268,34 @@ const CheckoutPage = () => {
                                 <div id="flush-collapseOne" className="accordion-collapse collapse" data-bs-parent="#accordionFlushExample" style={{}}>
                                     <div className="mt-5">
                                         <div className="row">
-                                            <div className="col-lg-6 col-12 mb-4">
+
+                                           {addressData?.map((item:any) =>{
+                                            return (
+                                                <div className="col-lg-6 col-12 mb-4">
                                                 <div className="card card-body p-6 ">
                                                     <div className="form-check mb-4">
                                                         <input className="form-check-input" type="radio" name="flexRadioDefault" id="homeRadio" defaultChecked />
                                                         <label className="form-check-label text-dark" htmlFor="homeRadio">
-                                                            Home
+                                                            {item?.label}
                                                         </label>
                                                     </div>
-                                                    <address> <strong>Jitu Chauhan</strong> <br />
-                                                        4450 North Avenue Oakland, <br />
-                                                        Nebraska, United States,<br />
-                                                        <abbr title="Phone">P: 402-776-1106</abbr></address>
+                                                    <address> <strong>{user?.name}</strong> <br />
+                                                       {item?.address_line1} <br />
+                                                      <b>city:</b> {item?.city}<br />
+                                                      <b>state:</b> {item?.state}<br />
+                                                       <b>country:</b> {item?.country}<br />
+                                                       <b>postal code:</b> {item?.postal_code}<br />
+                                                        {/* <abbr title="Phone">P: 402-776-1106</abbr> */}
+                                                        </address>
                                                 </div>
                                             </div>
-                                            <div className="col-lg-6 col-12 mb-4">
+                                            )
+                                           })}
+
+                                           
+                                        
+                                           
+                                            {/* <div className="col-lg-6 col-12 mb-4">
                                                 <div className="card card-body p-6 ">
                                                     <div className="form-check mb-4">
                                                         <input className="form-check-input" type="radio" name="flexRadioDefault" id="officeRadio" />
@@ -124,7 +308,7 @@ const CheckoutPage = () => {
                                                         <abbr title="Phone">P: 402-776-1106</abbr>
                                                     </address>
                                                 </div>
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </div>
                                 </div>

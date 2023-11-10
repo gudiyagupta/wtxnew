@@ -891,7 +891,7 @@
       },
       {
         "file": "apps/buyer/app/(store)/cart/cartPage.tsx",
-        "hash": "17851834951696020891",
+        "hash": "7271702955258440346",
         "deps": [
           "npm:react",
           "npm:aws-amplify",
@@ -915,7 +915,12 @@
       },
       {
         "file": "apps/buyer/app/(store)/checkout/checkoutPage.tsx",
-        "hash": "16588804338896595479"
+        "hash": "349675775295036760",
+        "deps": [
+          "npm:react",
+          "npm:aws-amplify",
+          "npm:@aws-amplify/api"
+        ]
       },
       {
         "file": "apps/buyer/app/(store)/checkout/page.tsx",
@@ -1315,7 +1320,7 @@
       },
       {
         "file": "apps/buyer/components/cartCounter/cartCounter.tsx",
-        "hash": "4629659665774275089",
+        "hash": "11600183679774111708",
         "deps": [
           "npm:@aws-amplify/api",
           "npm:aws-amplify",
@@ -1365,9 +1370,11 @@
       },
       {
         "file": "apps/buyer/components/header/headerCartCounter.tsx",
-        "hash": "1866317294764544057",
+        "hash": "4161938731740019654",
         "deps": [
-          "npm:next"
+          "npm:aws-amplify",
+          "npm:next",
+          "npm:react"
         ]
       },
       {
@@ -1577,8 +1584,9 @@
       },
       {
         "file": "apps/buyer/app/Context/store.tsx",
-        "hash": "7292409332664421350",
+        "hash": "2952853774202899652",
         "deps": [
+          "npm:aws-amplify",
           "npm:react",
           "npm:react-hot-toast"
         ]
