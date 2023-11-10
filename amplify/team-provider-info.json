@@ -14,10 +14,16 @@
     "categories": {
       "function": {
         "sendToAlgolia": {
-          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendToAlgolia-4b61537449574f413132-build.zip",
+          "algoliaApiKey": "b555c6a0a4229fc9e1a45c276e0bf24a",
           "algoliaAppId": "3F1EKTQZV9",
-          "algoliaApiKey": "b555c6a0a4229fc9e1a45c276e0bf24a"
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/sendToAlgolia-4b61537449574f413132-build.zip"
+        },
+        "stripe": {
+          "stripePublishableKey": "pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF",
+          "stripeSecretKey": "sk_test_51NJA07Hgbfz47amelT9ClMSzjo3J80FpfoWmtHNlmwHEiACvYyHN2Xcpy4L36OW2qslmlKrAYUUubR67QNKPRO4500GAssuGwi",
+          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
+          "s3Key": "amplify-builds/stripe-706d7855534543347332-build.zip"
         },
         "buyerApproveRejectEmail": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
@@ -90,17 +96,10 @@
         "uploadEmailTemplateToSES": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
           "s3Key": "amplify-builds/uploadEmailTemplateToSES-4e585837767256365848-build.zip"
-        },
-        "stripe": {
-          "stripeSecretKey": "sk_test_51NJA07Hgbfz47amelT9ClMSzjo3J80FpfoWmtHNlmwHEiACvYyHN2Xcpy4L36OW2qslmlKrAYUUubR67QNKPRO4500GAssuGwi",
-          "stripePublishableKey": "pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF",
-          "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/stripe-706d7855534543347332-build.zip"
         }
       },
       "api": {
-        "backend": {},
-        "rest": {}
+        "backend": {}
       },
       "auth": {
         "backend7d2e3765": {}
