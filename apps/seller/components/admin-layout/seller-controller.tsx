@@ -1,55 +1,36 @@
-import { useEffect, useState } from "react"
+'use client'
+import { useState,useEffect } from "react"
 import Logout from "./logout"
+import { storeAllSellers, storePresentSeller } from '@wtx/helper';
 import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { useDispatch, useSelector } from "react-redux";
 
 const SellerController = () => {
+    const dispatch = useDispatch()
+    const allSellers: any = useSelector((store: any) => store.slice)
     const [presentSeller, setPresentSeller] = useState<any>()
-    const [allSellers, setAllSellers] = useState<any>()
 
-    useEffect(() => {
-        handleGetPresentSeller(null)
-    }, [])
+    useEffect(()=>{
+        setPresentSeller(allSellers?.present_seller)
+    },[])
 
-    const handleGetPresentSeller = async (id: string | null) => {
-        const user = await Auth.currentAuthenticatedUser()
-        if (id) {
-            const selectedSellerData = await API.graphql<GraphQLQuery<any>>({
-                query: sellerUsersByUserId,
-                variables: {
-                    filter: { sellerId: { eq: id } },
-                    userId: user?.attributes?.sub
-                }
-            })
-            localStorage.setItem('presentSeller', JSON.stringify(selectedSellerData?.data?.sellerUsersByUserId?.items[0]))
-            // setAllSellers(JSON.parse(localStorage.getItem('allSellers') || ''))
-            setPresentSeller(selectedSellerData?.data?.sellerUsersByUserId?.items[0])
-        } else {
-            const SellerData = await API.graphql<GraphQLQuery<any>>({
-                query: sellerUsersByUserId,
-                variables: {
-                    userId: user?.attributes?.sub
-                }
-            })
-            setAllSellers(SellerData?.data?.sellerUsersByUserId?.items)
-            localStorage.setItem('allSellers', JSON.stringify(SellerData?.data?.sellerUsersByUserId?.items))
-            const selectedSellerData = await API.graphql<GraphQLQuery<any>>({
-                query: sellerUsersByUserId,
-                variables: {
-                    filter: { sellerId: { eq: SellerData?.data?.sellerUsersByUserId?.items[0]?.sellerId } },
-                    userId: user?.attributes?.sub
-                }
-            })
-            localStorage.setItem('presentSeller', JSON.stringify(selectedSellerData?.data?.sellerUsersByUserId?.items[0]))
-            setPresentSeller(selectedSellerData?.data?.sellerUsersByUserId?.items[0])
-        }
+    const handleGetPresentSeller = (seller: any) => {
+        const presentSellerData: any = API.graphql<GraphQLQuery<any>>({
+            query: sellerUsersByUserId,
+            variables: {
+                filter: { sellerId: { eq: seller?.sellerId } },
+                userId: seller?.userId
+            }
+        })
+        dispatch(storePresentSeller(presentSellerData?.data?.sellerUsersByUserId?.items[0]))
     }
 
     return (
         <div>
             <ul className='list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0'>
                 <li className='dropdown ms-4'>
-                    <a href='#' role='button' data-bs-toggle='dropdown' aria-expanded='false'>
+                    <a href='' role='button' data-bs-toggle='dropdown' aria-expanded='false'>
                         {presentSeller?.seller?.image ?
                             <img src={presentSeller?.seller?.image} width={200} alt='' className='avatar avatar-md rounded-circle' /> :
                             <img src='https://wtx-cdn.s3.amazonaws.com/img/profile.png' width={200} alt='' className='avatar avatar-md rounded-circle' />
@@ -60,9 +41,9 @@ const SellerController = () => {
                             <div>
                                 <ul className='list-unstyled px-2 py-3'>
                                     {
-                                        allSellers?.map((item: any, index: number) => (
+                                        allSellers?.all_sellers?.map((item: any, index: number) => (
                                             <li key={index} className='mb-1'>
-                                                <div className='d-flex gap-1 align-items-center cursor-pointer' onClick={() => handleGetPresentSeller(item?.sellerId)}>
+                                                <div className='d-flex gap-1 align-items-center cursor-pointer' onClick={() => handleGetPresentSeller(item)}>
                                                     <img src={item?.seller?.image} alt="" width={200} className='avatar avatar-md rounded-circle' />
                                                     <p>{item?.seller?.name}</p>
                                                 </div>
