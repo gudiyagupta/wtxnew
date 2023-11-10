@@ -212,120 +212,97 @@ function Id() {
         </div>
       </div>
       <section className='pb-4'>
-        <div className='d-lg-flex'>
-          <div className="col">
-            <div id="carouselExampleIndicators" className="carousel slide" data-ride="carousel">
-              <div className="carousel-inner">
-                <div className="carousel-item active  rounded-left">
-                  <img className="d-block w-100" height="400px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_2314FF0E-95BE-4C3F-9E22-FD0FEB2778EE-72894-00000061B8D18C11.jpg" alt="First slide" />
+        <div className="card col p-0 m-0">
+          <Spinner show={spinner}>
+            <div className="card-body pe-4">
+              <div className="row align-items-center pb-2 ">
+                <div className="col">
+                  <h6 className="mb-0">
+                    Seller Name
+                  </h6>
                 </div>
-                <div className="carousel-item  rounded-left">
-                  <img className="d-block w-100" height="400px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_5EA44279-C466-4B87-8F51-0E181B76043C-72894-00000062430D8DC2.jpg" alt="Second slide" />
-                </div>
-                <div className="carousel-item  rounded-left">
-                  <img className="d-block w-100" height="400px" src="https://backend-storage-55a34b48130333-develop.s3.ap-south-1.amazonaws.com/public/image_picker_5EA44279-C466-4B87-8F51-0E181B76043C-72894-00000062430D8DC2.jpg" alt="Third slide" />
+                <div className="col-auto">
+                  <small className="text-muted">
+                    {seller?.name}
+                  </small>
                 </div>
               </div>
-              <a className="carousel-control-prev" href="#carouselExampleIndicators" role="button" data-slide="prev">
-                <span className="carousel-control-prev-icon" aria-hidden="true" />
-              </a>
-              <a className="carousel-control-next" href="#carouselExampleIndicators" role="button" data-slide="next">
-                <span className="carousel-control-next-icon" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-          <div className="card col p-0 m-0">
-            <Spinner show={spinner}>
-              <div className="card-body pe-4">
-                <div className="row align-items-center pb-2 ">
-                  <div className="col">
-                    <h6 className="mb-0">
-                      Seller Name
-                    </h6>
-                  </div>
-                  <div className="col-auto">
-                    <small className="text-muted">
-                      {seller?.name}
-                    </small>
-                  </div>
+              <div className="row align-items-center pb-2 ">
+                <div className="col">
+                  <h6 className="mb-0">
+                    Email ID
+                  </h6>
                 </div>
-                <div className="row align-items-center pb-2 ">
-                  <div className="col">
-                    <h6 className="mb-0">
-                      Email ID
-                    </h6>
-                  </div>
-                  <div className="col-auto">
-                    <small className="text-muted">
-                      {seller?.email}
-                    </small>
-                  </div>
+                <div className="col-auto">
+                  <small className="text-muted">
+                    {seller?.email}
+                  </small>
                 </div>
-                <div className="row align-items-center pb-2">
-                  <div className="col">
-                    <h6 className="mb-0">
-                      Mobile Number
-                    </h6>
-                  </div>
-                  <div className="col-auto">
-                    <small className="text-muted">
-                      {seller?.phone ? seller?.phone : <>Number not available</>}
-                    </small>
-                  </div>
+              </div>
+              <div className="row align-items-center pb-2">
+                <div className="col">
+                  <h6 className="mb-0">
+                    Mobile Number
+                  </h6>
                 </div>
-                <div className="row align-items-center  pb-2">
-                  <div className="col">
-                    <h6 className="mb-0">
-                      Registered on
-                    </h6>
-                  </div>
-                  <div className="col-auto">
-                    <small className="text-muted">
-                      {seller?.createdAt}
-                    </small>
-                  </div>
+                <div className="col-auto">
+                  <small className="text-muted">
+                    {seller?.phone ? seller?.phone : <>Number not available</>}
+                  </small>
                 </div>
-                <div className="row align-items-center pb-2">
-                  <div className="col">
-                    <h6 className="mb-0">
-                      Address
-                    </h6>
-                  </div>
-                  <div className="col-auto">
-                    {
-                      sellerAddress?.address_line1 ? (<small className="text-muted">
-                        {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
-                      </small>)
-                        : (<small className="text-muted">Address not available</small>)
-                    }
-                  </div>
+              </div>
+              <div className="row align-items-center  pb-2">
+                <div className="col">
+                  <h6 className="mb-0">
+                    Registered on
+                  </h6>
                 </div>
-                <div className="row align-items-center pb-2">
-                  <div className="col">
-                    <h6 className="mb-0">
-                      Owner Rating
-                    </h6>
-                  </div>
-                  <div className="col-auto">
-                    {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
-                  </div>
+                <div className="col-auto">
+                  <small className="text-muted">
+                    {seller?.createdAt}
+                  </small>
                 </div>
-                {seller?.verified === true && seller?.active === true &&
-                  <div className="d-flex mt-6 gap-1  justify-content-center">
-                    <h5 className="text-success">
-                      Seller Verified
-                    </h5><i className="bi bi-patch-check text-success"></i>
-                  </div>}
+              </div>
+              <div className="row align-items-center pb-2">
+                <div className="col">
+                  <h6 className="mb-0">
+                    Address
+                  </h6>
+                </div>
+                <div className="col-auto">
+                  {
+                    sellerAddress?.address_line1 ? (<small className="text-muted">
+                      {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
+                    </small>)
+                      : (<small className="text-muted">Address not available</small>)
+                  }
+                </div>
+              </div>
+              <div className="row align-items-center pb-2">
+                <div className="col">
+                  <h6 className="mb-0">
+                    Owner Rating
+                  </h6>
+                </div>
+                <div className="col-auto">
+                  {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
+                </div>
+              </div>
+              {seller?.verified === true && seller?.active === true &&
+                <div className="d-flex mt-6 gap-1  justify-content-center">
+                  <h5 className="text-success">
+                    Seller Verified
+                  </h5><i className="bi bi-patch-check text-success"></i>
+                </div>}
 
-                {seller?.verified === false && seller?.active === false &&
-                  <div className="d-flex mt-6 gap-1  justify-content-center">
-                    <h5 className="text-danger">
-                      Seller Rejected
-                    </h5><i className="bi bi-x-octagon-fill text-danger"></i>
-                  </div>}
-              </div>
-            </Spinner>
-          </div>
+              {seller?.verified === false && seller?.active === false &&
+                <div className="d-flex mt-6 gap-1  justify-content-center">
+                  <h5 className="text-danger">
+                    Seller Rejected
+                  </h5><i className="bi bi-x-octagon-fill text-danger"></i>
+                </div>}
+            </div>
+          </Spinner>
         </div>
         <div className='mt-5'>
           <div className="row">
@@ -357,7 +334,7 @@ function Id() {
                 {
                   document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
                     <div key={item.url} className="card col-lg-3 p-4">
-                      <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{item?.name}</h5></div>
+                      <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.documentName}</h5></div>
                       <img className="d-block w-100" width="200px" height="200px" src={item?.url} onClick={() => { setImage(item.url); showModal(true) }} />
                     </div>
                   ))
