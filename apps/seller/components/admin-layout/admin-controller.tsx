@@ -28,7 +28,6 @@ const AdminController = () => {
         })
         if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
           dispatch(storeAllSellers(allSellers?.data?.sellerUsersByUserId?.items))
-          dispatch(storePresentSeller(allSellers?.data?.sellerUsersByUserId?.items[0]))
         }
         else {
           toast.warning('user not authorised')
