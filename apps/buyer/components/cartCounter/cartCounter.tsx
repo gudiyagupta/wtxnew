@@ -2,7 +2,8 @@
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
+
 
 const customGetProduct = /* GraphQL */ `query GetProduct($id: ID!) {
     getProduct(id: $id) {
@@ -70,7 +71,6 @@ interface CounterProps {
 const Counter = (props: CounterProps) => {
     const [count, setCount] = useState(1);
     const [prod, setProd] = useState<any>([])
-    console.log("PRODUCT ID=====>>>>>>", props?.ProductID);
 
     useEffect(() => {
         handleGetProduct()
@@ -83,7 +83,6 @@ const Counter = (props: CounterProps) => {
                 id: props?.ProductID
             }
         })
-        console.log("PRODUCT DATA=======>>>>>>>>>", ProductData?.data?.getProduct)
         setProd(ProductData?.data?.getProduct)
     }
 
@@ -122,6 +121,9 @@ const Counter = (props: CounterProps) => {
             const updatedCartItemsString = JSON.stringify(existingCartItems);
             localStorage.setItem('cartItems', updatedCartItemsString);
             toast.success("Item Added to cart");
+            setTimeout(() => {
+                window.location.reload()
+            }, 2000)
         }
 
         else {
@@ -160,6 +162,7 @@ const Counter = (props: CounterProps) => {
                     </button>
                 </div>
             </div>
+            <Toaster />
         </>
     );
 };

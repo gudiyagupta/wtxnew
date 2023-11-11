@@ -10,11 +10,9 @@ export function SignInControl() {
           {
             ({ signOut, user }) => {
               if (user) {
-                console.log('user', user)
+                window.location.href = '/'
               }
-              return <>
-
-              </>
+              return <></>
             }
           }
         </Authenticator>
