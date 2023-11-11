@@ -16349,6 +16349,11 @@
       },
       {
         "source": "seller",
+        "target": "helper",
+        "type": "static"
+      },
+      {
+        "source": "seller",
         "target": "npm:react-bootstrap",
         "type": "static"
       },
@@ -16359,12 +16364,17 @@
       },
       {
         "source": "seller",
+        "target": "npm:react-toastify",
+        "type": "static"
+      },
+      {
+        "source": "seller",
         "target": "npm:@aws-amplify/ui-react",
         "type": "static"
       },
       {
         "source": "seller",
-        "target": "npm:react-toastify",
+        "target": "npm:react-hot-toast",
         "type": "static"
       },
       {
@@ -16380,11 +16390,6 @@
       {
         "source": "seller",
         "target": "npm:react-places-autocomplete",
-        "type": "static"
-      },
-      {
-        "source": "seller",
-        "target": "helper",
         "type": "static"
       },
       {

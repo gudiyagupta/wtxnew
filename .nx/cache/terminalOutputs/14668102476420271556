@@ -1,5 +1,6 @@
+npm WARN config global `--global`, `--local` are deprecated. Use `--location=global` instead.
 - [36minfo[39m Creating an optimized production build...
-(node:6432) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(node:14840) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
 (Use `node --trace-deprecation ...` to show where the warning was created)
 - [33mwarn[39m Compiled with warnings
 
@@ -18,7 +19,7 @@ Import trace for requested module:
 ../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexProvider.js
 ../../node_modules/@aws-amplify/interactions/lib/index.js
 ../../node_modules/aws-amplify/lib/index.js
-./app/categories/page.tsx
+./app/dashboard/page.tsx
 
 - [36minfo[39m Skipping linting
 - [36minfo[39m Checking validity of types...
@@ -52,7 +53,7 @@ FILTER DATA: null
 + First Load JS shared by all              [32m77.3 kB[39m
   ├ chunks/7fd0f9f1-8b3215629f0eaebd.js    50.5 kB
   ├ chunks/9-43cfab34e4b73fa7.js           24.6 kB
-  ├ chunks/main-app-b5472eeacadb8ffb.js    220 B
+  ├ chunks/main-app-2bf478c7ec1a1dcf.js    221 B
   └ chunks/webpack-d3139b779f8d51a5.js     1.93 kB
 
 [4mRoute (pages)[24m                              [4mSize[24m     [4mFirst Load JS[24m

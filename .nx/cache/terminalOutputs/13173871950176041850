@@ -1,0 +1,112 @@
+npm WARN config global `--global`, `--local` are deprecated. Use `--location=global` instead.
+- [36minfo[39m Creating an optimized production build...
+(node:12456) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(Use `node --trace-deprecation ...` to show where the warning was created)
+- [33mwarn[39m Compiled with warnings
+
+../../node_modules/aws-crt/dist/native/binding.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+../../node_modules/aws-crt/dist/native/binding.js
+../../node_modules/aws-crt/dist/native/auth.js
+../../node_modules/aws-crt/dist/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/runtimeConfig.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/LexRuntimeServiceClient.js
+../../node_modules/@aws-sdk/client-lex-runtime-service/dist-cjs/index.js
+../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexProvider.js
+../../node_modules/@aws-amplify/interactions/lib/index.js
+../../node_modules/aws-amplify/lib/index.js
+./app/layout.tsx
+
+../../libs/shared/ui/src/index.ts
+The requested module './lib/admin-page-header/admin-page-header' contains conflicting star exports for the names '$$typeof', '__esModule' with the previous requested module './lib/admin-menu/admin-menu'
+
+Import trace for requested module:
+../../libs/shared/ui/src/index.ts
+./app/(account)/orders/page.tsx
+
+../../libs/shared/ui/src/index.ts
+The requested module './lib/shared-ui' contains conflicting star exports for the names '$$typeof', '__esModule' with the previous requested module './lib/admin-menu/admin-menu'
+
+Import trace for requested module:
+../../libs/shared/ui/src/index.ts
+./app/(account)/orders/page.tsx
+
+- [36minfo[39m Skipping linting
+- [36minfo[39m Checking validity of types...
+- [36minfo[39m Collecting page data...
+- [36minfo[39m Generating static pages (0/45)
+- [36minfo[39m Generating static pages (11/45)
+- [36minfo[39m Generating static pages (22/45)
+- [36minfo[39m Generating static pages (33/45)
+- [36minfo[39m Generating static pages (45/45)
+- [36minfo[39m Finalizing page optimization...
+
+[4mRoute (app)[24m                                [4mSize[24m     [4mFirst Load JS[24m
+┌ ○ /                                      2.95 kB         [32m103 kB[39m
+├ ○ /advertising                           0 B                [32m0 B[39m
+├ ○ /business-blogs                        0 B                [32m0 B[39m
+├ λ /create/seller/[id]                    45.3 kB         [31m[1m274 kB[22m[39m
+├ ○ /customers                             0 B                [32m0 B[39m
+├ ○ /dashboard                             0 B                [32m0 B[39m
+├ ○ /features                              0 B                [32m0 B[39m
+├ ○ /free-trail                            0 B                [32m0 B[39m
+├ ○ /global-buy-global-sell                0 B                [32m0 B[39m
+├ ○ /how-to-sell                           0 B                [32m0 B[39m
+├ ○ /industry-reports                      0 B                [32m0 B[39m
+├ ○ /international-trade                   0 B                [32m0 B[39m
+├ ○ /keywords-trends                       0 B                [32m0 B[39m
+├ ○ /kwa                                   0 B                [32m0 B[39m
+├ ○ /learning-center                       0 B                [32m0 B[39m
+├ ○ /officialaccountmanager                0 B                [32m0 B[39m
+├ ○ /orders                                0 B                [32m0 B[39m
+├ λ /orders/[id]                           0 B                [32m0 B[39m
+├ ○ /payments                              0 B                [32m0 B[39m
+├ ○ /play-books                            0 B                [32m0 B[39m
+├ ○ /playbooks                             0 B                [32m0 B[39m
+├ ○ /pricing                               0 B                [32m0 B[39m
+├ ○ /product-showcase                      0 B                [32m0 B[39m
+├ ○ /product-trends                        0 B                [32m0 B[39m
+├ ○ /products                              0 B                [32m0 B[39m
+├ λ /products/[id]                         0 B                [32m0 B[39m
+├ λ /products/[id]/update                  0 B                [32m0 B[39m
+├ ○ /products/create                       0 B                [32m0 B[39m
+├ ○ /profile                               0 B                [32m0 B[39m
+├ ○ /reviews                               0 B                [32m0 B[39m
+├ ○ /rfq                                   0 B                [32m0 B[39m
+├ ○ /seller-profile                        0 B                [32m0 B[39m
+├ ○ /services                              224 B            [32m92 kB[39m
+├ ○ /settings                              0 B                [32m0 B[39m
+├ ○ /signin                                7.22 kB         [31m[1m299 kB[22m[39m
+├ ○ /signup                                1.22 kB         [31m[1m332 kB[22m[39m
+├ ○ /solutions/b2b-ecommerce               3.36 kB        [32m95.2 kB[39m
+├ ○ /solutions/international-trade         4.05 kB        [32m95.9 kB[39m
+├ ○ /storefront                            0 B                [32m0 B[39m
+├ ○ /stories                               0 B                [32m0 B[39m
+├ ○ /users                                 0 B                [32m0 B[39m
+├ λ /users/edit/[id]                       0 B                [32m0 B[39m
+├ ○ /users/invite                          0 B                [32m0 B[39m
+├ ○ /verified-supplier                     0 B                [32m0 B[39m
+├ ○ /webinars                              0 B                [32m0 B[39m
+├ ○ /wholesale-ecommerce                   0 B                [32m0 B[39m
+├ ○ /why                                   0 B                [32m0 B[39m
+└ ○ /wtxsupplierapp                        0 B                [32m0 B[39m
++ First Load JS shared by all              [32m77.2 kB[39m
+  ├ chunks/3009-ac00ba8e92b5b2d9.js        24.6 kB
+  ├ chunks/7fd0f9f1-16149b55c149fded.js    50.5 kB
+  ├ chunks/main-app-3adcbb8d0b7752af.js    224 B
+  └ chunks/webpack-636ab2e45da04ba9.js     1.9 kB
+
+[4mRoute (pages)[24m                              [4mSize[24m     [4mFirst Load JS[24m
+─ ○ /404                                   182 B          [32m86.4 kB[39m
++ First Load JS shared by all              [32m86.2 kB[39m
+  ├ chunks/main-fa34fd754072e3bb.js        84.1 kB
+  ├ chunks/pages/_app-9fb1bb2ba3b27245.js  195 B
+  └ chunks/webpack-636ab2e45da04ba9.js     1.9 kB
+
+λ  (Server)  server-side renders at runtime (uses [36mgetInitialProps[39m or [36mgetServerSideProps[39m)
+○  (Static)  automatically rendered as static HTML (uses no initial props)
+

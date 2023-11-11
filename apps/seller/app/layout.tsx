@@ -1,6 +1,6 @@
 'use client';
 
-// import { storeAllSellers, storePresentSeller, storeUser } from '@wtx/helper';
+import { storeAllSellers, storePresentSeller, storeUser } from '@wtx/helper';
 import { Amplify } from 'aws-amplify';
 import store from 'libs/helper/src/lib/store';
 import { Provider } from 'react-redux';
@@ -12,15 +12,15 @@ import '@aws-amplify/ui-react/styles.css';
 
 Amplify.configure(awsExports);
 
-// if (typeof window !== "undefined") {
-//   const data: string | null = window.localStorage.getItem('wtx')
-//   if (data) {
-//     const json = JSON.parse(data);
-//     store.dispatch(storeUser(json.user));
-//     store.dispatch(storeAllSellers(json.all_sellers))
-//     store.dispatch(storePresentSeller(json.present_seller))
-//   }
-// }
+if (typeof window !== "undefined") {
+  const data: string | null = window.localStorage.getItem('wtx')
+  if (data) {
+    const json = JSON.parse(data);
+    store.dispatch(storeUser(json.user));
+    store.dispatch(storeAllSellers(json.all_sellers))
+    store.dispatch(storePresentSeller(json.present_seller))
+  }
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

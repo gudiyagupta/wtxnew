@@ -1,12 +1,15 @@
 'use client';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { storeAllSellers, storePresentSeller } from '@wtx/helper';
 import { API, Auth } from 'aws-amplify';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 const items = require('./../../data/admin_menu.json');
 
 const AdminController = () => {
+  const dispatch = useDispatch()
   const pathname = usePathname();
 
   useEffect(() => {
@@ -17,7 +20,6 @@ const AdminController = () => {
     const user = await Auth.currentAuthenticatedUser()
     if (user?.attributes?.sub) {
       try {
-        console.log(user?.attributes?.sub, 'user current')
         const allSellers: any = await API.graphql<GraphQLQuery<any>>({
           query: sellerUsersByUserId,
           variables: {
@@ -25,8 +27,7 @@ const AdminController = () => {
           }
         })
         if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
-          localStorage.setItem('allSellers', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items))
-          localStorage.setItem('presentSeller', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items[0]))
+          dispatch(storeAllSellers(allSellers?.data?.sellerUsersByUserId?.items))
         }
         else {
           toast.warning('user not authorised')
