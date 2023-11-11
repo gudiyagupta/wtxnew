@@ -31,7 +31,7 @@
       "Type": "Custom::EmptyResource",
       "Condition": "AlwaysFalse"
     },
-    "ProcessCartLambdaDataSource": {
+    "processCartLambdaDataSource": {
       "Type": "AWS::AppSync::DataSource",
       "Properties": {
         "ApiId": {
@@ -56,7 +56,7 @@
         }
       }
     },
-    "ProcessCartLambdaDataSourceRole": {
+    "processCartLambdaDataSourceRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
         "RoleName": {
