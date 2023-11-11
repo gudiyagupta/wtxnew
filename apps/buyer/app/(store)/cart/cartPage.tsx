@@ -2,51 +2,29 @@
 import { useEffect, useState } from 'react';
 import { Auth } from 'aws-amplify';
 import { Spinner } from '@wtx/shared/ui';
+import { useGlobalContext } from '../../Context/store';
+import Link from 'next/link';
 
 function CartPage() {
     const [user, setUser] = useState<any>(null);
-    const [cartItems, setCartItems] = useState<any>([]);
-    const [spinner, showSpinner] = useState<boolean>(true)
+    const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
+    const [spinner, showSpinner] = useState<boolean>(false)
+
+    console.log(user, "user");    
 
     useEffect(() => {
         handleGetUser();
     }, []);
 
     const handleGetUser = async () => {
+      showSpinner(true)
         try {
             const currentUser = await Auth.currentAuthenticatedUser();
-            setUser(currentUser.attributes);
-            setCartItems(JSON.parse(localStorage.getItem('cartItems') || ''))
+            setUser(currentUser?.attributes);
             showSpinner(false)
         } catch (error) {
             console.error("Error fetching user: ", error);
         }
-    };
-
-    const updateCartInLocalStorage = (updatedCartItems: any) => {
-        localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
-    };
-
-    const handleIncrement = (cartItemIndex: number) => {
-        const updatedCart: any = [...cartItems];
-        updatedCart[cartItemIndex].quantity += 1;
-        setCartItems(updatedCart);
-        updateCartInLocalStorage(updatedCart);
-    };
-
-    const handleDecrement = (cartItemIndex: number) => {
-        const updatedCart: any = [...cartItems];
-        if (updatedCart[cartItemIndex].quantity > 1) {
-            updatedCart[cartItemIndex].quantity -= 1;
-            setCartItems(updatedCart);
-            updateCartInLocalStorage(updatedCart);
-        }
-    };
-
-    const handleRemove = (cartItemIndex: number) => {
-        const updatedCart = cartItems.filter((item: any, index: number) => index !== cartItemIndex);
-        setCartItems(updatedCart);
-        updateCartInLocalStorage(updatedCart);
     };
 
     const handleGoCheckout = () => {
@@ -58,7 +36,7 @@ function CartPage() {
     };
 
     const totalAmount = cartItems.reduce((acc: any, data: any) => {
-        acc = acc + (data?.price * data?.quantity)
+        acc = acc + (data?.unitPrice * data?.quantity)
         return acc
     }, 0)
 
@@ -67,16 +45,13 @@ function CartPage() {
             <section className='px-10'>
                 {
                     cartItems?.length === 0 ?
-                        <div className="row mt-5">
+                        <div className="row mt-5 align-items-center" style={{height: '75vh'}}>
                             <div className="col-6 mx-auto">
                                 <div className="card py-1 border-0 mb-8">
-                                    <div className='card card-body text-dark'>
-                                        Your WorldTradeX Cart is empty
-                                        <div className='d-flex gap-3 pt-3'>
-                                            <button className='btn btn-dark'><a href='/sign-in' className='nav-link'>Sign in to your account</a></button>
-                                            <button className='btn btn-light'><a href='/sign-up' className='nav-link'>Sign up now</a></button>
-                                        </div>
-                                    </div>
+                                  <div className="mx-auto text-center">
+                                  <h2>Your Cart Is Empty. Add Something to your Cart</h2>
+                                  <Link href="/" className="btn btn-dark text-white" style={{width: 'fit-content'}}>Add Products</Link>
+                                  </div>
                                 </div>
                             </div>
                         </div> :
@@ -90,7 +65,10 @@ function CartPage() {
                                                     <li className="list-group-item py-3 py-lg-0 px-0 border-top">
                                                         <div className="row align-items-center">
                                                             <div className="col-3 col-md-2">
-                                                                <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" /></div>
+                                                               <Link href={`/product/${cart?.id}`}>
+                                                               <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" />
+                                                               </Link>
+                                                                </div>
                                                             <div className="col-4 col-md-5">
                                                                 <a href="shop-single.html" className="text-inherit"><h6 className="mb-0">{cart.name}</h6></a>
                                                                 <div className="mt-2 small lh-1"> <p className="text-decoration-none text-inherit cursor-pointer "> <span className="me-1 align-text-bottom">
@@ -100,7 +78,11 @@ function CartPage() {
                                                                         </path>
                                                                         <line x1={10} y1={11} x2={10} y2={17} />
                                                                         <line x1={14} y1={11} x2={14} y2={17} />
-                                                                    </svg></span><span className="text-muted" onClick={() => handleRemove(index)}>Remove</span></p></div>
+                                                                    </svg>
+                                                                    </span>
+                                                                    <span className="text-muted" onClick={() => handleRemove(index)}>Remove</span>
+                                                                    </p>
+                                                                    </div>
                                                             </div>
                                                             <div className="col-3 col-md-3 col-lg-2">
                                                                 <div className="input-group input-spinner">
@@ -125,7 +107,7 @@ function CartPage() {
                                                                 </div>
                                                             </div>
                                                             <div className="col-2 text-lg-end text-start text-md-end col-md-2">
-                                                                <span className="fw-bold">$ {(cart?.price * cart?.quantity).toFixed(2)}</span>
+                                                                <span className="fw-bold">$ {(cart?.unitPrice * cart?.quantity).toFixed(2)}</span>
                                                             </div>
                                                         </div>
                                                     </li>
@@ -148,7 +130,7 @@ function CartPage() {
                                                             <div className="me-auto">
                                                                 <div>{cart?.name}</div>
                                                             </div>
-                                                            <span>$ {(cart?.price * cart?.quantity).toFixed(2)}</span>
+                                                            <span>$ {(cart?.unitPrice * cart?.quantity).toFixed(2)}</span>
                                                         </li>
                                                     ))
                                                 }
@@ -176,299 +158,3 @@ function CartPage() {
 }
 
 export default CartPage;
-
-
-const buyerUsersByUserId = /* GraphQL */ `
-  query BuyerUsersByUserId(
-    $userId: ID!
-    $sortDirection: ModelSortDirection
-    $filter: ModelBuyerUserFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    buyerUsersByUserId(
-      userId: $userId
-      sortDirection: $sortDirection
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-        buyerId
-        userId
-        role
-        createdAt
-        updatedAt
-        __typename
-      }
-      nextToken
-      __typename
-    }
-  }
-`;
-
-
-
-const createBuyer = /* GraphQL */ `mutation CreateBuyer(
-  $input: CreateBuyerInput!
-  $condition: ModelBuyerConditionInput
-) {
-  createBuyer(input: $input, condition: $condition) {
-    id
-    buyerType
-    name
-    profile
-    image
-    taxId
-    active
-    verified
-    phone
-    email
-    website
-    address
-    attributes
-    images
-    documents
-    categories
-    cart {
-      id
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
-      __typename
-    }
-    rating
-    age
-    gender
-    orders {
-      nextToken
-      __typename
-    }
-    users {
-      nextToken
-      __typename
-    }
-    chats {
-      nextToken
-      __typename
-    }
-    messages {
-      nextToken
-      __typename
-    }
-    createdAt
-    updatedAt
-    buyerCartId
-    __typename
-  }
-}
-`
-
-const createCart = /* GraphQL */ `mutation CreateCart(
-  $input: CreateCartInput!
-  $condition: ModelCartConditionInput
-) {
-  createCart(input: $input, condition: $condition) {
-    id
-    buyer {
-      id
-      buyerType
-      name
-      profile
-      image
-      taxId
-      active
-      verified
-      phone
-      email
-      website
-      address
-      attributes
-      images
-      documents
-      categories
-      rating
-      age
-      gender
-      createdAt
-      updatedAt
-      buyerCartId
-      __typename
-    }
-    items
-    subTotal
-    taxTotal
-    deliveryTotal
-    total
-    lock
-    createdAt
-    updatedAt
-    cartBuyerId
-    __typename
-  }
-}
-`
-const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
-  $input: UpdateBuyerInput!
-  $condition: ModelBuyerConditionInput
-) {
-  updateBuyer(input: $input, condition: $condition) {
-    id
-    buyerType
-    name
-    profile
-    image
-    taxId
-    active
-    verified
-    phone
-    email
-    website
-    address
-    attributes
-    images
-    documents
-    categories
-    cart {
-      id
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
-      __typename
-    }
-    rating
-    age
-    gender
-    orders {
-      nextToken
-      __typename
-    }
-    users {
-      nextToken
-      __typename
-    }
-    chats {
-      nextToken
-      __typename
-    }
-    messages {
-      nextToken
-      __typename
-    }
-    createdAt
-    updatedAt
-    buyerCartId
-    __typename
-  }
-}
-`
-
-
-const createBuyerUser = /* GraphQL */ `mutation CreateBuyerUser(
-  $input: CreateBuyerUserInput!
-  $condition: ModelBuyerUserConditionInput
-) {
-  createBuyerUser(input: $input, condition: $condition) {
-    id
-    buyerId
-    buyer {
-      id
-      buyerType
-      name
-      profile
-      image
-      taxId
-      active
-      verified
-      phone
-      email
-      website
-      address
-      attributes
-      images
-      documents
-      categories
-      rating
-      age
-      gender
-      createdAt
-      updatedAt
-      buyerCartId
-      __typename
-    }
-    userId
-    user {
-      id
-      name
-      photo
-      phone
-      email
-      role
-      deleted
-      createdAt
-      updatedAt
-      __typename
-    }
-    role
-    productFeedbacks {
-      nextToken
-      __typename
-    }
-    createdAt
-    updatedAt
-    __typename
-  }
-}
-`
-
-const updateCart = /* GraphQL */ `
-  mutation UpdateCart(
-    $input: UpdateCartInput!
-    $condition: ModelCartConditionInput
-  ) {
-    updateCart(input: $input, condition: $condition) {
-      id
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
-      __typename
-    }
-  }
-`;
-
-const getCart = /* GraphQL */ `
-  query GetCart($id: ID!) {
-    getCart(id: $id) {
-      id
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
-      __typename
-    }
-  }
-`;
