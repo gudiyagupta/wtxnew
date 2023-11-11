@@ -1,0 +1,82 @@
+- [36minfo[39m Creating an optimized production build...
+(node:21592) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(Use `node --trace-deprecation ...` to show where the warning was created)
+- [33mwarn[39m Compiled with warnings
+
+../../node_modules/aws-crt/dist/native/binding.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+../../node_modules/aws-crt/dist/native/binding.js
+../../node_modules/aws-crt/dist/native/checksums.js
+../../node_modules/aws-crt/dist/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-v2/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
+../../node_modules/@aws-sdk/client-lex-runtime-v2/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
+../../node_modules/@aws-sdk/client-lex-runtime-v2/dist-cjs/runtimeConfig.js
+../../node_modules/@aws-sdk/client-lex-runtime-v2/dist-cjs/LexRuntimeV2Client.js
+../../node_modules/@aws-sdk/client-lex-runtime-v2/dist-cjs/index.js
+../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexV2Provider.js
+../../node_modules/@aws-amplify/interactions/lib/index.js
+../../node_modules/aws-amplify/lib/index.js
+./app/layout.tsx
+
+../../libs/shared/ui/src/index.ts
+The requested module './lib/admin-page-header/admin-page-header' contains conflicting star exports for the names '$$typeof', '__esModule' with the previous requested module './lib/admin-menu/admin-menu'
+
+Import trace for requested module:
+../../libs/shared/ui/src/index.ts
+./app/(account)/payments/page.tsx
+
+../../libs/shared/ui/src/index.ts
+The requested module './lib/shared-ui' contains conflicting star exports for the names '$$typeof', '__esModule' with the previous requested module './lib/admin-menu/admin-menu'
+
+Import trace for requested module:
+../../libs/shared/ui/src/index.ts
+./app/(account)/payments/page.tsx
+
+- [36minfo[39m Skipping linting
+- [36minfo[39m Checking validity of types...
+- [36minfo[39m Collecting page data...
+- [36minfo[39m Generating static pages (0/45)
+ReferenceError: localStorage is not defined
+    at Orders (C:\Users\wwwpr\Documents\myPortfolio\wtx\apps\seller\.next\server\app\(account)\orders\page.js:539:38)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:121:272)
+    at Z (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:128:91)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:122:9)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:127:11)
+    at Z (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:128:91)
+    at Ke (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:131:155)
+    at Me (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:130:289)
+    at Z (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:128:350)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:126:189)
+
+Error occurred prerendering page "/orders". Read more: https://nextjs.org/docs/messages/prerender-error
+ReferenceError: localStorage is not defined
+    at Orders (C:\Users\wwwpr\Documents\myPortfolio\wtx\apps\seller\.next\server\app\(account)\orders\page.js:539:38)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:121:272)
+    at Z (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:128:91)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:122:9)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:127:11)
+    at Z (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:128:91)
+    at Ke (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:131:155)
+    at Me (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:130:289)
+    at Z (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:128:350)
+    at Je (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\next\dist\compiled\react-dom\cjs\react-dom-server.edge.production.min.js:126:189)
+- [36minfo[39m Generating static pages (11/45)
+- [36minfo[39m Generating static pages (22/45)
+- [36minfo[39m Generating static pages (33/45)
+- [36minfo[39m Generating static pages (45/45)
+
+> Export encountered errors on following paths:
+	/(account)/orders/page: /orders
+[1m[31mError occurred while trying to run the npx next build [39m[22m
+[1m[31mError: Command failed: npx next build [39m[22m
+[1m[31m    at checkExecSyncError (node:child_process:885:11)[39m[22m
+[1m[31m    at execSync (node:child_process:957:15)[39m[22m
+[1m[31m    at C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\@nx\next\src\executors\build\build.impl.js:49:42[39m[22m
+[1m[31m    at Generator.next (<anonymous>)[39m[22m
+[1m[31m    at C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\tslib\tslib.js:169:75[39m[22m
+[1m[31m    at new Promise (<anonymous>)[39m[22m
+[1m[31m    at Object.__awaiter (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\tslib\tslib.js:165:16)[39m[22m
+[1m[31m    at buildExecutor (C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\@nx\next\src\executors\build\build.impl.js:20:20)[39m[22m
+[1m[31m    at C:\Users\wwwpr\Documents\myPortfolio\wtx\node_modules\nx\src\command-line\run\run.js:101:23[39m[22m

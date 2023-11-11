@@ -110,7 +110,7 @@ function Users() {
 
   useEffect(() => {
     handleGetSellers(null, true)
-  }, [])
+  }, [reduxState?.present_seller?.sellerId])
 
 
 
