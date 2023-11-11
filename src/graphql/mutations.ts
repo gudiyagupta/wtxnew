@@ -8,6 +8,13 @@ type GeneratedMutation<InputType, OutputType> = string & {
   __generatedMutationOutput: OutputType;
 };
 
+export const processCart = /* GraphQL */ `mutation ProcessCart($id: ID!) {
+  processCart(id: $id)
+}
+` as GeneratedMutation<
+  APITypes.ProcessCartMutationVariables,
+  APITypes.ProcessCartMutation
+>;
 export const createProductCategory = /* GraphQL */ `mutation CreateProductCategory(
   $input: CreateProductCategoryInput!
   $condition: ModelProductCategoryConditionInput
@@ -256,8 +263,35 @@ export const createOrder = /* GraphQL */ `mutation CreateOrder(
       updatedAt
       __typename
     }
+    paymentId
+    payment {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
     userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
     phone
+    currency
     taxTotal
     deliveryTotal
     subTotal
@@ -267,12 +301,9 @@ export const createOrder = /* GraphQL */ `mutation CreateOrder(
     billingAddress
     deliveryAddress
     orderStatus
-    paymentStatus
     changeLog
     shipmentDetails
-    payments
     orderDate
-    paymentIntentId
     extCarrierId
     serviceCode
     extShipmentId
@@ -347,8 +378,35 @@ export const updateOrder = /* GraphQL */ `mutation UpdateOrder(
       updatedAt
       __typename
     }
+    paymentId
+    payment {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
     userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
     phone
+    currency
     taxTotal
     deliveryTotal
     subTotal
@@ -358,12 +416,9 @@ export const updateOrder = /* GraphQL */ `mutation UpdateOrder(
     billingAddress
     deliveryAddress
     orderStatus
-    paymentStatus
     changeLog
     shipmentDetails
-    payments
     orderDate
-    paymentIntentId
     extCarrierId
     serviceCode
     extShipmentId
@@ -438,8 +493,35 @@ export const deleteOrder = /* GraphQL */ `mutation DeleteOrder(
       updatedAt
       __typename
     }
+    paymentId
+    payment {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
     userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
     phone
+    currency
     taxTotal
     deliveryTotal
     subTotal
@@ -449,12 +531,9 @@ export const deleteOrder = /* GraphQL */ `mutation DeleteOrder(
     billingAddress
     deliveryAddress
     orderStatus
-    paymentStatus
     changeLog
     shipmentDetails
-    payments
     orderDate
-    paymentIntentId
     extCarrierId
     serviceCode
     extShipmentId
@@ -469,6 +548,195 @@ export const deleteOrder = /* GraphQL */ `mutation DeleteOrder(
 ` as GeneratedMutation<
   APITypes.DeleteOrderMutationVariables,
   APITypes.DeleteOrderMutation
+>;
+export const createPayment = /* GraphQL */ `mutation CreatePayment(
+  $input: CreatePaymentInput!
+  $condition: ModelPaymentConditionInput
+) {
+  createPayment(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    amount
+    currency
+    status
+    paymentIntentId
+    paymentIntent
+    orders {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreatePaymentMutationVariables,
+  APITypes.CreatePaymentMutation
+>;
+export const updatePayment = /* GraphQL */ `mutation UpdatePayment(
+  $input: UpdatePaymentInput!
+  $condition: ModelPaymentConditionInput
+) {
+  updatePayment(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    amount
+    currency
+    status
+    paymentIntentId
+    paymentIntent
+    orders {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdatePaymentMutationVariables,
+  APITypes.UpdatePaymentMutation
+>;
+export const deletePayment = /* GraphQL */ `mutation DeletePayment(
+  $input: DeletePaymentInput!
+  $condition: ModelPaymentConditionInput
+) {
+  deletePayment(input: $input, condition: $condition) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    amount
+    currency
+    status
+    paymentIntentId
+    paymentIntent
+    orders {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeletePaymentMutationVariables,
+  APITypes.DeletePaymentMutation
 >;
 export const createCart = /* GraphQL */ `mutation CreateCart(
   $input: CreateCartInput!
@@ -664,6 +932,10 @@ export const createBuyer = /* GraphQL */ `mutation CreateBuyer(
       nextToken
       __typename
     }
+    payments {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     buyerCartId
@@ -727,6 +999,10 @@ export const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
       nextToken
       __typename
     }
+    payments {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     buyerCartId
@@ -787,6 +1063,10 @@ export const deleteBuyer = /* GraphQL */ `mutation DeleteBuyer(
       __typename
     }
     messages {
+      nextToken
+      __typename
+    }
+    payments {
       nextToken
       __typename
     }
@@ -1494,6 +1774,14 @@ export const createUser = /* GraphQL */ `mutation CreateUser(
       nextToken
       __typename
     }
+    orders {
+      nextToken
+      __typename
+    }
+    payments {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     __typename
@@ -1531,6 +1819,14 @@ export const updateUser = /* GraphQL */ `mutation UpdateUser(
       nextToken
       __typename
     }
+    orders {
+      nextToken
+      __typename
+    }
+    payments {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     __typename
@@ -1565,6 +1861,14 @@ export const deleteUser = /* GraphQL */ `mutation DeleteUser(
       __typename
     }
     notifications {
+      nextToken
+      __typename
+    }
+    orders {
+      nextToken
+      __typename
+    }
+    payments {
       nextToken
       __typename
     }

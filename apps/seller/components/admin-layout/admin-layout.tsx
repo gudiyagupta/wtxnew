@@ -1,5 +1,4 @@
 import AdminController from './admin-controller';
-import Logout from './logout';
 import SellerController from './seller-controller';
 
 export interface AdminLayoutProps {

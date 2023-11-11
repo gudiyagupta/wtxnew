@@ -97,6 +97,22 @@
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
     },
+    "processCart": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "backend"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
     "registerUserDeviceForPushNotification": {
       "build": true,
       "dependsOn": [
@@ -405,6 +421,38 @@
         {
           "category": "function",
           "resourceName": "orderUpdateEmails"
+        }
+      ]
+    },
+    "AMPLIFY_function_processCart_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "processCart"
+        }
+      ]
+    },
+    "AMPLIFY_function_processCart_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "processCart"
+        }
+      ]
+    },
+    "AMPLIFY_function_processCart_stripePublishableKey": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "processCart"
+        }
+      ]
+    },
+    "AMPLIFY_function_processCart_stripeSecretKey": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "processCart"
         }
       ]
     },
