@@ -1,5 +1,5 @@
 - [36minfo[39m Creating an optimized production build...
-(node:9828) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(node:23280) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
 (Use `node --trace-deprecation ...` to show where the warning was created)
 - [33mwarn[39m Compiled with warnings
 
@@ -8,7 +8,7 @@ Critical dependency: the request of a dependency is an expression
 
 Import trace for requested module:
 ../../node_modules/aws-crt/dist/native/binding.js
-../../node_modules/aws-crt/dist/native/checksums.js
+../../node_modules/aws-crt/dist/native/auth.js
 ../../node_modules/aws-crt/dist/index.js
 ../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/is-crt-available.js
 ../../node_modules/@aws-sdk/client-lex-runtime-service/node_modules/@aws-sdk/util-user-agent-node/dist-cjs/index.js
