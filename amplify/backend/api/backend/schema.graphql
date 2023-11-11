@@ -107,9 +107,16 @@ type Order @model(subscriptions: null) @searchable @auth(rules: [{ allow: public
   sellerId: ID! @index(name: "bySeller")  
   seller: Seller @belongsTo(fields: ["sellerId"])
 
-  userId: String
+  paymentId: ID! @index(name: "byPayment")  
+  payment: Payment @belongsTo(fields: ["paymentId"])
+
+  userId: ID! @index(name: "byUser")  
+  user: User @belongsTo(fields: ["userId"])
 
   phone: AWSPhone 
+
+  currency: String
+
   taxTotal: Float
   deliveryTotal: Float
   subTotal: Float
@@ -121,14 +128,11 @@ type Order @model(subscriptions: null) @searchable @auth(rules: [{ allow: public
   deliveryAddress: AWSJSON
 
   orderStatus: OrderStatus
-  paymentStatus: PaymentStatus
 
   changeLog: AWSJSON
   shipmentDetails: AWSJSON
-  payments: AWSJSON 
   orderDate: AWSDateTime!
 
-  paymentIntentId: String
   extCarrierId: String
   serviceCode: String
   extShipmentId: String
@@ -136,6 +140,25 @@ type Order @model(subscriptions: null) @searchable @auth(rules: [{ allow: public
 
   specialInstructions: String
   deliveryInstructions: String
+}
+
+type Payment @model(subscriptions: null) @searchable @auth(rules: [{ allow: public }]) {
+  id: ID!
+  
+  buyerId: ID! @index(name: "byBuyer")
+  buyer: Buyer @belongsTo(fields: ["buyerId"])
+
+  userId: ID! @index(name: "byUser")
+  user: User @belongsTo(fields: ["userId"])
+
+  amount: Float
+  currency: String
+  status: PaymentStatus
+
+  paymentIntentId: String @index(name: "byPaymentIntentId")
+  paymentIntent: AWSJSON
+
+  orders: [Order] @hasMany(indexName: "byPayment", fields: ["id"])
 }
 
 type Cart @model(subscriptions: null) @auth(rules: [{ allow: public }]) {
@@ -174,6 +197,7 @@ type Buyer @model(subscriptions: null) @searchable @auth(rules: [{ allow: public
   users: [BuyerUser] @hasMany(indexName: "byBuyer", fields: ["id"])
   chats: [Chat] @hasMany(indexName: "byBuyer", fields: ["id"])
   messages: [Message] @hasMany(indexName: "byBuyer", fields: ["id"])
+  payments: [Payment] @hasMany(indexName: "byBuyer", fields: ["id"])
 }
 
 type Seller @model(subscriptions: null) @searchable @auth(rules: [{ allow: public }]) {
@@ -267,6 +291,8 @@ type User @model(subscriptions: null) @searchable @auth(rules: [{ allow: public 
   sellers: [SellerUser] @hasMany(indexName: "bySeller", fields: ["id"])
   devices: [UserDevice] @hasMany(indexName: "byUser", fields: ["id"])
   notifications: [Notification] @hasMany(indexName: "byUser", fields: ["id"])
+  orders: [Order] @hasMany(indexName: "byUser", fields: ["id"])
+  payments: [Payment] @hasMany(indexName: "byUser", fields: ["id"])
 }
 
 type SellerUser @model(subscriptions: null) @auth(rules: [{ allow: public }]) {
@@ -358,4 +384,8 @@ type Message @model @searchable @auth(rules: [{allow: public}]) {
   content: AWSJSON
   media: AWSJSON
   readBy: ID
+}
+
+type Mutation {
+  processCart(id: ID!): AWSJSON!
 }

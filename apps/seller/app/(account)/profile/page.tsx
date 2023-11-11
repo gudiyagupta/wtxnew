@@ -1,9 +1,5 @@
-"use client"
-import { API, Auth } from "aws-amplify"
-import { GraphQLQuery } from '@aws-amplify/api';
-import { useEffect, useState } from "react";
-import {Spinner} from "@wtx/shared/ui";
 import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
+import ProfileLayout from "./profileLayout";
 // import profiles from '../../public/Images/profile.svg'
 
 const customGetUser = /* GraphQL */ `
@@ -23,98 +19,12 @@ const customGetUser = /* GraphQL */ `
   }
 `;
 
-interface UserDataProps {
-    id?: string
-    name?: string
-    photo?: string | null
-    phone?: string | null
-    email: string
-    role: string | null
-    deleted?: boolean | null
-}
-interface UserProps {
-    getUser: UserDataProps
-}
-
 const Profile = () => {
-    const [spinner, showSpinner] = useState<boolean>(false)
-    const [profile, setProfile] = useState<UserDataProps>()
-
-    useEffect(() => {
-        handleGetUser()
-    }, [])
-
-    const handleGetUser = async () => {
-        let user: any = await Auth.currentAuthenticatedUser()
-        const currentUser = await API.graphql<GraphQLQuery<UserProps>>({
-            query: customGetUser,
-            variables: {
-                id: user?.username
-            }
-        })
-        setProfile({
-            name: currentUser.data?.getUser?.name ? currentUser.data?.getUser?.name : '',
-            photo: currentUser?.data?.getUser?.photo ? currentUser?.data?.getUser?.photo : '',
-            email: currentUser?.data?.getUser?.email ? currentUser?.data?.getUser?.email :'',
-            role: currentUser?.data?.getUser?.role ? currentUser?.data?.getUser?.role : null,
-        })
-    }
-
-    const handleGoBack = () => {
-        history.go(-1)
-    }
+    
 
     return (
         <AdminLayout>
-            <section className="pt-5">
-                <nav className="header">
-                    <div className="container">
-                        <div className="header-body">
-                            <div className="d-flex align-items-center justify-content-between">
-                                <div className="col">
-                                    <h1 className="header-title">My Profile</h1>
-                                </div>
-                                <div >
-                                    <button className='btn btn-primary' onClick={() => handleGoBack()}>Back</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </nav>
-                <div className='container'>
-                    <div className='row'>
-                        <div className='col-12 col-md-7 col-lg-6'>
-                            <div className='card mt-5'>
-                                <div className='card-body'>
-                                    <Spinner show={spinner}>
-                                        <form noValidate>
-                                            <div className='form-group py-3'>
-                                                <label className='form-label'>
-                                                    Full Name<span className='text-danger'>*</span>
-                                                </label>
-                                                <input className='form-control' type='text' name='name' placeholder='e.g. John Doe' value={profile?.name} disabled />
-                                            </div>
-                                            <div className='form-group pb-3'>
-                                                <label className='form-label'>Role<span className='text-danger'>*</span></label>
-                                                <input className='form-control bg-light' type='text' name='title' value={profile?.role ? profile?.role : 'No Role'} disabled />
-                                            </div>
-                                            <div className='form-group pb-3'>
-                                                <label className='form-label'>
-                                                    Email Address<span className='text-danger'>*</span>
-                                                </label>
-                                                <input className='form-control bg-light' disabled type='text' name='email' placeholder='e.g. address@example.com' value={profile?.email} />
-                                            </div>
-                                        </form>
-                                    </Spinner>
-                                </div>
-                            </div>
-                        </div>
-                        <div className='col-12 col-md-5 col-lg-6 d-none d-lg-flex'>
-                            {/* <img src={profiles?.svg} className='img-fluid' alt='...' data-aos='fade-up' data-aos-delay='100' /> */}
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <ProfileLayout />
         </AdminLayout>
     )
 }

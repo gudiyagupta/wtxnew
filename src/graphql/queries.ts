@@ -135,8 +135,10 @@ export const searchOrders = /* GraphQL */ `query SearchOrders(
       rating
       buyerId
       sellerId
+      paymentId
       userId
       phone
+      currency
       taxTotal
       deliveryTotal
       subTotal
@@ -146,12 +148,9 @@ export const searchOrders = /* GraphQL */ `query SearchOrders(
       billingAddress
       deliveryAddress
       orderStatus
-      paymentStatus
       changeLog
       shipmentDetails
-      payments
       orderDate
-      paymentIntentId
       extCarrierId
       serviceCode
       extShipmentId
@@ -186,6 +185,60 @@ export const searchOrders = /* GraphQL */ `query SearchOrders(
 ` as GeneratedQuery<
   APITypes.SearchOrdersQueryVariables,
   APITypes.SearchOrdersQuery
+>;
+export const searchPayments = /* GraphQL */ `query SearchPayments(
+  $filter: SearchablePaymentFilterInput
+  $sort: [SearchablePaymentSortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchablePaymentAggregationInput]
+) {
+  searchPayments(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    total
+    aggregateItems {
+      name
+      result {
+        ... on SearchableAggregateScalarResult {
+          value
+        }
+        ... on SearchableAggregateBucketResult {
+          buckets {
+            key
+            doc_count
+            __typename
+          }
+        }
+      }
+      __typename
+    }
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.SearchPaymentsQueryVariables,
+  APITypes.SearchPaymentsQuery
 >;
 export const searchBuyers = /* GraphQL */ `query SearchBuyers(
   $filter: SearchableBuyerFilterInput
@@ -766,8 +819,35 @@ export const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
       updatedAt
       __typename
     }
+    paymentId
+    payment {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
     userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
     phone
+    currency
     taxTotal
     deliveryTotal
     subTotal
@@ -777,12 +857,9 @@ export const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
     billingAddress
     deliveryAddress
     orderStatus
-    paymentStatus
     changeLog
     shipmentDetails
-    payments
     orderDate
-    paymentIntentId
     extCarrierId
     serviceCode
     extShipmentId
@@ -808,8 +885,10 @@ export const listOrders = /* GraphQL */ `query ListOrders(
       rating
       buyerId
       sellerId
+      paymentId
       userId
       phone
+      currency
       taxTotal
       deliveryTotal
       subTotal
@@ -819,12 +898,9 @@ export const listOrders = /* GraphQL */ `query ListOrders(
       billingAddress
       deliveryAddress
       orderStatus
-      paymentStatus
       changeLog
       shipmentDetails
-      payments
       orderDate
-      paymentIntentId
       extCarrierId
       serviceCode
       extShipmentId
@@ -842,6 +918,93 @@ export const listOrders = /* GraphQL */ `query ListOrders(
 ` as GeneratedQuery<
   APITypes.ListOrdersQueryVariables,
   APITypes.ListOrdersQuery
+>;
+export const getPayment = /* GraphQL */ `query GetPayment($id: ID!) {
+  getPayment(id: $id) {
+    id
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    userId
+    user {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      createdAt
+      updatedAt
+      __typename
+    }
+    amount
+    currency
+    status
+    paymentIntentId
+    paymentIntent
+    orders {
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.GetPaymentQueryVariables,
+  APITypes.GetPaymentQuery
+>;
+export const listPayments = /* GraphQL */ `query ListPayments(
+  $filter: ModelPaymentFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  listPayments(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    items {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.ListPaymentsQueryVariables,
+  APITypes.ListPaymentsQuery
 >;
 export const getCart = /* GraphQL */ `query GetCart($id: ID!) {
   getCart(id: $id) {
@@ -955,6 +1118,10 @@ export const getBuyer = /* GraphQL */ `query GetBuyer($id: ID!) {
       __typename
     }
     messages {
+      nextToken
+      __typename
+    }
+    payments {
       nextToken
       __typename
     }
@@ -1343,6 +1510,14 @@ export const getUser = /* GraphQL */ `query GetUser($id: ID!) {
       __typename
     }
     notifications {
+      nextToken
+      __typename
+    }
+    orders {
+      nextToken
+      __typename
+    }
+    payments {
       nextToken
       __typename
     }
@@ -1920,8 +2095,10 @@ export const ordersByBuyerId = /* GraphQL */ `query OrdersByBuyerId(
       rating
       buyerId
       sellerId
+      paymentId
       userId
       phone
+      currency
       taxTotal
       deliveryTotal
       subTotal
@@ -1931,12 +2108,9 @@ export const ordersByBuyerId = /* GraphQL */ `query OrdersByBuyerId(
       billingAddress
       deliveryAddress
       orderStatus
-      paymentStatus
       changeLog
       shipmentDetails
-      payments
       orderDate
-      paymentIntentId
       extCarrierId
       serviceCode
       extShipmentId
@@ -1976,8 +2150,10 @@ export const ordersBySellerId = /* GraphQL */ `query OrdersBySellerId(
       rating
       buyerId
       sellerId
+      paymentId
       userId
       phone
+      currency
       taxTotal
       deliveryTotal
       subTotal
@@ -1987,12 +2163,9 @@ export const ordersBySellerId = /* GraphQL */ `query OrdersBySellerId(
       billingAddress
       deliveryAddress
       orderStatus
-      paymentStatus
       changeLog
       shipmentDetails
-      payments
       orderDate
-      paymentIntentId
       extCarrierId
       serviceCode
       extShipmentId
@@ -2010,6 +2183,221 @@ export const ordersBySellerId = /* GraphQL */ `query OrdersBySellerId(
 ` as GeneratedQuery<
   APITypes.OrdersBySellerIdQueryVariables,
   APITypes.OrdersBySellerIdQuery
+>;
+export const ordersByPaymentId = /* GraphQL */ `query OrdersByPaymentId(
+  $paymentId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelOrderFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  ordersByPaymentId(
+    paymentId: $paymentId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      code
+      items
+      rating
+      buyerId
+      sellerId
+      paymentId
+      userId
+      phone
+      currency
+      taxTotal
+      deliveryTotal
+      subTotal
+      total
+      reason
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      orderStatus
+      changeLog
+      shipmentDetails
+      orderDate
+      extCarrierId
+      serviceCode
+      extShipmentId
+      rateId
+      specialInstructions
+      deliveryInstructions
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.OrdersByPaymentIdQueryVariables,
+  APITypes.OrdersByPaymentIdQuery
+>;
+export const ordersByUserId = /* GraphQL */ `query OrdersByUserId(
+  $userId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelOrderFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  ordersByUserId(
+    userId: $userId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      code
+      items
+      rating
+      buyerId
+      sellerId
+      paymentId
+      userId
+      phone
+      currency
+      taxTotal
+      deliveryTotal
+      subTotal
+      total
+      reason
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      orderStatus
+      changeLog
+      shipmentDetails
+      orderDate
+      extCarrierId
+      serviceCode
+      extShipmentId
+      rateId
+      specialInstructions
+      deliveryInstructions
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.OrdersByUserIdQueryVariables,
+  APITypes.OrdersByUserIdQuery
+>;
+export const paymentsByBuyerId = /* GraphQL */ `query PaymentsByBuyerId(
+  $buyerId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelPaymentFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  paymentsByBuyerId(
+    buyerId: $buyerId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.PaymentsByBuyerIdQueryVariables,
+  APITypes.PaymentsByBuyerIdQuery
+>;
+export const paymentsByUserId = /* GraphQL */ `query PaymentsByUserId(
+  $userId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelPaymentFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  paymentsByUserId(
+    userId: $userId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.PaymentsByUserIdQueryVariables,
+  APITypes.PaymentsByUserIdQuery
+>;
+export const paymentsByPaymentIntentId = /* GraphQL */ `query PaymentsByPaymentIntentId(
+  $paymentIntentId: String!
+  $sortDirection: ModelSortDirection
+  $filter: ModelPaymentFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  paymentsByPaymentIntentId(
+    paymentIntentId: $paymentIntentId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      buyerId
+      userId
+      amount
+      currency
+      status
+      paymentIntentId
+      paymentIntent
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.PaymentsByPaymentIntentIdQueryVariables,
+  APITypes.PaymentsByPaymentIntentIdQuery
 >;
 export const productsBySellerId = /* GraphQL */ `query ProductsBySellerId(
   $sellerId: ID!
