@@ -1,6 +1,6 @@
 npm WARN config global `--global`, `--local` are deprecated. Use `--location=global` instead.
 - [36minfo[39m Creating an optimized production build...
-(node:14820) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
+(node:14840) [DEP_WEBPACK_MODULE_UPDATE_HASH] DeprecationWarning: Module.updateHash: Use new ChunkGraph API
 (Use `node --trace-deprecation ...` to show where the warning was created)
 - [33mwarn[39m Compiled with warnings
 
@@ -19,7 +19,7 @@ Import trace for requested module:
 ../../node_modules/@aws-amplify/interactions/lib/Providers/AWSLexProvider.js
 ../../node_modules/@aws-amplify/interactions/lib/index.js
 ../../node_modules/aws-amplify/lib/index.js
-./app/categories/page.tsx
+./app/dashboard/page.tsx
 
 - [36minfo[39m Skipping linting
 - [36minfo[39m Checking validity of types...

@@ -1,8 +1,8 @@
 {
   "run": {
     "command": "nx run seller:build --configuration=development",
-    "startTime": "2023-11-10T23:50:13.420Z",
-    "endTime": "2023-11-10T23:51:03.464Z",
+    "startTime": "2023-11-10T23:59:03.734Z",
+    "endTime": "2023-11-11T00:00:02.402Z",
     "inner": false
   },
   "tasks": [
@@ -11,8 +11,8 @@
       "target": "build",
       "projectName": "helper",
       "hash": "1973658900219253534",
-      "startTime": "2023-11-10T23:50:13.430Z",
-      "endTime": "2023-11-10T23:50:16.118Z",
+      "startTime": "2023-11-10T23:59:03.743Z",
+      "endTime": "2023-11-10T23:59:05.913Z",
       "params": "",
       "cacheStatus": "cache-miss",
       "status": 0
@@ -22,8 +22,8 @@
       "target": "build",
       "projectName": "admin",
       "hash": "14668102476420271556",
-      "startTime": "2023-11-10T23:50:13.431Z",
-      "endTime": "2023-11-10T23:50:41.525Z",
+      "startTime": "2023-11-10T23:59:03.743Z",
+      "endTime": "2023-11-10T23:59:26.005Z",
       "params": "",
       "cacheStatus": "cache-miss",
       "status": 0
@@ -33,11 +33,11 @@
       "target": "build",
       "projectName": "seller",
       "hash": "13173871950176041850",
-      "startTime": "2023-11-10T23:50:41.525Z",
-      "endTime": "2023-11-10T23:51:03.463Z",
+      "startTime": "2023-11-10T23:59:26.005Z",
+      "endTime": "2023-11-11T00:00:02.401Z",
       "params": "",
       "cacheStatus": "cache-miss",
-      "status": 1
+      "status": 0
     }
   ]
 }
