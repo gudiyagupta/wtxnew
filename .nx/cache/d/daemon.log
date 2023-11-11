@@ -913452,3 +913452,87 @@ fatal: no path specified
 [NX Daemon Server] - 2023-11-11T02:39:32.755Z - [WATCHER]: Stopping the watcher for c:\Users\wwwpr\Documents\myPortfolio\wtx (sources)
 [NX Daemon Server] - 2023-11-11T02:39:32.756Z - [WATCHER]: Stopping the watcher for c:\Users\wwwpr\Documents\myPortfolio\wtx (outputs)
 [NX Daemon Server] - 2023-11-11T02:39:32.756Z - Server stopped because: "Stopping the daemon the set of ignored files changed (native)"
+[NX Daemon Server] - 2023-11-11T02:39:52.849Z - Started listening on: \\.\pipe\nx\C:\Users\wwwpr\AppData\Local\Temp\1296a597475608c5b6c9\d.sock
+[NX Daemon Server] - 2023-11-11T02:39:52.855Z - [WATCHER]: Subscribed to changes within: C:\Users\wwwpr\Documents\myPortfolio\wtx (native)
+[NX Daemon Server] - 2023-11-11T02:39:52.861Z - Established a connection. Number of open connections: 1
+[NX Daemon Server] - 2023-11-11T02:39:52.864Z - Closed a connection. Number of open connections: 0
+[NX Daemon Server] - 2023-11-11T02:39:52.864Z - Established a connection. Number of open connections: 1
+[NX Daemon Server] - 2023-11-11T02:39:52.867Z - [REQUEST]: Client Request for Project Graph Received
+fatal: no path specified
+[NX Daemon Server] - 2023-11-11T02:39:53.161Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-11T02:39:53.162Z - [REQUEST]: 
+[NX Daemon Server] - 2023-11-11T02:39:53.162Z - [REQUEST]: 
+[NX Daemon Server] - 2023-11-11T02:39:54.240Z - [REQUEST]: Responding to the client. project-graph
+[NX Daemon Server] - 2023-11-11T02:39:54.245Z - Time taken for 'total for creating and serializing project graph' 1372.5561999999918ms
+[NX Daemon Server] - 2023-11-11T02:39:54.245Z - Done responding to the client project-graph
+[NX Daemon Server] - 2023-11-11T02:39:54.245Z - Handled REQUEST_PROJECT_GRAPH. Handling time: 1373. Response time: 5.
+[NX Daemon Server] - 2023-11-11T02:39:54.279Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:40:01.890Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:40:02.842Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:40:02.952Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:40:04.188Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:40:05.031Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:02.068Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:02.168Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:02.227Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:04.246Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:04.436Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:04.560Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:04.782Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:04.860Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:04.970Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:05.033Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:05.157Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:05.267Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:24.954Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:25.013Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:26.264Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:26.987Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:29.443Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:29.978Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:52.663Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:52.668Z - [WATCHER]: apps/seller/app/(account)/users/page.tsx was modified
+[NX Daemon Server] - 2023-11-11T02:41:52.916Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-11T02:41:52.916Z - [REQUEST]: 3945691927856261398
+[NX Daemon Server] - 2023-11-11T02:41:52.916Z - [REQUEST]: 
+[NX Daemon Server] - 2023-11-11T02:41:53.033Z - Time taken for 'hash changed files from watcher' 43.30520000006072ms
+[NX Daemon Server] - 2023-11-11T02:41:53.070Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:53.705Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:53.763Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:54.821Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:55.248Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:58.488Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:41:59.288Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:42:58.644Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:42:58.696Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:42:58.761Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:43:00.042Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:43:00.096Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:43:02.146Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:43:03.349Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:43:03.458Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:43:03.894Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:40.539Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:40.602Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:42.606Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:43.422Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:46.455Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:47.212Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:47.698Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:45:48.575Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:46:17.385Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:46:17.390Z - [WATCHER]: apps/seller/app/(account)/users/invite/page.tsx was modified
+[NX Daemon Server] - 2023-11-11T02:46:17.731Z - [REQUEST]: Updated file-hasher based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2023-11-11T02:46:17.732Z - [REQUEST]: 16993013788300653426
+[NX Daemon Server] - 2023-11-11T02:46:17.732Z - [REQUEST]: 
+[NX Daemon Server] - 2023-11-11T02:46:17.824Z - Time taken for 'hash changed files from watcher' 56.59890000009909ms
+[NX Daemon Server] - 2023-11-11T02:46:17.870Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:46:47.829Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:46:47.878Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:46:47.945Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:46:49.027Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:46:49.294Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2023-11-11T02:53:59.395Z - [WATCHER]: .gitignore was modified
+[NX Daemon Server] - 2023-11-11T02:53:59.395Z - [WATCHER]: Stopping the watcher for C:\Users\wwwpr\Documents\myPortfolio\wtx (sources)
+[NX Daemon Server] - 2023-11-11T02:53:59.397Z - [WATCHER]: Stopping the watcher for C:\Users\wwwpr\Documents\myPortfolio\wtx (outputs)
+[NX Daemon Server] - 2023-11-11T02:53:59.397Z - Server stopped because: "Stopping the daemon the set of ignored files changed (native)"
