@@ -22,11 +22,6 @@ const page = () => {
         role: '',
     });
 
-    useEffect(() => {
-        if (reduxState) {
-            console.log('jred', reduxState);
-        }
-    }, [reduxState]);
 
     const handleChange = (e: any) => {
         setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
