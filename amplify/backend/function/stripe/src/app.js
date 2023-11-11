@@ -14,8 +14,8 @@ app.use(function (req, res, next) {
   next()
 });
 
-app.post('/stripe/payment-intent', require('./createPaymentIntent'));
-app.post('/stripe/webhook', require('./webhook'));
+app.post('/payment-intent', require('./createPaymentIntent'));
+app.post('/webhook', require('./webhook'));
 
 app.listen(3000, function () {
   console.log('App started')
