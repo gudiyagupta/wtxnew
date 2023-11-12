@@ -69,9 +69,9 @@ function HowSourcingWorks() {
               <ul>
                 <li className='text-primary mt-5'>Ask the right questions.Assess sellers by looking at the information in their profiles. Dig deeper by sending a message.</li>
                 <li className='text-primary mt-5'>Look at their badges.Badges on a seller’s profile help you know what steps they took to prove they are a trusted partner.</li>
-                <li className='text-primary mt-5'>Gold supplier:Alibaba.com members that have been verified as businesses with commercial or industrial capabilities.</li>
+                <li className='text-primary mt-5'>Gold supplier:WorldTradeX.com members that have been verified as businesses with commercial or industrial capabilities.</li>
                 <li className='text-primary mt-5'>Verified Seller:A Gold Supplier whose company profile, management, production capabilities, product, and process have been assessed, certified, and/or inspected by third-party institutions.</li>
-                <li className='text-primary mt-5'>Trade Assurance Supplier:Gold suppliers who accept payment through Alibaba.com, enabling Alibaba.com payment and order protection.</li>
+                <li className='text-primary mt-5'>Trade Assurance Supplier:Gold suppliers who accept payment through WorldTradeX.com, enabling WorldTradeX.com payment and order protection.</li>
               </ul>
             </div>
             <div className='col-6'>
@@ -93,7 +93,7 @@ function HowSourcingWorks() {
           <div className='row mt-8'>
             <div className='col-7'>
               <h1 className='text-primary'>Step 2:Connect with sellers</h1>
-              <p className='text-primary'>Unlike other platforms, you can speak one-on-one with sellers on Alibaba.com to customize your order, negotiate prices or learn more about their business. Once you’ve created a short list of sellers, it’s time to reach out.</p>
+              <p className='text-primary'>Unlike other platforms, you can speak one-on-one with sellers on WorldTradeX.com to customize your order, negotiate prices or learn more about their business. Once you’ve created a short list of sellers, it’s time to reach out.</p>
             </div>
             <div className='col-5'>
 
@@ -144,7 +144,7 @@ function HowSourcingWorks() {
                 <li className='text-primary mt-5'>Product quality.Ensure your product is made according to your specifications..</li>
                 <li className='text-primary mt-5'>On-time shipping.Have your product shipped by the date you</li>
                 <li className='text-primary mt-5'>Payment security.Trust that your payment is secure and your seller will send you your order.</li>
-                <li className='text-primary mt-5'>Dispute resolution.If you’re not satisfied with your order, file a dispute and Alibaba.com will mediate.</li>
+                <li className='text-primary mt-5'>Dispute resolution.If you’re not satisfied with your order, file a dispute and WorldTradeX.com will mediate.</li>
               </ul>
             </div>
           </div>
@@ -155,7 +155,7 @@ function HowSourcingWorks() {
                 <li className='text-primary mt-5'>Detailed purchase orders.Create a purchase order (PO) detailing all aspects of the order and shipping..</li>
                 <li className='text-primary mt-5'>Request a sample.Ensure the product meets your specifications before placing the full order.</li>
                 <li className='text-primary mt-5'>Production monitoring and inspection services.A local team will visit the seller’s location to ensure everything runs smoothly.</li>
-                <li className='text-primary mt-5'>Intellectual Property (IP) protection.The security and privacy of our customers and our merchants is a top priority for Alibaba.com, and we pride ourselves as the global leader when it comes to IP protection.</li>
+                <li className='text-primary mt-5'>Intellectual Property (IP) protection.The security and privacy of our customers and our merchants is a top priority for WorldTradeX.com, and we pride ourselves as the global leader when it comes to IP protection.</li>
               </ul>
             </div>
             <div className='col-6'>
@@ -177,7 +177,7 @@ function HowSourcingWorks() {
           <div className='row mt-8'>
             <div className='col-6'>
               <h1 className='text-primary'>Step 4:Pay on WorldTradeX</h1>
-              <p className='text-primary'>Paying suppliers on WorldTradeX is easy and secure. Once you and the seller agree on payment terms, you’ll typically pay an initial balance. The remainder is due when the items are shipped. Buyers can make secure Alibaba.com Trade Assurance payments through the options shown on the right.</p>
+              <p className='text-primary'>Paying suppliers on WorldTradeX is easy and secure. Once you and the seller agree on payment terms, you’ll typically pay an initial balance. The remainder is due when the items are shipped. Buyers can make secure WorldTradeX.com Trade Assurance payments through the options shown on the right.</p>
               <div className='bg-warning py-6 px-5 mt-8'>
                 <h4 className='text-primary'>
                   WorldTradeX Trade Assurance tip
@@ -218,7 +218,7 @@ function HowSourcingWorks() {
       <div className='container-fluid py-4 bg-warning'>
         <div className='row'>
           <div className='col-9 d-flex align-items-center'>
-            <h2 className='text-primary'>Did you know you can source your items on Alibaba.com and sell them wholesale on the platform as well?</h2>
+            <h2 className='text-primary'>Did you know you can source your items on WorldTradeX.com and sell them wholesale on the platform as well?</h2>
           </div>
           <div className='col-3  d-flex align-items-center'>
             <button className='btn btn-dark'>

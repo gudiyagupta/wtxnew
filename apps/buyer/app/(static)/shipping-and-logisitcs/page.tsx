@@ -95,7 +95,7 @@ function ShippingAndLogisitcs() {
                 <h3>Get compensation</h3>
               </div>
               <div className='caption'>
-                <h6 className='text-gray'>Collect platform coupons that can be used on future Alibaba.com purchases.
+                <h6 className='text-gray'>Collect platform coupons that can be used on future WorldTradeX.com purchases.
                 </h6>
               </div>
               <img className='mt-5' src='https://cdn.worldtradex.com/img/wtx-img.png' style={{ width: '100%' }} />

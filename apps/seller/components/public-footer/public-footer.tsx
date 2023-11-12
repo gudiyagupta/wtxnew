@@ -1,10 +1,6 @@
-'use client';
-
-import Link from 'next/link';
-import items from '../../data/footer.json'
+import items from '../../data/footer.json';
 
 export function PublicFooter() {
-
   return (
     <div>
       <>
@@ -35,16 +31,16 @@ export function PublicFooter() {
                 items.map((menu: any, index: number) => (
                   <div className='d-flex flex-column gap-3 px-3' key={index}>
                     {
-                      menu.href ? <Link className='nav-link' href={menu.href}>
+                      menu.href ? <a className='nav-link' href={menu.href}>
                         <h4 className='text-white'>{menu.name}</h4>
-                      </Link> : <h4 className='text-white'>{menu.name}</h4>
+                      </a> : <h4 className='text-white'>{menu.name}</h4>
                     }
 
                     {
                       menu?.items?.map((subMenu: any, index: number) =>
-                        <Link className='nav-link' href={subMenu?.href} key={index}>
+                        <a className='nav-link' href={subMenu?.href} key={index}>
                           <span className='cursor-pointer' key={index}>{subMenu?.name}</span>
-                        </Link>
+                        </a>
                       )
                     }
                   </div>

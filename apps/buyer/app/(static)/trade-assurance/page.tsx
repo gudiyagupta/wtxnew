@@ -18,7 +18,7 @@ function TradeAssurance() {
         </div>
       </div>
       {/* <Counter heading='Trade Assurance covers every stage of your purchasing journey'
-        text='We provide buyers on Alibaba.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
+        text='We provide buyers on WorldTradeX.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
         linkText='Watch to learn more'
         counter1='160M+'
         counter2='35M+'
@@ -42,7 +42,7 @@ function TradeAssurance() {
               <div className='circle-md'>1</div>
               <div>
                 <h3>Start trade assurance order</h3>
-                <p>You reach an order agreement with a supplier on Alibaba.com.</p>
+                <p>You reach an order agreement with a supplier on WorldTradeX.com.</p>
               </div>
             </div>
             <div className='col-6 d-flex gap-5'>

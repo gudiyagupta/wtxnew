@@ -1,10 +1,14 @@
-import Layout from "apps/seller/components/public-layout/public-layout"
+import { PAGE_TITLE } from '@wtx/helper';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: `Learning Center - ${PAGE_TITLE}`,
+    description: '',
+};
 
 const LearningCenter = () => {
     return (
-        <Layout>
-            <h1>Welcome to LearningCenter</h1>
-        </Layout>
+        <h1 className='text-center my-4'>Coming Soon in 2024</h1>
     )
 }
 

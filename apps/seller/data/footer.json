@@ -24,18 +24,18 @@
       },
       {
         "name": "Storefront",
-        "href": "/storefront"
+        "href": "/store-front"
       },
       {
         "name": "KWA",
         "href": "/kwa"
       },
       {
-        "name": "Keywords trends",
-        "href": "/keywords-trends"
+        "name": "Keyword Trend",
+        "href": "/keyword-trend"
       },
       {
-        "name": "Product showcase",
+        "name": "Product Showcase",
         "href": "/product-showcase"
       }
     ]
@@ -45,7 +45,7 @@
     "items": [
       {
         "name": "B2B and wholesale business",
-        "href": "/solutions/b2b-ecommerce"
+        "href": "/b2b-ecommerce"
       },
       {
         "name": "Wholesale ecommerce",
@@ -53,7 +53,7 @@
       },
       {
         "name": "International trade",
-        "href": "/solutions/international-trade"
+        "href": "/international-trade"
       },
       {
         "name": "Global buy, global sell",

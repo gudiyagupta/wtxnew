@@ -101,7 +101,7 @@ function AboutUs() {
           <div className='row'>
             <div className='col-8'>
               <h1 className='text-white'>Order with confidence</h1>
-              <h6 className='text-white'>Ensure product quality and on-time delivery with Trade Assurance, the Alibaba.com order protection service.</h6>
+              <h6 className='text-white'>Ensure product quality and on-time delivery with Trade Assurance, the WorldTradeX.com order protection service.</h6>
             </div>
             <div className='col-4 d-flex align-items-center'>
               <button className='btn btn-white'>Learn More</button>
