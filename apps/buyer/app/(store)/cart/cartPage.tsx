@@ -4,20 +4,21 @@ import { Auth } from 'aws-amplify';
 import { Spinner } from '@wtx/shared/ui';
 import { useGlobalContext } from '../../Context/store';
 import Link from 'next/link';
+import { Metadata } from 'next';
+
+
 
 function CartPage() {
     const [user, setUser] = useState<any>(null);
     const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
     const [spinner, showSpinner] = useState<boolean>(false)
 
-    console.log(user, "user");    
-
     useEffect(() => {
         handleGetUser();
     }, []);
 
     const handleGetUser = async () => {
-      showSpinner(true)
+    //   showSpinner(true)
         try {
             const currentUser = await Auth.currentAuthenticatedUser();
             setUser(currentUser?.attributes);
@@ -49,7 +50,7 @@ function CartPage() {
                             <div className="col-6 mx-auto">
                                 <div className="card py-1 border-0 mb-8">
                                   <div className="mx-auto text-center">
-                                  <h2>Your Cart Is Empty. Add Something to your Cart</h2>
+                                  <h2>Your Cart Is Empty. Add Products to your Cart</h2>
                                   <Link href="/" className="btn btn-dark text-white" style={{width: 'fit-content'}}>Add Products</Link>
                                   </div>
                                 </div>

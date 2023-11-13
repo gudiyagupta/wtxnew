@@ -14,6 +14,8 @@ Amplify.configure(awsExports);
 
 function AuthControl() {
   const [currentUser, setCurrentUser] = useState<any>()
+  const username = currentUser?.email.split('@')[0];
+
 
   useEffect(() => {
     getCurrentUser()
@@ -30,13 +32,14 @@ function AuthControl() {
       console.log(error)
     }
   }
+  
 
   return (
     <div className='btn-hover-box me-4'>
       {
         currentUser?.sub ? <>
           <button className='btn btn-dark'>
-            Hi, {currentUser?.name}
+            Hi, {currentUser?.name ? currentUser?.name : username }
           </button>
           <div className='btn-hover-box-dropdown p-5'>
             <div>

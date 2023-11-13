@@ -146,7 +146,7 @@ const NewArrivalProducts = () => {
                                 className="mb-3 img-fluid"
                                 style={{height: '200px'}}
                             />
-                            <p className="text-truncate" style={{fontSize: '16px'}}>Snack &amp; Munchies</p>
+                             <p className="text-truncate" style={{fontSize: '16px'}}>{item?.name}</p>
                             </div>
                         </div>
                         </a>

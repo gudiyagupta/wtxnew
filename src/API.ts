@@ -8,6 +8,7 @@ export type CreateProductCategoryInput = {
   name?: string | null,
   image?: string | null,
   active?: boolean | null,
+  sort?: number | null,
 };
 
 export enum ProductType {
@@ -21,6 +22,7 @@ export type ModelProductCategoryConditionInput = {
   name?: ModelStringInput | null,
   image?: ModelStringInput | null,
   active?: ModelBooleanInput | null,
+  sort?: ModelIntInput | null,
   and?: Array< ModelProductCategoryConditionInput | null > | null,
   or?: Array< ModelProductCategoryConditionInput | null > | null,
   not?: ModelProductCategoryConditionInput | null,
@@ -78,6 +80,18 @@ export type ModelBooleanInput = {
   attributeType?: ModelAttributeTypes | null,
 };
 
+export type ModelIntInput = {
+  ne?: number | null,
+  eq?: number | null,
+  le?: number | null,
+  lt?: number | null,
+  ge?: number | null,
+  gt?: number | null,
+  between?: Array< number | null > | null,
+  attributeExists?: boolean | null,
+  attributeType?: ModelAttributeTypes | null,
+};
+
 export type ProductCategory = {
   __typename: "ProductCategory",
   id: string,
@@ -85,6 +99,7 @@ export type ProductCategory = {
   name?: string | null,
   image?: string | null,
   active?: boolean | null,
+  sort?: number | null,
   productSubCategories?: ModelProductSubCategoryConnection | null,
   products?: ModelProductConnection | null,
   createdAt: string,
@@ -103,6 +118,7 @@ export type ProductSubCategory = {
   name?: string | null,
   image?: string | null,
   active?: boolean | null,
+  sort?: number | null,
   productCategoryId: string,
   productCategory?: ProductCategory | null,
   products?: ModelProductConnection | null,
@@ -119,6 +135,7 @@ export type ModelProductConnection = {
 export type Product = {
   __typename: "Product",
   id: string,
+  code?: string | null,
   name?: string | null,
   description?: string | null,
   image?: string | null,
@@ -207,8 +224,12 @@ export type Order = {
   buyer?: Buyer | null,
   sellerId: string,
   seller?: Seller | null,
-  userId?: string | null,
+  paymentId: string,
+  payment?: Payment | null,
+  userId: string,
+  user?: User | null,
   phone?: string | null,
+  currency?: string | null,
   taxTotal?: number | null,
   deliveryTotal?: number | null,
   subTotal?: number | null,
@@ -218,12 +239,9 @@ export type Order = {
   billingAddress?: string | null,
   deliveryAddress?: string | null,
   orderStatus?: OrderStatus | null,
-  paymentStatus?: PaymentStatus | null,
   changeLog?: string | null,
   shipmentDetails?: string | null,
-  payments?: string | null,
   orderDate: string,
-  paymentIntentId?: string | null,
   extCarrierId?: string | null,
   serviceCode?: string | null,
   extShipmentId?: string | null,
@@ -260,6 +278,7 @@ export type Buyer = {
   users?: ModelBuyerUserConnection | null,
   chats?: ModelChatConnection | null,
   messages?: ModelMessageConnection | null,
+  payments?: ModelPaymentConnection | null,
   createdAt: string,
   updatedAt: string,
   buyerCartId?: string | null,
@@ -323,6 +342,8 @@ export type User = {
   sellers?: ModelSellerUserConnection | null,
   devices?: ModelUserDeviceConnection | null,
   notifications?: ModelNotificationConnection | null,
+  orders?: ModelOrderConnection | null,
+  payments?: ModelPaymentConnection | null,
   createdAt: string,
   updatedAt: string,
 };
@@ -416,6 +437,40 @@ export enum NotificationType {
 }
 
 
+export type ModelPaymentConnection = {
+  __typename: "ModelPaymentConnection",
+  items:  Array<Payment | null >,
+  nextToken?: string | null,
+};
+
+export type Payment = {
+  __typename: "Payment",
+  id: string,
+  buyerId: string,
+  buyer?: Buyer | null,
+  userId: string,
+  user?: User | null,
+  amount?: number | null,
+  currency?: string | null,
+  status?: PaymentStatus | null,
+  paymentIntentId?: string | null,
+  paymentIntent?: string | null,
+  orders?: ModelOrderConnection | null,
+  createdAt: string,
+  updatedAt: string,
+};
+
+export enum PaymentStatus {
+  INITIATED = "INITIATED",
+  PENDING = "PENDING",
+  PROCESSING = "PROCESSING",
+  REFUND_PROCESSING = "REFUND_PROCESSING",
+  REFUNDED = "REFUNDED",
+  SUCCEEDED = "SUCCEEDED",
+  FAILED = "FAILED",
+}
+
+
 export type ModelProductFeedbackConnection = {
   __typename: "ModelProductFeedbackConnection",
   items:  Array<ProductFeedback | null >,
@@ -502,23 +557,13 @@ export enum OrderStatus {
 }
 
 
-export enum PaymentStatus {
-  INITIATED = "INITIATED",
-  PENDING = "PENDING",
-  PROCESSING = "PROCESSING",
-  REFUND_PROCESSING = "REFUND_PROCESSING",
-  REFUNDED = "REFUNDED",
-  SUCCEEDED = "SUCCEEDED",
-  FAILED = "FAILED",
-}
-
-
 export type UpdateProductCategoryInput = {
   id: string,
   productType?: ProductType | null,
   name?: string | null,
   image?: string | null,
   active?: boolean | null,
+  sort?: number | null,
 };
 
 export type DeleteProductCategoryInput = {
@@ -530,6 +575,7 @@ export type CreateProductSubCategoryInput = {
   name?: string | null,
   image?: string | null,
   active?: boolean | null,
+  sort?: number | null,
   productCategoryId: string,
 };
 
@@ -537,6 +583,7 @@ export type ModelProductSubCategoryConditionInput = {
   name?: ModelStringInput | null,
   image?: ModelStringInput | null,
   active?: ModelBooleanInput | null,
+  sort?: ModelIntInput | null,
   productCategoryId?: ModelIDInput | null,
   and?: Array< ModelProductSubCategoryConditionInput | null > | null,
   or?: Array< ModelProductSubCategoryConditionInput | null > | null,
@@ -564,6 +611,7 @@ export type UpdateProductSubCategoryInput = {
   name?: string | null,
   image?: string | null,
   active?: boolean | null,
+  sort?: number | null,
   productCategoryId?: string | null,
 };
 
@@ -578,8 +626,10 @@ export type CreateOrderInput = {
   rating?: number | null,
   buyerId: string,
   sellerId: string,
-  userId?: string | null,
+  paymentId: string,
+  userId: string,
   phone?: string | null,
+  currency?: string | null,
   taxTotal?: number | null,
   deliveryTotal?: number | null,
   subTotal?: number | null,
@@ -589,12 +639,9 @@ export type CreateOrderInput = {
   billingAddress?: string | null,
   deliveryAddress?: string | null,
   orderStatus?: OrderStatus | null,
-  paymentStatus?: PaymentStatus | null,
   changeLog?: string | null,
   shipmentDetails?: string | null,
-  payments?: string | null,
   orderDate: string,
-  paymentIntentId?: string | null,
   extCarrierId?: string | null,
   serviceCode?: string | null,
   extShipmentId?: string | null,
@@ -609,8 +656,10 @@ export type ModelOrderConditionInput = {
   rating?: ModelIntInput | null,
   buyerId?: ModelIDInput | null,
   sellerId?: ModelIDInput | null,
-  userId?: ModelStringInput | null,
+  paymentId?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
   phone?: ModelStringInput | null,
+  currency?: ModelStringInput | null,
   taxTotal?: ModelFloatInput | null,
   deliveryTotal?: ModelFloatInput | null,
   subTotal?: ModelFloatInput | null,
@@ -620,12 +669,9 @@ export type ModelOrderConditionInput = {
   billingAddress?: ModelStringInput | null,
   deliveryAddress?: ModelStringInput | null,
   orderStatus?: ModelOrderStatusInput | null,
-  paymentStatus?: ModelPaymentStatusInput | null,
   changeLog?: ModelStringInput | null,
   shipmentDetails?: ModelStringInput | null,
-  payments?: ModelStringInput | null,
   orderDate?: ModelStringInput | null,
-  paymentIntentId?: ModelStringInput | null,
   extCarrierId?: ModelStringInput | null,
   serviceCode?: ModelStringInput | null,
   extShipmentId?: ModelStringInput | null,
@@ -635,18 +681,6 @@ export type ModelOrderConditionInput = {
   and?: Array< ModelOrderConditionInput | null > | null,
   or?: Array< ModelOrderConditionInput | null > | null,
   not?: ModelOrderConditionInput | null,
-};
-
-export type ModelIntInput = {
-  ne?: number | null,
-  eq?: number | null,
-  le?: number | null,
-  lt?: number | null,
-  ge?: number | null,
-  gt?: number | null,
-  between?: Array< number | null > | null,
-  attributeExists?: boolean | null,
-  attributeType?: ModelAttributeTypes | null,
 };
 
 export type ModelFloatInput = {
@@ -666,11 +700,6 @@ export type ModelOrderStatusInput = {
   ne?: OrderStatus | null,
 };
 
-export type ModelPaymentStatusInput = {
-  eq?: PaymentStatus | null,
-  ne?: PaymentStatus | null,
-};
-
 export type UpdateOrderInput = {
   id: string,
   code?: string | null,
@@ -678,8 +707,10 @@ export type UpdateOrderInput = {
   rating?: number | null,
   buyerId?: string | null,
   sellerId?: string | null,
+  paymentId?: string | null,
   userId?: string | null,
   phone?: string | null,
+  currency?: string | null,
   taxTotal?: number | null,
   deliveryTotal?: number | null,
   subTotal?: number | null,
@@ -689,12 +720,9 @@ export type UpdateOrderInput = {
   billingAddress?: string | null,
   deliveryAddress?: string | null,
   orderStatus?: OrderStatus | null,
-  paymentStatus?: PaymentStatus | null,
   changeLog?: string | null,
   shipmentDetails?: string | null,
-  payments?: string | null,
   orderDate?: string | null,
-  paymentIntentId?: string | null,
   extCarrierId?: string | null,
   serviceCode?: string | null,
   extShipmentId?: string | null,
@@ -704,6 +732,50 @@ export type UpdateOrderInput = {
 };
 
 export type DeleteOrderInput = {
+  id: string,
+};
+
+export type CreatePaymentInput = {
+  id?: string | null,
+  buyerId: string,
+  userId: string,
+  amount?: number | null,
+  currency?: string | null,
+  status?: PaymentStatus | null,
+  paymentIntentId?: string | null,
+  paymentIntent?: string | null,
+};
+
+export type ModelPaymentConditionInput = {
+  buyerId?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
+  amount?: ModelFloatInput | null,
+  currency?: ModelStringInput | null,
+  status?: ModelPaymentStatusInput | null,
+  paymentIntentId?: ModelStringInput | null,
+  paymentIntent?: ModelStringInput | null,
+  and?: Array< ModelPaymentConditionInput | null > | null,
+  or?: Array< ModelPaymentConditionInput | null > | null,
+  not?: ModelPaymentConditionInput | null,
+};
+
+export type ModelPaymentStatusInput = {
+  eq?: PaymentStatus | null,
+  ne?: PaymentStatus | null,
+};
+
+export type UpdatePaymentInput = {
+  id: string,
+  buyerId?: string | null,
+  userId?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  status?: PaymentStatus | null,
+  paymentIntentId?: string | null,
+  paymentIntent?: string | null,
+};
+
+export type DeletePaymentInput = {
   id: string,
 };
 
@@ -902,6 +974,7 @@ export type DeleteSellerInput = {
 
 export type CreateProductInput = {
   id?: string | null,
+  code?: string | null,
   name?: string | null,
   description?: string | null,
   image?: string | null,
@@ -927,6 +1000,7 @@ export type CreateProductInput = {
 };
 
 export type ModelProductConditionInput = {
+  code?: ModelStringInput | null,
   name?: ModelStringInput | null,
   description?: ModelStringInput | null,
   image?: ModelStringInput | null,
@@ -961,6 +1035,7 @@ export type ModelUnitTypeInput = {
 
 export type UpdateProductInput = {
   id: string,
+  code?: string | null,
   name?: string | null,
   description?: string | null,
   image?: string | null,
@@ -1302,6 +1377,7 @@ export type SearchableProductCategoryFilterInput = {
   name?: SearchableStringFilterInput | null,
   image?: SearchableStringFilterInput | null,
   active?: SearchableBooleanFilterInput | null,
+  sort?: SearchableIntFilterInput | null,
   createdAt?: SearchableStringFilterInput | null,
   updatedAt?: SearchableStringFilterInput | null,
   productType?: SearchableStringFilterInput | null,
@@ -1349,6 +1425,16 @@ export type SearchableBooleanFilterInput = {
   ne?: boolean | null,
 };
 
+export type SearchableIntFilterInput = {
+  ne?: number | null,
+  gt?: number | null,
+  lt?: number | null,
+  gte?: number | null,
+  lte?: number | null,
+  eq?: number | null,
+  range?: Array< number | null > | null,
+};
+
 export type SearchableProductCategorySortInput = {
   field?: SearchableProductCategorySortableFields | null,
   direction?: SearchableSortDirection | null,
@@ -1359,6 +1445,7 @@ export enum SearchableProductCategorySortableFields {
   name = "name",
   image = "image",
   active = "active",
+  sort = "sort",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
 }
@@ -1391,6 +1478,7 @@ export enum SearchableProductCategoryAggregateField {
   name = "name",
   image = "image",
   active = "active",
+  sort = "sort",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
 }
@@ -1434,6 +1522,7 @@ export type SearchableProductSubCategoryFilterInput = {
   name?: SearchableStringFilterInput | null,
   image?: SearchableStringFilterInput | null,
   active?: SearchableBooleanFilterInput | null,
+  sort?: SearchableIntFilterInput | null,
   productCategoryId?: SearchableIDFilterInput | null,
   createdAt?: SearchableStringFilterInput | null,
   updatedAt?: SearchableStringFilterInput | null,
@@ -1452,6 +1541,7 @@ export enum SearchableProductSubCategorySortableFields {
   name = "name",
   image = "image",
   active = "active",
+  sort = "sort",
   productCategoryId = "productCategoryId",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
@@ -1469,6 +1559,7 @@ export enum SearchableProductSubCategoryAggregateField {
   name = "name",
   image = "image",
   active = "active",
+  sort = "sort",
   productCategoryId = "productCategoryId",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
@@ -1490,8 +1581,10 @@ export type SearchableOrderFilterInput = {
   rating?: SearchableIntFilterInput | null,
   buyerId?: SearchableIDFilterInput | null,
   sellerId?: SearchableIDFilterInput | null,
-  userId?: SearchableStringFilterInput | null,
+  paymentId?: SearchableIDFilterInput | null,
+  userId?: SearchableIDFilterInput | null,
   phone?: SearchableStringFilterInput | null,
+  currency?: SearchableStringFilterInput | null,
   taxTotal?: SearchableFloatFilterInput | null,
   deliveryTotal?: SearchableFloatFilterInput | null,
   subTotal?: SearchableFloatFilterInput | null,
@@ -1502,9 +1595,7 @@ export type SearchableOrderFilterInput = {
   deliveryAddress?: SearchableStringFilterInput | null,
   changeLog?: SearchableStringFilterInput | null,
   shipmentDetails?: SearchableStringFilterInput | null,
-  payments?: SearchableStringFilterInput | null,
   orderDate?: SearchableStringFilterInput | null,
-  paymentIntentId?: SearchableStringFilterInput | null,
   extCarrierId?: SearchableStringFilterInput | null,
   serviceCode?: SearchableStringFilterInput | null,
   extShipmentId?: SearchableStringFilterInput | null,
@@ -1514,20 +1605,9 @@ export type SearchableOrderFilterInput = {
   createdAt?: SearchableStringFilterInput | null,
   updatedAt?: SearchableStringFilterInput | null,
   orderStatus?: SearchableStringFilterInput | null,
-  paymentStatus?: SearchableStringFilterInput | null,
   and?: Array< SearchableOrderFilterInput | null > | null,
   or?: Array< SearchableOrderFilterInput | null > | null,
   not?: SearchableOrderFilterInput | null,
-};
-
-export type SearchableIntFilterInput = {
-  ne?: number | null,
-  gt?: number | null,
-  lt?: number | null,
-  gte?: number | null,
-  lte?: number | null,
-  eq?: number | null,
-  range?: Array< number | null > | null,
 };
 
 export type SearchableFloatFilterInput = {
@@ -1552,8 +1632,10 @@ export enum SearchableOrderSortableFields {
   rating = "rating",
   buyerId = "buyerId",
   sellerId = "sellerId",
+  paymentId = "paymentId",
   userId = "userId",
   phone = "phone",
+  currency = "currency",
   taxTotal = "taxTotal",
   deliveryTotal = "deliveryTotal",
   subTotal = "subTotal",
@@ -1564,9 +1646,7 @@ export enum SearchableOrderSortableFields {
   deliveryAddress = "deliveryAddress",
   changeLog = "changeLog",
   shipmentDetails = "shipmentDetails",
-  payments = "payments",
   orderDate = "orderDate",
-  paymentIntentId = "paymentIntentId",
   extCarrierId = "extCarrierId",
   serviceCode = "serviceCode",
   extShipmentId = "extShipmentId",
@@ -1591,8 +1671,10 @@ export enum SearchableOrderAggregateField {
   rating = "rating",
   buyerId = "buyerId",
   sellerId = "sellerId",
+  paymentId = "paymentId",
   userId = "userId",
   phone = "phone",
+  currency = "currency",
   taxTotal = "taxTotal",
   deliveryTotal = "deliveryTotal",
   subTotal = "subTotal",
@@ -1602,12 +1684,9 @@ export enum SearchableOrderAggregateField {
   billingAddress = "billingAddress",
   deliveryAddress = "deliveryAddress",
   orderStatus = "orderStatus",
-  paymentStatus = "paymentStatus",
   changeLog = "changeLog",
   shipmentDetails = "shipmentDetails",
-  payments = "payments",
   orderDate = "orderDate",
-  paymentIntentId = "paymentIntentId",
   extCarrierId = "extCarrierId",
   serviceCode = "serviceCode",
   extShipmentId = "extShipmentId",
@@ -1622,6 +1701,68 @@ export enum SearchableOrderAggregateField {
 export type SearchableOrderConnection = {
   __typename: "SearchableOrderConnection",
   items:  Array<Order | null >,
+  nextToken?: string | null,
+  total?: number | null,
+  aggregateItems:  Array<SearchableAggregateResult | null >,
+};
+
+export type SearchablePaymentFilterInput = {
+  id?: SearchableIDFilterInput | null,
+  buyerId?: SearchableIDFilterInput | null,
+  userId?: SearchableIDFilterInput | null,
+  amount?: SearchableFloatFilterInput | null,
+  currency?: SearchableStringFilterInput | null,
+  paymentIntentId?: SearchableStringFilterInput | null,
+  paymentIntent?: SearchableStringFilterInput | null,
+  createdAt?: SearchableStringFilterInput | null,
+  updatedAt?: SearchableStringFilterInput | null,
+  status?: SearchableStringFilterInput | null,
+  and?: Array< SearchablePaymentFilterInput | null > | null,
+  or?: Array< SearchablePaymentFilterInput | null > | null,
+  not?: SearchablePaymentFilterInput | null,
+};
+
+export type SearchablePaymentSortInput = {
+  field?: SearchablePaymentSortableFields | null,
+  direction?: SearchableSortDirection | null,
+};
+
+export enum SearchablePaymentSortableFields {
+  id = "id",
+  buyerId = "buyerId",
+  userId = "userId",
+  amount = "amount",
+  currency = "currency",
+  paymentIntentId = "paymentIntentId",
+  paymentIntent = "paymentIntent",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchablePaymentAggregationInput = {
+  name: string,
+  type: SearchableAggregateType,
+  field: SearchablePaymentAggregateField,
+};
+
+export enum SearchablePaymentAggregateField {
+  id = "id",
+  buyerId = "buyerId",
+  userId = "userId",
+  amount = "amount",
+  currency = "currency",
+  status = "status",
+  paymentIntentId = "paymentIntentId",
+  paymentIntent = "paymentIntent",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchablePaymentConnection = {
+  __typename: "SearchablePaymentConnection",
+  items:  Array<Payment | null >,
   nextToken?: string | null,
   total?: number | null,
   aggregateItems:  Array<SearchableAggregateResult | null >,
@@ -1818,6 +1959,7 @@ export type SearchableSellerConnection = {
 
 export type SearchableProductFilterInput = {
   id?: SearchableIDFilterInput | null,
+  code?: SearchableStringFilterInput | null,
   name?: SearchableStringFilterInput | null,
   description?: SearchableStringFilterInput | null,
   image?: SearchableStringFilterInput | null,
@@ -1854,6 +1996,7 @@ export type SearchableProductSortInput = {
 
 export enum SearchableProductSortableFields {
   id = "id",
+  code = "code",
   name = "name",
   description = "description",
   image = "image",
@@ -1888,6 +2031,7 @@ export type SearchableProductAggregationInput = {
 
 export enum SearchableProductAggregateField {
   id = "id",
+  code = "code",
   name = "name",
   description = "description",
   image = "image",
@@ -2168,6 +2312,7 @@ export type ModelProductCategoryFilterInput = {
   name?: ModelStringInput | null,
   image?: ModelStringInput | null,
   active?: ModelBooleanInput | null,
+  sort?: ModelIntInput | null,
   and?: Array< ModelProductCategoryFilterInput | null > | null,
   or?: Array< ModelProductCategoryFilterInput | null > | null,
   not?: ModelProductCategoryFilterInput | null,
@@ -2184,6 +2329,7 @@ export type ModelProductSubCategoryFilterInput = {
   name?: ModelStringInput | null,
   image?: ModelStringInput | null,
   active?: ModelBooleanInput | null,
+  sort?: ModelIntInput | null,
   productCategoryId?: ModelIDInput | null,
   and?: Array< ModelProductSubCategoryFilterInput | null > | null,
   or?: Array< ModelProductSubCategoryFilterInput | null > | null,
@@ -2197,8 +2343,10 @@ export type ModelOrderFilterInput = {
   rating?: ModelIntInput | null,
   buyerId?: ModelIDInput | null,
   sellerId?: ModelIDInput | null,
-  userId?: ModelStringInput | null,
+  paymentId?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
   phone?: ModelStringInput | null,
+  currency?: ModelStringInput | null,
   taxTotal?: ModelFloatInput | null,
   deliveryTotal?: ModelFloatInput | null,
   subTotal?: ModelFloatInput | null,
@@ -2208,12 +2356,9 @@ export type ModelOrderFilterInput = {
   billingAddress?: ModelStringInput | null,
   deliveryAddress?: ModelStringInput | null,
   orderStatus?: ModelOrderStatusInput | null,
-  paymentStatus?: ModelPaymentStatusInput | null,
   changeLog?: ModelStringInput | null,
   shipmentDetails?: ModelStringInput | null,
-  payments?: ModelStringInput | null,
   orderDate?: ModelStringInput | null,
-  paymentIntentId?: ModelStringInput | null,
   extCarrierId?: ModelStringInput | null,
   serviceCode?: ModelStringInput | null,
   extShipmentId?: ModelStringInput | null,
@@ -2223,6 +2368,20 @@ export type ModelOrderFilterInput = {
   and?: Array< ModelOrderFilterInput | null > | null,
   or?: Array< ModelOrderFilterInput | null > | null,
   not?: ModelOrderFilterInput | null,
+};
+
+export type ModelPaymentFilterInput = {
+  id?: ModelIDInput | null,
+  buyerId?: ModelIDInput | null,
+  userId?: ModelIDInput | null,
+  amount?: ModelFloatInput | null,
+  currency?: ModelStringInput | null,
+  status?: ModelPaymentStatusInput | null,
+  paymentIntentId?: ModelStringInput | null,
+  paymentIntent?: ModelStringInput | null,
+  and?: Array< ModelPaymentFilterInput | null > | null,
+  or?: Array< ModelPaymentFilterInput | null > | null,
+  not?: ModelPaymentFilterInput | null,
 };
 
 export type ModelCartFilterInput = {
@@ -2309,6 +2468,7 @@ export type ModelSellerConnection = {
 
 export type ModelProductFilterInput = {
   id?: ModelIDInput | null,
+  code?: ModelStringInput | null,
   name?: ModelStringInput | null,
   description?: ModelStringInput | null,
   image?: ModelStringInput | null,
@@ -2547,6 +2707,14 @@ export type ModelSubscriptionMessageFilterInput = {
   or?: Array< ModelSubscriptionMessageFilterInput | null > | null,
 };
 
+export type ProcessCartMutationVariables = {
+  id: string,
+};
+
+export type ProcessCartMutation = {
+  processCart: string,
+};
+
 export type CreateProductCategoryMutationVariables = {
   input: CreateProductCategoryInput,
   condition?: ModelProductCategoryConditionInput | null,
@@ -2560,6 +2728,7 @@ export type CreateProductCategoryMutation = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productSubCategories?:  {
       __typename: "ModelProductSubCategoryConnection",
       nextToken?: string | null,
@@ -2586,6 +2755,7 @@ export type UpdateProductCategoryMutation = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productSubCategories?:  {
       __typename: "ModelProductSubCategoryConnection",
       nextToken?: string | null,
@@ -2612,6 +2782,7 @@ export type DeleteProductCategoryMutation = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productSubCategories?:  {
       __typename: "ModelProductSubCategoryConnection",
       nextToken?: string | null,
@@ -2637,6 +2808,7 @@ export type CreateProductSubCategoryMutation = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productCategoryId: string,
     productCategory?:  {
       __typename: "ProductCategory",
@@ -2645,6 +2817,7 @@ export type CreateProductSubCategoryMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -2669,6 +2842,7 @@ export type UpdateProductSubCategoryMutation = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productCategoryId: string,
     productCategory?:  {
       __typename: "ProductCategory",
@@ -2677,6 +2851,7 @@ export type UpdateProductSubCategoryMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -2701,6 +2876,7 @@ export type DeleteProductSubCategoryMutation = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productCategoryId: string,
     productCategory?:  {
       __typename: "ProductCategory",
@@ -2709,6 +2885,7 @@ export type DeleteProductSubCategoryMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -2783,8 +2960,35 @@ export type CreateOrderMutation = {
       createdAt: string,
       updatedAt: string,
     } | null,
-    userId?: string | null,
+    paymentId: string,
+    payment?:  {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     phone?: string | null,
+    currency?: string | null,
     taxTotal?: number | null,
     deliveryTotal?: number | null,
     subTotal?: number | null,
@@ -2794,12 +2998,9 @@ export type CreateOrderMutation = {
     billingAddress?: string | null,
     deliveryAddress?: string | null,
     orderStatus?: OrderStatus | null,
-    paymentStatus?: PaymentStatus | null,
     changeLog?: string | null,
     shipmentDetails?: string | null,
-    payments?: string | null,
     orderDate: string,
-    paymentIntentId?: string | null,
     extCarrierId?: string | null,
     serviceCode?: string | null,
     extShipmentId?: string | null,
@@ -2873,8 +3074,35 @@ export type UpdateOrderMutation = {
       createdAt: string,
       updatedAt: string,
     } | null,
-    userId?: string | null,
+    paymentId: string,
+    payment?:  {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     phone?: string | null,
+    currency?: string | null,
     taxTotal?: number | null,
     deliveryTotal?: number | null,
     subTotal?: number | null,
@@ -2884,12 +3112,9 @@ export type UpdateOrderMutation = {
     billingAddress?: string | null,
     deliveryAddress?: string | null,
     orderStatus?: OrderStatus | null,
-    paymentStatus?: PaymentStatus | null,
     changeLog?: string | null,
     shipmentDetails?: string | null,
-    payments?: string | null,
     orderDate: string,
-    paymentIntentId?: string | null,
     extCarrierId?: string | null,
     serviceCode?: string | null,
     extShipmentId?: string | null,
@@ -2963,8 +3188,35 @@ export type DeleteOrderMutation = {
       createdAt: string,
       updatedAt: string,
     } | null,
-    userId?: string | null,
+    paymentId: string,
+    payment?:  {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     phone?: string | null,
+    currency?: string | null,
     taxTotal?: number | null,
     deliveryTotal?: number | null,
     subTotal?: number | null,
@@ -2974,18 +3226,201 @@ export type DeleteOrderMutation = {
     billingAddress?: string | null,
     deliveryAddress?: string | null,
     orderStatus?: OrderStatus | null,
-    paymentStatus?: PaymentStatus | null,
     changeLog?: string | null,
     shipmentDetails?: string | null,
-    payments?: string | null,
     orderDate: string,
-    paymentIntentId?: string | null,
     extCarrierId?: string | null,
     serviceCode?: string | null,
     extShipmentId?: string | null,
     rateId?: string | null,
     specialInstructions?: string | null,
     deliveryInstructions?: string | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type CreatePaymentMutationVariables = {
+  input: CreatePaymentInput,
+  condition?: ModelPaymentConditionInput | null,
+};
+
+export type CreatePaymentMutation = {
+  createPayment?:  {
+    __typename: "Payment",
+    id: string,
+    buyerId: string,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    amount?: number | null,
+    currency?: string | null,
+    status?: PaymentStatus | null,
+    paymentIntentId?: string | null,
+    paymentIntent?: string | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type UpdatePaymentMutationVariables = {
+  input: UpdatePaymentInput,
+  condition?: ModelPaymentConditionInput | null,
+};
+
+export type UpdatePaymentMutation = {
+  updatePayment?:  {
+    __typename: "Payment",
+    id: string,
+    buyerId: string,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    amount?: number | null,
+    currency?: string | null,
+    status?: PaymentStatus | null,
+    paymentIntentId?: string | null,
+    paymentIntent?: string | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type DeletePaymentMutationVariables = {
+  input: DeletePaymentInput,
+  condition?: ModelPaymentConditionInput | null,
+};
+
+export type DeletePaymentMutation = {
+  deletePayment?:  {
+    __typename: "Payment",
+    id: string,
+    buyerId: string,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    amount?: number | null,
+    currency?: string | null,
+    status?: PaymentStatus | null,
+    paymentIntentId?: string | null,
+    paymentIntent?: string | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -3185,6 +3620,10 @@ export type CreateBuyerMutation = {
       __typename: "ModelMessageConnection",
       nextToken?: string | null,
     } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
+      nextToken?: string | null,
+    } | null,
     createdAt: string,
     updatedAt: string,
     buyerCartId?: string | null,
@@ -3247,6 +3686,10 @@ export type UpdateBuyerMutation = {
       __typename: "ModelMessageConnection",
       nextToken?: string | null,
     } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
+      nextToken?: string | null,
+    } | null,
     createdAt: string,
     updatedAt: string,
     buyerCartId?: string | null,
@@ -3307,6 +3750,10 @@ export type DeleteBuyerMutation = {
     } | null,
     messages?:  {
       __typename: "ModelMessageConnection",
+      nextToken?: string | null,
+    } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
@@ -3477,6 +3924,7 @@ export type CreateProductMutation = {
   createProduct?:  {
     __typename: "Product",
     id: string,
+    code?: string | null,
     name?: string | null,
     description?: string | null,
     image?: string | null,
@@ -3528,6 +3976,7 @@ export type CreateProductMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3538,6 +3987,7 @@ export type CreateProductMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       productCategoryId: string,
       createdAt: string,
       updatedAt: string,
@@ -3560,6 +4010,7 @@ export type UpdateProductMutation = {
   updateProduct?:  {
     __typename: "Product",
     id: string,
+    code?: string | null,
     name?: string | null,
     description?: string | null,
     image?: string | null,
@@ -3611,6 +4062,7 @@ export type UpdateProductMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3621,6 +4073,7 @@ export type UpdateProductMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       productCategoryId: string,
       createdAt: string,
       updatedAt: string,
@@ -3643,6 +4096,7 @@ export type DeleteProductMutation = {
   deleteProduct?:  {
     __typename: "Product",
     id: string,
+    code?: string | null,
     name?: string | null,
     description?: string | null,
     image?: string | null,
@@ -3694,6 +4148,7 @@ export type DeleteProductMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3704,6 +4159,7 @@ export type DeleteProductMutation = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       productCategoryId: string,
       createdAt: string,
       updatedAt: string,
@@ -3730,6 +4186,7 @@ export type CreateProductFeedbackMutation = {
     product?:  {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -3811,6 +4268,7 @@ export type UpdateProductFeedbackMutation = {
     product?:  {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -3892,6 +4350,7 @@ export type DeleteProductFeedbackMutation = {
     product?:  {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -3991,6 +4450,14 @@ export type CreateUserMutation = {
       __typename: "ModelNotificationConnection",
       nextToken?: string | null,
     } | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
+      nextToken?: string | null,
+    } | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -4027,6 +4494,14 @@ export type UpdateUserMutation = {
       __typename: "ModelNotificationConnection",
       nextToken?: string | null,
     } | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
+      nextToken?: string | null,
+    } | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -4061,6 +4536,14 @@ export type DeleteUserMutation = {
     } | null,
     notifications?:  {
       __typename: "ModelNotificationConnection",
+      nextToken?: string | null,
+    } | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
@@ -5152,6 +5635,7 @@ export type SearchProductCategoriesQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -5194,6 +5678,7 @@ export type SearchProductSubCategoriesQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       productCategoryId: string,
       createdAt: string,
       updatedAt: string,
@@ -5239,8 +5724,10 @@ export type SearchOrdersQuery = {
       rating?: number | null,
       buyerId: string,
       sellerId: string,
-      userId?: string | null,
+      paymentId: string,
+      userId: string,
       phone?: string | null,
+      currency?: string | null,
       taxTotal?: number | null,
       deliveryTotal?: number | null,
       subTotal?: number | null,
@@ -5250,18 +5737,61 @@ export type SearchOrdersQuery = {
       billingAddress?: string | null,
       deliveryAddress?: string | null,
       orderStatus?: OrderStatus | null,
-      paymentStatus?: PaymentStatus | null,
       changeLog?: string | null,
       shipmentDetails?: string | null,
-      payments?: string | null,
       orderDate: string,
-      paymentIntentId?: string | null,
       extCarrierId?: string | null,
       serviceCode?: string | null,
       extShipmentId?: string | null,
       rateId?: string | null,
       specialInstructions?: string | null,
       deliveryInstructions?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchPaymentsQueryVariables = {
+  filter?: SearchablePaymentFilterInput | null,
+  sort?: Array< SearchablePaymentSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchablePaymentAggregationInput | null > | null,
+};
+
+export type SearchPaymentsQuery = {
+  searchPayments?:  {
+    __typename: "SearchablePaymentConnection",
+    items:  Array< {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -5415,6 +5945,7 @@ export type SearchProductsQuery = {
     items:  Array< {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -5653,6 +6184,7 @@ export type GetProductCategoryQuery = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productSubCategories?:  {
       __typename: "ModelProductSubCategoryConnection",
       nextToken?: string | null,
@@ -5682,6 +6214,7 @@ export type ListProductCategoriesQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -5700,6 +6233,7 @@ export type GetProductSubCategoryQuery = {
     name?: string | null,
     image?: string | null,
     active?: boolean | null,
+    sort?: number | null,
     productCategoryId: string,
     productCategory?:  {
       __typename: "ProductCategory",
@@ -5708,6 +6242,7 @@ export type GetProductSubCategoryQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5735,6 +6270,7 @@ export type ListProductSubCategoriesQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       productCategoryId: string,
       createdAt: string,
       updatedAt: string,
@@ -5804,8 +6340,35 @@ export type GetOrderQuery = {
       createdAt: string,
       updatedAt: string,
     } | null,
-    userId?: string | null,
+    paymentId: string,
+    payment?:  {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     phone?: string | null,
+    currency?: string | null,
     taxTotal?: number | null,
     deliveryTotal?: number | null,
     subTotal?: number | null,
@@ -5815,12 +6378,9 @@ export type GetOrderQuery = {
     billingAddress?: string | null,
     deliveryAddress?: string | null,
     orderStatus?: OrderStatus | null,
-    paymentStatus?: PaymentStatus | null,
     changeLog?: string | null,
     shipmentDetails?: string | null,
-    payments?: string | null,
     orderDate: string,
-    paymentIntentId?: string | null,
     extCarrierId?: string | null,
     serviceCode?: string | null,
     extShipmentId?: string | null,
@@ -5849,8 +6409,10 @@ export type ListOrdersQuery = {
       rating?: number | null,
       buyerId: string,
       sellerId: string,
-      userId?: string | null,
+      paymentId: string,
+      userId: string,
       phone?: string | null,
+      currency?: string | null,
       taxTotal?: number | null,
       deliveryTotal?: number | null,
       subTotal?: number | null,
@@ -5860,18 +6422,102 @@ export type ListOrdersQuery = {
       billingAddress?: string | null,
       deliveryAddress?: string | null,
       orderStatus?: OrderStatus | null,
-      paymentStatus?: PaymentStatus | null,
       changeLog?: string | null,
       shipmentDetails?: string | null,
-      payments?: string | null,
       orderDate: string,
-      paymentIntentId?: string | null,
       extCarrierId?: string | null,
       serviceCode?: string | null,
       extShipmentId?: string | null,
       rateId?: string | null,
       specialInstructions?: string | null,
       deliveryInstructions?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetPaymentQueryVariables = {
+  id: string,
+};
+
+export type GetPaymentQuery = {
+  getPayment?:  {
+    __typename: "Payment",
+    id: string,
+    buyerId: string,
+    buyer?:  {
+      __typename: "Buyer",
+      id: string,
+      buyerType?: BuyerType | null,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      categories?: Array< string | null > | null,
+      rating?: number | null,
+      age?: number | null,
+      gender?: Gender | null,
+      createdAt: string,
+      updatedAt: string,
+      buyerCartId?: string | null,
+    } | null,
+    userId: string,
+    user?:  {
+      __typename: "User",
+      id: string,
+      name?: string | null,
+      photo?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      role?: Role | null,
+      deleted?: boolean | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    amount?: number | null,
+    currency?: string | null,
+    status?: PaymentStatus | null,
+    paymentIntentId?: string | null,
+    paymentIntent?: string | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListPaymentsQueryVariables = {
+  filter?: ModelPaymentFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListPaymentsQuery = {
+  listPayments?:  {
+    __typename: "ModelPaymentConnection",
+    items:  Array< {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -6003,6 +6649,10 @@ export type GetBuyerQuery = {
     } | null,
     messages?:  {
       __typename: "ModelMessageConnection",
+      nextToken?: string | null,
+    } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
@@ -6143,6 +6793,7 @@ export type GetProductQuery = {
   getProduct?:  {
     __typename: "Product",
     id: string,
+    code?: string | null,
     name?: string | null,
     description?: string | null,
     image?: string | null,
@@ -6194,6 +6845,7 @@ export type GetProductQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -6204,6 +6856,7 @@ export type GetProductQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       productCategoryId: string,
       createdAt: string,
       updatedAt: string,
@@ -6229,6 +6882,7 @@ export type ListProductsQuery = {
     items:  Array< {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -6270,6 +6924,7 @@ export type GetProductFeedbackQuery = {
     product?:  {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -6392,6 +7047,14 @@ export type GetUserQuery = {
     } | null,
     notifications?:  {
       __typename: "ModelNotificationConnection",
+      nextToken?: string | null,
+    } | null,
+    orders?:  {
+      __typename: "ModelOrderConnection",
+      nextToken?: string | null,
+    } | null,
+    payments?:  {
+      __typename: "ModelPaymentConnection",
       nextToken?: string | null,
     } | null,
     createdAt: string,
@@ -6938,6 +7601,7 @@ export type ProductSubCategoriesByProductCategoryIdQuery = {
       name?: string | null,
       image?: string | null,
       active?: boolean | null,
+      sort?: number | null,
       productCategoryId: string,
       createdAt: string,
       updatedAt: string,
@@ -6965,8 +7629,10 @@ export type OrdersByBuyerIdQuery = {
       rating?: number | null,
       buyerId: string,
       sellerId: string,
-      userId?: string | null,
+      paymentId: string,
+      userId: string,
       phone?: string | null,
+      currency?: string | null,
       taxTotal?: number | null,
       deliveryTotal?: number | null,
       subTotal?: number | null,
@@ -6976,12 +7642,9 @@ export type OrdersByBuyerIdQuery = {
       billingAddress?: string | null,
       deliveryAddress?: string | null,
       orderStatus?: OrderStatus | null,
-      paymentStatus?: PaymentStatus | null,
       changeLog?: string | null,
       shipmentDetails?: string | null,
-      payments?: string | null,
       orderDate: string,
-      paymentIntentId?: string | null,
       extCarrierId?: string | null,
       serviceCode?: string | null,
       extShipmentId?: string | null,
@@ -7014,8 +7677,10 @@ export type OrdersBySellerIdQuery = {
       rating?: number | null,
       buyerId: string,
       sellerId: string,
-      userId?: string | null,
+      paymentId: string,
+      userId: string,
       phone?: string | null,
+      currency?: string | null,
       taxTotal?: number | null,
       deliveryTotal?: number | null,
       subTotal?: number | null,
@@ -7025,18 +7690,195 @@ export type OrdersBySellerIdQuery = {
       billingAddress?: string | null,
       deliveryAddress?: string | null,
       orderStatus?: OrderStatus | null,
-      paymentStatus?: PaymentStatus | null,
       changeLog?: string | null,
       shipmentDetails?: string | null,
-      payments?: string | null,
       orderDate: string,
-      paymentIntentId?: string | null,
       extCarrierId?: string | null,
       serviceCode?: string | null,
       extShipmentId?: string | null,
       rateId?: string | null,
       specialInstructions?: string | null,
       deliveryInstructions?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type OrdersByPaymentIdQueryVariables = {
+  paymentId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelOrderFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type OrdersByPaymentIdQuery = {
+  ordersByPaymentId?:  {
+    __typename: "ModelOrderConnection",
+    items:  Array< {
+      __typename: "Order",
+      id: string,
+      code?: string | null,
+      items?: string | null,
+      rating?: number | null,
+      buyerId: string,
+      sellerId: string,
+      paymentId: string,
+      userId: string,
+      phone?: string | null,
+      currency?: string | null,
+      taxTotal?: number | null,
+      deliveryTotal?: number | null,
+      subTotal?: number | null,
+      total?: number | null,
+      reason?: string | null,
+      pickupAddress?: string | null,
+      billingAddress?: string | null,
+      deliveryAddress?: string | null,
+      orderStatus?: OrderStatus | null,
+      changeLog?: string | null,
+      shipmentDetails?: string | null,
+      orderDate: string,
+      extCarrierId?: string | null,
+      serviceCode?: string | null,
+      extShipmentId?: string | null,
+      rateId?: string | null,
+      specialInstructions?: string | null,
+      deliveryInstructions?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type OrdersByUserIdQueryVariables = {
+  userId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelOrderFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type OrdersByUserIdQuery = {
+  ordersByUserId?:  {
+    __typename: "ModelOrderConnection",
+    items:  Array< {
+      __typename: "Order",
+      id: string,
+      code?: string | null,
+      items?: string | null,
+      rating?: number | null,
+      buyerId: string,
+      sellerId: string,
+      paymentId: string,
+      userId: string,
+      phone?: string | null,
+      currency?: string | null,
+      taxTotal?: number | null,
+      deliveryTotal?: number | null,
+      subTotal?: number | null,
+      total?: number | null,
+      reason?: string | null,
+      pickupAddress?: string | null,
+      billingAddress?: string | null,
+      deliveryAddress?: string | null,
+      orderStatus?: OrderStatus | null,
+      changeLog?: string | null,
+      shipmentDetails?: string | null,
+      orderDate: string,
+      extCarrierId?: string | null,
+      serviceCode?: string | null,
+      extShipmentId?: string | null,
+      rateId?: string | null,
+      specialInstructions?: string | null,
+      deliveryInstructions?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type PaymentsByBuyerIdQueryVariables = {
+  buyerId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelPaymentFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type PaymentsByBuyerIdQuery = {
+  paymentsByBuyerId?:  {
+    __typename: "ModelPaymentConnection",
+    items:  Array< {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type PaymentsByUserIdQueryVariables = {
+  userId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelPaymentFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type PaymentsByUserIdQuery = {
+  paymentsByUserId?:  {
+    __typename: "ModelPaymentConnection",
+    items:  Array< {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type PaymentsByPaymentIntentIdQueryVariables = {
+  paymentIntentId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelPaymentFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type PaymentsByPaymentIntentIdQuery = {
+  paymentsByPaymentIntentId?:  {
+    __typename: "ModelPaymentConnection",
+    items:  Array< {
+      __typename: "Payment",
+      id: string,
+      buyerId: string,
+      userId: string,
+      amount?: number | null,
+      currency?: string | null,
+      status?: PaymentStatus | null,
+      paymentIntentId?: string | null,
+      paymentIntent?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -7058,6 +7900,7 @@ export type ProductsBySellerIdQuery = {
     items:  Array< {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -7101,6 +7944,7 @@ export type ProductsByProductCategoryIdQuery = {
     items:  Array< {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
@@ -7144,6 +7988,7 @@ export type ProductsByProductSubCategoryIdQuery = {
     items:  Array< {
       __typename: "Product",
       id: string,
+      code?: string | null,
       name?: string | null,
       description?: string | null,
       image?: string | null,
