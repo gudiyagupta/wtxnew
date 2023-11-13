@@ -1,0 +1,21 @@
+{
+  "lambdaLayers": [],
+  "permissions": {
+    "api": {
+      "backend": [
+        "Query",
+        "Mutation"
+      ]
+    }
+  },
+  "environmentVariableList": [
+    {
+      "cloudFormationParameterName": "algoliaAppId",
+      "environmentVariableName": "ALGOLIA_APP_ID"
+    },
+    {
+      "cloudFormationParameterName": "algoliaApiKey",
+      "environmentVariableName": "ALGOLIA_API_KEY"
+    }
+  ]
+}
