@@ -1,5 +1,6 @@
 /* eslint-disable */
 "use client"
+import { Label } from '@aws-amplify/ui-react';
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { API, Amplify } from 'aws-amplify';
 import moment from 'moment';
@@ -314,13 +315,7 @@ function Id({params}) {
                         <Select
                           placeholder="Change Order Status"
                           options={[{label :"IN_TRANSIT" , value : "IN_TRANSIT"},{label :"DELIVERED" , value : "DELIVERED"},{label :"RETURNED" , value : "RETURNED"},{label :"CANCELLED" , value : "CANCELLED"}]}
-                          styles={{
-                              control: (baseStyles, state) => ({
-                                  ...baseStyles,
-                                  height: '40px',
-                                  borderColor: '#e3ebf6'
-                              }),
-                          }}
+                          defaultValue={{label:orderDetails?.orderStatus , value : orderDetails?.orderStatus}}
                         onChange={(e) => updateOrderStatus(e?.value!)}
                     />
                       )}
