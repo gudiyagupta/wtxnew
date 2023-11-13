@@ -43,8 +43,8 @@
     "links": [
       { "text": "About WorldTradeX", "url": "/about-us" },
       { "text": "Corporate responsibility", "url": "https://worldtradex.com/" },
-      { "text": "News center", "url": "https://worldtradex.com/" },
-      { "text": "Careers", "url": "https://worldtradex.com/" }
+      { "text": "News center", "url": "/news-center" },
+      { "text": "Careers", "url": "/career" }
     ]
   }
 ]

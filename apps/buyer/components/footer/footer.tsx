@@ -69,12 +69,12 @@ function Footer() {
             <div className='col-lg-6 mt-4 mt-md-0'>
               <ul className='list-inline mb-0 text-lg-end text-center'>
                 <li className='list-inline-item ms-4'>
-                  <a href='#!'>
+                  <a href='https://testflight.apple.com/join/Lqom7mZE'>
                     <img src='https://cdn.worldtradex.com/img/appstore-btn.svg' style={{ width: 140 }} />
                   </a>
                 </li>
                 <li className='list-inline-item'>
-                  <a href='#!'>
+                  <a href='https://appdistribution.firebase.dev/i/4f8391a88051acde'>
                     <img src='https://cdn.worldtradex.com/img/googleplay-btn.svg' style={{ width: 140 }} />
                   </a>
                 </li>

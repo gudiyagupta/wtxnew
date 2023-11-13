@@ -21,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/theme.min.css' />
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/custom.css' />
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' />
+        <link rel='stylesheet' href='https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css' />
       </head>
       <body>
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <script async src='https://code.jquery.com/jquery-3.2.1.slim.min.js' integrity='sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN' crossOrigin='anonymous' />
       <script async src='https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js' integrity='sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh' crossOrigin='anonymous' />
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-WQMVJEYTNG"></script>
+      <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc&libraries=places&callback=Function.prototype"></script>
 
       <script id="google-analytics">
         {`

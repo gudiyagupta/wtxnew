@@ -5,6 +5,7 @@ import { Metadata } from "next";
 import { getProduct } from "src/graphql/queries";
 import SwiperCarousel from "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel";
 import Counter from "apps/buyer/components/cartCounter/cartCounter";
+import MoreProducts from "./MoreProducts";
 
 async function getProductById(id: string) {
   const response: any = await API.graphql<GraphQLQuery<any>>({
@@ -32,6 +33,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params.id
   const product = await getProductById(id)
 
+  console.log(product, "product");
+  
+
   return {
     title: `${product.name} - WorldTradeX`,
   }
@@ -39,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Id({ params }: Props) {
   const id = params.id
-  const product = await getProductById(id);
+  const product = await getProductById(id);  
 
   return (
     <>
@@ -279,6 +283,9 @@ export default async function Id({ params }: Props) {
             </table>
           </div>
         </div>
+
+        <MoreProducts sellerId={product?.sellerId} />
+
       </div>
     </>
   );

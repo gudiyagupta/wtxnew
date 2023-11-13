@@ -27,14 +27,12 @@ export default function SignIn() {
         if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
           localStorage.setItem('all_sellers', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items))
           localStorage.setItem('present_seller', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items[0]))
-          setTimeout(() => {
-            window.location.href = '/dashboard'
-          }, 1000)
+          window.location.href = '/dashboard'
         }
         else {
           toast.warning('user not authorised')
           Auth.signOut()
-          window.location.href = '/signin'
+          // window.location.href = '/signin'
           showSpinner(false)
         }
       } catch (err) {
