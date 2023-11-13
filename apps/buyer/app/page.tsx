@@ -16,7 +16,7 @@ export default async function Index() {
         <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
           <h4><i className='bi bi-play-circle-fill'></i> Learn About World Trade X</h4>
           <h1>The Leading Platform for E-commerce</h1>
-          <h2>platform for trade</h2>
+          <h1>Platform For Trade</h1>
           <div className='col-lg-12 d-none d-lg-block'>
             <SearchProduct />
           </div>
