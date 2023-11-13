@@ -15,14 +15,9 @@
     "href": "/payments"
   },
   {
-    "name": "Products",
+    "name": "Product Management",
     "icon": "cart",
     "href": "/products"
-  },
-  {
-    "name": "Customers",
-    "icon": "people",
-    "href": "/customers"
   },
   {
     "name": "Reviews",
@@ -31,12 +26,7 @@
   },
   {
     "name": "Users",
-    "icon": "star",
+    "icon": "people",
     "href": "/users"
-  },
-  {
-    "name": "Settings",
-    "icon": "gear",
-    "href": "/settings"
   }
 ]
