@@ -1,15 +1,12 @@
 'use client';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { storeAllSellers, storePresentSeller } from '@wtx/helper';
 import { API, Auth } from 'aws-amplify';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 const items = require('./../../data/admin_menu.json');
 
 const AdminController = () => {
-  const dispatch = useDispatch()
   const pathname = usePathname();
 
   useEffect(() => {
@@ -27,7 +24,7 @@ const AdminController = () => {
           }
         })
         if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
-          dispatch(storeAllSellers(allSellers?.data?.sellerUsersByUserId?.items))
+          localStorage.setItem('all_sellers', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items))
         }
         else {
           toast.warning('user not authorised')

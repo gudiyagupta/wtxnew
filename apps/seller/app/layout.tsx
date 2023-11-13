@@ -1,12 +1,11 @@
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
-import PublicFooter from '../components/public-footer/public-footer';
-import PublicHeader from '../components/public-header/public-header';
 // import { GlobalContextProvider } from './Context/store';
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
+import { GlobalContextProvider } from './context/store';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
@@ -18,17 +17,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang='en'>
       <head>
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/theme.min.css' />
+        <link rel='stylesheet' href='https://wtx-cdn.s3.amazonaws.com/css/custom.css' />
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/custom.css' />
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css' />
       </head>
       <body>
         {/* <GlobalContextProvider> */}
-        <PublicHeader />
         <main>
+          <GlobalContextProvider>
           {children}
+            </GlobalContextProvider>
         </main>
-        <PublicFooter />
         {/* </GlobalContextProvider> */}
       </body>
       <script async src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js' integrity='sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe' crossOrigin='anonymous' />
