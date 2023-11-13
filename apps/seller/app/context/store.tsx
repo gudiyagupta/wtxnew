@@ -20,9 +20,6 @@ export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
     const [allSellers, setAllSellers] = useState<any[]>([]); 
     const [presentSeller, setPresentSeller] = useState<any>({});
 
-    console.log(allSellers, "allSellersallSellers");
-    
-
     useEffect(() => {
         setAllSellers(JSON.parse(localStorage.getItem('all_sellers') || '[]'))
         setPresentSeller(JSON.parse(localStorage.getItem('present_seller') || '{}'))
