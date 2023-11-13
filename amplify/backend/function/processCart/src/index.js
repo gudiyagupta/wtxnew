@@ -124,7 +124,18 @@ exports.handler = async (event) => {
     });
 
     console.log('paymentIntent', paymentIntent);
+    
+    let data={
+        buyerId:event.arguments.id,
+        userId:event.arguments.userId,
+        amount:paymentIntent.amount,
+        currency:paymentIntent.currency,
+        status:"INITIATED",
+        paymentIntentId:paymentIntent.id,
+        paymentIntent: JSON.stringify(paymentIntent)
+    }
 
+    let payment =await createPayment(data)
     return {
         statusCode: 200, body: {
             customerId: stripeCustomerId,
