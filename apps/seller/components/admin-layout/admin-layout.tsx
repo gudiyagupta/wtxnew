@@ -11,7 +11,6 @@ export interface AdminLayoutProps {
 export function AdminLayout(props: AdminLayoutProps) {
   Amplify.configure(awsExports);
   return (
-
     <div>
       {props?.type !== 'auth' ?
         <div>
