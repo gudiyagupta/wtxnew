@@ -35,6 +35,7 @@ const ProductLayout = () => {
 
     const handleGetProducts = async (token: string | null, prev: boolean) => {
         try {
+            showSpinner(true)
             let productsData = await API.graphql<GraphQLQuery<any>>({
                 query: customSearchProducts,
                 variables: {
@@ -53,7 +54,7 @@ const ProductLayout = () => {
             }
         } catch (err) {
             console.log(err)
-        }
+        }finally{showSpinner(false)}
     }
 
     const nextPage = () => {
@@ -205,8 +206,8 @@ const ProductLayout = () => {
                                                 <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'Active', null, true); setFilter('Active') }}>
                                                     Active
                                                 </div>
-                                                <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'Disactive', null, true); setFilter('Disactive') }}>
-                                                    Disactive
+                                                <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'Inactive', null, true); setFilter('Inactive') }}>
+                                                    Inactive
                                                 </div>
                                                 <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, '', null, true); setFilter('') }}>
                                                     Clear Filter
