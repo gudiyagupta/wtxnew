@@ -53,8 +53,6 @@ function CartPage() {
         return acc
     }, 0)
 
-
-
     return (
         <Spinner show={spinner}>
             <section className='px-10'>

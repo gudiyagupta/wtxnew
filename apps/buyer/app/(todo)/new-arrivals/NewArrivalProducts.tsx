@@ -147,6 +147,11 @@ const NewArrivalProducts = () => {
                                 style={{height: '200px'}}
                             />
                              <p className="text-truncate" style={{fontSize: '16px'}}>{item?.name}</p>
+                             <div className="d-flex justify-content-between">
+                                <p className="text-truncate" style={{fontSize: '16px'}}>USD: {item?.listPrice}</p>
+                                <p className="text-truncate" style={{fontSize: '16px'}}>Type: {item?.unitType}</p>
+                                </div>
+                                <p className="text-truncate text-center mb-o" style={{fontSize: '16px'}}>Stock: {item?.stock}</p>
                             </div>
                         </div>
                         </a>

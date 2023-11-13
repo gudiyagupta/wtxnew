@@ -126,6 +126,7 @@ const TopRankingProducts = () => {
             console.log(error);
          }
     }
+    
 
   return (
     <>
@@ -144,7 +145,7 @@ const TopRankingProducts = () => {
                             className="text-decoration-none text-inherit"
                             >
                             <div className="card card-product">
-                                <div className="card-body text-center py-8">
+                                <div className="card-body py-3">
                                 <img
                                     src={item?.image}
                                     alt="Grocery Ecommerce Template"
@@ -152,6 +153,11 @@ const TopRankingProducts = () => {
                                     style={{height: '200px'}}
                                 />
                                 <p className="text-truncate" style={{fontSize: '16px'}}>{item?.name}</p>
+                                <div className="d-flex justify-content-between">
+                                <p className="text-truncate" style={{fontSize: '16px'}}>USD: {item?.listPrice}</p>
+                                <p className="text-truncate" style={{fontSize: '16px'}}>Type: {item?.unitType}</p>
+                                </div>
+                                <p className="text-truncate text-center mb-o" style={{fontSize: '16px'}}>Stock: {item?.stock}</p>
                                 </div>
                             </div>
                             </a>
