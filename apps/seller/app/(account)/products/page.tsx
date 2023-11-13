@@ -1,16 +1,11 @@
-/* eslint-disable*/
-import { AdminPageHeader } from '@wtx/shared/ui';
-import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
-import ProductPageLayout from './productPageLayout';
+import AdminLayout from "apps/seller/components/admin-layout/admin-layout"
 
-function Products() {
+const Products = () => {
+    return (
+        <AdminLayout>
 
-  return (
-    <AdminLayout>
-      <AdminPageHeader name='Products' />
-      <ProductPageLayout />
-    </AdminLayout>
-  );
+        </AdminLayout>
+    )
 }
 
-export default Products;
+export default Products

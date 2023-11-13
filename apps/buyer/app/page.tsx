@@ -1,6 +1,5 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import Link from 'next/link';
 import SearchProduct from '../components/search-producet/search-product';
 
 export const metadata: Metadata = {
@@ -76,7 +75,7 @@ export default async function Index() {
 
       </div>
       {/* <Counter heading='Trade Assurance covers every stage of your purchasing journey'
-        text='We provide buyers on Alibaba.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
+        text='We provide buyers on WorldTradeX.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
         linkText='Watch to learn more'
         counter1='160M+'
         counter2='35M+'
@@ -95,7 +94,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>Top Ranking</h5>
-                <Link className='text-primary' href='/'><u>View more</u></Link>
+                <a className='text-primary' href='/'><u>View more</u></a>
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>
                 <b className='text-dark'>Most Popular</b>
@@ -108,7 +107,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>New Arrivals</h5>
-                <Link className='text-primary' href='/'><u>View more</u></Link>
+                <a className='text-primary' href='/'><u>View more</u></a>
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>
                 <b className='text-dark'>Recently Added</b>
@@ -121,7 +120,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>Savings Spotlight</h5>
-                <Link className='text-primary' href='/'><u>View more</u></Link>
+                <a className='text-primary' href='/'><u>View more</u></a>
 
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>

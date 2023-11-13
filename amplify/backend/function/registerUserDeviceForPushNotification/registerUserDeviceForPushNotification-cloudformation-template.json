@@ -27,6 +27,9 @@
     "apibackendGraphQLAPIKeyOutput": {
       "Type": "String",
       "Default": "apibackendGraphQLAPIKeyOutput"
+    },
+    "snsPlatformApplicationArn": {
+      "Type": "String"
     }
   },
   "Conditions": {
@@ -90,6 +93,9 @@
             },
             "API_BACKEND_GRAPHQLAPIKEYOUTPUT": {
               "Ref": "apibackendGraphQLAPIKeyOutput"
+            },
+            "SNS_PLATFORM_APPLICATION_ARN": {
+              "Ref": "snsPlatformApplicationArn"
             }
           }
         },

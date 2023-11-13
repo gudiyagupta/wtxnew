@@ -31,7 +31,7 @@ function SafeAndEasyPayments() {
                 <img src='https://cdn.worldtradex.com/img/Diverse-ways-to-pay.png' width={50} />
                 <h3 className='mt-5'>Diverse ways to pay</h3>
                 Pay with credit/debit cards, PayPal, Apple Pay, Google Pay, Afterpay/ Clearpay and more through our online checkout.
-                You can also make bank-to-bank wire transfers with escrow protection using the official bank information provided by Alibaba.com.
+                You can also make bank-to-bank wire transfers with escrow protection using the official bank information provided by WorldTradeX.com.
                 To save you conversion fees on purchases and refunds, we support over 20 currencies you can pay in.
               </div>
             </div>

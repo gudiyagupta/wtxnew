@@ -169,6 +169,9 @@ type Cart @model(subscriptions: null) @auth(rules: [{ allow: public }]) {
   taxTotal: Float
   deliveryTotal: Float
   total: Float
+  pickupAddress: AWSJSON
+  billingAddress: AWSJSON
+  deliveryAddress: AWSJSON
   lock: Boolean
 }
 
@@ -387,5 +390,5 @@ type Message @model @searchable @auth(rules: [{allow: public}]) {
 }
 
 type Mutation {
-  processCart(id: ID!): AWSJSON!
+  processCart(id: ID!,userId: ID!): AWSJSON!
 }

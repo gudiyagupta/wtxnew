@@ -2,7 +2,7 @@
 /* eslint-disable */
 // this is an auto generated file. This will be overwritten
 
-import * as APITypes from "../../graphql";
+import * as APITypes from "..\API";
 type GeneratedQuery<InputType, OutputType> = string & {
   __generatedQueryInput: InputType;
   __generatedQueryOutput: OutputType;
@@ -1039,6 +1039,9 @@ export const getCart = /* GraphQL */ `query GetCart($id: ID!) {
     taxTotal
     deliveryTotal
     total
+    pickupAddress
+    billingAddress
+    deliveryAddress
     lock
     createdAt
     updatedAt
@@ -1060,6 +1063,9 @@ export const listCarts = /* GraphQL */ `query ListCarts(
       taxTotal
       deliveryTotal
       total
+      pickupAddress
+      billingAddress
+      deliveryAddress
       lock
       createdAt
       updatedAt
@@ -1096,6 +1102,9 @@ export const getBuyer = /* GraphQL */ `query GetBuyer($id: ID!) {
       taxTotal
       deliveryTotal
       total
+      pickupAddress
+      billingAddress
+      deliveryAddress
       lock
       createdAt
       updatedAt

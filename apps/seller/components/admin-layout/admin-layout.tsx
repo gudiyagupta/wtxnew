@@ -9,6 +9,7 @@ export interface AdminLayoutProps {
 export function AdminLayout(props: AdminLayoutProps) {
 
   return (
+    
     <div>
       {props?.type !== 'auth' ?
         <div>

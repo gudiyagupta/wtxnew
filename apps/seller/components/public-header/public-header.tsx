@@ -1,12 +1,6 @@
-'use client';
-
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import headerData from '../../data/header.json';
 
 export function PublicHeader() {
-  const router = useRouter()
-
   return (
     <div className='pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 '>
       <div className='border-bottom '>
@@ -14,14 +8,14 @@ export function PublicHeader() {
           <div className='row w-100 align-items-center gx-lg-2 gx-0'>
             <div className='col-xxl-2 col-lg-3'>
               <div className='d-flex justify-content-between w-100 d-lg-none'>
-                <Link className='navbar-brand' href='/'>
+                <a className='navbar-brand' href='/'>
                   <img src='https://cdn.worldtradex.com/img/wtx-logo.png' alt='' width={200} />
-                </Link>
+                </a>
                 <div className='d-flex align-items-center lh-1 gap-2'>
                   <div className='d-flex align-items-center gap-3'>
-                    <div className='cursor-pointer' onClick={() => router.push('/signin')}>Sign In</div>
+                    <a className='cursor-pointer' href='/signin'>Sign In</a>
                     <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
-                    <button className='btn btn-dark btn-radius' type='submit' onClick={() => router.push('/signup')}>Start Selling</button>
+                    <a className='btn btn-dark btn-radius' type='submit' href='/signup'>Start Selling</a>
                   </div>
                   <button className='navbar-toggler collapsed' type='button' data-bs-toggle='offcanvas' data-bs-target='#navbar-default' aria-controls='navbar-default' aria-label='Toggle navigation'>
                     <svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='currentColor' className='bi bi-text-indent-left text-dark' viewBox='0 0 16 16'>
@@ -90,14 +84,14 @@ export function PublicHeader() {
           </nav>
           <div className='me-4 d-none d-xl-block d-lg-block'>
             <div className='d-flex align-items-center gap-3 pe-3'>
-              <a className='text-dark cursor-pointer' href="signin">Sign In</a>
-              <button className='btn btn-dark btn-radius' type='submit' onClick={() => router.push('/signup')}>Start Selling</button>
+              <a className='text-dark cursor-pointer' href='/signin'>Sign In</a>
+              <a className='btn btn-dark btn-radius' type='submit' href='/signup'>Start Selling</a>
               <button type='button' className='btn btn-outline-dark btn-padding'>Upgrade</button>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 }
 

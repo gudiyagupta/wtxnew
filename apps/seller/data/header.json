@@ -17,11 +17,11 @@
     "subMenu": [
       {
         "label": "Global e-Commerce Markets",
-        "link": "/solutions/international-trade"
+        "link": "/international-trade"
       },
       {
         "label": "B2B and Wholesale Business",
-        "link": "/solutions/b2b-ecommerce"
+        "link": "/b2b-ecommerce"
       },
       {
         "label": "Verified Supplier",
@@ -38,7 +38,7 @@
       },
       {
         "label": "Open your Online Store",
-        "link": "/storefront"
+        "link": "/store-front"
       },
       {
         "label": "Advertise your Business",
@@ -54,11 +54,11 @@
       },
       {
         "label": "Schedule Demo",
-        "link": "/pages/free-trail"
+        "link": "/schedule-demo"
       },
       {
         "label": "Get Local Service",
-        "link": "/pages/officialaccountmanager"
+        "link": "/get-local-service"
       }
     ]
   },
@@ -97,13 +97,13 @@
       },
       {
         "label": "Get Seller App",
-        "link": "/pages/wtxsupplierapp"
+        "link": "/seller-app"
       }
     ]
   },
   {
     "label": "Business Blogs",
-    "link": "/business-blogs",
+    "link": "/blog",
     "subMenu": []
   }
 ]

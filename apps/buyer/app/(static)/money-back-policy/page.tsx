@@ -71,7 +71,7 @@ function MoneyBackPolicy() {
             <div>
               <div className='title'><h3>Negotiate with the supplier</h3></div>
               <div className='caption'>
-                <h6 className='text-gray'>If the supplier does not respond or you are unable to reach a consensus, escalate the case for Alibaba.com to help resolve.</h6>
+                <h6 className='text-gray'>If the supplier does not respond or you are unable to reach a consensus, escalate the case for WorldTradeX.com to help resolve.</h6>
               </div>
             </div>
           </div>
