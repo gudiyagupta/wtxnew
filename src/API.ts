@@ -2724,6 +2724,7 @@ export type ModelSubscriptionMessageFilterInput = {
 
 export type ProcessCartMutationVariables = {
   id: string,
+  userId: string,
 };
 
 export type ProcessCartMutation = {

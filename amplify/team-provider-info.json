@@ -17,7 +17,7 @@
           "stripePublishableKey": "pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF",
           "stripeSecretKey": "sk_test_51NJA07Hgbfz47amelT9ClMSzjo3J80FpfoWmtHNlmwHEiACvYyHN2Xcpy4L36OW2qslmlKrAYUUubR67QNKPRO4500GAssuGwi",
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/processCart-4e5a4538344d35364e77-build.zip"
+          "s3Key": "amplify-builds/processCart-766b7775593377384856-build.zip"
         },
         "sendToAlgolia": {
           "algoliaApiKey": "b555c6a0a4229fc9e1a45c276e0bf24a",
@@ -37,11 +37,11 @@
         },
         "orderUpdateEmails": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/orderUpdateEmails-2f7545315569734a7331-build.zip"
+          "s3Key": "amplify-builds/orderUpdateEmails-32677a4335504f356765-build.zip"
         },
         "registerUserDeviceForPushNotification": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/registerUserDeviceForPushNotification-4e35626a574c6d49364a-build.zip"
+          "s3Key": "amplify-builds/registerUserDeviceForPushNotification-6736584f355a4d445949-build.zip"
         },
         "reindex": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
@@ -49,55 +49,55 @@
         },
         "sellerApproveRejectEmail": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sellerApproveRejectEmail-7770516943786d644267-build.zip"
+          "s3Key": "amplify-builds/sellerApproveRejectEmail-5259376e637445357048-build.zip"
         },
         "sendEmailInvitation": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendEmailInvitation-505571474b346f677736-build.zip"
+          "s3Key": "amplify-builds/sendEmailInvitation-31684b76325a2f2f7436-build.zip"
         },
         "sendPushNotification": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotification-3861716567376776635a-build.zip"
+          "s3Key": "amplify-builds/sendPushNotification-7a385838734237436f78-build.zip"
         },
         "sendPushNotificationOnMessage": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationOnMessage-37625233374961337a2b-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationOnMessage-6b6b674a6f664e55374c-build.zip"
         },
         "sendPushNotificationOnOrderDelivery": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationOnOrderDelivery-61537a4a2f4e4a5a6b63-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationOnOrderDelivery-72564437734a775a6348-build.zip"
         },
         "sendPushNotificationToBuyerOnSellerOrderAccept": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderAccept-4f68393857446961782f-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderAccept-5a48303279437456352f-build.zip"
         },
         "sendPushNotificationToBuyerOnSellerOrderCancellation": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderCancellation-445157507962614f3663-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationToBuyerOnSellerOrderCancellation-6d6c4c335258684c776e-build.zip"
         },
         "sendPushNotificationToSellerAfterOrderPayment": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationToSellerAfterOrderPayment-4a484a4e35617846624d-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationToSellerAfterOrderPayment-6e36617168534b2b6b61-build.zip"
         },
         "sendPushNotificationToSellerOnBuyerOrderCancellation": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderCancellation-52664e6b776332716d37-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderCancellation-536d394a43784a55676d-build.zip"
         },
         "sendPushNotificationToSellerOnBuyerOrderReturn": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderReturn-773366704b53474e355a-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnBuyerOrderReturn-5a4f6b4b6a6163694c48-build.zip"
         },
         "sendPushNotificationToSellerOnOrderInitiate": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/sendPushNotificationToSellerOnOrderInitiate-374146306245344c2b43-build.zip"
+          "s3Key": "amplify-builds/sendPushNotificationToSellerOnOrderInitiate-5a33695977706f66416b-build.zip"
         },
         "updateLastMessageInChat": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/updateLastMessageInChat-594c6432395368446167-build.zip"
+          "s3Key": "amplify-builds/updateLastMessageInChat-4766314a4269326f465a-build.zip"
         },
         "updateProductRating": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/updateProductRating-327a545870414f376e4e-build.zip"
+          "s3Key": "amplify-builds/updateProductRating-58416677716c35434232-build.zip"
         },
         "uploadEmailTemplateToSES": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
@@ -105,7 +105,8 @@
         }
       },
       "api": {
-        "backend": {}
+        "backend": {},
+        "rest": {}
       },
       "auth": {
         "backend7d2e3765": {}
