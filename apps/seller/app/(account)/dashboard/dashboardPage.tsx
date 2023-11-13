@@ -8,13 +8,9 @@ import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 const DashboardPage = () => {
     const { allSellers, presentSeller } = useGlobalContext();
 
-    console.log(allSellers, "allSellers");
-    
-
     return (
         <AdminLayout>
             <>
-                {console.log(allSellers, 'hello all sellers')}
             </>
         </AdminLayout>
     );
