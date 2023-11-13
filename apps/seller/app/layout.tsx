@@ -1,5 +1,6 @@
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
+import { Toaster } from 'react-hot-toast';
 // import { GlobalContextProvider } from './Context/store';
 
 import '@aws-amplify/ui-react/styles.css';
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>
           <GlobalContextProvider>
             {children}
+            <Toaster />
           </GlobalContextProvider>
         </main>
       </body>
