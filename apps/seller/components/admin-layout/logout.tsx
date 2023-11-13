@@ -3,7 +3,8 @@ import { Auth } from 'aws-amplify';
 
 const Logout = () => {
     const handleSignOut = () => {
-        Auth.signOut()
+        Auth.signOut();
+        localStorage.clear()
         window.location.href = "/"
       }
     

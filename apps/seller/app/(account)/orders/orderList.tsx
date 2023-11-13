@@ -208,7 +208,7 @@ function OrderList(props: OrdersProps) {
                       <tbody>
                         {
                           orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
-                            <tr key={order.code}>
+                            <tr key={order.code} onClick={()=>window.location.href = `/orders/${order?.id}`} style={{cursor:"pointer"}}>
                               <td><a href={`/orders/${order?.id}`} className="text-reset">{order.code}</a></td>
                               <td>{order.buyer?.name}</td>
                               <td>
