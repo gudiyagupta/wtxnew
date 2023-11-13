@@ -1,9 +1,9 @@
 "use client"
-import { API, Auth } from "aws-amplify"
 import { GraphQLQuery } from '@aws-amplify/api';
+import { Spinner } from "@wtx/shared/ui";
+import { API, Amplify, Auth } from "aws-amplify";
 import { useEffect, useState } from "react";
-import {Spinner} from "@wtx/shared/ui";
-import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
+import awsmobile from 'src/aws-exports';
 // import profiles from '../../public/Images/profile.svg'
 
 const customGetUser = /* GraphQL */ `
@@ -41,10 +41,13 @@ const Profile = () => {
     const [profile, setProfile] = useState<UserDataProps>()
 
     useEffect(() => {
+        Amplify.configure(awsmobile)
         handleGetUser()
     }, [])
 
     const handleGetUser = async () => {
+        try {
+            showSpinner(true)
         let user: any = await Auth.currentAuthenticatedUser()
         const currentUser = await API.graphql<GraphQLQuery<UserProps>>({
             query: customGetUser,
@@ -58,6 +61,10 @@ const Profile = () => {
             email: currentUser?.data?.getUser?.email ? currentUser?.data?.getUser?.email :'',
             role: currentUser?.data?.getUser?.role ? currentUser?.data?.getUser?.role : null,
         })
+        } catch (error) {
+            console.log(error)
+        }finally{showSpinner(false)}
+        
     }
 
     const handleGoBack = () => {

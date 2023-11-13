@@ -212,7 +212,7 @@ const UserController = () => {
                     </div>
                 </Spinner>
             </div>
-            <Modal centered size='md' show={show} onHide={() => setShow(false)}>
+            <Modal centered size='lg' show={show} onHide={() => setShow(false)}>
           <form onSubmit={(e) => {
             e.preventDefault()
             onDelete(id)
