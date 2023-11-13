@@ -2,9 +2,12 @@
 'use client'
 import { useState, useEffect } from "react"
 import { API } from 'aws-amplify';
-import { useSelector } from 'react-redux';
 import { GraphQLQuery } from '@aws-amplify/api';
-
+import { useGlobalContext } from "../../context/store";
+import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
+import { isOwner, isEditor, isViewer } from "@wtx/helper";
+import { Spinner } from "@wtx/shared/ui";
+import { Modal } from "@wtx/shared/ui";
 
 
 type SellerUserStateProp = {
@@ -61,40 +64,40 @@ type SellerProps = {
     }
 }
 
+
+
 const UserController = () => {
-    const reduxState = useSelector((state: any) => state.slice);
+    const { presentSeller, allSellers } = useGlobalContext();
+    const [spinner, setSpinner] = useState(true)
     const [sellerUser, setSellerUser] = useState<SellerUserStateProp>()
 
-
     useEffect(() => {
-        handleGetSellers(null, true)
-    }, [reduxState?.present_seller?.sellerId])
-
+        if (presentSeller?.sellerId) {
+            handleGetSellers(null, true)
+        }
+    }, [presentSeller])
 
 
     const handleGetSellers = async (token: string | null, prev: boolean) => {
+        setSpinner(true)
         try {
-            console.log("sellerData?.data?.sellerUsersBySellerId?.items")
 
             const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
                 query: customSellerUsersBySellerId,
                 variables: {
-                    sellerId: reduxState?.present_seller?.sellerId,
+                    sellerId: presentSeller?.sellerId,
                     sort: { direction: 'desc', field: 'createdAt' },
-                    limit: 7,
-                    nextToken: token
                 }
             })
-
             if (sellerData?.data?.sellerUsersBySellerId?.items?.length > 0) {
                 setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
+                setSpinner(false)
             }
         } catch (err) {
             console.log(err)
+            setSpinner(false)
         }
     }
-
-
     const onDelete = async (id: any) => {
         const deleteUser: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
             query: deleteSellerUser,
@@ -112,20 +115,90 @@ const UserController = () => {
 
 
     return (
-        <tbody>
-            {sellerUser?.map((data: SellerProps, index: number) => (
-                <tr key={index}>
-                    <td>{data?.user?.name}</td>
-                    <td>{data.user?.email}</td>
-                    <td className='text-center'>{data?.role === 'OWNER' ? 'Owner' : data?.role === 'VIEWER' ? 'Viewer' : data?.role === 'EDITOR' && 'Editor'}</td>
-                    <td>
-                        {(reduxState?.present_seller?.role === 'EDITOR' || reduxState?.present_seller?.role === 'OWNER') && <a href={`/users/edit/${data?.id}`}><i className="bi bi-pencil-square me-3"></i></a>}
-                        {reduxState?.present_seller?.role === 'OWNER' && <i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(data?.id)}></i>}
-                    </td>
-                </tr>
-            ))
-            }
-        </tbody>
+        <AdminLayout>
+            <div className={'container p-0 m-0'}>
+                <div className={'container'}>
+                    <div className="row mb-8">
+                        <div className="col-md-12">
+                            <div className="d-md-flex justify-content-between align-items-center">
+                                <div>
+                                    <h2>Users</h2>
+                                </div>
+                                <div>
+                                    <a className={`btn btn-dark`} href={'/users/invite'}>
+                                        Invite User
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <Spinner show={spinner}>
+                    <div className="row ">
+                        <div className="col-xl-12 col-12 mb-5">
+                            <div className="card h-100 card-lg">
+                                <div className="px-6 py-6 ">
+                                    {/* <div className="d-flex justify-content-between" role="search">
+          <div className="col-lg-4 col-md-6 col-12 mb-2 mb-lg-0">
+            <input className="form-control" type="search" placeholder='Search User By Name' aria-label="Search" value={search} onChange={(e) => { handleSearch(e) }} />
+          </div>
+          <div className='dropdown'>
+            <a className='dropdown-ellipses' role='button' data-bs-toggle='dropdown' aria-haspopup='true' aria-expanded='true'>
+              <button className='btn btn-gray border dropdown-toggle'>{filter ? <>Status: {filter}</> : <>Select Status</>}</button>
+            </a>
+            <div className='dropdown-menu' aria-labelledby='dropdownMenuLink'>
+              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'OWNER', null, true); setFilter('OWNER') }}>
+                Owner
+              </div>
+              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'EDITOR', null, true); setFilter('EDITOR') }}>
+                Editor
+              </div>
+              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'VIEWER', null, true); setFilter('VIEWER') }}>
+                Viewer
+              </div>
+              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, '', null, true); setFilter('') }}>
+                Clear Filter
+              </div>
+            </div>
+          </div>
+        </div> */}
+                                </div>
+                                <div className="card-body p-0">
+                                    <div className="table-responsive">
+                                        <table className="table table-centered table-hover text-nowrap table-borderless mb-0">
+                                            <thead className="bg-light">
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Email</th>
+                                                    <th className='text-center'>Role</th>
+                                                    <th >Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {sellerUser ? sellerUser?.map((data: SellerProps, index: number) => (
+                                                    <tr key={index}>
+                                                        <td>{data?.user?.name}</td>
+                                                        <td>{data.user?.email}</td>
+                                                        <td className='text-center'>{data?.role === 'OWNER' ? 'Owner' : data?.role === 'VIEWER' ? 'Viewer' : data?.role === 'EDITOR' && 'Editor'}</td>
+                                                        <td>
+                                                            {(isEditor(presentSeller?.role) || isOwner(presentSeller?.role) && <a href={`/users/edit/${data?.id}`}><i className="bi bi-pencil-square me-3" style={{ color: "dimgray" }}></i></a>)}
+                                                            {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(data?.id)}></i>}
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                                    :
+                                                    <div><center><h5>No data available</h5></center></div>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </Spinner>
+            </div>
+        </AdminLayout>
     )
 }
 export default UserController

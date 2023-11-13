@@ -3,37 +3,67 @@ import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { useEffect, useState } from 'react';
 import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
+import { useGlobalContext } from 'apps/seller/app/context/store';
+import { Spinner } from '@wtx/shared/ui';
+import toast, { Toaster } from 'react-hot-toast';
 
 interface searchUsersProps {
     searchUsers?: {
         items: any;
         total?: number;
-        nextToken: String | null;
+        nextToken: string | null;
     } | null;
 }
 
+interface SellerUsersBySellerIdProps {
+    sellerUsersBySellerId: {
+        items: {
+            id: string | null
+            sellerId: string | null
+            userId: string | null
+            role: string | null
+            createdAt: string | null
+            user: {
+                email: string | null
+                id: string | null
+                name: string | null
+                photo: string | null
+                role: string | null
+                deleted: boolean | null
+            }
+        }[]
+        nextToken: string | null
+    }
+}
+
+
 const InviteController = () => {
-    const reduxState = useSelector((state: any) => state.slice);
+    const { presentSeller } = useGlobalContext();
+    const [spinner, setSpinner] = useState(false)
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         role: '',
     });
 
-
     const handleChange = (e: any) => {
         setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     };
 
     const onSubmit = async (e: any) => {
+        setSpinner(true)
         e.preventDefault();
         try {
-            if (reduxState?.all_sellers?.length > 0) {
-                const filter = reduxState?.all_sellers?.filter(
-                    (item: any) => item?.seller?.email === formData?.email
-                );
+            const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+                query: customSellerUsersBySellerId,
+                variables: {
+                    sellerId: presentSeller?.sellerId,
+                    sort: { direction: 'desc', field: 'createdAt' },
+                }
+            })
+            const allSellerData = sellerData?.data?.sellerUsersBySellerId?.items
+            if (allSellerData?.length > 0) {
+                const filter = allSellerData?.filter((item: any) => item?.user?.email === formData?.email);
                 if (filter?.length > 0) {
                     toast.error('User already exist');
                     return;
@@ -45,14 +75,14 @@ const InviteController = () => {
                 variables: { filter: { email: { eq: formData?.email } } },
             });
 
-            if (res?.data?.searchUsers?.items?.length > 0 && reduxState?.present_seller?.sellerId) {
+            if (res?.data?.searchUsers?.items?.length > 0 && presentSeller?.sellerId) {
                 const userId = res?.data?.searchUsers?.items[0]?.id;
                 const data = await API.graphql<GraphQLQuery<searchUsersProps>>({
                     query: createSellerUser,
                     variables: {
                         input: {
                             userId: userId,
-                            sellerId: reduxState?.present_seller?.sellerId,
+                            sellerId: presentSeller?.sellerId,
                             role: formData?.role,
                         },
                     },
@@ -67,7 +97,7 @@ const InviteController = () => {
                 })
                 if (newUser?.userSub) {
                     const createUser = await API.graphql<GraphQLQuery<searchUsersProps>>({
-                        query: createSellerUser,
+                        query: customCreateUser,
                         variables: {
                             input: {
                                 id: newUser?.userSub,
@@ -85,7 +115,7 @@ const InviteController = () => {
                             variables: {
                                 input: {
                                     userId: newUser?.userSub,
-                                    sellerId: reduxState?.present_seller?.sellerId,
+                                    sellerId: presentSeller?.sellerId,
                                     role: formData?.role,
                                 },
                             },
@@ -93,15 +123,20 @@ const InviteController = () => {
                     }
                     toast.success("User invited successfully")
                     window.location.href = '/users'
+                    setSpinner(false)
                 }
+
             }
-        } catch (error) {
+        } catch (error: any) {
+            setSpinner(false)
+            toast.error("Something went wrong, please try again later.")
             console.log(error);
         }
     };
 
     return (
         <AdminLayout>
+            <Toaster />
             <div className={'container'}>
                 <div className="row mb-8">
                     <div className="col-md-12">
@@ -112,54 +147,56 @@ const InviteController = () => {
                         </div>
                     </div>
                 </div>
-                <form onSubmit={onSubmit}>
-                    <div className="form-group pb-3">
-                        <label className="form-label">
-                            Name<span className="text-danger">*</span>
-                        </label>
-                        <input
-                            className="form-control bg-light"
-                            type="text"
-                            name="name"
-                            onChange={handleChange}
-                            value={formData?.name}
-                        />
-                    </div>
-                    <div className="form-group pb-3">
-                        <label className="form-label">
-                            Email<span className="text-danger">*</span>
-                        </label>
-                        <input
-                            className="form-control bg-light"
-                            type="text"
-                            name="email"
-                            onChange={handleChange}
-                            value={formData?.email}
-                        />
-                    </div>
-                    <div className="form-group pb-3">
-                        <label className="form-label">
-                            Role<span className="text-danger">*</span>
-                        </label>
-                        <select
-                            className="form-control bg-light"
-                            name="role"
-                            onChange={handleChange}
-                            value={formData?.role}
-                        >
-                            <option selected disabled>
-                                Select Role
-                            </option>
-                            <option value={'OWNER'}>Owner</option>
-                            <option value={'VIEWER'}>Viewer</option>
-                            <option value={'EDITOR'}>Editor</option>
-                        </select>
-                    </div>
-                    <button className="btn btn-dark" type="submit">
-                        {' '}
-                        Invite
-                    </button>
-                </form>
+                <Spinner show={spinner}>
+                    <form onSubmit={onSubmit}>
+                        <div className="form-group pb-3">
+                            <label className="form-label">
+                                Name<span className="text-danger">*</span>
+                            </label>
+                            <input
+                                className="form-control bg-light"
+                                type="text"
+                                name="name"
+                                onChange={handleChange}
+                                value={formData?.name}
+                            />
+                        </div>
+                        <div className="form-group pb-3">
+                            <label className="form-label">
+                                Email<span className="text-danger">*</span>
+                            </label>
+                            <input
+                                className="form-control bg-light"
+                                type="text"
+                                name="email"
+                                onChange={handleChange}
+                                value={formData?.email}
+                            />
+                        </div>
+                        <div className="form-group pb-3">
+                            <label className="form-label">
+                                Role<span className="text-danger">*</span>
+                            </label>
+                            <select
+                                className="form-control bg-light"
+                                name="role"
+                                onChange={handleChange}
+                                value={formData?.role}
+                            >
+                                <option value="" selected disabled>
+                                    Select Role
+                                </option>
+                                <option value={'OWNER'}>Owner</option>
+                                <option value={'VIEWER'}>Viewer</option>
+                                <option value={'EDITOR'}>Editor</option>
+                            </select>
+                        </div>
+                        <button className="btn btn-dark" type="submit">
+                            {' '}
+                            Invite
+                        </button>
+                    </form>
+                </Spinner>
             </div>
         </AdminLayout>
     );
@@ -207,7 +244,44 @@ const createSellerUser = /* GraphQL */ `
   }
 `;
 
-const createUser = /* GraphQL */ `mutation CreateUser(
+
+const customSellerUsersBySellerId = /* GraphQL */ `
+  query SellerUsersBySellerId(
+    $sellerId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelSellerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    sellerUsersBySellerId(
+      sellerId: $sellerId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        sellerId
+        userId
+        role
+        createdAt
+        updatedAt
+         user {
+        email
+        id
+        name
+        photo
+        role
+        deleted
+      }
+      }
+      nextToken
+    }
+  }
+`;
+
+const customCreateUser = /* GraphQL */ `mutation CreateUser(
     $input: CreateUserInput!
     $condition: ModelUserConditionInput
   ) {
@@ -219,6 +293,30 @@ const createUser = /* GraphQL */ `mutation CreateUser(
       email
       role
       deleted
+      buyers {
+        nextToken
+        __typename
+      }
+      sellers {
+        nextToken
+        __typename
+      }
+      devices {
+        nextToken
+        __typename
+      }
+      notifications {
+        nextToken
+        __typename
+      }
+      orders {
+        nextToken
+        __typename
+      }
+      payments {
+        nextToken
+        __typename
+      }
       createdAt
       updatedAt
       __typename

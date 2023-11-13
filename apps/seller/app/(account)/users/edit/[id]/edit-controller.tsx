@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from "react-toastify";
+import { Spinner } from "@wtx/shared/ui";
 
 interface sellerProps {
     getSellerUser: {
@@ -15,6 +16,7 @@ interface sellerProps {
 
 function Page() {
     const params = useParams()
+    const [spinner, setSpinner] = useState(true)
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -28,20 +30,27 @@ function Page() {
     }, [])
 
     const fetchData = async (id: any) => {
-        const seller = await API.graphql<GraphQLQuery<sellerProps>>({
-            query: getSellerUser,
-            variables: {
-                id: id
-            }
-        })
-        if (seller?.data?.getSellerUser) {
-            const item: any = seller?.data?.getSellerUser
-            setFormData({
-                name: item?.user?.name,
-                email: item?.user?.email,
-                role: item?.role,
+        setSpinner(true)
+        try {
+            const seller = await API.graphql<GraphQLQuery<sellerProps>>({
+                query: getSellerUser,
+                variables: {
+                    id: id
+                }
             })
+            if (seller?.data?.getSellerUser) {
+                const item: any = seller?.data?.getSellerUser
+                setFormData({
+                    name: item?.user?.name,
+                    email: item?.user?.email,
+                    role: item?.role,
+                })
+            }
+            setSpinner(false)
+        } catch (error) {
+            setSpinner(false)
         }
+
     }
 
     const onSubmit = async (e: any) => {
@@ -87,51 +96,55 @@ function Page() {
                         </div>
                     </div>
                 </div>
-                <form onSubmit={onSubmit}>
-                    <div className="form-group pb-3">
-                        <label className="form-label">
-                            Name<span className="text-danger">*</span>
-                        </label>
-                        <input
-                            className="form-control bg-light"
-                            type="text"
-                            name="name"
-                            value={formData?.name}
-                            disabled
-                        />
-                    </div>
-                    <div className="form-group pb-3">
-                        <label className="form-label">
-                            Email<span className="text-danger">*</span>
-                        </label>
-                        <input
-                            className="form-control bg-light"
-                            type="text"
-                            name="email"
-                            value={formData?.email}
-                            disabled
-                        />
-                    </div>
-                    <div className="form-group pb-3">
-                        <label className="form-label">
-                            Role<span className="text-danger">*</span>
-                        </label>
-                        <select
-                            className="form-control bg-light"
-                            name="role"
-                            onChange={handleChange}
-                            value={formData?.role}
-                        >
-                            <option selected disabled>
-                                Select Role
-                            </option>
-                            <option value={'OWNER'}>Owner</option>
-                            <option value={'VIEWER'}>Viewer</option>
-                            <option value={'EDITOR'}>Editor</option>
-                        </select>
-                    </div>
-                    <button className="btn btn-dark" type="submit">Update</button>
-                </form>
+                <Spinner show={spinner}>
+                    <form onSubmit={onSubmit}>
+                        <div className="form-group pb-3">
+                            <label className="form-label">
+                                Name<span className="text-danger">*</span>
+                            </label>
+                            <input
+                                className="form-control bg-light"
+                                type="text"
+                                name="name"
+                                value={formData?.name}
+                                style={{ cursor: 'not-allowed' }}
+                                disabled
+                            />
+                        </div>
+                        <div className="form-group pb-3">
+                            <label className="form-label">
+                                Email<span className="text-danger">*</span>
+                            </label>
+                            <input
+                                className="form-control bg-light"
+                                type="text"
+                                name="email"
+                                value={formData?.email}
+                                style={{ cursor: 'not-allowed' }}
+                                disabled
+                            />
+                        </div>
+                        <div className="form-group pb-3">
+                            <label className="form-label">
+                                Role<span className="text-danger">*</span>
+                            </label>
+                            <select
+                                className="form-control bg-light"
+                                name="role"
+                                onChange={handleChange}
+                                value={formData?.role}
+                            >
+                                <option selected disabled>
+                                    Select Role
+                                </option>
+                                <option value={'OWNER'}>Owner</option>
+                                <option value={'VIEWER'}>Viewer</option>
+                                <option value={'EDITOR'}>Editor</option>
+                            </select>
+                        </div>
+                        <button className="btn btn-dark" type="submit">Update</button>
+                    </form>
+                </Spinner>
             </div>
         </AdminLayout>
     )
