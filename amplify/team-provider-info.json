@@ -101,11 +101,12 @@
           "stripeSecretKey": "sk_test_51NJA07Hgbfz47amelT9ClMSzjo3J80FpfoWmtHNlmwHEiACvYyHN2Xcpy4L36OW2qslmlKrAYUUubR67QNKPRO4500GAssuGwi",
           "stripePublishableKey": "pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF",
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/processCart-416c4d477a4f31544867-build.zip"
+          "s3Key": "amplify-builds/processCart-4e5a4538344d35364e77-build.zip"
         }
       },
       "api": {
-        "backend": {}
+        "backend": {},
+        "rest": {}
       },
       "auth": {
         "backend7d2e3765": {}
