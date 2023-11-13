@@ -72,6 +72,7 @@ const UserController = () => {
     const [sellerUser, setSellerUser] = useState<SellerUserStateProp>()
 
     useEffect(() => {
+        console.log("presentSeller", presentSeller)
         if (presentSeller?.sellerId) {
             handleGetSellers(null, true)
         }
@@ -91,8 +92,8 @@ const UserController = () => {
             })
             if (sellerData?.data?.sellerUsersBySellerId?.items?.length > 0) {
                 setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
-                setSpinner(false)
             }
+            setSpinner(false)
         } catch (err) {
             console.log(err)
             setSpinner(false)
