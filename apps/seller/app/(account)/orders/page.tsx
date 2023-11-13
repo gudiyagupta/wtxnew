@@ -1,11 +1,12 @@
-import AdminLayout from "apps/seller/components/admin-layout/admin-layout"
+import { AdminPageHeader } from '@wtx/shared/ui'
+import AdminLayout from 'apps/seller/components/admin-layout/admin-layout'
+import OrderList from 'apps/seller/components/order-list/orderList'
 
-const OrdersPage = () => {
-    return(
-        <AdminLayout>
-            <h1>Orders Page</h1>
-        </AdminLayout>
-    )
+export default function Orders() {
+  return (
+    <AdminLayout>
+      <AdminPageHeader name='Orders' />
+    <OrderList/>
+    </AdminLayout>
+  )
 }
-
-export default OrdersPage

@@ -15,25 +15,9 @@ const AdminController = () => {
 
   const handleGetAllSellers = async () => {
     const user = await Auth.currentAuthenticatedUser()
-    if (user?.attributes?.sub) {
-      try {
-        const allSellers: any = await API.graphql<GraphQLQuery<any>>({
-          query: sellerUsersByUserId,
-          variables: {
-            userId: user?.attributes?.sub
-          }
-        })
-        if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
-          localStorage.setItem('all_sellers', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items))
-        }
-        else {
+    if (!user?.attributes?.sub) {
           toast.warning('user not authorised')
-          Auth.signOut()
           window.location.href = '/signin'
-        }
-      } catch (err) {
-        console.log(err)
-      }
     }
   }
 

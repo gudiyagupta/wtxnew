@@ -4,10 +4,10 @@ import { AdminPageHeader } from "@wtx/shared/ui"
 
 const Dashboard = () => {
     return (
-        <AdminLayout>
+        <>
             <AdminPageHeader name='Dashboard' />
             <DashboardPage />
-        </AdminLayout>
+        </>
     )
 }
 

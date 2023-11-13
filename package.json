@@ -2,7 +2,9 @@
   "name": "@wtx/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "postinstall": "mkdir -p .nx"
+  },
   "private": true,
   "dependencies": {
     "@algolia/autocomplete-js": "^1.12.1",
