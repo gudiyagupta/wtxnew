@@ -1,6 +1,7 @@
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout'
-import Profile from 'apps/seller/components/profile/profile'
+
 import React from 'react'
+import Profile from './profile'
 
 export default function Page() {
   return (
