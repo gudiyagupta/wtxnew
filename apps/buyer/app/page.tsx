@@ -95,7 +95,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>Top Ranking</h5>
-                <a className='text-primary' href='/'><u>View more</u></a>
+                <a className='text-primary' href='/top-ranking'><u>View more</u></a>
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>
                 <b className='text-dark'>Most Popular</b>
@@ -108,7 +108,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>New Arrivals</h5>
-                <a className='text-primary' href='/'><u>View more</u></a>
+                <a className='text-primary' href='/new-arrivals'><u>View more</u></a>
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>
                 <b className='text-dark'>Recently Added</b>
@@ -121,7 +121,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>Savings Spotlight</h5>
-                <a className='text-primary' href='/'><u>View more</u></a>
+                <a className='text-primary' href='/savings-spotlight'><u>View more</u></a>
 
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>

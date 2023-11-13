@@ -196,8 +196,26 @@ const CheckoutPage = () => {
     const [buyerUserId, setBuyerUserId] = useState<string | undefined>(undefined);
     const [buyerAddress, setBuyerAddress] = useState<any>([]);
     const [deliveryAddress, setDeliveryAddress] = useState(initialState);
+    const [deliveryInstructions, setDeliveryInstructions] = useState("")
     const [selectedAddress, setSelectedAddress] = useState<any>(null);
     const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
+
+    console.log(deliveryInstructions, "deliveryInstructions");
+    
+
+    const [method, setMethod] = useState<any>()
+
+    const handlePayment = (e:any) =>{
+        e.preventDefault()
+
+        if(method === "PAYPAL"){
+            alert("Pay With Paypal")
+        }
+
+        if(method === "CARD"){
+            alert("Stripe Payment")
+        }
+    }
 
     
 
@@ -459,7 +477,13 @@ const CheckoutPage = () => {
                                 <div id="flush-collapseThree" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
                                         <label htmlFor="DeliveryInstructions" className="form-label  sr-only">Delivery instructions</label>
-                                        <textarea className="form-control" id="DeliveryInstructions" rows={3} placeholder="Write delivery instructions " defaultValue={""} />
+                                        <textarea 
+                                        className="form-control" 
+                                        id="DeliveryInstructions" 
+                                        rows={3} 
+                                        placeholder="Write delivery instructions" 
+                                        defaultValue={""} 
+                                        value={deliveryInstructions} onChange={(e)=> setDeliveryInstructions(e.target.value)} />
                                         <p className="form-text">Add instructions for how you want your order shopped and/or delivered</p>
                                         <div className="mt-5 d-flex justify-content-end">
                                             <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">Prev</a>
@@ -473,12 +497,19 @@ const CheckoutPage = () => {
                                     <i className="feather-icon icon-credit-card me-2 text-muted" />Payment Method</a>
                                 <div id="flush-collapseFour" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
-                                        <div>
+                                        <form onSubmit={handlePayment}>
                                             <div className="card card-bordered shadow-none mb-2">
                                                 <div className="card-body p-6">
-                                                    <div className="d-flex">
+                                                   <div className="d-flex">
                                                         <div className="form-check">
-                                                            <input className="form-check-input" type="radio" name="flexRadioDefault" id="paypal" />
+                                                        <input
+                                                            className="form-check-input"
+                                                            type="radio"
+                                                            name="payment_mode"
+                                                            id="codradio"
+                                                            value="PAYPAL"
+                                                            onChange={(e)=> setMethod("PAYPAL")}
+                                                            />
                                                             <label className="form-check-label ms-2" htmlFor="paypal">
                                                             </label>
                                                         </div>
@@ -494,17 +525,24 @@ const CheckoutPage = () => {
                                                 <div className="card-body p-6">
                                                     <div className="d-flex mb-4">
                                                         <div className="form-check ">
-                                                            <input className="form-check-input" type="radio" name="flexRadioDefault" id="creditdebitcard" />
+                                                           <input
+                                                            className="form-check-input"
+                                                            type="radio"
+                                                            name="payment_mode"
+                                                            id="cardradio"
+                                                            value="CARD"
+                                                            onChange={(e)=> setMethod("CARD")}
+                                                            />
                                                             <label className="form-check-label ms-2" htmlFor="creditdebitcard">
                                                             </label>
                                                         </div>
-                                                        <div>
+                                                            <div>
                                                             <h5 className="mb-1 h6"> Credit / Debit Card</h5>
                                                             <p className="mb-0 small">Safe money transfer using your bank accou k account. We support
                                                                 Mastercard tercard, Visa, Discover and Stripe.</p>
                                                         </div>
                                                     </div>
-                                                    <div className="row g-2">
+                                                    {/* <div className="row g-2">
                                                         <div className="col-12">
                                                             <div className="mb-3">
                                                                 <label className="form-label">Card Number</label>
@@ -532,14 +570,15 @@ const CheckoutPage = () => {
                                                                 <input type="password" className="form-control" placeholder="***" />
                                                             </div>
                                                         </div>
-                                                    </div>
+                                                    </div> */}
                                                 </div>
                                             </div>
                                             <div className="mt-5 d-flex justify-content-end">
-                                                <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">Prev</a>
-                                                <a href="#" className="btn btn-dark ms-2">Place Order</a>
+                                                <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" 
+                                                data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">Prev</a>
+                                                <button type='submit' className="btn btn-dark ms-2">Place Order</button>
                                             </div>
-                                        </div>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
