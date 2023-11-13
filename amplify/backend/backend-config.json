@@ -472,6 +472,14 @@
         }
       ]
     },
+    "AMPLIFY_function_registerUserDeviceForPushNotification_snsPlatformApplicationArn": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "registerUserDeviceForPushNotification"
+        }
+      ]
+    },
     "AMPLIFY_function_reindex_deploymentBucketName": {
       "usedBy": [
         {

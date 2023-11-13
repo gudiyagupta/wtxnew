@@ -41,7 +41,8 @@
         },
         "registerUserDeviceForPushNotification": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
-          "s3Key": "amplify-builds/registerUserDeviceForPushNotification-6736584f355a4d445949-build.zip"
+          "s3Key": "amplify-builds/registerUserDeviceForPushNotification-65493732375555314a31-build.zip",
+          "snsPlatformApplicationArn": "arn:aws:sns:us-east-1:491715543723:app/GCM/wtx"
         },
         "reindex": {
           "deploymentBucketName": "amplify-backend-prod-101702-deployment",
