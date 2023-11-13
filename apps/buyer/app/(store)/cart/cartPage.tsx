@@ -4,7 +4,19 @@ import { Auth } from 'aws-amplify';
 import { Spinner } from '@wtx/shared/ui';
 import { useGlobalContext } from '../../Context/store';
 import Link from 'next/link';
-import { Metadata } from 'next';
+
+function generateUniqueSixDigitCode(existingCodes:any) {
+    let code;
+    do {
+        code = Math.floor(100000 + Math.random() * 900000);
+    } while (existingCodes.includes(code));
+
+    return code;
+}
+
+// Example usage
+let existingCodes:any = [];
+let sixDigitCode = generateUniqueSixDigitCode(existingCodes);
 
 
 
@@ -40,6 +52,8 @@ function CartPage() {
         acc = acc + (data?.unitPrice * data?.quantity)
         return acc
     }, 0)
+
+
 
     return (
         <Spinner show={spinner}>

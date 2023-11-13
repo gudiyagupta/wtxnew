@@ -8,7 +8,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from '@wtx/shared/ui'
 import PhoneInput from 'react-phone-number-input'
 
-
 export interface ProfileProps { }
 
 interface getBuyerByUserProps {
