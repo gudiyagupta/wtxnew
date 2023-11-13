@@ -72,10 +72,7 @@ interface CounterProps {
 const Counter = (props: CounterProps) => {
     const { handleAddToCart  } = useGlobalContext();
     const [count, setCount] = useState(1);
-    const [prod, setProd] = useState<any>([]);
-
-    console.log(prod, "prod");
-    
+    const [prod, setProd] = useState<any>([]);    
 
     useEffect(() => {
         handleGetProduct()

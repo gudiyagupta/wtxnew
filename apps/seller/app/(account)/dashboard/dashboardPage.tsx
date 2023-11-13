@@ -19,6 +19,7 @@ const DashboardPage = () => {
                             designer.</p>
                     </div>
                 </div>
+                <h2 className='text-center mt-4'>Coming Soon in 2024</h2>
             </section>
         </AdminLayout>
     );

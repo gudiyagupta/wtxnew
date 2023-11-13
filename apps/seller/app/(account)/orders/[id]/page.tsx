@@ -1,17 +1,12 @@
-/* eslint-disable */
-"use client"
-import { Label } from '@aws-amplify/ui-react';
+'use client'
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { API, Amplify } from 'aws-amplify';
 import moment from 'moment';
-import { useEffect, useRef, useState } from "react";
-import { Modal,Button } from 'react-bootstrap';
+import { useEffect, useState } from "react";
+import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
 import awsExports from 'src/aws-exports';
-
-
-interface IdProps { }
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -25,15 +20,9 @@ const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
       buyerType
       name
       profile
-      image
-      taxId
-      active
-      verified
       phone
       email
-      website
       address
-      attributes
       images
       documents
       categories
@@ -51,23 +40,12 @@ const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
       name
       profile
       image
-      taxId
-      active
-      verified
       phone
       email
       website
       address
-      attributes
       images
-      documents
       rating
-      bank
-      age
-      gender
-      createdAt
-      updatedAt
-      __typename
     }
     paymentId
     payment {
@@ -123,7 +101,7 @@ const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
 }
 ` ;
 
-export const updateOrder = /* GraphQL */ `mutation UpdateOrder(
+const updateOrder = /* GraphQL */ `mutation UpdateOrder(
   $input: UpdateOrderInput!
   $condition: ModelOrderConditionInput
 ) {
@@ -132,118 +110,27 @@ export const updateOrder = /* GraphQL */ `mutation UpdateOrder(
   }
 }
 `;
-interface Order {
-  id: string,
-  code?: string,
-  items?: string,
-  buyer?: BuyerDetails,
-  taxTotal?: number | null,
-  subTotal?: number | null,
-  total?: number,
-  deliveryAddress?: string | null,
-  orderStatus?: OrderStatus,
-  paymentStatus?: PaymentStatus | null,
-  shipmentDetails?: string | null,
-  orderDate: string,
-  createdAt: string,
-  deliveryTotal?: number | null,
-}
 
-interface OrderItem {
-  unit: number,
-  quantity: number,
-  price: number,
-  name: string
-  thumbnail: string
-}
-interface OrderDetails {
-  orderId: string,
-  orderDate: string,
-  orderStatus: string,
-  orderTotal: number | string
-}
-
-interface OrderCharges {
-  subTotal: number,
-  taxTotal: number,
-  total: number,
-  deliveryTotal: number,
-}
-
-interface BuyerDetails {
-  id: string,
-  name: string,
-  email: string,
-  phone: string
-}
-
-interface DeliveryAddress {
-  address_line1: string,
-  address_line2: string,
-  city: string,
-  state: string,
-  country: string,
-  postal_code: string
-}
-enum OrderStatus {
-  OPEN = "OPEN",
-  READY_FOR_PICKUP = "READY_FOR_PICKUP",
-  IN_TRANSIT = "IN_TRANSIT",
-  DELIVERED = "DELIVERED",
-  RETURN_REQUESTED = "RETURN_REQUESTED",
-  RETURN_ACCEPTED = "RETURN_ACCEPTED",
-  RETURN_REJECTED = "RETURN_REJECTED",
-  RETURNED = "RETURNED",
-  CLOSED = "CLOSED",
-  CANCELLED = "CANCELLED",
-}
-
-enum PaymentStatus {
-  INITIATED = "INITIATED",
-  PENDING = "PENDING",
-  PROCESSING = "PROCESSING",
-  REFUND_PROCESSING = "REFUND_PROCESSING",
-  REFUNDED = "REFUNDED",
-  SUCCEEDED = "SUCCEEDED",
-  FAILED = "FAILED",
-}
-
-function Id({params}) {
-  // const pathname = usePathname()
-  // const id = pathname.split('/').pop();
-  const id = params.id
-  const [orderItems, setOrderItems] = useState<OrderItem[]>([])
-  const [orderCharges, setOrderCharges] = useState<OrderCharges>({
+export default function OrderDetails({params}:any) {
+  const {id} = params
+  const [orderItems, setOrderItems] = useState([])
+  const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
     taxTotal: 0,
     deliveryTotal: 0,
     total: 0,
   })
-  const [buyerDetails, setBuyerDetails] = useState<BuyerDetails>()
-  const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress>()
-  const [orderDetails, setOrderDetails] = useState<OrderDetails>({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" });
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [show,setShow] = useState<Boolean>(false)
-  const [status,setStatus] = useState<String>("")
-  const [shippingDetails, setShippingDetails] = useState({
-    courierName: "",
-    otherCourier: "",
-    trackingNumber: "",
-    link: "",
-    instruction: "",
-  });
+  const [buyerDetails, setBuyerDetails] = useState({name:"",email:"",phone:""})
+  const [deliveryAddress, setDeliveryAddress] = useState({address_line1:"",address_line2:"",city:"",state:"",postal_code:"",country:""})
+  const [orderDetails, setOrderDetails] = useState({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" });
+  const [isLoading, setIsLoading] = useState(true);
+  const [show,setShow] = useState(false)
+  const [status,setStatus] = useState("")
 
-  useEffect(() => {
-    Amplify.configure(awsExports);
-    if (id) {
-      fetchOrder();
-    }
-  }, [])
-
-  const fetchOrder = async () => {
+    const fetchOrder = async () => {
     setIsLoading(true)
     try {
-      const {data} = await API.graphql({query : getOrder,variables:{id : id}})
+      const {data} = await API.graphql<any>({query : getOrder,variables:{id : id}})
       setOrderItems(data?.getOrder?.items && JSON.parse(data?.getOrder?.items));
       setBuyerDetails(data?.getOrder?.buyer);
       setDeliveryAddress(JSON.parse(data?.getOrder?.deliveryAddress ?? ""));
@@ -278,7 +165,7 @@ function Id({params}) {
     }
   }
 
-  async function updateOrderStatus(status:string){
+  async function updateOrderStatus(status:any){
     try {
       await API.graphql({query : updateOrder,variables:{input : {id , orderStatus:status}}})
       toast.success(`Order status has been updated to ${status}.`) 
@@ -289,16 +176,24 @@ function Id({params}) {
   }
 
 
+  
+  useEffect(() => {
+    Amplify.configure(awsExports);
+    if (id) {
+      fetchOrder();
+    }
+  }, [])
+
   return (
     <AdminLayout>
-      <div>
-      <Toaster />
-        <div className="row ">
-          <div className="col-xl-12 col-12 mb-5">
-            {/* card */}
-            <div className="card h-100 card-lg">
-              <div className="card-body p-6">
-                {isLoading ?
+       <div>
+       <Toaster />
+         <div className="row ">
+           <div className="col-xl-12 col-12 mb-5">
+             {/* card */}
+             <div className="card h-100 card-lg">
+               <div className="card-body p-6">
+                 {isLoading ?
                   (<><div className="d-flex justify-content-center align-items-lg-center h-100">
                     <div className="spinner-border primary" role="status">
                     </div>
@@ -338,7 +233,7 @@ function Id({params}) {
                         <div className="col-lg-4 col-md-4 col-12">
                           <div className="mb-6">
                             <h6>Customer Details</h6>
-                            <p className="mb-1 lh-lg">{buyerDetails?.name}<br />
+                            <p className="mb-1 lh-lg">{buyerDetails?.name!}<br />
                               {buyerDetails?.email}<br />
                               {buyerDetails?.phone}</p>
                           </div>
@@ -384,13 +279,13 @@ function Id({params}) {
                       {/* tbody */}
                       <tbody>
                         {
-                          orderItems && orderItems.map((orderItem: OrderItem, index: number) => (
-                            <tr key={orderItem.name}>
+                          orderItems && orderItems.map((orderItem:any) => (
+                            <tr key={orderItem?.name}>
                               <td>
                                 <a href="#" className="text-inherit">
                                   <div className="d-flex align-items-center">
                                     <div>
-                                      <img src={orderItem.thumbnail} className="icon-shape icon-lg" />
+                                      <img src={orderItem?.thumbnail} className="icon-shape icon-lg" />
                                     </div>
                                     <div className="ms-lg-4 mt-2 mt-lg-0">
                                       <h5 className="mb-0 h6">
@@ -479,7 +374,5 @@ function Id({params}) {
           </form>
         </Modal>
     </AdminLayout>
-  );
+  )
 }
-
-export default Id;
