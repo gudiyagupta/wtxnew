@@ -27,6 +27,9 @@ export default function SignIn() {
         if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
           localStorage.setItem('all_sellers', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items))
           localStorage.setItem('present_seller', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items[0]))
+          setTimeout(() => {
+            window.location.href = '/dashboard'
+          }, 1000)
         }
         else {
           toast.warning('user not authorised')
@@ -55,7 +58,6 @@ export default function SignIn() {
               {({ user }) => {
                 if (user) {
                   handleLogin()
-                  window.location.href = '/dashboard'
                 }; return <></>
               }}
             </Authenticator>
