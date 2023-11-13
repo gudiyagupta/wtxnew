@@ -22,7 +22,7 @@ const GetStarted = () => {
 
   return (
     <>
-    {user &&  <div className='container-fluid' style={{ background: 'url(/img/trade-assurance.jpg)' }}>
+    {!user &&  <div className='container-fluid' style={{ background: 'url(/img/trade-assurance.jpg)' }}>
     <div className='container text-center p-8'>
       <h1> Ready to get started</h1>
       <p>Explore from millions of products from trusted suppliers by signing up today.</p>

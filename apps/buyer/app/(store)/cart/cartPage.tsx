@@ -64,8 +64,10 @@ function CartPage() {
                             <div className="col-6 mx-auto">
                                 <div className="card py-1 border-0 mb-8">
                                   <div className="mx-auto text-center">
-                                  <h2>Your Cart Is Empty. Add Products to your Cart</h2>
-                                  <Link href="/" className="btn btn-dark text-white" style={{width: 'fit-content'}}>Add Products</Link>
+                                    <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{width: '300px'}} />
+                                  <h2>Your Cart Is Empty. 
+                                    Add Products to your Cart</h2>
+                                  <Link href="/" className="btn btn-dark text-white mt-4" style={{width: 'fit-content'}}>Add Products</Link>
                                   </div>
                                 </div>
                             </div>

@@ -32,6 +32,11 @@ function AuthControl() {
       console.log(error)
     }
   }
+
+  const handleLogout = async () => {
+    await Auth.signOut();
+    window.location.href = "/";
+  }
   
 
   return (
@@ -52,9 +57,9 @@ function AuthControl() {
               <a href='/profile'>
                 <p className='text-primary'> Account</p>
               </a>
-              {/* <a onClick={logout}>
+              <a onClick={() => handleLogout()}>
                 <p className='text-primary'> Logout</p>
-              </a> */}
+              </a>
             </div>
           </div>
         </> : 

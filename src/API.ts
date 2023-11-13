@@ -9,7 +9,6 @@ export type CreateProductCategoryInput = {
   image?: string | null,
   active?: boolean | null,
   sort?: number | null,
-  sort?: number | null,
 };
 
 export enum ProductType {
