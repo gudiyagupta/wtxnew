@@ -1,5 +1,7 @@
 import AdminController from './admin-controller';
 import SellerController from './seller-controller';
+import { Amplify } from 'aws-amplify';
+import awsExports from 'src/aws-exports';
 
 export interface AdminLayoutProps {
   children: React.ReactNode;
@@ -7,9 +9,9 @@ export interface AdminLayoutProps {
 }
 
 export function AdminLayout(props: AdminLayoutProps) {
-
+  Amplify.configure(awsExports);
   return (
-    
+
     <div>
       {props?.type !== 'auth' ?
         <div>
