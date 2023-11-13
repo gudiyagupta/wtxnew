@@ -5,7 +5,7 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import { API, Amplify } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from "react";
-import awsExports from "../../../../src/aws-exports";
+import awsExports from "../../../../../src/aws-exports";
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
