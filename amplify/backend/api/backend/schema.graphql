@@ -390,5 +390,5 @@ type Message @model @searchable @auth(rules: [{allow: public}]) {
 }
 
 type Mutation {
-  processCart(id: ID!): AWSJSON!
+  processCart(id: ID!,userId: ID!): AWSJSON!
 }
