@@ -1,9 +1,8 @@
 'use client';
-import { useState, useEffect } from 'react';
-import Logout from './logout';
-import { storeAllSellers, storePresentSeller } from '@wtx/helper';
-import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { API } from 'aws-amplify';
+import { useEffect, useState } from 'react';
+import Logout from './logout';
 
 const SellerController = () => {
   const [spinner, showSpinner] = useState(false);
@@ -15,7 +14,6 @@ const SellerController = () => {
   }, []);
 
   const handleGetPresentSeller = async (seller: any) => {
-    console.log(seller, 'hello seller');
     try {
       const presentSellerData: any = await API.graphql<GraphQLQuery<any>>({
         query: sellerUsersByUserId,
@@ -80,7 +78,7 @@ const SellerController = () => {
                 <hr className="p-0 m-0" />
                 <ul className="list-unstyled py-3">
                   <li>
-                    <a className="dropdown-item" href="/app/profile">
+                    <a className="dropdown-item" style={{cursor:"pointer"}} href="/profile">
                       Profile
                     </a>
                   </li>
