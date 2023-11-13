@@ -11,7 +11,6 @@ const DashboardPage = () => {
     return (
         <AdminLayout>
             <>
-                {console.log(allSellers, 'hello all sellers')}
             </>
         </AdminLayout>
     );

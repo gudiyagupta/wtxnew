@@ -1,5 +1,4 @@
-import { GraphQLQuery } from "@aws-amplify/api";
-import { API, Auth } from "aws-amplify";
+"use client"
 import { createContext, useContext, useState, useEffect } from "react";
 
 interface ContextProps {
@@ -17,8 +16,8 @@ interface GlobalContextProviderProps {
 }
 
 export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
-    const [allSellers, setAllSellers] = useState<any>();
-    const [presentSeller, setPresentSeller] = useState<any>()
+    const [allSellers, setAllSellers] = useState<any[]>([]); 
+    const [presentSeller, setPresentSeller] = useState<any>({});
 
     useEffect(() => {
         setAllSellers(JSON.parse(localStorage.getItem('all_sellers') || '[]'))
@@ -29,7 +28,7 @@ export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
         <GlobalContext.Provider value={{ allSellers, presentSeller }}>
             {props?.children}
         </GlobalContext.Provider>
-    );
+    ); 
 };
 
 export const useGlobalContext = () => useContext(GlobalContext);
