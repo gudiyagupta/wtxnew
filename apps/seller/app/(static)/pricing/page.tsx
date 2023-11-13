@@ -1,4 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
+import PublicFooter from 'apps/seller/components/public-footer/public-footer';
+import PublicHeader from 'apps/seller/components/public-header/public-header';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
 const Pricing = () => {
     return (
         <section>
-
+            <PublicHeader />
             <div className='bg-white'>
                 <div className='container'>
                     <div className='text-center mt-16'>
@@ -32,6 +34,7 @@ const Pricing = () => {
                     </div>
                 </div>
             </div>
+            <PublicFooter />
         </section>
     )
 }

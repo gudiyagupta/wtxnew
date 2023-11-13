@@ -2,6 +2,8 @@ import { PAGE_TITLE } from '@wtx/helper';
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout';
 import { Metadata } from 'next';
 import SliderData from '../../../data/sliderData.json';
+import PublicHeader from 'apps/seller/components/public-header/public-header';
+import PublicFooter from 'apps/seller/components/public-footer/public-footer';
 
 export const metadata: Metadata = {
     title: `B2B E-Commerce - ${PAGE_TITLE}`,
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 const Ecommerce = () => {
     return (
         <section>
+            <PublicHeader />
             <div className='bg-b2b'>
                 <div className='container py-15 pb-18 text-white'>
                     <div className='d-flex justify-content-between align-items-center'>
@@ -215,6 +218,7 @@ const Ecommerce = () => {
                     </div>
                 </div>
             </div>
+            <PublicFooter />
         </section>
     )
 }

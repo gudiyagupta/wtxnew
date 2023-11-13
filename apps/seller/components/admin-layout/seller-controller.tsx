@@ -4,12 +4,10 @@ import Logout from './logout';
 import { storeAllSellers, storePresentSeller } from '@wtx/helper';
 import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useDispatch, useSelector } from 'react-redux';
 
 const SellerController = () => {
-  const dispatch = useDispatch();
   const [spinner, showSpinner] = useState(false);
-  const allSellers: any = useSelector((store: any) => store.slice);
+  const allSellers: any = '';
   const [presentSeller, setPresentSeller] = useState<any>();
 
   useEffect(() => {
@@ -26,11 +24,7 @@ const SellerController = () => {
           userId: seller?.userId,
         },
       });
-      dispatch(
-        storePresentSeller(
-          presentSellerData?.data?.sellerUsersByUserId?.items[0]
-        )
-      );
+      localStorage.setItem('present_seller', JSON.stringify(presentSellerData?.data?.sellerUsersByUserId?.items[0]))
     } catch (err) {
       console.log(err);
     }
