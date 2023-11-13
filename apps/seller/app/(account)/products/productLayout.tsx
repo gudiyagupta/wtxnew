@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useGlobalContext } from "../../context/store";
 import { API } from "aws-amplify";
 import { GraphQLQuery } from "@aws-amplify/api";
-import { algolia, isOwner } from "@wtx/helper";
+import { algolia, isEditor, isOwner, isViewer } from "@wtx/helper";
 import { Spinner } from "@wtx/shared/ui";
 
 const ProductLayout = () => {
@@ -168,7 +168,9 @@ const ProductLayout = () => {
         window.location.href = `/products/${data?.id}/update`
     }
 
-    console.log(presentSeller, 'hello present Serller')
+    const handleDelete = (id: any, index: number) => {
+        console.log(id, 'hello id')
+    }
 
     return (
         <AdminLayout>
@@ -223,9 +225,8 @@ const ProductLayout = () => {
                                                     <th className='text-start'>Category</th>
                                                     <th className='text-center'>Price</th>
                                                     <th className='text-center'>Status</th>
-                                                    {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                          <th className='text-center'>Actions</th>
-                        } */}
+                                                    {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
+                                                        <th className='text-center'>Actions</th>}
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -237,18 +238,10 @@ const ProductLayout = () => {
                                                             <td className='text-start' onClick={() => handleRowClick(data?.id)}>{data?.productCategory?.name}</td>
                                                             <td className='text-center' onClick={() => handleRowClick(data?.id)}>$ {data?.listPrice}</td>
                                                             <td className='text-center'>{data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Deactive</span>}</td>
-                                                            {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                              <td className='text-center'>
-                                <div className="dropdown">
-                                  <a className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i className="feather-icon icon-more-vertical fs-5" />
-                                  </a>
-                                  <ul className="dropdown-menu" onClick={() => handleUpdate(data)} >
-                                    <li><button type="button" className="dropdown-item"><i className="bi bi-pencil me-3"/>Edit</button></li>
-                                  </ul>
-                                </div>
-                              </td>
-                            } */}
+                                                            <td className='text-center'>
+                                                                {(isEditor(presentSeller?.role) || isOwner(presentSeller?.role) && <span onClick={() => handleUpdate(data)}><i className="bi bi-pencil-square me-3"></i></span>)}
+                                                                {/* {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => handleDelete(data?.id, index)}></i>} */}
+                                                            </td>
                                                         </tr>
                                                     ))
                                                 }
