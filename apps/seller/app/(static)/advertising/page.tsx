@@ -2,6 +2,8 @@ import SliderLayout from 'apps/seller/components/slider-layout/slider-layout'
 import SliderData from '../../../data/sliderData.json'
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
+import PublicHeader from 'apps/seller/components/public-header/public-header';
+import PublicFooter from 'apps/seller/components/public-footer/public-footer';
 
 export const metadata: Metadata = {
     title: `Advertise your Business - ${PAGE_TITLE}`,
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 const Advertising = () => {
     return (
         <section>
+            <PublicHeader />
             <div className='adv-section-1'>
                 <div className='container'>
                     <div className='ps-10 fs pt-15 text-white w-50'>
@@ -197,6 +200,7 @@ const Advertising = () => {
                     </div>
                 </div>
             </div>
+            <PublicFooter />
         </section>
     )
 }

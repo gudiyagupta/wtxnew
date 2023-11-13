@@ -1,0 +1,10 @@
+{
+  "type": "Query",
+  "field": "resetUserPassword",
+  "arguments": {
+    "id": "12139a13-e08e-47e1-8dad-c0446616c96c",
+    "userId": "338a562b-beeb-47ae-ae8c-2bba0c0e61bb"
+  },
+  "identity": null,
+  "source": null
+}

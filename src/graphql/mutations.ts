@@ -2,14 +2,14 @@
 /* eslint-disable */
 // this is an auto generated file. This will be overwritten
 
-import * as APITypes from "../API";
+import * as APITypes from "..\API";
 type GeneratedMutation<InputType, OutputType> = string & {
   __generatedMutationInput: InputType;
   __generatedMutationOutput: OutputType;
 };
 
-export const processCart = /* GraphQL */ `mutation ProcessCart($id: ID!) {
-  processCart(id: $id)
+export const processCart = /* GraphQL */ `mutation ProcessCart($id: ID!, $userId: ID!) {
+  processCart(id: $id, userId: $userId)
 }
 ` as GeneratedMutation<
   APITypes.ProcessCartMutationVariables,
@@ -774,6 +774,9 @@ export const createCart = /* GraphQL */ `mutation CreateCart(
     taxTotal
     deliveryTotal
     total
+    pickupAddress
+    billingAddress
+    deliveryAddress
     lock
     createdAt
     updatedAt
@@ -821,6 +824,9 @@ export const updateCart = /* GraphQL */ `mutation UpdateCart(
     taxTotal
     deliveryTotal
     total
+    pickupAddress
+    billingAddress
+    deliveryAddress
     lock
     createdAt
     updatedAt
@@ -868,6 +874,9 @@ export const deleteCart = /* GraphQL */ `mutation DeleteCart(
     taxTotal
     deliveryTotal
     total
+    pickupAddress
+    billingAddress
+    deliveryAddress
     lock
     createdAt
     updatedAt
@@ -907,6 +916,9 @@ export const createBuyer = /* GraphQL */ `mutation CreateBuyer(
       taxTotal
       deliveryTotal
       total
+      pickupAddress
+      billingAddress
+      deliveryAddress
       lock
       createdAt
       updatedAt
@@ -974,6 +986,9 @@ export const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
       taxTotal
       deliveryTotal
       total
+      pickupAddress
+      billingAddress
+      deliveryAddress
       lock
       createdAt
       updatedAt
@@ -1041,6 +1056,9 @@ export const deleteBuyer = /* GraphQL */ `mutation DeleteBuyer(
       taxTotal
       deliveryTotal
       total
+      pickupAddress
+      billingAddress
+      deliveryAddress
       lock
       createdAt
       updatedAt

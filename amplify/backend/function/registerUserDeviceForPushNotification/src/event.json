@@ -1,0 +1,58 @@
+{
+  "Records": [
+      {
+          "eventID": "f3bbf78b55643f59149616e55f9bec00",
+          "eventName": "INSERT",
+          "eventVersion": "1.1",
+          "eventSource": "aws:dynamodb",
+          "awsRegion": "us-east-1",
+          "dynamodb": {
+              "ApproximateCreationDateTime": 1699886847,
+              "Keys": {
+                  "id": {
+                      "S": "BUYER:S2SNS32.34-72-40-3"
+                  }
+              },
+              "NewImage": {
+                  "app": {
+                      "S": "BUYER"
+                  },
+                  "createdAt": {
+                      "S": "2023-11-13T14:47:27.263Z"
+                  },
+                  "meta": {
+                      "NULL": true
+                  },
+                  "__typename": {
+                      "S": "UserDevice"
+                  },
+                  "name": {
+                      "NULL": true
+                  },
+                  "id": {
+                      "S": "BUYER:S2SNS32.34-72-40-3"
+                  },
+                  "arn": {
+                      "NULL": true
+                  },
+                  "type": {
+                      "S": "ANDROID"
+                  },
+                  "userId": {
+                      "S": "aa777978-e84b-4a6d-baa1-0a2e3b275577"
+                  },
+                  "token": {
+                      "S": "fVq1gGrQR8aHsmb-6RXQp6:APA91bGHRZ7SeM_aHHIpZ4gX_63QDBrKgcli9_LrDUKVsk0LlXWMzyhpCaBr5oT7WoKpQESbD07_xiepo47u6hRp9k0lubyeKcWGFrOtbUYqZHN-GeANVW064FVXF2fBItGCVkSvXyMQ"
+                  },
+                  "updatedAt": {
+                      "S": "2023-11-13T14:47:27.263Z"
+                  }
+              },
+              "SequenceNumber": "182342500000000023722628206",
+              "SizeBytes": 381,
+              "StreamViewType": "NEW_AND_OLD_IMAGES"
+          },
+          "eventSourceARN": "arn:aws:dynamodb:us-east-1:491715543723:table/UserDevice-ozwclpc36jdjrjytns4ktpdqie-prod/stream/2023-10-06T05:12:20.409"
+      }
+  ]
+}

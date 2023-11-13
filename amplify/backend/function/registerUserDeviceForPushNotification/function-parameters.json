@@ -1,0 +1,17 @@
+{
+  "lambdaLayers": [],
+  "permissions": {
+    "api": {
+      "backend": [
+        "Query",
+        "Mutation"
+      ]
+    }
+  },
+  "environmentVariableList": [
+    {
+      "cloudFormationParameterName": "snsPlatformApplicationArn",
+      "environmentVariableName": "SNS_PLATFORM_APPLICATION_ARN"
+    }
+  ]
+}
