@@ -1,6 +1,7 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 import SearchProduct from '../components/search-producet/search-product';
+import GetStarted from '../components/home/getStarted';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -15,7 +16,7 @@ export default async function Index() {
         <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
           <h4><i className='bi bi-play-circle-fill'></i> Learn About World Trade X</h4>
           <h1>The Leading Platform for E-commerce</h1>
-          <h2>platform for trade</h2>
+          <h1>Platform For Trade</h1>
           <div className='col-lg-12 d-none d-lg-block'>
             <SearchProduct />
           </div>
@@ -94,7 +95,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>Top Ranking</h5>
-                <a className='text-primary' href='/'><u>View more</u></a>
+                <a className='text-primary' href='/top-ranking'><u>View more</u></a>
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>
                 <b className='text-dark'>Most Popular</b>
@@ -107,7 +108,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>New Arrivals</h5>
-                <a className='text-primary' href='/'><u>View more</u></a>
+                <a className='text-primary' href='/new-arrivals'><u>View more</u></a>
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>
                 <b className='text-dark'>Recently Added</b>
@@ -120,7 +121,7 @@ export default async function Index() {
             <div className='col-lg-4'>
               <div className='d-flex justify-content-between mb-4'>
                 <h5>Savings Spotlight</h5>
-                <a className='text-primary' href='/'><u>View more</u></a>
+                <a className='text-primary' href='/savings-spotlight'><u>View more</u></a>
 
               </div>
               <div className='card p-4' style={{ maxHeight: '20rem' }}>
@@ -208,13 +209,7 @@ export default async function Index() {
           <button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button>
         </div>
       </div>
-      <div className='container-fluid' style={{ background: 'url(/img/trade-assurance.jpg)' }}>
-        <div className='container text-center p-8'>
-          <h1> Ready to get started</h1>
-          <p>Explore from millions of products from trusted suppliers by signing up today.</p>
-          <button className='btn btn-dark'>Sign up</button>
-        </div>
-      </div>
+      <GetStarted />
       <div className='container-fluid'>
         <div className='container text-center p-8'>
           <h1>Empowering Business through local trade</h1>

@@ -8,7 +8,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from '@wtx/shared/ui'
 import PhoneInput from 'react-phone-number-input'
 
-
 export interface ProfileProps { }
 
 interface getBuyerByUserProps {
@@ -151,7 +150,7 @@ function Profile(props: ProfileProps) {
             {/* card body */}
             <div className=" p-6 ">
             <h2>Buyer Profile</h2>
-              <h4 className="mb-5 h5">Profile Image</h4>
+              {/* <h4 className="mb-5 h5">Profile Image</h4>
               <div className="mb-4 d-flex">
                 <div className="position-relative">
                   <img className="image  icon-shape icon-xxxl bg-light rounded-4" src="https://freshcart.codescandy.com/assets/images/icons/bakery.svg" alt="Image" />
@@ -164,7 +163,7 @@ function Profile(props: ProfileProps) {
                     </span>
                   </div>
                 </div>
-              </div>
+              </div> */}
               <h4 className="mb-4 h5 mt-5">Profile Information</h4>
               <form onSubmit={onSubmit}>
               <div className="row">

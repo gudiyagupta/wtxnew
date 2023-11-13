@@ -1,8 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react';
 import { useGlobalContext } from '../../Context/store';
-import { API, Auth } from 'aws-amplify';
+import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
+import LocationSearch from './LocationSearch';
 
 const buyerUsersByUserId = /* GraphQL */ `query BuyerUsersByUserId(
     $userId: ID!
@@ -91,6 +92,71 @@ const getBuyer = /* GraphQL */ `query GetBuyer($id: ID!) {
   }
   `
 
+const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
+    $input: UpdateBuyerInput!
+    $condition: ModelBuyerConditionInput
+  ) {
+    updateBuyer(input: $input, condition: $condition) {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      cart {
+        id
+        items
+        subTotal
+        taxTotal
+        deliveryTotal
+        total
+        lock
+        createdAt
+        updatedAt
+        cartBuyerId
+        __typename
+      }
+      rating
+      age
+      gender
+      orders {
+        nextToken
+        __typename
+      }
+      users {
+        nextToken
+        __typename
+      }
+      chats {
+        nextToken
+        __typename
+      }
+      messages {
+        nextToken
+        __typename
+      }
+      payments {
+        nextToken
+        __typename
+      }
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+  }
+  `
+
 type buyerUsersByUserIdProps = {
     id: string;
     buyerId: string;
@@ -108,69 +174,191 @@ interface BuyerUsersByUserIdQueryResult {
     };
 }
 
+
+const initialState = {
+    country: "",
+    country_code: "",
+    label: "",
+    address_line1: "",
+    address_line2: "",
+    location: "",
+    city: "",
+    state: "",
+    latitude: "",
+    longitude: "",
+    state_code: "",
+    postal_code: "",
+}
+
 const CheckoutPage = () => {
-    const { cartItems } = useGlobalContext();
+    const [loading, setLoading] = useState(false)
     const { user } = useGlobalContext();
     const [buyerUserId, setBuyerUserId] = useState<string | undefined>(undefined);
     const [buyerAddress, setBuyerAddress] = useState<any>([]);
+    const [deliveryAddress, setDeliveryAddress] = useState(initialState);
+    const [deliveryInstructions, setDeliveryInstructions] = useState("")
+    const [selectedAddress, setSelectedAddress] = useState<any>(null);
+    const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
+
+    console.log(deliveryInstructions, "deliveryInstructions");
+    
+
+    const [method, setMethod] = useState<any>()
+
+    const handlePayment = (e:any) =>{
+        e.preventDefault()
+
+        if(method === "PAYPAL"){
+            alert("Pay With Paypal")
+        }
+
+        if(method === "CARD"){
+            alert("Stripe Payment")
+        }
+    }
+
+    
+
+    const areObjectsEqual = (obj1: any, obj2: any) => {
+        if (obj1 === null || obj2 === null || typeof obj1 !== 'object' || typeof obj2 !== 'object') {
+            return obj1 === obj2;
+        }
+        const keys1 = Object.keys(obj1);
+        const keys2 = Object.keys(obj2);
+        if (keys1.length !== keys2.length) {
+            return false;
+        }
+        for (const key of keys1) {
+            if (!areObjectsEqual(obj1[key], obj2[key])) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+
+    const handleSelectAddress = (address: any) => {
+        const isSelected = areObjectsEqual(selectedAddress, address);
+        if (!isSelected) {
+            setSelectedAddress(address);
+        }
+    };
 
     const addressData = JSON.parse(buyerAddress?.address || '[]');
-    
-    console.log(addressData, "addressData");
-    
 
     useEffect(() => {
-        if(user?.sub){
+        if (user?.sub) {
             handleFetchBuyerUser();
         }
     }, [user?.sub]);
 
 
     useEffect(() => {
-        if(buyerUserId){
+        if (buyerUserId) {
             getBuyUser();
         }
     }, [buyerUserId]);
 
-   
+
 
     // handleFetchBuyerUser 
     const handleFetchBuyerUser = async () => {
         try {
-          const response = await API.graphql<GraphQLQuery<BuyerUsersByUserIdQueryResult>>({
-            query: buyerUsersByUserId,
-            variables: { userId: user?.sub }
-          });
-      
-          const buyerResponse = response?.data?.buyerUsersByUserId?.items;
-      
-          if (buyerResponse && buyerResponse.length > 0) {
-            const firstBuyer = buyerResponse[0];
-      
-            setBuyerUserId(firstBuyer?.buyerId);
-          }
-        } catch (error) {
-          console.log(error);
-        }
-      }
-      
-    
-      const getBuyUser = async () => {
-        try {
-          if (buyerUserId) {
-            const response = await API.graphql<any>({
-              query: getBuyer,
-              variables: { id: buyerUserId }
+            const response = await API.graphql<GraphQLQuery<BuyerUsersByUserIdQueryResult>>({
+                query: buyerUsersByUserId,
+                variables: { userId: user?.sub }
             });
-            setBuyerAddress(response?.data?.getBuyer);
-          } else {
-            console.error("buyerUserId is null or undefined");
-          }
+
+            const buyerResponse = response?.data?.buyerUsersByUserId?.items;
+
+            if (buyerResponse && buyerResponse.length > 0) {
+                const firstBuyer = buyerResponse[0];
+
+                setBuyerUserId(firstBuyer?.buyerId);
+            }
         } catch (error) {
-          console.log(error);
+            console.log(error);
         }
-      }
-      
+    }
+
+
+    const getBuyUser = async () => {
+        try {
+            setLoading(true)
+            if (buyerUserId) {
+                const response = await API.graphql<any>({
+                    query: getBuyer,
+                    variables: { id: buyerUserId }
+                });
+                setBuyerAddress(response?.data?.getBuyer);
+                setLoading(false);
+            } else {
+                console.error("buyerUserId is null or undefined");
+            }
+        } catch (error) {
+            setLoading(false);
+            console.log(error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // handleChange 
+    const handleChange = (e: any) => {
+        const { name, value } = e.target;
+        setDeliveryAddress({ ...deliveryAddress, [name]: value })
+    }
+
+
+
+    const upateDeliveryAddress = async (deliveryAddress: any) => {
+        try {
+            if (buyerUserId) {
+                const response = await API.graphql<any>({
+                    query: getBuyer,
+                    variables: { id: buyerUserId },
+                });
+                const existingAddresses = response?.data?.getBuyer?.address || '[]';
+                const existingAddressArray = JSON.parse(existingAddresses);
+                existingAddressArray.push(deliveryAddress);
+                await API.graphql({
+                    query: updateBuyer,
+                    variables: { input: { address: JSON.stringify(existingAddressArray), id: buyerUserId } },
+                });
+            } else {
+                console.error("buyerUserId is null or undefined");
+            }
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    const handleDeleteAddress = async (addressIndex: number) => {
+        try {
+            const updatedAddresses = addressData.filter((_: any, index: any) => index !== addressIndex);
+            console.log(updatedAddresses, "updatedAddresses updatedAddresses");
+
+
+            if (buyerUserId) {
+                await API.graphql({
+                    query: updateBuyer,
+                    variables: { input: { address: JSON.stringify(updatedAddresses), id: buyerUserId } },
+                });
+                setBuyerAddress({ ...buyerAddress, address: JSON.stringify(updatedAddresses) });
+            }
+        } catch (error) {
+            console.error("Error deleting address:", error);
+        }
+    };
+
+    // handleSubmit 
+    const handleSubmit = async (e: any) => {
+        e.preventDefault();
+        await upateDeliveryAddress(deliveryAddress)
+        await getBuyUser()
+        setDeliveryAddress(initialState);
+    }
+
 
     // totalAmount 
     const totalAmount = cartItems?.reduce((acc: any, data: any) => {
@@ -178,9 +366,7 @@ const CheckoutPage = () => {
         return acc;
     }, 0)
 
-    console.log(buyerUserId, "buyerUserId");
-    console.log(user, "user");
-    
+
     return (
         <>
             <div className="row mt-5">
@@ -217,47 +403,34 @@ const CheckoutPage = () => {
                                                 </div>
                                                 <div className="modal-body">
                                                     <div className="row g-3">
-                                                        <div className="col-12">
-                                                            <input type="text" className="form-control" placeholder="First name" aria-label="First name" required />
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <input type="text" className="form-control" placeholder="Last name" aria-label="Last name" required />
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <input type="text" className="form-control" placeholder="Address Line 1" />
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <input type="text" className="form-control" placeholder="Address Line 2" />
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <input type="text" className="form-control" placeholder="City" />
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <select className="form-select">
-                                                                <option selected> India</option>
-                                                                <option value={1}>UK</option>
-                                                                <option value={2}>USA</option>
-                                                                <option value={3}>UAE</option>
-                                                            </select>
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <select className="form-select">
-                                                                <option selected>Gujarat</option>
-                                                                <option value={1}>Northern Ireland</option>
-                                                                <option value={2}> Alaska</option>
-                                                                <option value={3}>Abu Dhabi</option>
-                                                            </select>
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <input type="text" className="form-control" placeholder="Zip Code" />
-                                                        </div>
-                                                        <div className="col-12">
-                                                            <input type="text" className="form-control" placeholder="Business Name" />
-                                                        </div>
 
-                                                        <div className="col-12 text-end">
-                                                            <button className="btn btn-dark" type="button">Save Address</button>
-                                                        </div>
+                                                        <form onSubmit={handleSubmit}>
+                                                            <div className="col-12 mb-3">
+                                                                <LocationSearch onChange={handleChange} value={deliveryAddress.location} deliveryAddress={deliveryAddress} setDeliveryAddress={setDeliveryAddress} />
+                                                            </div>
+                                                            <div className="col-12 mb-3">
+                                                                <input type="text" className="form-control" required placeholder="Address Label" name="label" value={deliveryAddress.label} onChange={handleChange} />
+                                                            </div>
+                                                            <div className="col-12 mb-3">
+                                                                <input type="text" className="form-control" required placeholder="Address Line 1" name="address_line1" value={deliveryAddress.address_line1} onChange={handleChange} />
+                                                            </div>
+                                                            <div className="col-12 mb-3">
+                                                                <input type="text" className="form-control" required placeholder="Address Line 2" name="address_line2" value={deliveryAddress.address_line2} onChange={handleChange} />
+                                                            </div>
+                                                            <div className="col-12 mb-3">
+                                                                <input type="text" className="form-control" required placeholder="City" name="city" value={deliveryAddress.city} onChange={handleChange} />
+                                                            </div>
+                                                            <div className="col-12 mb-3">
+                                                                <input type="text" className="form-control" required placeholder="State" name="state" value={deliveryAddress.state} onChange={handleChange} />
+                                                            </div>
+                                                            <div className="col-12 mb-3">
+                                                                <input type="text" className="form-control" required placeholder="Zip Code" name="postal_code" value={deliveryAddress.postal_code} onChange={handleChange} />
+                                                            </div>
+                                                            <div className="col-12 mb-3 text-end">
+                                                                <button className="btn btn-dark" type="submit" disabled={loading}>  {loading ? "Saving..." : "Save Address"} </button>
+                                                            </div>
+                                                        </form>
+
                                                     </div>
                                                 </div>
                                             </div>
@@ -265,50 +438,35 @@ const CheckoutPage = () => {
                                     </div>
                                 </div>
 
-                                <div id="flush-collapseOne" className="accordion-collapse collapse" data-bs-parent="#accordionFlushExample" style={{}}>
+                                <div id="flush-collapseOne" className="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
                                         <div className="row">
+                                            {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
+                                                return (
+                                                    <div className={`col-lg-6 col-12 mb-4`}>
+                                                        <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
+                                                            <div className="form-check mb-4">
+                                                                <input className="form-check-input" type="radio" name="flexRadioDefault" defaultChecked id={`addressRadio${index}`}
+                                                                    onChange={() => handleSelectAddress(item)} checked={selectedAddress === item} />
+                                                                <label className="form-check-label text-dark" htmlFor="homeRadio">
+                                                                    {item?.label}
+                                                                </label>
+                                                            </div>
+                                                            <address> <strong>{user?.name}</strong> <br />
+                                                                {item?.address_line1} <br />
+                                                                <b>city:</b> {item?.city}<br />
+                                                                <b>state:</b> {item?.state}<br />
+                                                                <b>country:</b> {item?.country}<br />
+                                                                <b>postal code:</b> {item?.postal_code}<br />
+                                                            </address>
 
-                                           {addressData?.map((item:any) =>{
-                                            return (
-                                                <div className="col-lg-6 col-12 mb-4">
-                                                <div className="card card-body p-6 ">
-                                                    <div className="form-check mb-4">
-                                                        <input className="form-check-input" type="radio" name="flexRadioDefault" id="homeRadio" defaultChecked />
-                                                        <label className="form-check-label text-dark" htmlFor="homeRadio">
-                                                            {item?.label}
-                                                        </label>
+                                                            <div className="text-end">
+                                                                <button className="btn btn-danger" style={{ width: 'fit-content' }} onClick={() => handleDeleteAddress(index)}>Delete</button>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <address> <strong>{user?.name}</strong> <br />
-                                                       {item?.address_line1} <br />
-                                                      <b>city:</b> {item?.city}<br />
-                                                      <b>state:</b> {item?.state}<br />
-                                                       <b>country:</b> {item?.country}<br />
-                                                       <b>postal code:</b> {item?.postal_code}<br />
-                                                        {/* <abbr title="Phone">P: 402-776-1106</abbr> */}
-                                                        </address>
-                                                </div>
-                                            </div>
-                                            )
-                                           })}
-
-                                           
-                                        
-                                           
-                                            {/* <div className="col-lg-6 col-12 mb-4">
-                                                <div className="card card-body p-6 ">
-                                                    <div className="form-check mb-4">
-                                                        <input className="form-check-input" type="radio" name="flexRadioDefault" id="officeRadio" />
-                                                        <label className="form-check-label text-dark" htmlFor="officeRadio">
-                                                            Office
-                                                        </label>
-                                                    </div>
-                                                    <address> <strong>Nitu Chauhan</strong> <br /> 3853 Coal Road, <br />
-                                                        Tannersville, Pennsylvania, 18372, USA,<br />
-                                                        <abbr title="Phone">P: 402-776-1106</abbr>
-                                                    </address>
-                                                </div>
-                                            </div> */}
+                                                )
+                                            })}
                                         </div>
                                     </div>
                                 </div>
@@ -319,7 +477,13 @@ const CheckoutPage = () => {
                                 <div id="flush-collapseThree" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
                                         <label htmlFor="DeliveryInstructions" className="form-label  sr-only">Delivery instructions</label>
-                                        <textarea className="form-control" id="DeliveryInstructions" rows={3} placeholder="Write delivery instructions " defaultValue={""} />
+                                        <textarea 
+                                        className="form-control" 
+                                        id="DeliveryInstructions" 
+                                        rows={3} 
+                                        placeholder="Write delivery instructions" 
+                                        defaultValue={""} 
+                                        value={deliveryInstructions} onChange={(e)=> setDeliveryInstructions(e.target.value)} />
                                         <p className="form-text">Add instructions for how you want your order shopped and/or delivered</p>
                                         <div className="mt-5 d-flex justify-content-end">
                                             <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">Prev</a>
@@ -333,12 +497,19 @@ const CheckoutPage = () => {
                                     <i className="feather-icon icon-credit-card me-2 text-muted" />Payment Method</a>
                                 <div id="flush-collapseFour" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
-                                        <div>
+                                        <form onSubmit={handlePayment}>
                                             <div className="card card-bordered shadow-none mb-2">
                                                 <div className="card-body p-6">
-                                                    <div className="d-flex">
+                                                   <div className="d-flex">
                                                         <div className="form-check">
-                                                            <input className="form-check-input" type="radio" name="flexRadioDefault" id="paypal" />
+                                                        <input
+                                                            className="form-check-input"
+                                                            type="radio"
+                                                            name="payment_mode"
+                                                            id="codradio"
+                                                            value="PAYPAL"
+                                                            onChange={(e)=> setMethod("PAYPAL")}
+                                                            />
                                                             <label className="form-check-label ms-2" htmlFor="paypal">
                                                             </label>
                                                         </div>
@@ -354,17 +525,24 @@ const CheckoutPage = () => {
                                                 <div className="card-body p-6">
                                                     <div className="d-flex mb-4">
                                                         <div className="form-check ">
-                                                            <input className="form-check-input" type="radio" name="flexRadioDefault" id="creditdebitcard" />
+                                                           <input
+                                                            className="form-check-input"
+                                                            type="radio"
+                                                            name="payment_mode"
+                                                            id="cardradio"
+                                                            value="CARD"
+                                                            onChange={(e)=> setMethod("CARD")}
+                                                            />
                                                             <label className="form-check-label ms-2" htmlFor="creditdebitcard">
                                                             </label>
                                                         </div>
-                                                        <div>
+                                                            <div>
                                                             <h5 className="mb-1 h6"> Credit / Debit Card</h5>
                                                             <p className="mb-0 small">Safe money transfer using your bank accou k account. We support
                                                                 Mastercard tercard, Visa, Discover and Stripe.</p>
                                                         </div>
                                                     </div>
-                                                    <div className="row g-2">
+                                                    {/* <div className="row g-2">
                                                         <div className="col-12">
                                                             <div className="mb-3">
                                                                 <label className="form-label">Card Number</label>
@@ -392,14 +570,15 @@ const CheckoutPage = () => {
                                                                 <input type="password" className="form-control" placeholder="***" />
                                                             </div>
                                                         </div>
-                                                    </div>
+                                                    </div> */}
                                                 </div>
                                             </div>
                                             <div className="mt-5 d-flex justify-content-end">
-                                                <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">Prev</a>
-                                                <a href="#" className="btn btn-dark ms-2">Place Order</a>
+                                                <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" 
+                                                data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">Prev</a>
+                                                <button type='submit' className="btn btn-dark ms-2">Place Order</button>
                                             </div>
-                                        </div>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
@@ -418,14 +597,35 @@ const CheckoutPage = () => {
                                                 <div className="row align-items-center">
                                                     <div className="col-2 col-md-2">
                                                         <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" /></div>
-                                                    <div className="col-5 col-md-5">
+                                                    <div className="col-4 col-md-4">
                                                         <h6 className="mb-0">{cart?.name}</h6>
                                                     </div>
-                                                    <div className="col-1 col-md-1 text-center text-muted">
-                                                        <span>{cart?.quantity}</span>
+                                                    <div className="col-3 col-md-3 text-center text-muted">
+                                                               <div className="input-group input-spinner">
+                                                                    <input
+                                                                        className="button-minus btn btn-sm"
+                                                                        type="button"
+                                                                        value="-"
+                                                                        onClick={() => handleDecrement(index)}
+                                                                    />
+                                                                    <input
+                                                                        className="quantity-field form-control-sm form-input"
+                                                                        type="number"
+                                                                        value={cart.quantity}
+                                                                        readOnly
+                                                                    />
+                                                                    <input
+                                                                        className="button-plus btn btn-sm"
+                                                                        type="button"
+                                                                        value="+"
+                                                                        onClick={() => handleIncrement(index)}
+                                                                    />
+                                                                </div>
                                                     </div>
-                                                    <div className="col-4 text-lg-end text-start text-md-end col-md-4">
-                                                        <span className="fw-bold"> {`(${cart?.unitPrice} * ${cart?.quantity}) =`} ${`${cart?.unitPrice * cart?.quantity}`}</span>
+                                                    <div className="col-3 text-lg-end text-start text-md-end col-md-3">
+                                                        <span className="fw-bold"> 
+                                                        {/* {`(${cart?.unitPrice} * ${cart?.quantity}) =`} */}
+                                                         ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}</span>
                                                     </div>
                                                 </div>
                                             </li>
@@ -435,10 +635,10 @@ const CheckoutPage = () => {
                                     <li className="list-group-item px-4 py-3">
                                         <div className="d-flex align-items-center justify-content-between fw-bold">
                                             <div>
-                                                Subtotal
+                                                 Subtotal
                                             </div>
                                             <div>
-                                                {totalAmount}
+                                                $ {(totalAmount).toFixed(2)}
                                             </div>
                                         </div>
                                     </li>

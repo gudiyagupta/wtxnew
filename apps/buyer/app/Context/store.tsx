@@ -102,15 +102,14 @@ export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
     };
 
     const handleDecrement = (index: number) => {
-        // Decrement the quantity of the item at the specified index
         const updatedCartItems = [...cartItems];
         if (updatedCartItems[index].quantity > 1) {
             updatedCartItems[index].quantity -= 1;
-
-            // Save the updated cart items to local storage
-            localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
-            setCartItems(updatedCartItems);
+        } else {
+            updatedCartItems.splice(index, 1);
         }
+        localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
+        setCartItems(updatedCartItems);
     };
 
     const handleRemove = (index: number) => {

@@ -5,19 +5,32 @@ import { Spinner } from '@wtx/shared/ui';
 import { useGlobalContext } from '../../Context/store';
 import Link from 'next/link';
 
+function generateUniqueSixDigitCode(existingCodes:any) {
+    let code;
+    do {
+        code = Math.floor(100000 + Math.random() * 900000);
+    } while (existingCodes.includes(code));
+
+    return code;
+}
+
+// Example usage
+let existingCodes:any = [];
+let sixDigitCode = generateUniqueSixDigitCode(existingCodes);
+
+
+
 function CartPage() {
     const [user, setUser] = useState<any>(null);
     const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
     const [spinner, showSpinner] = useState<boolean>(false)
-
-    console.log(user, "user");    
 
     useEffect(() => {
         handleGetUser();
     }, []);
 
     const handleGetUser = async () => {
-      showSpinner(true)
+    //   showSpinner(true)
         try {
             const currentUser = await Auth.currentAuthenticatedUser();
             setUser(currentUser?.attributes);
@@ -49,8 +62,10 @@ function CartPage() {
                             <div className="col-6 mx-auto">
                                 <div className="card py-1 border-0 mb-8">
                                   <div className="mx-auto text-center">
-                                  <h2>Your Cart Is Empty. Add Something to your Cart</h2>
-                                  <Link href="/" className="btn btn-dark text-white" style={{width: 'fit-content'}}>Add Products</Link>
+                                    <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{width: '300px'}} />
+                                  <h2>Your Cart Is Empty. 
+                                    Add Products to your Cart</h2>
+                                  <Link href="/" className="btn btn-dark text-white mt-4" style={{width: 'fit-content'}}>Add Products</Link>
                                   </div>
                                 </div>
                             </div>

@@ -1,5 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
+import TopRankingProducts from './TopRankingProducts';
 
 export const metadata: Metadata = {
   title: `Top Ranking - ${PAGE_TITLE}`,
@@ -7,8 +8,12 @@ export const metadata: Metadata = {
 };
 
 function TopRanking() {
+
+
   return (
-    <h1 className='text-center my-5'>Coming Soon in 2024</h1>
+    <h1 className='text-center my-5'>
+      <TopRankingProducts />
+    </h1>
   );
 }
 
