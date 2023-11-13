@@ -313,7 +313,7 @@ function Id({params}) {
                       {orderDetails?.orderStatus !== "OPEN" && (
                         <Select
                           placeholder="Change Order Status"
-                          options={[{label :"IN_TRANSIT" , value : "IN_TRANSIT"},{label :"DELIVERED" , value : "DELIVERED"},{label :"RETURNED" , value : "RETURNED"}]}
+                          options={[{label :"IN_TRANSIT" , value : "IN_TRANSIT"},{label :"DELIVERED" , value : "DELIVERED"},{label :"RETURNED" , value : "RETURNED"},{label :"CANCELLED" , value : "CANCELLED"}]}
                           styles={{
                               control: (baseStyles, state) => ({
                                   ...baseStyles,
