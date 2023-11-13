@@ -101,7 +101,7 @@ const UserController = () => {
             setSpinner(false)
         }
     }
-    
+
     const onDelete = async (id: any) => {
         try {
             const deleteUser: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
