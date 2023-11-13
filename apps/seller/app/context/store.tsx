@@ -16,7 +16,6 @@ interface GlobalContextProviderProps {
 }
 
 export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
-
     const [allSellers, setAllSellers] = useState<any[]>([]); 
     const [presentSeller, setPresentSeller] = useState<any>({});
 
