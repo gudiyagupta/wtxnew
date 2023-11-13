@@ -1,6 +1,7 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 import SearchProduct from '../components/search-producet/search-product';
+import GetStarted from '../components/home/getStarted';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -208,13 +209,7 @@ export default async function Index() {
           <button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button>
         </div>
       </div>
-      <div className='container-fluid' style={{ background: 'url(/img/trade-assurance.jpg)' }}>
-        <div className='container text-center p-8'>
-          <h1> Ready to get started</h1>
-          <p>Explore from millions of products from trusted suppliers by signing up today.</p>
-          <button className='btn btn-dark'>Sign up</button>
-        </div>
-      </div>
+      <GetStarted />
       <div className='container-fluid'>
         <div className='container text-center p-8'>
           <h1>Empowering Business through local trade</h1>

@@ -1,5 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
+import SavingspotLightProducts from './SavingspotLightProducts';
 
 export const metadata: Metadata = {
   title: `Savings Spotlight - ${PAGE_TITLE}`,
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 
 function SavingsSpotlight() {
   return (
-    <h1 className='text-center my-5'>Coming Soon in 2024</h1>
+    <SavingspotLightProducts />
   );
 }
 
