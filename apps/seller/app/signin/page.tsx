@@ -20,7 +20,6 @@ export default function SignIn() {
             userId: user?.attributes?.sub
           }
         })
-        console.log(allSellers?.data,'kahsjhfbkasdfgagbsdfkadbgkdabg')
         if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
           localStorage.setItem('all_sellers', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items))
           localStorage.setItem('present_seller', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items[0]))
