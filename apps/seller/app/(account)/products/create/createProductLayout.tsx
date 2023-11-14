@@ -5,6 +5,7 @@ import { API, Storage } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { useGlobalContext } from "apps/seller/app/context/store";
 import { urlToHttpOptions } from "url";
+import { Spinner } from "@wtx/shared/ui";
 
 interface categoriesProps {
   searchProductCategories: {
@@ -41,7 +42,7 @@ interface createProductProps {
 
 const CreateProductLayout = () => {
   const { presentSeller } = useGlobalContext();
-
+  const [spinner, setSpinner] = useState(false)
   const [category, setCategory] = useState<any>()
   const [subCategory, setSubCategory] = useState<any>()
   const [allAttributes, setAllAttributes] = useState<any>([])
@@ -192,6 +193,7 @@ const CreateProductLayout = () => {
   }
   const onSubmit = async (e: any) => {
     e.preventDefault()
+    setSpinner(true)
     const temp: any = { ...keySpecification }
     if (allAttributes?.length > 0) {
       allAttributes?.forEach((item: any) => {
@@ -221,8 +223,14 @@ const CreateProductLayout = () => {
           }
         }
       })
+
+      if (product) {
+        window.location.href = "/products"
+      }
+      setSpinner(false)
     } catch (error) {
       console.log(error)
+      setSpinner(false)
     }
   }
 
@@ -259,279 +267,281 @@ const CreateProductLayout = () => {
           </div>
         </div>
       </div>
-      <form onSubmit={onSubmit}>
-        <div className="row">
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label">Category</label>
-              <select className="form-control" name="category" value={formData?.category} onChange={handleChange} >
-                <option value='' selected disabled>Please select category</option>
-                {category?.map((item: any) => (
-                  <>
-                    <option value={item?.id}>{item?.name}</option>
-                  </>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label">Subcategory</label>
-              <select className="form-control" name="subcategory" value={formData?.subcategory} onChange={handleChange} >
-                <option value='' selected disabled>Please select subcategory</option>
-                {subCategory?.map((item: any) => (
-                  <>
-                    <option value={item?.id}>{item?.name}</option>
-                  </>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="col-lg-12">
-            <div className="form-group pb-3">
-              <label className="form-label">Product Name<span className="text-danger">*</span></label>
-              <input className="form-control " type="text" name="productName" value={formData?.productName} onChange={handleChange} required />
-            </div>
-          </div>
-
-          <div className="col-lg-12">
-            <div className="form-group pb-3">
-              <label className="form-label">Product Hero Image<span className="text-danger">*</span></label>
-              <input className="form-control " type="file" name="productImage" defaultValue={formData?.productImage} onChange={handleChange} required />
-            </div>
-          </div>
-          {formData?.productImage &&
-            <div className="col-lg-12 pb-3">
-              <div className="position-relative w-10 ">
-                <i className="bi bi-x-circle position-absolute" style={{ right: '0px', top: '-10px' }}></i>
-                <img src={formData?.productImage} alt="Product Image" className="w-100"></img>
+      <Spinner show={spinner}>
+        <form onSubmit={onSubmit}>
+          <div className="row">
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label">Category</label>
+                <select className="form-control" name="category" value={formData?.category} onChange={handleChange} >
+                  <option value='' selected disabled>Please select category</option>
+                  {category?.map((item: any) => (
+                    <>
+                      <option value={item?.id}>{item?.name}</option>
+                    </>
+                  ))}
+                </select>
               </div>
             </div>
-          }
-          <div className="col-lg-12">
-            <div className="form-group pb-3">
-              <label className="form-label">Other Images and Videos</label>
-              <input className="form-control " type="file" name="imageVideos" defaultValue={formData?.imageVideos} onChange={handleChange} />
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label">Subcategory</label>
+                <select className="form-control" name="subcategory" value={formData?.subcategory} onChange={handleChange} >
+                  <option value='' selected disabled>Please select subcategory</option>
+                  {subCategory?.map((item: any) => (
+                    <>
+                      <option value={item?.id}>{item?.name}</option>
+                    </>
+                  ))}
+                </select>
+              </div>
             </div>
-          </div>
+            <div className="col-lg-12">
+              <div className="form-group pb-3">
+                <label className="form-label">Product Name<span className="text-danger">*</span></label>
+                <input className="form-control " type="text" name="productName" value={formData?.productName} onChange={handleChange} required />
+              </div>
+            </div>
 
-          <div className="col-lg-12 pb-3 d-flex">
-            {formData?.imageVideos && formData?.imageVideos?.map((item: any) => (
-              <>
-                <div className="position-relative w-10 me-3">
-                  <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeImageVideos(item)}></i>
-                  <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
+            <div className="col-lg-12">
+              <div className="form-group pb-3">
+                <label className="form-label">Product Hero Image<span className="text-danger">*</span></label>
+                <input className="form-control " type="file" name="productImage" defaultValue={formData?.productImage} onChange={handleChange} required />
+              </div>
+            </div>
+            {formData?.productImage &&
+              <div className="col-lg-12 pb-3">
+                <div className="position-relative w-10 ">
+                  <i className="bi bi-x-circle position-absolute" style={{ right: '0px', top: '-10px' }}></i>
+                  <img src={formData?.productImage} alt="Product Image" className="w-100"></img>
                 </div>
-              </>
-            ))
+              </div>
             }
-          </div>
-          <div className="col-lg-12">
-            <div className="form-group pb-3">
-              <label className="form-label">Product Description<span className="text-danger">*</span></label>
-              <textarea className="form-control " name="description" value={formData?.description} onChange={handleChange} required></textarea>
+            <div className="col-lg-12">
+              <div className="form-group pb-3">
+                <label className="form-label">Other Images and Videos</label>
+                <input className="form-control " type="file" name="imageVideos" defaultValue={formData?.imageVideos} onChange={handleChange} />
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div className="card p-5">
-          <div className="col-lg-12">
-            <label className="form-label">Key Specification</label>
-            <p style={{ fontSize: '10px' }}>Product attributes are quantifiable or descriptive aspects of a product (such as, color). For example, if you were to create an attribute for color, with the values of blue, green, yellow, and so on, you may want to apply this attribute to shirts, which you sell in various colors (you can adjust a price or weight for any of existing attribute values). You can add attribute for your product using existing list of attributes, or if you need to create a new one.</p>
-            <div className="row">
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Manufactured Date</label>
-                  <input className="form-control" type="date" name="manufacturedDate" value={keySpecification?.manufacturedDate} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Expiry Date</label>
-                  <input className="form-control" type="date" name="expiryDate" value={keySpecification?.expiryDate} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">SKU</label>
-                  <input className="form-control" type="text" name="sku" value={keySpecification?.sku} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Brand</label>
-                  <input className="form-control" type="text" name="brand" value={keySpecification?.brand} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Storage Type</label>
-                  <input className="form-control" type="text" name="storageType" value={keySpecification?.storageType} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Shelf Life</label>
-                  <input className="form-control" type="text" name="shelfLife" value={keySpecification?.shelfLife} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Place of Origin</label>
-                  <input className="form-control" type="text" name="placeOfOrigin" value={keySpecification?.placeOfOrigin} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Product Type</label>
-                  <input className="form-control" type="text" name="productType" value={keySpecification?.productType} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Cultivation Type</label>
-                  <input className="form-control" type="text" name="cultivationType" value={keySpecification?.cultivationType} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Variety</label>
-                  <input className="form-control" type="text" name="variety" value={keySpecification?.variety} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-12">
-                <div className="form-group pb-3">
-                  <label className="form-label">Packing</label>
-                  <input className="form-control" type="text" name="packing" value={keySpecification?.packing} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              {allAttributes?.length > 0 && allAttributes?.map((item: any) => (
+            <div className="col-lg-12 pb-3 d-flex">
+              {formData?.imageVideos && formData?.imageVideos?.map((item: any) => (
                 <>
-                  <div className="col-lg-12">
-                    <div className="form-group pb-3">
-                      <label className="form-label me-4">{item?.key}</label><i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(item?.key)}></i>
-                      <input className="form-control" type="text" name="packing" value={item?.value} onChange={onChangeKeySpecification} disabled />
-                    </div>
+                  <div className="position-relative w-10 me-3">
+                    <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeImageVideos(item)}></i>
+                    <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
                   </div>
                 </>
-              ))}
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Attribute</label>
-                  <input className="form-control" type="text" name="key" value={newattributes?.key} placeholder="Eg. Color" onChange={onChangeNewAttribute} />
-                </div>
+              ))
+              }
+            </div>
+            <div className="col-lg-12">
+              <div className="form-group pb-3">
+                <label className="form-label">Product Description<span className="text-danger">*</span></label>
+                <textarea className="form-control " name="description" value={formData?.description} onChange={handleChange} required></textarea>
               </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Value</label>
-                  <input className="form-control" type="text" name="value" value={newattributes?.value} placeholder="Eg. Green" onChange={onChangeNewAttribute} />
-                </div>
-              </div>
-              <div className="d-flex justify-content-end"><button className="btn btn-dark w-auto" type="button" onClick={onSubmitNewAttribute}>Add</button></div>
             </div>
           </div>
-        </div>
 
-        <div className="col-lg-12 pt-3">
-          <div className="form-group pb-3">
-            <label className="form-label">Product Keywords</label>
-            <input className="form-control" type="text" name="keywords" placeholder="Enter Keywords" value={formData?.keywords} onChange={handleChange} />
-          </div>
-        </div>
-        <h4>Trade Information</h4>
-        <div className="row">
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label">Unit type<span className="text-danger">*</span></label>
-              <select className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required  >
-                <option value={''} selected disabled>Please select type</option>
-                <option value={'KG'}>KG</option>
-                <option value={'PACK'}>Pack</option>
-              </select>
-            </div>
-          </div>
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label">Available Quantity<span className="text-danger">*</span></label>
-              <input className="form-control" type="text" name="availableQuantity" value={formData?.availableQuantity} onChange={handleChange} required />
-            </div>
-          </div>
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label">Sale Type<span className="text-danger">*</span></label><br />
-              <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
-                  checked={formData?.saleType === 'saleByQuantity' ? true : false} onChange={handleChange} />
-                <label className="form-check-label" htmlFor="flexRadioDefault1">
-                  Sale by quantity
-                </label>
-              </div>
-              <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
-                <label className="form-check-label" htmlFor="flexRadioDefault2">
-                  Sale by bulk
-                </label>
-              </div>
-            </div>
-          </div>
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label m-0">Tax exempt<span className="text-danger">*</span></label>
-              <p className="p-0 m-0" style={{ fontSize: '10px' }}>Determines whether this product is tax exempt (tax will not be applied to this product at checkout).</p>
-              <div className="form-check form-check-inline mt-2">
-                <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault1" value='yes' onChange={handleChange}
-                  checked={formData?.taxExempt === 'yes' ? true : false} />
-                <label className="form-check-label" htmlFor="flexRadioDefault1">
-                  Yes
-                </label>
-              </div>
-              <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault2" value='no' onChange={handleChange} checked={formData?.taxExempt === 'no' ? true : false} />
-                <label className="form-check-label" htmlFor="flexRadioDefault2">
-                  No
-                </label>
-              </div>
-            </div>
-          </div>
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label">Actual Price<span className="text-danger">*</span></label>
-              <input className="form-control" type="number" name="actualPrice" value={formData?.actualPrice} onChange={handleChange} required />
-            </div>
-          </div>
-          <div className="col-lg-6">
-            <div className="form-group pb-3">
-              <label className="form-label">Discounted Price<span className="text-danger">*</span></label>
-              <input className="form-control" type="number" name="discountedPrice" value={formData?.discountedPrice} onChange={handleChange} required />
-            </div>
-          </div>
-          <div className="col-lg-12">
-            <div className="form-group pb-3">
-              <label className="form-label">Product Certificates</label>
-              <input className="form-control" type="file" name="certificates" defaultValue={formData?.certificates} onChange={handleChange} />
-            </div>
-          </div>
-          <div className="col-lg-12 pb-3 d-flex">
-            {formData?.certificates && formData?.certificates?.map((item: any) => (
-              <>
-                <div className="position-relative w-10 me-3">
-                  <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeCertificate(item)}></i>
-                  <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
+          <div className="card p-5">
+            <div className="col-lg-12">
+              <label className="form-label">Key Specification</label>
+              <p style={{ fontSize: '10px' }}>Product attributes are quantifiable or descriptive aspects of a product (such as, color). For example, if you were to create an attribute for color, with the values of blue, green, yellow, and so on, you may want to apply this attribute to shirts, which you sell in various colors (you can adjust a price or weight for any of existing attribute values). You can add attribute for your product using existing list of attributes, or if you need to create a new one.</p>
+              <div className="row">
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Manufactured Date</label>
+                    <input className="form-control" type="date" name="manufacturedDate" value={keySpecification?.manufacturedDate} onChange={onChangeKeySpecification} />
+                  </div>
                 </div>
-              </>
-            ))
-            }
-          </div>
-          <h4>Logistics Information</h4>
-          <div className="col-lg-12">
-            <div className="form-group pb-3">
-              <label className="form-label">Expected Dispatch time (Hrs)<span className="text-danger">*</span></label>
-              <input className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Expiry Date</label>
+                    <input className="form-control" type="date" name="expiryDate" value={keySpecification?.expiryDate} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">SKU</label>
+                    <input className="form-control" type="text" name="sku" value={keySpecification?.sku} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Brand</label>
+                    <input className="form-control" type="text" name="brand" value={keySpecification?.brand} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Storage Type</label>
+                    <input className="form-control" type="text" name="storageType" value={keySpecification?.storageType} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Shelf Life</label>
+                    <input className="form-control" type="text" name="shelfLife" value={keySpecification?.shelfLife} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Place of Origin</label>
+                    <input className="form-control" type="text" name="placeOfOrigin" value={keySpecification?.placeOfOrigin} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Product Type</label>
+                    <input className="form-control" type="text" name="productType" value={keySpecification?.productType} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Cultivation Type</label>
+                    <input className="form-control" type="text" name="cultivationType" value={keySpecification?.cultivationType} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Variety</label>
+                    <input className="form-control" type="text" name="variety" value={keySpecification?.variety} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                <div className="col-lg-12">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Packing</label>
+                    <input className="form-control" type="text" name="packing" value={keySpecification?.packing} onChange={onChangeKeySpecification} />
+                  </div>
+                </div>
+                {allAttributes?.length > 0 && allAttributes?.map((item: any) => (
+                  <>
+                    <div className="col-lg-12">
+                      <div className="form-group pb-3">
+                        <label className="form-label me-4">{item?.key}</label><i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(item?.key)}></i>
+                        <input className="form-control" type="text" name="packing" value={item?.value} onChange={onChangeKeySpecification} disabled />
+                      </div>
+                    </div>
+                  </>
+                ))}
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Attribute</label>
+                    <input className="form-control" type="text" name="key" value={newattributes?.key} placeholder="Eg. Color" onChange={onChangeNewAttribute} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Value</label>
+                    <input className="form-control" type="text" name="value" value={newattributes?.value} placeholder="Eg. Green" onChange={onChangeNewAttribute} />
+                  </div>
+                </div>
+                <div className="d-flex justify-content-end"><button className="btn btn-dark w-auto" type="button" onClick={onSubmitNewAttribute}>Add</button></div>
+              </div>
             </div>
           </div>
-        </div>
-        <button className="btn btn-dark">Add Product</button>
-      </form>
+
+          <div className="col-lg-12 pt-3">
+            <div className="form-group pb-3">
+              <label className="form-label">Product Keywords</label>
+              <input className="form-control" type="text" name="keywords" placeholder="Enter Keywords" value={formData?.keywords} onChange={handleChange} />
+            </div>
+          </div>
+          <h4>Trade Information</h4>
+          <div className="row">
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label">Unit type<span className="text-danger">*</span></label>
+                <select className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required  >
+                  <option value={''} selected disabled>Please select type</option>
+                  <option value={'KG'}>KG</option>
+                  <option value={'PACK'}>Pack</option>
+                </select>
+              </div>
+            </div>
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label">Available Quantity<span className="text-danger">*</span></label>
+                <input className="form-control" type="text" name="availableQuantity" value={formData?.availableQuantity} onChange={handleChange} required />
+              </div>
+            </div>
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label">Sale Type<span className="text-danger">*</span></label><br />
+                <div className="form-check form-check-inline">
+                  <input className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
+                    checked={formData?.saleType === 'saleByQuantity' ? true : false} onChange={handleChange} />
+                  <label className="form-check-label" htmlFor="flexRadioDefault1">
+                    Sale by quantity
+                  </label>
+                </div>
+                <div className="form-check form-check-inline">
+                  <input className="form-check-input" type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
+                  <label className="form-check-label" htmlFor="flexRadioDefault2">
+                    Sale by bulk
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label m-0">Tax exempt<span className="text-danger">*</span></label>
+                <p className="p-0 m-0" style={{ fontSize: '10px' }}>Determines whether this product is tax exempt (tax will not be applied to this product at checkout).</p>
+                <div className="form-check form-check-inline mt-2">
+                  <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault1" value='yes' onChange={handleChange}
+                    checked={formData?.taxExempt === 'yes' ? true : false} />
+                  <label className="form-check-label" htmlFor="flexRadioDefault1">
+                    Yes
+                  </label>
+                </div>
+                <div className="form-check form-check-inline">
+                  <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault2" value='no' onChange={handleChange} checked={formData?.taxExempt === 'no' ? true : false} />
+                  <label className="form-check-label" htmlFor="flexRadioDefault2">
+                    No
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label">Actual Price<span className="text-danger">*</span></label>
+                <input className="form-control" type="number" name="actualPrice" value={formData?.actualPrice} onChange={handleChange} required />
+              </div>
+            </div>
+            <div className="col-lg-6">
+              <div className="form-group pb-3">
+                <label className="form-label">Discounted Price<span className="text-danger">*</span></label>
+                <input className="form-control" type="number" name="discountedPrice" value={formData?.discountedPrice} onChange={handleChange} required />
+              </div>
+            </div>
+            <div className="col-lg-12">
+              <div className="form-group pb-3">
+                <label className="form-label">Product Certificates</label>
+                <input className="form-control" type="file" name="certificates" defaultValue={formData?.certificates} onChange={handleChange} />
+              </div>
+            </div>
+            <div className="col-lg-12 pb-3 d-flex">
+              {formData?.certificates && formData?.certificates?.map((item: any) => (
+                <>
+                  <div className="position-relative w-10 me-3">
+                    <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeCertificate(item)}></i>
+                    <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
+                  </div>
+                </>
+              ))
+              }
+            </div>
+            <h4>Logistics Information</h4>
+            <div className="col-lg-12">
+              <div className="form-group pb-3">
+                <label className="form-label">Expected Dispatch time (Hrs)<span className="text-danger">*</span></label>
+                <input className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
+              </div>
+            </div>
+          </div>
+          <button className="btn btn-dark">Add Product</button>
+        </form>
+      </Spinner>
     </AdminLayout>
   )
 }
