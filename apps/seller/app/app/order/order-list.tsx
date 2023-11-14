@@ -235,14 +235,12 @@ function OrderList(props: OrdersProps) {
           }
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
             <span>Showing {from + 1} to {from + limit} of {count} entries</span>
-            {(orders && orders?.length > 10) && (
               <nav className="mt-2 mt-md-0">
                 <ul className="pagination mb-0 ">
                   <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
                   <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
                 </ul>
               </nav>
-            )}
           </div>
         </div>
       </div>

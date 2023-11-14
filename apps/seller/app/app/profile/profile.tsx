@@ -67,6 +67,16 @@ const Profile = () => {
         
     }
 
+    async function handleLogout() {
+        try {
+            await Auth.signOut()
+            window.localStorage.clear()
+            window.location.href = "/"
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
     const handleGoBack = () => {
         history.go(-1)
     }
@@ -111,6 +121,7 @@ const Profile = () => {
                                                 <input className='form-control bg-light' disabled type='text' name='email' placeholder='e.g. address@example.com' value={profile?.email} />
                                             </div>
                                         </form>
+                                        <button type='button' onClick={handleLogout} className='btn btn-primary'>Logout</button>
                                     </Spinner>
                                 </div>
                             </div>

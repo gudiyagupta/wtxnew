@@ -38,7 +38,7 @@ export function AdminLayout(props: AdminLayoutProps) {
               <div className='navbar-vertical'>
                 <div className='px-4 py-5'>
                   <a href='../index.html' className='navbar-brand'>
-                    <img src='https://cdn.worldtradex.com/img/wtx-logo.png' width={200} alt='' />
+                    <img src='/img/logo.png' width={200} alt='' />
                   </a>
                 </div>
                 <div className='simplebar-wrapper' style={{ margin: '0px' }}>

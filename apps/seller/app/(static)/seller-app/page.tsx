@@ -11,7 +11,7 @@ const SellerApp = () => {
         <section>
             <div className='wtx-supplier'>
                 <div className='container text-white pt-18'>
-                    <img src='https://cdn.worldtradex.com/img/logo.png' width={300} alt='logo' />
+                    <img src='/img/logo.png' width={300} alt='logo' />
                     <h1 className='text-white'>Reach millons of buyers on your mobile device</h1>
                     <p>With the Alisupplier app, discover more opportunities to manage and grow your business anytime, anywhere.</p>
 
