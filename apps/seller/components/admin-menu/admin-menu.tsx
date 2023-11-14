@@ -20,16 +20,6 @@ export function AdminMenu() {
             )
           })
         }
-        <li className='nav-item' >
-        <a className='nav-link' href="#">
-            <div className='d-flex align-items-center'>
-              <span className='nav-link-icon'>
-                <i className={`bi bi-box-arrow-left`} />
-              </span>
-              <span className='nav-link-text'>Logout</span>
-            </div>
-            </a>
-        </li>
       </ul>
     </div >
   );
