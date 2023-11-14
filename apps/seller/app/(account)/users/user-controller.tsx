@@ -7,7 +7,9 @@ import { useGlobalContext } from "../../context/store";
 import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
 import { isOwner, isEditor, isViewer } from "@wtx/helper";
 import { Spinner } from "@wtx/shared/ui";
-import toast, { Toaster } from 'react-hot-toast';
+import { Button, Modal } from 'react-bootstrap';
+import toast, { Toaster } from "react-hot-toast";
+
 
 
 type SellerUserStateProp = {
@@ -70,6 +72,8 @@ const UserController = () => {
     const { presentSeller, allSellers } = useGlobalContext();
     const [spinner, setSpinner] = useState(true)
     const [sellerUser, setSellerUser] = useState<SellerUserStateProp>()
+    const [show, setShow] = useState(false)
+    const [id, setId] = useState<string | null>(null)
 
     useEffect(() => {
         if (presentSeller?.sellerId) {
@@ -81,7 +85,6 @@ const UserController = () => {
     const handleGetSellers = async (token: string | null, prev: boolean) => {
         setSpinner(true)
         try {
-
             const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
                 query: customSellerUsersBySellerId,
                 variables: {
@@ -98,19 +101,28 @@ const UserController = () => {
             setSpinner(false)
         }
     }
+
     const onDelete = async (id: any) => {
-        const deleteUser: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-            query: deleteSellerUser,
-            variables: {
-                input: {
-                    id: id
+        try {
+            const deleteUser: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+                query: deleteSellerUser,
+                variables: {
+                    input: {
+                        id: id
+                    }
                 }
+            })
+            if (deleteUser) {
+                const filter = sellerUser?.filter((item: any) => item?.id !== id)
+                setSellerUser(filter)
             }
-        })
-        if (deleteUser) {
-            const filter = sellerUser?.filter((item: any) => item?.id !== id)
-            setSellerUser(filter)
+            toast.success("User deleted Successfully.")
+            setShow(false)
+        } catch (error) {
+            console.log(error)
+            toast.error("Failed to delete user !")
         }
+
     }
 
 
@@ -182,7 +194,10 @@ const UserController = () => {
                                                         <td className='text-center'>{data?.role === 'OWNER' ? 'Owner' : data?.role === 'VIEWER' ? 'Viewer' : data?.role === 'EDITOR' && 'Editor'}</td>
                                                         <td>
                                                             {(isEditor(presentSeller?.role) || isOwner(presentSeller?.role) && <a href={`/users/edit/${data?.id}`}><i className="bi bi-pencil-square me-3" style={{ color: "dimgray" }}></i></a>)}
-                                                            {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(data?.id)}></i>}
+                                                            {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => {
+                                                                setId(data?.id)
+                                                                setShow(true)
+                                                            }}></i>}
                                                         </td>
                                                     </tr>
                                                 ))
@@ -198,6 +213,21 @@ const UserController = () => {
                     </div>
                 </Spinner>
             </div>
+            <Modal centered size='lg' show={show} onHide={() => setShow(false)}>
+                <form onSubmit={(e) => {
+                    e.preventDefault()
+                    onDelete(id)
+                }}>
+                    <Modal.Header>
+                        <Modal.Title className='mx-auto'>Do you really want to delete this user ?</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Footer className='d-flex justify-content-center '>
+                        <Button variant="light" onClick={() => setShow(false)}>No</Button>
+                        <Button type="submit"> Yes</Button>
+                    </Modal.Footer>
+                </form>
+            </Modal>
+            <Toaster />
         </AdminLayout>
     )
 }

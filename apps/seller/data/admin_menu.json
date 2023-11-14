@@ -28,5 +28,10 @@
     "name": "Users",
     "icon": "people",
     "href": "/users"
+  },
+  {
+    "name": "Seller Profile",
+    "icon": "person",
+    "href": "/seller-profile"
   }
 ]

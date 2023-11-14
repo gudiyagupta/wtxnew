@@ -140,11 +140,11 @@ const ProductDetailLayout = () => {
                                     {/* <div className="position-absolute top-0">
                                         <span className="badge bg-danger">Sale</span>
                                     </div> */}
-                                    <a href="shop-single.html">
+                                    <span>
                                         <img src={product?.image ? product?.image : ''}
                                             alt="Grocery Ecommerce Template"
                                             className="mb-3 img-fluid" />
-                                    </a>
+                                    </span>
                                 </div>
                             </div>
                             <div className='col-md-8 col-12 flex-grow-1'>

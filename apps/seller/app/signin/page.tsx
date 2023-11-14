@@ -5,9 +5,13 @@ import AuthLayout from '../../components/admin-layout/admin-layout';
 import { API, Amplify, Auth } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { toast } from 'react-toastify';
 import { useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
+import toast from 'react-hot-toast';
+
+awsExports.oauth.domain = 'auth.worldtradex.com';
+awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
+awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/';
 
 export default function SignIn() {
   Amplify.configure(awsExports);
@@ -30,7 +34,8 @@ export default function SignIn() {
           window.location.href = '/dashboard'
         }
         else {
-          toast.warning('user not authorised')
+          console.log('hello logout')
+          toast.error('user not authorised')
           Auth.signOut()
           // window.location.href = '/signin'
           showSpinner(false)
@@ -44,14 +49,14 @@ export default function SignIn() {
 
   return (
     <section>
-      <Spinner show={spinner}>
-        <AuthLayout type='auth'>
-          <div className='col-12 col-md-5 col-xl-4 order-md-1 my-5'>
-            <div className='text-center'>
-              <h1 className='display-4 text-dark mb-3'>Sign in</h1>
-              <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt="" />
-              <p className='text-muted mb-5'>Free access to our dashboard.</p>
-            </div>
+      <AuthLayout type='auth'>
+        <div className='col-12 col-md-5 col-xl-4 order-md-1 my-5'>
+          <div className='text-center'>
+            <h1 className='display-4 text-dark m-0'>Sign in</h1>
+            <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt="" />
+            <p className='text-dark mb-5'>The Future Of Food.</p>
+          </div>
+          <Spinner show={spinner}>
             <Authenticator initialState='signIn' className='login'>
               {({ user }) => {
                 if (user) {
@@ -59,12 +64,12 @@ export default function SignIn() {
                 }; return <></>
               }}
             </Authenticator>
-            <div className='text-muted text-center fs-6'>
-              Don't have an account yet? <span onClick={() => window.location.href = '/signup'} className='text-blue cursor-pointer fs-6' >Sign up</span>.
-            </div>
+          </Spinner>
+          <div className='text-muted text-center fs-6'>
+            Don't have an account yet? <span onClick={() => window.location.href = '/signup'} className='text-blue cursor-pointer fs-6' >Sign up</span>.
           </div>
-        </AuthLayout>
-      </Spinner>
+        </div>
+      </AuthLayout>
     </section>
   );
 }
