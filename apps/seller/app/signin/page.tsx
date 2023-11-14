@@ -52,9 +52,9 @@ export default function SignIn() {
       <AuthLayout type='auth'>
         <div className='col-12 col-md-5 col-xl-4 order-md-1 my-5'>
           <div className='text-center'>
-            <h1 className='display-4 text-dark mb-3'>Sign in</h1>
+            <h1 className='display-4 text-dark m-0'>Sign in</h1>
             <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt="" />
-            <p className='text-muted mb-5'>Free access to our dashboard.</p>
+            <p className='text-dark mb-5'>The Future Of Food.</p>
           </div>
           <Spinner show={spinner}>
             <Authenticator initialState='signIn' className='login'>
