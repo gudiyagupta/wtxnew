@@ -74,199 +74,205 @@ const SellerProfileLayout = () => {
     const [spinner, showSpinner] = useState<boolean>(false)
     const [image, setImage] = useState<string | null>('')
     const [modal, showModal] = useState(false)
+    const [key, setKey] = useState<number>(Math.random())
 
     useEffect(() => {
         fetchSeller()
-    }, [])
+    }, [presentSeller])
 
     const fetchSeller = async () => {
-        showSpinner(true)
+        let address = JSON.parse(presentSeller?.seller?.address || "{}");
+        setSellerAddress(address);
         try {
             const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
                 query: customGetSeller,
-                variables: { id: presentSeller?.sellerId, }
+                variables: { id: presentSeller?.sellerId }
             });
             const sellerData = res?.data?.getSeller;
+            setKey(Math.random())
             if (sellerData) {
                 try {
-                    let address = JSON.parse(sellerData.address || "{}");
-
                     setSeller(sellerData);
-                    setSellerAddress(address);
-                    showSpinner(false)
                 } catch (error) {
                     console.error("Error parsing JSON data:", error);
                 }
             } else {
                 console.error("Seller data not found in the response.");
             }
+            // showSpinner(false)
         } catch (error) {
             console.log("error", error);
         }
     };
     return (
         <AdminLayout>
-            <div className={'container'}>
-                <div className="row mb-3">
-                    <h2 className='p-0 m-0'>{seller?.name ?? ""}</h2>
-                </div>
-            </div>
-            <section className='pb-4'>
-                <div className='d-lg-flex px-3 pb-3'>
-                    <div className="card col p-0 m-0">
-                        <Spinner show={spinner}>
-                            <div className="card-body ">
-                                <div className="row align-items-center">
-                                    <div className="col-md-4 col-12">
-                                        <div className="text-center position-relative">
-                                            <span>
-                                                <img src={presentSeller?.seller?.image ? presentSeller?.seller?.image : ''}
-                                                    alt="Grocery Ecommerce Template"
-                                                    className="mb-3 img-fluid" />
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className='col-md-8 col-12 flex-grow-1'>
-                                        <div className="row align-items-center pb-2 ">
-                                            <div className="col">
-                                                <h6 className="mb-0">
-                                                    Seller Name
-                                                </h6>
-                                            </div>
-                                            <div className="col-auto">
-                                                <small className="text-muted">
-                                                    {seller?.name}
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <div className="row align-items-center pb-2 ">
-                                            <div className="col">
-                                                <h6 className="mb-0">
-                                                    Email ID
-                                                </h6>
-                                            </div>
-                                            <div className="col-auto">
-                                                <small className="text-muted">
-                                                    {seller?.email}
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <div className="row align-items-center pb-2">
-                                            <div className="col">
-                                                <h6 className="mb-0">
-                                                    Mobile Number
-                                                </h6>
-                                            </div>
-                                            <div className="col-auto">
-                                                <small className="text-muted">
-                                                    {seller?.phone ? seller?.phone : <>Number not available</>}
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <div className="row align-items-center  pb-2">
-                                            <div className="col">
-                                                <h6 className="mb-0">
-                                                    Registered on
-                                                </h6>
-                                            </div>
-                                            <div className="col-auto">
-                                                <small className="text-muted">
-                                                    {seller?.createdAt}
-                                                </small>
-                                            </div>
-                                        </div>
-                                        <div className="row align-items-center pb-2">
-                                            <div className="col">
-                                                <h6 className="mb-0">
-                                                    Address
-                                                </h6>
-                                            </div>
-                                            <div className="col-auto">
-                                                {
-                                                    sellerAddress?.address_line1 ? (<small className="text-muted">
-                                                        {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
-                                                    </small>)
-                                                        : (<small className="text-muted">Address not available</small>)
-                                                }
-                                            </div>
-                                        </div>
-                                        <div className="row align-items-center pb-2">
-                                            <div className="col">
-                                                <h6 className="mb-0">
-                                                    Owner Rating
-                                                </h6>
-                                            </div>
-                                            <div className="col-auto">
-                                                {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
-                                            </div>
-                                        </div>
-                                        {seller?.verified === true && seller?.active === true &&
-                                            <div className="d-flex mt-6 gap-1  justify-content-center">
-                                                <h5 className="text-success">
-                                                    Seller Verified
-                                                </h5><i className="bi bi-patch-check text-success"></i>
-                                            </div>}
-
-                                        {seller?.verified === false && seller?.active === false &&
-                                            <div className="d-flex mt-6 gap-1  justify-content-center">
-                                                <h5 className="text-danger">
-                                                    Seller Rejected
-                                                </h5><i className="bi bi-x-octagon-fill text-danger"></i>
-                                            </div>}
-                                    </div>
-                                </div>
-                            </div>
-                        </Spinner>
+            <section key={key}>
+                <div className={'container'}>
+                    <div className="row mb-3">
+                        <h2 className='p-0 m-0'>Seller Details</h2>
                     </div>
                 </div>
-                <div className='mt-5'>
-                    <div className="row">
-                        <div className="card col pt-3">
-                            <h4>About the company</h4>
+                <section className='pb-4'>
+                    <div className='d-lg-flex px-3 pb-3'>
+                        <div className="card col p-0 m-0">
                             <Spinner show={spinner}>
-                                {seller?.profile ? <p>  {seller?.profile} </p> : <p>NO DESCRIPTION AVAILABLE</p>}
+                                <div className="card-body ">
+                                    <div className="row align-items-center">
+                                        <div className="col-md-4 col-12">
+                                            <div className="text-center position-relative">
+                                                <span>
+                                                    <img src={presentSeller?.seller?.image ? presentSeller?.seller?.image : ''}
+                                                        alt="Grocery Ecommerce Template"
+                                                        className="mb-3 img-fluid" />
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div className='col-md-8 col-12 flex-grow-1'>
+                                            <h2 className='p-0 m-0'>{seller?.name ?? ""}</h2>
+                                            <div className="row align-items-center pb-2 ">
+                                                <div className="col">
+                                                    <h6 className="mb-0">
+                                                        Seller Name
+                                                    </h6>
+                                                </div>
+                                                <div className="col-auto">
+                                                    <small className="text-muted">
+                                                        {presentSeller?.seller?.name}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div className="row align-items-center pb-2 ">
+                                                <div className="col">
+                                                    <h6 className="mb-0">
+                                                        Email ID
+                                                    </h6>
+                                                </div>
+                                                <div className="col-auto">
+                                                    <small className="text-muted">
+                                                        {presentSeller?.seller?.email}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div className="row align-items-center pb-2">
+                                                <div className="col">
+                                                    <h6 className="mb-0">
+                                                        Mobile Number
+                                                    </h6>
+                                                </div>
+                                                <div className="col-auto">
+                                                    <small className="text-muted">
+                                                        {presentSeller?.seller?.phone ? presentSeller?.seller?.phone : <>Number not available</>}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div className="row align-items-center  pb-2">
+                                                <div className="col">
+                                                    <h6 className="mb-0">
+                                                        Registered on
+                                                    </h6>
+                                                </div>
+                                                <div className="col-auto">
+                                                    <small className="text-muted">
+                                                        {presentSeller?.seller?.createdAt}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div className="row align-items-center pb-2">
+                                                <div className="col">
+                                                    <h6 className="mb-0">
+                                                        Address
+                                                    </h6>
+                                                </div>
+                                                <div className="col-auto">
+                                                    {
+                                                        sellerAddress?.address_line1 ? (<small className="text-muted">
+                                                            {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
+                                                        </small>)
+                                                            : (<small className="text-muted">Address not available</small>)
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div className="row align-items-center pb-2">
+                                                <div className="col">
+                                                    <h6 className="mb-0">
+                                                        Owner Rating
+                                                    </h6>
+                                                </div>
+                                                <div className="col-auto">
+                                                    {presentSeller?.seller?.rating ? <Star rating={presentSeller?.seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
+                                                </div>
+                                            </div>
+                                            {seller?.verified === true && seller?.active === true &&
+                                                <div className="d-flex mt-6 gap-1  justify-content-center">
+                                                    <h5 className="text-success">
+                                                        Seller Verified
+                                                    </h5><i className="bi bi-patch-check text-success"></i>
+                                                </div>}
+
+                                            {seller?.verified === false && seller?.active === false &&
+                                                <div className="d-flex mt-6 gap-1  justify-content-center">
+                                                    <h5 className="text-danger">
+                                                        Seller Rejected
+                                                    </h5><i className="bi bi-x-octagon-fill text-danger"></i>
+                                                </div>}
+                                        </div>
+                                    </div>
+                                </div>
                             </Spinner>
                         </div>
                     </div>
-                </div>
-                <h4 className='p-3'>Company Awards And Achievements</h4>
-                <div className='row ms-2'>
-                    {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
-                        <div key={certificate.url} className="card col-lg-3 p-1" onClick={() => { setImage(certificate.url); showModal(true) }}>
-                            <img className="d-block w-100" width="200px" height="200px" src={certificate?.url} />
-                        </div>)
-                        :
-                        <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
-                            <p>No Awards Or Achievements Uploaded</p>
+                    <div className='mt-5'>
+                        <div className="row">
+                            <div className="card col pt-3">
+                                <h4>About the company</h4>
+                                <Spinner show={spinner}>
+                                    {seller?.profile ? <p>  {seller?.profile} </p> : <p>NO DESCRIPTION AVAILABLE</p>}
+                                </Spinner>
+                            </div>
                         </div>
-                    }
-                </div>
-                <h4 className='p-3'>Registration Certificates</h4>
-                <div className='row ms-2'>
-                    {
-                        (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any) =>
-                            <div>
+                    </div>
+                    <h4 className='p-3'>Company Awards And Achievements</h4>
+                    <div className='row ms-2'>
+                        {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
+                            <div key={certificate.url} className="card col-lg-3 p-1" onClick={() => { setImage(certificate.url); showModal(true) }}>
                                 {
-                                    document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
-                                        <div key={item.url} className="card col-lg-3 p-4">
-                                            <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.documentName}</h5></div>
-                                            <img className="d-block w-100" width="200px" height="200px" src={item?.url} onClick={() => { setImage(item.url); showModal(true) }} />
-                                        </div>
-                                    ))
+                                    certificate?.url &&
+                                    <img className="d-block w-100" width="200px" height="200px" src={certificate?.url} />
                                 }
                             </div>)
                             :
                             <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
-                                <p>No Certificates Uploaded</p>
+                                <p>No Awards Or Achievements Uploaded</p>
                             </div>
+                        }
+                    </div>
+                    <h4 className='p-3'>Registration Certificates</h4>
+                    <div className='row ms-2'>
+                        {
+                            (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any) =>
+                                <div>
+                                    {
+                                        document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
+                                            <div key={item.url} className="card col-lg-3 p-4">
+                                                <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.documentName}</h5></div>
+                                                <img className="d-block w-100" width="200px" height="200px" src={item?.url} onClick={() => { setImage(item.url); showModal(true) }} />
+                                            </div>
+                                        ))
+                                    }
+                                </div>)
+                                :
+                                <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
+                                    <p>No Certificates Uploaded</p>
+                                </div>
+                        }
+                    </div>
+                </section>
+                <Modal show={modal} onHide={() => showModal(false)}>
+                    {image &&
+                        <img className="avatar-img" src={image} alt="..." style={{ 'height': '500px' }} />
                     }
-                </div>
+                </Modal>
             </section>
-            <Modal show={modal} onHide={() => showModal(false)}>
-                {image &&
-                    <img className="avatar-img" src={image} alt="..." style={{ 'height': '500px' }} />
-                }
-            </Modal>
         </AdminLayout>
     )
 }
