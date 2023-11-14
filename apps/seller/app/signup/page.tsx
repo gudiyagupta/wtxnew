@@ -76,7 +76,7 @@ const SignUp = () => {
 
 export default SignUp
 
-export const createUser = /* GraphQL */ `
+const createUser = /* GraphQL */ `
   mutation CreateUser(
     $input: CreateUserInput!
     $condition: ModelUserConditionInput
