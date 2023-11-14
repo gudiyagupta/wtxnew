@@ -3,102 +3,21 @@ import { GraphQLQuery } from '@aws-amplify/api'
 import { LoadScript } from '@react-google-maps/api'
 import { Spinner } from '@wtx/shared/ui'
 import { API, Auth, Storage } from 'aws-amplify'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { NumericFormat } from 'react-number-format'
 import PlacesAutocomplete, { geocodeByPlaceId } from 'react-places-autocomplete'
 import { toast } from 'react-toastify'
-
-const customGetUser = /* GraphQL */ `
-  query GetUser($id: ID!) {
-    getUser(id: $id) {
-      id
-      name
-      photo
-      phone
-      email
-      role
-      deleted
-      __typename
-    }
-  }
-`;
-
-const customCreateSeller = /* GraphQL */ `
-  mutation CreateSeller(
-    $input: CreateSellerInput!
-    $condition: ModelSellerConditionInput
-  ) {
-    createSeller(input: $input, condition: $condition) {
-      id
-      name
-      profile
-      image
-      taxId
-      active
-      verified
-      phone
-      email
-      website
-      address
-      attributes
-      images
-      documents
-      rating
-      bank
-      __typename
-    }
-  }
-`;
-
-const customCreateSellerUser = /* GraphQL */ `
-  mutation CreateSellerUser(
-    $input: CreateSellerUserInput!
-    $condition: ModelSellerUserConditionInput
-  ) {
-    createSellerUser(input: $input, condition: $condition) {
-      id
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        age
-        gender
-        __typename
-      }
-      userId
-      user {
-        id
-        name
-        __typename
-      }
-      role
-      __typename
-    }
-  }
-`;
+import { Amplify } from 'aws-amplify';
+import awsExports from 'src/aws-exports';
 
 type ImageProps = {
     profileImage: string,
     companyImages: string[]
     awards: string[]
     businessCertificates: {
-        certificate_type: string
-        certificate_number: string
+        documentName: string
+        documentNumber: string
         image: string
     }[]
 }
@@ -206,9 +125,10 @@ interface CreateSellerUserProps {
 }
 
 const CreateSeller = () => {
-    const router = useRouter()
+    Amplify.configure(awsExports);
     const params = useParams()
 
+    const [errors, showErrors] = useState<boolean>(false)
     const [spinner, showSpinner] = useState<boolean>(false)
     const [user, setUser] = useState<getUser>()
     const [images, setImages] = useState<ImageProps>({
@@ -216,8 +136,8 @@ const CreateSeller = () => {
         companyImages: [],
         awards: [],
         businessCertificates: [{
-            certificate_type: '',
-            certificate_number: '',
+            documentName: '',
+            documentNumber: '',
             image: ''
         }]
     })
@@ -278,6 +198,7 @@ const CreateSeller = () => {
             const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(stored.key, { level: 'public' })
             let ImageUrl = url.split('?')[0]
+            console.log(ImageUrl, 'ImageUrl ImageUrl')
             if (ImageUrl) {
                 if (type === 'award') {
                     setImages((prevImages) => ({
@@ -303,16 +224,16 @@ const CreateSeller = () => {
         const updatedBusinessCertificates = [...images.businessCertificates];
         const updatedItem = { ...updatedBusinessCertificates[index] };
 
-        if (fieldName === 'certificate_type') {
-            updatedItem.certificate_type = e.target.value;
+        if (fieldName === 'documentName') {
+            updatedItem.documentName = e.target.value;
         } else if (fieldName === 'image') {
             const file = (e.target as HTMLInputElement).files?.[0];
             const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file?.name.split('.')[1]}`, file, { contentType: file?.type });
             const url = await Storage.get(stored.key, { level: 'public' });
             let imageUrl = url.split('?')[0];
             updatedItem.image = imageUrl;
-        } else if (fieldName === 'certificate_number') {
-            updatedItem.certificate_number = e.target.value;
+        } else if (fieldName === 'documentNumber') {
+            updatedItem.documentNumber = e.target.value;
         }
         updatedBusinessCertificates[index] = updatedItem;
         const updatedImages = {
@@ -346,7 +267,7 @@ const CreateSeller = () => {
 
     const handleAddMore = () => {
         let temp = [...images?.businessCertificates]
-        temp.push({ certificate_type: '', certificate_number: '', image: '' })
+        temp.push({ documentName: '', documentNumber: '', image: '' })
         setImages((prevImages) => ({
             ...prevImages,
             businessCertificates: temp
@@ -361,11 +282,12 @@ const CreateSeller = () => {
     }
 
     const handleSubmit = async () => {
+        showErrors(true)
         if (formData?.business_name && formData?.business_email && formData?.business_phone && formData?.bank_name && formData?.account_name && formData?.account_number
             && formData?.routing_number && formData?.address?.address_line1 && formData?.address?.lat && formData?.address?.long
             && formData?.about_company && images?.awards?.length && images?.profileImage) {
             let errors = images?.businessCertificates?.map((data) => {
-                if (data?.certificate_number && data?.certificate_type && data?.image) {
+                if (data?.documentNumber && data?.documentName && data?.image) {
                     return false
                 }
                 return true
@@ -405,14 +327,13 @@ const CreateSeller = () => {
                     setTimeout(async () => {
                         try {
                             if (sellerData?.data?.createSeller?.id) {
+                                toast.success('seller created successfully')
+                                window.location.href = '/signin'
                             }
                         } catch (err) {
                             console.log(err)
                         }
                     }, 1000)
-                    if (sellerData?.data?.createSeller?.id) {
-                        router.push('/signin')
-                    }
                 } catch (err) {
                     console.log(err)
                 }
@@ -454,7 +375,7 @@ const CreateSeller = () => {
 
     const handleLogout = () => {
         Auth.signOut()
-        router.push('/')
+        window.location.href = '/'
     }
 
     return (
@@ -497,63 +418,63 @@ const CreateSeller = () => {
                                             </div>
                                             <div className='col-lg-6 mb-3'>
                                                 <input name='image' accept='image/*' width={100} type='file' id='profile' defaultValue={images?.profileImage} onChange={(e) => { handleImageChange(e, 'profile') }} />
-                                                <div className={`${!images?.profileImage ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                <div className={`${(!images?.profileImage && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                             </div>
 
                                             <div className='form-group mb-3'>
-                                                <label className='text-dark'>Business Name*</label>
+                                                <label className='text-dark'>Business Name <span className='text-danger'>*</span></label>
                                                 <input type='text' className='form-control' onChange={(e) => handleChange(e, 'business_name')} placeholder='Business Name' defaultValue={formData?.business_name} />
-                                                <div className={`${!formData?.business_name ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                <div className={`${(!formData?.business_name && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                             </div>
 
                                             <div className='form-group mb-3'>
                                                 <label>Business Email</label>
                                                 <input type='email' className='form-control bg-light' onChange={(e) => handleChange(e, 'business_email')} placeholder='Business Email' disabled defaultValue={formData?.business_email} />
-                                                <div className={`${!formData?.business_email ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                <div className={`${(!formData?.business_email && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                             </div>
 
                                             <div className='my-1 text-dark mb-3'>
-                                                <label className='sr-only'>Business Phone*</label>
+                                                <label className='sr-only'>Business Phone <span className='text-danger'>*</span></label>
                                                 <div className='input-group'>
                                                     <div className='input-group-prepend'>
-                                                        <div className='input-group-text rounded-left'>+1</div>
+                                                        <div className='input-group-text' style={{ borderRadius: '10px 0px 0px 10px' }}>+1</div>
                                                     </div>
                                                     <NumericFormat maxLength={10} className='form-control' id='inlineFormInputGroupUsername' onChange={(e) => handleChange(e, 'business_phone')} placeholder='9999999999' defaultValue={formData?.business_phone} />
                                                 </div>
-                                                <div className={`${!formData?.business_phone ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                <div className={`${(!formData?.business_phone && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                             </div>
 
                                             <div className='row mb-3'>
                                                 <div className='col-lg-6'>
-                                                    <label className='text-dark'>Bank Name*</label>
+                                                    <label className='text-dark'>Bank Name <span className='text-danger'>*</span></label>
                                                     <input type='text' className='form-control' onChange={(e) => handleChange(e, 'bank_name')} placeholder='Bank Name' defaultValue={formData?.bank_name} />
-                                                    <div className={`${!formData?.bank_name ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                    <div className={`${(!formData?.bank_name && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                                 </div>
                                                 <div className='col-lg-6'>
-                                                    <label className='text-dark'>Account Name*</label>
+                                                    <label className='text-dark'>Account Name <span className='text-danger'>*</span></label>
                                                     <input type='text' className='form-control' onChange={(e) => handleChange(e, 'account_name')} placeholder='Account Name' defaultValue={formData?.account_name} />
-                                                    <div className={`${!formData?.account_name ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                    <div className={`${(!formData?.account_name && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                                 </div>
                                             </div>
 
                                             <div className='row mb-3'>
                                                 <div className='col-lg-6'>
-                                                    <label className='text-dark'>Account Number*</label>
+                                                    <label className='text-dark'>Account Number <span className='text-danger'>*</span></label>
                                                     <NumericFormat className='form-control' onChange={(e) => handleChange(e, 'account_number')} placeholder='Account Number' defaultValue={formData?.account_number} />
-                                                    <div className={`${!formData?.account_number ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                    <div className={`${(!formData?.account_number && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                                 </div>
                                                 <div className='col-lg-6'>
-                                                    <label className='text-dark'>Routing Number*</label>
+                                                    <label className='text-dark'>Routing Number <span className='text-danger'>*</span></label>
                                                     <NumericFormat className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' defaultValue={formData?.routing_number} />
-                                                    <div className={`${!formData?.routing_number ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                    <div className={`${(!formData?.routing_number && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                                 </div>
                                             </div>
 
-                                            <h4>Business Registered Address</h4>
+                                            <label className='text-dark'>Business Registered Address <span className='text-danger'>*</span> </label>
 
                                             <div>
                                                 <div className='mb-3'>
-                                                    <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_MAP_KEY || ''} libraries={['places']}>
+                                                    <LoadScript googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={['places']}>
                                                         <PlacesAutocomplete value={formData?.address?.address_line1} onChange={handleAddressChange} onSelect={handleAddressSelect}>
                                                             {({ getInputProps, suggestions, getSuggestionItemProps }) => (
                                                                 <div>
@@ -573,7 +494,7 @@ const CreateSeller = () => {
                                                             )}
                                                         </PlacesAutocomplete>
                                                     </LoadScript>
-                                                    <div className={`${(!formData?.address?.address_line1 && !formData?.address?.state && !formData?.address?.city && !formData?.address?.zip_code) ? 'd-block text-danger' : 'd-none text-danger'} `}>Please select valid address.</div>
+                                                    <div className={`${(!formData?.address?.address_line1 && !formData?.address?.state && !formData?.address?.city && !formData?.address?.zip_code && errors) ? 'd-block text-danger' : 'd-none text-danger'} `}>Please select valid address.</div>
                                                 </div>
                                                 <div className='row mb-3'>
                                                     <div className='col-md-6'>
@@ -599,16 +520,16 @@ const CreateSeller = () => {
                                             </div>
 
                                             <div className='form-group mb-3 text-dark'>
-                                                <label>About the Company*</label>
+                                                <label>About the Company<span className='text-danger'>*</span></label>
                                                 <textarea className='form-control' id='exampleFormControlTextarea1' onChange={(e) => handleChange(e, 'about_company')} defaultValue={formData?.about_company} rows={4} />
-                                                <div className={`${!formData?.about_company ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                <div className={`${(!formData?.about_company && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                             </div>
 
                                             <div className='mb-3 text-dark' >
-                                                <h4>Company Images and videos</h4>
+                                                <label className='form-label'>Company Images and videos <span className='text-danger'>*</span></label>
                                                 <div className='form-group d-flex'>
                                                     <label htmlFor='VideoUpload' className='bg-gray'>
-                                                        <img src='https://cdn.worldtradex.com/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
+                                                        <img src='https://wtx-cdn.s3.amazonaws.com/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
                                                     </label>
                                                     <input
                                                         id='VideoUpload'
@@ -637,14 +558,14 @@ const CreateSeller = () => {
                                                             </div>
                                                     ))}
                                                 </div>
-                                                <div className={`${!images?.companyImages?.length ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                <div className={`${(!images?.companyImages?.length && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                             </div>
 
                                             <div className='mb-3 text-dark' id='fileUploadDiv'>
-                                                <h4>Images of Awards and Recognitions</h4>
+                                                <label className='form-label'>Images of Awards and Recognitions<span className='text-danger'>*</span></label>
                                                 <div className='form-group d-flex'>
                                                     <label htmlFor='fileUpload'>
-                                                        <img src='https://cdn.worldtradex.com/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
+                                                        <img src='https://wtx-cdn.s3.amazonaws.com/img/upload.png' alt='' style={{ width: '100px', height: '100px', cursor: 'pointer' }} />
                                                     </label>
                                                     <input
                                                         id='fileUpload'
@@ -663,7 +584,7 @@ const CreateSeller = () => {
                                                         </div>
                                                     ))}
                                                 </div>
-                                                <div className={`${!images?.awards?.length ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                <div className={`${(!images?.awards?.length && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                             </div>
 
                                             {images?.businessCertificates?.map((item, index) =>
@@ -684,17 +605,17 @@ const CreateSeller = () => {
                                                         </div>
                                                     }
                                                     <div className='mb-3'>
-                                                        <label htmlFor='certificates'><h5>Business Registration Certificates*</h5></label>
-                                                        <select name='certificates' onChange={(e) => handleUploadBusinessDocuments(e, index, 'certificate_type')} className='form-control' id='certificates' defaultValue={item?.certificate_type} >
+                                                        <label htmlFor='certificates' className='form-label text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
+                                                        <select name='certificates' onChange={(e) => handleUploadBusinessDocuments(e, index, 'documentName')} className='form-control' id='certificates' defaultValue={item?.documentName} >
                                                             <option className='d-none text-light'>Select</option>
                                                             <option value='trade' className='form-group'>Trade Certificate</option>
                                                             <option value='fssai' className='form-group'>FSSAI Certificates</option>
                                                         </select>
-                                                        <div className={`${!images?.businessCertificates[index]?.certificate_type ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                        <div className={`${(!images?.businessCertificates[index]?.documentName && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                                     </div>
 
                                                     <div className='mb-3 text-dark mb-3'>
-                                                        <h5>Images of Awards and Recognitions</h5>
+                                                        <label className='form-label text-dark'>Images of Awards and Recognitions <span className='text-danger'>*</span></label>
                                                         <div className='form-group d-flex'>
                                                             <input type='file' accept='image/*' defaultValue={item?.image} onChange={(e) => handleUploadBusinessDocuments(e, index, 'image')} />
                                                             {
@@ -706,13 +627,13 @@ const CreateSeller = () => {
                                                                 </div>
                                                             }
                                                         </div>
-                                                        <div className={`${!images?.businessCertificates[index]?.image ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                        <div className={`${(!images?.businessCertificates[index]?.image && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                                     </div>
 
                                                     <div className='form-group'>
-                                                        <h5>Certificate Number</h5>
-                                                        <input type='number' defaultValue={item?.certificate_number} onChange={(e) => handleUploadBusinessDocuments(e, index, 'certificate_number')} className='form-control' />
-                                                        <div className={`${!images?.businessCertificates[index]?.certificate_number ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                                                        <label className='form-label text-dark'>Certificate Number <span className='text-danger'>*</span></label>
+                                                        <input type='number' defaultValue={item?.documentNumber} onChange={(e) => handleUploadBusinessDocuments(e, index, 'documentNumber')} className='form-control' />
+                                                        <div className={`${(!images?.businessCertificates[index]?.documentNumber && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                                     </div>
                                                 </div>
                                             )}
@@ -721,11 +642,11 @@ const CreateSeller = () => {
                                                 <span className='cursor-pointer' onClick={() => handleAddMore()}>+Add More</span>
                                             </div>
 
-                                            <Spinner show={spinner}>
-                                                <div className='mt-3'>
+                                            <div className='mt-3'>
+                                                <Spinner show={spinner}>
                                                     <button className='btn btn-dark w-100' type='submit' onClick={handleSubmit}>Submit</button>
-                                                </div>
-                                            </Spinner>
+                                                </Spinner>
+                                            </div>
 
                                         </div>
                                     </div>
@@ -740,3 +661,86 @@ const CreateSeller = () => {
 }
 
 export default CreateSeller
+
+const customGetUser = /* GraphQL */ `
+  query GetUser($id: ID!) {
+    getUser(id: $id) {
+      id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      __typename
+    }
+  }
+`;
+
+const customCreateSeller = /* GraphQL */ `
+  mutation CreateSeller(
+    $input: CreateSellerInput!
+    $condition: ModelSellerConditionInput
+  ) {
+    createSeller(input: $input, condition: $condition) {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      __typename
+    }
+  }
+`;
+
+const customCreateSellerUser = /* GraphQL */ `
+  mutation CreateSellerUser(
+    $input: CreateSellerUserInput!
+    $condition: ModelSellerUserConditionInput
+  ) {
+    createSellerUser(input: $input, condition: $condition) {
+      id
+      sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        rating
+        bank
+        age
+        gender
+        __typename
+      }
+      userId
+      user {
+        id
+        name
+        __typename
+      }
+      role
+      __typename
+    }
+  }
+`;
