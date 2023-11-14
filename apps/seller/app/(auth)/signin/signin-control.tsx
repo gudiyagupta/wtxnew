@@ -52,7 +52,6 @@ export default function SignInControl() {
       <div className='col-12 col-md-6 col-xl-4 my-5 offset-md-3 offset-xl-4'>
         <div className='text-center'>
           <h1 className='display-5 text-dark mb-2'>Sign In</h1>
-          <p className='text-dark mb-5'>The Future Of Food</p>
         </div>
         <Spinner show={spinner}>
           <Authenticator initialState='signIn' className='login'>
