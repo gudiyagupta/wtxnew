@@ -50,8 +50,14 @@ function CartPage() {
 
     const totalAmount = cartItems.reduce((acc: any, data: any) => {
         acc = acc + (data?.unitPrice * data?.quantity)
-        return acc
+        return acc;
     }, 0)
+
+    console.log(cartItems, "cartItems");
+    
+
+    console.log(user, "user");
+    
 
     return (
         <Spinner show={spinner}>

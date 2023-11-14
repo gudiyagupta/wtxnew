@@ -2,8 +2,13 @@
 import { useEffect, useState } from 'react';
 import { useGlobalContext } from '../../Context/store';
 import { API } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
+import { GraphQLQuery, graphqlOperation } from '@aws-amplify/api';
 import LocationSearch from './LocationSearch';
+import { ToastContainer, toast } from 'react-toastify';
+import {Elements} from '@stripe/react-stripe-js';
+import {loadStripe} from '@stripe/stripe-js';
+import {PaymentElement} from '@stripe/react-stripe-js';
+import CheckoutForm from './CheckoutForm';
 
 const buyerUsersByUserId = /* GraphQL */ `query BuyerUsersByUserId(
     $userId: ID!
@@ -157,6 +162,60 @@ const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
   }
   `
 
+  const createCart = /* GraphQL */ `mutation CreateCart(
+    $input: CreateCartInput!
+    $condition: ModelCartConditionInput
+  ) {
+    createCart(input: $input, condition: $condition) {
+      id
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+  }
+  `
+
+  const processCart = /* GraphQL */ `mutation ProcessCart($id: ID!, $userId: ID!) {
+    processCart(id: $id, userId: $userId)
+  }
+  `
+
+
 type buyerUsersByUserIdProps = {
     id: string;
     buyerId: string;
@@ -190,6 +249,9 @@ const initialState = {
     postal_code: "",
 }
 
+// stripe 
+const stripePromise = loadStripe('pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF');
+
 const CheckoutPage = () => {
     const [loading, setLoading] = useState(false)
     const { user } = useGlobalContext();
@@ -199,24 +261,8 @@ const CheckoutPage = () => {
     const [deliveryInstructions, setDeliveryInstructions] = useState("")
     const [selectedAddress, setSelectedAddress] = useState<any>(null);
     const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
-
-    console.log(deliveryInstructions, "deliveryInstructions");
-    
-
     const [method, setMethod] = useState<any>()
-
-    const handlePayment = (e:any) =>{
-        e.preventDefault()
-
-        if(method === "PAYPAL"){
-            alert("Pay With Paypal")
-        }
-
-        if(method === "CARD"){
-            alert("Stripe Payment")
-        }
-    }
-
+    const [stripeSecret, setStripeSecret] = useState<any>('');
     
 
     const areObjectsEqual = (obj1: any, obj2: any) => {
@@ -259,7 +305,11 @@ const CheckoutPage = () => {
         }
     }, [buyerUserId]);
 
-
+  // totalAmount 
+  const totalAmount = cartItems?.reduce((acc: any, data: any) => {
+    acc = acc + (data?.unitPrice * data?.quantity)
+    return acc;
+}, 0)
 
     // handleFetchBuyerUser 
     const handleFetchBuyerUser = async () => {
@@ -360,15 +410,64 @@ const CheckoutPage = () => {
     }
 
 
-    // totalAmount 
-    const totalAmount = cartItems?.reduce((acc: any, data: any) => {
-        acc = acc + (data?.unitPrice * data?.quantity)
-        return acc;
-    }, 0)
+    
+    // createcartcheckout  
+    const createCartCheckout = async () =>{
+        const data = {
+            billingAddress: JSON.stringify(selectedAddress),
+            cartBuyerId: buyerUserId,
+            deliveryAddress: JSON.stringify(selectedAddress),
+            pickupAddress: JSON.stringify(selectedAddress),
+            deliveryTotal: totalAmount,
+            items: JSON.stringify(cartItems),
+            subTotal: totalAmount,
+            taxTotal: 0,
+            total: totalAmount,
+            id: buyerUserId
+        }
+        try {
+            await API.graphql<any>({ 
+                query: createCart, 
+                variables: { input: data }
+              });
+            //   toast.success("Products Added")
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+
+    // processcart 
+    const ProcessCartCheckout = async () =>{
+        try {
+            const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub }));                     
+            const stripeResponse = JSON.parse(response?.data?.processCart) 
+            setStripeSecret(stripeResponse?.body);
+        } catch (error) {
+            console.log(error);
+        }
+    }    
+    
+    
+    const handlePayment = async (e:any) =>{
+        e.preventDefault()
+
+        if(method === "PAYPAL"){
+            alert("Pay With Paypal")
+        }
+
+        if(method === "CARD"){
+            toast.success("Make Your Payment")
+            await createCartCheckout()
+            await ProcessCartCheckout()
+        }
+    }
 
 
     return (
         <>
+     
+
             <div className="row mt-5">
                 {/* col */}
                 <div className="col-12">
@@ -397,7 +496,7 @@ const CheckoutPage = () => {
                                         <div className="modal-dialog modal-dialog-centered" role="document">
                                             <div className="modal-content">
                                                 <div className="modal-header">
-                                                    <h5 className="modal-title" id="exampleModalCenterTitle">Add Address</h5>
+                                                    <h5 className="modal-title" id="exampleModalCenterTitle">Add Delivery Address</h5>
                                                     <button type="button" className="btn-close btn-dark" data-bs-dismiss="modal" aria-label="Close">
                                                     </button>
                                                 </div>
@@ -438,6 +537,10 @@ const CheckoutPage = () => {
                                     </div>
                                 </div>
 
+
+                                
+
+
                                 <div id="flush-collapseOne" className="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
                                         <div className="row">
@@ -468,14 +571,16 @@ const CheckoutPage = () => {
                                                 )
                                             })}
                                         </div>
+
                                     </div>
                                 </div>
                             </div>
-                            <div className="accordion-item py-4">
+                            {/* <div className="accordion-item py-4">
                                 <a href="#" className="text-inherit h5 collapsed text-primary" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
                                     <i className="feather-icon icon-shopping-bag me-2 text-muted" />Delivery instructions </a>
                                 <div id="flush-collapseThree" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
+                                        <i className="feather-icon icon-map-pin me-2 text-muted" /> Add Billing address
                                         <label htmlFor="DeliveryInstructions" className="form-label  sr-only">Delivery instructions</label>
                                         <textarea 
                                         className="form-control" 
@@ -491,14 +596,14 @@ const CheckoutPage = () => {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> */}
                             <div className="accordion-item py-4">
                                 <a href="#" className="text-inherit h5 collapsed text-primary" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
                                     <i className="feather-icon icon-credit-card me-2 text-muted" />Payment Method</a>
                                 <div id="flush-collapseFour" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
                                     <div className="mt-5">
                                         <form onSubmit={handlePayment}>
-                                            <div className="card card-bordered shadow-none mb-2">
+                                            {/* <div className="card card-bordered shadow-none mb-2">
                                                 <div className="card-body p-6">
                                                    <div className="d-flex">
                                                         <div className="form-check">
@@ -520,7 +625,7 @@ const CheckoutPage = () => {
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </div> */}
                                             <div className="card card-bordered shadow-none mb-2">
                                                 <div className="card-body p-6">
                                                     <div className="d-flex mb-4">
@@ -537,7 +642,7 @@ const CheckoutPage = () => {
                                                             </label>
                                                         </div>
                                                             <div>
-                                                            <h5 className="mb-1 h6"> Credit / Debit Card</h5>
+                                                            <h5 className="mb-1 h6"> Credit / Debit Card Through Stripe</h5>
                                                             <p className="mb-0 small">Safe money transfer using your bank accou k account. We support
                                                                 Mastercard tercard, Visa, Discover and Stripe.</p>
                                                         </div>
@@ -648,6 +753,15 @@ const CheckoutPage = () => {
                     </div>
                 </div>
             </div>
+
+           
+           <div className="container-fluid">
+           {stripeSecret &&  <Elements stripe={stripePromise} options={stripeSecret}>
+            <CheckoutForm />
+            </Elements>}
+           </div>
+          
+          <ToastContainer />
         </>
     )
 }

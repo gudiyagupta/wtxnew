@@ -30,6 +30,29 @@ const customGetProduct = /* GraphQL */ `query GetProduct($id: ID!) {
       rating
       stock
       sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        rating
+        bank
+        age
+        gender
+        createdAt
+        updatedAt
+        __typename
+      }
       productCategoryId
       productCategory {
         id
@@ -72,7 +95,12 @@ interface CounterProps {
 const Counter = (props: CounterProps) => {
     const { handleAddToCart  } = useGlobalContext();
     const [count, setCount] = useState(1);
-    const [prod, setProd] = useState<any>([]);    
+    const [prod, setProd] = useState<any>([]); 
+    
+
+    console.log(count, "count");
+    
+    
 
     useEffect(() => {
         handleGetProduct()
@@ -102,18 +130,18 @@ const Counter = (props: CounterProps) => {
             const cartItem = {
                 id: prod?.id,
                 name: prod?.name,
+                price: prod?.listPrice,
+                quantity: count,
                 image: prod?.image,
                 rating: null,
                 review: null,
-                quantity: count,
                 sellerId: prod?.sellerId,
-                price: prod?.listPrice,
-                weight: prod?.weight,
                 thumbnail: prod?.image,
                 tierPrice: prod?.tierPrice,
                 unit: prod?.unitType,
+                weight: prod?.weight,
                 stock: prod?.stock,
-                unitPrice: prod?.unitPrice
+                unitPrice: prod?.unitPrice,
             };
             
             // Call handleAddToCart from your store.js file
@@ -124,6 +152,9 @@ const Counter = (props: CounterProps) => {
             toast.error("Out of stock!!");
         }
     };
+
+    console.log(prod, "prod");
+
 
     return (
         <>
