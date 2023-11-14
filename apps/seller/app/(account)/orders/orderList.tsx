@@ -73,7 +73,7 @@ interface OrdersProps { }
 function OrderList(props: OrdersProps) {
 
   const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At'];
-  const options = ["All", "Open", "Ready for pickup", "In transit", "Delivered", "Closed", "Cancelled"]
+  const options = ["All", "Open", "Ready for pickup", "In transit", "Delivered", "Closed", "Cancelled","Returned"]
 
   const [orders, setOrders] = useState<Array<Orders>>()
   const [totalOrders, setTotalOrders] = useState<number>(0)
@@ -104,6 +104,8 @@ function OrderList(props: OrdersProps) {
       if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" } }
       if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" } }
       if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" } }
+      if (selectFilter === "returned") filter = { orderStatus: { eq: "RETURNED" }, code: { wildcard: `${searchParam}*` } }
+
     }
     if (searchParam.length !== 0) {
       filter = { code: { wildcard: `${searchParam}*` } }
@@ -115,6 +117,7 @@ function OrderList(props: OrdersProps) {
       if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" }, code: { wildcard: `${searchParam}*` } }
       if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" }, code: { wildcard: `${searchParam}*` } }
       if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" }, code: { wildcard: `${searchParam}*` } }
+      if (selectFilter === "returned") filter = { orderStatus: { eq: "RETURNED" }, code: { wildcard: `${searchParam}*` } }
     }
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({

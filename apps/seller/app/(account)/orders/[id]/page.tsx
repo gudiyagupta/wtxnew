@@ -111,6 +111,26 @@ const updateOrder = /* GraphQL */ `mutation UpdateOrder(
 }
 `;
 
+interface OrderStatusBadge {
+  [key: string]: {
+    name: string;
+    orderCSS: string;
+  };
+}
+
+const orderStatusBadge: OrderStatusBadge = {
+  OPEN: { name: "Open", orderCSS: "badge bg-light-warning text-dark" },
+  READY_FOR_PICKUP: { name: "Ready for Pick-up", orderCSS: "badge bg-gray-200 text-dark" },
+  IN_TRANSIT: { name: "In-transit", orderCSS: "badge bg-gray-200 text-dark" },
+  DELIVERED: { name: "Delivered", orderCSS: "badge bg-light-success text-dark" },
+  RETURN_REQUESTED: { name: "Return Requested", orderCSS: "badge bg-light-info text-dark" },
+  RETURN_ACCEPTED: { name: "Return Accepted", orderCSS: "badge bg-light-info text-dark" },
+  RETURN_REJECTED: { name: "Return Rejected", orderCSS: "badge bg-light-info text-dark" },
+  RETURNED: { name: "Returned", orderCSS: "badge bg-light-info text-dark" },
+  CLOSED: { name: "Closed", orderCSS: "badge bg-light-danger text-dark" },
+  CANCELLED: { name: "Cancelled", orderCSS: "badge bg-light-danger text-dark" }
+}
+
 export default function OrderDetails({params}:any) {
   const {id} = params
   const [orderItems, setOrderItems] = useState([])
@@ -202,7 +222,8 @@ export default function OrderDetails({params}:any) {
                     <div className="d-md-flex justify-content-between">
                       <div className="d-flex align-items-center mb-2 mb-md-0">
                         <h2 className="mb-0">Order ID: {orderDetails.orderId}</h2>
-                        <span className="badge bg-light-warning text-dark-warning ms-2">{orderDetails.orderStatus}</span>
+                        {/* <span className="badge bg-light-warning text-dark-warning ms-2">{orderDetails.orderStatus}</span> */}
+                        <span className={`${orderStatusBadge[orderDetails?.orderStatus].orderCSS} ms-2`}>{orderStatusBadge[orderDetails?.orderStatus].name}</span>
                       </div>
                       {/* select option */}
                       <div className="mb-2 mb-md-0">
