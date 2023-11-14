@@ -89,9 +89,7 @@ const SellerProfileLayout = () => {
             const sellerData = res?.data?.getSeller;
             if (sellerData) {
                 try {
-                    let images = JSON.parse(sellerData.images || "[]");
                     let address = JSON.parse(sellerData.address || "{}");
-                    let certificates = images.certificates || [];
 
                     setSeller(sellerData);
                     setSellerAddress(address);
