@@ -154,7 +154,7 @@ const InviteController = () => {
                                 Name<span className="text-danger">*</span>
                             </label>
                             <input
-                                className="form-control bg-light"
+                                className="form-control "
                                 type="text"
                                 name="name"
                                 onChange={handleChange}
@@ -166,7 +166,7 @@ const InviteController = () => {
                                 Email<span className="text-danger">*</span>
                             </label>
                             <input
-                                className="form-control bg-light"
+                                className="form-control "
                                 type="text"
                                 name="email"
                                 onChange={handleChange}
@@ -178,7 +178,7 @@ const InviteController = () => {
                                 Role<span className="text-danger">*</span>
                             </label>
                             <select
-                                className="form-control bg-light"
+                                className="form-control "
                                 name="role"
                                 onChange={handleChange}
                                 value={formData?.role}

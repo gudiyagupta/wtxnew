@@ -7,7 +7,7 @@ import { useGlobalContext } from "../../context/store";
 import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
 import { isOwner, isEditor, isViewer } from "@wtx/helper";
 import { Spinner } from "@wtx/shared/ui";
-import { Modal } from "@wtx/shared/ui";
+import toast, { Toaster } from 'react-hot-toast';
 
 
 type SellerUserStateProp = {
@@ -72,7 +72,6 @@ const UserController = () => {
     const [sellerUser, setSellerUser] = useState<SellerUserStateProp>()
 
     useEffect(() => {
-        console.log("presentSeller", presentSeller)
         if (presentSeller?.sellerId) {
             handleGetSellers(null, true)
         }
