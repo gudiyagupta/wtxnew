@@ -72,8 +72,8 @@ const UserController = () => {
     const { presentSeller, allSellers } = useGlobalContext();
     const [spinner, setSpinner] = useState(true)
     const [sellerUser, setSellerUser] = useState<SellerUserStateProp>()
-    const [show,setShow] = useState(false)
-    const [id,setId] = useState<String | null>(null)
+    const [show, setShow] = useState(false)
+    const [id, setId] = useState<string | null>(null)
 
     useEffect(() => {
         if (presentSeller?.sellerId) {
@@ -115,14 +115,14 @@ const UserController = () => {
             if (deleteUser) {
                 const filter = sellerUser?.filter((item: any) => item?.id !== id)
                 setSellerUser(filter)
-            } 
+            }
             toast.success("User deleted Successfully.")
             setShow(false)
         } catch (error) {
             console.log(error)
             toast.error("Failed to delete user !")
         }
-       
+
     }
 
 
@@ -196,7 +196,8 @@ const UserController = () => {
                                                             {(isEditor(presentSeller?.role) || isOwner(presentSeller?.role) && <a href={`/users/edit/${data?.id}`}><i className="bi bi-pencil-square me-3" style={{ color: "dimgray" }}></i></a>)}
                                                             {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => {
                                                                 setId(data?.id)
-                                                                setShow(true)}}></i>}
+                                                                setShow(true)
+                                                            }}></i>}
                                                         </td>
                                                     </tr>
                                                 ))
@@ -213,20 +214,20 @@ const UserController = () => {
                 </Spinner>
             </div>
             <Modal centered size='lg' show={show} onHide={() => setShow(false)}>
-          <form onSubmit={(e) => {
-            e.preventDefault()
-            onDelete(id)
-          }}>
-            <Modal.Header>
-              <Modal.Title className='mx-auto'>Do you really want to delete this user ?</Modal.Title>
-            </Modal.Header>
-            <Modal.Footer className='d-flex justify-content-center '>
-              <Button variant="light" onClick={() => setShow(false)}>No</Button>
-              <Button  type="submit"> Yes</Button>
-            </Modal.Footer>
-          </form>
-        </Modal>
-        <Toaster />
+                <form onSubmit={(e) => {
+                    e.preventDefault()
+                    onDelete(id)
+                }}>
+                    <Modal.Header>
+                        <Modal.Title className='mx-auto'>Do you really want to delete this user ?</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Footer className='d-flex justify-content-center '>
+                        <Button variant="light" onClick={() => setShow(false)}>No</Button>
+                        <Button type="submit"> Yes</Button>
+                    </Modal.Footer>
+                </form>
+            </Modal>
+            <Toaster />
         </AdminLayout>
     )
 }

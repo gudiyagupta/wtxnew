@@ -103,7 +103,7 @@ function Page() {
                                 Name<span className="text-danger">*</span>
                             </label>
                             <input
-                                className="form-control bg-light"
+                                className="form-control "
                                 type="text"
                                 name="name"
                                 value={formData?.name}
@@ -116,7 +116,7 @@ function Page() {
                                 Email<span className="text-danger">*</span>
                             </label>
                             <input
-                                className="form-control bg-light"
+                                className="form-control "
                                 type="text"
                                 name="email"
                                 value={formData?.email}
@@ -129,7 +129,7 @@ function Page() {
                                 Role<span className="text-danger">*</span>
                             </label>
                             <select
-                                className="form-control bg-light"
+                                className="form-control "
                                 name="role"
                                 onChange={handleChange}
                                 value={formData?.role}
