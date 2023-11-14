@@ -29,9 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <main>
           <GlobalContextProvider>
-            <PublicHeader />
             {children}
-            <PublicFooter />
             <Toaster />
           </GlobalContextProvider>
         </main>
