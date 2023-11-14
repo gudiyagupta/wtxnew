@@ -216,6 +216,8 @@ const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
   `
 
 
+
+
 type buyerUsersByUserIdProps = {
     id: string;
     buyerId: string;
@@ -249,7 +251,100 @@ const initialState = {
     postal_code: "",
 }
 
-// stripe 
+const getCart = /* GraphQL */ `query GetCart($id: ID!) {
+    getCart(id: $id) {
+      id
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+  }
+  `
+  
+  
+  const updateCart = /* GraphQL */ `mutation UpdateCart(
+    $input: UpdateCartInput!
+    $condition: ModelCartConditionInput
+  ) {
+    updateCart(input: $input, condition: $condition) {
+      id
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      items
+      subTotal
+      taxTotal
+      deliveryTotal
+      total
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      lock
+      createdAt
+      updatedAt
+      cartBuyerId
+      __typename
+    }
+  }
+  ` 
+// stripe   
 const stripePromise = loadStripe('pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF');
 
 const CheckoutPage = () => {
@@ -263,6 +358,9 @@ const CheckoutPage = () => {
     const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
     const [method, setMethod] = useState<any>()
     const [stripeSecret, setStripeSecret] = useState<any>('');
+
+    console.log(stripeSecret, "stripeSecret");
+    
     
 
     const areObjectsEqual = (obj1: any, obj2: any) => {
@@ -281,7 +379,6 @@ const CheckoutPage = () => {
         }
         return true;
     };
-
 
     const handleSelectAddress = (address: any) => {
         const isSelected = areObjectsEqual(selectedAddress, address);
@@ -410,7 +507,7 @@ const CheckoutPage = () => {
     }
 
 
-    
+   
     // createcartcheckout  
     const createCartCheckout = async () =>{
         const data = {
@@ -430,11 +527,38 @@ const CheckoutPage = () => {
                 query: createCart, 
                 variables: { input: data }
               });
-            //   toast.success("Products Added")
         } catch (error) {
             console.log(error);
         }
     }
+
+    console.log(JSON.stringify(cartItems), "cartItems");
+    
+
+    // updateCartCheckout  
+    // const updateCartCheckout = async () =>{
+    //     const data = {
+    //         billingAddress: JSON.stringify(selectedAddress),
+    //         cartBuyerId: buyerUserId,
+    //         deliveryAddress: JSON.stringify(selectedAddress),
+    //         pickupAddress: JSON.stringify(selectedAddress),
+    //         deliveryTotal: totalAmount,
+    //         items: JSON.stringify(cartItems),
+    //         subTotal: totalAmount,
+    //         taxTotal: 0,
+    //         total: totalAmount,
+    //         id: buyerUserId
+    //     }
+    //     try {
+    //         await API.graphql<any>({ 
+    //             query: updateCart, 
+    //             variables: { input: data }
+    //           });
+    //     } catch (error) {
+    //         console.log(error);
+    //     }
+    // }
+
 
 
     // processcart 
@@ -449,6 +573,7 @@ const CheckoutPage = () => {
     }    
     
     
+   
     const handlePayment = async (e:any) =>{
         e.preventDefault()
 
@@ -459,9 +584,13 @@ const CheckoutPage = () => {
         if(method === "CARD"){
             toast.success("Make Your Payment")
             await createCartCheckout()
+            // await updateCartCheckout()
             await ProcessCartCheckout()
         }
     }
+
+
+ 
 
 
     return (
@@ -482,14 +611,47 @@ const CheckoutPage = () => {
             <div className='mb-10'>
                 <div className="row">
                     <div className="col-lg-7 col-md-12">
-                        <div className="accordion accordion-flush" id="accordionFlushExample">
-                            <div className="accordion-item py-4">
                                 <div className="d-flex justify-content-between align-items-center">
-                                    <a href="#" className="fs-5 text-inherit text-primary h4 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+                                    <a href="#" className="fs-5 text-inherit text-primary h4 ">
                                         <i className="feather-icon icon-map-pin me-2 text-muted" />Add delivery address
                                     </a>
-                                    <button type="button" className="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">Add a new address </button>
+                                    <button type="button" className="btn btn-outline-dark btn-sm" >Add a new address </button>
                                 </div>
+
+                                <div id="flush-collapseOne">
+                                    <div className="mt-5">
+                                        <div className="row">
+                                            {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
+                                                return (
+                                                    <div className={`col-lg-6 col-12 mb-4`}>
+                                                        <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
+                                                            <div className="form-check mb-4">
+                                                                <input className="form-check-input" type="radio" name="flexRadioDefault" defaultChecked id={`addressRadio${index}`}
+                                                                    onChange={() => handleSelectAddress(item)} checked={selectedAddress === item} />
+                                                                <label className="form-check-label text-dark" htmlFor="homeRadio">
+                                                                    {item?.label}
+                                                                </label>
+                                                            </div>
+                                                            <address> <strong>{user?.name}</strong> <br />
+                                                                {item?.address_line1} <br />
+                                                                <b>city:</b> {item?.city}<br />
+                                                                <b>state:</b> {item?.state}<br />
+                                                                <b>country:</b> {item?.country}<br />
+                                                                <b>postal code:</b> {item?.postal_code}<br />
+                                                            </address>
+
+                                                            <div className="text-end">
+                                                                <button className="btn btn-danger" style={{ width: 'fit-content' }} onClick={() => handleDeleteAddress(index)}>Delete</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )
+                                            })}
+                                        </div>
+
+                                    </div>
+                                </div>
+
                                 <div>
                                     {/* Modal */}
                                     <div className="modal fade" id="exampleModalCenter" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -537,95 +699,13 @@ const CheckoutPage = () => {
                                     </div>
                                 </div>
 
-
-                                
-
-
-                                <div id="flush-collapseOne" className="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
-                                    <div className="mt-5">
-                                        <div className="row">
-                                            {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
-                                                return (
-                                                    <div className={`col-lg-6 col-12 mb-4`}>
-                                                        <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
-                                                            <div className="form-check mb-4">
-                                                                <input className="form-check-input" type="radio" name="flexRadioDefault" defaultChecked id={`addressRadio${index}`}
-                                                                    onChange={() => handleSelectAddress(item)} checked={selectedAddress === item} />
-                                                                <label className="form-check-label text-dark" htmlFor="homeRadio">
-                                                                    {item?.label}
-                                                                </label>
-                                                            </div>
-                                                            <address> <strong>{user?.name}</strong> <br />
-                                                                {item?.address_line1} <br />
-                                                                <b>city:</b> {item?.city}<br />
-                                                                <b>state:</b> {item?.state}<br />
-                                                                <b>country:</b> {item?.country}<br />
-                                                                <b>postal code:</b> {item?.postal_code}<br />
-                                                            </address>
-
-                                                            <div className="text-end">
-                                                                <button className="btn btn-danger" style={{ width: 'fit-content' }} onClick={() => handleDeleteAddress(index)}>Delete</button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                )
-                                            })}
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
-                            {/* <div className="accordion-item py-4">
-                                <a href="#" className="text-inherit h5 collapsed text-primary" data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">
-                                    <i className="feather-icon icon-shopping-bag me-2 text-muted" />Delivery instructions </a>
-                                <div id="flush-collapseThree" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
-                                    <div className="mt-5">
-                                        <i className="feather-icon icon-map-pin me-2 text-muted" /> Add Billing address
-                                        <label htmlFor="DeliveryInstructions" className="form-label  sr-only">Delivery instructions</label>
-                                        <textarea 
-                                        className="form-control" 
-                                        id="DeliveryInstructions" 
-                                        rows={3} 
-                                        placeholder="Write delivery instructions" 
-                                        defaultValue={""} 
-                                        value={deliveryInstructions} onChange={(e)=> setDeliveryInstructions(e.target.value)} />
-                                        <p className="form-text">Add instructions for how you want your order shopped and/or delivered</p>
-                                        <div className="mt-5 d-flex justify-content-end">
-                                            <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">Prev</a>
-                                            <a href="#" className="btn btn-dark ms-2 collapsed" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">Next</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> */}
+                          
                             <div className="accordion-item py-4">
-                                <a href="#" className="text-inherit h5 collapsed text-primary" data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false" aria-controls="flush-collapseFour">
+                                <a href="#" className="text-inherit h5 collapsed text-primary">
                                     <i className="feather-icon icon-credit-card me-2 text-muted" />Payment Method</a>
-                                <div id="flush-collapseFour" className="accordion-collapse collapse " data-bs-parent="#accordionFlushExample">
+                                <div id="flush-collapseFour">
                                     <div className="mt-5">
                                         <form onSubmit={handlePayment}>
-                                            {/* <div className="card card-bordered shadow-none mb-2">
-                                                <div className="card-body p-6">
-                                                   <div className="d-flex">
-                                                        <div className="form-check">
-                                                        <input
-                                                            className="form-check-input"
-                                                            type="radio"
-                                                            name="payment_mode"
-                                                            id="codradio"
-                                                            value="PAYPAL"
-                                                            onChange={(e)=> setMethod("PAYPAL")}
-                                                            />
-                                                            <label className="form-check-label ms-2" htmlFor="paypal">
-                                                            </label>
-                                                        </div>
-                                                        <div>
-                                                            <h5 className="mb-1 h6"> Payment with Paypal</h5>
-                                                            <p className="mb-0 small">You will be redirected to PayPal website to complete your purchase
-                                                                securely.</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div> */}
                                             <div className="card card-bordered shadow-none mb-2">
                                                 <div className="card-body p-6">
                                                     <div className="d-flex mb-4">
@@ -647,35 +727,7 @@ const CheckoutPage = () => {
                                                                 Mastercard tercard, Visa, Discover and Stripe.</p>
                                                         </div>
                                                     </div>
-                                                    {/* <div className="row g-2">
-                                                        <div className="col-12">
-                                                            <div className="mb-3">
-                                                                <label className="form-label">Card Number</label>
-                                                                <input type="text" className="form-control" placeholder="1234 4567 6789 4321" />
-                                                            </div>
-                                                        </div>
-                                                        <div className="col-md-6 col-12">
-                                                            <div className="mb-3 mb-lg-0">
-                                                                <label className="form-label">Name on card </label>
-                                                                <input type="text" className="form-control" placeholder="Enter your first name" />
-                                                            </div>
-                                                        </div>
-                                                        <div className="col-md-3 col-12">
-                                                            <div className="mb-3  mb-lg-0 position-relative">
-                                                                <label className="form-label">Expiry date </label>
-                                                                <input className="form-control flatpickr flatpickr-input" type="text" placeholder="Select Date" />
-                                                                <div className="position-absolute bottom-0 end-0 p-3 lh-1">
-                                                                    <i className="bi bi-calendar text-muted" />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="col-md-3 col-12">
-                                                            <div className="mb-3  mb-lg-0">
-                                                                <label className="form-label">CVV code </label>
-                                                                <input type="password" className="form-control" placeholder="***" />
-                                                            </div>
-                                                        </div>
-                                                    </div> */}
+                                                    
                                                 </div>
                                             </div>
                                             <div className="mt-5 d-flex justify-content-end">
@@ -687,7 +739,6 @@ const CheckoutPage = () => {
                                     </div>
                                 </div>
                             </div>
-                        </div>
                     </div>
                     <div className="col-12 col-md-12 offset-lg-1 col-lg-4">
                         <div className="mt-4 mt-lg-0">
@@ -757,7 +808,7 @@ const CheckoutPage = () => {
            
            <div className="container-fluid">
            {stripeSecret &&  <Elements stripe={stripePromise} options={stripeSecret}>
-            <CheckoutForm />
+            <CheckoutForm buyerUserId={buyerUserId} />
             </Elements>}
            </div>
           

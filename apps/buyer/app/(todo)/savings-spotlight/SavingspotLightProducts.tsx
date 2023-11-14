@@ -149,10 +149,10 @@ const SavingspotLightProducts = () => {
                             />
                              <p className="text-truncate" style={{fontSize: '16px'}}>{item?.name}</p>
                              <div className="d-flex justify-content-between">
-                                <p className="text-truncate" style={{fontSize: '16px'}}>USD: {item?.listPrice}</p>
-                                <p className="text-truncate" style={{fontSize: '16px'}}>Type: {item?.unitType}</p>
+                                <p className="text-truncate" style={{fontSize: '14px'}}>USD: {item?.listPrice}</p>
+                                <p className="text-truncate" style={{fontSize: '14px'}}>Type: {item?.unitType}</p>
+                                <p className="text-truncate text-center mb-o" style={{fontSize: '14px'}}>Stock: {item?.stock}</p>
                                 </div>
-                                <p className="text-truncate text-center mb-o" style={{fontSize: '16px'}}>Stock: {item?.stock}</p>
                             </div>
                         </div>
                         </a>
