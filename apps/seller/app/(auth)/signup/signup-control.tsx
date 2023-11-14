@@ -1,11 +1,14 @@
 'use client'
 
-import { API, GraphQLQuery } from '@aws-amplify/api';
+import { GraphQLQuery } from '@aws-amplify/api';
 import { Authenticator } from '@aws-amplify/ui-react';
-import { Auth } from 'aws-amplify';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import awsExports from 'src/aws-exports';
+import { API, Amplify, Auth } from 'aws-amplify';
 
 const SignUpControl = () => {
+    Amplify.configure(awsExports);
+    const [spinner, showSpinner] = useState<boolean>(false)
 
     useEffect(() => {
         Auth.signOut()
@@ -14,18 +17,24 @@ const SignUpControl = () => {
 
     const formFields = {
         signUp: {
-            name: { order: 1, isRequired: true },
-            email: { order: 2 },
+            given_name: {
+                order: 1, isRequired: true, label: 'Company Name',
+                placeholder: 'Enter your company name',
+            },
+            name: { order: 2, isRequired: true },
+            username: { order: 3, placeholder: 'Enter Your Email', isRequired: true, label: 'Email' },
             phone_number: {
-                order: 3,
+                order: 4,
                 dialCodeList: ['+91', '+1']
             },
-            password: { order: 4, isRequired: true },
-            confirm_password: { order: 5, isRequired: true }
+            password: { order: 5, isRequired: true },
+            confirm_password: { order: 6, isRequired: true },
         },
     }
 
     const handleSignUp = async (user: any) => {
+        showSpinner(true)
+        let sellerId: any = ''
         try {
             if (user?.attributes?.sub) {
                 const userCreate = await API.graphql<GraphQLQuery<any>>({
@@ -42,13 +51,39 @@ const SignUpControl = () => {
                     }
                 })
                 if (userCreate?.data?.createUser?.id) {
-                    window.location.href = `/create/seller/${userCreate?.data?.createUser?.id}`
+                    const createSellerData = await API.graphql<GraphQLQuery<any>>({
+                        query: createSeller,
+                        variables: {
+                            input: {
+                                name: user?.attributes?.given_name
+                            }
+                        }
+                    })
+                    if (createSellerData?.data?.createSeller?.id) {
+                        sellerId = createSellerData?.data?.createSeller?.id
+                        const createSellerUserData = await API.graphql<GraphQLQuery<any>>({
+                            query: createSellerUser,
+                            variables: {
+                                input: {
+                                    userId: user?.attributes?.sub,
+                                    sellerId: createSellerData?.data?.createSeller?.id
+                                }
+                            }
+                        })
+                        if (createSellerUserData?.data?.createSellerUser?.id) {
+                            window.location.href = `/onboarding/${sellerId}`
+                        }
+                    }
                 }
             }
+            showSpinner(false)
         } catch (error) {
             console.log(error)
+            showSpinner(false)
         }
     }
+
+
 
     return (
         <div className='col-12 col-md-6 col-xl-4 my-5 offset-md-3 offset-xl-4'>
@@ -92,3 +127,48 @@ const createUser = /* GraphQL */ `
     }
   }
 `;
+
+const createSeller = /* GraphQL */ `mutation CreateSeller(
+  $input: CreateSellerInput!
+  $condition: ModelSellerConditionInput
+) {
+  createSeller(input: $input, condition: $condition) {
+    id
+    name
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
+
+const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
+  $input: CreateSellerUserInput!
+  $condition: ModelSellerUserConditionInput
+) {
+  createSellerUser(input: $input, condition: $condition) {
+    id
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    userId
+    role
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
