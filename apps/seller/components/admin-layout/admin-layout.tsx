@@ -10,7 +10,7 @@ export interface AdminLayoutProps {
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
-awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/';
+awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200';
 
 export function AdminLayout(props: AdminLayoutProps) {
   Amplify.configure(awsExports);
@@ -38,7 +38,7 @@ export function AdminLayout(props: AdminLayoutProps) {
               <div className='navbar-vertical'>
                 <div className='px-4 py-5'>
                   <a href='../index.html' className='navbar-brand'>
-                    <img src='https://cdn.worldtradex.com/img/wtx-logo.png' width={200} alt='' />
+                    <img src='/img/logo.png' width={200} alt='' />
                   </a>
                 </div>
                 <div className='simplebar-wrapper' style={{ margin: '0px' }}>

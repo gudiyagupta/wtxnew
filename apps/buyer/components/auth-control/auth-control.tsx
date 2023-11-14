@@ -5,11 +5,8 @@ import { useEffect, useState } from 'react';
 import awsExports from 'src/aws-exports';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
-// awsExports.oauth.redirectSignIn = 'http://localhost:4200/';
-// awsExports.oauth.redirectSignOut = 'http://localhost:4200/';
-awsExports.oauth.redirectSignIn = 'https://buy.worldtradex.com/';
-awsExports.oauth.redirectSignOut = 'https://buy.worldtradex.com/';
-
+awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
+awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200';
 Amplify.configure(awsExports);
 
 function AuthControl() {

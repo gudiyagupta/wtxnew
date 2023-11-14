@@ -1,6 +1,4 @@
 import { PAGE_TITLE } from '@wtx/helper';
-import PublicFooter from 'apps/seller/components/public-footer/public-footer';
-import PublicHeader from 'apps/seller/components/public-header/public-header';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -11,10 +9,9 @@ export const metadata: Metadata = {
 const SellerApp = () => {
     return (
         <section>
-            <PublicHeader />
             <div className='wtx-supplier'>
                 <div className='container text-white pt-18'>
-                    <img src='https://cdn.worldtradex.com/img/logo.png' width={300} alt='logo' />
+                    <img src='/img/logo.png' width={300} alt='logo' />
                     <h1 className='text-white'>Reach millons of buyers on your mobile device</h1>
                     <p>With the Alisupplier app, discover more opportunities to manage and grow your business anytime, anywhere.</p>
 
@@ -82,7 +79,6 @@ const SellerApp = () => {
                     </div>
                 </div>
             </div>
-            <PublicFooter />
         </section>
     )
 }
