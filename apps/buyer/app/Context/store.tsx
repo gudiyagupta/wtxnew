@@ -51,43 +51,39 @@ export const GlobalContextProvider = (props: GlobalContextProviderProps) => {
 
 
     const handleAddToCart = (prod: any, count: number) => {
-
-        // Get existing cart items from local storage
         const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
-
-        // Check if the product is already in the cart
         const existingCartItem = existingCartItems.find((item: any) => item.id === prod.id);
-
-
         if (existingCartItem) {
-            // If the product is already in the cart, update the quantity
             existingCartItem.quantity += count;
         } else {
-            // If the product is not in the cart, add it to the cart
+            console.log(prod, "prod?.listPriceprod?.listPrice");
+            
             const cartItem = {
                 id: prod?.id,
                 name: prod?.name,
+                price: prod?.price,
+                quantity: prod?.quantity,
                 image: prod?.image,
                 rating: null,
                 review: null,
-                quantity: count,
                 sellerId: prod?.sellerId,
-                price: prod?.listPrice,
-                weight: prod?.weight,
-                thumbnail: prod?.image,
+                thumbnail: prod?.thumbnail,
                 tierPrice: prod?.tierPrice,
-                unit: prod?.unitType,
+                unit: prod?.unit,
+                weight: prod?.weight,
                 stock: prod?.stock,
-                unitPrice: prod?.unitPrice
+                unitPrice: prod?.unitPrice,
             };
             existingCartItems.push(cartItem);
         }
-
-        // Save the updated cart items to local storage
         localStorage.setItem('cartItems', JSON.stringify(existingCartItems));
         setCartItems(existingCartItems);
-       
     };
+
+    
+            
+          
+    
 
     
 
