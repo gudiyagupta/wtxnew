@@ -9,6 +9,10 @@ import { useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 
+awsExports.oauth.domain = 'auth.worldtradex.com';
+awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
+awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/';
+
 export default function SignIn() {
   Amplify.configure(awsExports);
   const [spinner, showSpinner] = useState(false)
