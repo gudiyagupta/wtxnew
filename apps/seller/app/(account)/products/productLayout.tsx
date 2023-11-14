@@ -36,7 +36,7 @@ const ProductLayout = () => {
     const handleGetProducts = async (token: string | null, prev: boolean) => {
         try {
             showSpinner(true)
-            if(presentSeller?.sellerId){
+            if (presentSeller?.sellerId) {
                 let productsData = await API.graphql<GraphQLQuery<any>>({
                     query: customSearchProducts,
                     variables: {
@@ -56,7 +56,7 @@ const ProductLayout = () => {
             }
         } catch (err) {
             console.log(err)
-        }finally{showSpinner(false)}
+        } finally { showSpinner(false) }
     }
 
     const nextPage = () => {
@@ -196,7 +196,7 @@ const ProductLayout = () => {
                         <div className="col-xl-12 col-12 mb-5">
                             <div className="card h-100 card-lg">
                                 <div className="px-6 py-6 ">
-                                    <div className="d-flex justify-content-between" role="search">
+                                    {/* <div className="d-flex justify-content-between" role="search">
                                         <div className="col-lg-4 col-md-6 col-12 mb-2 mb-lg-0">
                                             <input className="form-control" type="search" placeholder='Search Products By Name' aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
                                         </div>
@@ -216,7 +216,7 @@ const ProductLayout = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> */}
                                 </div>
                                 <div className="card-body p-0">
                                     <div className="table-responsive">
@@ -228,25 +228,31 @@ const ProductLayout = () => {
                                                     <th className='text-start'>Category</th>
                                                     <th className='text-center'>Price</th>
                                                     <th className='text-center'>Status</th>
-                                                    {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
-                                                        <th className='text-center'>Actions</th>}
+                                                    {/* {!isViewer((allSellers?.filter((x: { sellerId: string }) => (x.sellerId === presentSeller?.id))[0]?.role)) &&
+                                                        <th className='text-center'>Actions</th>} */}
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {
-                                                    products?.map((data: any, index: number) => (
+                                                    products?.length > 0 ? products?.map((data: any, index: number) => (
                                                         <tr key={index} className="cursor-pointer">
                                                             <td onClick={() => handleRowClick(data?.id)}><img src={data?.image} className="icon-shape icon-md" /></td>
                                                             <td onClick={() => handleRowClick(data?.id)}>{data?.name}</td>
                                                             <td className='text-start' onClick={() => handleRowClick(data?.id)}>{data?.productCategory?.name}</td>
                                                             <td className='text-center' onClick={() => handleRowClick(data?.id)}>$ {data?.listPrice}</td>
                                                             <td className='text-center'>{data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Deactive</span>}</td>
-                                                            <td className='text-center'>
-                                                                {(isEditor(presentSeller?.role) || isOwner(presentSeller?.role) && <span onClick={() => handleUpdate(data)}><i className="bi bi-pencil-square me-3"></i></span>)}
-                                                                {/* {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => handleDelete(data?.id, index)}></i>} */}
-                                                            </td>
+                                                            {/* <td className='text-center'> */}
+                                                            {/* {(isEditor(presentSeller?.role) || isOwner(presentSeller?.role) && <span onClick={() => handleUpdate(data)}><i className="bi bi-pencil-square me-3"></i></span>)} */}
+                                                            {/* {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => handleDelete(data?.id, index)}></i>} */}
+                                                            {/* </td> */}
                                                         </tr>
-                                                    ))
+                                                    )) : <tr className='text-center py-3'>
+                                                        <td colSpan={7}>
+                                                            <span className='m-0 fs-5'>
+                                                                No Products Exist
+                                                            </span>
+                                                        </td>
+                                                    </tr>
                                                 }
                                             </tbody>
                                         </table>
@@ -266,8 +272,8 @@ const ProductLayout = () => {
                         </div>
                     </div>
                 </Spinner>
-            </div>
-        </AdminLayout>
+            </div >
+        </AdminLayout >
     )
 }
 
