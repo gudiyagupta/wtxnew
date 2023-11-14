@@ -18,50 +18,138 @@ interface fetchOrdersProps {
   }
 }
 
+const searchOrders = /* GraphQL */ `query SearchOrders(
+  $filter: SearchableOrderFilterInput
+  $sort: [SearchableOrderSortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableOrderAggregationInput]
+) {
+  searchOrders(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      id
+      code
+      items
+      rating
+      buyerId
+      sellerId
+      paymentId
+      userId
+      phone
+      currency
+      taxTotal
+      deliveryTotal
+      subTotal
+      total
+      reason
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      orderStatus
+      changeLog
+      shipmentDetails
+      orderDate
+      extCarrierId
+      serviceCode
+      extShipmentId
+      rateId
+      specialInstructions
+      deliveryInstructions
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    total
+    aggregateItems {
+      name
+      result {
+        ... on SearchableAggregateScalarResult {
+          value
+        }
+        ... on SearchableAggregateBucketResult {
+          buckets {
+            key
+            doc_count
+            __typename
+          }
+        }
+      }
+      __typename
+    }
+    __typename
+  }
+}
+` 
 
 function OrderList() {
 const [orders, setOrders] = useState<any[]>([])
-const [spinner, setSpinner] = useState(true)
+const [spinner, setSpinner] = useState(false)
 
-  useEffect(() => {
-    try {
-      Auth.currentUserInfo().then((user: any) => {
-        if(user?.attributes?.sub){
-          async function getbuyerId(){
-            const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
-              query: buyerUsersByUserId,
-              variables: {
-                userId: user?.attributes?.sub,
-              }
-            })
+useEffect(() =>{
+  fetchOrders()
+}, [])
+
+const fetchOrders = async () =>{
+  setSpinner(true)
+   try {
+    const response = await API.graphql<any>({
+      query: searchOrders,
+    });
+    setSpinner(false)
+    setOrders(response?.data?.searchOrders?.items)
+   } catch (error) {
+    console.log(error);
+   }
+}
+
+//   useEffect(() => {
+//     try {
+//       Auth.currentUserInfo().then((user: any) => {
+//         if(user?.attributes?.sub){
+//           async function getbuyerId(){
+//             const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+//               query: buyerUsersByUserId,
+//               variables: {
+//                 userId: user?.attributes?.sub,
+//               }
+//             })
   
     
-            if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
-              let sort = { field: 'createdAt', direction: 'desc' }
-              const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
-              const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
-                query: searchOrders,
-                variables: {
-                  limit: 100,
-                  filter: filter,
-                  sort: sort,
-                }
-              })
-              setOrders(orders?.data?.searchOrders?.items)
-              setSpinner(false)
-            }
-          }
-          getbuyerId()
-        }else{
-          setSpinner(false)
-        }
-    })
-    } catch (error) {
-      setSpinner(false)
-    }
+//             if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+//               let sort = { field: 'createdAt', direction: 'desc' }
+//               const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
+//               const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
+//                 query: searchOrders,
+//                 variables: {
+//                   limit: 100,
+//                   filter: filter,
+//                   sort: sort,
+//                 }
+//               })
+//               setOrders(orders?.data?.searchOrders?.items)
+//               setSpinner(false)
+//             }
+//           }
+//           getbuyerId()
+//         }else{
+//           setSpinner(false)
+//         }
+//     })
+//     } catch (error) {
+//       setSpinner(false)
+//     }
   
 
-  },[])
+//   },[])
 
 
 
@@ -100,7 +188,8 @@ const [spinner, setSpinner] = useState(true)
                 <th>Items</th>
                 <th>Status</th>
                 <th>Amount</th>
-                <th />
+                <th>View</th>
+                {/* <th /> */}
               </tr>
             </thead>
             <tbody>
@@ -185,75 +274,3 @@ const buyerUsersByUserId = /* GraphQL */ `
   }
 `;
 
-export const searchOrders = /* GraphQL */ `query SearchOrders(
-  $filter: SearchableOrderFilterInput
-  $sort: [SearchableOrderSortInput]
-  $limit: Int
-  $nextToken: String
-  $from: Int
-  $aggregates: [SearchableOrderAggregationInput]
-) {
-  searchOrders(
-    filter: $filter
-    sort: $sort
-    limit: $limit
-    nextToken: $nextToken
-    from: $from
-    aggregates: $aggregates
-  ) {
-    items {
-      id
-      code
-      items
-      rating
-      buyerId
-      sellerId
-      userId
-      phone
-      taxTotal
-      deliveryTotal
-      subTotal
-      total
-      reason
-      pickupAddress
-      billingAddress
-      deliveryAddress
-      orderStatus
-      paymentStatus
-      changeLog
-      shipmentDetails
-      payments
-      orderDate
-      paymentIntentId
-      extCarrierId
-      serviceCode
-      extShipmentId
-      rateId
-      specialInstructions
-      deliveryInstructions
-      createdAt
-      updatedAt
-      __typename
-    }
-    nextToken
-    total
-    aggregateItems {
-      name
-      result {
-        ... on SearchableAggregateScalarResult {
-          value
-        }
-        ... on SearchableAggregateBucketResult {
-          buckets {
-            key
-            doc_count
-            __typename
-          }
-        }
-      }
-      __typename
-    }
-    __typename
-  }
-}
-` 
