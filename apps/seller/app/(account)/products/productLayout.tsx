@@ -22,7 +22,7 @@ const ProductLayout = () => {
 
     useEffect(() => {
         handleGetProducts(null, true)
-    }, [])
+    }, [presentSeller])
 
     useEffect(() => {
         handleSearch()
@@ -36,21 +36,23 @@ const ProductLayout = () => {
     const handleGetProducts = async (token: string | null, prev: boolean) => {
         try {
             showSpinner(true)
-            let productsData = await API.graphql<GraphQLQuery<any>>({
-                query: customSearchProducts,
-                variables: {
-                    filter: { sellerId: { eq: presentSeller?.id } },
-                    sort: { direction: 'desc', field: 'createdAt' },
-                    limit: 7,
-                    nextToken: token
+            if(presentSeller?.sellerId){
+                let productsData = await API.graphql<GraphQLQuery<any>>({
+                    query: customSearchProducts,
+                    variables: {
+                        filter: { sellerId: { eq: presentSeller?.sellerId } },
+                        sort: { direction: 'desc', field: 'createdAt' },
+                        limit: 7,
+                        nextToken: token
+                    }
+                })
+                if (productsData?.data?.searchProducts?.items?.length) {
+                    if (productsData?.data?.searchProducts?.nextToken && prev) {
+                        let newProducts = productsData?.data?.searchProducts?.nextToken
+                        setNextArr((prev: string) => ([...prev, newProducts]))
+                    }
+                    setProducts(productsData?.data?.searchProducts?.items)
                 }
-            })
-            if (productsData?.data?.searchProducts?.items?.length) {
-                if (productsData?.data?.searchProducts?.nextToken && prev) {
-                    let newProducts = productsData?.data?.searchProducts?.nextToken
-                    setNextArr((prev: string) => ([...prev, newProducts]))
-                }
-                setProducts(productsData?.data?.searchProducts?.items)
             }
         } catch (err) {
             console.log(err)

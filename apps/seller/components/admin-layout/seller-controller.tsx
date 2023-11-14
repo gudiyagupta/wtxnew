@@ -3,15 +3,12 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import Logout from './logout';
+import { useGlobalContext } from 'apps/seller/app/context/store';
 
 const SellerController = () => {
-  const [spinner, showSpinner] = useState(false);
-  const allSellers: any = '';
-  const [presentSeller, setPresentSeller] = useState<any>();
-
-  useEffect(() => {
-    setPresentSeller(allSellers?.present_seller);
-  }, []);
+  const { presentSeller, allSellers } = useGlobalContext()
+  // const [spinner, showSpinner] = useState(false);
+  // const allSellers: any = '';
 
   const handleGetPresentSeller = async (seller: any) => {
     try {
@@ -23,6 +20,7 @@ const SellerController = () => {
         },
       });
       localStorage.setItem('present_seller', JSON.stringify(presentSellerData?.data?.sellerUsersByUserId?.items[0]))
+      window.location.reload()
     } catch (err) {
       console.log(err);
     }
@@ -57,28 +55,32 @@ const SellerController = () => {
           <div className="dropdown-menu dropdown-menu-end p-0">
             <div className="border-top px-1 py-1">
               <div>
-                <ul className="list-unstyled px-2 py-3">
-                  {allSellers?.all_sellers?.map((item: any, index: number) => (
-                    <li key={index} className="mb-1">
-                      <div
-                        className="d-flex gap-1 align-items-center cursor-pointer"
-                        onClick={() => handleGetPresentSeller(item)}
-                      >
-                        <img
-                          src={item?.seller?.image}
-                          alt=""
-                          width={200}
-                          className="avatar avatar-md rounded-circle"
-                        />
-                        <p>{item?.seller?.name}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <hr className="p-0 m-0" />
+                {allSellers?.length > 1 &&
+                  <>
+                    <ul className="list-unstyled px-2 py-3">
+                      {allSellers?.map((item: any, index: number) => (
+                        <li key={index} className="mb-1">
+                          <div
+                            className="d-flex gap-1 align-items-center cursor-pointer"
+                            onClick={() => handleGetPresentSeller(item)}
+                          >
+                            <img
+                              src={item?.seller?.image}
+                              alt=""
+                              width={200}
+                              className="avatar avatar-md rounded-circle"
+                            />
+                            <p>{item?.seller?.name}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <hr className="p-0 m-0" />
+                  </>
+                }
                 <ul className="list-unstyled py-3">
                   <li>
-                    <a className="dropdown-item" style={{cursor:"pointer"}} href="/profile">
+                    <a className="dropdown-item" style={{ cursor: "pointer" }} href="/profile">
                       Profile
                     </a>
                   </li>
