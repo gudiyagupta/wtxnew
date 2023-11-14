@@ -1,6 +1,4 @@
 import { PAGE_TITLE } from '@wtx/helper';
-import PublicFooter from 'apps/seller/components/public-footer/public-footer';
-import PublicHeader from 'apps/seller/components/public-header/public-header';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -11,7 +9,6 @@ export const metadata: Metadata = {
 const StoreFront = () => {
     return (
         <section>
-            <PublicHeader />
             <div style={{ background: '#F8F8F8' }} className='py-13 pb-16'>
                 <div className='container'>
                     <div className='d-flex justify-content-center align-items-center gap-16'>
@@ -397,7 +394,6 @@ const StoreFront = () => {
                     </div>
                 </div>
             </div>
-            <PublicFooter />
         </section>
     )
 }

@@ -1,6 +1,4 @@
 import { PAGE_TITLE } from '@wtx/helper';
-import PublicFooter from 'apps/seller/components/public-footer/public-footer';
-import PublicHeader from 'apps/seller/components/public-header/public-header';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -11,7 +9,6 @@ export const metadata: Metadata = {
 const GetLocalService = () => {
     return (
         <section>
-            <PublicHeader />
             <div className='officialaccountmanager-1'>
                 <div className='container'>
                 </div>
@@ -274,7 +271,6 @@ const GetLocalService = () => {
                     </div>
                 </div>
             </div>
-            <PublicFooter />
         </section>
     )
 }

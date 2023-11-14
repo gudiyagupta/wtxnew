@@ -2,8 +2,6 @@ import { PAGE_TITLE } from '@wtx/helper';
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout';
 import { Metadata } from 'next';
 import SliderData from '../../../data/sliderData.json';
-import PublicHeader from 'apps/seller/components/public-header/public-header';
-import PublicFooter from 'apps/seller/components/public-footer/public-footer';
 
 export const metadata: Metadata = {
   title: `Why - ${PAGE_TITLE}`,
@@ -13,7 +11,6 @@ export const metadata: Metadata = {
 const Why = () => {
   return (
     <section>
-      <PublicHeader />
       <div className='why-header text-white'>
         <div className='pt-18 w-50 ps-18'>
           <h2 className='text-white'> Why sell on WorldTradeX</h2>
@@ -154,7 +151,6 @@ const Why = () => {
           </div>
         </div>
       </div>
-      <PublicFooter />
     </section>
   );
 }

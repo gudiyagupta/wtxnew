@@ -2,8 +2,6 @@ import { PAGE_TITLE } from '@wtx/helper';
 import SliderLayout from 'apps/seller/components/slider-layout/slider-layout';
 import { Metadata } from 'next';
 import VerifiedSupplierData from '../../../data/verifiedSupplierData.json';
-import PublicHeader from 'apps/seller/components/public-header/public-header';
-import PublicFooter from 'apps/seller/components/public-footer/public-footer';
 
 export const metadata: Metadata = {
     title: `Verified Supplier - ${PAGE_TITLE}`,
@@ -13,7 +11,6 @@ export const metadata: Metadata = {
 const VerifiedSupplier = () => {
     return (
         <section>
-            <PublicHeader />
             <div className='verified-supplier-banner'>
                 <div className='py-17 ps-18 ms-10'>
                     <button className='btn btn-white px-9'>Get Started</button>
@@ -236,7 +233,6 @@ const VerifiedSupplier = () => {
                     </div>
                 </div>
             </div>
-            <PublicFooter />
         </section>
     )
 }
