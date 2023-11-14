@@ -2,6 +2,8 @@ import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 import SliderLayout from '../components/slider-layout/slider-layout';
 import SliderData from '../data/sliderData.json';
+import PublicHeader from '../components/public-header/public-header';
+import PublicFooter from '../components/public-footer/public-footer';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 export default async function Index() {
   return (
     <section>
+      <PublicHeader />
       <div className='bg-light'>
         <div className='pt-4 pb-5'>
           <section className='container'>
@@ -158,6 +161,7 @@ export default async function Index() {
             </h1>
           </div>
         </Modal> */}
+      <PublicFooter />
     </section>
   );
 }
