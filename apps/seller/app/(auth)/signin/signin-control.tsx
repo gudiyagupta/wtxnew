@@ -31,7 +31,7 @@ export default function SignInControl() {
         if (allSellers?.data?.sellerUsersByUserId?.items?.length) {
           localStorage.setItem('all_sellers', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items))
           localStorage.setItem('present_seller', JSON.stringify(allSellers?.data?.sellerUsersByUserId?.items[0]))
-          window.location.href = '/dashboard'
+          window.location.href = '/app/dashboard'
         }
         else {
           console.log('hello logout')
