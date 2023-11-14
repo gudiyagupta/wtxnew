@@ -1,14 +1,13 @@
 'use client'
-import AdminLayout from "apps/seller/components/admin-layout/admin-layout"
-import { useEffect, useState } from "react"
-import { useGlobalContext } from "../../context/store"
-import { API } from "aws-amplify";
+
 import { GraphQLQuery } from "@aws-amplify/api";
+import { API } from "aws-amplify";
+import { useEffect, useState } from "react";
 import { Modal } from 'react-bootstrap';
 import StarRatings from 'react-star-ratings';
-import AdminPageHeader from './../../../../../libs/shared/ui/src/lib/admin-page-header/admin-page-header';
+import { useGlobalContext } from "../../context/store";
 
-const ReviewPageLayout = () => {
+const ReviewList = () => {
     const { presentSeller } = useGlobalContext()
 
     const [modal, showModal] = useState<boolean>(false)
@@ -74,9 +73,7 @@ const ReviewPageLayout = () => {
     }
 
     return (
-        <AdminLayout>
-            <AdminPageHeader name='Ratings & Reviews' />
-
+        <>
             <div className={'container p-0 m-0'}>
                 <div className="row ">
                     <div className="col-xl-12 col-12 mb-5">
@@ -163,11 +160,11 @@ const ReviewPageLayout = () => {
                     </button>
                 </Modal.Footer>
             </Modal>
-        </AdminLayout>
+        </>
     )
 }
 
-export default ReviewPageLayout
+export default ReviewList
 
 const customSearchProducts = /* GraphQL */ `
   query SearchProducts(

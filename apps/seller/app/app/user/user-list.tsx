@@ -1,16 +1,14 @@
 
 'use client'
-import { useState, useEffect } from "react"
-import { API } from 'aws-amplify';
+
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useGlobalContext } from "../../context/store";
-import AdminLayout from "apps/seller/components/admin-layout/admin-layout";
-import { isOwner, isEditor, isViewer } from "@wtx/helper";
+import { isEditor, isOwner } from "@wtx/helper";
 import { Spinner } from "@wtx/shared/ui";
+import { API } from 'aws-amplify';
+import { useEffect, useState } from "react";
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from "react-hot-toast";
-
-
+import { useGlobalContext } from "../../context/store";
 
 type SellerUserStateProp = {
     id: string | null
@@ -27,7 +25,6 @@ type SellerUserStateProp = {
         deleted: boolean | null
     }
 }[]
-
 
 interface SellerUsersBySellerIdProps {
     sellerUsersBySellerId: {
@@ -66,9 +63,7 @@ type SellerProps = {
     }
 }
 
-
-
-const UserController = () => {
+const UserList = () => {
     const { presentSeller, allSellers } = useGlobalContext();
     const [spinner, setSpinner] = useState(true)
     const [sellerUser, setSellerUser] = useState<SellerUserStateProp>()
@@ -127,15 +122,12 @@ const UserController = () => {
 
 
     return (
-        <AdminLayout>
+        <>
             <div className={'container p-0 m-0'}>
                 <div className={'container'}>
                     <div className="row mb-8">
                         <div className="col-md-12">
                             <div className="d-md-flex justify-content-between align-items-center">
-                                <div>
-                                    <h2>Users</h2>
-                                </div>
                                 <div>
                                     <a className={`btn btn-dark`} href={'/users/invite'}>
                                         Invite User
@@ -150,30 +142,7 @@ const UserController = () => {
                         <div className="col-xl-12 col-12 mb-5">
                             <div className="card h-100 card-lg">
                                 <div className="px-6 py-6 ">
-                                    {/* <div className="d-flex justify-content-between" role="search">
-          <div className="col-lg-4 col-md-6 col-12 mb-2 mb-lg-0">
-            <input className="form-control" type="search" placeholder='Search User By Name' aria-label="Search" value={search} onChange={(e) => { handleSearch(e) }} />
-          </div>
-          <div className='dropdown'>
-            <a className='dropdown-ellipses' role='button' data-bs-toggle='dropdown' aria-haspopup='true' aria-expanded='true'>
-              <button className='btn btn-gray border dropdown-toggle'>{filter ? <>Status: {filter}</> : <>Select Status</>}</button>
-            </a>
-            <div className='dropdown-menu' aria-labelledby='dropdownMenuLink'>
-              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'OWNER', null, true); setFilter('OWNER') }}>
-                Owner
-              </div>
-              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'EDITOR', null, true); setFilter('EDITOR') }}>
-                Editor
-              </div>
-              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, 'VIEWER', null, true); setFilter('VIEWER') }}>
-                Viewer
-              </div>
-              <div className='dropdown-item cursor-pointer' onClick={() => { handelSearchFilter(search, '', null, true); setFilter('') }}>
-                Clear Filter
-              </div>
-            </div>
-          </div>
-        </div> */}
+
                                 </div>
                                 <div className="card-body p-0">
                                     <div className="table-responsive">
@@ -228,10 +197,11 @@ const UserController = () => {
                 </form>
             </Modal>
             <Toaster />
-        </AdminLayout>
+        </>
     )
 }
-export default UserController
+
+export default UserList
 
 
 const customSellerUsersBySellerId = /* GraphQL */ `

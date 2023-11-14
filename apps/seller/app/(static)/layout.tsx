@@ -3,10 +3,10 @@ import PublicHeader from 'apps/seller/components/public-header/public-header';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <>
+        <main>
             <PublicHeader />
             {children}
             <PublicFooter />
-        </>
+        </main>
     );
 }

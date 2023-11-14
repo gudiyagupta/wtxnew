@@ -1,5 +1,6 @@
 /* eslint-disable */
 "use client"
+
 import { GraphQLQuery } from '@aws-amplify/api';
 import TableHeader from 'apps/admin/components/table-header/table-header';
 import { API, Amplify } from 'aws-amplify';
@@ -46,7 +47,7 @@ interface SearchOrdersQuery {
   searchOrders?: {
     items: Array<Orders>,
     total?: number
-    nextToken:String|null,
+    nextToken: String | null,
   } | null,
 };
 
@@ -73,7 +74,7 @@ interface OrdersProps { }
 function OrderList(props: OrdersProps) {
 
   const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At'];
-  const options = ["All", "Open", "Ready for pickup", "In transit", "Delivered", "Closed", "Cancelled","Returned"]
+  const options = ["All", "Open", "Ready for pickup", "In transit", "Delivered", "Closed", "Cancelled", "Returned"]
 
   const [orders, setOrders] = useState<Array<Orders>>()
   const [totalOrders, setTotalOrders] = useState<number>(0)
@@ -91,8 +92,8 @@ function OrderList(props: OrdersProps) {
   useEffect(() => {
     fetchOrders()
   }, [from, searchParam, selectFilter]);
-    
- 
+
+
 
   const fetchOrders = async () => {
     setIsLoading(true);
@@ -151,7 +152,7 @@ function OrderList(props: OrdersProps) {
   const numberOfOrders = async (token: string | null) => {
     const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
       query: searchOrders,
-      variables: { limit: 1000, nextToken: token,  }
+      variables: { limit: 1000, nextToken: token, }
     })
     return { count: res?.data?.searchOrders?.items?.length, nextToken: res?.data?.searchOrders?.nextToken };
   }
@@ -184,68 +185,68 @@ function OrderList(props: OrdersProps) {
   }
 
   return (
-        <div className="row ">
-          <div className="col-xl-12 col-12 mb-5">
-            {/* card */}
-            <div className="card h-100 card-lg">
-              <TableHeader statusOptions={options} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
-              {/* card body */}
-              {isLoading ?
-                (
-                  <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-                    <div className="spinner-border primary" role="status">
-                    </div>
-                  </div>
-                ) :
-                (<div className="card-body p-0">
-                  <div className="table-responsive">
-                    <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                      <thead className="bg-light">
-                        <tr>
-                          {column.map((column) => (
-                            <th key={column}>
-                              {column}
-                            </th>))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {
-                          orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
-                            <tr key={order.code} onClick={()=>window.location.href = `/orders/${order?.id}`} style={{cursor:"pointer"}}>
-                              <td><a href={`/orders/${order?.id}`} className="text-reset">{order.code}</a></td>
-                              <td>{order.buyer?.name}</td>
-                              <td>
-                                <span className={`${orderStatusBadge[order.orderStatus].orderCSS}`}>{orderStatusBadge[order.orderStatus].name}</span>
-                              </td>
-                              <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
-                              <td>{order.orderDate}</td>
-                            </tr>
-                          ))
-                          :
-                          <tr>
-                          <td>No data avialable</td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
-                </div>)
-
-              }
-              <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                <span>Showing {from + 1} to {from + limit} of {count} entries</span>
-                {(orders && orders?.length > 10) && (
-                  <nav className="mt-2 mt-md-0">
-                  <ul className="pagination mb-0 ">
-                    <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                    <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                  </ul>
-                </nav>
-                  )}
+    <div className="row ">
+      <div className="col-xl-12 col-12 mb-5">
+        {/* card */}
+        <div className="card h-100 card-lg">
+          <TableHeader statusOptions={options} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+          {/* card body */}
+          {isLoading ?
+            (
+              <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                <div className="spinner-border primary" role="status">
+                </div>
               </div>
-            </div>
+            ) :
+            (<div className="card-body p-0">
+              <div className="table-responsive">
+                <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                  <thead className="bg-light">
+                    <tr>
+                      {column.map((column) => (
+                        <th key={column}>
+                          {column}
+                        </th>))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {
+                      orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
+                        <tr key={order.code} onClick={() => window.location.href = `/orders/${order?.id}`} style={{ cursor: "pointer" }}>
+                          <td><a href={`/orders/${order?.id}`} className="text-reset">{order.code}</a></td>
+                          <td>{order.buyer?.name}</td>
+                          <td>
+                            <span className={`${orderStatusBadge[order.orderStatus].orderCSS}`}>{orderStatusBadge[order.orderStatus].name}</span>
+                          </td>
+                          <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
+                          <td>{order.orderDate}</td>
+                        </tr>
+                      ))
+                        :
+                        <tr>
+                          <td>No data avialable</td>
+                        </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>)
+
+          }
+          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+            <span>Showing {from + 1} to {from + limit} of {count} entries</span>
+            {(orders && orders?.length > 10) && (
+              <nav className="mt-2 mt-md-0">
+                <ul className="pagination mb-0 ">
+                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                </ul>
+              </nav>
+            )}
           </div>
         </div>
+      </div>
+    </div>
   );
 }
 

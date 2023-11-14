@@ -7,7 +7,7 @@ export interface AdminPageHeaderProps {
 
 export function AdminPageHeader(props: AdminPageHeaderProps) {
   return (
-    <div className="row mb-8">
+    <div className="row mb-3">
       <div className="col-md-12">
         <div className="d-md-flex justify-content-between align-items-center">
           <div>
