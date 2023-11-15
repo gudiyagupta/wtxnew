@@ -114,7 +114,7 @@ function CartPage() {
                                                                         onClick={() => handleDecrement(index)}
                                                                     />
                                                                     <input
-                                                                        className="quantity-field form-control-sm form-input"
+                                                                        className="quantity-field form-control-sm form-input mx-2"
                                                                         type="number"
                                                                         value={cart.quantity}
                                                                         readOnly

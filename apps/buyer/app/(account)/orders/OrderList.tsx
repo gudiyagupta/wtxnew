@@ -94,6 +94,22 @@ function OrderList() {
 const [orders, setOrders] = useState<any[]>([])
 const [spinner, setSpinner] = useState(false)
 
+// useEffect(() =>{
+//   fetchOrders()
+// }, [])
+
+// const fetchOrders = async () =>{
+//   setSpinner(true)
+//    try {
+//     const response = await API.graphql<any>({
+//       query: searchOrders,
+//     });
+//     setSpinner(false)
+//     setOrders(response?.data?.searchOrders?.items)
+//    } catch (error) {
+//     console.log(error);
+//    }
+// }
 
   useEffect(() => {
     try {
@@ -106,6 +122,8 @@ const [spinner, setSpinner] = useState(false)
                 userId: user?.attributes?.sub,
               }
             })
+  
+    
             if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
               let sort = { field: 'createdAt', direction: 'desc' }
               const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };

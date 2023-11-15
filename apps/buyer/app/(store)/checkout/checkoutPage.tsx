@@ -676,7 +676,7 @@ const CheckoutPage = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="col-12 col-md-12 offset-lg-1 col-lg-4">
+                    <div className="col-12 col-md-12 col-lg-5">
                         <div className="mt-4 mt-lg-0">
                             <div className="card shadow-sm">
                                 <h5 className="px-6 py-4 bg-transparent mb-0">Order Details</h5>

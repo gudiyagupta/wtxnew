@@ -167,7 +167,7 @@ const Counter = (props: CounterProps) => {
                         onClick={handleDecrement}
                     />
                     <input
-                        className="quantity-field form-control-sm form-input"
+                        className="quantity-field form-control-sm form-input mx-2"
                         type="number"
                         value={count}
                         readOnly
