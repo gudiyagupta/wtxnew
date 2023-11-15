@@ -31,11 +31,11 @@ type Props = {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const id = params.id
+  const id = params?.id
   const order = await getOrderById(id)
 
   return {
-    title: `WorldTradeX - ${order.id?.split('-'[0])}`,
+    title: `WorldTradeX - ${order?.id?.split('-'[0])}`,
   }
 }
 

@@ -9,6 +9,8 @@ import {Elements} from '@stripe/react-stripe-js';
 import {loadStripe} from '@stripe/stripe-js';
 import {PaymentElement} from '@stripe/react-stripe-js';
 import CheckoutForm from './CheckoutForm';
+import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
 
 const buyerUsersByUserId = /* GraphQL */ `query BuyerUsersByUserId(
     $userId: ID!
@@ -215,9 +217,6 @@ const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
   }
   `
 
-
-
-
 type buyerUsersByUserIdProps = {
     id: string;
     buyerId: string;
@@ -254,43 +253,6 @@ const initialState = {
 const getCart = /* GraphQL */ `query GetCart($id: ID!) {
     getCart(id: $id) {
       id
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        age
-        gender
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      items
-      subTotal
-      taxTotal
-      deliveryTotal
-      total
-      pickupAddress
-      billingAddress
-      deliveryAddress
-      lock
-      createdAt
-      updatedAt
-      cartBuyerId
       __typename
     }
   }
@@ -348,19 +310,18 @@ const getCart = /* GraphQL */ `query GetCart($id: ID!) {
 const stripePromise = loadStripe('pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF');
 
 const CheckoutPage = () => {
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(false);
     const { user } = useGlobalContext();
     const [buyerUserId, setBuyerUserId] = useState<string | undefined>(undefined);
     const [buyerAddress, setBuyerAddress] = useState<any>([]);
     const [deliveryAddress, setDeliveryAddress] = useState(initialState);
-    const [deliveryInstructions, setDeliveryInstructions] = useState("")
     const [selectedAddress, setSelectedAddress] = useState<any>(null);
     const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
-    const [method, setMethod] = useState<any>()
+    const [method, setMethod] = useState<any>();
     const [stripeSecret, setStripeSecret] = useState<any>('');
+    const [processLoading, setProcessLoading] = useState(false);
+    const [buyerCartItemsId, setBuyerCartItemsId] = useState<any>(null);
 
-    console.log(stripeSecret, "stripeSecret");
-    
     
 
     const areObjectsEqual = (obj1: any, obj2: any) => {
@@ -428,7 +389,6 @@ const CheckoutPage = () => {
         }
     }
 
-
     const getBuyUser = async () => {
         try {
             setLoading(true)
@@ -456,8 +416,6 @@ const CheckoutPage = () => {
         setDeliveryAddress({ ...deliveryAddress, [name]: value })
     }
 
-
-
     const upateDeliveryAddress = async (deliveryAddress: any) => {
         try {
             if (buyerUserId) {
@@ -472,6 +430,7 @@ const CheckoutPage = () => {
                     query: updateBuyer,
                     variables: { input: { address: JSON.stringify(existingAddressArray), id: buyerUserId } },
                 });
+                toast.success("Address added")
             } else {
                 console.error("buyerUserId is null or undefined");
             }
@@ -507,90 +466,87 @@ const CheckoutPage = () => {
     }
 
 
-   
-    // createcartcheckout  
-    const createCartCheckout = async () =>{
-        const data = {
-            billingAddress: JSON.stringify(selectedAddress),
-            cartBuyerId: buyerUserId,
-            deliveryAddress: JSON.stringify(selectedAddress),
-            pickupAddress: JSON.stringify(selectedAddress),
-            deliveryTotal: totalAmount,
-            items: JSON.stringify(cartItems),
-            subTotal: totalAmount,
-            taxTotal: 0,
-            total: totalAmount,
-            id: buyerUserId
+    useEffect(() =>{
+        if(buyerUserId){
+            getCartItemsList();
         }
-        try {
-            await API.graphql<any>({ 
-                query: createCart, 
-                variables: { input: data }
-              });
-        } catch (error) {
+    }, [])
+
+    const getCartItemsList = async () =>{
+           try {
+             const response = await API.graphql<any>({
+                query: getCart,
+                variables: { id: buyerUserId }
+              }); 
+              setBuyerCartItemsId(response?.data?.getCart?.id)
+           } catch (error) {
             console.log(error);
-        }
+           }
     }
 
-    console.log(JSON.stringify(cartItems), "cartItems");
+
     
-
-    // updateCartCheckout  
-    // const updateCartCheckout = async () =>{
-    //     const data = {
-    //         billingAddress: JSON.stringify(selectedAddress),
-    //         cartBuyerId: buyerUserId,
-    //         deliveryAddress: JSON.stringify(selectedAddress),
-    //         pickupAddress: JSON.stringify(selectedAddress),
-    //         deliveryTotal: totalAmount,
-    //         items: JSON.stringify(cartItems),
-    //         subTotal: totalAmount,
-    //         taxTotal: 0,
-    //         total: totalAmount,
-    //         id: buyerUserId
-    //     }
-    //     try {
-    //         await API.graphql<any>({ 
-    //             query: updateCart, 
-    //             variables: { input: data }
-    //           });
-    //     } catch (error) {
-    //         console.log(error);
-    //     }
-    // }
-
-
 
     // processcart 
     const ProcessCartCheckout = async () =>{
+        setProcessLoading(true)
         try {
             const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub }));                     
             const stripeResponse = JSON.parse(response?.data?.processCart) 
             setStripeSecret(stripeResponse?.body);
+            setProcessLoading(false)
         } catch (error) {
+            setProcessLoading(false)
             console.log(error);
         }
     }    
     
-    
-   
-    const handlePayment = async (e:any) =>{
-        e.preventDefault()
-
-        if(method === "PAYPAL"){
-            alert("Pay With Paypal")
+    const handlePayment = async (e: any) => {
+        e.preventDefault();
+      
+        if (method === "PAYPAL") {
+          alert("Pay With Paypal");
         }
-
-        if(method === "CARD"){
-            toast.success("Make Your Payment")
-            await createCartCheckout()
-            // await updateCartCheckout()
-            await ProcessCartCheckout()
+      
+        if (method === "CARD") {
+          toast.success("Make Your Payment");
+      
+          try {
+            const data = {
+              billingAddress: JSON.stringify(selectedAddress),
+              cartBuyerId: buyerUserId,
+              deliveryAddress: JSON.stringify(selectedAddress),
+              pickupAddress: JSON.stringify(selectedAddress),
+              deliveryTotal: totalAmount,
+              items: JSON.stringify(cartItems),
+              subTotal: totalAmount,
+              taxTotal: 0,
+              total: totalAmount,
+              id: buyerUserId
+            };
+      
+            const cartOperation = buyerCartItemsId && buyerCartItemsId === buyerUserId
+              ? createCart
+              : updateCart;
+      
+            await API.graphql<any>({
+              query: cartOperation,
+              variables: { input: data }
+            });
+      
+            await ProcessCartCheckout();
+          } catch (error) {
+            console.log(error);
+          }
         }
-    }
+      };
+      
 
 
- 
+    const [show, setShow] = useState(false);
+
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
 
 
     return (
@@ -615,7 +571,7 @@ const CheckoutPage = () => {
                                     <a href="#" className="fs-5 text-inherit text-primary h4 ">
                                         <i className="feather-icon icon-map-pin me-2 text-muted" />Add delivery address
                                     </a>
-                                    <button type="button" className="btn btn-outline-dark btn-sm" >Add a new address </button>
+                                    <button type="button" className="btn btn-outline-dark btn-sm" onClick={handleShow}>Add a new address </button>
                                 </div>
 
                                 <div id="flush-collapseOne">
@@ -623,7 +579,7 @@ const CheckoutPage = () => {
                                         <div className="row">
                                             {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
                                                 return (
-                                                    <div className={`col-lg-6 col-12 mb-4`}>
+                                                    <div className={`col-lg-6 col-12 mb-4`} key={index}>
                                                         <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
                                                             <div className="form-check mb-4">
                                                                 <input className="form-check-input" type="radio" name="flexRadioDefault" defaultChecked id={`addressRadio${index}`}
@@ -648,55 +604,52 @@ const CheckoutPage = () => {
                                                 )
                                             })}
                                         </div>
-
                                     </div>
                                 </div>
 
-                                <div>
-                                    {/* Modal */}
-                                    <div className="modal fade" id="exampleModalCenter" tabIndex={-1} role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                                        <div className="modal-dialog modal-dialog-centered" role="document">
-                                            <div className="modal-content">
-                                                <div className="modal-header">
-                                                    <h5 className="modal-title" id="exampleModalCenterTitle">Add Delivery Address</h5>
-                                                    <button type="button" className="btn-close btn-dark" data-bs-dismiss="modal" aria-label="Close">
-                                                    </button>
-                                                </div>
-                                                <div className="modal-body">
-                                                    <div className="row g-3">
 
-                                                        <form onSubmit={handleSubmit}>
-                                                            <div className="col-12 mb-3">
-                                                                <LocationSearch onChange={handleChange} value={deliveryAddress.location} deliveryAddress={deliveryAddress} setDeliveryAddress={setDeliveryAddress} />
-                                                            </div>
-                                                            <div className="col-12 mb-3">
-                                                                <input type="text" className="form-control" required placeholder="Address Label" name="label" value={deliveryAddress.label} onChange={handleChange} />
-                                                            </div>
-                                                            <div className="col-12 mb-3">
-                                                                <input type="text" className="form-control" required placeholder="Address Line 1" name="address_line1" value={deliveryAddress.address_line1} onChange={handleChange} />
-                                                            </div>
-                                                            <div className="col-12 mb-3">
-                                                                <input type="text" className="form-control" required placeholder="Address Line 2" name="address_line2" value={deliveryAddress.address_line2} onChange={handleChange} />
-                                                            </div>
-                                                            <div className="col-12 mb-3">
-                                                                <input type="text" className="form-control" required placeholder="City" name="city" value={deliveryAddress.city} onChange={handleChange} />
-                                                            </div>
-                                                            <div className="col-12 mb-3">
-                                                                <input type="text" className="form-control" required placeholder="State" name="state" value={deliveryAddress.state} onChange={handleChange} />
-                                                            </div>
-                                                            <div className="col-12 mb-3">
-                                                                <input type="text" className="form-control" required placeholder="Zip Code" name="postal_code" value={deliveryAddress.postal_code} onChange={handleChange} />
-                                                            </div>
-                                                            <div className="col-12 mb-3 text-end">
-                                                                <button className="btn btn-dark" type="submit" disabled={loading}>  {loading ? "Saving..." : "Save Address"} </button>
-                                                            </div>
-                                                        </form>
-
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                            <div>
+                            <Modal show={show} onHide={handleClose}>
+                            <form onSubmit={handleSubmit}>
+                            <Modal.Header closeButton>
+                            <Modal.Title>
+                            <h5 className="modal-title" id="exampleModalCenterTitle">Add Delivery Address</h5>
+                            </Modal.Title>
+                            </Modal.Header>
+                            <Modal.Body>
+                            <div className="col-12 mb-3">
+                                <LocationSearch onChange={handleChange} value={deliveryAddress.location} deliveryAddress={deliveryAddress} setDeliveryAddress={setDeliveryAddress} />
+                            </div>
+                            <div className="col-12 mb-3">
+                                <input type="text" className="form-control" required placeholder="Address Label" name="label" value={deliveryAddress.label} onChange={handleChange} />
+                            </div>
+                            <div className="col-12 mb-3">
+                                <input type="text" className="form-control" required placeholder="Address Line 1" name="address_line1" value={deliveryAddress.address_line1} onChange={handleChange} />
+                            </div>
+                            <div className="col-12 mb-3">
+                                <input type="text" className="form-control" required placeholder="Address Line 2" name="address_line2" value={deliveryAddress.address_line2} onChange={handleChange} />
+                            </div>
+                            <div className="col-12 mb-3">
+                                <input type="text" className="form-control" required placeholder="City" name="city" value={deliveryAddress.city} onChange={handleChange} />
+                            </div>
+                            <div className="col-12 mb-3">
+                                <input type="text" className="form-control" required placeholder="State" name="state" value={deliveryAddress.state} onChange={handleChange} />
+                            </div>
+                            <div className="col-12 mb-3">
+                                <input type="text" className="form-control" required placeholder="Zip Code" name="postal_code" value={deliveryAddress.postal_code} onChange={handleChange} />
+                            </div>
+                            </Modal.Body>
+                            <Modal.Footer>
+                            <Button variant="secondary" onClick={handleClose}>
+                                Cancel
+                            </Button>
+                            <button className='btn btn-dark'  type="submit" onClick={handleClose} disabled={loading}>
+                                 {loading ? "Saving..." : "Save Address"}
+                            </button>
+                            </Modal.Footer>
+                          </form>
+                        </Modal>
+                                   
                                 </div>
 
                           
@@ -731,9 +684,7 @@ const CheckoutPage = () => {
                                                 </div>
                                             </div>
                                             <div className="mt-5 d-flex justify-content-end">
-                                                <a href="#" className="btn btn-outline-gray-400 text-muted collapsed" data-bs-toggle="collapse" 
-                                                data-bs-target="#flush-collapseThree" aria-expanded="false" aria-controls="flush-collapseThree">Prev</a>
-                                                <button type='submit' className="btn btn-dark ms-2">Place Order</button>
+                                                <button type='submit' className="btn btn-dark ms-2" disabled={processLoading}> {processLoading ? 'Loading...' : 'Place Order'} </button>
                                             </div>
                                         </form>
                                     </div>

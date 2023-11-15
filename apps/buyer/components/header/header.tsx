@@ -2,7 +2,6 @@ import AuthControl from '../auth-control/auth-control';
 import HeaderCartCounter from './headerCartCounter';
 
 function Header() {
-
   return (
     <div>
       <div className="border-bottom">
