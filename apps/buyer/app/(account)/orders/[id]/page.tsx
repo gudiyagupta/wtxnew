@@ -13,7 +13,7 @@ interface getBuyerByUserProps {
 }
 
 async function getOrderById(id: string) {
-  const res: any  = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+  const res: any = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
     query: getOrder,
     variables: {
       id: id,
@@ -88,24 +88,24 @@ export default async function Id({ params }: Props) {
                 <div className="mb-6">
                   <h6>Seller Details</h6>
                   <p className="mb-1 lh-lg">{orderData?.seller?.name}<br />
-                  {orderData?.seller?.email}<br />
-                  {orderData?.seller?.phone}</p>
+                    {orderData?.seller?.email}<br />
+                    {orderData?.seller?.phone}</p>
                   {/* <a href="#">View Profile</a> */}
                 </div>
               </div>
               <div className="col-lg-3 col-md-3 col-12">
                 <div className="mb-6">
                   <h6>Shipping Address</h6>
-                  <h6>{orderData?.deliveryAddress && 
+                  <h6>{orderData?.deliveryAddress &&
                     `${JSON.parse(orderData?.deliveryAddress)?.label}
                     `}</h6>
                   <p className="mb-1 lh-lg">
-                    {orderData?.deliveryAddress && 
-                    `${JSON.parse(orderData?.deliveryAddress)?.address_line1 && JSON.parse(orderData?.deliveryAddress)?.address_line1},
-                    ${JSON.parse(orderData?.deliveryAddress)?.address_line2 && JSON.parse(orderData?.deliveryAddress)?.address_line2 },
-                    ${JSON.parse(orderData?.deliveryAddress)?.city && JSON.parse(orderData?.deliveryAddress)?.city },
-                    ${JSON.parse(orderData?.deliveryAddress)?.state && JSON.parse(orderData?.deliveryAddress)?.state },
-                    ${JSON.parse(orderData?.deliveryAddress)?.postal_code && JSON.parse(orderData?.deliveryAddress)?.postal_code }
+                    {orderData?.deliveryAddress &&
+                      `${JSON.parse(orderData?.deliveryAddress)?.address_line1 && JSON.parse(orderData?.deliveryAddress)?.address_line1},
+                    ${JSON.parse(orderData?.deliveryAddress)?.address_line2 && JSON.parse(orderData?.deliveryAddress)?.address_line2},
+                    ${JSON.parse(orderData?.deliveryAddress)?.city && JSON.parse(orderData?.deliveryAddress)?.city},
+                    ${JSON.parse(orderData?.deliveryAddress)?.state && JSON.parse(orderData?.deliveryAddress)?.state},
+                    ${JSON.parse(orderData?.deliveryAddress)?.postal_code && JSON.parse(orderData?.deliveryAddress)?.postal_code}
                     `}
                   </p>
                 </div>
@@ -114,12 +114,12 @@ export default async function Id({ params }: Props) {
                 <div className="mb-6">
                   <h6>Billing Address</h6>
                   <p className="mb-1 lh-lg">
-                    {orderData?.seller?.address && 
-                    `${JSON.parse(orderData?.seller?.address)?.address_line1 ? JSON.parse(orderData?.seller?.address)?.address_line1 : ''}
+                    {orderData?.seller?.address &&
+                      `${JSON.parse(orderData?.seller?.address)?.address_line1 ? JSON.parse(orderData?.seller?.address)?.address_line1 : ''}
                     ${JSON.parse(orderData?.seller?.address)?.address_line2 ? JSON.parse(orderData?.seller?.address)?.address_line2 : ''}
-                    ${JSON.parse(orderData?.seller?.address)?.city ? JSON.parse(orderData?.seller?.address)?.city : '' }
-                    ${JSON.parse(orderData?.seller?.address)?.state ? JSON.parse(orderData?.seller?.address)?.state : '' }
-                    ${JSON.parse(orderData?.seller?.address)?.postal_code ? JSON.parse(orderData?.seller?.address)?.postal_code : '' }
+                    ${JSON.parse(orderData?.seller?.address)?.city ? JSON.parse(orderData?.seller?.address)?.city : ''}
+                    ${JSON.parse(orderData?.seller?.address)?.state ? JSON.parse(orderData?.seller?.address)?.state : ''}
+                    ${JSON.parse(orderData?.seller?.address)?.postal_code ? JSON.parse(orderData?.seller?.address)?.postal_code : ''}
                     `}
                   </p>
                 </div>
@@ -154,30 +154,30 @@ export default async function Id({ params }: Props) {
                 {/* tbody */}
                 <tbody>
                   {orderData?.items && JSON.parse(orderData?.items)?.map((item: any) => (
-                  <tr>
-                  <td>
-                      <a href="#" className="text-inherit">
-                        <div className="d-flex align-items-center">
-                          <div>
-                            <img src={item?.thumbnail} className="icon-shape icon-lg" />
+                    <tr>
+                      <td>
+                        <a href="#" className="text-inherit">
+                          <div className="d-flex align-items-center">
+                            <div>
+                              <img src={item?.thumbnail} className="icon-shape icon-lg" />
+                            </div>
+                            <div className="ms-lg-4 mt-2 mt-lg-0">
+                              <h5 className="mb-0 h6">
+                                {item?.name}
+                              </h5>
+                            </div>
                           </div>
-                          <div className="ms-lg-4 mt-2 mt-lg-0">
-                            <h5 className="mb-0 h6">
-                              {item?.name}
-                            </h5>
-                          </div>
-                        </div>
-                      </a>
-                    </td>
-                    <td><span className="text-body">${item?.price}</span></td>
-                    <td>{item?.quantity}</td>
-                    <td>${item?.price * item?.quantity}</td>
-                    {/* <td>
+                        </a>
+                      </td>
+                      <td><span className="text-body">${item?.price}</span></td>
+                      <td>{item?.quantity}</td>
+                      <td>${item?.price * item?.quantity}</td>
+                      {/* <td>
                       <a href="#" className="btn btn-dark">Review Product</a>
                     </td> */}
-                  </tr>
+                    </tr>
                   ))}
-                
+
                   <tr>
                     <td className="border-bottom-0 pb-0" />
                     <td className="border-bottom-0 pb-0" />
@@ -220,7 +220,6 @@ export default async function Id({ params }: Props) {
           </div>
         </div>
       </div>
-
     </div>
   );
 }

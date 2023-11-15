@@ -174,8 +174,8 @@ const [spinner, setSpinner] = useState(false)
             </thead>
             <tbody>
               {/* Table body */}
-              { orders?.length ? orders?.map((item: any) => (
-              <tr>
+              { orders?.length ? orders?.map((item: any, index) => (
+              <tr key={index}>
                 <td className="align-middle border-top-0">
                   <a href={`/orders/${item?.id}`} className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
                 </td>
