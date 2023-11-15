@@ -1,12 +1,11 @@
 'use client'
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
-import { API, Amplify } from 'aws-amplify';
+import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from "react";
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
-import awsExports from 'src/aws-exports';
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -198,7 +197,6 @@ export default function OrderDetails({params}:any) {
 
   
   useEffect(() => {
-    Amplify.configure(awsExports);
     if (id) {
       fetchOrder();
     }

@@ -3,10 +3,9 @@
 
 import { GraphQLQuery } from '@aws-amplify/api';
 import TableHeader from 'apps/admin/components/table-header/table-header';
-import { API, Amplify } from 'aws-amplify';
+import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from "react";
-import awsExports from "../../../../../src/aws-exports";
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -84,8 +83,8 @@ function OrderList(props: OrdersProps) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState(null);
   const [count, setCount] = useState<number | null>(null);
+  
   useEffect(() => {
-    Amplify.configure(awsExports);
     fetchOrders()
   }, [])
 

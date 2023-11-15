@@ -13,9 +13,9 @@ export function PublicHeader() {
                 </a>
                 <div className='d-flex align-items-center lh-1 gap-2'>
                   <div className='d-flex align-items-center gap-3'>
-                    <a className='cursor-pointer' href='/signin'>Sign In</a>
+                    <a className='cursor-pointer' href='/login'>Sign In</a>
                     <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
-                    <a className='btn btn-dark btn-radius' type='submit' href='/signup'>Start Selling</a>
+                    <a className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</a>
                   </div>
                   <button className='navbar-toggler collapsed' type='button' data-bs-toggle='offcanvas' data-bs-target='#navbar-default' aria-controls='navbar-default' aria-label='Toggle navigation'>
                     <svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='currentColor' className='bi bi-text-indent-left text-dark' viewBox='0 0 16 16'>
@@ -84,9 +84,8 @@ export function PublicHeader() {
           </nav>
           <div className='me-4 d-none d-xl-block d-lg-block'>
             <div className='d-flex align-items-center gap-3 pe-3'>
-              <a className='text-dark cursor-pointer' href='/signin'>Sign In</a>
-              <a className='btn btn-dark btn-radius' type='submit' href='/signup'>Start Selling</a>
-              <button type='button' className='btn btn-outline-dark btn-padding'>Upgrade</button>
+              <a className='text-dark cursor-pointer' href='/login'>Sign In</a>
+              <a className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</a>
             </div>
           </div>
         </div>

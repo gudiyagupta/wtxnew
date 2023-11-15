@@ -17,7 +17,7 @@ const AdminController = () => {
     const user = await Auth.currentAuthenticatedUser()
     if (!user?.attributes?.sub) {
           toast.warning('user not authorised')
-          window.location.href = '/signin'
+          window.location.href = '/login'
     }
   }
 

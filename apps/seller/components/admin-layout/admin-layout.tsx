@@ -1,19 +1,12 @@
 import AdminController from './admin-controller';
 import SellerController from './seller-controller';
-import { Amplify } from 'aws-amplify';
-import awsExports from 'src/aws-exports';
 
 export interface AdminLayoutProps {
   children: React.ReactNode;
   type?: 'auth'
 }
 
-awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
-awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200';
-
 export function AdminLayout(props: AdminLayoutProps) {
-  Amplify.configure(awsExports);
   return (
     <div>
       {props?.type !== 'auth' ?

@@ -9,9 +9,8 @@ export function Spinner(props: SpinnerProps) {
     return (
 
         props?.show ?
-            <div className="d-flex justify-content-center align-items-lg-center">
-                <div className="spinner-border primary" role="status">
-                </div>
+            <div className='d-flex justify-content-center align-items-lg-center'>
+                <div className='spinner-border primary' role='status'></div>
             </div> : props?.children
 
     )
