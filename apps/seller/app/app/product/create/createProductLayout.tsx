@@ -1,10 +1,8 @@
 'use client'
-import AdminLayout from "apps/seller/components/admin-layout/admin-layout"
-import { useEffect, useState } from "react"
-import { API, Storage } from 'aws-amplify';
+
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useGlobalContext } from "apps/seller/app/context/store";
-import { urlToHttpOptions } from "url";
+import { API, Storage } from 'aws-amplify';
+import { useEffect, useState } from "react";
 
 interface categoriesProps {
   searchProductCategories: {
@@ -40,7 +38,6 @@ interface createProductProps {
 }
 
 const CreateProductLayout = () => {
-  const { presentSeller } = useGlobalContext();
   const [category, setCategory] = useState<any>()
   const [subCategory, setSubCategory] = useState<any>()
   const [allAttributes, setAllAttributes] = useState<any>([])
@@ -213,7 +210,7 @@ const CreateProductLayout = () => {
             name: formData?.productName,
             productCategoryId: formData?.category,
             productSubCategoryId: formData?.subcategory,
-            sellerId: presentSeller?.sellerId,
+            // sellerId: presentSeller?.sellerId,
             taxExempt: formData?.taxExempt === 'no' ? false : true,
             unitPrice: Number(formData?.discountedPrice),
             unitType: formData?.unitType,
@@ -252,7 +249,7 @@ const CreateProductLayout = () => {
 
 
   return (
-    <AdminLayout>
+    <>
       <div className="row mb-8">
         <div className="col-md-12">
           <div className="d-md-flex justify-content-between align-items-center">
@@ -535,7 +532,7 @@ const CreateProductLayout = () => {
         </div>
         <button className="btn btn-dark">Add Product</button>
       </form>
-    </AdminLayout>
+    </>
   )
 }
 

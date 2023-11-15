@@ -1,9 +1,6 @@
 'use client'
-import { useGlobalContext } from '../../context/store';
 
 const DashboardControl = () => {
-    const { allSellers, presentSeller } = useGlobalContext();
-
     return (
         <section>
             <div className='card bg-light border-0 rounded-4' style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg)', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>

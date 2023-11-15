@@ -1,14 +1,9 @@
 'use client'
 
-import { GraphQLQuery } from "@aws-amplify/api";
-import { algolia, isOwner } from "@wtx/helper";
 import { Spinner } from "@wtx/shared/ui";
-import { API } from "aws-amplify";
 import { useEffect, useState } from "react";
-import { useGlobalContext } from "../../context/store";
 
 const ProductList = () => {
-    const { presentSeller, allSellers } = useGlobalContext();
     const [filterArr, setFilterArray] = useState<any>([])
     const [filter, setFilter] = useState<string>('')
     const [products, setProducts] = useState<any>()
@@ -20,9 +15,9 @@ const ProductList = () => {
         window.location.href = `/products/${productID}`
     };
 
-    useEffect(() => {
-        handleGetProducts(null, true)
-    }, [presentSeller])
+    // useEffect(() => {
+    //     handleGetProducts(null, true)
+    // }, [presentSeller])
 
     useEffect(() => {
         handleSearch()
@@ -36,24 +31,24 @@ const ProductList = () => {
     const handleGetProducts = async (token: string | null, prev: boolean) => {
         try {
             showSpinner(true)
-            if (presentSeller?.sellerId) {
-                let productsData = await API.graphql<GraphQLQuery<any>>({
-                    query: customSearchProducts,
-                    variables: {
-                        filter: { sellerId: { eq: presentSeller?.sellerId } },
-                        sort: { direction: 'desc', field: 'createdAt' },
-                        limit: 7,
-                        nextToken: token
-                    }
-                })
-                if (productsData?.data?.searchProducts?.items?.length) {
-                    if (productsData?.data?.searchProducts?.nextToken && prev) {
-                        let newProducts = productsData?.data?.searchProducts?.nextToken
-                        setNextArr((prev: string) => ([...prev, newProducts]))
-                    }
-                    setProducts(productsData?.data?.searchProducts?.items)
-                }
-            }
+            // if (presentSeller?.sellerId) {
+            //     let productsData = await API.graphql<GraphQLQuery<any>>({
+            //         query: customSearchProducts,
+            //         variables: {
+            //             filter: { sellerId: { eq: presentSeller?.sellerId } },
+            //             sort: { direction: 'desc', field: 'createdAt' },
+            //             limit: 7,
+            //             nextToken: token
+            //         }
+            //     })
+            //     if (productsData?.data?.searchProducts?.items?.length) {
+            //         if (productsData?.data?.searchProducts?.nextToken && prev) {
+            //             let newProducts = productsData?.data?.searchProducts?.nextToken
+            //             setNextArr((prev: string) => ([...prev, newProducts]))
+            //         }
+            //         setProducts(productsData?.data?.searchProducts?.items)
+            //     }
+            // }
         } catch (err) {
             console.log(err)
         } finally { showSpinner(false) }
@@ -96,75 +91,75 @@ const ProductList = () => {
     }
 
     const handelSearchFilter = async (search: string, status: string, token: string | null, prev: boolean) => {
-        if (status && search) {
-            try {
-                let searchData = await API.graphql<GraphQLQuery<any>>({
-                    query: customSearchProducts,
-                    variables: {
-                        filter: { sellerId: { eq: presentSeller?.id }, active: { eq: status === 'Active' ? true : false }, name: { matchPhrasePrefix: search } },
-                        sort: { direction: 'desc', field: 'createdAt' },
-                        limit: 7,
-                        nextToken: token
-                    }
-                })
-                if (searchData?.data?.searchProducts?.items?.length) {
-                    if (searchData?.data?.searchProducts?.nextToken && prev) {
-                        let newProducts = searchData?.data?.searchProducts?.nextToken
-                        setFilterArray((prev: string) => ([...prev, newProducts]))
-                    }
-                    setProducts(searchData?.data?.searchProducts?.items)
-                }
-            } catch (err) {
-                console.log(err)
-            }
-        } else if (status) {
-            try {
-                let searchData = await API.graphql<GraphQLQuery<any>>({
-                    query: customSearchProducts,
-                    variables: {
-                        filter: { sellerId: { eq: presentSeller?.id }, active: { eq: status === 'Active' ? true : false } },
-                        sort: { direction: 'desc', field: 'createdAt' },
-                        limit: 7,
-                        nextToken: token
-                    }
-                })
-                if (searchData?.data?.searchProducts?.items?.length) {
-                    if (searchData?.data?.searchProducts?.nextToken && prev) {
-                        let newProducts = searchData?.data?.searchProducts?.nextToken
-                        setFilterArray((prev: string) => ([...prev, newProducts]))
-                    }
-                    setProducts(searchData?.data?.searchProducts?.items)
-                }
-            } catch (err) {
-                console.log(err)
-            }
-        }
-        else {
-            setSearch('')
-            handleGetProducts(nextArr[nextArr.length - 2], false)
-        }
+        // if (status && search) {
+        //     try {
+        //         let searchData = await API.graphql<GraphQLQuery<any>>({
+        //             query: customSearchProducts,
+        //             variables: {
+        //                 filter: { sellerId: { eq: presentSeller?.id }, active: { eq: status === 'Active' ? true : false }, name: { matchPhrasePrefix: search } },
+        //                 sort: { direction: 'desc', field: 'createdAt' },
+        //                 limit: 7,
+        //                 nextToken: token
+        //             }
+        //         })
+        //         if (searchData?.data?.searchProducts?.items?.length) {
+        //             if (searchData?.data?.searchProducts?.nextToken && prev) {
+        //                 let newProducts = searchData?.data?.searchProducts?.nextToken
+        //                 setFilterArray((prev: string) => ([...prev, newProducts]))
+        //             }
+        //             setProducts(searchData?.data?.searchProducts?.items)
+        //         }
+        //     } catch (err) {
+        //         console.log(err)
+        //     }
+        // } else if (status) {
+        //     try {
+        //         let searchData = await API.graphql<GraphQLQuery<any>>({
+        //             query: customSearchProducts,
+        //             variables: {
+        //                 filter: { sellerId: { eq: presentSeller?.id }, active: { eq: status === 'Active' ? true : false } },
+        //                 sort: { direction: 'desc', field: 'createdAt' },
+        //                 limit: 7,
+        //                 nextToken: token
+        //             }
+        //         })
+        //         if (searchData?.data?.searchProducts?.items?.length) {
+        //             if (searchData?.data?.searchProducts?.nextToken && prev) {
+        //                 let newProducts = searchData?.data?.searchProducts?.nextToken
+        //                 setFilterArray((prev: string) => ([...prev, newProducts]))
+        //             }
+        //             setProducts(searchData?.data?.searchProducts?.items)
+        //         }
+        //     } catch (err) {
+        //         console.log(err)
+        //     }
+        // }
+        // else {
+        //     setSearch('')
+        //     handleGetProducts(nextArr[nextArr.length - 2], false)
+        // }
     }
 
     const handleSearch = async () => {
-        if (search) {
-            setSearch(search)
-            try {
-                if (search) {
-                    let faceFilters = [`seller.id:${presentSeller?.sellerId}`]
-                    let searchData: any = await algolia.initIndex('product').search(search, {
-                        facetFilters: faceFilters,
-                        hitsPerPage: 10,
-                        page: 0,
-                    })
-                    console.log(searchData, 'hello searchData')
-                }
-                else {
-                    handleGetProducts(nextArr[nextArr.length - 2], false)
-                }
-            } catch (err) {
-                console.log(err)
-            }
-        }
+        // if (search) {
+        //     setSearch(search)
+        //     try {
+        //         if (search) {
+        //             let faceFilters = [`seller.id:${presentSeller?.sellerId}`]
+        //             let searchData: any = await algolia.initIndex('product').search(search, {
+        //                 facetFilters: faceFilters,
+        //                 hitsPerPage: 10,
+        //                 page: 0,
+        //             })
+        //             console.log(searchData, 'hello searchData')
+        //         }
+        //         else {
+        //             handleGetProducts(nextArr[nextArr.length - 2], false)
+        //         }
+        //     } catch (err) {
+        //         console.log(err)
+        //     }
+        // }
     }
 
     const handleUpdate = (data: any) => {
@@ -180,10 +175,10 @@ const ProductList = () => {
             <div className="header mb-4">
                 <div className="header-body">
                     <div className="row align-items-end">
-                        {isOwner(presentSeller?.role) &&
+                        {/* {isOwner(presentSeller?.role) &&
                             <div className="col-auto" onClick={() => window.location.href = '/app/product/create'}>
                                 <div className="btn btn-dark lift">Add Product</div>
-                            </div>}
+                            </div>} */}
                     </div>
                 </div>
             </div>

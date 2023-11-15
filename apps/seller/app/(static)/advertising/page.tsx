@@ -1,5 +1,5 @@
 import { PAGE_TITLE } from '@wtx/helper';
-import SliderLayout from 'apps/seller/components/slider-layout/slider-layout';
+import { ImageSlider } from '@wtx/shared/ui';
 import { Metadata } from 'next';
 import SliderData from '../../../data/sliderData.json';
 
@@ -179,7 +179,7 @@ const Advertising = () => {
             <div className='px-16 pb-6  bg-light'>
                 <div className='pt-10 container'>
                     <h1 className='text-center py-10'>Success stories from WorldTradeX sellers</h1>
-                    <SliderLayout slides={SliderData} />
+                    <ImageSlider slides={SliderData} />
                 </div>
                 <div className='text-center pt-8 pb-10'>
                     <button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>View All Stories</button>

@@ -4,7 +4,7 @@ export function helper(): string {
   return 'helper';
 }
 
-export const PAGE_TITLE = 'World Trade X - Global Commodity Trading Platform';
+export const PAGE_TITLE = 'WorldTradeX - The Future of Food';
 
 export const algolia = algoliasearch('3F1EKTQZV9', 'd53537a2c2ad07b694530cf08f59dc9b');
 

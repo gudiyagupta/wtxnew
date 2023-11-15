@@ -45,7 +45,7 @@ const components = {
     Header() {
         return (
             <>
-                <img src='/Images/favicon.png' width={100} alt='logo' className='logo' />
+                <img src='https://cdn.worldtradex.com/img/favicon.png' width={100} alt='logo' className='logo' />
                 <h4 className='text-muted text-center mt-4'>
                     World Trade X
                 </h4>

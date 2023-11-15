@@ -1,11 +1,10 @@
 'use client'
-import AdminLayout from "apps/seller/components/admin-layout/admin-layout"
+import { GraphQLQuery } from '@aws-amplify/api';
+import { Spinner } from "@wtx/shared/ui";
+import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from "react";
-import { API, Auth } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from "react-toastify";
-import { Spinner } from "@wtx/shared/ui";
 
 interface sellerProps {
     getSellerUser: {
@@ -85,7 +84,7 @@ function Page() {
     };
 
     return (
-        <AdminLayout>
+        <>
             <div className={'container'}>
                 <div className="row mb-8">
                     <div className="col-md-12">
@@ -146,7 +145,7 @@ function Page() {
                     </form>
                 </Spinner>
             </div>
-        </AdminLayout>
+        </>
     )
 }
 

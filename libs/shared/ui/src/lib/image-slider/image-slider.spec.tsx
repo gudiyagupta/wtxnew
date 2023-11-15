@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import AdminLayout from './admin-layout';
+import ImageSlider from './image-slider';
 
-describe('AdminLayout', () => {
+describe('ImageSlider', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<AdminLayout />);
+    const { baseElement } = render(<ImageSlider />);
     expect(baseElement).toBeTruthy();
   });
 });
