@@ -1,11 +1,20 @@
 'use client'
+<<<<<<< HEAD
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { API } from 'aws-amplify';
+=======
+import { API, Amplify } from 'aws-amplify';
+>>>>>>> origin/main
 import moment from 'moment';
 import { useEffect, useState } from "react";
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
+<<<<<<< HEAD
+=======
+import awsExports from 'src/aws-exports';
+import shipment from "../../../../data/shipment.json";
+>>>>>>> origin/main
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -186,10 +195,11 @@ export default function OrderDetails({params}:any) {
 
   async function updateOrderStatus(status:any){
     try {
-      await API.graphql({query : updateOrder,variables:{input : {id , orderStatus:status}}})
+      await API.graphql({query : updateOrder,variables:{input : {id , orderStatus:status,shipmentDetails : JSON.stringify(shipment)}}})
       toast.success(`Order status has been updated to ${status}.`) 
       setOrderDetails((prev)=>({...prev,orderStatus : status}))
     } catch (error) {
+      toast.error("Failed to update order.")
       console.log(error)
     }
   }
@@ -203,7 +213,7 @@ export default function OrderDetails({params}:any) {
   }, [])
 
   return (
-    <AdminLayout>
+    <>
        <div>
        <Toaster />
          <div className="row ">
@@ -392,6 +402,6 @@ export default function OrderDetails({params}:any) {
             </Modal.Footer>
           </form>
         </Modal>
-    </AdminLayout>
+    </>
   )
 }
