@@ -31,7 +31,7 @@ const SliderLayout = (props: any) => {
                     </h1>
                 </>
             }
-            <div className='card bg-white border-gray flex-row' style={{ width: '60rem', height: '30rem' }}>
+            <div className='card bg-white border-gray flex-row' style={{ width: '60rem', height: 'auto' }}>
                 <div className="card-body p-0">
                     {
                         props?.slides?.map((slide: any, index: number) => {
@@ -39,7 +39,7 @@ const SliderLayout = (props: any) => {
                                 <div className={index === current ? 'slide active' : 'slide'} key={index}>
                                     {index === current && (
                                         <>
-                                            <div className="d-flex justify-content-between" key={index}>
+                                            <div className="d-flex justify-content-between align-items-center flex-column flex-xl-row" key={index}>
                                                 {slide?.content?.map((data: any, index: number) => (
                                                     <div key={index}>
                                                         <div className="py-10 px-8">
@@ -51,7 +51,7 @@ const SliderLayout = (props: any) => {
                                                         </div>
                                                     </div>
                                                 ))}
-                                                <img src={slide.image} alt='travel image' className='image-fluid' width={550} height={478} />
+                                                <img src={slide.image} alt='travel image' className='img-fluid' width={550} height={478} />
                                             </div>
                                         </>
                                     )}
