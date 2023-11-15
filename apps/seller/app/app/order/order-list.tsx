@@ -212,8 +212,8 @@ function OrderList(props: OrdersProps) {
                   <tbody>
                     {
                       orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
-                        <tr key={order.code} onClick={() => window.location.href = `/orders/${order?.id}`} style={{ cursor: "pointer" }}>
-                          <td><a href={`/orders/${order?.id}`} className="text-reset">{order.code}</a></td>
+                        <tr key={order.code} onClick={() => window.location.href = `/app/order/${order?.id}`} style={{ cursor: "pointer" }}>
+                          <td><a href={`/app/order/${order?.id}`} className="text-reset">{order.code}</a></td>
                           <td>{order.buyer?.name}</td>
                           <td>
                             <span className={`${orderStatusBadge[order.orderStatus].orderCSS}`}>{orderStatusBadge[order.orderStatus].name}</span>
@@ -235,14 +235,12 @@ function OrderList(props: OrdersProps) {
           }
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
             <span>Showing {from + 1} to {from + limit} of {count} entries</span>
-            {(orders && orders?.length > 10) && (
               <nav className="mt-2 mt-md-0">
                 <ul className="pagination mb-0 ">
                   <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
                   <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
                 </ul>
               </nav>
-            )}
           </div>
         </div>
       </div>

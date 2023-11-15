@@ -1,12 +1,12 @@
 'use client'
-import AdminLayout from "apps/seller/components/admin-layout/admin-layout"
-import { useEffect, useState } from 'react';
-import { API } from 'aws-amplify';
-import Star from 'apps/admin/components/star/star';
-import { Modal } from 'react-bootstrap'
 import { GraphQLQuery } from '@aws-amplify/api';
-import { Spinner } from '@wtx/shared/ui'
+import { Spinner } from '@wtx/shared/ui';
+import Star from 'apps/admin/components/star/star';
+import { API, Amplify } from 'aws-amplify';
+import { useEffect, useState } from 'react';
+import { Modal } from 'react-bootstrap';
 import { useGlobalContext } from "../../context/store";
+import awsmobile from 'src/aws-exports';
 
 interface ProductItem {
     active: boolean,
@@ -77,6 +77,7 @@ const SellerProfileLayout = () => {
     const [key, setKey] = useState<number>(Math.random())
 
     useEffect(() => {
+        Amplify.configure(awsmobile)
         fetchSeller()
     }, [presentSeller])
 
@@ -105,11 +106,16 @@ const SellerProfileLayout = () => {
         }
     };
     return (
-        <AdminLayout>
+        <>
             <section key={key}>
                 <div className={'container'}>
-                    <div className="row mb-3">
+                    <div className="row">
+                    <div className="col mb-3">
                         <h2 className='p-0 m-0'>Seller Details</h2>
+                    </div>
+                    <div className="col-auto">
+                        <button className="btn btn-primary" onClick={()=>window.location.href = "/app/seller-profile/edit"}>Edit</button>
+                    </div>
                     </div>
                 </div>
                 <section className='pb-4'>
@@ -273,7 +279,7 @@ const SellerProfileLayout = () => {
                     }
                 </Modal>
             </section>
-        </AdminLayout>
+        </>
     )
 }
 

@@ -250,7 +250,6 @@ function Dashboard(props: DashboardProps) {
               <div className="card-body p-lg-12">
                 <h1>Welcome to World Trade X
                 </h1>
-                <h4 className='mt-5'>"The Future Of Food"</h4>
               </div>
             </div>
           </div>
