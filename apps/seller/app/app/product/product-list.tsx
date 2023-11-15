@@ -181,7 +181,7 @@ const ProductList = () => {
                 <div className="header-body">
                     <div className="row align-items-end">
                         {isOwner(presentSeller?.role) &&
-                            <div className="col-auto" onClick={() => window.location.href = '/products/create'}>
+                            <div className="col-auto" onClick={() => window.location.href = '/app/product/create'}>
                                 <div className="btn btn-dark lift">Add Product</div>
                             </div>}
                     </div>

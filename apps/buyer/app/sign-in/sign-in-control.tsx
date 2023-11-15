@@ -16,6 +16,7 @@ export function SignInControl() {
             }
           }
         </Authenticator>
+        <p className="text-center">Don't Have an Account? <a href="/sign-up">Sign-up</a> </p>
       </div>
     </div>
   );

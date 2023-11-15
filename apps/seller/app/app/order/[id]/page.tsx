@@ -1,12 +1,10 @@
 'use client'
-import { API, Amplify } from 'aws-amplify';
+import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from "react";
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
-import awsExports from 'src/aws-exports';
-import shipment from "../../../../data/shipment.json";
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -131,8 +129,8 @@ const orderStatusBadge: OrderStatusBadge = {
   CANCELLED: { name: "Cancelled", orderCSS: "badge bg-light-danger text-dark" }
 }
 
-export default function OrderDetails({params}:any) {
-  const {id} = params
+export default function OrderDetails({ params }: any) {
+  const { id } = params
   const [orderItems, setOrderItems] = useState([])
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
@@ -140,17 +138,17 @@ export default function OrderDetails({params}:any) {
     deliveryTotal: 0,
     total: 0,
   })
-  const [buyerDetails, setBuyerDetails] = useState({name:"",email:"",phone:""})
-  const [deliveryAddress, setDeliveryAddress] = useState({address_line1:"",address_line2:"",city:"",state:"",postal_code:"",country:""})
+  const [buyerDetails, setBuyerDetails] = useState({ name: "", email: "", phone: "" })
+  const [deliveryAddress, setDeliveryAddress] = useState({ address_line1: "", address_line2: "", city: "", state: "", postal_code: "", country: "" })
   const [orderDetails, setOrderDetails] = useState({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" });
   const [isLoading, setIsLoading] = useState(true);
-  const [show,setShow] = useState(false)
-  const [status,setStatus] = useState("")
+  const [show, setShow] = useState(false)
+  const [status, setStatus] = useState("")
 
-    const fetchOrder = async () => {
+  const fetchOrder = async () => {
     setIsLoading(true)
     try {
-      const {data} = await API.graphql<any>({query : getOrder,variables:{id : id}})
+      const { data } = await API.graphql<any>({ query: getOrder, variables: { id: id } })
       setOrderItems(data?.getOrder?.items && JSON.parse(data?.getOrder?.items));
       setBuyerDetails(data?.getOrder?.buyer);
       setDeliveryAddress(JSON.parse(data?.getOrder?.deliveryAddress ?? ""));
@@ -173,33 +171,32 @@ export default function OrderDetails({params}:any) {
   }
 
   async function updateOrderfn() {
-    try{
+    try {
       const orderStatus = status === "accept" ? "READY_FOR_PICKUP" : "CANCELLED"
       const msg = status === "accept" ? "accepted" : "rejected"
-      await API.graphql({query : updateOrder,variables:{input : {id , orderStatus}}})
+      await API.graphql({ query: updateOrder, variables: { input: { id, orderStatus } } })
       status === "accept" ? toast.success(`Order has been ${msg}.`) : toast.error(`Order has been ${msg}.`)
-      setOrderDetails((prev)=>({...prev,orderStatus}))
+      setOrderDetails((prev) => ({ ...prev, orderStatus }))
       setShow(false)
-    }catch(e){
+    } catch (e) {
       console.log(e)
     }
   }
 
-  async function updateOrderStatus(status:any){
-    try {
-      await API.graphql({query : updateOrder,variables:{input : {id , orderStatus:status,shipmentDetails : JSON.stringify(shipment)}}})
-      toast.success(`Order status has been updated to ${status}.`) 
-      setOrderDetails((prev)=>({...prev,orderStatus : status}))
-    } catch (error) {
-      toast.error("Failed to update order.")
-      console.log(error)
-    }
+  async function updateOrderStatus(status: any) {
+    // try {
+    //   await API.graphql({ query: updateOrder, variables: { input: { id, orderStatus: status, shipmentDetails: JSON.stringify(shipment) } } })
+    //   toast.success(`Order status has been updated to ${status}.`)
+    //   setOrderDetails((prev) => ({ ...prev, orderStatus: status }))
+    // } catch (error) {
+    //   toast.error("Failed to update order.")
+    //   console.log(error)
+    // }
   }
 
 
-  
+
   useEffect(() => {
-    Amplify.configure(awsExports);
     if (id) {
       fetchOrder();
     }
@@ -207,14 +204,14 @@ export default function OrderDetails({params}:any) {
 
   return (
     <>
-       <div>
-       <Toaster />
-         <div className="row ">
-           <div className="col-xl-12 col-12 mb-5">
-             {/* card */}
-             <div className="card h-100 card-lg">
-               <div className="card-body p-6">
-                 {isLoading ?
+      <div>
+        <Toaster />
+        <div className="row ">
+          <div className="col-xl-12 col-12 mb-5">
+            {/* card */}
+            <div className="card h-100 card-lg">
+              <div className="card-body p-6">
+                {isLoading ?
                   (<><div className="d-flex justify-content-center align-items-lg-center h-100">
                     <div className="spinner-border primary" role="status">
                     </div>
@@ -228,24 +225,26 @@ export default function OrderDetails({params}:any) {
                       </div>
                       {/* select option */}
                       <div className="mb-2 mb-md-0">
-                      {orderDetails?.orderStatus !== "OPEN" && (
-                        <Select
-                          placeholder="Change Order Status"
-                          options={[{label :"IN_TRANSIT" , value : "IN_TRANSIT"},{label :"DELIVERED" , value : "DELIVERED"},{label :"RETURNED" , value : "RETURNED"},{label :"CANCELLED" , value : "CANCELLED"}]}
-                          defaultValue={{label:orderDetails?.orderStatus , value : orderDetails?.orderStatus}}
-                        onChange={(e) => updateOrderStatus(e?.value!)}
-                    />
-                      )}
-                      {orderDetails?.orderStatus === "OPEN" &&(
-                        <>
-                         <button className='btn btn-primary rounded me-1'  onClick={()=>{
-                        setStatus("accept")
-                        setShow(true)}}>Accept</button>
-                        <button className='btn btn-danger rounded'  onClick={()=>{
-                            setStatus("reject")
-                            setShow(true)}}>Reject</button>
-                        </>
-                      )}
+                        {orderDetails?.orderStatus !== "OPEN" && (
+                          <Select
+                            placeholder="Change Order Status"
+                            options={[{ label: "IN_TRANSIT", value: "IN_TRANSIT" }, { label: "DELIVERED", value: "DELIVERED" }, { label: "RETURNED", value: "RETURNED" }, { label: "CANCELLED", value: "CANCELLED" }]}
+                            defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
+                            onChange={(e) => updateOrderStatus(e?.value!)}
+                          />
+                        )}
+                        {orderDetails?.orderStatus === "OPEN" && (
+                          <>
+                            <button className='btn btn-primary rounded me-1' onClick={() => {
+                              setStatus("accept")
+                              setShow(true)
+                            }}>Accept</button>
+                            <button className='btn btn-danger rounded' onClick={() => {
+                              setStatus("reject")
+                              setShow(true)
+                            }}>Reject</button>
+                          </>
+                        )}
                       </div>
                       {/* button */}
                     </div>
@@ -301,7 +300,7 @@ export default function OrderDetails({params}:any) {
                       {/* tbody */}
                       <tbody>
                         {
-                          orderItems && orderItems.map((orderItem:any) => (
+                          orderItems && orderItems.map((orderItem: any) => (
                             <tr key={orderItem?.name}>
                               <td>
                                 <a href="#" className="text-inherit">
@@ -382,19 +381,19 @@ export default function OrderDetails({params}:any) {
         </div>
       </div>
       <Modal centered size='sm' show={show} onHide={() => setShow(false)}>
-          <form onSubmit={(e) => {
-            e.preventDefault()
-            updateOrderfn()
-          }}>
-            <Modal.Header>
-              <Modal.Title className='mx-auto'>Are you Sure ?</Modal.Title>
-            </Modal.Header>
-            <Modal.Footer className='d-flex justify-content-center '>
-              <Button variant="light" onClick={() => setShow(false)}>No</Button>
-              <Button  type="submit"> Yes</Button>
-            </Modal.Footer>
-          </form>
-        </Modal>
+        <form onSubmit={(e) => {
+          e.preventDefault()
+          updateOrderfn()
+        }}>
+          <Modal.Header>
+            <Modal.Title className='mx-auto'>Are you Sure ?</Modal.Title>
+          </Modal.Header>
+          <Modal.Footer className='d-flex justify-content-center '>
+            <Button variant="light" onClick={() => setShow(false)}>No</Button>
+            <Button type="submit"> Yes</Button>
+          </Modal.Footer>
+        </form>
+      </Modal>
     </>
   )
 }

@@ -8,8 +8,6 @@ import { useEffect, useState } from 'react'
 import { NumericFormat } from 'react-number-format'
 import PlacesAutocomplete, { geocodeByPlaceId } from 'react-places-autocomplete'
 import { toast } from 'react-toastify'
-import { Amplify } from 'aws-amplify';
-import awsExports from 'src/aws-exports';
 
 type ImageProps = {
     profileImage: string,
@@ -125,7 +123,6 @@ interface CreateSellerUserProps {
 }
 
 const CreateSeller = () => {
-    Amplify.configure(awsExports);
     const params = useParams()
 
     const [errors, showErrors] = useState<boolean>(false)
@@ -328,7 +325,7 @@ const CreateSeller = () => {
                         try {
                             if (sellerData?.data?.createSeller?.id) {
                                 toast.success('seller created successfully')
-                                window.location.href = '/signin'
+                                window.location.href = '/login'
                             }
                         } catch (err) {
                             console.log(err)

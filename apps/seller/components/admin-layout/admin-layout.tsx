@@ -1,19 +1,12 @@
 import AdminController from './admin-controller';
 import SellerController from './seller-controller';
-import { Amplify } from 'aws-amplify';
-import awsExports from 'src/aws-exports';
 
 export interface AdminLayoutProps {
   children: React.ReactNode;
   type?: 'auth'
 }
 
-awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
-awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200';
-
 export function AdminLayout(props: AdminLayoutProps) {
-  Amplify.configure(awsExports);
   return (
     <div>
       {props?.type !== 'auth' ?
@@ -34,7 +27,7 @@ export function AdminLayout(props: AdminLayoutProps) {
           </nav>
 
           <div className='main-wrapper'>
-            <nav className='navbar-vertical-nav d-none d-xl-block '>
+            {/* <nav className='navbar-vertical-nav d-none d-xl-block '>
               <div className='navbar-vertical'>
                 <div className='px-4 py-5'>
                   <a href='../index.html' className='navbar-brand'>
@@ -64,7 +57,7 @@ export function AdminLayout(props: AdminLayoutProps) {
                   </div>
                 </div>
               </div>
-            </nav>
+            </nav> */}
 
             <nav className='navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac' tabIndex={-1} id='offcanvasExample'>
               <div className='navbar-vertical'>

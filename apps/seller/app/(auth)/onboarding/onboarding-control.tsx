@@ -1,14 +1,13 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { API, Auth, Storage, Amplify } from 'aws-amplify'
-import { useParams } from 'next/navigation';
-import { GraphQLQuery } from '@aws-amplify/api'
-import awsExports from 'src/aws-exports';
-import { NumericFormat } from 'react-number-format'
-import PlacesAutocomplete, { geocodeByPlaceId } from 'react-places-autocomplete'
-import { LoadScript } from '@react-google-maps/api'
+import { GraphQLQuery } from '@aws-amplify/api';
+import { LoadScript } from '@react-google-maps/api';
 import { Spinner } from '@wtx/shared/ui';
+import { API, Auth, Storage } from 'aws-amplify';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { NumericFormat } from 'react-number-format';
+import PlacesAutocomplete, { geocodeByPlaceId } from 'react-places-autocomplete';
 
 type getUser = {
     id: string
@@ -55,12 +54,59 @@ type FormProps = {
     about_company: string
 }
 
-const OnboardingController = () => {
-    Amplify.configure(awsExports);
+// try {
+//     if (user?.attributes?.sub) {
+//         const userCreate = await API.graphql<GraphQLQuery<any>>({
+//             query: createUser,
+//             variables: {
+//                 input: {
+//                     id: user?.attributes?.sub,
+//                     email: user?.attributes?.email,
+//                     phone: user?.attributes?.phone_number,
+//                     name: user?.attributes?.name,
+//                     deleted: false,
+//                     role: 'OWNER'
+//                 }
+//             }
+//         })
+//         if (userCreate?.data?.createUser?.id) {
+//             const createSellerData = await API.graphql<GraphQLQuery<any>>({
+//                 query: createSeller,
+//                 variables: {
+//                     input: {
+//                         name: user?.attributes?.given_name
+//                     }
+//                 }
+//             })
+//             if (createSellerData?.data?.createSeller?.id) {
+//                 sellerId = createSellerData?.data?.createSeller?.id
+//                 const createSellerUserData = await API.graphql<GraphQLQuery<any>>({
+//                     query: createSellerUser,
+//                     variables: {
+//                         input: {
+//                             userId: user?.attributes?.sub,
+//                             sellerId: createSellerData?.data?.createSeller?.id
+//                         }
+//                     }
+//                 })
+//                 if (createSellerUserData?.data?.createSellerUser?.id) {
+//                     window.location.href = `/onboarding/${sellerId}`
+//                 }
+//             }
+//         }
+//     }
+//     showSpinner(false)
+// } catch (error) {
+//     console.log(error)
+//     showSpinner(false)
+// }
+
+const OnboardingControl = () => {
     const params = useParams()
     const [step, setStep] = useState('business')
     const [errors, showErrors] = useState<boolean>(false)
     const [spinner, showSpinner] = useState<boolean>(false)
+
     const [images, setImages] = useState<ImageProps>({
         profileImage: '',
         companyImages: [],
@@ -91,7 +137,6 @@ const OnboardingController = () => {
         },
         about_company: '',
     })
-
 
     useEffect(() => {
         handleGetSellerDetails()
@@ -237,7 +282,6 @@ const OnboardingController = () => {
         }));
     }
 
-
     const handleContinue = () => {
         if (step === 'business') {
             if (images?.profileImage && formData?.business_name && formData?.business_email && formData?.business_phone) {
@@ -306,7 +350,7 @@ const OnboardingController = () => {
                         try {
                             if (sellerData?.data?.updateSeller?.id) {
                                 toast.success('seller created successfully')
-                                window.location.href = '/signin'
+                                window.location.href = '/login'
                             }
                         } catch (err) {
                             console.log(err)
@@ -324,31 +368,12 @@ const OnboardingController = () => {
 
     return (
         <div className='col-12 col-md-6 col-xl-4 my-5 offset-md-3 offset-xl-4'>
-            <div className='text-center'>
-                <h2 className='text-dark mb-6'>{`Complete ${step?.charAt(0).toUpperCase() + step.slice(1)} Details`}</h2>
-            </div>
+
             <form onSubmit={(e) => e.preventDefault()}>
-                <>
-                    {console.log('data', formData)}
-                </>
                 {
-                    step === 'business' &&
-                    <section className='business'>
+                    step === 'business' && <section>
                         <div className='text-center'>
-                            {
-                                images?.profileImage ?
-                                    <div className='pb-2'>
-                                        <img src={images?.profileImage} alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px' }} />
-                                    </div>
-                                    :
-                                    <h1>
-                                        <img src='https://cdn.worldtradex.com/img/profile.png' alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px' }} />
-                                    </h1>
-                            }
-                        </div>
-                        <div className='form-group mb-3'>
-                            <input name='image' accept='image/*' className='form-control' width={100} type='file' id='profile' defaultValue={images?.profileImage} onChange={(e) => { handleImageChange(e, 'profile') }} />
-                            <div className={`${(!images?.profileImage && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
+                            <h2 className='text-dark mb-6'>Complete Business Profile</h2>
                         </div>
 
                         <div className='form-group mb-3'>
@@ -590,7 +615,8 @@ const OnboardingController = () => {
                     </section>
                 }
             </form>
-            {step !== 'kyc' &&
+            {
+                step !== 'kyc' &&
                 <div className='text-center my-3'>
                     <button className='btn btn-dark px-10 fs-6' onClick={() => handleContinue()} >
                         Continue
@@ -601,7 +627,7 @@ const OnboardingController = () => {
     )
 }
 
-export default OnboardingController
+export default OnboardingControl
 
 const sellerUsersBySellerId = /* GraphQL */ `query SellerUsersBySellerId(
   $sellerId: ID!

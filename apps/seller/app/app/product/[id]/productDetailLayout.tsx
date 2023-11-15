@@ -1,12 +1,11 @@
 'use client'
 import { GraphQLQuery } from '@aws-amplify/api';
+import { AdminPageHeader } from '@wtx/shared/ui';
 import Star from 'apps/admin/components/star/star';
 import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
-import { API, Amplify } from 'aws-amplify';
+import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import awsExports from '../../../../../../src/aws-exports';
-import { AdminPageHeader } from '@wtx/shared/ui';
 
 const getProduct = /* GraphQL */ `
   query GetProduct($id: ID!) {
@@ -106,7 +105,6 @@ const ProductDetailLayout = () => {
         setShowAll(!showAll);
     };
     useEffect(() => {
-        Amplify.configure(awsExports);
         fetchProduct()
     }, [])
     const fetchProduct = async () => {

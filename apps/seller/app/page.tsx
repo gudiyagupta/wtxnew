@@ -20,7 +20,7 @@ export default async function Index() {
             <div className='d-lg-flex justify-content-between py-12'>
               <div>
                 <p className='fs-3 m-0 mb-3'>Sell on WorldTradeX</p>
-                <h1 className='display-6' style={{ width: '400px' }}>Reach millions of B2B buyers globally</h1>
+                <h1 className='display-6'>Reach millions of B2B buyers globally</h1>
                 <div className='d-flex gap-5 pt-9'>
                   <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
                   <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Find buyers now</button>
@@ -46,9 +46,9 @@ export default async function Index() {
                 <div className='text-center pt-lg-7 px-lg-15 pb-lg-7'>
                   <h1>WorldTradeX is a leading ecommerce platform that helps SMEs go global</h1>
                 </div>
-                <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-10 pb-5'>
-                  <div className='image-container video-img'>
-                    <img src='https://cdn.worldtradex.com/img/verified-supplier-video-image.jpg' alt='' width='500' />
+                <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-5 pb-5'>
+                  <div className='video-img mb-4'>
+                    <img src='https://cdn.worldtradex.com/img/verified-supplier-video-image.jpg' className='img-fluid' alt='' width='500' />
                     {/* <h1 onClick={() => showModal(true)}>
                         <i className="bi bi-play-circle"></i>
                       </h1> */}
@@ -63,7 +63,7 @@ export default async function Index() {
             </div>
           </section>
           <div className='pt-12 container'>
-            <div className='d-flex justify-content-between align-items-center'>
+            <div className='d-flex justify-content-between align-items-center flex-column flex-lg-row'>
               <div>
                 <h3>Don't wait for buyers to find you! Find them first with RFQ.</h3>
                 <p>5,000+ industries with data on in-demand products and 20,000+ buyers post RFQs every day.</p>
@@ -74,7 +74,7 @@ export default async function Index() {
         </div>
       </div>
       <div className='bg-dark py-8'>
-        <div className='p-12'>
+        <div className='p-lg-12 px-3'>
           <h1 className='text-center text-white mb-7'>Check your category data performance on Worldtrade.com</h1>
           <p className='text-center fs-3  text-white'>Input your category and get understanding of market size, top buying countries, trendy product selection and more.</p>
           <div className='text-center'>
@@ -96,7 +96,7 @@ export default async function Index() {
           </div>
         </div>
       </div>
-      <div className='px-16 pb-6  bg-light'>
+      <div className='px-lg-16 pb-6  bg-light'>
         <div className='pt-10 container'>
           <h1 className='text-center py-10'>Success stories from WorldTradeX sellers</h1>
           <SliderLayout slides={SliderData} />

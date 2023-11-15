@@ -4,9 +4,9 @@ import PublicHeader from 'apps/seller/components/public-header/public-header';
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <>
-            <PublicHeader />
+            {/* <PublicHeader /> */}
             {children}
-            <PublicFooter />
+            {/* <PublicFooter /> */}
         </>
     );
 }
