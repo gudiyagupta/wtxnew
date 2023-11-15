@@ -34,7 +34,7 @@ export function AdminLayout(props: AdminLayoutProps) {
           </nav>
 
           <div className='main-wrapper'>
-            <nav className='navbar-vertical-nav d-none d-xl-block '>
+            {/* <nav className='navbar-vertical-nav d-none d-xl-block '>
               <div className='navbar-vertical'>
                 <div className='px-4 py-5'>
                   <a href='../index.html' className='navbar-brand'>
@@ -64,7 +64,7 @@ export function AdminLayout(props: AdminLayoutProps) {
                   </div>
                 </div>
               </div>
-            </nav>
+            </nav> */}
 
             <nav className='navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac' tabIndex={-1} id='offcanvasExample'>
               <div className='navbar-vertical'>
