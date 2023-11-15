@@ -132,12 +132,10 @@ const TopRankingProducts = () => {
     <>
      <Spinner show={spinner}>
         <div className="container-fluid my-5">
-        <h3 className="mb-4">Top Rankings</h3>
+        <h3 className="mb-4  text-start">Top Rankings</h3>
         <div className="row">
             {
-                listTopRankings?.slice(0,18).map((item) =>{
-                  console.log(item, "item");
-                  
+                listTopRankings?.slice(0,18).map((item) =>{                  
                     return (
                         <div className="col-lg-2 col-sm-3 col-md-4 col-6 mb-4">
                             <a
@@ -154,10 +152,10 @@ const TopRankingProducts = () => {
                                 />
                                 <p className="text-truncate" style={{fontSize: '16px'}}>{item?.name}</p>
                                 <div className="d-flex justify-content-between">
-                                <p className="text-truncate" style={{fontSize: '16px'}}>USD: {item?.listPrice}</p>
-                                <p className="text-truncate" style={{fontSize: '16px'}}>Type: {item?.unitType}</p>
+                                <p className="text-truncate" style={{fontSize: '14px'}}>USD: {item?.listPrice}</p>
+                                <p className="text-truncate" style={{fontSize: '14px'}}>Type: {item?.unitType}</p>
+                                <p className="text-truncate text-center mb-o" style={{fontSize: '14px'}}>MOQ: {item?.stock}</p>
                                 </div>
-                                <p className="text-truncate text-center mb-o" style={{fontSize: '16px'}}>Stock: {item?.stock}</p>
                                 </div>
                             </div>
                             </a>

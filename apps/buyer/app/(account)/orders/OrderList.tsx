@@ -94,62 +94,42 @@ function OrderList() {
 const [orders, setOrders] = useState<any[]>([])
 const [spinner, setSpinner] = useState(false)
 
-useEffect(() =>{
-  fetchOrders()
-}, [])
 
-const fetchOrders = async () =>{
-  setSpinner(true)
-   try {
-    const response = await API.graphql<any>({
-      query: searchOrders,
-    });
-    setSpinner(false)
-    setOrders(response?.data?.searchOrders?.items)
-   } catch (error) {
-    console.log(error);
-   }
-}
-
-//   useEffect(() => {
-//     try {
-//       Auth.currentUserInfo().then((user: any) => {
-//         if(user?.attributes?.sub){
-//           async function getbuyerId(){
-//             const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
-//               query: buyerUsersByUserId,
-//               variables: {
-//                 userId: user?.attributes?.sub,
-//               }
-//             })
-  
-    
-//             if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
-//               let sort = { field: 'createdAt', direction: 'desc' }
-//               const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
-//               const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
-//                 query: searchOrders,
-//                 variables: {
-//                   limit: 100,
-//                   filter: filter,
-//                   sort: sort,
-//                 }
-//               })
-//               setOrders(orders?.data?.searchOrders?.items)
-//               setSpinner(false)
-//             }
-//           }
-//           getbuyerId()
-//         }else{
-//           setSpinner(false)
-//         }
-//     })
-//     } catch (error) {
-//       setSpinner(false)
-//     }
-  
-
-//   },[])
+  useEffect(() => {
+    try {
+      Auth.currentUserInfo().then((user: any) => {
+        if(user?.attributes?.sub){
+          async function getbuyerId(){
+            const res = await API.graphql<GraphQLQuery<getBuyerByUserProps>>({
+              query: buyerUsersByUserId,
+              variables: {
+                userId: user?.attributes?.sub,
+              }
+            })
+            if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
+              let sort = { field: 'createdAt', direction: 'desc' }
+              const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
+              const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
+                query: searchOrders,
+                variables: {
+                  limit: 100,
+                  filter: filter,
+                  sort: sort,
+                }
+              })
+              setOrders(orders?.data?.searchOrders?.items)
+              setSpinner(false)
+            }
+          }
+          getbuyerId()
+        }else{
+          setSpinner(false)
+        }
+    })
+    } catch (error) {
+      setSpinner(false)
+    }
+  },[])
 
 
 
@@ -194,10 +174,10 @@ const fetchOrders = async () =>{
             </thead>
             <tbody>
               {/* Table body */}
-              { orders?.length ? orders?.map((item: any) => (
-              <tr>
+              { orders?.length ? orders?.map((item: any, index) => (
+              <tr key={index}>
                 <td className="align-middle border-top-0">
-                  <a href="#" className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
+                  <a href={`/orders/${item?.id}`} className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
                 </td>
                 <td className="align-middle border-top-0">
                  {moment(item?.createdAt).format('DD-MM-yyyy')}
