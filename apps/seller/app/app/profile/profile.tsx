@@ -55,6 +55,9 @@ const Profile = () => {
                 id: user?.username
             }
         })
+        if(currentUser?.data?.getUser === null){
+            window.location.href = "/"
+        }
         setProfile({
             name: currentUser.data?.getUser?.name ? currentUser.data?.getUser?.name : '',
             photo: currentUser?.data?.getUser?.photo ? currentUser?.data?.getUser?.photo : '',
@@ -63,6 +66,7 @@ const Profile = () => {
         })
         } catch (error) {
             console.log(error)
+            window.location.href = "/"
         }finally{showSpinner(false)}
         
     }

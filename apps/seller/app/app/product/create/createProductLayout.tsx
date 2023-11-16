@@ -3,7 +3,7 @@
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Storage } from 'aws-amplify';
 import { useEffect, useState } from "react";
-
+import CreatableSelect from 'react-select/creatable';
 interface categoriesProps {
   searchProductCategories: {
     items: any
@@ -45,6 +45,8 @@ const CreateProductLayout = () => {
     key: '',
     value: ''
   })
+  const [currentSellerId, setCurrentSellerId] = useState(null)
+
   const [formData, setFormData] = useState({
     category: '',
     subcategory: '',
@@ -53,7 +55,6 @@ const CreateProductLayout = () => {
     imageVideos: [],
     description: '',
     keySpecification: '',
-    keywords: '',
     unitType: '',
     availableQuantity: '',
     saleType: '',
@@ -76,6 +77,7 @@ const CreateProductLayout = () => {
     variety: '',
     packing: '',
   })
+  const [keywords,setKeywords] = useState([])
 
 
 
@@ -98,6 +100,16 @@ const CreateProductLayout = () => {
       console.log(error)
     }
   }
+
+  const selectColor = (theme:any) => ({
+    ...theme,
+    colors: {
+      ...theme.colors,
+      text: "orangered",
+      primary25: "#f0f0f0",
+      primary: "#00000",
+    },
+  })
 
   const handleChange = async (e: any) => {
     if (e.target.name === 'productImage') {
@@ -205,12 +217,12 @@ const CreateProductLayout = () => {
             documents: JSON.stringify(formData?.certificates),
             image: formData?.productImage,
             // images: JSON.stringify(formData?.imageVideos),
-            keywords: [formData?.keywords],
+            keywords:keywords?.map((item:any)=>item.value),
             listPrice: Number(formData?.actualPrice),
             name: formData?.productName,
             productCategoryId: formData?.category,
             productSubCategoryId: formData?.subcategory,
-            // sellerId: presentSeller?.sellerId,
+            sellerId: currentSellerId,
             taxExempt: formData?.taxExempt === 'no' ? false : true,
             unitPrice: Number(formData?.discountedPrice),
             unitType: formData?.unitType,
@@ -248,6 +260,12 @@ const CreateProductLayout = () => {
   }
 
 
+ 
+  useEffect(() => {
+      let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+      setCurrentSellerId(currentSeller.sellerId)
+    }, []);
+
   return (
     <>
       <div className="row mb-8">
@@ -265,11 +283,9 @@ const CreateProductLayout = () => {
             <div className="form-group pb-3">
               <label className="form-label">Category</label>
               <select className="form-control" name="category" value={formData?.category} onChange={handleChange} >
-                <option value='' selected disabled>Please select category</option>
+                <option value='' disabled>Select category</option>
                 {category?.map((item: any) => (
-                  <>
-                    <option value={item?.id}>{item?.name}</option>
-                  </>
+                    <option key={item.id} value={item?.id}>{item?.name}</option>
                 ))}
               </select>
             </div>
@@ -278,11 +294,9 @@ const CreateProductLayout = () => {
             <div className="form-group pb-3">
               <label className="form-label">Subcategory</label>
               <select className="form-control" name="subcategory" value={formData?.subcategory} onChange={handleChange} >
-                <option value='' selected disabled>Please select subcategory</option>
+                <option value='' disabled>Select subcategory</option>
                 {subCategory?.map((item: any) => (
-                  <>
-                    <option value={item?.id}>{item?.name}</option>
-                  </>
+                    <option key={item?.id} value={item?.id}>{item?.name}</option>
                 ))}
               </select>
             </div>
@@ -303,7 +317,6 @@ const CreateProductLayout = () => {
           {formData?.productImage &&
             <div className="col-lg-12 pb-3">
               <div className="position-relative w-10 ">
-                <i className="bi bi-x-circle position-absolute" style={{ right: '0px', top: '-10px' }}></i>
                 <img src={formData?.productImage} alt="Product Image" className="w-100"></img>
               </div>
             </div>
@@ -315,14 +328,18 @@ const CreateProductLayout = () => {
             </div>
           </div>
 
-          <div className="col-lg-12 pb-3 d-flex">
+          <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
             {formData?.imageVideos && formData?.imageVideos?.map((item: any) => (
-              <>
-                <div className="position-relative w-10 me-3">
-                  <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeImageVideos(item)}></i>
-                  <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
-                </div>
-              </>
+                // <div className="position-relative w-10 me-3" key={item?.url}>
+                //   <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeImageVideos(item)}></i>
+                //   <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
+                // </div>
+                <div className='d-flex position-relative' >
+                  <a href={item?.url} target='_blank'>
+                      <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                  </a>
+                  <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"  onClick={() => removeImageVideos(item)}></i>
+              </div>
             ))
             }
           </div>
@@ -406,14 +423,12 @@ const CreateProductLayout = () => {
                 </div>
               </div>
               {allAttributes?.length > 0 && allAttributes?.map((item: any) => (
-                <>
-                  <div className="col-lg-12">
+                  <div className="col-lg-12" key={item?.key}>
                     <div className="form-group pb-3">
                       <label className="form-label me-4">{item?.key}</label><i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(item?.key)}></i>
                       <input className="form-control" type="text" name="packing" value={item?.value} onChange={onChangeKeySpecification} disabled />
                     </div>
                   </div>
-                </>
               ))}
               <div className="col-lg-6">
                 <div className="form-group pb-3">
@@ -435,7 +450,7 @@ const CreateProductLayout = () => {
         <div className="col-lg-12 pt-3">
           <div className="form-group pb-3">
             <label className="form-label">Product Keywords</label>
-            <input className="form-control" type="text" name="keywords" placeholder="Enter Keywords" value={formData?.keywords} onChange={handleChange} />
+            <CreatableSelect isMulti theme={selectColor} defaultValue={keywords} onChange={(e:any)=>setKeywords(e)}/>
           </div>
         </div>
         <h4>Trade Information</h4>
@@ -443,8 +458,8 @@ const CreateProductLayout = () => {
           <div className="col-lg-6">
             <div className="form-group pb-3">
               <label className="form-label">Unit type<span className="text-danger">*</span></label>
-              <select className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required  >
-                <option value={''} selected disabled>Please select type</option>
+              <select className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required  placeholder='Unit Type'>
+                <option value={""} disabled>Select type</option>
                 <option value={'KG'}>KG</option>
                 <option value={'PACK'}>Pack</option>
               </select>
@@ -513,12 +528,10 @@ const CreateProductLayout = () => {
           </div>
           <div className="col-lg-12 pb-3 d-flex">
             {formData?.certificates && formData?.certificates?.map((item: any) => (
-              <>
-                <div className="position-relative w-10 me-3">
+                <div key={item?.url} className="position-relative w-10 me-3">
                   <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeCertificate(item)}></i>
                   <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
                 </div>
-              </>
             ))
             }
           </div>
