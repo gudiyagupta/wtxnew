@@ -75,6 +75,8 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
 
 const ProductList = () => {
 
+    let currentSellerId = JSON.parse(localStorage.getItem("seller") || '')    
+
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [totalOrders, setTotalOrders] = useState<number>(0)
     const [productList, setProductList] = useState([])
@@ -89,9 +91,10 @@ const ProductList = () => {
 
     const fetchListProducts = async () =>{
         setIsLoading(true)
-        let filter = {};
+        let filter:any = {sellerId: {eq: currentSellerId.sellerId}};
+
         if(searchParam){
-            filter = { name: { matchPhrasePrefix: `${searchParam}*` } }
+            filter = { name: { matchPhrasePrefix: `${searchParam}*` }, sellerId: {eq: currentSellerId.sellerId} }
         }
         try {
             const response = await API.graphql<any>({
@@ -104,8 +107,7 @@ const ProductList = () => {
         } catch (error) {
             console.log(error);
         }
-    }
-
+    }    
 
     useEffect(() => {
         getData(null)
@@ -177,23 +179,28 @@ const ProductList = () => {
                         productList.length !== 0 ? (
                             productList.map((product:any) => {
                             return (
-                                <tr key={product?.id} onClick={() => window.location.href = `/app/product/${product?.name}`} style={{ cursor: "pointer" }}>
-                                <td>{product?.id}</td>    
-                                <td><a href={`/app/product/${product?.id}`} className="text-reset">{product?.name}</a></td>   
-                                <td>{product?.productCategoryId}</td>    
-                                <td>{product?.sellerId}</td>                            
-                                <td>{product?.unitPrice}</td>                            
-                                <td><a href={`/app/product/${product?.id}`}><img src={product?.image} alt={product?.name} style={{width: '50px'}} className="img-fluid" /></a></td>                            
-                                <td>{product?.stock}</td>                            
-                                <td>{product?.listPrice}</td>                            
-                                <td>{product?.createdAt}</td>                            
-                                </tr>
+                            <tr key={product?.id} onClick={() => window.location.href = `/app/product/${product?.name}`} style={{ cursor: "pointer" }}>
+                            <td><a href={`/app/product/${product?.id}`}>
+                                <img src={product?.image} alt={product?.name} style={{width: '50px'}} className="img-fluid" /></a>
+                                </td>                            
+                            <td><a href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</a></td>   
+                            <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>    
+                            <td>{product?.unitPrice ? product?.unitPrice : 'n/a'}</td>                            
+                            <td>{product?.stock ? product?.stock : 'n/a'}</td>                            
+                            <td>{product?.listPrice ? product?.listPrice : 'n/a'}</td>                            
+                            <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>                            
+                            </tr>
                             );
                             })
                         ) : (
-                            <tr>
-                            <td>No data available</td>
-                            </tr>
+                            <tr className='text-center py-3'>
+                            <td colSpan={7}>
+                                <h3 className='m-0 text-muted py-4'>
+                                    <i className="fa fa-warning me-2" />
+                                    No Orders Available for this sellerId ({currentSellerId.sellerId}) 
+                                </h3>
+                            </td>
+                           </tr>
                         )
                         }
                   </tbody>

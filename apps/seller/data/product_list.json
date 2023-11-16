@@ -57,12 +57,10 @@
       },
       {
         "tableColumn": [
-          "id",
+          "image", 
           "name",
           "productCategoryId",
-          "sellerId",
           "unitPrice", 
-          "image", 
           "stock", 
           "listPrice", 
           "Created At"
