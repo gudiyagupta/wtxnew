@@ -1,7 +1,9 @@
 'use client'
+import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui';
 import Star from 'apps/admin/components/star/star';
-import { useState } from 'react';
+import { API } from 'aws-amplify';
+import { useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 
 interface ProductItem {
@@ -71,35 +73,40 @@ const SellerProfileLayout = () => {
     const [modal, showModal] = useState(false)
     const [key, setKey] = useState<number>(Math.random())
 
-    // useEffect(() => {
-    //     Amplify.configure(awsmobile)
-    //     fetchSeller()
-    // }, [presentSeller])
 
     const fetchSeller = async () => {
-        // let address = JSON.parse(presentSeller?.seller?.address || "{}");
-        // setSellerAddress(address);
-        // try {
-        //     const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
-        //         query: customGetSeller,
-        //         variables: { id: presentSeller?.sellerId }
-        //     });
-        //     const sellerData = res?.data?.getSeller;
-        //     setKey(Math.random())
-        //     if (sellerData) {
-        //         try {
-        //             setSeller(sellerData);
-        //         } catch (error) {
-        //             console.error("Error parsing JSON data:", error);
-        //         }
-        //     } else {
-        //         console.error("Seller data not found in the response.");
-        //     }
-        //     // showSpinner(false)
-        // } catch (error) {
-        //     console.log("error", error);
-        // }
+         
+        let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+
+        let address = JSON.parse(currentSeller?.address || "{}");
+        setSellerAddress(address);
+        try {
+            const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
+                query: customGetSeller,
+                variables: { id: currentSeller.sellerId }
+            });
+            const sellerData = res?.data?.getSeller;
+            setKey(Math.random())
+            if (sellerData) {
+                try {
+                    setSeller(sellerData);
+                } catch (error) {
+                    console.error("Error parsing JSON data:", error);
+                }
+            } else {
+                console.error("Seller data not found in the response.");
+            }
+            showSpinner(false)
+        } catch (error) {
+            console.log("error", error);
+        }
     };
+
+    useEffect(() => {
+        fetchSeller()
+    }, [])
+
+    
     return (
         <>
             <section key={key}>

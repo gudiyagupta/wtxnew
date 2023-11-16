@@ -164,53 +164,54 @@ const CreateSeller = () => {
     };
 
     async function getSellerDetails() {
-        // try {
-        //     setLoading(true)
-        //     const res = await API.graphql<any>({ query: getSellerQuery, variables: { id: presentSeller?.sellerId } })
-        //     const seller = res.data.getSeller
-        //     const bank = JSON.parse(seller?.bank)
-        //     const address = JSON.parse(seller?.address)
-        //     const images = JSON.parse(seller?.images)
+        let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+        try {
+            setLoading(true)
+            const res = await API.graphql<any>({ query: getSellerQuery, variables: { id: currentSeller?.sellerId } })
+            const seller = res.data.getSeller
+            const bank = JSON.parse(seller?.bank)
+            const address = JSON.parse(seller?.address)
+            const images = JSON.parse(seller?.images)
 
-        //     setFormData({
-        //         business_name: seller?.name,
-        //         business_email: seller?.email,
-        //         business_phone: seller?.phone,
-        //         bank_name: bank?.bank_name,
-        //         account_name: bank?.account_name,
-        //         account_number: bank?.account_number,
-        //         routing_number: bank?.routing_number,
-        //         address: {
-        //             address_line1: address?.address_line1,
-        //             address_line2: address?.address_line2,
-        //             lat: address?.latitude,
-        //             long: address?.longitude,
-        //             state: address?.state,
-        //             city: address?.city,
-        //             country: address?.country,
-        //             zip_code: address?.postal_code,
-        //         },
-        //         about_company: seller?.profile,
-        //     })
-        //     setImages({
-        //         profileImage: seller?.image,
-        //         companyImages: images?.gallery,
-        //         awards: images?.certificates,
-        //         businessCertificates: JSON.parse(seller?.documents)
-        //     })
-        //     setDocumnets(JSON.parse(seller?.documents))
-        //     setGallery(images?.gallery)
-        //     setCertificates(images?.certificates)
-        //     setProfileImg(seller?.image)
-        //     setLoading(false)
-        // } catch (error) {
-        //     console.log(error)
-        // }
+            setFormData({
+                business_name: seller?.name,
+                business_email: seller?.email,
+                business_phone: seller?.phone,
+                bank_name: bank?.bank_name,
+                account_name: bank?.account_name,
+                account_number: bank?.account_number,
+                routing_number: bank?.routing_number,
+                address: {
+                    address_line1: address?.address_line1,
+                    address_line2: address?.address_line2,
+                    lat: address?.latitude,
+                    long: address?.longitude,
+                    state: address?.state,
+                    city: address?.city,
+                    country: address?.country,
+                    zip_code: address?.postal_code,
+                },
+                about_company: seller?.profile,
+            })
+            setImages({
+                profileImage: seller?.image,
+                companyImages: images?.gallery,
+                awards: images?.certificates,
+                businessCertificates: JSON.parse(seller?.documents)
+            })
+            setDocumnets(JSON.parse(seller?.documents))
+            setGallery(images?.gallery)
+            setCertificates(images?.certificates)
+            setProfileImg(seller?.image)
+            setLoading(false)
+        } catch (error) {
+            console.log(error)
+        }
     }
 
-    // useEffect(() => {
-    //     presentSeller?.sellerId && getSellerDetails()
-    // }, [presentSeller])
+    useEffect(() => {
+         getSellerDetails()
+    }, [])
 
     if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
         <div className="spinner-border primary" role="status">
@@ -239,7 +240,8 @@ const CreateSeller = () => {
                                             }
                                         </div>
                                         <div className='col-lg-6 mb-3'>
-                                            <input name='image' accept='image/*' width={100} type='file' id='profile' onChange={(e) => { handleChangeProfile(e) }} />
+                                            <label className='text-dark'>Profile Image</label>
+                                            <input name='image' className='form-control' accept='image/*' width={100} type='file' id='profile' onChange={(e) => { handleChangeProfile(e) }} />
                                             <div className={`${(!profileImg && errors) ? 'd-block' : 'd-none'} text-danger`}>Required.</div>
                                         </div>
 
