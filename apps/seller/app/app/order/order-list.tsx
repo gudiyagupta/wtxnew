@@ -6,6 +6,7 @@ import TableHeader from 'apps/admin/components/table-header/table-header';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from "react";
+import orderStatusData from '../../../data/order_status.json';
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -41,6 +42,7 @@ const searchOrders = /* GraphQL */ `
     }
   }
 `;
+
 // QUERIES END
 interface SearchOrdersQuery {
   searchOrders?: {
@@ -61,29 +63,18 @@ interface Orders {
   code: string
 }
 
-interface OrderStatusBadge {
-  [key: string]: {
-    name: string;
-    orderCSS: string;
-  };
-}
-
 interface OrdersProps { }
 
 function OrderList(props: OrdersProps) {
-
-  const column = ['Order Number', 'Buyer Name', 'Status', 'Amount', 'Created At'];
-  const options = ["All", "Open", "Ready for pickup", "In transit", "Delivered", "Closed", "Cancelled", "Returned"]
-
   const [orders, setOrders] = useState<Array<Orders>>()
   const [totalOrders, setTotalOrders] = useState<number>(0)
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [selectFilter, setSelectFilter] = useState(null);
+  const [selectFilter, setSelectFilter] = useState<any>('all');
   const [count, setCount] = useState<number | null>(null);
-  
+
   useEffect(() => {
     fetchOrders()
   }, [])
@@ -92,33 +83,23 @@ function OrderList(props: OrdersProps) {
     fetchOrders()
   }, [from, searchParam, selectFilter]);
 
-
-
   const fetchOrders = async () => {
     setIsLoading(true);
     let filter = {}
     if (selectFilter) {
-      if (selectFilter === "open") filter = { orderStatus: { eq: "OPEN" } }
-      if (selectFilter === "ready for pickup") filter = { orderStatus: { eq: "READY_FOR_PICKUP" } }
-      if (selectFilter === "in transit") filter = { orderStatus: { eq: "IN_TRANSIT" } }
-      if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" } }
-      if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" } }
-      if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" } }
-      if (selectFilter === "returned") filter = { orderStatus: { eq: "RETURNED" }, code: { wildcard: `${searchParam}*` } }
+      let status: any = orderStatusData?.data.filter((data: any) => {
+        let returnData = data.search_value === selectFilter && data.orderStatus
+        return returnData
+      })
 
+      if (selectFilter === 'all') {
+        filter = { code: { wildcard: `${searchParam}*` } }
+        console.log(selectFilter, "check1");
+      } else {
+        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` } }
+      }
     }
-    if (searchParam.length !== 0) {
-      filter = { code: { wildcard: `${searchParam}*` } }
-    }
-    if (searchParam.length !== 0 && selectFilter) {
-      if (selectFilter === "open") filter = { orderStatus: { eq: "OPEN" }, code: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "ready for pickup") filter = { orderStatus: { eq: "READY_FOR_PICKUP" }, code: { wildcard: `${searchParam}*` } }
-      if (selectFilter === " in transit") filter = { orderStatus: { eq: "IN_TRANSIT" }, code: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "closed") filter = { orderStatus: { eq: "CLOSED" }, code: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "delivered") filter = { orderStatus: { eq: "DELIVERED" }, code: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "cancelled") filter = { orderStatus: { eq: "CANCELLED" }, code: { wildcard: `${searchParam}*` } }
-      if (selectFilter === "returned") filter = { orderStatus: { eq: "RETURNED" }, code: { wildcard: `${searchParam}*` } }
-    }
+
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
@@ -136,9 +117,13 @@ function OrderList(props: OrdersProps) {
       console.log("error", error)
     }
   }
+
+
+  // 34 entries count
   useEffect(() => {
     getData(null)
   }, [])
+
   const getData = async (nextToken: string | null = null) => {
     let count = 0;
     do {
@@ -148,6 +133,7 @@ function OrderList(props: OrdersProps) {
     } while (nextToken);
     setCount(count);
   }
+
   const numberOfOrders = async (token: string | null) => {
     const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
       query: searchOrders,
@@ -170,25 +156,12 @@ function OrderList(props: OrdersProps) {
     }
   }
 
-  const orderStatusBadge: OrderStatusBadge = {
-    OPEN: { name: "Open", orderCSS: "badge bg-light-warning text-dark" },
-    READY_FOR_PICKUP: { name: "Ready for Pick-up", orderCSS: "badge bg-gray-200 text-dark" },
-    IN_TRANSIT: { name: "In-transit", orderCSS: "badge bg-gray-200 text-dark" },
-    DELIVERED: { name: "Delivered", orderCSS: "badge bg-light-success text-dark" },
-    RETURN_REQUESTED: { name: "Return Requested", orderCSS: "badge bg-light-info text-dark" },
-    RETURN_ACCEPTED: { name: "Return Accepted", orderCSS: "badge bg-light-info text-dark" },
-    RETURN_REJECTED: { name: "Return Rejected", orderCSS: "badge bg-light-info text-dark" },
-    RETURNED: { name: "Returned", orderCSS: "badge bg-light-info text-dark" },
-    CLOSED: { name: "Closed", orderCSS: "badge bg-light-danger text-dark" },
-    CANCELLED: { name: "Cancelled", orderCSS: "badge bg-light-danger text-dark" }
-  }
-
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
         {/* card */}
         <div className="card h-100 card-lg">
-          <TableHeader statusOptions={options} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+          <TableHeader statusOptions={orderStatusData?.data[orderStatusData?.data?.length - 2].options || []} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
           {/* card body */}
           {isLoading ?
             (
@@ -202,7 +175,7 @@ function OrderList(props: OrdersProps) {
                 <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
                   <thead className="bg-light">
                     <tr>
-                      {column.map((column) => (
+                      {orderStatusData?.data[orderStatusData?.data?.length - 1].tableColumn?.map((column) => (
                         <th key={column}>
                           {column}
                         </th>))}
@@ -215,7 +188,9 @@ function OrderList(props: OrdersProps) {
                           <td><a href={`/app/order/${order?.id}`} className="text-reset">{order.code}</a></td>
                           <td>{order.buyer?.name}</td>
                           <td>
-                            <span className={`${orderStatusBadge[order.orderStatus].orderCSS}`}>{orderStatusBadge[order.orderStatus].name}</span>
+                            <span className=
+                              {`${orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.order_css}`}
+                            >{orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.search_value}</span>
                           </td>
                           <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
                           <td>{order.orderDate}</td>
@@ -230,16 +205,15 @@ function OrderList(props: OrdersProps) {
                 </table>
               </div>
             </div>)
-
           }
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
             <span>Showing {from + 1} to {from + limit} of {count} entries</span>
-              <nav className="mt-2 mt-md-0">
-                <ul className="pagination mb-0 ">
-                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                </ul>
-              </nav>
+            <nav className="mt-2 mt-md-0">
+              <ul className="pagination mb-0 ">
+                <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+              </ul>
+            </nav>
           </div>
         </div>
       </div>
