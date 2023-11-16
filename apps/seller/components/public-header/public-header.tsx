@@ -7,10 +7,12 @@ import {useEffect,useState} from "react"
 
 export function PublicHeader() {
   const [loggedIn,setLoggedIn] = useState(false)
+  const [cognitoData,setCognitoData] = useState<any>({})
 
   async function checkAuth() {
     try {
-      await Auth.currentAuthenticatedUser()
+      let res = await Auth.currentAuthenticatedUser()
+      setCognitoData(res?.attributes)
       setLoggedIn(true)
     } catch (error) {
       console.log(error)
@@ -113,7 +115,11 @@ export function PublicHeader() {
             </div>
           </nav>
           <div className='me-4 d-none d-xl-block d-lg-block'>
-          {loggedIn ? <button className='btn btn-dark btn-radius' type='submit' onClick={handleLogout}>Logout</button>
+          {loggedIn ? (
+          <>
+          <span className='mx-3 fw-bold'>Welcome, {cognitoData?.name}</span>
+          <button className='btn btn-dark btn-radius' type='submit' onClick={handleLogout}>Logout</button>
+          </>)
             :
             <div className='d-flex align-items-center gap-3 pe-3'>
               <a className='text-dark cursor-pointer' href='/login'>Sign In</a>
