@@ -1,6 +1,7 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { AdminPageHeader } from '@wtx/shared/ui';
 import { Metadata } from 'next';
+import PaymentList from './payment-list';
 
 export const metadata: Metadata = {
   title: `Payments - ${PAGE_TITLE}`,
@@ -11,7 +12,7 @@ export default function Page() {
   return (
     <>
       <AdminPageHeader name='Payments' />
-      <h4>Coming Soon in 2024</h4>
+      <PaymentList />
     </>
   )
 }
