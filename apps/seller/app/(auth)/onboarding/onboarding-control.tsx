@@ -1,24 +1,21 @@
 'use client'
-import { LoadScript, LoadScriptNext } from '@react-google-maps/api'
+import { LoadScript } from '@react-google-maps/api'
 import { Spinner } from '@wtx/shared/ui'
-import { useGlobalContext } from 'apps/seller/app/context/store'
-import { API, Amplify, Storage } from 'aws-amplify'
+import { API, Amplify, Auth, Storage } from 'aws-amplify'
 import { useEffect, useState } from 'react'
 import { Toaster, toast } from 'react-hot-toast'
-import { NumericFormat } from 'react-number-format'
 import PhoneInput from "react-phone-input-2"
 import "react-phone-input-2/lib/style.css"
 import PlacesAutocomplete, { geocodeByPlaceId } from 'react-places-autocomplete'
-import Select from 'react-select'
 import awsExports from 'src/aws-exports'
-
-
 
 const Onboarding = () => {
     Amplify.configure(awsExports);
-    const { presentSeller } = useGlobalContext()
+    const certificateNames = ["Trade Certificate","FSSAI Certificate","Agriculture Certificate"]
+    const industries  = ["Fruits","Vegetables","Dry Ingredients"]
+    const businesses = ["Sole Proprietorship","LLC", "Corporation"]
     const [spinner, showSpinner] = useState<boolean>(false)
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState<boolean>(true)
     const [formData, setFormData] = useState<any>({
         business_name: "",
         business_email: '',
@@ -42,27 +39,16 @@ const Onboarding = () => {
     })
     const [documnets, setDocumnets] = useState<any>([
         {
-            documentName: "Trade Certificate",
-            documentNumber: "7183891",
-            medias: [
-                {
-                    id: "null-20231112-WA0008.jpg",
-                    name: "null-20231112-WA0008.jpg",
-                    type: "pdf",
-                    url: "https://wtx101702-prod.s3.amazonaws.com/public/null-20231112-WA0008.jpg"
-                },
-                {
-                    id: "IMG-20231112-WA0010.jpg",
-                    name: "IMG-20231112-WA0010.jpg",
-                    type: "image",
-                    url: "https://wtx101702-prod.s3.amazonaws.com/public/IMG-20231112-WA0010.jpg"
-                },
-            ]
+            id:Math.random().toString(36),
+            documentName: "Select Certificate",
+            documentNumber: "",
+            medias: []
         }
     ])
     const [gallery, setGallery] = useState([])
     const [certificates, setCertificates] = useState<any>([])
     const [profileImg, setProfileImg] = useState<any>("")
+    const [cognitoData,setCognitoData] = useState<any>({})
 
     const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>, state: any, setState: any) => {
         e.preventDefault()
@@ -83,7 +69,6 @@ const Onboarding = () => {
             setState(newState)
         }
     }
-    console.log(gallery)
 
     const handleChangeProfile = async (e: any) => {
         e.preventDefault()
@@ -97,7 +82,6 @@ const Onboarding = () => {
         }
     }
 
-
     const handleChange = (e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLTextAreaElement>, name: string) => {
         setFormData((prev: any) => ({
             ...prev,
@@ -109,7 +93,7 @@ const Onboarding = () => {
         setState((prev: any) => prev.filter((item: any) => item?.id !== id))
     }
 
-    const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>,idx) => {
+    const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>,idx:any) => {
         if (e.target.files) {
             try {
                 const file = e.target.files[0]
@@ -136,6 +120,7 @@ const Onboarding = () => {
 
     const handleAddMoreDocx = ()=>{
         setDocumnets((prev:any)=>([...prev,{
+            id:Math.random().toString(36),
             documentName: "Select Certificate",
             documentNumber: "",
             medias: []
@@ -145,19 +130,19 @@ const Onboarding = () => {
     const handleSubmit = async () => {
         showSpinner(true)
         try {
-            await API.graphql<any>({
+            let res = await API.graphql<any>({
                 query: createSeller,
                 variables: {
                     input: {
-                        id: presentSeller?.sellerId,
                         name: formData?.business_name,
                         email: formData?.business_email,
                         phone: `${formData?.business_phone}`,
-                        image: profileImg,
+                        image: profileImg || null,
                         profile: formData?.about_company,
                         images: JSON.stringify({ certificates, gallery }),
                         address: JSON.stringify({
                             address_line1: formData?.address?.address_line1,
+                            address_line2:formData?.address?.address_line2,
                             state: formData?.address?.state,
                             city: formData?.address?.city,
                             postal_code: formData?.address?.zip_code,
@@ -174,10 +159,35 @@ const Onboarding = () => {
                     }
                 }
             })
-            toast.success("Seller profile updated successfully.")
-            window.location.href = "/app/seller-profile"
-        } catch (err) {
-            toast.error("Failed to update seller profile.")
+            let userData:any = await API.graphql({
+                query: createUser,
+                variables: {
+                  input: {
+                    id: cognitoData?.sub,
+                    name: cognitoData?.name,
+                    email: cognitoData?.email,
+                  },
+                },
+            })
+
+            await API.graphql({
+                query: createSellerUser,
+                variables: {
+                    input: {
+                    sellerId: res?.data?.createSeller?.id,
+                    userId: userData?.data?.createUser?.id,
+                    role: "OWNER",
+                    },
+                },
+            })
+            toast.success("Profile updated successfully.")
+            window.location.href = "/"
+        } catch (err:any) {
+            if(err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
+                toast.error("Invalid Phone Number")
+            }else {
+                toast.error("Failed to update seller profile.")
+            }
             console.log(err)
         } finally { showSpinner(false) }
     }
@@ -211,54 +221,23 @@ const Onboarding = () => {
         }
     };
 
-    async function getSellerDetails() {
-        try {
-            setLoading(true)
-            const res = await API.graphql<any>({ query: getSellerQuery, variables: { id: presentSeller?.sellerId } })
-            const seller = res.data.getSeller
-            const bank = JSON.parse(seller?.bank)
-            const address = JSON.parse(seller?.address)
-            const images = JSON.parse(seller?.images)
 
-            setFormData({
-                business_name: seller?.name,
-                business_email: seller?.email,
-                business_phone: seller?.phone,
-                website: seller?.website,
-                bank_name: bank?.bank_name,
-                account_name: bank?.account_name,
-                account_number: bank?.account_number,
-                routing_number: bank?.routing_number,
-                address: {
-                    address_line1: address?.address_line1,
-                    address_line2: address?.address_line2,
-                    lat: address?.latitude,
-                    long: address?.longitude,
-                    state: address?.state,
-                    city: address?.city,
-                    country: address?.country,
-                    zip_code: address?.postal_code,
-                },
-                about_company: seller?.profile,
-            })
-            setDocumnets(JSON.parse(seller?.documents))
-            setGallery(images?.gallery)
-            setCertificates(images?.certificates)
-            setProfileImg(seller?.image)
-            setLoading(false)
-        } catch (error) {
-            console.log(error)
-        }
-    }
+    useEffect(() => {
+        Auth.currentAuthenticatedUser().then((res:any)=>{
+            setFormData((prev:any)=>({...prev,business_email : res.attributes.email}))
+            setCognitoData(res?.attributes)
+        }).catch(e=>{
+            console.log(e)
+            window.location.href = "/login"
+        }).finally(()=>setLoading(false))
+    }, [])
 
-    // useEffect(() => {
-    //     presentSeller?.sellerId && getSellerDetails()
-    // }, [presentSeller])
 
     if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
         <div className="spinner-border primary" role="status">
         </div>
     </div>
+
 
     return (
         <section className='container my-5'>
@@ -295,7 +274,31 @@ const Onboarding = () => {
 
                                             <div className='form-group text-dark mb-3'>
                                                 <label>Business Email</label>
-                                                <input type='email' required className='form-control' onChange={(e) => handleChange(e, 'business_email')} placeholder='Business Email' value={formData?.business_email} />
+                                                <input disabled type='email' required className='form-control' onChange={(e) => handleChange(e, 'business_email')} placeholder='Business Email' value={formData?.business_email} />
+                                            </div>
+
+                                            <div className='form-group text-dark mb-3'>
+                                            <label>Website </label>
+                                                <div className='input-group'>
+                                                    <input className='form-control' onChange={(e) => handleChange(e, 'website')} placeholder='Website' value={formData?.website} />
+                                                </div>
+                                            </div>
+
+                                            <div className='form-group text-dark mb-3'>
+                                            <label>Type of Business</label>
+                                            <select className="form-select" aria-label="business" >
+                                                {businesses?.map((item:any)=>(
+                                                    <option key={item} value={item}>{item}</option>
+                                                ))}
+                                                </select>
+                                            </div>
+                                            <div className='form-group text-dark mb-3'>
+                                            <label>Industry or Category</label>
+                                            <select className="form-select" aria-label="industry" >
+                                                {industries?.map((item:any)=>(
+                                                    <option key={item} value={item}>{item}</option>
+                                                ))}
+                                                </select>
                                             </div>
 
                                             <div className='my-1 text-dark mb-3'>
@@ -312,17 +315,14 @@ const Onboarding = () => {
                                                         onChange={(phone: any) => setFormData((prev: any) => ({ ...prev, business_phone: "+" + phone }))}
                                                     />
                                                 </div>
-                                                <label className='mt-3'>Website </label>
-                                                <div className='input-group'>
-                                                    <input className='form-control' onChange={(e) => handleChange(e, 'website')} placeholder='Website' value={formData?.website} />
-                                                </div>
+                                                
                                             </div>
 
                                             <div>
                                                 <div className='row mb-3'>
                                                     <div className='col-md-6'>
                                                         <label className='text-dark'>Addresss Line 1 <span className='text-danger'>*</span></label>
-                                                        <LoadScriptNext googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={['places']}>
+                                                        <LoadScript googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={["places"]}>
                                                             <PlacesAutocomplete value={formData?.address?.address_line1} onChange={handleAddressChange} onSelect={handleAddressSelect}>
                                                                 {({ getInputProps, suggestions, getSuggestionItemProps }) => (
                                                                     <div>
@@ -341,7 +341,7 @@ const Onboarding = () => {
                                                                     </div>
                                                                 )}
                                                             </PlacesAutocomplete>
-                                                        </LoadScriptNext>
+                                                        </LoadScript>
                                                     </div>
                                                     <div className='col-md-6'>
                                                         <label className='text-dark'>Addresss Line 2</label>
@@ -377,36 +377,41 @@ const Onboarding = () => {
 
                                             <div className='form-group mb-3 text-dark'>
                                                 <label>About the Company <span className='text-danger'>*</span></label>
-                                                <textarea className='form-control' id='exampleFormControlTextarea1' onChange={(e) => handleChange(e, 'about_company')} value={formData?.about_company} rows={4} />
+                                                <textarea required className='form-control' id='exampleFormControlTextarea1' onChange={(e) => handleChange(e, 'about_company')} value={formData?.about_company} rows={4} />
                                             </div>
                                         </div>
                                         <div className='card p-3 my-3'>
                                             <h4 className='text-center bg-light p-2 rounded-1 mb-5'>KYC Documents</h4>
                                             <div className='card p-3'>
-                                            <label className='text-dark'>Business Registration Certificates</label>
+                                            <label className='text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
                                                 {documnets?.map((item: any, index: any) =>
                                                     <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
-                                                        <Select
-                                                            placeholder="Select Certificate Name"
-                                                            options={[{ label: "Trade Certificate", value: "Trade Certificate" }, { label: "FSSAI Certificate", value: "FSSAI Certificate" }, { label: "Agriculture Certificate", value: "Agriculture Certificate" }]}
-                                                            defaultValue={{ label: item?.documentName, value: item?.documentName }}
-                                                            onChange={(e) => {
-                                                               console.log(e?.value)
-                                                            }}
-                                                        />
+                                                        <select className="form-select" aria-label="Certificate" required onChange={(e:any)=>{
+                                                             let temp = structuredClone(documnets)
+                                                             temp[index].documentName = e.target.value
+                                                             setDocumnets(temp)
+                                                        }}>
+                                                            {certificateNames?.map((item:any)=>(
+                                                                <option key={item} value={item}>{item}</option>
+                                                            ))}
+                                                        </select>
                                                         <div>
-                                                            <input type="text" className='form-control' value={item?.documentNumber} />
+                                                            <input required type="text" placeholder='Certificate Number' className='form-control' value={item?.documentNumber}  onChange={(e:any) => {
+                                                               let temp = structuredClone(documnets)
+                                                               temp[index].documentNumber = e.target.value
+                                                               setDocumnets(temp)
+                                                            }}/>
                                                         </div>
-                                                        <div className='d-flex gap-2 '>
+                                                        <div className='d-flex gap-2 cursor-pointer'>
                                                             <input
-                                                            id='docxUpload'
+                                                            id={index+"idx"}
                                                             type='file'
                                                             style={{ display: 'none' }}
-                                                            multiple
                                                             accept='image/*,.pdf'
-                                                            onChange={(e) => handleUploadDocx(e, index)}
+                                                            onChange={(e) => 
+                                                                handleUploadDocx(e,index)}
                                                         />
-                                                            <label htmlFor='docxUpload' className='bg-white d-flex justify-content-center align-items-center ' style={{height:50,width:50,borderRadius:7}}>
+                                                            <label htmlFor={index+"idx"} className='bg-white d-flex justify-content-center align-items-center ' style={{height:50,width:50,borderRadius:7}}>
                                                                 <i className="bi bi-plus-circle-fill cursor-pointer"></i>
                                                             </label>
                                                             {item?.medias?.map((media: any, i: any) => (
@@ -416,7 +421,11 @@ const Onboarding = () => {
                                                                             <a href={media?.url} target='_blank'>
                                                                                 <img alt='docx' src={media?.url} height={50} width={80} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                                                                             </a>
-                                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(media?.id, setGallery)}></i>
+                                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
+                                                                                let temp = structuredClone(documnets)
+                                                                                temp[index].medias = temp[index]?.medias.filter((item:any)=>item.url !== media?.url) 
+                                                                                setDocumnets(temp)
+                                                                            }}></i>
 
                                                                         </div> : 
                                                                         <div className='position-relative '>
@@ -428,18 +437,25 @@ const Onboarding = () => {
                                                                         </div>}
                                                                 </div>
                                                             ))}
+                                                            {index !== 0 && (
+                                                                <i className="bi bi-trash-fill ms-auto text-danger fs-3 cursor-pointer" onClick={() => {
+                                                                    let temp = structuredClone(documnets)
+                                                                    temp = temp.filter((x: any) => x.id !== item.id)
+                                                                    setDocumnets(temp)
+                                                                }}></i>
+                                                            )}
                                                         </div>
 
                                                     </div>
                                                 )}
-                                                <div className='ms-auto mt-1' onClick={handleAddMoreDocx}>Add More</div>
+                                                <div className='ms-auto mt-1' style={{cursor:"pointer"}} onClick={handleAddMoreDocx}>Add More</div>
                                             </div>
                                             <div className='mb-3 text-dark' >
-                                                <label className='text-dark'>Company Images and videos <span className='text-danger'>*</span></label>
+                                                <label className='text-dark my-1'>Company Images and videos</label>
                                                 <div className='form-group d-flex'>
-                                                    <label htmlFor='VideoUpload' className='bg-gray'>
-                                                        <img src='https://wtx-cdn.s3.amazonaws.com/img/upload.png' alt='uplaod_img' height={100} width={100} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                    </label>
+                                                     <label htmlFor="VideoUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
+                                                     <i className="bi bi-plus-circle-fill"></i>
+                                                     </label>
                                                     <input
                                                         id='VideoUpload'
                                                         type='file'
@@ -473,11 +489,11 @@ const Onboarding = () => {
                                             </div>
 
                                             <div className='mb-3 text-dark' id='fileUploadDiv'>
-                                                <label>Images of Awards and Recognitions<span className='text-danger'>*</span></label>
+                                                <label className='my-1'>Images of Awards and Recognitions</label>
                                                 <div className='form-group d-flex'>
-                                                    <label htmlFor='fileUpload'>
-                                                        <img src='https://wtx-cdn.s3.amazonaws.com/img/upload.png' alt='uplaod_img' height={100} width={100} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                    </label>
+                                                     <label htmlFor="fileUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
+                                                     <i className="bi bi-plus-circle-fill"></i>
+                                                     </label>
                                                     <input
                                                         id='fileUpload'
                                                         type='file'
@@ -517,7 +533,7 @@ const Onboarding = () => {
                                                 </div>
                                                 <div className='col-lg-6'>
                                                     <label className='text-dark'>Routing Number <span className='text-danger'>*</span></label>
-                                                    <input className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' value={formData?.routing_number} />
+                                                    <input required className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' value={formData?.routing_number} />
                                                 </div>
                                             </div>
                                         </div>
@@ -584,3 +600,19 @@ export const createSeller = /* GraphQL */ `mutation CreateSeller(
     }
   }
   `
+  export const createUser = /* GraphQL */ `mutation CreateUser(
+    $input: CreateUserInput!
+  ) {
+    createUser(input: $input) {
+      id
+    }
+  }
+  `
+  export const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
+    $input: CreateSellerUserInput!
+  ) {
+    createSellerUser(input: $input) {
+      id
+    }
+  }
+  ` 
