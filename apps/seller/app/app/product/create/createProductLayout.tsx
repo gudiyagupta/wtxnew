@@ -450,7 +450,7 @@ const CreateProductLayout = () => {
         <div className="col-lg-12 pt-3">
           <div className="form-group pb-3">
             <label className="form-label">Product Keywords</label>
-            <CreatableSelect isMulti theme={selectColor} defaultValue={keywords} onChange={(e)=>setKeywords(e)}/>
+            <CreatableSelect isMulti theme={selectColor} defaultValue={keywords} onChange={(e:any)=>setKeywords(e)}/>
           </div>
         </div>
         <h4>Trade Information</h4>
