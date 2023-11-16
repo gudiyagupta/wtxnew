@@ -3,6 +3,7 @@
 export interface AdminPageHeaderProps {
   name?: string
   buttonName?: string
+  link?: string
 }
 
 export function AdminPageHeader(props: AdminPageHeaderProps) {
@@ -21,7 +22,7 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
           </div>
           {
             props.buttonName && <div>
-              <a href="add-product.html" className="btn btn-primary">{props.buttonName}</a>
+              <a href={props?.link} className="btn btn-primary">{props.buttonName}</a>
             </div>
           }
         </div>

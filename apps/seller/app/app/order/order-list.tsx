@@ -66,7 +66,18 @@ interface Orders {
 interface OrdersProps { }
 
 function OrderList(props: OrdersProps) {
-  let currentSellerId = JSON.parse(localStorage.getItem("seller") || '')
+
+  const [currentSellerId, setCurrentSellerId] = useState(null)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
+      setCurrentSellerId(currentSellerId.sellerId)
+    } else {
+      console.log("not avaialable");
+    }
+  }, []);
+
   const [orders, setOrders] = useState<Array<Orders>>()
   const [totalOrders, setTotalOrders] = useState<number>(0)
   const [limit, setLimit] = useState(10);
@@ -78,12 +89,10 @@ function OrderList(props: OrdersProps) {
 
 
   useEffect(() => {
-    fetchOrders()
-  }, [])
-
-  useEffect(() => {
-    fetchOrders()
-  }, [from, searchParam, selectFilter]);
+    if (currentSellerId) {
+      fetchOrders()
+    }
+  }, [from, searchParam, selectFilter, currentSellerId]);
 
   const fetchOrders = async () => {
     setIsLoading(true);
@@ -95,9 +104,9 @@ function OrderList(props: OrdersProps) {
       })
 
       if (selectFilter === 'all') {
-        filter = { code: { wildcard: `${searchParam}*` }, sellerId: {eq: currentSellerId.sellerId}  }
+        filter = { code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSellerId } }
       } else {
-        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` }, sellerId: {eq: currentSellerId.sellerId} }
+        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSellerId } }
       }
     }
 
@@ -122,8 +131,10 @@ function OrderList(props: OrdersProps) {
 
   // 34 entries count
   useEffect(() => {
-    getData(null)
-  }, [])
+    if (currentSellerId) {
+      getData(null)
+    }
+  }, [currentSellerId])
 
   const getData = async (nextToken: string | null = null) => {
     let count = 0;
@@ -138,7 +149,7 @@ function OrderList(props: OrdersProps) {
   const numberOfOrders = async (token: string | null) => {
     const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
       query: searchOrders,
-      variables: { limit: 1000, nextToken: token, }
+      variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } } }
     })
     return { count: res?.data?.searchOrders?.items?.length, nextToken: res?.data?.searchOrders?.nextToken };
   }
@@ -199,13 +210,13 @@ function OrderList(props: OrdersProps) {
                       ))
                         :
                         <tr className='text-center py-3'>
-                        <td colSpan={7}>
+                          <td colSpan={7}>
                             <h3 className='m-0 text-muted py-4'>
-                                <i className="fa fa-warning me-2" />
-                                No Orders Available for this sellerId ({currentSellerId.sellerId}) 
+                              <i className="fa fa-warning me-2" />
+                              No Orders Available for this sellerId ({currentSellerId})
                             </h3>
-                        </td>
-                       </tr>
+                          </td>
+                        </tr>
                     }
                   </tbody>
                 </table>
@@ -213,13 +224,17 @@ function OrderList(props: OrdersProps) {
             </div>)
           }
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            <span>Showing {from + 1} to {from + limit} of {count} entries</span>
-            <nav className="mt-2 mt-md-0">
-              <ul className="pagination mb-0 ">
-                <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-              </ul>
-            </nav>
+            {count !== 0 && <>
+              <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
+              <nav className="mt-2 mt-md-0">
+                <ul className="pagination mb-0 ">
+                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                </ul>
+              </nav>
+            </>
+            }
+
           </div>
         </div>
       </div>

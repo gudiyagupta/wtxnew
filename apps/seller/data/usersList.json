@@ -1,0 +1,19 @@
+{
+    "data": [
+      {
+        "options": [
+          "All"
+        ]
+      },
+      {
+        "tableColumn": [
+            "photo", 
+            "name",
+            "email",
+            "phone", 
+            "role", 
+            "Created At"
+        ]
+      }
+    ]
+  }

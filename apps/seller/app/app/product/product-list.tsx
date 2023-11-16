@@ -3,7 +3,6 @@ import TableHeader from 'apps/admin/components/table-header/table-header'
 import { API } from 'aws-amplify'
 import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/product_list.json';
-import { Spinner } from '@wtx/shared/ui'
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -74,154 +73,188 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
   `
 
 const ProductList = () => {
+    const [currentSellerId, setCurrentSellerId] = useState(null)
 
-    let currentSellerId = JSON.parse(localStorage.getItem("seller") || '')    
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
+            setCurrentSellerId(currentSellerId.sellerId)
+        } else {
+            console.log("not avaialable");
+        }
+    }, []);
 
+
+    const [productList, setProductList] = useState([])
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [totalOrders, setTotalOrders] = useState<number>(0)
-    const [productList, setProductList] = useState([])
     const [limit, setLimit] = useState(10);
     const [from, setFrom] = useState(0);
     const [searchParam, setSearchParam] = useState<string>("");
     const [count, setCount] = useState<number | null>(null);
-    
-    useEffect(() =>{
-        fetchListProducts()
-    }, [from, searchParam])
+    const [selectFilter, setSelectFilter] = useState<any>('all');
 
-    const fetchListProducts = async () =>{
+
+
+    useEffect(() => {
+        if (currentSellerId) {
+            fetchListProducts()
+        }
+    }, [from, searchParam, currentSellerId, selectFilter])
+
+    const fetchListProducts = async () => {
         setIsLoading(true)
-        let filter:any = {sellerId: {eq: currentSellerId.sellerId}};
+        let filter: any = { sellerId: { eq: currentSellerId } };
 
-        if(searchParam){
-            filter = { name: { matchPhrasePrefix: `${searchParam}*` }, sellerId: {eq: currentSellerId.sellerId} }
+        if (searchParam) {
+            filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSellerId } }
+        }
+        if (selectFilter) {
+            let status: any = productListData?.data.filter((data: any) => {
+                let returnData = data?.search_value === selectFilter && data
+                return returnData
+            })
+            if (searchParam) {
+                filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSellerId } }
+            }
+            if (searchParam !== 'all' && searchParam) {
+                filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSellerId } }
+            }
+            if (searchParam !== 'all' && !searchParam) {
+                filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSellerId } }
+            }
+
         }
         try {
             const response = await API.graphql<any>({
                 query: searchProducts,
-                variables: { limit, from, filter: filter }           
-             });
-             setProductList(response?.data?.searchProducts?.items)
-             setTotalOrders(response.data?.searchProducts?.total ?? 0)
-             setIsLoading(false)
+                variables: { limit, from, filter: filter }
+            });
+            setProductList(response?.data?.searchProducts?.items)
+            setTotalOrders(response.data?.searchProducts?.total ?? 0)
+            setIsLoading(false)
         } catch (error) {
             console.log(error);
         }
-    }    
+    }
 
     useEffect(() => {
-        getData(null)
-      }, [])
-    
-      const getData = async (nextToken: string | null = null) => {
+        if (currentSellerId) {
+            getData(null)
+        }
+    }, [currentSellerId])
+
+    const getData = async (nextToken: string | null = null) => {
         let count = 0;
         do {
-          const result: any = await numberOfOrders(nextToken);
-          count += result?.count;
-          nextToken = result?.nextToken;
+            const result: any = await numberOfOrders(nextToken);
+            count += result?.count;
+            nextToken = result?.nextToken;
         } while (nextToken);
         setCount(count);
-      }
+    }
 
-      const numberOfOrders = async (token: string | null) => {
+    const numberOfOrders = async (token: string | null) => {
         const res = await API.graphql<any>({
-          query: searchProducts,
-          variables: { limit: 1000, nextToken: token, }
+            query: searchProducts,
+            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } } }
         })
         return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
-      }
+    }
 
-      const prevPage = () => {
+    const prevPage = () => {
         if (from - limit > 0) {
-          setFrom(from - limit)
+            setFrom(from - limit)
         } else {
-          setFrom(0)
+            setFrom(0)
         }
-      }
-    
-      const nextPage = () => {
+    }
+
+    const nextPage = () => {
         if (from + limit < totalOrders) {
-          setFrom(from + limit)
+            setFrom(from + limit)
         }
-      }
+    }
 
-    
 
-  return (
-    <>
-      <div className="row ">
-      <div className="col-xl-12 col-12 mb-5">
-        {/* card */}
-        {/* <Spinner show={spinner}> */}
-        <div className="card h-100 card-lg">
-        <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e) => { setSearchParam(e.target.value) }}  />
-          {isLoading ?
-            (
-              <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-                <div className="spinner-border primary" role="status">
-                </div>
-              </div>
-            ) :
-            (
-                <div className="card-body p-0">
-              <div className="table-responsive">
-                <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                  <thead className="bg-light">
-                    <tr>
-                      {productListData?.data[productListData?.data?.length - 1].tableColumn?.map((column) => (
-                        <th key={column}>
-                          {column}
-                        </th>))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                  { 
-                        productList.length !== 0 ? (
-                            productList.map((product:any) => {
-                            return (
-                            <tr key={product?.id} onClick={() => window.location.href = `/app/product/${product?.name}`} style={{ cursor: "pointer" }}>
-                            <td><a href={`/app/product/${product?.id}`}>
-                                <img src={product?.image} alt={product?.name} style={{width: '50px'}} className="img-fluid" /></a>
-                                </td>                            
-                            <td><a href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</a></td>   
-                            <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>    
-                            <td>{product?.unitPrice ? product?.unitPrice : 'n/a'}</td>                            
-                            <td>{product?.stock ? product?.stock : 'n/a'}</td>                            
-                            <td>{product?.listPrice ? product?.listPrice : 'n/a'}</td>                            
-                            <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>                            
-                            </tr>
-                            );
-                            })
-                        ) : (
-                            <tr className='text-center py-3'>
-                            <td colSpan={7}>
-                                <h3 className='m-0 text-muted py-4'>
-                                    <i className="fa fa-warning me-2" />
-                                    No Orders Available for this sellerId ({currentSellerId.sellerId}) 
-                                </h3>
-                            </td>
-                           </tr>
-                        )
+
+    return (
+        <>
+            <div className="row ">
+                <div className="col-xl-12 col-12 mb-5">
+                    <div className="card h-100 card-lg">
+                        <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+                        {isLoading ?
+                            (
+                                <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+                                    <div className="spinner-border primary" role="status">
+                                    </div>
+                                </div>
+                            ) :
+                            (
+                                <div className="card-body p-0">
+                                    <div className="table-responsive">
+                                        <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                                            <thead className="bg-light">
+                                                <tr>
+                                                    {productListData?.data[productListData?.data?.length - 1].tableColumn?.map((column) => (
+                                                        <th key={column}>
+                                                            {column}
+                                                        </th>))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {
+                                                    productList.length !== 0 ? (
+                                                        productList.map((product: any) => {
+                                                            return (
+                                                                <tr key={product?.id} onClick={() => window.location.href = `/app/product/${product?.name}`} style={{ cursor: "pointer" }}>
+                                                                    <td><a href={`/app/product/${product?.id}`}>
+                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px' }} className="img-fluid" /></a>
+                                                                    </td>
+                                                                    <td><a href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</a></td>
+                                                                    <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>
+                                                                    <td>{product?.unitPrice ? product?.unitPrice : 'n/a'}</td>
+                                                                    <td>{product?.stock ? product?.stock : 'n/a'}</td>
+                                                                    <td>{product?.listPrice ? product?.listPrice : 'n/a'}</td>
+                                                                    <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Not Active</span>}</td>
+                                                                    <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>
+                                                                </tr>
+                                                            );
+                                                        })
+                                                    ) : (
+                                                        <tr className='text-center py-3'>
+                                                            <td colSpan={7}>
+                                                                <h3 className='m-0 text-muted py-4'>
+                                                                    <i className="fa fa-warning me-2" />
+                                                                    No Products Available for this sellerId ({currentSellerId})
+                                                                </h3>
+                                                            </td>
+                                                        </tr>
+                                                    )
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>)
                         }
-                  </tbody>
-                </table>
-              </div>
-            </div>)
-          } 
-          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            <span>Showing {from + 1} to {from + limit} of {count} entries</span>
-            <nav className="mt-2 mt-md-0">
-              <ul className="pagination mb-0 ">
-                <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-              </ul>
-            </nav>
-          </div>
-        </div>
-      </div>
-    </div>
-    </>
-  )
+                        <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+                            {count !== 0 && <>
+                                <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
+                                <nav className="mt-2 mt-md-0">
+                                    <ul className="pagination mb-0 ">
+                                        <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
+                                        <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
+                                    </ul>
+                                </nav>
+                            </>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
 }
 
 export default ProductList

@@ -68,7 +68,7 @@ const ReviewList = () => {
 
     const fetchReviews = async () => {
         if (currentSellerId) {
-            // showSpinner(true);
+            showSpinner(true);
             let filter: any = { sellerId: { eq: currentSellerId } }
             if (selectFilter) {
                 let status: any = feesbackStatus?.data.filter((data: any) => {
@@ -98,7 +98,6 @@ const ReviewList = () => {
                 setFeedback(res?.data?.searchProducts?.items)
                 setTotalReviews(res?.data?.searchProducts?.total ?? 0)
                 showSpinner(false)
-                showSpinner(false);
             } catch (error) {
                 console.log("error", error)
             }
@@ -139,8 +138,8 @@ const ReviewList = () => {
                             <TableHeader statusOptions={feesbackStatus?.data[feesbackStatus?.data?.length - 1]?.options || []} onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} searchPlaceholder='Search product' />
                             <div className="px-6 py-6 ">
                                 <div className="card-body p-0">
-                                    <div className="table-responsive">
                                         <Spinner show={spinner}>
+                                    <div className="table-responsive">
                                             <table className="table table-centered table-hover text-nowrap table-borderless mb-0">
                                                 <thead className="bg-light">
                                                     <tr>
@@ -158,7 +157,7 @@ const ReviewList = () => {
                                                                 <td><img src={data?.image ? data?.image : ''} className="icon-shape icon-md" /></td>
                                                                 <td>{data?.name}</td>
                                                                 <td className='text-center'>
-                                                                    {data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Deactive</span>}
+                                                                    {data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Not Active</span>}
                                                                 </td>
                                                                 <td className='text-center'>
                                                                     <Star rating={data?.rating || 0} maxRating={5} />
@@ -185,8 +184,8 @@ const ReviewList = () => {
                                                     }
                                                 </tbody>
                                             </table>
-                                        </Spinner>
                                     </div>
+                                        </Spinner>
                                 </div>
                                 <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
                                     <span>Showing {from + 1} to {from + limit} of {count} entries</span>
