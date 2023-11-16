@@ -46,10 +46,6 @@ export default function RegisterControl() {
                 label: 'Email *',
                 placeholder: 'Enter Your Email',
             },
-            phone_number: {
-                order: 3,
-                dialCodeList: ['+91', '+1']
-            },
             password: {
                 order: 4,
                 isRequired: true
