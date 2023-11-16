@@ -103,8 +103,8 @@ const Onboarding = () => {
         }));
     }
 
-    const handleRemoveImage = (id: any, setState: any) => {
-        setState((prev: any) => prev.filter((item: any) => item?.id !== id))
+    const handleRemoveImage = (url: any, setState: any) => {
+        setState((prev: any) => prev.filter((item: any) => item?.url !== url))
     }
 
     const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>,idx:any) => {
@@ -198,7 +198,7 @@ const Onboarding = () => {
                 },
             })
             toast.success("Profile updated successfully.")
-            window.location.href = "/"
+            window.location.href = "/app/dashboard"
         } catch (err:any) {
             if(err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
                 toast.error("Invalid Phone Number")
@@ -243,12 +243,13 @@ const Onboarding = () => {
         Auth.currentAuthenticatedUser().then((res:any)=>{
             setFormData((prev:any)=>({...prev,business_email : res.attributes.email}))
             setCognitoData(res?.attributes)
+            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            // if(currentSeller) window.location.href = '/'
         }).catch(e=>{
             console.log(e)
-            window.location.href = "/login"
+            // window.location.href = "/login"
         }).finally(()=>setLoading(false))
     }, [])
-
 
     if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
         <div className="spinner-border primary" role="status">
@@ -370,22 +371,39 @@ const Onboarding = () => {
                                             </div>
                                             <div className='row mb-3'>
                                                 <div className='col-md-6'>
-                                                    <label className='text-gray'>Country</label>
-                                                    <input type='text' className='form-control bg-light' value={formData?.address?.country} placeholder='Country' disabled />
+                                                    <label className='text-dark'>Country <span className='text-danger'>*</span></label>
+                                                    <input required type='text' className='form-control' value={formData?.address?.country} placeholder='Country' onChange={(e) => {
+                                                        let temp = structuredClone(formData)
+                                                        temp.address.country = e.target.value
+                                                        setFormData(temp)
+                                                    }} 
+                                                    />
                                                 </div>
                                                 <div className='col-md-6'>
-                                                    <label className='text-gray'>Zip Code</label>
-                                                    <input type='text' className='form-control bg-light' value={formData?.address?.zip_code} placeholder='Zip Code' disabled />
+                                                    <label className='text-dark'>Zip Code <span className='text-danger'>*</span></label>
+                                                    <input type='text' required className='form-control' value={formData?.address?.zip_code} placeholder='Zip Code' onChange={(e) => {
+                                                        let temp = structuredClone(formData)
+                                                        temp.address.zip_code = e.target.value
+                                                        setFormData(temp)
+                                                    }}  />
                                                 </div>
                                             </div>
                                             <div className='row mb-3'>
                                                 <div className='col-md-6'>
-                                                    <label className='text-gray'>State</label>
-                                                    <input type='text' className='form-control bg-light' value={formData?.address?.state} placeholder='City' disabled />
+                                                    <label className='text-dark'>State <span className='text-danger'>*</span></label>
+                                                    <input type='text' required className='form-control' value={formData?.address?.state} placeholder='State' onChange={(e) => {
+                                                        let temp = structuredClone(formData)
+                                                        temp.address.state = e.target.value
+                                                        setFormData(temp)
+                                                    }} />
                                                 </div>
                                                 <div className='col-md-6'>
-                                                    <label className='text-gray'>City</label>
-                                                    <input type='text' className='form-control bg-light' value={formData?.address?.city} placeholder='Country' disabled />
+                                                    <label className='text-dark'>City <span className='text-danger'>*</span></label>
+                                                    <input type='text' required className='form-control' value={formData?.address?.city} placeholder='City' onChange={(e) => {
+                                                        let temp = structuredClone(formData)
+                                                        temp.address.city = e.target.value
+                                                        setFormData(temp)
+                                                    }} />
                                                 </div>
 
                                             </div>
@@ -448,7 +466,11 @@ const Onboarding = () => {
                                                                         <a href={media?.url} target='_blank'>
                                                                             <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={50} width={50} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7}} />
                                                                         </a>
-                                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(media?.id, setGallery)}></i>
+                                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
+                                                                             let temp = structuredClone(documnets)
+                                                                             temp[index].medias = temp[index]?.medias.filter((item:any)=>item.url !== media?.url) 
+                                                                             setDocumnets(temp)
+                                                                        }}></i>
 
                                                                     </div>}
                                                             </div>
@@ -480,22 +502,22 @@ const Onboarding = () => {
                                                     accept='image/*,video/mp4'
                                                     onChange={(e) => handleUploadImg(e, gallery, setGallery)}
                                                 />
-                                                <div className='d-flex gap-1'>
+                                                <div className='d-flex gap-1 table-responsive '>
                                                     {gallery?.map((item: any, index: any) => (
                                                         (item?.type === 'video') ?
-                                                            <div className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 ' key={index}>
+                                                            <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
                                                                 <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
                                                                     <source src={item?.url} type='video/mp4' />
                                                                 </video>
-                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(item?.id, setGallery)}></i>
-                                                            </div>
+                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => handleRemoveImage(item?.url, setGallery)}></i>
+                                                            </a>
                                                             :
                                                             <div key={index} className='mx-2 position-relative '>
                                                                 <div className='d-flex gap-2' >
                                                                     <a href={item?.url} target='_blank'>
                                                                         <img alt='product_image' src={item?.url}  height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                                                                     </a>
-                                                                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(item?.id, setGallery)}></i>
+                                                                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => handleRemoveImage(item?.url, setGallery)}></i>
                                                                 </div>
                                                             </div>
                                                     ))}
@@ -504,7 +526,7 @@ const Onboarding = () => {
                                             </div>
                                         </div>
 
-                                        <div className='mb-3 text-dark' id='fileUploadDiv'>
+                                        <div className='mb-3 text-dark table-responsive ' id='fileUploadDiv'>
                                             <label className='my-1'>Images of Awards and Recognitions</label>
                                             <div className='form-group d-flex'>
                                                     <label htmlFor="fileUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
@@ -524,10 +546,11 @@ const Onboarding = () => {
                                                             <a href={item?.url} target='_blank'>
                                                                 <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                                                             </a>
-                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"  onClick={() => handleRemoveImage(item?.id, setCertificates)}></i>
+                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id}  onClick={() => handleRemoveImage(item?.url, setCertificates)}></i>
                                                         </div>
                                                     </div>
                                                 ))}
+                                              
                                             </div>
                                         </div>
 
@@ -545,11 +568,11 @@ const Onboarding = () => {
                                         <div className='row mb-3'>
                                             <div className='col-lg-6'>
                                                 <label className='text-dark'>Account Number <span className='text-danger'>*</span></label>
-                                                <input type='number' required className='form-control' onChange={(e) => handleChange(e, 'account_number')} placeholder='Account Number' value={formData?.account_number} />
+                                                <input type='number' required className='form-control' onChange={(e) => e.target.value.length <13 && handleChange(e, 'account_number')} placeholder='Account Number' value={formData?.account_number} />
                                             </div>
                                             <div className='col-lg-6'>
                                                 <label className='text-dark'>Routing Number <span className='text-danger'>*</span></label>
-                                                <input required className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' value={formData?.routing_number} />
+                                                <input required maxLength={9} className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' value={formData?.routing_number} />
                                             </div>
                                         </div>
                                     </div>
