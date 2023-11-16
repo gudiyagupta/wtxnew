@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         <div className='navbar-vertical'>
                             <div className='px-4 py-5'>
                                 <a href='../index.html' className='navbar-brand'>
-                                    <img src='/img/logo.png' width={200} alt='' />
+                                    <img src='https://cdn.worldtradex.com/img/logo.png' width={200} alt='' />
                                 </a>
                             </div>
                             <div className='simplebar-wrapper' style={{ margin: '0px' }}>

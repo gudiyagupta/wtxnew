@@ -2,7 +2,6 @@
 import { GraphQLQuery } from '@aws-amplify/api';
 import { AdminPageHeader } from '@wtx/shared/ui';
 import Star from 'apps/admin/components/star/star';
-import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
 import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -125,7 +124,7 @@ const ProductDetailLayout = () => {
     }
 
     return (
-        <AdminLayout>
+        <>
             <div className='pt-3'>
                 <AdminPageHeader name={"Product Details"} />
             </div>
@@ -260,7 +259,7 @@ const ProductDetailLayout = () => {
                         </div>
                     </div>
             }
-        </AdminLayout>
+        </>
     )
 }
 

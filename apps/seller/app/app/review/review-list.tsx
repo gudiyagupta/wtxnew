@@ -1,14 +1,10 @@
 'use client'
 
-import { GraphQLQuery } from "@aws-amplify/api";
-import { API } from "aws-amplify";
 import { useEffect, useState } from "react";
 import { Modal } from 'react-bootstrap';
 import StarRatings from 'react-star-ratings';
-import { useGlobalContext } from "../../context/store";
 
 const ReviewList = () => {
-    const { presentSeller } = useGlobalContext()
 
     const [modal, showModal] = useState<boolean>(false)
     const [nextArr, setNextArr] = useState<string[]>([])
@@ -21,26 +17,26 @@ const ReviewList = () => {
     }, [])
 
     const handleGetFeedback = async (token: string | null, prev: boolean) => {
-        try {
-            const feedBack = await API.graphql<GraphQLQuery<any>>({
-                query: customSearchProducts,
-                variables: {
-                    filter: { sellerId: { eq: presentSeller?.id } },
-                    sort: { direction: 'desc', field: 'createdAt' },
-                    limit: 7,
-                    nextToken: token
-                }
-            })
-            if (feedBack?.data?.searchProducts?.items?.length) {
-                if (feedBack?.data?.searchProducts?.nextToken && prev) {
-                    let newFeedback = feedBack?.data?.searchProducts?.nextToken
-                    setNextArr((prev: string[]) => ([...prev, newFeedback]))
-                }
-                setFeedback(feedBack?.data?.searchProducts?.items)
-            }
-        } catch (err) {
-            console.log(err)
-        }
+        // try {
+        //     const feedBack = await API.graphql<GraphQLQuery<any>>({
+        //         query: customSearchProducts,
+        //         variables: {
+        //             filter: { sellerId: { eq: presentSeller?.id } },
+        //             sort: { direction: 'desc', field: 'createdAt' },
+        //             limit: 7,
+        //             nextToken: token
+        //         }
+        //     })
+        //     if (feedBack?.data?.searchProducts?.items?.length) {
+        //         if (feedBack?.data?.searchProducts?.nextToken && prev) {
+        //             let newFeedback = feedBack?.data?.searchProducts?.nextToken
+        //             setNextArr((prev: string[]) => ([...prev, newFeedback]))
+        //         }
+        //         setFeedback(feedBack?.data?.searchProducts?.items)
+        //     }
+        // } catch (err) {
+        //     console.log(err)
+        // }
     }
 
     const nextPage = () => {

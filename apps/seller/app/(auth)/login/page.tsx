@@ -1,6 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import LoginControl from "./login-control";
+import LoginControl from './login-control';
 
 export const metadata: Metadata = {
   title: `Sign In - ${PAGE_TITLE}`,

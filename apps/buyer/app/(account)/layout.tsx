@@ -28,11 +28,11 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
                   <i className="feather-icon icon-bell me-2"></i> My Orders
                 </a>
               </li>
-              <li className="nav-item">
+              {/* <li className="nav-item">
                 <a className={`nav-link ${pathname === '/profile' ? 'active' : ''} cursor-pointer`} href='/profile'>
                   <i className="feather-icon icon-shopping-bag me-2"></i> Buyers Profile
                 </a>
-              </li>
+              </li> */}
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/personal-profile' ? 'active' : ''} cursor-pointer`} href='/personal-profile'>
                   <i className="feather-icon icon-settings me-2"></i>My Profile
@@ -40,7 +40,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               </li>
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/setting' ? 'active' : ''} cursor-pointer`} href='/setting'>
-                  <i className="feather-icon icon-credit-card me-2"></i>Settings
+                  <i className="feather-icon icon-credit-card me-2"></i>Reset Settings
                 </a>
               </li>
               <li className="nav-item">

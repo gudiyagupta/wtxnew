@@ -1,5 +1,5 @@
 import { PAGE_TITLE } from '@wtx/helper';
-import SliderLayout from 'apps/seller/components/slider-layout/slider-layout';
+import { ImageSlider } from '@wtx/shared/ui';
 import { Metadata } from 'next';
 import VerifiedSupplierData from '../../../data/verifiedSupplierData.json';
 
@@ -156,7 +156,7 @@ const VerifiedSupplier = () => {
             <div className='px-16 pb-6' style={{ background: '#f2f4f8' }}>
                 <div className='pt-10 container'>
                     <h1 className='text-center py-10'>Why buyers trust Verified Suppliers</h1>
-                    <SliderLayout slides={VerifiedSupplierData} />
+                    <ImageSlider slides={VerifiedSupplierData} />
                 </div>
 
                 <div>

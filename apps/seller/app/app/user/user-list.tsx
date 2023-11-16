@@ -8,7 +8,6 @@ import { API } from 'aws-amplify';
 import { useEffect, useState } from "react";
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from "react-hot-toast";
-import { useGlobalContext } from "../../context/store";
 
 type SellerUserStateProp = {
     id: string | null
@@ -64,37 +63,36 @@ type SellerProps = {
 }
 
 const UserList = () => {
-    const { presentSeller, allSellers } = useGlobalContext();
     const [spinner, setSpinner] = useState(true)
     const [sellerUser, setSellerUser] = useState<SellerUserStateProp>()
     const [show, setShow] = useState(false)
     const [id, setId] = useState<string | null>(null)
 
-    useEffect(() => {
-        if (presentSeller?.sellerId) {
-            handleGetSellers(null, true)
-        }
-    }, [presentSeller])
+    // useEffect(() => {
+    //     if (presentSeller?.sellerId) {
+    //         handleGetSellers(null, true)
+    //     }
+    // }, [presentSeller])
 
 
     const handleGetSellers = async (token: string | null, prev: boolean) => {
-        setSpinner(true)
-        try {
-            const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-                query: customSellerUsersBySellerId,
-                variables: {
-                    sellerId: presentSeller?.sellerId,
-                    sort: { direction: 'desc', field: 'createdAt' },
-                }
-            })
-            if (sellerData?.data?.sellerUsersBySellerId?.items?.length > 0) {
-                setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
-            }
-            setSpinner(false)
-        } catch (err) {
-            console.log(err)
-            setSpinner(false)
-        }
+        // setSpinner(true)
+        // try {
+        //     const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+        //         query: customSellerUsersBySellerId,
+        //         variables: {
+        //             sellerId: presentSeller?.sellerId,
+        //             sort: { direction: 'desc', field: 'createdAt' },
+        //         }
+        //     })
+        //     if (sellerData?.data?.sellerUsersBySellerId?.items?.length > 0) {
+        //         setSellerUser(sellerData?.data?.sellerUsersBySellerId?.items)
+        //     }
+        //     setSpinner(false)
+        // } catch (err) {
+        //     console.log(err)
+        //     setSpinner(false)
+        // }
     }
 
     const onDelete = async (id: any) => {
@@ -161,13 +159,13 @@ const UserList = () => {
                                                         <td>{data?.user?.name}</td>
                                                         <td>{data.user?.email}</td>
                                                         <td className='text-center'>{data?.role === 'OWNER' ? 'Owner' : data?.role === 'VIEWER' ? 'Viewer' : data?.role === 'EDITOR' && 'Editor'}</td>
-                                                        <td>
+                                                        {/* <td>
                                                             {(isEditor(presentSeller?.role) || isOwner(presentSeller?.role) && <a href={`/users/edit/${data?.id}`}><i className="bi bi-pencil-square me-3" style={{ color: "dimgray" }}></i></a>)}
                                                             {isOwner(presentSeller?.role) && <i className="bi bi-trash3 cursor-pointer" onClick={() => {
                                                                 setId(data?.id)
                                                                 setShow(true)
                                                             }}></i>}
-                                                        </td>
+                                                        </td> */}
                                                     </tr>
                                                 ))
                                                     :

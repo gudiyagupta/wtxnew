@@ -1,12 +1,8 @@
 'use client'
-import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui';
 import Star from 'apps/admin/components/star/star';
-import { API, Amplify } from 'aws-amplify';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Modal } from 'react-bootstrap';
-import { useGlobalContext } from "../../context/store";
-import awsmobile from 'src/aws-exports';
 
 interface ProductItem {
     active: boolean,
@@ -68,7 +64,6 @@ export type GetSellerQuery = {
 };
 
 const SellerProfileLayout = () => {
-    const { presentSeller } = useGlobalContext()
     const [seller, setSeller] = useState<Seller>()
     const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
     const [spinner, showSpinner] = useState<boolean>(false)
@@ -76,46 +71,46 @@ const SellerProfileLayout = () => {
     const [modal, showModal] = useState(false)
     const [key, setKey] = useState<number>(Math.random())
 
-    useEffect(() => {
-        Amplify.configure(awsmobile)
-        fetchSeller()
-    }, [presentSeller])
+    // useEffect(() => {
+    //     Amplify.configure(awsmobile)
+    //     fetchSeller()
+    // }, [presentSeller])
 
     const fetchSeller = async () => {
-        let address = JSON.parse(presentSeller?.seller?.address || "{}");
-        setSellerAddress(address);
-        try {
-            const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
-                query: customGetSeller,
-                variables: { id: presentSeller?.sellerId }
-            });
-            const sellerData = res?.data?.getSeller;
-            setKey(Math.random())
-            if (sellerData) {
-                try {
-                    setSeller(sellerData);
-                } catch (error) {
-                    console.error("Error parsing JSON data:", error);
-                }
-            } else {
-                console.error("Seller data not found in the response.");
-            }
-            // showSpinner(false)
-        } catch (error) {
-            console.log("error", error);
-        }
+        // let address = JSON.parse(presentSeller?.seller?.address || "{}");
+        // setSellerAddress(address);
+        // try {
+        //     const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
+        //         query: customGetSeller,
+        //         variables: { id: presentSeller?.sellerId }
+        //     });
+        //     const sellerData = res?.data?.getSeller;
+        //     setKey(Math.random())
+        //     if (sellerData) {
+        //         try {
+        //             setSeller(sellerData);
+        //         } catch (error) {
+        //             console.error("Error parsing JSON data:", error);
+        //         }
+        //     } else {
+        //         console.error("Seller data not found in the response.");
+        //     }
+        //     // showSpinner(false)
+        // } catch (error) {
+        //     console.log("error", error);
+        // }
     };
     return (
         <>
             <section key={key}>
                 <div className={'container'}>
                     <div className="row">
-                    <div className="col mb-3">
-                        <h2 className='p-0 m-0'>Seller Details</h2>
-                    </div>
-                    <div className="col-auto">
-                        <button className="btn btn-primary" onClick={()=>window.location.href = "/app/seller-profile/edit"}>Edit</button>
-                    </div>
+                        <div className="col mb-3">
+                            <h2 className='p-0 m-0'>Seller Details</h2>
+                        </div>
+                        <div className="col-auto">
+                            <button className="btn btn-primary" onClick={() => window.location.href = "/app/seller-profile/edit"}>Edit</button>
+                        </div>
                     </div>
                 </div>
                 <section className='pb-4'>
@@ -127,9 +122,9 @@ const SellerProfileLayout = () => {
                                         <div className="col-md-4 col-12">
                                             <div className="text-center position-relative">
                                                 <span>
-                                                    <img src={presentSeller?.seller?.image ? presentSeller?.seller?.image : ''}
+                                                    {/* <img src={presentSeller?.seller?.image ? presentSeller?.seller?.image : ''}
                                                         alt="Grocery Ecommerce Template"
-                                                        className="mb-3 img-fluid" />
+                                                        className="mb-3 img-fluid" /> */}
                                                 </span>
                                             </div>
                                         </div>
@@ -142,9 +137,9 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <small className="text-muted">
+                                                    {/* <small className="text-muted">
                                                         {presentSeller?.seller?.name}
-                                                    </small>
+                                                    </small> */}
                                                 </div>
                                             </div>
                                             <div className="row align-items-center pb-2 ">
@@ -154,9 +149,9 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <small className="text-muted">
+                                                    {/* <small className="text-muted">
                                                         {presentSeller?.seller?.email}
-                                                    </small>
+                                                    </small> */}
                                                 </div>
                                             </div>
                                             <div className="row align-items-center pb-2">
@@ -166,9 +161,9 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <small className="text-muted">
+                                                    {/* <small className="text-muted">
                                                         {presentSeller?.seller?.phone ? presentSeller?.seller?.phone : <>Number not available</>}
-                                                    </small>
+                                                    </small> */}
                                                 </div>
                                             </div>
                                             <div className="row align-items-center  pb-2">
@@ -178,9 +173,9 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    <small className="text-muted">
+                                                    {/* <small className="text-muted">
                                                         {presentSeller?.seller?.createdAt}
-                                                    </small>
+                                                    </small> */}
                                                 </div>
                                             </div>
                                             <div className="row align-items-center pb-2">
@@ -204,9 +199,9 @@ const SellerProfileLayout = () => {
                                                         Owner Rating
                                                     </h6>
                                                 </div>
-                                                <div className="col-auto">
+                                                {/* <div className="col-auto">
                                                     {presentSeller?.seller?.rating ? <Star rating={presentSeller?.seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
-                                                </div>
+                                                </div> */}
                                             </div>
                                             {seller?.verified === true && seller?.active === true &&
                                                 <div className="d-flex mt-6 gap-1  justify-content-center">

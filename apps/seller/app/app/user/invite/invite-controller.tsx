@@ -1,10 +1,9 @@
 'use client';
-import AdminLayout from 'apps/seller/components/admin-layout/admin-layout';
-import { useEffect, useState } from 'react';
-import { API, Auth } from 'aws-amplify';
+
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useGlobalContext } from 'apps/seller/app/context/store';
 import { Spinner } from '@wtx/shared/ui';
+import { API, Auth } from 'aws-amplify';
+import { useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 
 interface searchUsersProps {
@@ -38,7 +37,6 @@ interface SellerUsersBySellerIdProps {
 
 
 const InviteController = () => {
-    const { presentSeller } = useGlobalContext();
     const [spinner, setSpinner] = useState(false)
     const [formData, setFormData] = useState({
         name: '',
@@ -51,91 +49,91 @@ const InviteController = () => {
     };
 
     const onSubmit = async (e: any) => {
-        setSpinner(true)
-        e.preventDefault();
-        try {
-            const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
-                query: customSellerUsersBySellerId,
-                variables: {
-                    sellerId: presentSeller?.sellerId,
-                    sort: { direction: 'desc', field: 'createdAt' },
-                }
-            })
-            const allSellerData = sellerData?.data?.sellerUsersBySellerId?.items
-            if (allSellerData?.length > 0) {
-                const filter = allSellerData?.filter((item: any) => item?.user?.email === formData?.email);
-                if (filter?.length > 0) {
-                    toast.error('User already exist');
-                    return;
-                }
-            }
+        // setSpinner(true)
+        // e.preventDefault();
+        // try {
+        //     const sellerData: any = await API.graphql<GraphQLQuery<SellerUsersBySellerIdProps>>({
+        //         query: customSellerUsersBySellerId,
+        //         variables: {
+        //             sellerId: presentSeller?.sellerId,
+        //             sort: { direction: 'desc', field: 'createdAt' },
+        //         }
+        //     })
+        //     const allSellerData = sellerData?.data?.sellerUsersBySellerId?.items
+        //     if (allSellerData?.length > 0) {
+        //         const filter = allSellerData?.filter((item: any) => item?.user?.email === formData?.email);
+        //         if (filter?.length > 0) {
+        //             toast.error('User already exist');
+        //             return;
+        //         }
+        //     }
 
-            const res = await API.graphql<GraphQLQuery<searchUsersProps>>({
-                query: searchUsers,
-                variables: { filter: { email: { eq: formData?.email } } },
-            });
+        //     const res = await API.graphql<GraphQLQuery<searchUsersProps>>({
+        //         query: searchUsers,
+        //         variables: { filter: { email: { eq: formData?.email } } },
+        //     });
 
-            if (res?.data?.searchUsers?.items?.length > 0 && presentSeller?.sellerId) {
-                const userId = res?.data?.searchUsers?.items[0]?.id;
-                const data = await API.graphql<GraphQLQuery<searchUsersProps>>({
-                    query: createSellerUser,
-                    variables: {
-                        input: {
-                            userId: userId,
-                            sellerId: presentSeller?.sellerId,
-                            role: formData?.role,
-                        },
-                    },
-                });
-                if (data) {
-                    window.location.href = '/users'
-                }
-            } else {
-                const newUser = await Auth.signUp({
-                    username: formData?.email,
-                    password: 'Password@123'
-                })
-                if (newUser?.userSub) {
-                    const createUser = await API.graphql<GraphQLQuery<searchUsersProps>>({
-                        query: customCreateUser,
-                        variables: {
-                            input: {
-                                id: newUser?.userSub,
-                                email: formData?.email,
-                                role: formData?.role,
-                                deleted: false,
-                                name: formData?.name
-                            },
-                        },
-                    });
+        //     if (res?.data?.searchUsers?.items?.length > 0 && presentSeller?.sellerId) {
+        //         const userId = res?.data?.searchUsers?.items[0]?.id;
+        //         const data = await API.graphql<GraphQLQuery<searchUsersProps>>({
+        //             query: createSellerUser,
+        //             variables: {
+        //                 input: {
+        //                     userId: userId,
+        //                     sellerId: presentSeller?.sellerId,
+        //                     role: formData?.role,
+        //                 },
+        //             },
+        //         });
+        //         if (data) {
+        //             window.location.href = '/users'
+        //         }
+        //     } else {
+        //         const newUser = await Auth.signUp({
+        //             username: formData?.email,
+        //             password: 'Password@123'
+        //         })
+        //         if (newUser?.userSub) {
+        //             const createUser = await API.graphql<GraphQLQuery<searchUsersProps>>({
+        //                 query: customCreateUser,
+        //                 variables: {
+        //                     input: {
+        //                         id: newUser?.userSub,
+        //                         email: formData?.email,
+        //                         role: formData?.role,
+        //                         deleted: false,
+        //                         name: formData?.name
+        //                     },
+        //                 },
+        //             });
 
-                    if (createUser) {
-                        await API.graphql<GraphQLQuery<searchUsersProps>>({
-                            query: createSellerUser,
-                            variables: {
-                                input: {
-                                    userId: newUser?.userSub,
-                                    sellerId: presentSeller?.sellerId,
-                                    role: formData?.role,
-                                },
-                            },
-                        });
-                    }
-                    toast.success("User invited successfully")
-                    window.location.href = '/users'
-                    setSpinner(false)
-                }
+        //             if (createUser) {
+        //                 await API.graphql<GraphQLQuery<searchUsersProps>>({
+        //                     query: createSellerUser,
+        //                     variables: {
+        //                         input: {
+        //                             userId: newUser?.userSub,
+        //                             sellerId: presentSeller?.sellerId,
+        //                             role: formData?.role,
+        //                         },
+        //                     },
+        //                 });
+        //             }
+        //             toast.success("User invited successfully")
+        //             window.location.href = '/users'
+        //             setSpinner(false)
+        //         }
 
-            }
-        } catch (error: any) {
-            setSpinner(false)
-            toast.error("Something went wrong, please try again later.")
-            console.log(error);
-        }
+        //     }
+        // } catch (error: any) {
+        //     setSpinner(false)
+        //     toast.error("Something went wrong, please try again later.")
+        //     console.log(error);
+        // }
     };
 
     return (
-        <AdminLayout>
+        <>
             <Toaster />
             <div className={'container'}>
                 <div className="row mb-8">
@@ -198,7 +196,7 @@ const InviteController = () => {
                     </form>
                 </Spinner>
             </div>
-        </AdminLayout>
+        </>
     );
 };
 

@@ -1,9 +1,9 @@
 import { Amplify } from 'aws-amplify';
 import { Toaster } from 'react-hot-toast';
 import awsExports from 'src/aws-exports';
-import ClientHeader from '../components/client-header/client-header';
 
 import '@aws-amplify/ui-react/styles.css';
+import { ClientHeader } from '@wtx/shared/ui';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
 
