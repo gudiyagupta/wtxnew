@@ -66,6 +66,7 @@ interface Orders {
 interface OrdersProps { }
 
 function OrderList(props: OrdersProps) {
+  let currentSellerId = JSON.parse(localStorage.getItem("seller") || '')
   const [orders, setOrders] = useState<Array<Orders>>()
   const [totalOrders, setTotalOrders] = useState<number>(0)
   const [limit, setLimit] = useState(10);
@@ -74,6 +75,7 @@ function OrderList(props: OrdersProps) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [count, setCount] = useState<number | null>(null);
+
 
   useEffect(() => {
     fetchOrders()
@@ -93,10 +95,9 @@ function OrderList(props: OrdersProps) {
       })
 
       if (selectFilter === 'all') {
-        filter = { code: { wildcard: `${searchParam}*` } }
-        console.log(selectFilter, "check1");
+        filter = { code: { wildcard: `${searchParam}*` }, sellerId: {eq: currentSellerId.sellerId}  }
       } else {
-        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` } }
+        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` }, sellerId: {eq: currentSellerId.sellerId} }
       }
     }
 
@@ -197,9 +198,14 @@ function OrderList(props: OrdersProps) {
                         </tr>
                       ))
                         :
-                        <tr>
-                          <td>No data avialable</td>
-                        </tr>
+                        <tr className='text-center py-3'>
+                        <td colSpan={7}>
+                            <h3 className='m-0 text-muted py-4'>
+                                <i className="fa fa-warning me-2" />
+                                No Orders Available for this sellerId ({currentSellerId.sellerId}) 
+                            </h3>
+                        </td>
+                       </tr>
                     }
                   </tbody>
                 </table>
