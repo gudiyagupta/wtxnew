@@ -1,0 +1,21 @@
+{
+    "data": [
+        {
+            "label": "Active",
+            "search_value":"active",
+            "value": true
+        },
+        {
+            "label": "Diactive",
+            "search_value":"diactive",
+            "value": false
+        },
+        {
+            "options": [
+                "All",
+                "Active",
+                "Diactive"
+            ]
+        }
+    ]
+}

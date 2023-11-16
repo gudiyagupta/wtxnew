@@ -36,7 +36,7 @@ export function PublicHeader() {
   return (
     <div className='pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 '>
       <div className='border-bottom '>
-        <div className='pb-3' style={{overflowX: 'scroll'}}>
+        <div className='pb-3'>
           <div className='row w-100 align-items-center gx-lg-2 gx-0'>
             <div className='col-xxl-2 col-lg-3'>
               <div className='d-flex justify-content-between w-100 d-lg-none'>
