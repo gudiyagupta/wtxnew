@@ -1,4 +1,5 @@
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
+import SellerController from './seller-controller';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
@@ -14,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                                     </svg>
                                 </a>
                             </div>
-                            {/* <SellerController /> */}
+                            <SellerController />
                         </div>
                     </div>
                 </nav>
