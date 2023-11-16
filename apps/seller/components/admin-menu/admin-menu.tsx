@@ -1,3 +1,5 @@
+import LogoutBtn from "./Logout";
+
 const items = require('./../../data/admin_menu.json');
 
 export function AdminMenu() {
@@ -20,6 +22,7 @@ export function AdminMenu() {
             )
           })
         }
+        <LogoutBtn/>
       </ul>
     </div >
   );
