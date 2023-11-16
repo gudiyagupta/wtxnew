@@ -1,0 +1,157 @@
+'use client';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API, Auth } from 'aws-amplify';
+import { useEffect, useState } from 'react';
+
+const SellerController = () => {
+    const [seller, setSeller] = useState<any>({})
+    const [sellers, setSellers] = useState<any>({})
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
+            let allSellers = JSON.parse(window.localStorage.getItem("sellers") || '');
+            setSeller(currentSellerId)
+            setSellers(allSellers)
+        } else {
+            console.log("not avaialable");
+        }
+    }, [])
+
+    const handleGetPresentSeller = async (data: any) => {
+        try {
+            const presentSellerData: any = await API.graphql<GraphQLQuery<any>>({
+                query: sellerUsersByUserId,
+                variables: {
+                    filter: { sellerId: { eq: data?.sellerId } },
+                    userId: seller?.userId,
+                },
+            });
+            localStorage.setItem('seller', JSON.stringify(presentSellerData?.data?.sellerUsersByUserId?.items[0]))
+            window.location.reload()
+        } catch (err) {
+            console.log(err);
+        }
+    };
+
+    return (
+        <div>
+            <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+                <li className="dropdown ms-4">
+                    <a
+                        href=""
+                        role="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        {seller?.seller?.image ? (
+                            <img
+                                src={seller?.seller?.image}
+                                width={200}
+                                alt=""
+                                className="avatar avatar-md rounded-circle"
+                            />
+                        ) : (
+                            <img
+                                src="https://wtx-cdn.s3.amazonaws.com/img/profile.png"
+                                width={200}
+                                alt=""
+                                className="avatar avatar-md rounded-circle"
+                            />
+                        )}
+                    </a>
+                    <div className="dropdown-menu dropdown-menu-end p-0">
+                        <div className="border-top px-1 py-1">
+                            <div>
+                                {sellers?.length > 1 &&
+                                    <>
+                                        <ul className="list-unstyled px-2 py-3">
+                                            {sellers?.map((item: any, index: number) => (
+
+                                                <li key={index} className="mb-1">
+                                                    <div
+                                                        className="d-flex gap-1 align-items-center cursor-pointer"
+                                                        onClick={() => handleGetPresentSeller(item)}
+                                                    >
+                                                        <img
+                                                            src={item?.seller?.image}
+                                                            alt=""
+                                                            width={200}
+                                                            className="avatar avatar-md rounded-circle"
+                                                        />
+                                                        <p>{item?.seller?.name}</p>
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        <hr className="p-0 m-0" />
+                                    </>
+                                }
+                                <ul className="list-unstyled py-3">
+                                    <li>
+                                        <a className="dropdown-item" style={{ cursor: "pointer" }} href="/profile">
+                                            Profile
+                                        </a>
+                                    </li>
+                                    {/* <LogoutPage /> */}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    );
+};
+
+export default SellerController;
+
+const sellerUsersByUserId = /* GraphQL */ `
+  query SellerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelSellerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    sellerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        sellerId
+        userId
+        role
+        seller {
+          age
+          address
+          email
+          image
+          documents
+          name
+          phone
+          profile
+          rating
+        }
+        user {
+          email
+          id
+          deleted
+          phone
+          photo
+          role
+          name
+        }
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`;

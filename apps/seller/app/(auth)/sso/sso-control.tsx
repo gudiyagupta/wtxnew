@@ -4,7 +4,6 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui';
 import { API, Auth } from 'aws-amplify';
 import { useEffect, useState } from 'react';
-import { sellerUsersByUserId } from 'src/graphql/queries';
 
 const SsoControl = () => {
     const [spinner, showSpinner] = useState<boolean>(true)
@@ -46,3 +45,53 @@ const SsoControl = () => {
 }
 
 export default SsoControl;
+
+const sellerUsersByUserId = /* GraphQL */ `
+  query SellerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelSellerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    sellerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        sellerId
+        userId
+        role
+        seller {
+          age
+          address
+          email
+          image
+          documents
+          name
+          phone
+          profile
+          rating
+        }
+        user {
+          email
+          id
+          deleted
+          phone
+          photo
+          role
+          name
+        }
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`;
