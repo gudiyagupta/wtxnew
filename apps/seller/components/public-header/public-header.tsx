@@ -1,6 +1,36 @@
+"use client"
+
+import { Auth } from 'aws-amplify';
 import headerData from '../../data/header.json';
+import {useEffect,useState} from "react"
+
 
 export function PublicHeader() {
+  const [loggedIn,setLoggedIn] = useState(false)
+
+  async function checkAuth() {
+    try {
+      await Auth.currentAuthenticatedUser()
+      setLoggedIn(true)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(() => {
+    checkAuth()
+  }, [])
+
+  async function handleLogout() {
+    try {
+      Auth.signOut()
+      window.localStorage.clear()
+      window.location.href = "/"
+      setLoggedIn(false)
+    } catch (error) {
+      console.log(error)
+    }
+  }
   return (
     <div className='pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 '>
       <div className='border-bottom '>
@@ -83,10 +113,14 @@ export function PublicHeader() {
             </div>
           </nav>
           <div className='me-4 d-none d-xl-block d-lg-block'>
+          {loggedIn ? <button className='btn btn-dark btn-radius' type='submit' onClick={handleLogout}>Logout</button>
+            :
             <div className='d-flex align-items-center gap-3 pe-3'>
               <a className='text-dark cursor-pointer' href='/login'>Sign In</a>
               <a className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</a>
             </div>
+          }
+            
           </div>
         </div>
       </div>
