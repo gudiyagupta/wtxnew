@@ -51,26 +51,35 @@ const Onboarding = () => {
     const [cognitoData,setCognitoData] = useState<any>({})
 
     const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>, state: any, setState: any) => {
-        e.preventDefault()
-        if (e.target.files) {
-            const file = e.target.files[0]
-            const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-            const url = await Storage.get(result.key, { level: 'public' })
-            let ImageUrl = url.split('?')[0]
+        const toastId = toast.loading('Uploading...');
+        try {
+            e.preventDefault()
+            if (e.target.files) {
+                const file = e.target.files[0]
+                const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+                const url = await Storage.get(result.key, { level: 'public' })
+                let ImageUrl = url.split('?')[0]
 
-            let newState = [...state]
-            let temp: any = {};
-            temp.id = result.key;
-            temp.name = result.key;
-            temp.type = file?.type.substring(0, file?.type.indexOf("/"));
-            temp.url = ImageUrl
+                let newState = [...state]
+                let temp: any = {};
+                temp.id = result.key;
+                temp.name = result.key;
+                temp.type = file?.type.substring(0, file?.type.indexOf("/"));
+                temp.url = ImageUrl
 
-            newState.push(temp)
-            setState(newState)
-        }
+                newState.push(temp)
+                setState(newState)
+                toast.success("Uploaded")
+            }
+        } catch (error) {
+            toast.error("Failed to Uploaded.Try Again !")
+        }finally{toast.dismiss(toastId)}
+
     }
 
     const handleChangeProfile = async (e: any) => {
+        const toastId = toast.loading('Uploading...');
+        try {
         e.preventDefault()
         if (e.target.files) {
             const file = e.target.files[0]
@@ -79,7 +88,12 @@ const Onboarding = () => {
             let imgUrl = url.split('?')[0]
 
             setProfileImg(imgUrl)
+            toast.success("Uploaded")
         }
+        } catch (error) {
+            toast.error("Failed to Uploaded.Try Again !")
+        }finally{toast.dismiss(toastId)}
+        
     }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLTextAreaElement>, name: string) => {
@@ -94,6 +108,7 @@ const Onboarding = () => {
     }
 
     const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>,idx:any) => {
+        const toastId = toast.loading('Uploading...');
         if (e.target.files) {
             try {
                 const file = e.target.files[0]
@@ -110,10 +125,12 @@ const Onboarding = () => {
 
                 newState[idx].medias.push(temp)
                 setDocumnets(newState)
+                toast.success("Uploaded")
+
             } catch (error) {
                 console.log(error)
                 toast.error("Failed to upload ! Try again .")
-            }
+            }finally{toast.dismiss(toastId)}
         }
 
     }
@@ -240,315 +257,314 @@ const Onboarding = () => {
 
 
     return (
-        <section className='container my-5'>
-            <div>
+        <section className='row my-5'>
+            <div className='col-md-6 mx-auto'>
                 <div>
-                    <div>
-                        <div className=''>
-                            <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }}>
-                                <div className='form-group mt-3'>
-                                    <div>
-                                        <div className='card p-3 my-3'>
-                                            <h4 className='text-center bg-light p-2 rounded-1 mb-5'>Business Info</h4>
-                                            <div>
-                                                {
-                                                    profileImg ?
-                                                        <div className='pb-2'>
-                                                            <img src={profileImg} alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px', objectFit: "cover" }} />
-                                                        </div>
-                                                        :
-                                                        <h1>
-                                                            <img src='https://cdn.worldtradex.com/img/profile.png' alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px' }} />
-                                                        </h1>
-                                                }
-                                            </div>
-                                            <div className='col-lg-6 mb-3'>
-                                                <label className='text-dark'>Profile Image</label>
-                                                <input name='image' className='form-control' accept='image/*' width={100} type='file' id='profile' onChange={(e) => handleChangeProfile(e)} />
-                                            </div>
-
-                                            <div className='form-group mb-3'>
-                                                <label className='text-dark'>Business Name <span className='text-danger'>*</span></label>
-                                                <input type='text' required className='form-control' value={formData?.business_name} onChange={(e) => handleChange(e, 'business_name')} placeholder='Business Name' />
-                                            </div>
-
-                                            <div className='form-group text-dark mb-3'>
-                                                <label>Business Email</label>
-                                                <input disabled type='email' required className='form-control' onChange={(e) => handleChange(e, 'business_email')} placeholder='Business Email' value={formData?.business_email} />
-                                            </div>
-
-                                            <div className='form-group text-dark mb-3'>
-                                            <label>Website </label>
-                                                <div className='input-group'>
-                                                    <input className='form-control' onChange={(e) => handleChange(e, 'website')} placeholder='Website' value={formData?.website} />
-                                                </div>
-                                            </div>
-
-                                            <div className='form-group text-dark mb-3'>
-                                            <label>Type of Business</label>
-                                            <select className="form-select" aria-label="business" >
-                                                {businesses?.map((item:any)=>(
-                                                    <option key={item} value={item}>{item}</option>
-                                                ))}
-                                                </select>
-                                            </div>
-                                            <div className='form-group text-dark mb-3'>
-                                            <label>Industry or Category</label>
-                                            <select className="form-select" aria-label="industry" >
-                                                {industries?.map((item:any)=>(
-                                                    <option key={item} value={item}>{item}</option>
-                                                ))}
-                                                </select>
-                                            </div>
-
-                                            <div className='my-1 text-dark mb-3'>
-                                                <label>Business Phone <span className='text-danger'>*</span></label>
-                                                <div className='input-group'>
-                                                    <PhoneInput
-                                                        inputProps={{
-                                                            name: "phone",
-                                                            required: true,
-                                                            autoFocus: false,
-                                                        }}
-                                                        country={"us"}
-                                                        value={formData?.business_phone}
-                                                        onChange={(phone: any) => setFormData((prev: any) => ({ ...prev, business_phone: "+" + phone }))}
-                                                    />
-                                                </div>
-                                                
-                                            </div>
-
-                                            <div>
-                                                <div className='row mb-3'>
-                                                    <div className='col-md-6'>
-                                                        <label className='text-dark'>Addresss Line 1 <span className='text-danger'>*</span></label>
-                                                        <LoadScript googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={["places"]}>
-                                                            <PlacesAutocomplete value={formData?.address?.address_line1} onChange={handleAddressChange} onSelect={handleAddressSelect}>
-                                                                {({ getInputProps, suggestions, getSuggestionItemProps }) => (
-                                                                    <div>
-                                                                        <input required {...getInputProps({ className: 'form-control' })} placeholder='Select address' />
-                                                                        <div className='autocomplete-container rounded'>
-                                                                            {suggestions.map((suggestion, index) => {
-                                                                                return (
-                                                                                    <div key={index} className='border bg-light cursor-pointer'>
-                                                                                        <div {...getSuggestionItemProps(suggestion)} className='suggestion-item p-2' >
-                                                                                            {suggestion.description}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                );
-                                                                            })}
-                                                                        </div>
-                                                                    </div>
-                                                                )}
-                                                            </PlacesAutocomplete>
-                                                        </LoadScript>
+                    <div className=''>
+                        <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }}>
+                            <div className='form-group mt-3'>
+                                <div>
+                                    <div className='card p-3 my-3'>
+                                        <h4 className='text-center bg-light p-2 rounded-1 mb-5'>Business Info</h4>
+                                        <div>
+                                            {
+                                                profileImg ?
+                                                    <div className='pb-2'>
+                                                        <img src={profileImg} alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px', objectFit: "cover" }} />
                                                     </div>
-                                                    <div className='col-md-6'>
-                                                        <label className='text-dark'>Addresss Line 2</label>
-                                                        <input type='text' className='form-control' value={formData?.address?.address_line2} placeholder='Address Line 2' onChange={(e) => {
-                                                            let temp = structuredClone(formData)
-                                                            temp.address.address_line2 = e.target.value
-                                                            setFormData(temp)
-                                                        }} />
-                                                    </div>
-                                                </div>
-                                                <div className='row mb-3'>
-                                                    <div className='col-md-6'>
-                                                        <label className='text-gray'>Country</label>
-                                                        <input type='text' className='form-control bg-light' value={formData?.address?.country} placeholder='Country' disabled />
-                                                    </div>
-                                                    <div className='col-md-6'>
-                                                        <label className='text-gray'>Zip Code</label>
-                                                        <input type='text' className='form-control bg-light' value={formData?.address?.zip_code} placeholder='Zip Code' disabled />
-                                                    </div>
-                                                </div>
-                                                <div className='row mb-3'>
-                                                    <div className='col-md-6'>
-                                                        <label className='text-gray'>State</label>
-                                                        <input type='text' className='form-control bg-light' value={formData?.address?.state} placeholder='City' disabled />
-                                                    </div>
-                                                    <div className='col-md-6'>
-                                                        <label className='text-gray'>City</label>
-                                                        <input type='text' className='form-control bg-light' value={formData?.address?.city} placeholder='Country' disabled />
-                                                    </div>
+                                                    :
+                                                    <h1>
+                                                        <img src='https://cdn.worldtradex.com/img/profile.png' alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px' }} />
+                                                    </h1>
+                                            }
+                                        </div>
+                                        <div className='col-lg-6 mb-3'>
+                                            <label className='text-dark'>Profile Image</label>
+                                            <input name='image' className='form-control' accept='image/*' width={100} type='file' id='profile' onChange={(e) => handleChangeProfile(e)} />
+                                        </div>
 
-                                                </div>
-                                            </div>
+                                        <div className='form-group mb-3'>
+                                            <label className='text-dark'>Business Name <span className='text-danger'>*</span></label>
+                                            <input type='text' required className='form-control' value={formData?.business_name} onChange={(e) => handleChange(e, 'business_name')} placeholder='Business Name' />
+                                        </div>
 
-                                            <div className='form-group mb-3 text-dark'>
-                                                <label>About the Company <span className='text-danger'>*</span></label>
-                                                <textarea required className='form-control' id='exampleFormControlTextarea1' onChange={(e) => handleChange(e, 'about_company')} value={formData?.about_company} rows={4} />
+                                        <div className='form-group text-dark mb-3'>
+                                            <label>Business Email</label>
+                                            <input disabled type='email' required className='form-control' onChange={(e) => handleChange(e, 'business_email')} placeholder='Business Email' value={formData?.business_email} />
+                                        </div>
+
+                                        <div className='form-group text-dark mb-3'>
+                                        <label>Website </label>
+                                            <div className='input-group'>
+                                                <input className='form-control' onChange={(e) => handleChange(e, 'website')} placeholder='Website' value={formData?.website} />
                                             </div>
                                         </div>
-                                        <div className='card p-3 my-3'>
-                                            <h4 className='text-center bg-light p-2 rounded-1 mb-5'>KYC Documents</h4>
-                                            <div className='card p-3'>
-                                            <label className='text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
-                                                {documnets?.map((item: any, index: any) =>
-                                                    <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
-                                                        <select className="form-select" aria-label="Certificate" required onChange={(e:any)=>{
-                                                             let temp = structuredClone(documnets)
-                                                             temp[index].documentName = e.target.value
-                                                             setDocumnets(temp)
-                                                        }}>
-                                                            {certificateNames?.map((item:any)=>(
-                                                                <option key={item} value={item}>{item}</option>
-                                                            ))}
-                                                        </select>
-                                                        <div>
-                                                            <input required type="text" placeholder='Certificate Number' className='form-control' value={item?.documentNumber}  onChange={(e:any) => {
-                                                               let temp = structuredClone(documnets)
-                                                               temp[index].documentNumber = e.target.value
-                                                               setDocumnets(temp)
-                                                            }}/>
-                                                        </div>
-                                                        <div className='d-flex gap-2 cursor-pointer'>
-                                                            <input
-                                                            id={index+"idx"}
-                                                            type='file'
-                                                            style={{ display: 'none' }}
-                                                            accept='image/*,.pdf'
-                                                            onChange={(e) => 
-                                                                handleUploadDocx(e,index)}
-                                                        />
-                                                            <label htmlFor={index+"idx"} className='bg-white d-flex justify-content-center align-items-center ' style={{height:50,width:50,borderRadius:7}}>
-                                                                <i className="bi bi-plus-circle-fill cursor-pointer"></i>
-                                                            </label>
-                                                            {item?.medias?.map((media: any, i: any) => (
-                                                                <div key={i}>
-                                                                    {media?.type === "image" ?
-                                                                        <div className='position-relative '>
-                                                                            <a href={media?.url} target='_blank'>
-                                                                                <img alt='docx' src={media?.url} height={50} width={80} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                                            </a>
-                                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                                                                let temp = structuredClone(documnets)
-                                                                                temp[index].medias = temp[index]?.medias.filter((item:any)=>item.url !== media?.url) 
-                                                                                setDocumnets(temp)
-                                                                            }}></i>
 
-                                                                        </div> : 
-                                                                        <div className='position-relative '>
-                                                                            <a href={media?.url} target='_blank'>
-                                                                                <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={50} width={50} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7}} />
-                                                                            </a>
-                                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(media?.id, setGallery)}></i>
+                                        <div className='form-group text-dark mb-3'>
+                                        <label>Type of Business</label>
+                                        <select className="form-select" aria-label="business" >
+                                            {businesses?.map((item:any)=>(
+                                                <option key={item} value={item}>{item}</option>
+                                            ))}
+                                            </select>
+                                        </div>
+                                        <div className='form-group text-dark mb-3'>
+                                        <label>Industry or Category</label>
+                                        <select className="form-select" aria-label="industry" >
+                                            {industries?.map((item:any)=>(
+                                                <option key={item} value={item}>{item}</option>
+                                            ))}
+                                            </select>
+                                        </div>
 
-                                                                        </div>}
-                                                                </div>
-                                                            ))}
-                                                            {index !== 0 && (
-                                                                <i className="bi bi-trash-fill ms-auto text-danger fs-3 cursor-pointer" onClick={() => {
-                                                                    let temp = structuredClone(documnets)
-                                                                    temp = temp.filter((x: any) => x.id !== item.id)
-                                                                    setDocumnets(temp)
-                                                                }}></i>
-                                                            )}
-                                                        </div>
-
-                                                    </div>
-                                                )}
-                                                <div className='ms-auto mt-1' style={{cursor:"pointer"}} onClick={handleAddMoreDocx}>Add More</div>
+                                        <div className='my-1 text-dark mb-3'>
+                                            <label>Business Phone <span className='text-danger'>*</span></label>
+                                            <div className='input-group'>
+                                                <PhoneInput
+                                                    inputProps={{
+                                                        name: "phone",
+                                                        required: true,
+                                                        autoFocus: false,
+                                                    }}
+                                                    country={"us"}
+                                                    value={formData?.business_phone}
+                                                    onChange={(phone: any) => setFormData((prev: any) => ({ ...prev, business_phone: "+" + phone }))}
+                                                />
                                             </div>
-                                            <div className='mb-3 text-dark' >
-                                                <label className='text-dark my-1'>Company Images and videos</label>
-                                                <div className='form-group d-flex'>
-                                                     <label htmlFor="VideoUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
-                                                     <i className="bi bi-plus-circle-fill"></i>
-                                                     </label>
-                                                    <input
-                                                        id='VideoUpload'
+                                            
+                                        </div>
+
+                                        <div>
+                                            <div className='row mb-3'>
+                                                <div className='col-md-6'>
+                                                    <label className='text-dark'>Addresss Line 1 <span className='text-danger'>*</span></label>
+                                                    <LoadScript googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={["places"]}>
+                                                        <PlacesAutocomplete value={formData?.address?.address_line1} onChange={handleAddressChange} onSelect={handleAddressSelect}>
+                                                            {({ getInputProps, suggestions, getSuggestionItemProps }) => (
+                                                                <div>
+                                                                    <input required {...getInputProps({ className: 'form-control' })} placeholder='Select address' />
+                                                                    <div className='autocomplete-container rounded'>
+                                                                        {suggestions.map((suggestion, index) => {
+                                                                            return (
+                                                                                <div key={index} className='border bg-light cursor-pointer'>
+                                                                                    <div {...getSuggestionItemProps(suggestion)} className='suggestion-item p-2' >
+                                                                                        {suggestion.description}
+                                                                                    </div>
+                                                                                </div>
+                                                                            );
+                                                                        })}
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                        </PlacesAutocomplete>
+                                                    </LoadScript>
+                                                </div>
+                                                <div className='col-md-6'>
+                                                    <label className='text-dark'>Addresss Line 2</label>
+                                                    <input type='text' className='form-control' value={formData?.address?.address_line2} placeholder='Address Line 2' onChange={(e) => {
+                                                        let temp = structuredClone(formData)
+                                                        temp.address.address_line2 = e.target.value
+                                                        setFormData(temp)
+                                                    }} />
+                                                </div>
+                                            </div>
+                                            <div className='row mb-3'>
+                                                <div className='col-md-6'>
+                                                    <label className='text-gray'>Country</label>
+                                                    <input type='text' className='form-control bg-light' value={formData?.address?.country} placeholder='Country' disabled />
+                                                </div>
+                                                <div className='col-md-6'>
+                                                    <label className='text-gray'>Zip Code</label>
+                                                    <input type='text' className='form-control bg-light' value={formData?.address?.zip_code} placeholder='Zip Code' disabled />
+                                                </div>
+                                            </div>
+                                            <div className='row mb-3'>
+                                                <div className='col-md-6'>
+                                                    <label className='text-gray'>State</label>
+                                                    <input type='text' className='form-control bg-light' value={formData?.address?.state} placeholder='City' disabled />
+                                                </div>
+                                                <div className='col-md-6'>
+                                                    <label className='text-gray'>City</label>
+                                                    <input type='text' className='form-control bg-light' value={formData?.address?.city} placeholder='Country' disabled />
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <div className='form-group mb-3 text-dark'>
+                                            <label>About the Company <span className='text-danger'>*</span></label>
+                                            <textarea required className='form-control' id='exampleFormControlTextarea1' onChange={(e) => handleChange(e, 'about_company')} value={formData?.about_company} rows={4} />
+                                        </div>
+                                    </div>
+                                    <div className='card p-3 my-3'>
+                                        <h4 className='text-center bg-light p-2 rounded-1 mb-5'>KYC Documents</h4>
+                                        <div className='card p-3'>
+                                        <label className='text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
+                                            {documnets?.map((item: any, index: any) =>
+                                                <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
+                                                    <select className="form-select" aria-label="Certificate" required onChange={(e:any)=>{
+                                                            let temp = structuredClone(documnets)
+                                                            temp[index].documentName = e.target.value
+                                                            setDocumnets(temp)
+                                                    }}>
+                                                        {certificateNames?.map((item:any)=>(
+                                                            <option key={item} value={item}>{item}</option>
+                                                        ))}
+                                                    </select>
+                                                    <div>
+                                                        <input required type="text" placeholder='Certificate Number' className='form-control' value={item?.documentNumber}  onChange={(e:any) => {
+                                                            let temp = structuredClone(documnets)
+                                                            temp[index].documentNumber = e.target.value
+                                                            setDocumnets(temp)
+                                                        }}/>
+                                                    </div>
+                                                    <div className='d-flex gap-2 cursor-pointer'>
+                                                        <input
+                                                        id={index+"idx"}
                                                         type='file'
                                                         style={{ display: 'none' }}
-                                                        multiple
-                                                        accept='image/*,video/mp4'
-                                                        onChange={(e) => handleUploadImg(e, gallery, setGallery)}
+                                                        accept='image/*,.pdf'
+                                                        onChange={(e) => 
+                                                            handleUploadDocx(e,index)}
                                                     />
-                                                    <div className='d-flex gap-1'>
-                                                        {gallery?.map((item: any, index: any) => (
-                                                            (item?.type === 'video') ?
-                                                                <div className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 ' key={index}>
-                                                                    <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
-                                                                        <source src={item?.url} type='video/mp4' />
-                                                                    </video>
+                                                        <label htmlFor={index+"idx"} className='bg-white d-flex justify-content-center align-items-center ' style={{height:50,width:50,borderRadius:7}}>
+                                                            <i className="bi bi-plus-circle-fill cursor-pointer"></i>
+                                                        </label>
+                                                        {item?.medias?.map((media: any, i: any) => (
+                                                            <div key={i}>
+                                                                {media?.type === "image" ?
+                                                                    <div className='position-relative '>
+                                                                        <a href={media?.url} target='_blank'>
+                                                                            <img alt='docx' src={media?.url} height={50} width={80} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                                                                        </a>
+                                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
+                                                                            let temp = structuredClone(documnets)
+                                                                            temp[index].medias = temp[index]?.medias.filter((item:any)=>item.url !== media?.url) 
+                                                                            setDocumnets(temp)
+                                                                        }}></i>
+
+                                                                    </div> : 
+                                                                    <div className='position-relative '>
+                                                                        <a href={media?.url} target='_blank'>
+                                                                            <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={50} width={50} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7}} />
+                                                                        </a>
+                                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(media?.id, setGallery)}></i>
+
+                                                                    </div>}
+                                                            </div>
+                                                        ))}
+                                                        {index !== 0 && (
+                                                            <i className="bi bi-trash-fill ms-auto text-danger fs-3 cursor-pointer" onClick={() => {
+                                                                let temp = structuredClone(documnets)
+                                                                temp = temp.filter((x: any) => x.id !== item.id)
+                                                                setDocumnets(temp)
+                                                            }}></i>
+                                                        )}
+                                                    </div>
+
+                                                </div>
+                                            )}
+                                            <div className='ms-auto mt-1' style={{cursor:"pointer"}} onClick={handleAddMoreDocx}>Add More</div>
+                                        </div>
+                                        <div className='mb-3 text-dark' >
+                                            <label className='text-dark my-1'>Company Images and videos</label>
+                                            <div className='form-group d-flex'>
+                                                    <label htmlFor="VideoUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
+                                                    <i className="bi bi-plus-circle-fill"></i>
+                                                    </label>
+                                                <input
+                                                    id='VideoUpload'
+                                                    type='file'
+                                                    style={{ display: 'none' }}
+                                                    multiple
+                                                    accept='image/*,video/mp4'
+                                                    onChange={(e) => handleUploadImg(e, gallery, setGallery)}
+                                                />
+                                                <div className='d-flex gap-1'>
+                                                    {gallery?.map((item: any, index: any) => (
+                                                        (item?.type === 'video') ?
+                                                            <div className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 ' key={index}>
+                                                                <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
+                                                                    <source src={item?.url} type='video/mp4' />
+                                                                </video>
+                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(item?.id, setGallery)}></i>
+                                                            </div>
+                                                            :
+                                                            <div key={index} className='mx-2 position-relative '>
+                                                                <div className='d-flex gap-2' >
+                                                                    <a href={item?.url} target='_blank'>
+                                                                        <img alt='product_image' src={item?.url}  height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                                                                    </a>
                                                                     <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(item?.id, setGallery)}></i>
                                                                 </div>
-                                                                :
-                                                                <div key={index} className='mx-2 position-relative '>
-                                                                    <div className='d-flex gap-2' >
-                                                                        <a href={item?.url} target='_blank'>
-                                                                            <img alt='product_image' src={item?.url}  height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                                        </a>
-                                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => handleRemoveImage(item?.id, setGallery)}></i>
-                                                                    </div>
-                                                                </div>
-                                                        ))}
-                                                    </div>
-
-                                                </div>
-                                            </div>
-
-                                            <div className='mb-3 text-dark' id='fileUploadDiv'>
-                                                <label className='my-1'>Images of Awards and Recognitions</label>
-                                                <div className='form-group d-flex'>
-                                                     <label htmlFor="fileUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
-                                                     <i className="bi bi-plus-circle-fill"></i>
-                                                     </label>
-                                                    <input
-                                                        id='fileUpload'
-                                                        type='file'
-                                                        style={{ display: 'none' }}
-                                                        multiple
-                                                        accept='image/*'
-                                                        onChange={(e) => handleUploadImg(e, certificates, setCertificates)}
-                                                    />
-                                                    {certificates?.map((item: any, index: any) => (
-                                                        <div key={index} className='mx-2 position-relative'>
-                                                            <div className='d-flex gap-2' >
-                                                                <a href={item?.url} target='_blank'>
-                                                                    <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                                </a>
-                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"  onClick={() => handleRemoveImage(item?.id, setCertificates)}></i>
                                                             </div>
-                                                        </div>
                                                     ))}
                                                 </div>
-                                            </div>
 
-                                            <div className='row mb-3'>
-                                                <div className='col-lg-6'>
-                                                    <label className='text-dark'>Bank Name <span className='text-danger'>*</span></label>
-                                                    <input type='text' required className='form-control' onChange={(e) => handleChange(e, 'bank_name')} placeholder='Bank Name' value={formData?.bank_name} />
-                                                </div>
-                                                <div className='col-lg-6'>
-                                                    <label className='text-dark'>Account Holder Name <span className='text-danger'>*</span></label>
-                                                    <input type='text' required className='form-control' onChange={(e) => handleChange(e, 'account_name')} placeholder='Account Name' value={formData?.account_name} />
-                                                </div>
-                                            </div>
-
-                                            <div className='row mb-3'>
-                                                <div className='col-lg-6'>
-                                                    <label className='text-dark'>Account Number <span className='text-danger'>*</span></label>
-                                                    <input type='number' required className='form-control' onChange={(e) => handleChange(e, 'account_number')} placeholder='Account Number' value={formData?.account_number} />
-                                                </div>
-                                                <div className='col-lg-6'>
-                                                    <label className='text-dark'>Routing Number <span className='text-danger'>*</span></label>
-                                                    <input required className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' value={formData?.routing_number} />
-                                                </div>
                                             </div>
                                         </div>
-                                        <div className='mt-3'>
-                                            <Spinner show={spinner}>
-                                                <button className='btn btn-dark w-100' type='submit'>Submit</button>
-                                            </Spinner>
+
+                                        <div className='mb-3 text-dark' id='fileUploadDiv'>
+                                            <label className='my-1'>Images of Awards and Recognitions</label>
+                                            <div className='form-group d-flex'>
+                                                    <label htmlFor="fileUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
+                                                    <i className="bi bi-plus-circle-fill"></i>
+                                                    </label>
+                                                <input
+                                                    id='fileUpload'
+                                                    type='file'
+                                                    style={{ display: 'none' }}
+                                                    multiple
+                                                    accept='image/*'
+                                                    onChange={(e) => handleUploadImg(e, certificates, setCertificates)}
+                                                />
+                                                {certificates?.map((item: any, index: any) => (
+                                                    <div key={index} className='mx-2 position-relative'>
+                                                        <div className='d-flex gap-2' >
+                                                            <a href={item?.url} target='_blank'>
+                                                                <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                                                            </a>
+                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"  onClick={() => handleRemoveImage(item?.id, setCertificates)}></i>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
 
+                                        <div className='row mb-3'>
+                                            <div className='col-lg-6'>
+                                                <label className='text-dark'>Bank Name <span className='text-danger'>*</span></label>
+                                                <input type='text' required className='form-control' onChange={(e) => handleChange(e, 'bank_name')} placeholder='Bank Name' value={formData?.bank_name} />
+                                            </div>
+                                            <div className='col-lg-6'>
+                                                <label className='text-dark'>Account Holder Name <span className='text-danger'>*</span></label>
+                                                <input type='text' required className='form-control' onChange={(e) => handleChange(e, 'account_name')} placeholder='Account Name' value={formData?.account_name} />
+                                            </div>
+                                        </div>
+
+                                        <div className='row mb-3'>
+                                            <div className='col-lg-6'>
+                                                <label className='text-dark'>Account Number <span className='text-danger'>*</span></label>
+                                                <input type='number' required className='form-control' onChange={(e) => handleChange(e, 'account_number')} placeholder='Account Number' value={formData?.account_number} />
+                                            </div>
+                                            <div className='col-lg-6'>
+                                                <label className='text-dark'>Routing Number <span className='text-danger'>*</span></label>
+                                                <input required className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' value={formData?.routing_number} />
+                                            </div>
+                                        </div>
                                     </div>
+                                    <div className='mt-3'>
+                                        <Spinner show={spinner}>
+                                            <button className='btn btn-dark w-100' type='submit'>Submit</button>
+                                        </Spinner>
+                                    </div>
+
                                 </div>
-                            </form>
-                        </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
+            
             </div>
             <Toaster />
         </section>
@@ -557,17 +573,6 @@ const Onboarding = () => {
 
 export default Onboarding;
 
-
-
-const updateSellerQuery = /* GraphQL */ `mutation UpdateSeller(
-    $input: UpdateSellerInput!
-    $condition: ModelSellerConditionInput
-  ) {
-    updateSeller(input: $input, condition: $condition) {
-      id
-    }
-  }
-  ` ;
 
 export const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
     getSeller(id: $id) {
