@@ -84,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         </div>
                     </nav>
                     <main className='main-content-wrapper mt-14'>
-                        <section className='container'>
+                        <section className='container-fluid'>
                             {children}
                         </section>
                     </main>
