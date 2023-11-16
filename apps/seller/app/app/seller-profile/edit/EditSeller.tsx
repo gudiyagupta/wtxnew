@@ -27,7 +27,7 @@ const CreateSeller = () => {
             image: ''
         }]
     })
-    const [loading,setLoading] = useState(true)
+    const [loading,setLoading] = useState(false)
     const [formData, setFormData] = useState<any>({
         business_name: "",
         business_email: '',
