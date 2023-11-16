@@ -9,7 +9,7 @@ export function PublicHeader() {
             <div className='col-xxl-2 col-lg-3'>
               <div className='d-flex justify-content-between w-100 d-lg-none'>
                 <a className='navbar-brand' href='/'>
-                  <img src='/img/logo.png' alt='' width={200} />
+                  <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={200} />
                 </a>
                 <div className='d-flex align-items-center lh-1 gap-2'>
                   <div className='d-flex align-items-center gap-3'>
@@ -31,14 +31,14 @@ export function PublicHeader() {
           <nav className='navbar navbar-expand-lg navbar-light navbar-default py-3' aria-label='Offcanvas navbar large'>
             <div className='offcanvas offcanvas-start' tabIndex={-1} id='navbar-default' aria-labelledby='navbar-defaultLabel'>
               <div className='offcanvas-header pb-1'>
-                <img src='/img/logo.png' alt='eCommerce HTML Template' width={400} />
+                <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='eCommerce HTML Template' width={400} />
                 <button type='button' className='btn-close' data-bs-dismiss='offcanvas' aria-label='Close'></button>
               </div>
               <div className='offcanvas-body'>
                 <div className='d-block d-lg-none mb-4'>
                   <div className='text-center'>
                     <a className='nav-link' href='/'>
-                      <img src='/img/logo.png' alt='' width={250} height={40} />
+                      <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={250} height={40} />
                     </a>
                   </div>
                 </div>
@@ -46,7 +46,7 @@ export function PublicHeader() {
                   <ul className='navbar-nav align-items-center '>
                     <li className='nav-item dropdown w-100 w-lg-auto'>
                       <a className='nav-link' href='/'>
-                        <img src='/img/logo.png' alt='' width={200} height={40} />
+                        <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={200} height={40} />
                       </a>
                     </li>
                   </ul>
