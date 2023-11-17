@@ -4,8 +4,9 @@ import { Authenticator } from "@aws-amplify/ui-react";
 
 export function SignInControl() {
   return (
-    <div className="row">
-      <div className="col-md-6 offset-md-3">
+    <div className="container-fluid">
+      <div className="row">
+      <div className="col-12 col-md-6 col-xl-4 my-5 offset-md-3 offset-xl-4">
         <Authenticator initialState='signIn'>
           {
             ({ signOut, user }) => {
@@ -18,6 +19,7 @@ export function SignInControl() {
         </Authenticator>
         <p className="text-center">Don't Have an Account? <a href="/sign-up">Sign-up</a> </p>
       </div>
+    </div>
     </div>
   );
 }

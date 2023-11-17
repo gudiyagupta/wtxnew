@@ -14,9 +14,9 @@ export default async function Index() {
       <div className='position-relative'>
         <img src='https://cdn.worldtradex.com/img/buyer-homepage-banner.png' style={{ width: '100%', height: '100%' }} />
         <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
-          <h4><i className='bi bi-play-circle-fill'></i> Learn About World Trade X</h4>
+          <h4><i className='bi bi-play-circle-fill'></i> Learn More About World Trade X</h4>
           <h1>The Leading E-commerce</h1>
-          <h1>Platform For Trade</h1>
+          <h1>Platform for Trade</h1>
           <div className='col-lg-12 d-none d-lg-block'>
             <SearchProduct />
           </div>
@@ -206,7 +206,7 @@ export default async function Index() {
           {/* <SliderLayout slides={SliderData} /> */}
         </div>
         <div className='text-center pt-8 pb-10'>
-          <button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button>
+          <a href="/more-stories" type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</a>
         </div>
       </div>
       <GetStarted />

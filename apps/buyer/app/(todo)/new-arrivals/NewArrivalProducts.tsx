@@ -133,7 +133,7 @@ const NewArrivalProducts = () => {
         {
             listTopRankings?.slice(0,18).map((item) =>{
                 return (
-                    <div className="col-lg-2 col-sm-3 col-md-4 col-6 mb-4">
+                    <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4">
                         <a
                         href={`/product/${item?.id}`}
                         className="text-decoration-none text-inherit"
@@ -147,10 +147,10 @@ const NewArrivalProducts = () => {
                                 style={{height: '200px'}}
                             />
                              <p className="text-truncate" style={{fontSize: '16px'}}>{item?.name}</p>
-                             <div className="d-flex justify-content-between">
-                                <p className="text-truncate" style={{fontSize: '14px'}}>USD: {item?.listPrice}</p>
+                             <div className="d-flex justify-content-center">
+                                <p className="text-truncate me-3" style={{fontSize: '14px'}}>USD: {item?.listPrice}</p>
                                 <p className="text-truncate" style={{fontSize: '14px'}}>Type: {item?.unitType}</p>
-                                <p className="text-truncate text-center mb-o" style={{fontSize: '14px'}}>Stock: {item?.stock}</p>
+                                {/* <p className="text-truncate text-center mb-o" style={{fontSize: '14px'}}>Stock: {item?.stock}</p> */}
                                 </div>
                             </div>
                         </div>

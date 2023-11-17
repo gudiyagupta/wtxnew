@@ -68,7 +68,7 @@ const SingUpControl = () => {
     name: "",
     phone: ""
   })
-  
+
 
   const onNext = () => {
     setOnboardingCounter(onboardingCounter + 1)
@@ -107,7 +107,7 @@ const SingUpControl = () => {
         })
         if (res) {
           const userId: any = res?.data?.createUser?.id
-          setUserData(userId) 
+          setUserData(userId)
         }
       }
       setSpinner(false)
@@ -182,52 +182,54 @@ const SingUpControl = () => {
 
   return (
     <Spinner show={spinner}>
-    <div className="row">
-    <div className="col-md-6 offset-md-3">
-    {onboardingCounter > 0 && <h6 className='cursor-pointer' onClick={onBack}><i className="bi bi-chevron-left"></i> Back</h6>}
-      <Authenticator initialState='signUp'>
-        {
-          ({ signOut, user }) => {
-            if (user) {
-              handleSignup(user)
-            }
-            return <>
-            {onboardingCounter <= 1 && user ?
-                                  <>
-                                    <div className='py-5'>
-                                      <h3 className='pb-3'>{onboarding[onboardingCounter]?.heading}</h3>
-                                      <h4>{onboarding[onboardingCounter]?.subHeading}</h4>
-                                      <h6 className='text-muted pb-3'>{onboarding[onboardingCounter]?.paragraph}</h6>
-                                      <div>
-                                        {onboarding[onboardingCounter]?.data?.map((item: any, index: number) => (
-                                          <>
-                                            <button type="button" className={`btn ${(onboarding[onboardingCounter].type === "buyerType") && (selectedItems?.buyerType === index) ? 'btn-dark text-white' : 'btn-outline-dark'} ${(onboarding[onboardingCounter].type === "categories") && (selectedItems?.categories.includes(index)) ? 'btn-dark text-white' : 'btn-outline-dark'} rounded-pill me-3 mb-3 `} onClick={() => onSelectItem(onboarding[onboardingCounter].type, index)}>{item?.label}</button>
-                                          </>
-                                        ))}
-                                      </div>
-                                    </div>
-                                    <div className='d-flex justify-content-end mb-5'>
-                                      <button className='btn btn-dark' onClick={onNext}>Next</button>
-                                    </div>
-                                  </>
-                                  :
-                                  <>
-                                    <label>Name</label>
-                                    <input type='text' placeholder={"Enter name"} name={"name"} value={formData?.name} className='form-control mb-3' onChange={handleChange}></input>
-                                    <label>Phone Number</label>
-                                    <input type='number' placeholder={"Enter phone number"} name={"phone"} value={formData?.phone} className='form-control mb-3' onChange={(e: any) => handleChange(e)}></input>
-                                    <div className='d-flex justify-content-end'>
-                                      <button className='btn btn-dark' onClick={() => onSumit(user)}>Complete</button>
-                                    </div>
-                                  </>
-                                }
-            </>
-          }
-        }
-      </Authenticator>
-    </div>
-  </div>
-  </Spinner>
+      <div className="container-fluid">
+        <div className="row">
+          <div className="col-12 col-md-6 col-xl-4 my-5 offset-md-3 offset-xl-4">
+            {onboardingCounter > 0 && <h6 className='cursor-pointer' onClick={onBack}><i className="bi bi-chevron-left"></i> Back</h6>}
+            <Authenticator initialState='signUp'>
+              {
+                ({ signOut, user }) => {
+                  if (user) {
+                    handleSignup(user)
+                  }
+                  return <>
+                    {onboardingCounter <= 1 && user ?
+                      <>
+                        <div className='py-5'>
+                          <h3 className='pb-3'>{onboarding[onboardingCounter]?.heading}</h3>
+                          <h4>{onboarding[onboardingCounter]?.subHeading}</h4>
+                          <h6 className='text-muted pb-3'>{onboarding[onboardingCounter]?.paragraph}</h6>
+                          <div>
+                            {onboarding[onboardingCounter]?.data?.map((item: any, index: number) => (
+                              <>
+                                <button type="button" className={`btn ${(onboarding[onboardingCounter].type === "buyerType") && (selectedItems?.buyerType === index) ? 'btn-dark text-white' : 'btn-outline-dark'} ${(onboarding[onboardingCounter].type === "categories") && (selectedItems?.categories.includes(index)) ? 'btn-dark text-white' : 'btn-outline-dark'} rounded-pill me-3 mb-3 `} onClick={() => onSelectItem(onboarding[onboardingCounter].type, index)}>{item?.label}</button>
+                              </>
+                            ))}
+                          </div>
+                        </div>
+                        <div className='d-flex justify-content-end mb-5'>
+                          <button className='btn btn-dark' onClick={onNext}>Next</button>
+                        </div>
+                      </>
+                      :
+                      <>
+                        <label>Name</label>
+                        <input type='text' placeholder={"Enter name"} name={"name"} value={formData?.name} className='form-control mb-3' onChange={handleChange}></input>
+                        <label>Phone Number</label>
+                        <input type='number' placeholder={"Enter phone number"} name={"phone"} value={formData?.phone} className='form-control mb-3' onChange={(e: any) => handleChange(e)}></input>
+                        <div className='d-flex justify-content-end'>
+                          <button className='btn btn-dark' onClick={() => onSumit(user)}>Complete</button>
+                        </div>
+                      </>
+                    }
+                  </>
+                }
+              }
+            </Authenticator>
+          </div>
+        </div>
+      </div>
+    </Spinner>
   )
 }
 
@@ -491,4 +493,4 @@ const createBuyerUser = /* GraphQL */ `mutation CreateBuyerUser(
     __typename
   }
 }
-`
+ `
