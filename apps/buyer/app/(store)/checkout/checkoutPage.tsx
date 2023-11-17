@@ -4,7 +4,7 @@ import { useGlobalContext } from '../../Context/store';
 import { API } from 'aws-amplify';
 import { GraphQLQuery, graphqlOperation } from '@aws-amplify/api';
 import LocationSearch from './LocationSearch';
-import { ToastContainer, toast } from 'react-toastify';
+import toast, { Toaster } from 'react-hot-toast';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import CheckoutForm from './CheckoutForm';
@@ -321,6 +321,9 @@ const CheckoutPage = () => {
     const [buyerCartItemsId, setBuyerCartItemsId] = useState<any>(null);
     const [show, setShow] = useState(false);
     
+      
+    localStorage.setItem("clientSecret", JSON.stringify(stripeSecret?.clientSecret))
+    
 
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
@@ -487,7 +490,7 @@ const CheckoutPage = () => {
         setProcessLoading(true)
         try {
             const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub }));
-            const stripeResponse = JSON.parse(response?.data?.processCart);            
+            const stripeResponse = JSON.parse(response?.data?.processCart);          
             setStripeSecret(stripeResponse?.body);
             setProcessLoading(false)
         } catch (error) {
@@ -748,7 +751,7 @@ const CheckoutPage = () => {
                 </Elements>}
             </div>
 
-            <ToastContainer />
+            <Toaster />
         </>
     )
 }

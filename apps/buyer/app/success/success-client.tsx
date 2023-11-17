@@ -1,53 +1,30 @@
 "use client"
-import React, { useEffect } from 'react'
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API } from 'aws-amplify';
+import React, { useEffect, useState } from 'react'
 
-const ordersByPaymentId = /* GraphQL */ `query OrdersByPaymentId(
-    $paymentId: ID!
+const paymentsByPaymentIntentId = /* GraphQL */ `query PaymentsByPaymentIntentId(
+    $paymentIntentId: String!
     $sortDirection: ModelSortDirection
-    $filter: ModelOrderFilterInput
+    $filter: ModelPaymentFilterInput
     $limit: Int
     $nextToken: String
   ) {
-    ordersByPaymentId(
-      paymentId: $paymentId
+    paymentsByPaymentIntentId(
+      paymentIntentId: $paymentIntentId
       sortDirection: $sortDirection
       filter: $filter
       limit: $limit
       nextToken: $nextToken
     ) {
-      items {
-        id
-        code
-        items
-        rating
-        buyerId
-        sellerId
-        paymentId
-        userId
-        phone
-        currency
-        taxTotal
-        deliveryTotal
-        subTotal
-        total
-        reason
-        pickupAddress
-        billingAddress
-        deliveryAddress
-        orderStatus
-        changeLog
-        shipmentDetails
-        orderDate
-        extCarrierId
-        serviceCode
-        extShipmentId
-        rateId
-        specialInstructions
-        deliveryInstructions
-        createdAt
-        updatedAt
-        __typename
-      }
+        items {
+            id
+            orders {
+              items {
+                id
+              }
+            }
+          }
       nextToken
       __typename
     }
@@ -56,22 +33,34 @@ const ordersByPaymentId = /* GraphQL */ `query OrdersByPaymentId(
 
 const SuccessClient = () => {
 
-    const fetchOrdersByPayment = async () =>{
-        try {
-          const response = await " "
-        } catch (error) {
-          console.log(error);
-        }
-      }
-    
-      useEffect(() =>{
-        fetchOrdersByPayment()
-      }, [])
-    
+    const [orderId, setOrderId] = useState()
 
-  return (
-           <a href="/orders" className='btn btn-dark px-3 mb-5' style={{ width: 'fit-content' }}>View Your Orders</a> 
-  )
+    const clientSecret = JSON.parse(window.localStorage.getItem("clientSecret") || "")?.split('_secret')[0];
+
+    const fetchOrdersByPayment = async () => {
+        try {
+            const response = await API.graphql<GraphQLQuery<any>>({
+                query: paymentsByPaymentIntentId,
+                variables: { paymentIntentId: clientSecret }
+            });
+            setOrderId(response?.data?.paymentsByPaymentIntentId?.items[0].orders?.items[0]?.id)
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        fetchOrdersByPayment()
+    }, [clientSecret])
+
+
+
+
+    return (
+        <a href={`/orders/${orderId}`} className='btn btn-dark px-3 mb-5' style={{ width: 'fit-content' }}>View Your Orders</a>
+    )
 }
 
 export default SuccessClient
+
+
