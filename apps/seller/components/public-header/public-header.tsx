@@ -117,7 +117,7 @@ export function PublicHeader() {
           <div className='me-4 d-none d-xl-block d-lg-block'>
           {loggedIn ? (
           <>
-          <span className='mx-3 fw-bold'>Welcome, {cognitoData?.name}</span>
+          <span className='mx-3 fw-bold'>Welcome {cognitoData?.name}</span>
           <button className='btn btn-dark btn-radius' type='submit' onClick={handleLogout}>Logout</button>
           </>)
             :

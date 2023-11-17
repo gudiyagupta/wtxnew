@@ -46,14 +46,9 @@ const CreateProductLayout = () => {
   const [category, setCategory] = useState<any>([])
   const [subCategory, setSubCategory] = useState<any>([])
   const [tempSubCategory, setTempSubCategory] = useState<any>([])
-  const [allAttributes, setAllAttributes] = useState<any>([])
-  const [newattributes, setNewAttributes] = useState({
-    key: '',
-    value: ''
-  })
   const [currentSellerId, setCurrentSellerId] = useState(null)
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<any>({
     category: '',
     subcategory: '',
     productName: '',
@@ -70,19 +65,84 @@ const CreateProductLayout = () => {
     certificates: [],
     dispatchTime: ''
   })
-  const [keySpecification, setKeySpecification] = useState({
-    manufacturedDate: '',
-    expiryDate: '',
-    sku: '',
-    brand: '',
-    storageType: '',
-    shelfLife: '',
-    placeOfOrigin: '',
-    productType: '',
-    cultivationType: '',
-    variety: '',
-    packing: '',
-  })
+
+  const [attributes, setAttributes] = useState([
+    {
+      id: "87yrhksjdf",
+      name: "Manufactured Date",
+      value: "",
+      type: "date",
+      required: true,
+    },
+    {
+      id: "76y8yfh",
+      name: "Expiry Date",
+      value: "",
+      type: "date",
+      required: true,
+    },
+    {
+      id: "dsfadsf",
+      name: "SKU",
+      value: "",
+      required: true,
+    },
+    {
+      id: "989uouohk",
+      name: "Brand",
+      value: "",
+    },
+
+    {
+      id: "76y8y8h",
+      name: "Storage Type",
+      value: "",
+      type: "select",
+    },
+    {
+      id: "35y8y8h",
+      name: "Shelf Life",
+      value: "",
+      type: "select",
+    },
+    {
+      id: "35y8ysh",
+      name: "Place of Origin",
+      value: "",
+      type: "select",
+    },
+    {
+      id: "35y8y44",
+      name: "Product Type",
+      value: "",
+      type: "select",
+    },
+    {
+      id: "h7t693",
+      name: "Cultivation Type",
+      value: "",
+      type: "select",
+    },
+    {
+      id: "eee4r53",
+      name: "Variety",
+      value: "",
+      type: "select",
+    },
+    {
+      id: "jghjhf4",
+      name: "Packing",
+      value: "",
+      type: "select",
+    },
+  ])
+
+  const [newAttr, setNewAttr] = useState({
+    name: "",
+    value: "",
+    notEditable: true,
+  });
+
   const [keywords,setKeywords] = useState([])
 
   const [tierPrice,setTierPrice] = useState<any>([{
@@ -128,7 +188,7 @@ const CreateProductLayout = () => {
   const handleChange = async (e: any) => {
     if (e.target.name === 'productImage') {
       const {type , url}:any = await handleUploadFile(e)
-      setFormData((prev) => ({ ...prev, [e.target.name]: url }))
+      setFormData((prev:any) => ({ ...prev, [e.target.name]: url }))
       return
     }
 
@@ -165,50 +225,18 @@ const CreateProductLayout = () => {
       }
       return
     }
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  const onChangeNewAttribute = (e: any) => {
-    setNewAttributes((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  const onChangeKeySpecification = (e: any) => {
-    setKeySpecification((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  const onSubmitNewAttribute = () => {
-    if (newattributes?.key && newattributes?.value) {
-      const data = {
-        key: newattributes?.key,
-        value: newattributes?.value
-      }
-      setAllAttributes([...allAttributes, data])
-      setNewAttributes({
-        key: '',
-        value: ''
-      })
-    }
-  }
-
-  const onDelete = (id: any) => {
-    const filter = allAttributes?.filter((item: any) => item?.key !== id)
-    setAllAttributes(filter)
+    setFormData((prev:any) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
   const onSubmit = async (e: any) => {
     e.preventDefault()
     setSubmit(true)
     const toastId =toast.loading("Loading...")
-    const temp: any = { ...keySpecification }
-    if (allAttributes?.length > 0) {
-      allAttributes?.forEach((item: any) => {
-        temp[item?.key] = item?.value
-      })
-    }
+
     try {
       let input:any = {
         active: false,
-        attributes: JSON.stringify(temp),
+        attributes: JSON.stringify(attributes),
         description: formData?.description,
         documents: JSON.stringify(formData?.certificates),
         image: formData?.productImage,
@@ -248,12 +276,12 @@ const CreateProductLayout = () => {
 
   const removeImageVideos = (id: any) => {
     const filter = formData.imageVideos?.filter((item: any) => item !== id)
-    setFormData((prev) => ({ ...prev, imageVideos: filter }))
+    setFormData((prev:any) => ({ ...prev, imageVideos: filter }))
   }
 
   const removeCertificate = (id: any) => {
     const filter = formData.certificates?.filter((item: any) => item !== id)
-    setFormData((prev) => ({ ...prev, certificates: filter }))
+    setFormData((prev:any) => ({ ...prev, certificates: filter }))
   }
 
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -278,7 +306,6 @@ const CreateProductLayout = () => {
       setLoading(true)
       let res :any = await API.graphql({query : getProduct ,variables : {id }})
       const data:any = res.data.getProduct
-      setAllAttributes(JSON.parse(data?.attributes || ""),)
       setFormData({
         category: data?.productCategoryId,
         subcategory: data?.productSubCategoryId,
@@ -286,16 +313,17 @@ const CreateProductLayout = () => {
         productImage: data?.image,
         imageVideos: JSON.parse(data?.images || ""),
         description: data?.description,
-        keySpecification: JSON.parse(data?.attributes || ""),
+        keySpecification: "",
         unitType: data?.unitType,
         availableQuantity: data?.stock,
         saleType: data?.unitPrice === 0 ? "saleByBulk" : "saleByQuantity",
-        taxExempt: data?.taxExempt,
+        taxExempt: data?.taxExempt ? "yes" : "no",
         actualPrice: data?.unitPrice || 0,
         discountedPrice: data?.listPrice || 0,
         certificates: JSON.parse(data?.documents || ""),
         dispatchTime: data?.leadTime
       })
+      setAttributes(JSON.parse(data?.attributes))
       let keys = data?.keywords.map((item:any)=>{
         return {label : item,value  : item}
       })
@@ -426,95 +454,50 @@ const CreateProductLayout = () => {
             <label className="form-label">Key Specification</label>
             <p style={{ fontSize: '10px' }}>Product attributes are quantifiable or descriptive aspects of a product (such as, color). For example, if you were to create an attribute for color, with the values of blue, green, yellow, and so on, you may want to apply this attribute to shirts, which you sell in various colors (you can adjust a price or weight for any of existing attribute values). You can add attribute for your product using existing list of attributes, or if you need to create a new one.</p>
             <div className="row">
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Manufactured Date</label>
-                  <input className="form-control" type="date" name="manufacturedDate" value={keySpecification?.manufacturedDate} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Expiry Date</label>
-                  <input className="form-control" type="date" name="expiryDate" value={keySpecification?.expiryDate} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">SKU</label>
-                  <input className="form-control" type="text" name="sku" value={keySpecification?.sku} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Brand</label>
-                  <input className="form-control" type="text" name="brand" value={keySpecification?.brand} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Storage Type</label>
-                  <input className="form-control" type="text" name="storageType" value={keySpecification?.storageType} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Shelf Life</label>
-                  <input className="form-control" type="text" name="shelfLife" value={keySpecification?.shelfLife} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Place of Origin</label>
-                  <input className="form-control" type="text" name="placeOfOrigin" value={keySpecification?.placeOfOrigin} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Product Type</label>
-                  <input className="form-control" type="text" name="productType" value={keySpecification?.productType} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Cultivation Type</label>
-                  <input className="form-control" type="text" name="cultivationType" value={keySpecification?.cultivationType} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Variety</label>
-                  <input className="form-control" type="text" name="variety" value={keySpecification?.variety} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              <div className="col-lg-12">
-                <div className="form-group pb-3">
-                  <label className="form-label">Packing</label>
-                  <input className="form-control" type="text" name="packing" value={keySpecification?.packing} onChange={onChangeKeySpecification} />
-                </div>
-              </div>
-              {allAttributes?.length > 0 && allAttributes?.map((item: any) => (
-                  <div className="col-lg-12" key={item?.key}>
+                {attributes?.map((item: any, index: any) => (
+                  <div className="col-lg-6">
                     <div className="form-group pb-3">
-                      <label className="form-label me-4">{item?.key}</label><i className="bi bi-trash3 cursor-pointer" onClick={() => onDelete(item?.key)}></i>
-                      <input className="form-control" type="text" name="packing" value={item?.value} onChange={onChangeKeySpecification} disabled />
+                      <label className="form-label">{item?.name}</label>
+                      {item?.type === "date" ? <input className="form-control" type="date" name="manufacturedDate" value={item.value}
+                        onChange={(e) => {
+                          let temp = [...attributes];
+                          temp[index].value = e.target.value;
+                          setAttributes(temp);
+                        }}
+                      /> : <input className="form-control" placeholder ={item?.name} type="text" name="brand" value={item?.value}
+                        onChange={(e) => {
+                          let temp = [...attributes];
+                          temp[index].value = e.target.value;
+                          setAttributes(temp);
+                        }}
+                      />}
                     </div>
-                  </div>
+              </div>
               ))}
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Attribute</label>
-                  <input className="form-control" type="text" name="key" value={newattributes?.key} placeholder="Eg. Color" onChange={onChangeNewAttribute} />
-                </div>
-              </div>
-              <div className="col-lg-6">
-                <div className="form-group pb-3">
-                  <label className="form-label">Value</label>
-                  <input className="form-control" type="text" name="value" value={newattributes?.value} placeholder="Eg. Green" onChange={onChangeNewAttribute} />
-                </div>
-              </div>
-              <div className="d-flex justify-content-end"><button className="btn btn-dark w-auto" type="button" onClick={onSubmitNewAttribute}>Add</button></div>
             </div>
-          </div>
+            <div className='row'>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Attribute</label>
+                    <input className="form-control" type="text" name="key" value={newAttr?.name} placeholder="Eg. Color" onChange={(e)=>setNewAttr((prev)=>({...prev,name : e.target.value}))} />
+                  </div>
+                </div>
+                <div className="col-lg-6">
+                  <div className="form-group pb-3">
+                    <label className="form-label">Value</label>
+                    <input className="form-control" type="text" name="value" value={newAttr?.value} placeholder="Eg. Green" onChange={(e)=>setNewAttr((prev)=>({...prev,value : e.target.value}))} />
+                  </div>
+                </div>
+                <div className="d-flex justify-content-end"><button className="btn btn-dark w-auto" type="button"
+                disabled={newAttr?.name === "" || newAttr?.value === ""}
+                onClick={()=>{
+                  setAttributes((prev:any)=>([...prev,newAttr]))
+                  setNewAttr({name: "",
+                  value: "",
+                  notEditable: true,})
+                }}>Add</button></div>
+              </div>
+            </div>
         </div>
 
         <div className="col-lg-12 pt-3">
@@ -633,7 +616,7 @@ const CreateProductLayout = () => {
                       let temp = [...tierPrice]
                       temp = temp.filter((x: any,index:number) => idx !== index)
                       setTierPrice(temp)
-                    }}>Delete</div>
+                    }}><i className="bi bi-trash"></i></div>
                     )}
                 </div>
               ))}
