@@ -322,7 +322,7 @@ const CheckoutPage = () => {
     const [show, setShow] = useState(false);
     
       
-    localStorage.setItem("clientSecret", JSON.stringify(stripeSecret?.clientSecret))
+    
     
 
     const handleClose = () => setShow(false);
@@ -490,7 +490,8 @@ const CheckoutPage = () => {
         setProcessLoading(true)
         try {
             const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub }));
-            const stripeResponse = JSON.parse(response?.data?.processCart);          
+            const stripeResponse = JSON.parse(response?.data?.processCart);  
+            localStorage.setItem("clientSecret", JSON.stringify(stripeResponse?.body?.clientSecret))        
             setStripeSecret(stripeResponse?.body);
             setProcessLoading(false)
         } catch (error) {
