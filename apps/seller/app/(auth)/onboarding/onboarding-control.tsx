@@ -261,7 +261,8 @@ const Onboarding = () => {
         <section className='row my-5'>
             <div className='col-md-6 mx-auto'>
                 <div>
-                    <div className=''>
+                    <div>
+                        <h5 className='text-center'>Tell us a little about your business to get connected with the right supporting team</h5>
                         <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }}>
                             <div className='form-group mt-3'>
                                 <div>
@@ -578,10 +579,12 @@ const Onboarding = () => {
                                     </div>
                                     <div className='mt-3'>
                                         <Spinner show={spinner}>
-                                            <button className='btn btn-dark w-100' type='submit'>Submit</button>
+                                            <button className='btn btn-dark w-100' type='submit'>Create Account</button>
                                         </Spinner>
                                     </div>
-
+                                    <div className='text-center mt-4'>
+                                        <input type="checkbox" required /> I agree with <u>Terms & Conditions</u>
+                                    </div>
                                 </div>
                             </div>
                         </form>

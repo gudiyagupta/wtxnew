@@ -9,7 +9,7 @@ const DashboardControl = () => {
                     </h1>
                 </div>
             </div>
-            <h2 className='text-center mt-4'>Coming Soon in 2024</h2>
+            <h1 className='display-6 text-center mt-4'>Coming Soon in 2024</h1>
         </section>
     );
 };

@@ -183,10 +183,6 @@ const ProductList = () => {
             setFrom(from + limit)
         }
     }
-
-    console.log(productList, 'hello product')
-
-
     return (
         <>
             <div className="row ">
@@ -229,7 +225,7 @@ const ProductList = () => {
                                                                     <td>{product?.stock ? product?.stock : 'n/a'}</td>
                                                                     <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>In Active</span>}</td>
                                                                     <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>
-                                                                    <td><a href={`/app/product/edit/${product?.id}`} className="btn bg-primary text-white">Edit</a></td>
+                                                                    <td><a href={`/app/product/edit/${product?.id}`} className="btn bg-light text-dark"><i className="bi bi-pencil"></i></a></td>
                                                                 </tr>
                                                             );
                                                         })

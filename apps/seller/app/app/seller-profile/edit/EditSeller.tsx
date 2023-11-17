@@ -13,6 +13,7 @@ import awsExports from 'src/aws-exports'
 
 const CreateSeller = () => {
     Amplify.configure(awsExports);
+    let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
     const [errors, showErrors] = useState<boolean>(false)
     const [spinner, showSpinner] = useState<boolean>(false)
     const [images, setImages] = useState<any>({
@@ -95,13 +96,15 @@ const CreateSeller = () => {
         setState((prev: any) => prev.filter((item: any) => item?.id !== id))
     }
     const handleSubmit = async () => {
+        console.log(currentSeller?.sellerId)
+        console.log(currentSeller)
         showSpinner(true)
         try {
             await API.graphql<any>({
                 query: updateSellerQuery,
                 variables: {
                     input: {
-                        // id: presentSeller?.sellerId,
+                        id: currentSeller?.sellerId,
                         name: formData?.business_name,
                         email: formData?.business_email,
                         phone: `${formData?.business_phone}`,
@@ -164,7 +167,6 @@ const CreateSeller = () => {
     };
 
     async function getSellerDetails() {
-        let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
         try {
             setLoading(true)
             const res = await API.graphql<any>({ query: getSellerQuery, variables: { id: currentSeller?.sellerId } })
@@ -438,7 +440,7 @@ const CreateSeller = () => {
                                         )}
                                         <div className='mt-3'>
                                             <Spinner show={spinner}>
-                                                <button className='btn btn-dark w-100' type='submit' onClick={handleSubmit}>Submit</button>
+                                                <button className='btn btn-dark w-100' type='submit' onClick={handleSubmit}>Save</button>
                                             </Spinner>
                                         </div>
 

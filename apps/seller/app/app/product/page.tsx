@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Page() {
     return (
         <>
-            <AdminPageHeader name='Products' buttonName="Add Product" link="/app/product/create" />
+            <AdminPageHeader name='Products' buttonName="Create Product" link="/app/product/create" />
             <ProductList />
         </>
     )
