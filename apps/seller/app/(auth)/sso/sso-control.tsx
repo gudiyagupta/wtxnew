@@ -16,7 +16,6 @@ const SsoControl = () => {
                     userId: user.attributes.sub
                 }
             })
-            console.log(sellers)
             if (sellers.data?.sellerUsersByUserId?.items?.length > 0) {
                 localStorage.setItem('sellers', JSON.stringify(sellers.data?.sellerUsersByUserId?.items))
                 localStorage.setItem('seller', JSON.stringify(sellers?.data?.sellerUsersByUserId?.items[0]))
