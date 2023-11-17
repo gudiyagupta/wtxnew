@@ -25,6 +25,7 @@ const Onboarding = () => {
         account_name: '',
         account_number: '',
         routing_number: '',
+        contact_name:"",
         address: {
             address_line1: '',
             address_line2: '',
@@ -37,7 +38,7 @@ const Onboarding = () => {
         },
         about_company: '',
     })
-    const [documnets, setDocumnets] = useState<any>([
+    const [documents, setDocuments] = useState<any>([
         {
             id:Math.random().toString(36),
             documentName: "Select Certificate",
@@ -116,7 +117,7 @@ const Onboarding = () => {
                 const url = await Storage.get(result.key, { level: 'public' })
                 let ImageUrl = url.split('?')[0]
 
-                let newState = structuredClone(documnets)
+                let newState = structuredClone(documents)
                 let temp: any = {};
                 temp.id = result.key;
                 temp.name = result.key;
@@ -124,7 +125,7 @@ const Onboarding = () => {
                 temp.url = ImageUrl
 
                 newState[idx].medias.push(temp)
-                setDocumnets(newState)
+                setDocuments(newState)
                 toast.success("Uploaded")
 
             } catch (error) {
@@ -136,7 +137,7 @@ const Onboarding = () => {
     }
 
     const handleAddMoreDocx = ()=>{
-        setDocumnets((prev:any)=>([...prev,{
+        setDocuments((prev:any)=>([...prev,{
             id:Math.random().toString(36),
             documentName: "Select Certificate",
             documentNumber: "",
@@ -153,9 +154,10 @@ const Onboarding = () => {
                     input: {
                         name: formData?.business_name,
                         email: formData?.business_email,
-                        phone: `${formData?.business_phone}`,
+                        phone: formData?.business_phone || null,
                         image: profileImg || null,
                         profile: formData?.about_company,
+                        documents:JSON.stringify(documents),
                         images: JSON.stringify({ certificates, gallery }),
                         address: JSON.stringify({
                             address_line1: formData?.address?.address_line1,
@@ -181,7 +183,7 @@ const Onboarding = () => {
                 variables: {
                   input: {
                     id: cognitoData?.sub,
-                    name: cognitoData?.name,
+                    name: formData?.contact_name,
                     email: cognitoData?.email,
                   },
                 },
@@ -198,13 +200,13 @@ const Onboarding = () => {
                 },
             })
             toast.success("Profile updated successfully.")
-            window.location.href = "/login"
+            window.location.href = "/sso"
         } catch (err:any) {
-            if(err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
-                toast.error("Invalid Phone Number")
-            }else {
+            // if(err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
+            //     toast.error("Invalid Phone Number")
+            // }else {
                 toast.error("Failed to update seller profile.")
-            }
+            // }
             console.log(err)
         } finally { showSpinner(false) }
     }
@@ -288,6 +290,10 @@ const Onboarding = () => {
                                         <div className='form-group mb-3'>
                                             <label className='text-dark'>Business Name <span className='text-danger'>*</span></label>
                                             <input type='text' required className='form-control' value={formData?.business_name} onChange={(e) => handleChange(e, 'business_name')} placeholder='Business Name' />
+                                        </div>
+                                        <div className='form-group mb-3'>
+                                            <label className='text-dark'>Contact Name <span className='text-danger'>*</span></label>
+                                            <input type='text' required className='form-control' value={formData?.contact_name} onChange={(e) => handleChange(e, 'contact_name')} placeholder='Contact Name' />
                                         </div>
 
                                         <div className='form-group text-dark mb-3'>
@@ -419,12 +425,12 @@ const Onboarding = () => {
                                         <h4 className='text-center bg-light p-2 rounded-1 mb-5'>KYC Documents</h4>
                                         <div className='card p-3'>
                                         <label className='text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
-                                            {documnets?.map((item: any, index: any) =>
+                                            {documents?.map((item: any, index: any) =>
                                                 <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
                                                     <select className="form-select" aria-label="Certificate" required onChange={(e:any)=>{
-                                                            let temp = structuredClone(documnets)
+                                                            let temp = structuredClone(documents)
                                                             temp[index].documentName = e.target.value
-                                                            setDocumnets(temp)
+                                                            setDocuments(temp)
                                                     }}>
                                                         {certificateNames?.map((item:any)=>(
                                                             <option key={item} value={item}>{item}</option>
@@ -432,9 +438,9 @@ const Onboarding = () => {
                                                     </select>
                                                     <div>
                                                         <input required type="text" placeholder='Certificate Number' className='form-control' value={item?.documentNumber}  onChange={(e:any) => {
-                                                            let temp = structuredClone(documnets)
+                                                            let temp = structuredClone(documents)
                                                             temp[index].documentNumber = e.target.value
-                                                            setDocumnets(temp)
+                                                            setDocuments(temp)
                                                         }}/>
                                                     </div>
                                                     <div className='d-flex gap-2 cursor-pointer flex-wrap'>
@@ -457,9 +463,9 @@ const Onboarding = () => {
                                                                             <img alt='docx' src={media?.url} height={50} width={80} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                                                                         </a>
                                                                         <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                                                            let temp = structuredClone(documnets)
+                                                                            let temp = structuredClone(documents)
                                                                             temp[index].medias = temp[index]?.medias.filter((item:any)=>item.url !== media?.url) 
-                                                                            setDocumnets(temp)
+                                                                            setDocuments(temp)
                                                                         }}></i>
 
                                                                     </div> : 
@@ -468,9 +474,9 @@ const Onboarding = () => {
                                                                             <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={50} width={50} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7}} />
                                                                         </a>
                                                                         <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                                                             let temp = structuredClone(documnets)
+                                                                             let temp = structuredClone(documents)
                                                                              temp[index].medias = temp[index]?.medias.filter((item:any)=>item.url !== media?.url) 
-                                                                             setDocumnets(temp)
+                                                                             setDocuments(temp)
                                                                         }}></i>
 
                                                                     </div>}
@@ -478,9 +484,9 @@ const Onboarding = () => {
                                                         ))}
                                                         {index !== 0 && (
                                                             <i className="bi bi-trash-fill ms-auto text-danger fs-3 cursor-pointer" onClick={() => {
-                                                                let temp = structuredClone(documnets)
+                                                                let temp = structuredClone(documents)
                                                                 temp = temp.filter((x: any) => x.id !== item.id)
-                                                                setDocumnets(temp)
+                                                                setDocuments(temp)
                                                             }}></i>
                                                         )}
                                                     </div>

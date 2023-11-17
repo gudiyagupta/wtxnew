@@ -88,7 +88,7 @@ const ProductList = () => {
 
 
     const [productList, setProductList] = useState([])
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
     const [totalOrders, setTotalOrders] = useState<number>(0)
     const [limit, setLimit] = useState(10);
     const [from, setFrom] = useState(0);

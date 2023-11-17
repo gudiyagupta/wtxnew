@@ -26,7 +26,7 @@ const SellerController = () => {
             const currentUser = await API.graphql<GraphQLQuery<any>>({
                 query: customGetUser,
                 variables: {
-                    id: user?.username
+                    id: user?.attributes?.sub
                 }
             })
             setUser(currentUser?.data?.getUser)
@@ -101,7 +101,7 @@ const SellerController = () => {
                                                         onClick={() => handleGetPresentSeller(item)}
                                                     >
                                                         <img
-                                                            src={item?.seller?.image}
+                                                            src={item?.seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"}
                                                             alt=""
                                                             width={200}
                                                             className="avatar avatar-md rounded-circle"
