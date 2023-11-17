@@ -68,72 +68,69 @@ const CreateProductLayout = () => {
 
   const [attributes, setAttributes] = useState([
     {
-      id: "87yrhksjdf",
       name: "Manufactured Date",
       value: "",
       type: "date",
       required: true,
     },
     {
-      id: "76y8yfh",
       name: "Expiry Date",
       value: "",
       type: "date",
       required: true,
     },
     {
-      id: "dsfadsf",
       name: "SKU",
       value: "",
       required: true,
     },
     {
-      id: "989uouohk",
       name: "Brand",
       value: "",
+      required: true,
     },
 
     {
-      id: "76y8y8h",
       name: "Storage Type",
       value: "",
       type: "select",
+      required: true,
     },
     {
-      id: "35y8y8h",
       name: "Shelf Life",
       value: "",
       type: "select",
+      required: true,
     },
     {
-      id: "35y8ysh",
       name: "Place of Origin",
       value: "",
       type: "select",
+      required: true,
     },
     {
-      id: "35y8y44",
       name: "Product Type",
       value: "",
       type: "select",
+      required: true,
     },
     {
-      id: "h7t693",
       name: "Cultivation Type",
       value: "",
       type: "select",
+      required: true,
     },
     {
-      id: "eee4r53",
       name: "Variety",
       value: "",
       type: "select",
+      required: true,
     },
     {
-      id: "jghjhf4",
       name: "Packing",
       value: "",
       type: "select",
+      required: true,
     },
   ])
 
@@ -168,7 +165,6 @@ const CreateProductLayout = () => {
         query: searchProductSubCategories,
       })
       setCategory(categories?.data?.searchProductCategories?.items)
-      setSubCategory(subCategories?.data?.searchProductSubCategories?.items) 
       setTempSubCategory(subCategories?.data?.searchProductSubCategories?.items) 
     } catch (error) {
       console.log(error)
@@ -350,6 +346,9 @@ const CreateProductLayout = () => {
       let temp = [...tempSubCategory]
       temp = temp.filter((item:any) => item?.productCategory?.id.toLowerCase() === formData?.category.toLowerCase())
       setSubCategory(temp)
+     }else{
+      setSubCategory(tempSubCategory) 
+
      }
     }, [formData?.category])
 
@@ -370,12 +369,12 @@ const CreateProductLayout = () => {
           </div>
         </div>
       </div>
-      <form className='row' onSubmit={onSubmit}>
+      <form onSubmit={onSubmit}>
         <div className="row">
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Category</label>
-              <select className="form-control" name="category" value={formData?.category} onChange={handleChange} >
+              <label className="form-label">Category <span className="text-danger">*</span></label>
+              <select required className="form-control" name="category" value={formData?.category} onChange={handleChange} >
                 <option value='' disabled>Select category</option>
                 {category?.map((item: any) => (
                     <option key={item.id} value={item?.id}>{item?.name}</option>
@@ -385,8 +384,8 @@ const CreateProductLayout = () => {
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Subcategory</label>
-              <select className="form-control" name="subcategory" value={formData?.subcategory} key={formData?.category} onChange={handleChange} >
+              <label className="form-label">Subcategory <span className="text-danger">*</span></label>
+              <select required className="form-control" name="subcategory" value={formData?.subcategory} key={formData?.category} onChange={handleChange} >
                 <option value='' disabled>Select subcategory</option>
                 {subCategory?.map((item: any) => (
                     <option key={item?.id} value={item?.id}>{item?.name}</option>
@@ -396,14 +395,14 @@ const CreateProductLayout = () => {
           </div>
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Product Name<span className="text-danger">*</span></label>
+              <label className="form-label">Product Name <span className="text-danger">*</span></label>
               <input className="form-control " type="text" name="productName" value={formData?.productName} onChange={handleChange} required />
             </div>
           </div>
 
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Product Hero Image<span className="text-danger">*</span></label>
+              <label className="form-label">Product Hero Image <span className="text-danger">*</span></label>
               <input className="form-control " type="file" name="productImage" onChange={handleChange} required={!formData?.productImage} />
             </div>
           </div>
@@ -443,7 +442,7 @@ const CreateProductLayout = () => {
           </div>
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Product Description<span className="text-danger">*</span></label>
+              <label className="form-label">Product Description <span className="text-danger">*</span></label>
               <textarea className="form-control " name="description" value={formData?.description} onChange={handleChange} required></textarea>
             </div>
           </div>
@@ -455,22 +454,29 @@ const CreateProductLayout = () => {
             <p style={{ fontSize: '10px' }}>Product attributes are quantifiable or descriptive aspects of a product (such as, color). For example, if you were to create an attribute for color, with the values of blue, green, yellow, and so on, you may want to apply this attribute to shirts, which you sell in various colors (you can adjust a price or weight for any of existing attribute values). You can add attribute for your product using existing list of attributes, or if you need to create a new one.</p>
             <div className="row">
                 {attributes?.map((item: any, index: any) => (
-                  <div className="col-lg-6">
+                  <div className="col-lg-6" key={index}>
                     <div className="form-group pb-3">
-                      <label className="form-label">{item?.name}</label>
-                      {item?.type === "date" ? <input className="form-control" type="date" name="manufacturedDate" value={item.value}
+                      <label className="form-label">{item?.name}  {item?.required && <span className="text-danger">*</span>}  </label>
+                      {item?.type === "date" ? <input className="form-control" required type="date" name="manufacturedDate" value={item.value}
                         onChange={(e) => {
                           let temp = [...attributes];
                           temp[index].value = e.target.value;
                           setAttributes(temp);
                         }}
-                      /> : <input className="form-control" placeholder ={item?.name} type="text" name="brand" value={item?.value}
+                      /> : <input className="form-control" required={item?.required} placeholder ={item?.name} type="text" name="brand" value={item?.value}
                         onChange={(e) => {
                           let temp = [...attributes];
                           temp[index].value = e.target.value;
                           setAttributes(temp);
                         }}
                       />}
+                      {index > 10 && (
+                      <div className='text-end text-danger cursor-pointer' onClick={()=>{
+                        let temp = [...attributes]
+                        temp = temp.filter((x: any,idx:number) => idx !== index)
+                        setAttributes(temp)
+                      }}><i className="bi bi-trash"></i></div>
+                    )}
                     </div>
               </div>
               ))}
@@ -502,15 +508,15 @@ const CreateProductLayout = () => {
 
         <div className="col-lg-12 pt-3">
           <div className="form-group pb-3">
-            <label className="form-label">Product Keywords</label>
-            <CreatableSelect isMulti theme={selectColor} defaultValue={keywords} onChange={(e:any)=>setKeywords(e)}/>
+            <label className="form-label">Product Keywords <span className="text-danger">*</span></label>
+            <CreatableSelect required={true} isMulti theme={selectColor} defaultValue={keywords} onChange={(e:any)=>setKeywords(e)}/>
           </div>
         </div>
         <h4>Trade Information</h4>
         <div className="row">
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Unit type<span className="text-danger">*</span></label>
+              <label className="form-label">Unit type <span className="text-danger">*</span></label>
               <select className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required  placeholder='Unit Type'>
                 <option value={""} disabled>Select type</option>
                 <option value={'KG'}>KG</option>
@@ -520,23 +526,23 @@ const CreateProductLayout = () => {
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Available Quantity<span className="text-danger">*</span></label>
-              <input className="form-control" type="text" name="availableQuantity" value={formData?.availableQuantity} onChange={handleChange} required />
+              <label className="form-label">Available Quantity <span className="text-danger">*</span></label>
+              <input className="form-control" type="number" name="availableQuantity" value={formData?.availableQuantity} onChange={handleChange} required />
             </div>
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Sale Type<span className="text-danger">*</span></label><br />
+              <label className="form-label">Sale Type <span className="text-danger">*</span></label><br />
               <div className="form-check form-check-inline">
                 <input disabled={id ? true : false} className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
                   checked={formData?.saleType === 'saleByQuantity' ? true : false} onChange={handleChange} />
-                <label className="form-check-label" htmlFor="flexRadioDefault1">
+                <label className="form-check-label" htmlFor="saleType1">
                   Sale by quantity
                 </label>
               </div>
               <div className="form-check form-check-inline">
                 <input className="form-check-input" disabled={id ? true : false} type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
-                <label className="form-check-label" htmlFor="flexRadioDefault2">
+                <label className="form-check-label" htmlFor="saleType2">
                   Sale by bulk
                 </label>
               </div>
@@ -544,7 +550,7 @@ const CreateProductLayout = () => {
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label m-0">Tax exempt<span className="text-danger">*</span></label>
+              <label className="form-label m-0">Tax exempt <span className="text-danger">*</span></label>
               <p className="p-0 m-0" style={{ fontSize: '10px' }}>Determines whether this product is tax exempt (tax will not be applied to this product at checkout).</p>
               <div className="form-check form-check-inline mt-2">
                 <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault1" value='yes' onChange={handleChange}
@@ -565,13 +571,13 @@ const CreateProductLayout = () => {
           <>
            <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Actual Price<span className="text-danger">*</span></label>
+              <label className="form-label">Actual Price <span className="text-danger">*</span></label>
               <input className="form-control" type="number" name="actualPrice" value={formData?.actualPrice} onChange={handleChange} required />
             </div>
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Discounted Price<span className="text-danger">*</span></label>
+              <label className="form-label">Discounted Price <span className="text-danger">*</span></label>
               <input className="form-control" type="number" name="discountedPrice" value={formData?.discountedPrice} onChange={handleChange} required />
             </div>
           </div>
@@ -581,7 +587,7 @@ const CreateProductLayout = () => {
                 <div className='row my-1' key={idx}>
                   <div className='col-md-3'>
                     <label className="form-label">Min Qty <span className="text-danger">*</span></label>
-                    <input className="form-control" value={item?.minQty} onChange={(e)=>{
+                    <input className="form-control" type="number" value={item?.minQty}  onChange={(e)=>{
                       let temp = [...tierPrice]
                       tierPrice[idx].minQty = e.target.value
                       setTierPrice(temp)
@@ -622,7 +628,7 @@ const CreateProductLayout = () => {
               ))}
               <div className='text-end cursor-pointer mt-3' onClick={()=>{
                 setTierPrice((prev:any)=>([...prev,{
-                  minQty: "",
+                  minQty: +tierPrice.at(-1).minQty + 1,
                   maxQty: "",
                   price: "",
                   discountPrice: "",
@@ -659,12 +665,14 @@ const CreateProductLayout = () => {
           <h4>Logistics Information</h4>
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Expected Dispatch time (Hrs)<span className="text-danger">*</span></label>
+              <label className="form-label">Expected Dispatch time (Hrs) <span className="text-danger">*</span></label>
               <input className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
             </div>
           </div>
         </div>
-           <button className="btn btn-dark ms-auto" disabled = {submit}>{id ? "Update" : "Add"} Product</button>   
+        <div className='d-flex'>
+           <button className="btn btn-dark ms-auto" disabled={submit}>{id ? "Update" : "Add"} Product</button>   
+        </div>
       </form>
     </div>
     </div>
