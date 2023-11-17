@@ -6,15 +6,15 @@
             "value": true
         },
         {
-            "label": "Diactive",
-            "search_value":"diactive",
+            "label": "Inactive",
+            "search_value":"inactive",
             "value": false
         },
         {
             "options": [
                 "All",
                 "Active",
-                "Diactive"
+                "Inactive"
             ]
         }
     ]

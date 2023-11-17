@@ -114,7 +114,7 @@ function OrderList(props: OrdersProps) {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
         variables: { limit, from, filter: filter }
-      })
+      })      
       res.data?.searchOrders?.items.forEach((item) => {
         if (item?.orderDate) {
           item.orderDate = (moment(item?.orderDate).local().format("D-MMM-YY, HH:mm")).toString();
@@ -213,7 +213,7 @@ function OrderList(props: OrdersProps) {
                           <td colSpan={7}>
                             <h3 className='m-0 text-muted py-4'>
                               <i className="fa fa-warning me-2" />
-                              No Orders Available for this sellerId ({currentSellerId})
+                              No Orders Available
                             </h3>
                           </td>
                         </tr>

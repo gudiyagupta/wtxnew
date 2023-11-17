@@ -3,6 +3,7 @@ import TableHeader from 'apps/admin/components/table-header/table-header'
 import { API } from 'aws-amplify'
 import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/product_list.json';
+import moment from 'moment';
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -130,6 +131,11 @@ const ProductList = () => {
                 query: searchProducts,
                 variables: { limit, from, filter: filter }
             });
+            response.data?.searchProducts?.items.forEach((item:any) => {
+                if (item?.createdAt) {
+                  item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+                }
+              })
             setProductList(response?.data?.searchProducts?.items)
             setTotalOrders(response.data?.searchProducts?.total ?? 0)
             setIsLoading(false)
@@ -227,7 +233,7 @@ const ProductList = () => {
                                                             <td colSpan={7}>
                                                                 <h3 className='m-0 text-muted py-4'>
                                                                     <i className="fa fa-warning me-2" />
-                                                                    No Products Available for this sellerId ({currentSellerId})
+                                                                    No Products Available
                                                                 </h3>
                                                             </td>
                                                         </tr>
