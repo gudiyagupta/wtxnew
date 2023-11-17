@@ -1,0 +1,10 @@
+{
+    "tableColumn": [
+        "Buyer Name",
+        "Order Number",
+        "Amount",
+        "Currency",
+        "Payment Status",
+        "Created On"
+    ]
+}
