@@ -630,7 +630,7 @@ const CreateProductLayout = () => {
           <div className="col-lg-12 mt-2">
             <div className="form-group pb-3">
               <label className="form-label">Product Certificates</label>
-              <input className="form-control" type="file" name="certificates" onChange={handleChange} />
+              <input className="form-control" type="file"accept='image/*,.pdf' name="certificates" onChange={handleChange} />
             </div>
           </div>
           <div className="col-lg-12 pb-3 d-flex gap-1">
