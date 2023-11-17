@@ -23,8 +23,8 @@
           "Name",
           "productCategoryId",
           "unitPrice", 
+          "unitType",
           "Stock", 
-          "ListPrice",
           "Active", 
           "Created At"
         ]

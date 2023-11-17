@@ -43,6 +43,7 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
         leadTime
         rating
         stock
+        tierPrice
         sellerId
         productCategoryId
         productSubCategoryId
@@ -131,11 +132,12 @@ const ProductList = () => {
                 query: searchProducts,
                 variables: { limit, from, filter: filter }
             });
-            response.data?.searchProducts?.items.forEach((item:any) => {
+            response.data?.searchProducts?.items.forEach((item: any) => {
                 if (item?.createdAt) {
-                  item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+                    item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+                    item.tierPrice = item?.tierPrice && JSON.parse(item?.tierPrice || '')
                 }
-              })
+            })
             setProductList(response?.data?.searchProducts?.items)
             setTotalOrders(response.data?.searchProducts?.total ?? 0)
             setIsLoading(false)
@@ -182,6 +184,7 @@ const ProductList = () => {
         }
     }
 
+    console.log(productList, 'hello product')
 
 
     return (
@@ -221,9 +224,9 @@ const ProductList = () => {
                                                                     <td><a href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</a></td>
                                                                     <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>
                                                                     <td>{product?.unitPrice ? product?.unitPrice : 'n/a'}</td>
+                                                                    <td>{product?.unitType ? product?.unitType : 'n/a'}</td>
                                                                     <td>{product?.stock ? product?.stock : 'n/a'}</td>
-                                                                    <td>{product?.listPrice ? product?.listPrice : 'n/a'}</td>
-                                                                    <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Not Active</span>}</td>
+                                                                    <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>In Active</span>}</td>
                                                                     <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>
                                                                 </tr>
                                                             );

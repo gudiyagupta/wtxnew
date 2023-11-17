@@ -157,7 +157,7 @@ const ReviewList = () => {
                                                                 <td><img src={data?.image ? data?.image : ''} className="icon-shape icon-md" /></td>
                                                                 <td>{data?.name}</td>
                                                                 <td className='text-center'>
-                                                                    {data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>Not Active</span>}
+                                                                    {data?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>In Active</span>}
                                                                 </td>
                                                                 <td className='text-center'>
                                                                     <Star rating={data?.rating || 0} maxRating={5} />
