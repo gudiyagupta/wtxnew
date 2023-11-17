@@ -33,9 +33,12 @@ const paymentsByPaymentIntentId = /* GraphQL */ `query PaymentsByPaymentIntentId
 
 const SuccessClient = () => {
 
-    const [orderId, setOrderId] = useState()
+    const [orderId, setOrderId] = useState("")
+    const [clientSecret, setClientSecret] = useState("")
 
-    const clientSecret = JSON.parse(window.localStorage.getItem("clientSecret") || "")?.split('_secret')[0];
+    useEffect(() =>{
+        setClientSecret(JSON.parse(window.localStorage.getItem("clientSecret") || "")?.split('_secret')[0])
+    },[])
 
     const fetchOrdersByPayment = async () => {
         try {
@@ -57,7 +60,7 @@ const SuccessClient = () => {
 
 
     return (
-        <a href={`/orders/${orderId}`} className='btn btn-dark px-3 mb-5' style={{ width: 'fit-content' }}>View Your Orders</a>
+        <a href={`/orders/${orderId}`} className='btn btn-dark px-3 mb-5' style={{ width: 'fit-content' }}>{orderId ? 'View Your Orders' : 'Loading...'}</a>
     )
 }
 
