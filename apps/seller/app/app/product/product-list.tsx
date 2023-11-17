@@ -193,6 +193,7 @@ const ProductList = () => {
                 <div className="col-xl-12 col-12 mb-5">
                     <div className="card h-100 card-lg">
                         <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+
                         {isLoading ?
                             (
                                 <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -228,6 +229,7 @@ const ProductList = () => {
                                                                     <td>{product?.stock ? product?.stock : 'n/a'}</td>
                                                                     <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>In Active</span>}</td>
                                                                     <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>
+                                                                    <td><a href={`/app/product/edit/${product?.id}`} className="btn bg-primary text-white">Edit</a></td>
                                                                 </tr>
                                                             );
                                                         })

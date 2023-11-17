@@ -535,7 +535,6 @@ const CheckoutPage = () => {
         }
     };
 
-
     return (
         <>
             <div className="row mt-5">
