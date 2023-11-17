@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import React from 'react'
+import React, { useEffect } from 'react'
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -7,17 +7,84 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
+const ordersByPaymentId = /* GraphQL */ `query OrdersByPaymentId(
+  $paymentId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelOrderFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  ordersByPaymentId(
+    paymentId: $paymentId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      code
+      items
+      rating
+      buyerId
+      sellerId
+      paymentId
+      userId
+      phone
+      currency
+      taxTotal
+      deliveryTotal
+      subTotal
+      total
+      reason
+      pickupAddress
+      billingAddress
+      deliveryAddress
+      orderStatus
+      changeLog
+      shipmentDetails
+      orderDate
+      extCarrierId
+      serviceCode
+      extShipmentId
+      rateId
+      specialInstructions
+      deliveryInstructions
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+`
+
 const page = () => {
+
+  const fetchOrdersByPayment = async () =>{
+    try {
+      const response = await "     "
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() =>{
+    fetchOrdersByPayment()
+  }, [])
+
+
   return (
-    <div className="container my-5">
-      <div className="row d-flex justify-content-center align-items-center flex-column" style={{ height: '75vh' }}>
-        <img src="https://wtx-cdn.s3.amazonaws.com/img/thankyou.webp" alt="" className="img-fluid" style={{ width: '400px' }} />
-        <img src="https://wtx-cdn.s3.amazonaws.com/order-placed.png" alt="" className="img-fluid" style={{ width: '200px' }} />
-        <h1 className='text-center my-4'>Your Order Was Placed Succcessfully</h1>
-        <a href="/orders" className='btn btn-dark px-3' style={{ width: 'fit-content' }}>View Your Orders</a>
+    <div className="container my-2">
+      <div className="row">
+       <div className="col-lg-6">
+       <img src="https://wtx-cdn.s3.amazonaws.com/img/order-placed-new.png" alt="" className="img-fluid" style={{width: '500px'}} />
+        {/* <a href="/orders" className='btn btn-dark px-3' style={{ width: 'fit-content' }}>View Your Orders</a> */}
+       </div>
       </div>
     </div>
   )
 }
 
-export default page
+export default page 

@@ -5,18 +5,18 @@ import { Spinner } from '@wtx/shared/ui';
 import { useGlobalContext } from '../../Context/store';
 import Link from 'next/link';
 
-function generateUniqueSixDigitCode(existingCodes:any) {
-    let code;
-    do {
-        code = Math.floor(100000 + Math.random() * 900000);
-    } while (existingCodes.includes(code));
+// function generateUniqueSixDigitCode(existingCodes:any) {
+//     let code;
+//     do {
+//         code = Math.floor(100000 + Math.random() * 900000);
+//     } while (existingCodes.includes(code));
 
-    return code;
-}
+//     return code;
+// }
 
 // Example usage
-let existingCodes:any = [];
-let sixDigitCode = generateUniqueSixDigitCode(existingCodes);
+// let existingCodes:any = [];
+// let sixDigitCode = generateUniqueSixDigitCode(existingCodes);
 
 
 
@@ -49,14 +49,11 @@ function CartPage() {
     };
 
     const totalAmount = cartItems.reduce((acc: any, data: any) => {
+        console.log(data, "data");
+        
         acc = acc + (data?.unitPrice * data?.quantity)
         return acc;
     }, 0)
-
-    console.log(cartItems, "cartItems");
-    
-
-    console.log(user, "user");
     
 
     return (
@@ -81,7 +78,7 @@ function CartPage() {
                                 <div className="py-3">
                                     {
                                         cartItems?.map((cart: any, index: any) => (
-                                            <div key={index}>
+                                            <div key={index} className='mb-3'>
                                                 <ul className="list-group list-group-flush">
                                                     <li className="list-group-item py-3 py-lg-0 px-0 border-top">
                                                         <div className="row align-items-center">
@@ -144,6 +141,18 @@ function CartPage() {
                                         <h2 className="h5 mb-4">Cart Subtotal</h2>
                                         <div className="card mb-2">
                                             <ul className="list-group list-group-flush">
+                                            <li className="list-group-item d-flex justify-content-between align-items-start">
+                                                    <div className="me-auto">
+                                                        <div className="text-muted">Total Unique Item(s)</div>
+                                                    </div>
+                                                    <span className="text-muted">{cartItems.length}</span>
+                                                </li>
+                                                <li className="list-group-item d-flex justify-content-between align-items-start">
+                                                    <div className="me-auto">
+                                                        <div className="">Subtotal</div>
+                                                    </div>
+                                                    <span className="">USD ${totalAmount.toFixed(2)}</span>
+                                                </li>
                                                 {
                                                     cartItems?.map((cart: any, index: any) =>
                                                     (
@@ -157,15 +166,15 @@ function CartPage() {
                                                 }
                                                 <li className="list-group-item d-flex justify-content-between align-items-start">
                                                     <div className="me-auto">
-                                                        <div className="fw-bold">Subtotal</div>
+                                                        <div className="fw-bold">Order Total</div>
                                                     </div>
-                                                    <span className="fw-bold">${totalAmount.toFixed(2)}</span>
+                                                    <span className="fw-bold">USD ${totalAmount.toFixed(2)}</span>
                                                 </li>
                                             </ul>
                                         </div>
                                         <div className="d-grid mb-1 mt-4">
                                             <button className="btn btn-dark btn-lg d-flex justify-content-between align-items-center" type="submit" onClick={() => handleGoCheckout()}>
-                                                Go to Checkout <span className="fw-bold">${totalAmount.toFixed(2)}</span>
+                                                Go to Checkout <span className="fw-bold">USD ${totalAmount.toFixed(2)}</span>
                                             </button>
                                         </div>
                                     </div>

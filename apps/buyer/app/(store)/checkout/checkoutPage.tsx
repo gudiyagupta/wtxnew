@@ -314,7 +314,7 @@ const CheckoutPage = () => {
     const [buyerAddress, setBuyerAddress] = useState<any>([]);
     const [deliveryAddress, setDeliveryAddress] = useState(initialState);
     const [selectedAddress, setSelectedAddress] = useState<any>(null);
-    const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
+    const { cartItems, handleIncrement, handleDecrement } = useGlobalContext();
     const [method, setMethod] = useState<any>();
     const [stripeSecret, setStripeSecret] = useState<any>('');
     const [processLoading, setProcessLoading] = useState(false);
@@ -533,8 +533,7 @@ const CheckoutPage = () => {
                 console.log(error);
             }
         }
-    };
-
+    };    
 
     return (
         <>
@@ -701,7 +700,7 @@ const CheckoutPage = () => {
                                                                 onClick={() => handleDecrement(index)}
                                                             />
                                                             <input
-                                                                className="quantity-field form-control-sm form-input"
+                                                                className="quantity-field form-control-sm form-input mx-2"
                                                                 type="number"
                                                                 value={cart.quantity}
                                                                 readOnly
@@ -717,7 +716,8 @@ const CheckoutPage = () => {
                                                     <div className="col-3 text-lg-end text-start text-md-end col-md-3">
                                                         <span className="fw-bold">
                                                             {/* {`(${cart?.unitPrice} * ${cart?.quantity}) =`} */}
-                                                            ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}</span>
+                                                             ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}
+                                                            </span>
                                                     </div>
                                                 </div>
                                             </li>
@@ -730,7 +730,7 @@ const CheckoutPage = () => {
                                                 Subtotal
                                             </div>
                                             <div>
-                                                $ {(totalAmount).toFixed(2)}
+                                                USD ${(totalAmount).toFixed(2)}
                                             </div>
                                         </div>
                                     </li>
