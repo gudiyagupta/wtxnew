@@ -223,7 +223,7 @@ const CreateProductLayout = () => {
         description: formData?.description,
         documents: JSON.stringify(formData?.certificates),
         image: formData?.productImage,
-        images: JSON.stringify(formData?.imageVideos),
+        images: JSON.stringify(medias),
         keywords:keywords?.map((item:any)=>item.value),
         listPrice: Number(formData?.actualPrice),
         name: formData?.productName,
