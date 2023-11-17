@@ -195,13 +195,7 @@ const CreateSeller = () => {
                 },
                 about_company: seller?.profile,
             })
-            setImages({
-                profileImage: seller?.image,
-                companyImages: images?.gallery,
-                awards: images?.certificates,
-                businessCertificates: JSON.parse(seller?.documents || "")
-            })
-            setDocumnets(JSON.parse(seller?.documents || ""))
+            setDocumnets(JSON.parse(seller?.documents))
             setGallery(images?.gallery)
             setCertificates(images?.certificates)
             setProfileImg(seller?.image)

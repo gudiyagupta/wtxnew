@@ -66,6 +66,8 @@ const CreateProductLayout = () => {
     dispatchTime: ''
   })
 
+  const [medias,setMedias] = useState([])
+
   const [attributes, setAttributes] = useState([
     {
       name: "Manufactured Date",
@@ -156,6 +158,7 @@ const CreateProductLayout = () => {
         query: searchProductSubCategories,
       })
       setCategory(categories?.data?.searchProductCategories?.items)
+      setSubCategory(subCategories?.data?.searchProductSubCategories?.items)
       setTempSubCategory(subCategories?.data?.searchProductSubCategories?.items) 
     } catch (error) {
       console.log(error)
@@ -182,16 +185,9 @@ const CreateProductLayout = () => {
     if (e.target.name === 'imageVideos') {
       const {type , url}: any = await handleUploadFile(e)
       if (url) {
-        const temp: any = []
-        if (formData?.imageVideos?.length > 0) {
-          formData?.imageVideos?.forEach((item: any) => {
-            if (item) {
-              temp.push({ id: item?.url, name: item?.url.split('/')[item?.url.split('/')?.length - 1], type: type, url: item?.url })
-            }
-          })
-        }
+        const temp: any = structuredClone(medias)
         temp.push({ id: url, name: url.split('/')[url.split('/')?.length - 1], type: type, url: url })
-        setFormData((prev: any) => ({ ...prev, [e.target.name]: temp }))
+        setMedias(temp)
       }
       return
     }
@@ -298,7 +294,7 @@ const CreateProductLayout = () => {
         subcategory: data?.productSubCategoryId,
         productName: data?.name,
         productImage: data?.image,
-        imageVideos: JSON.parse(data?.images || ""),
+        imageVideos: data?.images ? JSON.parse(data?.images) : [],
         description: data?.description,
         keySpecification: "",
         unitType: data?.unitType,
@@ -307,15 +303,22 @@ const CreateProductLayout = () => {
         taxExempt: data?.taxExempt ? "yes" : "no",
         actualPrice: data?.unitPrice || 0,
         discountedPrice: data?.listPrice || 0,
-        certificates: JSON.parse(data?.documents || ""),
+        certificates: data?.documents ? JSON.parse(data?.documents) : [],
         dispatchTime: data?.leadTime
       })
-      setAttributes(JSON.parse(data?.attributes))
+      if(data?.images){
+        setMedias(JSON.parse(data?.images))
+      }
+      if(data?.attributes){
+        setAttributes(JSON.parse(data?.attributes))
+      }
       let keys = data?.keywords.map((item:any)=>{
         return {label : item,value  : item}
       })
       setKeywords(keys)
-      setTierPrice(JSON.parse(data?.tierPrice))
+      if(data?.tierPrice){
+        setTierPrice(JSON.parse(data?.tierPrice))
+      }
     } catch (error) {
       console.log(error)
     }finally{setLoading(false)}
@@ -410,26 +413,26 @@ const CreateProductLayout = () => {
               <input className="form-control " type="file" accept='image/*,video/*' name="imageVideos" onChange={handleChange} />
             </div>
           </div>
-
-          <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
-            {formData?.imageVideos?.map((item: any, index: any) => (
-              (item?.type === 'video') ?
-                  <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
-                      <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
-                          <source src={item?.url} type='video/mp4' />
-                      </video>
-                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => removeImageVideos(item)}></i>
-                  </a>
-                  :
+          
+            <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
+              {medias?.map((item: any, index: any) => (
+                (item?.type === 'image') ?
                   <div key={index} className='mx-2 position-relative '>
-                      <div className='d-flex gap-2' >
-                          <a href={item?.url} target='_blank'>
-                              <img alt='product_image' src={item?.url}  height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                          </a>
-                          <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => removeImageVideos(item)}></i>
-                      </div>
+                    <div className='d-flex gap-2' >
+                      <a href={item?.url} target='_blank'>
+                        <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                      </a>
+                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => removeImageVideos(item)}></i>
+                    </div>
                   </div>
-          ))}
+                  :
+                  <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
+                    <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
+                      <source src={item?.url} type='video/mp4' />
+                    </video>
+                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => removeImageVideos(item)}></i>
+                  </a>
+              ))}
           </div>
           <div className="col-lg-12">
             <div className="form-group pb-3">
@@ -619,7 +622,7 @@ const CreateProductLayout = () => {
               ))}
               <div className='text-end cursor-pointer mt-3' onClick={()=>{
                 setTierPrice((prev:any)=>([...prev,{
-                  minQty: +tierPrice.at(-1).minQty + 1,
+                  minQty: +tierPrice.at(-1).maxQty + 1,
                   maxQty: "",
                   price: "",
                   discountPrice: "",
