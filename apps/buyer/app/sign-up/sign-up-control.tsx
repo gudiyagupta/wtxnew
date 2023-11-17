@@ -71,9 +71,7 @@ const SingUpControl = () => {
   
 
   const onNext = () => {
-    const onNext = () => {
     setOnboardingCounter(onboardingCounter + 1)
-  }
   }
 
   const onBack = () => {
