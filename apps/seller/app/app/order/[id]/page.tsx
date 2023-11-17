@@ -194,8 +194,6 @@ export default function OrderDetails({ params }: any) {
     // }
   }
 
-
-
   useEffect(() => {
     if (id) {
       fetchOrder();
@@ -225,14 +223,14 @@ export default function OrderDetails({ params }: any) {
                       </div>
                       {/* select option */}
                       <div className="mb-2 mb-md-0">
-                        {orderDetails?.orderStatus !== "OPEN" && (
+                        {/* {orderDetails?.orderStatus !== "OPEN" && (
                           <Select
                             placeholder="Change Order Status"
                             options={[{ label: "IN_TRANSIT", value: "IN_TRANSIT" }, { label: "DELIVERED", value: "DELIVERED" }, { label: "RETURNED", value: "RETURNED" }, { label: "CANCELLED", value: "CANCELLED" }]}
                             defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
                             onChange={(e) => updateOrderStatus(e?.value!)}
                           />
-                        )}
+                        )} */}
                         {orderDetails?.orderStatus === "OPEN" && (
                           <>
                             <button className='btn btn-primary rounded me-1' onClick={() => {
@@ -364,11 +362,11 @@ export default function OrderDetails({ params }: any) {
                           <td />
                           <td colSpan={1} className="fw-semi-bold text-dark ">
                             {/* text */}
-                            Grand Total
+                            <strong>Grand Total</strong>
                           </td>
                           <td className="fw-semi-bold text-dark ">
                             {/* text */}
-                            ${orderCharges.total}
+                           <strong> ${orderCharges.total}</strong>
                           </td>
                         </tr>
                       </tbody>

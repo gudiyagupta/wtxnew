@@ -214,7 +214,7 @@ const ProductList = () => {
                                                     productList.length !== 0 ? (
                                                         productList.map((product: any) => {
                                                             return (
-                                                                <tr key={product?.id} onClick={() => window.location.href = `/app/product/${product?.name}`} style={{ cursor: "pointer" }}>
+                                                                <tr key={product?.id} onClick={() => window.location.href = `/app/product/${product?.id}`} className='cursor-pointer'>
                                                                     <td><a href={`/app/product/${product?.id}`}>
                                                                         <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px' }} className="img-fluid" /></a>
                                                                     </td>
@@ -230,7 +230,7 @@ const ProductList = () => {
                                                         })
                                                     ) : (
                                                         <tr className='text-center py-3'>
-                                                            <td colSpan={7}>
+                                                            <td colSpan={8}>
                                                                 <h3 className='m-0 text-muted py-4'>
                                                                     <i className="fa fa-warning me-2" />
                                                                     No Products Available
