@@ -71,11 +71,9 @@ const SingUpControl = () => {
   
 
   const onNext = () => {
-    if (onboardingCounter === 0) {
-      if (!selectedItems)
-      setOnboardingCounter(onboardingCounter + 1)
-
-    }
+    const onNext = () => {
+    setOnboardingCounter(onboardingCounter + 1)
+  }
   }
 
   const onBack = () => {
