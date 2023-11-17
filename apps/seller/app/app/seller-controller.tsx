@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 const SellerController = () => {
     const [seller, setSeller] = useState<any>({})
     const [sellers, setSellers] = useState<any>({})
+    const [user,setUser] = useState<any>({})
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
@@ -16,7 +17,23 @@ const SellerController = () => {
         } else {
             console.log("not avaialable");
         }
+        getUserInfo()
     }, [])
+
+    async function getUserInfo() {
+        try {
+            let user: any = await Auth.currentAuthenticatedUser()
+            const currentUser = await API.graphql<GraphQLQuery<any>>({
+                query: customGetUser,
+                variables: {
+                    id: user?.username
+                }
+            })
+            setUser(currentUser?.data?.getUser)
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
     const handleGetPresentSeller = async (data: any) => {
         try {
@@ -34,9 +51,20 @@ const SellerController = () => {
         }
     };
 
+    async function handleLogout() {
+        try {
+            await Auth.signOut()
+            window.localStorage.clear()
+            window.location.href = "/"
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
     return (
         <div>
             <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+                <p className='mt-3'>Welcome, {user?.name}</p>
                 <li className="dropdown ms-4">
                     <a
                         href=""
@@ -63,11 +91,10 @@ const SellerController = () => {
                     <div className="dropdown-menu dropdown-menu-end p-0">
                         <div className="border-top px-1 py-1">
                             <div>
-                                {sellers?.length > 1 &&
+                                {sellers?.length > 0 &&
                                     <>
                                         <ul className="list-unstyled px-2 py-3">
                                             {sellers?.map((item: any, index: number) => (
-
                                                 <li key={index} className="mb-1">
                                                     <div
                                                         className="d-flex gap-1 align-items-center cursor-pointer"
@@ -89,9 +116,14 @@ const SellerController = () => {
                                 }
                                 <ul className="list-unstyled py-3">
                                     <li>
-                                        <a className="dropdown-item" style={{ cursor: "pointer" }} href="/profile">
+                                        <a className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
                                             Profile
                                         </a>
+                                    </li>
+                                    <li >
+                                        <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
+                                            Logout
+                                        </button>
                                     </li>
                                     {/* <LogoutPage /> */}
                                 </ul>
@@ -152,6 +184,15 @@ const sellerUsersByUserId = /* GraphQL */ `
       }
       nextToken
       __typename
+    }
+  }
+`;
+
+const customGetUser = /* GraphQL */ `
+  query GetUser($id: ID!) {
+    getUser(id: $id) {
+      id
+      name
     }
   }
 `;

@@ -37,7 +37,7 @@ interface UserProps {
 }
 
 const Profile = () => {
-    const [spinner, showSpinner] = useState<boolean>(false)
+    const [spinner, showSpinner] = useState<boolean>(true)
     const [profile, setProfile] = useState<UserDataProps>()
 
     useEffect(() => {

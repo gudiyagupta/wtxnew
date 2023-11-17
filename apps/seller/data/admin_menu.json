@@ -30,12 +30,7 @@
     "href": "/app/user"
   },
   {
-    "name": "Profile",
-    "icon": "person",
-    "href": "/app/profile"
-  },
-  {
-    "name": "Seller",
+    "name": "Seller profile",
     "icon": "person-check",
     "href": "/app/seller-profile"
   }

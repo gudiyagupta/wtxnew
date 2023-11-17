@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <nav className='navbar-vertical-nav d-none d-xl-block '>
                         <div className='navbar-vertical'>
                             <div className='px-4 py-5'>
-                                <a href='../index.html' className='navbar-brand'>
+                                <a href='/' className='navbar-brand'>
                                     <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' width={200} alt='' />
                                 </a>
                             </div>
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <nav className='navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac' tabIndex={-1} id='offcanvasExample'>
                         <div className='navbar-vertical'>
                             <div className='px-4 py-5 d-flex justify-content-between align-items-center'>
-                                <a href='../index.html' className='navbar-brand'>
+                                <a href='/' className='navbar-brand'>
                                     <img src='../assets/images/logo/freshcart-logo.svg' alt='' />
                                 </a>
                                 <button type='button' className='btn-close' data-bs-dismiss='offcanvas' aria-label='Close'></button>

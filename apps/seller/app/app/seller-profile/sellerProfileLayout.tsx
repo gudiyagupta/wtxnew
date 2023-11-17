@@ -68,18 +68,17 @@ export type GetSellerQuery = {
 const SellerProfileLayout = () => {
     const [seller, setSeller] = useState<Seller>()
     const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
-    const [spinner, showSpinner] = useState<boolean>(false)
+    const [spinner, showSpinner] = useState<boolean>(true)
     const [image, setImage] = useState<string | null>('')
     const [modal, showModal] = useState(false)
     const [key, setKey] = useState<number>(Math.random())
 
-
     const fetchSeller = async () => {
-         
         let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
 
-        let address = JSON.parse(currentSeller?.address || "{}");
+        let address = JSON.parse(seller?.address || "{}");
         setSellerAddress(address);
+        showSpinner(true)
         try {
             const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
                 query: customGetSeller,
@@ -98,6 +97,7 @@ const SellerProfileLayout = () => {
             }
             showSpinner(false)
         } catch (error) {
+            showSpinner(false)
             console.log("error", error);
         }
     };
@@ -106,11 +106,15 @@ const SellerProfileLayout = () => {
         fetchSeller()
     }, [])
 
-    
+    console.log(sellerAddress, "sellerAddress");
+
+
+
     return (
         <>
+        <Spinner show={spinner}>
             <section key={key}>
-                <div className={'container'}>
+                <div className={'mx-5 mb-5'}>
                     <div className="row">
                         <div className="col mb-3">
                             <h2 className='p-0 m-0'>Seller Details</h2>
@@ -123,15 +127,14 @@ const SellerProfileLayout = () => {
                 <section className='pb-4'>
                     <div className='d-lg-flex px-3 pb-3'>
                         <div className="card col p-0 m-0">
-                            <Spinner show={spinner}>
                                 <div className="card-body ">
                                     <div className="row align-items-center">
                                         <div className="col-md-4 col-12">
                                             <div className="text-center position-relative">
                                                 <span>
-                                                    {/* <img src={presentSeller?.seller?.image ? presentSeller?.seller?.image : ''}
+                                                    <img src={seller?.image ? seller?.image : ''}
                                                         alt="Grocery Ecommerce Template"
-                                                        className="mb-3 img-fluid" /> */}
+                                                        className="mb-3 img-fluid rounded " />
                                                 </span>
                                             </div>
                                         </div>
@@ -144,9 +147,9 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <small className="text-muted">
-                                                        {presentSeller?.seller?.name}
-                                                    </small> */}
+                                                    <p className="text-muted">
+                                                        {seller?.name}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <div className="row align-items-center pb-2 ">
@@ -156,9 +159,9 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <small className="text-muted">
-                                                        {presentSeller?.seller?.email}
-                                                    </small> */}
+                                                    <p className="text-muted">
+                                                        {seller?.email}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <div className="row align-items-center pb-2">
@@ -168,9 +171,9 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <small className="text-muted">
-                                                        {presentSeller?.seller?.phone ? presentSeller?.seller?.phone : <>Number not available</>}
-                                                    </small> */}
+                                                    <p className="text-muted">
+                                                        {seller?.phone ? seller?.phone : <>Number not available</>}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <div className="row align-items-center  pb-2">
@@ -180,12 +183,12 @@ const SellerProfileLayout = () => {
                                                     </h6>
                                                 </div>
                                                 <div className="col-auto">
-                                                    {/* <small className="text-muted">
-                                                        {presentSeller?.seller?.createdAt}
-                                                    </small> */}
+                                                    <p className="text-muted">
+                                                        {seller?.createdAt}
+                                                    </p>
                                                 </div>
                                             </div>
-                                            <div className="row align-items-center pb-2">
+                                            <div className="row align-items-center pb-4">
                                                 <div className="col">
                                                     <h6 className="mb-0">
                                                         Address
@@ -193,10 +196,10 @@ const SellerProfileLayout = () => {
                                                 </div>
                                                 <div className="col-auto">
                                                     {
-                                                        sellerAddress?.address_line1 ? (<small className="text-muted">
+                                                        sellerAddress?.address_line1 ? (<p className="text-muted m-0">
                                                             {`${sellerAddress?.address_line1},${sellerAddress?.address_line2},${sellerAddress?.city},${sellerAddress?.postal_code}`}
-                                                        </small>)
-                                                            : (<small className="text-muted">Address not available</small>)
+                                                        </p>)
+                                                            : (<p className="text-muted">Address not available</p>)
                                                     }
                                                 </div>
                                             </div>
@@ -206,9 +209,9 @@ const SellerProfileLayout = () => {
                                                         Owner Rating
                                                     </h6>
                                                 </div>
-                                                {/* <div className="col-auto">
-                                                    {presentSeller?.seller?.rating ? <Star rating={presentSeller?.seller?.rating} maxRating={5} /> : <small className="text-muted">No Ratings Available</small>}
-                                                </div> */}
+                                                <div className="col-auto">
+                                                    {seller?.rating ? <Star rating={seller?.rating} maxRating={5} /> : <p className="text-muted">No Ratings Available</p>}
+                                                </div>
                                             </div>
                                             {seller?.verified === true && seller?.active === true &&
                                                 <div className="d-flex mt-6 gap-1  justify-content-center">
@@ -226,42 +229,42 @@ const SellerProfileLayout = () => {
                                         </div>
                                     </div>
                                 </div>
-                            </Spinner>
                         </div>
                     </div>
                     <div className='mt-5'>
-                        <div className="row">
-                            <div className="card col pt-3">
+                        <div className="row mx-4">
+                            <div className="card pt-3">
                                 <h4>About the company</h4>
-                                <Spinner show={spinner}>
                                     {seller?.profile ? <p>  {seller?.profile} </p> : <p>NO DESCRIPTION AVAILABLE</p>}
-                                </Spinner>
                             </div>
                         </div>
                     </div>
-                    <h4 className='p-3'>Company Awards And Achievements</h4>
+                    <h4 className='p-3'>Company Awards and Achievements</h4>
                     <div className='row ms-2'>
                         {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
-                            <div key={certificate.url} className="card col-lg-3 p-1" onClick={() => { setImage(certificate.url); showModal(true) }}>
+                        <div className="col-lg-3">
+                            <div key={certificate.url} className="card p-1" onClick={() => { setImage(certificate.url); showModal(true) }}>
                                 {
                                     certificate?.url &&
                                     <img className="d-block w-100" width="200px" height="200px" src={certificate?.url} />
                                 }
-                            </div>)
+                            </div>
+                            </div>
+                            )
                             :
                             <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
                                 <p>No Awards Or Achievements Uploaded</p>
                             </div>
                         }
                     </div>
-                    <h4 className='p-3'>Registration Certificates</h4>
+                    <h4 className='p-3 mt-4'>Registration Certificates</h4>
                     <div className='row ms-2'>
                         {
                             (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any) =>
-                                <div>
+                                <div className='col-lg-3'>
                                     {
                                         document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
-                                            <div key={item.url} className="card col-lg-3 p-4">
+                                            <div key={item.url} className="card p-4">
                                                 <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.documentName}</h5></div>
                                                 <img className="d-block w-100" width="200px" height="200px" src={item?.url} onClick={() => { setImage(item.url); showModal(true) }} />
                                             </div>
@@ -281,6 +284,7 @@ const SellerProfileLayout = () => {
                     }
                 </Modal>
             </section>
+            </Spinner>
         </>
     )
 }

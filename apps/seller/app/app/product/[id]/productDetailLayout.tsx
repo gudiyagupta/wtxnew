@@ -1,6 +1,6 @@
 'use client'
 import { GraphQLQuery } from '@aws-amplify/api';
-import { AdminPageHeader } from '@wtx/shared/ui';
+import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
 import Star from 'apps/admin/components/star/star';
 import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
@@ -87,22 +87,19 @@ interface Seller {
     phone?: string | null;
     website?: string | null;
 }
+// type Attribute = { name: string | null; value: string };
 
 const ProductDetailLayout = () => {
     const [tab, setTab] = useState('details');
     const [showAll, setShowAll] = useState(false);
     const [product, setProduct] = useState<Product>()
-    const [attributes, setAttributes] = useState<Attribute[]>()
+    const [attributes, setAttributes] = useState<Attribute[] | Attribute>()
     const [seller, setSeller] = useState<Seller>()
     const [sellerAddress, setSellerAddress] = useState<Address>()
     const [isLoading, setIsLoading] = useState<boolean>(true)
     const params = useParams();
-    const Id = params.id
-    const maxLength = 400;
-    const shouldShowSeeMore = product?.description?.length || 0 > maxLength;
-    const handleToggleShowAll = () => {
-        setShowAll(!showAll);
-    };
+    const Id = params.id;
+
     useEffect(() => {
         fetchProduct()
     }, [])
@@ -128,137 +125,115 @@ const ProductDetailLayout = () => {
             <div className='pt-3'>
                 <AdminPageHeader name={"Product Details"} />
             </div>
-            <div className='d-lg-flex px-3 pb-3'>
-                <div className="card col">
-                    <div className="card-body ">
-                        <div className="row align-items-center">
-                            <div className="col-md-4 col-12">
-                                <div className="text-center position-relative">
-                                    {/* <div className="position-absolute top-0">
-                                        <span className="badge bg-danger">Sale</span>
-                                    </div> */}
-                                    <span>
-                                        <img src={product?.image ? product?.image : ''}
-                                            alt="Grocery Ecommerce Template"
-                                            className="mb-3 img-fluid" />
-                                    </span>
+            <Spinner show={isLoading}>
+                <div className='d-lg-flex px-3 pb-3'>
+                    <div className="card col">
+                        <div className="card-body ">
+                            <div className="row align-items-center">
+                                <div className="col-md-4 col-12">
+                                    <div className="text-center position-relative">
+                                        <span>
+                                            <img src={product?.image ? product?.image : ''}
+                                                alt="Grocery Ecommerce Template"
+                                                className="mb-3 img-fluid" />
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className='col-md-8 col-12 flex-grow-1'>
-                                {
-                                    isLoading ?
-                                        (<div className="d-flex justify-content-center align-items-lg-center h-100">
-                                            <div className="spinner-border primary" role="status">
-                                            </div>
-                                        </div>) :
-                                        (<>
-                                            <h4>{product?.name}</h4>
-                                            {showAll ? product?.description : `${product?.description?.substring(0, maxLength)}${product?.description?.length || 0 > maxLength ? '...' : ''}`}
-                                            {shouldShowSeeMore && (
-                                                <u style={{ cursor: "pointer", color: "#183b59", fontWeight: "bold", fontStyle: "italic" }} onClick={handleToggleShowAll}>
-                                                    {showAll ? "See Less" : "See More"}
-                                                </u>
-                                            )}
-                                            <h4 className="mt-3">Price:</h4>
-                                            <p> $ {product?.listPrice}</p>
-                                        </>)
-                                }
+                                <div className='col-md-8 col-12 flex-grow-1'>
+                                    <h4>{product?.name}</h4>
+                                    <p>
+                                        {showAll ? product?.description : (product?.description || "").substring(0, 200)} {" "}
+                                        <span className='cursor-pointer' onClick={() => setShowAll(!showAll)}>{showAll ? <b> Show Less</b> : <b>Show More</b>}</span>
+                                    </p>
+                                    <h4 className="mt-3">Price:</h4>
+                                    <p> $ {product?.listPrice}</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            {/* TABS */}
-            <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
-                <li className="nav-item">
-                    <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Product Details</div>
-                </li>
-                <li className="nav-item">
-                    <div className={`nav-link ${tab === 'products' && 'active'}`} onClick={() => { setTab("products") }}>Seller Details</div>
-                </li>
-            </ul>
-            {
-                tab == "details" ?
-                    <div className="ms-1 mt-5">
-                        <h5>Product Specification</h5>
-                        {
-                            isLoading ?
-                                (<div className="d-flex justify-content-center align-items-lg-center h-100">
-                                    <div className="spinner-border primary" role="status">
-                                    </div>
-                                </div>) : (
-                                    <p>{product?.description}</p>
-                                )
-                        }
+                {/* TABS */}
+                <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
+                    <li className="nav-item">
+                        <div className={`nav-link ${tab === 'details' && 'active'}`} aria-current="page" onClick={() => { setTab("details") }}>Product Details</div>
+                    </li>
+                    <li className="nav-item">
+                        <div className={`nav-link ${tab === 'products' && 'active'}`} onClick={() => { setTab("products") }}>Seller Details</div>
+                    </li>
+                </ul>
+                {
+                    tab == "details" ?
+                        <div className="ms-1 mt-5">
+                            <h5>Product Specification</h5>
 
-                        <h5 className='mt-5'>Key Specifications</h5>
-                        {
-                            isLoading ?
-                                (
-                                    <div className="d-flex justify-content-center align-items-lg-center h-100">
-                                        <div className="spinner-border primary" role="status">
-                                        </div>
+                            <p>{product?.description}</p>
+                            <>
+                                <h5 className='mt-5'>Key Specifications</h5>
+                                {Array.isArray(attributes) ? attributes?.map((data: Attribute) => (
+
+                                    <div className="d-flex w-50" key={data?.id} >
+                                        <ul className="list-group rounded-0 w-50">
+                                            <li className="list-group-item list-group-item-secondary border-right-0">{data?.name}</li>
+                                        </ul>
+                                        <ul className="list-group rounded-0 w-50">
+                                            <li className="list-group-item border-left-0">{data?.value}</li>
+                                        </ul>
                                     </div>
-                                ) :
-                                (
+                                )) :
                                     <>
-                                        {attributes?.map((data) => (
-                                            <div className="d-flex w-50" key={data?.id} >
-                                                <ul className="list-group rounded-0 w-50">
-                                                    <li className="list-group-item list-group-item-secondary border-right-0">{data?.name}</li>
-                                                </ul>
-                                                <ul className="list-group rounded-0 w-50">
-                                                    <li className="list-group-item border-left-0">{data?.value}</li>
-                                                </ul>
-                                            </div>
-                                        ))
-                                        }
-                                    </>
-                                )
-                        }
-                        <h5 className='mt-5'>Product Rating</h5>
-                        <div className="col-auto">
-                            {
-                                isLoading ?
+                                        <div>
 
-                                    (
-                                        <div className="d-flex justify-content-center align-items-lg-center h-100">
-                                            <div className="spinner-border primary" role="status">
+                                            <div className="d-flex w-100">
+                                                <ul className="list-group rounded-0 w-50">
+                                                    {Object.keys(attributes || "").map((key, index) => (
+                                                        <li key={index} className="list-group-item list-group-item-secondary border-right-0">
+                                                            {key}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                                <ul className="list-group rounded-0 w-50">
+                                                    {Object.values(attributes || "").map((value, index) => (
+                                                        <li key={index} className="list-group-item border-left-0">
+                                                            {value}
+                                                        </li>
+                                                    ))}
+                                                </ul>
                                             </div>
                                         </div>
-                                    ) :
-                                    (
-                                        <Star rating={product?.rating || 0} maxRating={5} />
-                                    )
-                            }
-
-                        </div>
-                    </div> :
-                    <div className='ms-1 mt-5'>
-                        <h5>{seller?.name}</h5>
-                        <div className="d-flex mt-5" >
-                            <ul className="list-group rounded-0 w-50">
-                                <li className="list-group-item list-group-item-secondary border-right-0">Email:</li>
-                                <li className="list-group-item list-group-item-secondary border-right-0">Phone:</li>
-                                <li className="list-group-item list-group-item-secondary border-right-0">Website:</li>
-                                <li className="list-group-item list-group-item-secondary border-right-0">Address:</li>
-                            </ul>
-                            <ul className="list-group rounded-0 w-50">
-                                <li className="list-group-item border-left-0">{seller?.email}</li>
-                                <li className="list-group-item border-left-0">{seller?.phone}</li>
-                                <li className="list-group-item border-left-0">{seller?.website}</li>
-                                <li className="list-group-item border-left-0">{`${sellerAddress?.address_line1 || ''}, ${sellerAddress?.address_line2 || ""},${sellerAddress?.city || ""},${sellerAddress?.postal_code || ""}`}
-                                </li>
-                            </ul>
-                        </div>
-                        <h5 className='mt-5'>Seller Rating</h5>
-                        <div className="col-auto">
-                            <div>
-                                <Star rating={seller?.rating || 0} maxRating={5} />
+                                    </>
+                                }
+                            </>
+                            <h5 className='mt-5'>Product Rating</h5>
+                            <div className="col-auto">
+                                <Star rating={product?.rating || 0} maxRating={5} />
+                            </div>
+                        </div> :
+                        <div className='ms-1 mt-5'>
+                            <h5>{seller?.name}</h5>
+                            <div className="d-flex mt-5" >
+                                <ul className="list-group rounded-0 w-50">
+                                    <li className="list-group-item list-group-item-secondary border-right-0">Email:</li>
+                                    <li className="list-group-item list-group-item-secondary border-right-0">Phone:</li>
+                                    <li className="list-group-item list-group-item-secondary border-right-0">Website:</li>
+                                    <li className="list-group-item list-group-item-secondary border-right-0">Address:</li>
+                                </ul>
+                                <ul className="list-group rounded-0 w-50">
+                                    <li className="list-group-item border-left-0">{seller?.email}</li>
+                                    <li className="list-group-item border-left-0">{seller?.phone}</li>
+                                    <li className="list-group-item border-left-0">{seller?.website}</li>
+                                    <li className="list-group-item border-left-0">{`${sellerAddress?.address_line1 || ''}, ${sellerAddress?.address_line2 || ""},${sellerAddress?.city || ""},${sellerAddress?.postal_code || ""}`}
+                                    </li>
+                                </ul>
+                            </div>
+                            <h5 className='mt-5'>Seller Rating</h5>
+                            <div className="col-auto">
+                                <div>
+                                    <Star rating={seller?.rating || 0} maxRating={5} />
+                                </div>
                             </div>
                         </div>
-                    </div>
-            }
+                }
+            </Spinner>
         </>
     )
 }

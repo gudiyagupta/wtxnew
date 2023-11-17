@@ -261,7 +261,8 @@ const Onboarding = () => {
         <section className='row my-5'>
             <div className='col-md-6 mx-auto'>
                 <div>
-                    <div className=''>
+                    <div>
+                        <h5 className='text-center'>Tell us a little about your business to get connected with the right supporting team</h5>
                         <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }}>
                             <div className='form-group mt-3'>
                                 <div>
@@ -319,12 +320,12 @@ const Onboarding = () => {
                                         </div>
 
                                         <div className='my-1 text-dark mb-3'>
-                                            <label>Business Phone <span className='text-danger'>*</span></label>
+                                            <label>Business Phone</label>
                                             <div className='input-group'>
                                                 <PhoneInput
                                                     inputProps={{
                                                         name: "phone",
-                                                        required: true,
+                                                        required: false,
                                                         autoFocus: false,
                                                     }}
                                                     country={"us"}
@@ -436,7 +437,7 @@ const Onboarding = () => {
                                                             setDocumnets(temp)
                                                         }}/>
                                                     </div>
-                                                    <div className='d-flex gap-2 cursor-pointer'>
+                                                    <div className='d-flex gap-2 cursor-pointer flex-wrap'>
                                                         <input
                                                         id={index+"idx"}
                                                         type='file'
@@ -490,7 +491,7 @@ const Onboarding = () => {
                                         </div>
                                         <div className='mb-3 text-dark' >
                                             <label className='text-dark my-1'>Company Images and videos</label>
-                                            <div className='form-group d-flex'>
+                                            <div className='form-group d-flex flex-wrap gap-2'>
                                                     <label htmlFor="VideoUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
                                                     <i className="bi bi-plus-circle-fill"></i>
                                                     </label>
@@ -502,7 +503,6 @@ const Onboarding = () => {
                                                     accept='image/*,video/mp4'
                                                     onChange={(e) => handleUploadImg(e, gallery, setGallery)}
                                                 />
-                                                <div className='d-flex gap-1 table-responsive '>
                                                     {gallery?.map((item: any, index: any) => (
                                                         (item?.type === 'video') ?
                                                             <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
@@ -521,14 +521,12 @@ const Onboarding = () => {
                                                                 </div>
                                                             </div>
                                                     ))}
-                                                </div>
-
                                             </div>
                                         </div>
 
-                                        <div className='mb-3 text-dark table-responsive ' id='fileUploadDiv'>
+                                        <div className='mb-3 text-dark' id='fileUploadDiv'>
                                             <label className='my-1'>Images of Awards and Recognitions</label>
-                                            <div className='form-group d-flex'>
+                                            <div className='form-group d-flex flex-wrap gap-2'>
                                                     <label htmlFor="fileUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
                                                     <i className="bi bi-plus-circle-fill"></i>
                                                     </label>
@@ -578,18 +576,18 @@ const Onboarding = () => {
                                     </div>
                                     <div className='mt-3'>
                                         <Spinner show={spinner}>
-                                            <button className='btn btn-dark w-100' type='submit'>Submit</button>
+                                            <button className='btn btn-dark w-100' type='submit'>Create Account</button>
                                         </Spinner>
                                     </div>
-
+                                    <div className='text-center mt-4'>
+                                        <input type="checkbox" required /> I agree with <u>Terms & Conditions</u>
+                                    </div>
                                 </div>
                             </div>
                         </form>
                     </div>
                 </div>
-            
             </div>
-            <Toaster />
         </section>
     )
 }

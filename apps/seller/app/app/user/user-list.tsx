@@ -3,6 +3,7 @@ import TableHeader from "apps/admin/components/table-header/table-header";
 import { API } from "aws-amplify";
 import { useEffect, useState } from "react"
 import usersListData from '../../../data/usersList.json';
+import moment from "moment";
 
 
 const sellerUsersBySellerId = /* GraphQL */ `query SellerUsersBySellerId(
@@ -59,11 +60,6 @@ const UserList = () => {
 
     const [usersList, setUsersList] = useState([]);
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [totalOrders, setTotalOrders] = useState<number>(0)
-    const [limit, setLimit] = useState(10);
-    const [from, setFrom] = useState(0);
-    const [searchParam, setSearchParam] = useState<string>("");
-    const [count, setCount] = useState<number | null>(null);
 
     useEffect(() =>{
       if(currentSellerId){
@@ -78,7 +74,14 @@ const UserList = () => {
                 query: sellerUsersBySellerId,
                 variables: { sellerId: currentSellerId }
               });
-            setUsersList(response?.data?.sellerUsersBySellerId?.items)   
+              console.log(response, "response");
+              
+              response.data?.sellerUsersBySellerId?.items.forEach((item:any) => {
+                if (item?.createdAt) {
+                  item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+                }
+              })
+            setUsersList(response?.data?.sellerUsersBySellerId?.items)
             setIsLoading(false)           
         } catch (error) {
             console.log(error);
@@ -123,7 +126,7 @@ const UserList = () => {
                           <td>{sellerUser?.user?.email ? sellerUser?.user?.email : 'n/a'}</td>    
                           <td>{sellerUser?.user?.phone ? sellerUser?.user?.phone : 'n/a'}</td>    
                           <td>{sellerUser?.user?.role ? sellerUser?.user?.role : 'n/a'}</td>    
-                          <td>{sellerUser?.createdAt ? sellerUser?.createdAt.substring(0,10) : 'n/a'}</td>    
+                          <td>{sellerUser?.createdAt ? sellerUser?.createdAt : 'n/a'}</td>    
                           </tr>
                           );
                           })
@@ -132,7 +135,7 @@ const UserList = () => {
                           <td colSpan={7}>
                               <h3 className='m-0 text-muted py-4'>
                                   <i className="fa fa-warning me-2" />
-                                  No Orders Available for this sellerId ({currentSellerId}) 
+                                  No Orders Available
                               </h3>
                           </td>
                          </tr>
