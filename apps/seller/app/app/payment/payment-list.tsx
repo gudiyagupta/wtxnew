@@ -66,7 +66,9 @@ const PaymentList = () => {
     // }
 
   return (
-    <div>PaymentList</div>
+    // <div>PaymentList</div>
+    <h1 className='display-6 text-center mt-4'>Coming Soon in 2024</h1>
+
   )
 }
 

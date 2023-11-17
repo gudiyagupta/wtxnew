@@ -146,8 +146,8 @@ const ReviewList = () => {
                                                         <th>Image</th>
                                                         <th>Product Name</th>
                                                         <th className='text-center'>Status</th>
-                                                        <th className='text-center'>Average Rating</th>
-                                                        <th className='text-center'>Actions</th>
+                                                        <th className='text-center'>Rating</th>
+                                                        <th className='text-center'>View</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -188,7 +188,7 @@ const ReviewList = () => {
                                         </Spinner>
                                 </div>
                                 <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                                    <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
+                                    <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} reviews</span>
                                     <nav className="mt-2 mt-md-0">
                                         <ul className="pagination mb-0 ">
                                             <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>

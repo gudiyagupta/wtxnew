@@ -19,6 +19,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/theme.min.css' />
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/custom.css' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css' />
+        <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' />
+        <link rel='stylesheet' href='https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css' />
         <link rel='stylesheet' href='/custom.css' />
         <style>
           
