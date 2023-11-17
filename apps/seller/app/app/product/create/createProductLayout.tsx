@@ -2,7 +2,9 @@
 
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Storage } from 'aws-amplify';
+import { useParams } from 'next/navigation';
 import { useEffect, useState } from "react";
+import toast from 'react-hot-toast';
 import CreatableSelect from 'react-select/creatable';
 interface categoriesProps {
   searchProductCategories: {
@@ -38,8 +40,12 @@ interface createProductProps {
 }
 
 const CreateProductLayout = () => {
-  const [category, setCategory] = useState<any>()
-  const [subCategory, setSubCategory] = useState<any>()
+  const {id} = useParams()
+  const [loading,setLoading] = useState(id ? true : false)
+  const [submit,setSubmit]  = useState(false)
+  const [category, setCategory] = useState<any>([])
+  const [subCategory, setSubCategory] = useState<any>([])
+  const [tempSubCategory, setTempSubCategory] = useState<any>([])
   const [allAttributes, setAllAttributes] = useState<any>([])
   const [newattributes, setNewAttributes] = useState({
     key: '',
@@ -57,7 +63,7 @@ const CreateProductLayout = () => {
     keySpecification: '',
     unitType: '',
     availableQuantity: '',
-    saleType: '',
+    saleType: 'saleByQuantity',
     taxExempt: '',
     actualPrice: '',
     discountedPrice: '',
@@ -79,6 +85,13 @@ const CreateProductLayout = () => {
   })
   const [keywords,setKeywords] = useState([])
 
+  const [tierPrice,setTierPrice] = useState<any>([{
+    minQty: "",
+    maxQty: "",
+    price: "",
+    discountPrice: "",
+  }])
+
 
 
   useEffect(() => {
@@ -95,7 +108,8 @@ const CreateProductLayout = () => {
         query: searchProductSubCategories,
       })
       setCategory(categories?.data?.searchProductCategories?.items)
-      setSubCategory(subCategories?.data?.searchProductSubCategories?.items)
+      setSubCategory(subCategories?.data?.searchProductSubCategories?.items) 
+      setTempSubCategory(subCategories?.data?.searchProductSubCategories?.items) 
     } catch (error) {
       console.log(error)
     }
@@ -113,64 +127,46 @@ const CreateProductLayout = () => {
 
   const handleChange = async (e: any) => {
     if (e.target.name === 'productImage') {
-      const url = await handleUploadFile(e)
+      const {type , url}:any = await handleUploadFile(e)
       setFormData((prev) => ({ ...prev, [e.target.name]: url }))
       return
     }
 
-    // if (e.target.name === 'imageVideos') {
-    //   const url: any = await handleUploadFile(e)
-    //   if (url) {
-    //     const temp: any = []
-    //     if (formData?.imageVideos?.length > 0) {
-    //       formData?.imageVideos?.forEach((item) => {
-    //         if (item) {
-    //           temp.push(item)
-    //         }
-    //       })
-    //     }
-    //     temp.push(url)
-    //     setFormData((prev: any) => ({ ...prev, [e.target.name]: temp }))
-    //   }
-    //   return
-    // }
-
     if (e.target.name === 'imageVideos') {
-      const url: any = await handleUploadFile(e)
+      const {type , url}: any = await handleUploadFile(e)
       if (url) {
         const temp: any = []
         if (formData?.imageVideos?.length > 0) {
           formData?.imageVideos?.forEach((item: any) => {
             if (item) {
-              temp.push({ id: item?.url, name: item?.url.split('/')[item?.url.split('/')?.length - 1], type: 'image', url: item?.url })
+              temp.push({ id: item?.url, name: item?.url.split('/')[item?.url.split('/')?.length - 1], type: type, url: item?.url })
             }
           })
         }
-        temp.push({ id: url, name: url.split('/')[url.split('/')?.length - 1], type: 'image', url: url })
+        temp.push({ id: url, name: url.split('/')[url.split('/')?.length - 1], type: type, url: url })
         setFormData((prev: any) => ({ ...prev, [e.target.name]: temp }))
       }
       return
     }
 
     if (e.target.name === 'certificates') {
-      const url: any = await handleUploadFile(e)
+      const {type , url}: any = await handleUploadFile(e)
       if (url) {
         const temp: any = []
         if (formData?.certificates?.length > 0) {
           formData?.certificates?.forEach((item: any) => {
             if (item) {
-              temp.push({ id: item?.url, name: item?.url.split('/')[item?.url.split('/')?.length - 1], type: 'image', url: item?.url })
+              temp.push({ id: item?.url, name: item?.url.split('/')[item?.url.split('/')?.length - 1], type: type, url: item?.url })
             }
           })
         }
-        temp.push({ id: url, name: url.split('/')[url.split('/')?.length - 1], type: 'image', url: url })
+        temp.push({ id: url, name: url.split('/')[url.split('/')?.length - 1], type: type, url: url })
         setFormData((prev: any) => ({ ...prev, [e.target.name]: temp }))
       }
       return
     }
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
-
 
   const onChangeNewAttribute = (e: any) => {
     setNewAttributes((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -198,8 +194,11 @@ const CreateProductLayout = () => {
     const filter = allAttributes?.filter((item: any) => item?.key !== id)
     setAllAttributes(filter)
   }
+
   const onSubmit = async (e: any) => {
     e.preventDefault()
+    setSubmit(true)
+    const toastId =toast.loading("Loading...")
     const temp: any = { ...keySpecification }
     if (allAttributes?.length > 0) {
       allAttributes?.forEach((item: any) => {
@@ -207,35 +206,44 @@ const CreateProductLayout = () => {
       })
     }
     try {
+      let input:any = {
+        active: false,
+        attributes: JSON.stringify(temp),
+        description: formData?.description,
+        documents: JSON.stringify(formData?.certificates),
+        image: formData?.productImage,
+        images: JSON.stringify(formData?.imageVideos),
+        keywords:keywords?.map((item:any)=>item.value),
+        listPrice: Number(formData?.actualPrice),
+        name: formData?.productName,
+        productCategoryId: formData?.category,
+        productSubCategoryId: formData?.subcategory,
+        sellerId: currentSellerId,
+        taxExempt: formData?.taxExempt === 'no' ? false : true,
+        unitPrice: Number(formData?.discountedPrice),
+        unitType: formData?.unitType,
+        tierPrice: JSON.stringify(tierPrice),
+        stock:formData?.availableQuantity,
+        leadTime:formData?.dispatchTime
+      }
+
+      if(id) input = {...input,id:id}
+
       const product = await API.graphql<GraphQLQuery<createProductProps>>({
-        query: createProduct,
+        query: id ? updateProduct : createProduct,
         variables: {
-          input: {
-            active: false,
-            attributes: JSON.stringify(temp),
-            description: formData?.description,
-            documents: JSON.stringify(formData?.certificates),
-            image: formData?.productImage,
-            // images: JSON.stringify(formData?.imageVideos),
-            keywords:keywords?.map((item:any)=>item.value),
-            listPrice: Number(formData?.actualPrice),
-            name: formData?.productName,
-            productCategoryId: formData?.category,
-            productSubCategoryId: formData?.subcategory,
-            sellerId: currentSellerId,
-            taxExempt: formData?.taxExempt === 'no' ? false : true,
-            unitPrice: Number(formData?.discountedPrice),
-            unitType: formData?.unitType,
-          }
+          input: input
         }
       })
 
       if (product) {
-        window.location.href = "/products"
+        window.location.href = "/app/product"
       }
     } catch (error) {
+      toast.dismiss(toastId)
+      toast.error("Something went wrong !")
       console.log(error)
-    }
+    }finally{setSubmit(false)}
   }
 
   const removeImageVideos = (id: any) => {
@@ -249,35 +257,92 @@ const CreateProductLayout = () => {
   }
 
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    let toastID = toast.loading("Uploading...")
+    try {
     e.preventDefault()
     if (e.target.files) {
       const file = e.target.files[0]
       const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
       const url = await Storage.get(stored.key, { level: 'public' })
       const splitUrl = url.split('?')[0]
-      return splitUrl
+      return {type : file?.type.substring(0, file?.type.indexOf("/")) , url : splitUrl}
     }
+    } catch (error) {
+      toast.error("Failed to Upload.Try again !")
+    }finally{toast.dismiss(toastID)}
+    
   }
 
-
+  async function getProductData() {
+    try {
+      setLoading(true)
+      let res :any = await API.graphql({query : getProduct ,variables : {id }})
+      const data:any = res.data.getProduct
+      setAllAttributes(JSON.parse(data?.attributes || ""),)
+      setFormData({
+        category: data?.productCategoryId,
+        subcategory: data?.productSubCategoryId,
+        productName: data?.name,
+        productImage: data?.image,
+        imageVideos: JSON.parse(data?.images || ""),
+        description: data?.description,
+        keySpecification: JSON.parse(data?.attributes || ""),
+        unitType: data?.unitType,
+        availableQuantity: data?.stock,
+        saleType: data?.unitPrice === 0 ? "saleByBulk" : "saleByQuantity",
+        taxExempt: data?.taxExempt,
+        actualPrice: data?.unitPrice || 0,
+        discountedPrice: data?.listPrice || 0,
+        certificates: JSON.parse(data?.documents || ""),
+        dispatchTime: data?.leadTime
+      })
+      let keys = data?.keywords.map((item:any)=>{
+        return {label : item,value  : item}
+      })
+      setKeywords(keys)
+      setTierPrice(JSON.parse(data?.tierPrice))
+    } catch (error) {
+      console.log(error)
+    }finally{setLoading(false)}
+  }
  
   useEffect(() => {
       let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
       setCurrentSellerId(currentSeller.sellerId)
     }, []);
 
+    useEffect(() => {
+     if(id){
+      getProductData()
+     }
+    }, [id])
+
+    useEffect(() => {
+     if(formData?.category){
+      let temp = [...tempSubCategory]
+      temp = temp.filter((item:any) => item?.productCategory?.id.toLowerCase() === formData?.category.toLowerCase())
+      setSubCategory(temp)
+     }
+    }, [formData?.category])
+
+  if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+    <div className="spinner-border primary" role="status">
+    </div>
+  </div>
+
   return (
-    <>
+    <div className='row'>
+    <div className='col-md-8 mx-auto'>
       <div className="row mb-8">
         <div className="col-md-12">
           <div className="d-md-flex justify-content-between align-items-center">
             <div>
-              <h2>Add Product</h2>
+              <h2>{id ? "Edit" : "Add"} Product</h2>
             </div>
           </div>
         </div>
       </div>
-      <form onSubmit={onSubmit}>
+      <form className='row' onSubmit={onSubmit}>
         <div className="row">
           <div className="col-lg-6">
             <div className="form-group pb-3">
@@ -293,7 +358,7 @@ const CreateProductLayout = () => {
           <div className="col-lg-6">
             <div className="form-group pb-3">
               <label className="form-label">Subcategory</label>
-              <select className="form-control" name="subcategory" value={formData?.subcategory} onChange={handleChange} >
+              <select className="form-control" name="subcategory" value={formData?.subcategory} key={formData?.category} onChange={handleChange} >
                 <option value='' disabled>Select subcategory</option>
                 {subCategory?.map((item: any) => (
                     <option key={item?.id} value={item?.id}>{item?.name}</option>
@@ -311,37 +376,42 @@ const CreateProductLayout = () => {
           <div className="col-lg-12">
             <div className="form-group pb-3">
               <label className="form-label">Product Hero Image<span className="text-danger">*</span></label>
-              <input className="form-control " type="file" name="productImage" defaultValue={formData?.productImage} onChange={handleChange} required />
+              <input className="form-control " type="file" name="productImage" onChange={handleChange} required={!formData?.productImage} />
             </div>
           </div>
           {formData?.productImage &&
             <div className="col-lg-12 pb-3">
-              <div className="position-relative w-10 ">
-                <img src={formData?.productImage} alt="Product Image" className="w-100"></img>
-              </div>
+              <a href={formData?.productImage } className="position-relative w-10 ">
+                <img src={formData?.productImage} alt="Product Image" height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }}></img>
+              </a>
             </div>
           }
           <div className="col-lg-12">
             <div className="form-group pb-3">
               <label className="form-label">Other Images and Videos</label>
-              <input className="form-control " type="file" name="imageVideos" defaultValue={formData?.imageVideos} onChange={handleChange} />
+              <input className="form-control " type="file" accept='image/*,video/*' name="imageVideos" onChange={handleChange} />
             </div>
           </div>
 
           <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
-            {formData?.imageVideos && formData?.imageVideos?.map((item: any) => (
-                // <div className="position-relative w-10 me-3" key={item?.url}>
-                //   <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeImageVideos(item)}></i>
-                //   <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
-                // </div>
-                <div className='d-flex position-relative' >
-                  <a href={item?.url} target='_blank'>
-                      <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+            {formData?.imageVideos?.map((item: any, index: any) => (
+              (item?.type === 'video') ?
+                  <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
+                      <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
+                          <source src={item?.url} type='video/mp4' />
+                      </video>
+                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => removeImageVideos(item)}></i>
                   </a>
-                  <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"  onClick={() => removeImageVideos(item)}></i>
-              </div>
-            ))
-            }
+                  :
+                  <div key={index} className='mx-2 position-relative '>
+                      <div className='d-flex gap-2' >
+                          <a href={item?.url} target='_blank'>
+                              <img alt='product_image' src={item?.url}  height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                          </a>
+                          <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => removeImageVideos(item)}></i>
+                      </div>
+                  </div>
+          ))}
           </div>
           <div className="col-lg-12">
             <div className="form-group pb-3">
@@ -475,14 +545,14 @@ const CreateProductLayout = () => {
             <div className="form-group pb-3">
               <label className="form-label">Sale Type<span className="text-danger">*</span></label><br />
               <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
+                <input disabled={id ? true : false} className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
                   checked={formData?.saleType === 'saleByQuantity' ? true : false} onChange={handleChange} />
                 <label className="form-check-label" htmlFor="flexRadioDefault1">
                   Sale by quantity
                 </label>
               </div>
               <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
+                <input className="form-check-input" disabled={id ? true : false} type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
                 <label className="form-check-label" htmlFor="flexRadioDefault2">
                   Sale by bulk
                 </label>
@@ -508,7 +578,9 @@ const CreateProductLayout = () => {
               </div>
             </div>
           </div>
-          <div className="col-lg-6">
+          {formData?.saleType === "saleByQuantity"  ? 
+          <>
+           <div className="col-lg-6">
             <div className="form-group pb-3">
               <label className="form-label">Actual Price<span className="text-danger">*</span></label>
               <input className="form-control" type="number" name="actualPrice" value={formData?.actualPrice} onChange={handleChange} required />
@@ -520,20 +592,86 @@ const CreateProductLayout = () => {
               <input className="form-control" type="number" name="discountedPrice" value={formData?.discountedPrice} onChange={handleChange} required />
             </div>
           </div>
-          <div className="col-lg-12">
+          </>
+          : <div className='row p-2 bg-light rounded mx-2'>
+              {tierPrice?.map((item: any,idx:any) => (
+                <div className='row my-1' key={idx}>
+                  <div className='col-md-3'>
+                    <label className="form-label">Min Qty <span className="text-danger">*</span></label>
+                    <input className="form-control" value={item?.minQty} onChange={(e)=>{
+                      let temp = [...tierPrice]
+                      tierPrice[idx].minQty = e.target.value
+                      setTierPrice(temp)
+                    }} required />
+                  </div>
+                  <div className='col-md-3'>
+                    <label className="form-label">Max Qty <span className="text-danger">*</span></label>
+                    <input className="form-control" type="number" value={item?.maxQty} onChange={(e)=>{
+                      let temp = [...tierPrice]
+                      tierPrice[idx].maxQty = e.target.value
+                      setTierPrice(temp)
+                    }} required />
+                  </div>
+                  <div className='col-md-3'>
+                    <label className="form-label">Actual Price <span className="text-danger">*</span></label>
+                    <input className="form-control" type="number" value={item?.actualPrice} onChange={(e)=>{
+                      let temp = [...tierPrice]
+                      tierPrice[idx].actualPrice = e.target.value
+                      setTierPrice(temp)
+                    }} required />
+                  </div>
+                  <div className='col-md-3'>
+                    <label className="form-label">Discount Price</label>
+                    <input className="form-control" type="number" value={item?.discountPrice} onChange={(e)=>{
+                      let temp = [...tierPrice]
+                      tierPrice[idx].discountPrice = e.target.value
+                      setTierPrice(temp)
+                    }} required />
+                  </div>
+                  {idx !== 0 && (
+                    <div className='text-end text-danger cursor-pointer' onClick={()=>{
+                      let temp = [...tierPrice]
+                      temp = temp.filter((x: any,index:number) => idx !== index)
+                      setTierPrice(temp)
+                    }}>Delete</div>
+                    )}
+                </div>
+              ))}
+              <div className='text-end cursor-pointer mt-3' onClick={()=>{
+                setTierPrice((prev:any)=>([...prev,{
+                  minQty: "",
+                  maxQty: "",
+                  price: "",
+                  discountPrice: "",
+                }]))
+              }}>Add More</div>
+          </div>}
+         
+          <div className="col-lg-12 mt-2">
             <div className="form-group pb-3">
               <label className="form-label">Product Certificates</label>
-              <input className="form-control" type="file" name="certificates" defaultValue={formData?.certificates} onChange={handleChange} />
+              <input className="form-control" type="file" name="certificates" onChange={handleChange} />
             </div>
           </div>
-          <div className="col-lg-12 pb-3 d-flex">
-            {formData?.certificates && formData?.certificates?.map((item: any) => (
-                <div key={item?.url} className="position-relative w-10 me-3">
-                  <i className="bi bi-x-circle position-absolute cursor-pointer" style={{ right: '0px', top: '-10px' }} onClick={() => removeCertificate(item)}></i>
-                  <img src={item?.url} alt="Product Image" className="w-100 h-100 object-cover"></img>
+          <div className="col-lg-12 pb-3 d-flex gap-1">
+              {formData?.certificates?.map((item: any, i: any) => (
+                <div key={i}>
+                  {item?.type === "image" ?
+                    <div className='position-relative '>
+                      <a href={item?.url} target='_blank'>
+                        <img alt='docx' src={item?.url} height={50} width={80} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                      </a>
+                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => removeCertificate(item)}></i>
+
+                    </div> :
+                    <div className='position-relative '>
+                      <a href={item?.url} target='_blank'>
+                        <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={50} width={50} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
+                      </a>
+                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => removeCertificate(item)}></i>
+                    </div>}
                 </div>
-            ))
-            }
+              ))}
           </div>
           <h4>Logistics Information</h4>
           <div className="col-lg-12">
@@ -543,9 +681,11 @@ const CreateProductLayout = () => {
             </div>
           </div>
         </div>
-        <button className="btn btn-dark">Add Product</button>
+           <button className="btn btn-dark ms-auto" disabled = {submit}>{id ? "Update" : "Add"} Product</button>   
       </form>
-    </>
+    </div>
+    </div>
+
   )
 }
 
@@ -594,6 +734,10 @@ const searchProductSubCategories = /* GraphQL */ `query SearchProductSubCategori
       items {
         id
         name
+        productCategory{
+          id
+          name
+        }
       }
     }
   }
@@ -683,3 +827,67 @@ const createProduct = /* GraphQL */ `mutation CreateProduct(
     }
   }
   `
+
+const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
+    getProduct(id: $id) {
+      id
+      code
+      name
+      description
+      image
+      images
+      documents
+      listPrice
+      unitPrice
+      tierPrice
+      unitType
+      taxCategoryId
+      attributes
+      weight
+      active
+      verified
+      taxExempt
+      keywords
+      leadTime
+      rating
+      stock
+      sellerId
+      seller {
+        id
+        name
+      }
+      productCategoryId
+      productCategory {
+        id
+        productType
+        name
+        image
+        active
+        sort
+      }
+      productSubCategoryId
+      productSubCategory {
+        id
+        name
+        image
+        active
+        sort
+        productCategoryId
+        createdAt
+      }
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+  ` 
+
+const updateProduct = /* GraphQL */ `mutation UpdateProduct(
+    $input: UpdateProductInput!
+    $condition: ModelProductConditionInput
+  ) {
+    updateProduct(input: $input, condition: $condition) {
+      id
+    }
+  }
+  ` 
