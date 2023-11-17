@@ -23,10 +23,11 @@
           "Name",
           "productCategoryId",
           "unitPrice", 
+          "unitType",
           "Stock", 
-          "ListPrice",
           "Active", 
-          "Created At"
+          "Created At",
+          "Edit Product"
         ]
       }
     ]
