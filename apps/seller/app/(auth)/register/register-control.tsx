@@ -20,8 +20,7 @@ export default function RegisterControl() {
         Header() {
             return (
                 <div className='text-center'>
-                    <h1 className='display-6 text-dark mb-2'>Create Account</h1>
-                    <p className='lead text-dark mb-5'>The Future Of Food</p>
+                    <h1 className='text-dark mb-2'>Start selling on WorldTradeX.com</h1>
                 </div>
             )
         },

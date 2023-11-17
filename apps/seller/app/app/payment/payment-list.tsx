@@ -1,6 +1,5 @@
 "use client"
 import { GraphQLQuery } from '@aws-amplify/api';
-import TableHeader from 'apps/admin/components/table-header/table-header';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react'
 import paymentJson from '../../../data/paymentList.json'

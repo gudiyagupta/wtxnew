@@ -21,13 +21,13 @@
         "tableColumn": [
           "Image", 
           "Name",
-          "productCategoryId",
-          "unitPrice", 
-          "unitType",
+          "Product Category",
+          "Unit Price", 
+          "Unit Type",
           "Stock", 
-          "Active", 
+          "Status", 
           "Created At",
-          "Edit Product"
+          "Action"
         ]
       }
     ]

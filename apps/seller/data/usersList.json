@@ -7,12 +7,12 @@
       },
       {
         "tableColumn": [
-            "photo", 
-            "name",
-            "email",
-            "phone", 
-            "role", 
-            "Created At"
+            "Image", 
+            "Name",
+            "Email Address",
+            "Phone", 
+            "Role", 
+            "Created On"
         ]
       }
     ]

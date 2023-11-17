@@ -21,7 +21,6 @@ export default function LoginControl() {
       return (
         <div className='text-center'>
           <h1 className='display-6 text-dark mb-2'>Sign In</h1>
-          <p className='lead text-dark mb-5'>The Future Of Food</p>
         </div>
       )
     },

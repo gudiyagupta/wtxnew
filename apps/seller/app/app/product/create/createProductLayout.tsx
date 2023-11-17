@@ -82,55 +82,46 @@ const CreateProductLayout = () => {
     {
       name: "SKU",
       value: "",
-      required: true,
     },
     {
       name: "Brand",
       value: "",
-      required: true,
     },
 
     {
       name: "Storage Type",
       value: "",
       type: "select",
-      required: true,
     },
     {
       name: "Shelf Life",
       value: "",
       type: "select",
-      required: true,
     },
     {
       name: "Place of Origin",
       value: "",
       type: "select",
-      required: true,
     },
     {
       name: "Product Type",
       value: "",
       type: "select",
-      required: true,
     },
     {
       name: "Cultivation Type",
       value: "",
       type: "select",
-      required: true,
     },
     {
       name: "Variety",
       value: "",
       type: "select",
-      required: true,
     },
     {
       name: "Packing",
       value: "",
       type: "select",
-      required: true,
     },
   ])
 
@@ -364,7 +355,7 @@ const CreateProductLayout = () => {
         <div className="col-md-12">
           <div className="d-md-flex justify-content-between align-items-center">
             <div>
-              <h2>{id ? "Edit" : "Add"} Product</h2>
+              <h2>{id ? "Edit" : "Create"} Product</h2>
             </div>
           </div>
         </div>
@@ -501,7 +492,7 @@ const CreateProductLayout = () => {
                   setNewAttr({name: "",
                   value: "",
                   notEditable: true,})
-                }}>Add</button></div>
+                }}>Save</button></div>
               </div>
             </div>
         </div>
@@ -639,7 +630,7 @@ const CreateProductLayout = () => {
           <div className="col-lg-12 mt-2">
             <div className="form-group pb-3">
               <label className="form-label">Product Certificates</label>
-              <input className="form-control" type="file" name="certificates" onChange={handleChange} />
+              <input className="form-control" type="file"accept='image/*,.pdf' name="certificates" onChange={handleChange} />
             </div>
           </div>
           <div className="col-lg-12 pb-3 d-flex gap-1">
@@ -671,7 +662,7 @@ const CreateProductLayout = () => {
           </div>
         </div>
         <div className='d-flex'>
-           <button className="btn btn-dark ms-auto" disabled={submit}>{id ? "Update" : "Add"} Product</button>   
+           <button className="btn btn-dark ms-auto" disabled={submit}>{id ? "Update" : "Save"} Product</button>   
         </div>
       </form>
     </div>

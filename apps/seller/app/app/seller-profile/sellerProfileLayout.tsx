@@ -68,7 +68,7 @@ export type GetSellerQuery = {
 const SellerProfileLayout = () => {
     const [seller, setSeller] = useState<Seller>()
     const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
-    const [spinner, showSpinner] = useState<boolean>(false)
+    const [spinner, showSpinner] = useState<boolean>(true)
     const [image, setImage] = useState<string | null>('')
     const [modal, showModal] = useState(false)
     const [key, setKey] = useState<number>(Math.random())
@@ -134,7 +134,7 @@ const SellerProfileLayout = () => {
                                                 <span>
                                                     <img src={seller?.image ? seller?.image : ''}
                                                         alt="Grocery Ecommerce Template"
-                                                        className="mb-3 img-fluid" />
+                                                        className="mb-3 img-fluid rounded " />
                                                 </span>
                                             </div>
                                         </div>
@@ -239,7 +239,7 @@ const SellerProfileLayout = () => {
                             </div>
                         </div>
                     </div>
-                    <h4 className='p-3'>Company Awards And Achievements</h4>
+                    <h4 className='p-3'>Company Awards and Achievements</h4>
                     <div className='row ms-2'>
                         {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
                         <div className="col-lg-3">
