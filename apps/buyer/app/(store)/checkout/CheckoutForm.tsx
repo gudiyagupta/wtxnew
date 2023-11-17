@@ -2,7 +2,7 @@
 import { PaymentElement } from '@stripe/react-stripe-js';
 import { API } from 'aws-amplify';
 import { FunctionComponent } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
+import toast, { Toaster } from 'react-hot-toast';
 
 const updateCart = /* GraphQL */ `mutation UpdateCart(
   $input: UpdateCartInput!
@@ -90,7 +90,7 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
           </form>
         </div>
       </div>
-      <ToastContainer />
+      <Toaster />
     </>
   );
 };

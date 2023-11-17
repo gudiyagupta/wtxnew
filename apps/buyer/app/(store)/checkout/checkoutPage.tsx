@@ -4,7 +4,7 @@ import { useGlobalContext } from '../../Context/store';
 import { API } from 'aws-amplify';
 import { GraphQLQuery, graphqlOperation } from '@aws-amplify/api';
 import LocationSearch from './LocationSearch';
-import { ToastContainer, toast } from 'react-toastify';
+import toast, { Toaster } from 'react-hot-toast';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import CheckoutForm from './CheckoutForm';
@@ -314,12 +314,16 @@ const CheckoutPage = () => {
     const [buyerAddress, setBuyerAddress] = useState<any>([]);
     const [deliveryAddress, setDeliveryAddress] = useState(initialState);
     const [selectedAddress, setSelectedAddress] = useState<any>(null);
-    const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
+    const { cartItems, handleIncrement, handleDecrement } = useGlobalContext();
     const [method, setMethod] = useState<any>();
     const [stripeSecret, setStripeSecret] = useState<any>('');
     const [processLoading, setProcessLoading] = useState(false);
     const [buyerCartItemsId, setBuyerCartItemsId] = useState<any>(null);
     const [show, setShow] = useState(false);
+    
+      
+    localStorage.setItem("clientSecret", JSON.stringify(stripeSecret?.clientSecret))
+    
 
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
@@ -486,7 +490,7 @@ const CheckoutPage = () => {
         setProcessLoading(true)
         try {
             const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub }));
-            const stripeResponse = JSON.parse(response?.data?.processCart)
+            const stripeResponse = JSON.parse(response?.data?.processCart);          
             setStripeSecret(stripeResponse?.body);
             setProcessLoading(false)
         } catch (error) {
@@ -503,7 +507,7 @@ const CheckoutPage = () => {
         }
 
         if (method === "CARD") {
-            toast.success("Make Your Payment");
+            toast.success("Initiating Your Payment");
 
             try {
                 const data = {
@@ -533,7 +537,7 @@ const CheckoutPage = () => {
                 console.log(error);
             }
         }
-    };
+    };        
 
     return (
         <>
@@ -548,7 +552,7 @@ const CheckoutPage = () => {
                     </div>
                 </div>
             </div>
-            <div className='mb-10'>
+            <div className='mb-3'>
                 <div className="row">
                     <div className="col-lg-7 col-md-12">
                         <div className="d-flex justify-content-between align-items-center">
@@ -566,7 +570,7 @@ const CheckoutPage = () => {
                                             <div className={`col-lg-6 col-12 mb-4`} key={index}>
                                                 <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
                                                     <div className="form-check mb-4">
-                                                        <input className="form-check-input" type="radio" name="flexRadioDefault" defaultChecked id={`addressRadio${index}`}
+                                                        <input className="form-check-input" type="radio" name="flexRadioDefault" id={`addressRadio${index}`}
                                                             onChange={() => handleSelectAddress(item)} checked={selectedAddress === item} />
                                                         <label className="form-check-label text-dark" htmlFor="homeRadio">
                                                             {item?.label}
@@ -581,7 +585,7 @@ const CheckoutPage = () => {
                                                     </address>
 
                                                     <div className="text-end">
-                                                        <button className="btn btn-danger" style={{ width: 'fit-content' }} onClick={() => handleDeleteAddress(index)}>Delete</button>
+                                                        <button className="btn btn-dark" style={{ width: 'fit-content' }} onClick={() => handleDeleteAddress(index)}>Delete</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -700,7 +704,7 @@ const CheckoutPage = () => {
                                                                 onClick={() => handleDecrement(index)}
                                                             />
                                                             <input
-                                                                className="quantity-field form-control-sm form-input"
+                                                                className="button-plus btn btn-sm mx-2"
                                                                 type="number"
                                                                 value={cart.quantity}
                                                                 readOnly
@@ -716,7 +720,8 @@ const CheckoutPage = () => {
                                                     <div className="col-3 text-lg-end text-start text-md-end col-md-3">
                                                         <span className="fw-bold">
                                                             {/* {`(${cart?.unitPrice} * ${cart?.quantity}) =`} */}
-                                                            ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}</span>
+                                                             ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}
+                                                            </span>
                                                     </div>
                                                 </div>
                                             </li>
@@ -729,7 +734,7 @@ const CheckoutPage = () => {
                                                 Subtotal
                                             </div>
                                             <div>
-                                                $ {(totalAmount).toFixed(2)}
+                                                USD ${(totalAmount).toFixed(2)}
                                             </div>
                                         </div>
                                     </li>
@@ -746,7 +751,7 @@ const CheckoutPage = () => {
                 </Elements>}
             </div>
 
-            <ToastContainer />
+            <Toaster />
         </>
     )
 }
