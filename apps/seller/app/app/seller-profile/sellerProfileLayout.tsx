@@ -68,7 +68,7 @@ export type GetSellerQuery = {
 const SellerProfileLayout = () => {
     const [seller, setSeller] = useState<Seller>()
     const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
-    const [spinner, showSpinner] = useState<boolean>(false)
+    const [spinner, showSpinner] = useState<boolean>(true)
     const [image, setImage] = useState<string | null>('')
     const [modal, showModal] = useState(false)
     const [key, setKey] = useState<number>(Math.random())

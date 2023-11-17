@@ -491,7 +491,7 @@ const Onboarding = () => {
                                         </div>
                                         <div className='mb-3 text-dark' >
                                             <label className='text-dark my-1'>Company Images and videos</label>
-                                            <div className='form-group d-flex flex-wrap gap-1'>
+                                            <div className='form-group d-flex flex-wrap gap-2'>
                                                     <label htmlFor="VideoUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
                                                     <i className="bi bi-plus-circle-fill"></i>
                                                     </label>
@@ -503,7 +503,6 @@ const Onboarding = () => {
                                                     accept='image/*,video/mp4'
                                                     onChange={(e) => handleUploadImg(e, gallery, setGallery)}
                                                 />
-                                                {/* <div className='d-flex gap-1 flex-wrap'> */}
                                                     {gallery?.map((item: any, index: any) => (
                                                         (item?.type === 'video') ?
                                                             <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
@@ -522,14 +521,12 @@ const Onboarding = () => {
                                                                 </div>
                                                             </div>
                                                     ))}
-                                                {/* </div> */}
-
                                             </div>
                                         </div>
 
                                         <div className='mb-3 text-dark' id='fileUploadDiv'>
                                             <label className='my-1'>Images of Awards and Recognitions</label>
-                                            <div className='form-group d-flex flex-wrap gap-1'>
+                                            <div className='form-group d-flex flex-wrap gap-2'>
                                                     <label htmlFor="fileUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{height:100,width:100,borderRadius:7}}>
                                                     <i className="bi bi-plus-circle-fill"></i>
                                                     </label>

@@ -13,7 +13,7 @@ import awsExports from 'src/aws-exports'
 
 const CreateSeller = () => {
     Amplify.configure(awsExports);
-    let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+    const [currentSeller,setCurrentSeller] = useState<any>({})
     const [errors, showErrors] = useState<boolean>(false)
     const [spinner, showSpinner] = useState<boolean>(false)
     const [images, setImages] = useState<any>({
@@ -166,14 +166,14 @@ const CreateSeller = () => {
         }
     };
 
-    async function getSellerDetails() {
+    async function getSellerDetails(currentSellerId:any) {
         try {
             setLoading(true)
-            const res = await API.graphql<any>({ query: getSellerQuery, variables: { id: currentSeller?.sellerId } })
+            const res = await API.graphql<any>({ query: getSellerQuery, variables: { id: currentSellerId } })
             const seller = res.data.getSeller
-            const bank = JSON.parse(seller?.bank)
-            const address = JSON.parse(seller?.address)
-            const images = JSON.parse(seller?.images)
+            const bank = JSON.parse(seller?.bank || "")
+            const address = JSON.parse(seller?.address || "")
+            const images = JSON.parse(seller?.images || "")
 
             setFormData({
                 business_name: seller?.name,
@@ -199,20 +199,26 @@ const CreateSeller = () => {
                 profileImage: seller?.image,
                 companyImages: images?.gallery,
                 awards: images?.certificates,
-                businessCertificates: JSON.parse(seller?.documents)
+                businessCertificates: JSON.parse(seller?.documents || "")
             })
-            setDocumnets(JSON.parse(seller?.documents))
+            setDocumnets(JSON.parse(seller?.documents || ""))
             setGallery(images?.gallery)
             setCertificates(images?.certificates)
             setProfileImg(seller?.image)
             setLoading(false)
         } catch (error) {
             console.log(error)
-        }
+        }finally{setLoading(false)}
     }
 
     useEffect(() => {
-         getSellerDetails()
+        if (typeof window !== 'undefined' && window.localStorage) {
+            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            setCurrentSeller(currentSeller)
+            getSellerDetails(currentSeller?.sellerId)
+          } else {
+            console.log("not avaialable");
+          }
     }, [])
 
     if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
