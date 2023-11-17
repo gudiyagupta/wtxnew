@@ -198,7 +198,7 @@ const Onboarding = () => {
                 },
             })
             toast.success("Profile updated successfully.")
-            window.location.href = "/app/dashboard"
+            window.location.href = "/login"
         } catch (err:any) {
             if(err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
                 toast.error("Invalid Phone Number")
