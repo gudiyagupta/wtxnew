@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
+import orderStatusData from '../../../../data/order_status.json';
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -109,26 +110,6 @@ const updateOrder = /* GraphQL */ `mutation UpdateOrder(
 }
 `;
 
-interface OrderStatusBadge {
-  [key: string]: {
-    name: string;
-    orderCSS: string;
-  };
-}
-
-const orderStatusBadge: OrderStatusBadge = {
-  OPEN: { name: "Open", orderCSS: "badge bg-light-warning text-dark" },
-  READY_FOR_PICKUP: { name: "Ready for Pick-up", orderCSS: "badge bg-gray-200 text-dark" },
-  IN_TRANSIT: { name: "In-transit", orderCSS: "badge bg-gray-200 text-dark" },
-  DELIVERED: { name: "Delivered", orderCSS: "badge bg-light-success text-dark" },
-  RETURN_REQUESTED: { name: "Return Requested", orderCSS: "badge bg-light-info text-dark" },
-  RETURN_ACCEPTED: { name: "Return Accepted", orderCSS: "badge bg-light-info text-dark" },
-  RETURN_REJECTED: { name: "Return Rejected", orderCSS: "badge bg-light-info text-dark" },
-  RETURNED: { name: "Returned", orderCSS: "badge bg-light-info text-dark" },
-  CLOSED: { name: "Closed", orderCSS: "badge bg-light-danger text-dark" },
-  CANCELLED: { name: "Cancelled", orderCSS: "badge bg-light-danger text-dark" }
-}
-
 export default function OrderDetails({ params }: any) {
   const { id } = params
   const [orderItems, setOrderItems] = useState([])
@@ -218,8 +199,9 @@ export default function OrderDetails({ params }: any) {
                     <div className="d-md-flex justify-content-between">
                       <div className="d-flex align-items-center mb-2 mb-md-0">
                         <h2 className="mb-0">Order ID: {orderDetails.orderId}</h2>
-                        {/* <span className="badge bg-light-warning text-dark-warning ms-2">{orderDetails.orderStatus}</span> */}
-                        <span className={`${orderStatusBadge[orderDetails?.orderStatus].orderCSS} ms-2`}>{orderStatusBadge[orderDetails?.orderStatus].name}</span>
+                        <span className={`${orderStatusData?.data?.find((data: any) => data?.orderStatus === orderDetails.orderStatus && data?.order_css)?.order_css} ms-2`}>
+                          {orderStatusData?.data?.find((data: any) => data?.orderStatus === orderDetails.orderStatus && data?.order_css)?.search_value}
+                        </span>
                       </div>
                       {/* select option */}
                       <div className="mb-2 mb-md-0">
@@ -366,7 +348,7 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="fw-semi-bold text-dark ">
                             {/* text */}
-                           <strong> ${orderCharges.total}</strong>
+                            <strong> ${orderCharges.total}</strong>
                           </td>
                         </tr>
                       </tbody>
