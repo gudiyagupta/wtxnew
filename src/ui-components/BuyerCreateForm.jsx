@@ -54,6 +54,7 @@ function ArrayField({
       inputFieldRef?.current?.focus();
     }
   }, [isEditing]);
+  
   const removeItem = async (removeIndex) => {
     const newItems = items.filter((value, index) => index !== removeIndex);
     await onChange(newItems);
