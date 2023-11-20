@@ -1,14 +1,14 @@
 'use client'
 
 import { GraphQLQuery } from '@aws-amplify/api';
-import { handleSearchCategories } from '@wtx/helper';
+// import { handleSearchCategories } from '@wtx/helper';
 import { API, Storage } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from "react";
 import toast from 'react-hot-toast';
 import AsyncSelect from 'react-select/async';
 import CreatableSelect from 'react-select/creatable';
-
+import { handleSearchCategories } from "../../../../../../libs/shared/utils/utils";
 
 const CreateProductLayout = () => {
   const {id} = useParams()
