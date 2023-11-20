@@ -19,7 +19,7 @@ const Onboarding = () => {
     const industries  = ["Fruits","Vegetables","Dry Ingredients"]
     const businesses = ["Sole Proprietorship","LLC", "Corporation"]
     const [spinner, showSpinner] = useState<boolean>(false)
-    const [loading, setLoading] = useState<boolean>(true)
+    const [loading, setLoading] = useState<boolean>(false)
     const [formData, setFormData] = useState<any>({
         business_name: "",
         business_email: '',
@@ -159,6 +159,7 @@ const Onboarding = () => {
                 image: profileImg || null,
                 profile: formData?.about_company,
                 documents: JSON.stringify(documents),
+                website: formData?.website,
                 images: JSON.stringify({ certificates, gallery }),
                 address: JSON.stringify({
                     address_line1: formData?.address?.address_line1,
@@ -261,6 +262,7 @@ const Onboarding = () => {
             setLoading(true)
             let res:any = await API.graphql({query : getSellerQuery,variables:{id :sellerId}})
             const data = res.data.getSeller
+            console.log(data)
             setProfileImg(data?.image)
             const address = JSON.parse(data?.address)
             const images = JSON.parse(data?.images)
