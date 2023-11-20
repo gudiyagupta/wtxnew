@@ -44,7 +44,7 @@ function CartPage() {
         if (user?.sub) {
             window.location.href = '/checkout';
         } else {
-            window.location.href = '/sign-in';
+            window.location.href = '/login';
         }
     };
 

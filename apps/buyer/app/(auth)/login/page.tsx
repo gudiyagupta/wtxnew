@@ -1,16 +1,16 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import SignInControl from './sign-in-control';
+import LoginControl from './login-control';
 
 export const metadata: Metadata = {
   title: `Sign In - ${PAGE_TITLE}`,
   description: '',
 };
 
-function SignIn() {
+const LoginPage = () => {
   return (
-    <SignInControl />
+    <LoginControl />
   );
 }
 
-export default SignIn;
+export default LoginPage;

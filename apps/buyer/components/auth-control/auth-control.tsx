@@ -1,13 +1,7 @@
 'use client';
 
-import { Amplify, Auth } from 'aws-amplify';
+import { Auth } from 'aws-amplify';
 import { useEffect, useState } from 'react';
-import awsExports from 'src/aws-exports';
-
-awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200';
-awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200';
-Amplify.configure(awsExports);
 
 function AuthControl() {
   const [currentUser, setCurrentUser] = useState<any>()
@@ -62,10 +56,10 @@ function AuthControl() {
           </div>
         </> : 
         <>   
-        <a className='btn btn-dark me-3' href='/sign-in'>
+        <a className='btn btn-dark me-3' href='/login'>
           Sign In
         </a>
-        <a className='btn btn-outline-dark' href='/sign-up'>
+        <a className='btn btn-outline-dark' href='/register'>
         Sign Up
       </a>
         </>

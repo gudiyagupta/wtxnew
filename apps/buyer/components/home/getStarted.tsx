@@ -26,7 +26,7 @@ const GetStarted = () => {
     <div className='container text-center p-8'>
       <h1> Ready to get started</h1>
       <p>Explore from millions of products from trusted suppliers by signing up today.</p>
-      <a href="/sign-up" className='btn btn-dark'>Sign up</a>
+      <a href="/register" className='btn btn-dark'>Sign up</a>
     </div>
   </div>}
    

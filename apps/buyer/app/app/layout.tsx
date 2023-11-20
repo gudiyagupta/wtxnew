@@ -1,8 +1,6 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import Logout from './Logout';
-
 
 // export async function getServerSideProps(context: any) {
 //   const { pathname } = context.req.url;
@@ -56,7 +54,6 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               <li className="nav-item">
                 <hr></hr>
               </li>
-              <Logout />
             </ul>
           </div>
       </aside>
