@@ -9,15 +9,20 @@ const SellerController = () => {
     const [user,setUser] = useState<any>({})
 
     useEffect(() => {
-        if (typeof window !== 'undefined' && window.localStorage) {
-            let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-            let allSellers = JSON.parse(window.localStorage.getItem("sellers") || '');
-            setSeller(currentSellerId)
-            setSellers(allSellers)
-        } else {
-            console.log("not avaialable");
+        try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+                let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
+                let allSellers = JSON.parse(window.localStorage.getItem("sellers") || '');
+                setSeller(currentSellerId)
+                setSellers(allSellers)
+            } else {
+                console.log("not avaialable");
+            }
+            getUserInfo()
+        } catch (error) {
+            window.location.href = "/"
+          console.log(error)
         }
-        getUserInfo()
     }, [])
 
     async function getUserInfo() {
@@ -32,6 +37,7 @@ const SellerController = () => {
             setUser(currentUser?.data?.getUser)
         } catch (error) {
             console.log(error)
+            window.location.href = "/"
         }
     }
 
