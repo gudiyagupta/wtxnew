@@ -24,7 +24,7 @@ const Onboarding = () => {
         business_name: "",
         business_email: '',
         business_phone: '',
-        website: "",
+        website: 'https://',
         bank_name: '',
         account_name: '',
         account_number: '',
@@ -159,7 +159,7 @@ const Onboarding = () => {
                 image: profileImg || null,
                 profile: formData?.about_company,
                 documents: JSON.stringify(documents),
-                website: formData?.website,
+                website: formData?.website ? "https://" +  formData?.website : null,
                 images: JSON.stringify({ certificates, gallery }),
                 address: JSON.stringify({
                     address_line1: formData?.address?.address_line1,
@@ -262,7 +262,7 @@ const Onboarding = () => {
             setLoading(true)
             let res:any = await API.graphql({query : getSellerQuery,variables:{id :sellerId}})
             const data = res.data.getSeller
-            console.log(data)
+
             setProfileImg(data?.image)
             const address = JSON.parse(data?.address)
             const images = JSON.parse(data?.images)
@@ -365,7 +365,7 @@ const Onboarding = () => {
                                         <div className='form-group text-dark mb-3'>
                                         <label>Website </label>
                                             <div className='input-group'>
-                                                <input className='form-control' onChange={(e) => handleChange(e, 'website')} placeholder='Website' value={formData?.website} />
+                                                <input className='form-control' onChange={(e) => handleChange(e, 'website')} placeholder='Website e.g. www.wtx.com' value={formData?.website} />
                                             </div>
                                         </div>
 
