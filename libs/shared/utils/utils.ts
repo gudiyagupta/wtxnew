@@ -5,16 +5,8 @@ export const filterCategories = async (inputValue: any) => {
     if (inputValue.length !== 0) {
         filter = {
             or: [
-                {
-                    name: {
-                        wildcard: "*" + inputValue + "*",
-                    },
-                },
-                {
-                    name: {
-                        matchPhrasePrefix: inputValue,
-                    },
-                },
+                {name: {wildcard: "*" + inputValue + "*",},},
+                {name: {matchPhrasePrefix: inputValue,},},
             ],
         };
     }
