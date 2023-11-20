@@ -2,8 +2,9 @@
 import { LoadScript } from '@react-google-maps/api'
 import { Spinner } from '@wtx/shared/ui'
 import { API, Amplify, Auth, Storage } from 'aws-amplify'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Toaster, toast } from 'react-hot-toast'
+import { toast } from 'react-hot-toast'
 import PhoneInput from "react-phone-input-2"
 import "react-phone-input-2/lib/style.css"
 import PlacesAutocomplete, { geocodeByPlaceId } from 'react-places-autocomplete'
@@ -11,11 +12,14 @@ import awsExports from 'src/aws-exports'
 
 const Onboarding = () => {
     Amplify.configure(awsExports);
+    const path = usePathname()
+    const edit = path?.includes("edit")
+
     const certificateNames = ["Trade Certificate","FSSAI Certificate","Agriculture Certificate"]
     const industries  = ["Fruits","Vegetables","Dry Ingredients"]
     const businesses = ["Sole Proprietorship","LLC", "Corporation"]
     const [spinner, showSpinner] = useState<boolean>(false)
-    const [loading, setLoading] = useState<boolean>(true)
+    const [loading, setLoading] = useState<boolean>(false)
     const [formData, setFormData] = useState<any>({
         business_name: "",
         business_email: '',
@@ -148,65 +152,78 @@ const Onboarding = () => {
     const handleSubmit = async () => {
         showSpinner(true)
         try {
-            let res = await API.graphql<any>({
-                query: createSeller,
-                variables: {
-                    input: {
-                        name: formData?.business_name,
-                        email: formData?.business_email,
-                        phone: formData?.business_phone || null,
-                        image: profileImg || null,
-                        profile: formData?.about_company,
-                        documents:JSON.stringify(documents),
-                        images: JSON.stringify({ certificates, gallery }),
-                        address: JSON.stringify({
-                            address_line1: formData?.address?.address_line1,
-                            address_line2:formData?.address?.address_line2,
-                            state: formData?.address?.state,
-                            city: formData?.address?.city,
-                            postal_code: formData?.address?.zip_code,
-                            country: formData?.address?.country,
-                            latitude: formData?.address?.lat,
-                            longitude: formData?.address?.long
-                        }),
-                        bank: JSON.stringify({
-                            bank_name: formData?.bank_name,
-                            account_name: formData?.account_name,
-                            account_number: formData?.account_number,
-                            routing_number: formData?.routing_number
-                        })
-                    }
-                }
-            })
-            let userData:any = await API.graphql({
-                query: createUser,
-                variables: {
-                  input: {
-                    id: cognitoData?.sub,
-                    name: formData?.contact_name,
-                    email: cognitoData?.email,
-                  },
-                },
-            })
-
-            await API.graphql({
-                query: createSellerUser,
-                variables: {
-                    input: {
-                    sellerId: res?.data?.createSeller?.id,
-                    userId: userData?.data?.createUser?.id,
-                    role: "OWNER",
+            let input:any = {
+                name: formData?.business_name,
+                email: formData?.business_email,
+                phone: formData?.business_phone?.length > 9 ? formData?.business_phone : null,
+                image: profileImg || null,
+                profile: formData?.about_company,
+                documents: JSON.stringify(documents),
+                website: formData?.website,
+                images: JSON.stringify({ certificates, gallery }),
+                address: JSON.stringify({
+                    address_line1: formData?.address?.address_line1,
+                    address_line2: formData?.address?.address_line2,
+                    state: formData?.address?.state,
+                    city: formData?.address?.city,
+                    postal_code: formData?.address?.zip_code,
+                    country: formData?.address?.country,
+                    latitude: formData?.address?.lat,
+                    longitude: formData?.address?.long
+                }),
+                bank: JSON.stringify({
+                    bank_name: formData?.bank_name,
+                    account_name: formData?.account_name,
+                    account_number: formData?.account_number,
+                    routing_number: formData?.routing_number
+                })
+            }
+            // if it is onboarding page
+            if (!edit) {
+                let res = await API.graphql<any>({
+                    query: createSeller,
+                    variables: {input}
+                })
+                let userData: any = await API.graphql({
+                    query: createUser,
+                    variables: {
+                        input: {
+                            id: cognitoData?.sub,
+                            name: formData?.contact_name,
+                            email: cognitoData?.email,
+                        },
                     },
-                },
-            })
+                })
+
+                await API.graphql({
+                    query: createSellerUser,
+                    variables: {
+                        input: {
+                            sellerId: res?.data?.createSeller?.id,
+                            userId: userData?.data?.createUser?.id,
+                            role: "OWNER",
+                        },
+                    },
+                })
+                window.location.href = "/sso"
+            }else { 
+                //if it is update seller page
+                let seller = JSON.parse(window.localStorage.getItem("seller") || '');
+                if(seller?.sellerId){
+                    input = {...input,id : seller?.sellerId}
+                    await API.graphql({query : updateSeller,variables:{input}})
+                }else{
+                    toast.error("Seller not found.")
+                }
+                window.location.href = "/app/seller-profile"
+            }
             toast.success("Profile updated successfully.")
-            window.location.href = "/sso"
         } catch (err:any) {
-            // if(err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
-            //     toast.error("Invalid Phone Number")
-            // }else {
+            if(err?.errors && err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
+                toast.error("Invalid Phone Number !")
+            }else {
                 toast.error("Failed to update seller profile.")
-            // }
+            }
             console.log(err)
         } finally { showSpinner(false) }
     }
@@ -240,17 +257,56 @@ const Onboarding = () => {
         }
     };
 
+    const getUser = async (sellerId:String) => {
+        try {
+            setLoading(true)
+            let res:any = await API.graphql({query : getSellerQuery,variables:{id :sellerId}})
+            const data = res.data.getSeller
+            console.log(data)
+            setProfileImg(data?.image)
+            const address = JSON.parse(data?.address)
+            const images = JSON.parse(data?.images)
+            const bank = JSON.parse(data?.bank)
+            setGallery(images?.gallery)
+            setCertificates(images?.certificates)
+            setDocuments(JSON.parse(data?.documents))
+            setFormData({
+                business_name: data?.name,
+                business_email: data?.email,
+                business_phone: data?.phone,
+                website: data?.website,
+                bank_name: bank?.bank_name,
+                account_name: bank?.account_name,
+                account_number: bank?.account_number,
+                routing_number: bank?.routing_number,
+                address: {
+                    address_line1: address?.address_line1,
+                    address_line2: address?.address_line2,
+                    state: address?.state,
+                    city: address?.city,
+                    country:address?.country,
+                    zip_code: address?.postal_code,
+                    lat: address?.latitude,
+                    long: address?.longitude,
+                },
+                about_company: data?.profile,
+            })
+        } catch (error) {
+            console.log(error)
+        }finally{setLoading(false)}
+    }
 
     useEffect(() => {
         Auth.currentAuthenticatedUser().then((res:any)=>{
             setFormData((prev:any)=>({...prev,business_email : res.attributes.email}))
             setCognitoData(res?.attributes)
             let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-            // if(currentSeller) window.location.href = '/'
+            if(edit && currentSeller?.sellerId){
+                getUser(currentSeller?.sellerId)
+            }
         }).catch(e=>{
             console.log(e)
-            // window.location.href = "/login"
-        }).finally(()=>setLoading(false))
+        })
     }, [])
 
     if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -261,10 +317,13 @@ const Onboarding = () => {
 
     return (
         <section className='row my-5'>
-            <div className='col-md-6 mx-auto'>
+            <div className={`${edit ? "col-md-8" :"col-md-6"} mx-auto`}>
+               {edit && <h2>Edit Seller Profile</h2>} 
                 <div>
                     <div>
+                        {!edit && 
                         <h5 className='text-center'>Tell us a little about your business to get connected with the right supporting team</h5>
+                        }
                         <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }}>
                             <div className='form-group mt-3'>
                                 <div>
@@ -291,10 +350,12 @@ const Onboarding = () => {
                                             <label className='text-dark'>Business Name <span className='text-danger'>*</span></label>
                                             <input type='text' required className='form-control' value={formData?.business_name} onChange={(e) => handleChange(e, 'business_name')} placeholder='Business Name' />
                                         </div>
-                                        <div className='form-group mb-3'>
-                                            <label className='text-dark'>Contact Name <span className='text-danger'>*</span></label>
-                                            <input type='text' required className='form-control' value={formData?.contact_name} onChange={(e) => handleChange(e, 'contact_name')} placeholder='Contact Name' />
-                                        </div>
+                                        {!edit && (
+                                            <div className='form-group mb-3'>
+                                                <label className='text-dark'>Contact Name <span className='text-danger'>*</span></label>
+                                                <input type='text' required className='form-control' value={formData?.contact_name} onChange={(e) => handleChange(e, 'contact_name')} placeholder='Contact Name' />
+                                            </div>
+                                        )}
 
                                         <div className='form-group text-dark mb-3'>
                                             <label>Business Email</label>
@@ -427,7 +488,7 @@ const Onboarding = () => {
                                         <label className='text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
                                             {documents?.map((item: any, index: any) =>
                                                 <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
-                                                    <select className="form-select" aria-label="Certificate" required onChange={(e:any)=>{
+                                                    <select className="form-select" aria-label="Certificate" value={item?.documentName} required onChange={(e:any)=>{
                                                             let temp = structuredClone(documents)
                                                             temp[index].documentName = e.target.value
                                                             setDocuments(temp)
@@ -483,7 +544,7 @@ const Onboarding = () => {
                                                             </div>
                                                         ))}
                                                         {index !== 0 && (
-                                                            <i className="bi bi-trash-fill ms-auto text-danger fs-3 cursor-pointer" onClick={() => {
+                                                            <i className="bi bi-trash-fill ms-auto text-danger cursor-pointer" onClick={() => {
                                                                 let temp = structuredClone(documents)
                                                                 temp = temp.filter((x: any) => x.id !== item.id)
                                                                 setDocuments(temp)
@@ -546,12 +607,20 @@ const Onboarding = () => {
                                                 />
                                                 {certificates?.map((item: any, index: any) => (
                                                     <div key={index} className='mx-2 position-relative'>
-                                                        <div className='d-flex gap-2' >
-                                                            <a href={item?.url} target='_blank'>
-                                                                <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                            </a>
-                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id}  onClick={() => handleRemoveImage(item?.url, setCertificates)}></i>
-                                                        </div>
+                                                        {item?.type === "image" ?
+                                                            <div className='d-flex gap-2' >
+                                                                <a href={item?.url} target='_blank'>
+                                                                    <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                                                                </a>
+                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => handleRemoveImage(item?.url, setCertificates)}></i>
+                                                            </div> :
+                                                            <div className='d-flex gap-2' >
+                                                                <a href={item?.url} target='_blank'>
+                                                                    <img alt='product_image' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
+                                                                </a>
+                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => handleRemoveImage(item?.url, setCertificates)}></i>
+                                                            </div>
+                                                        }
                                                     </div>
                                                 ))}
                                               
@@ -582,12 +651,14 @@ const Onboarding = () => {
                                     </div>
                                     <div className='mt-3'>
                                         <Spinner show={spinner}>
-                                            <button className='btn btn-dark w-100' type='submit'>Create Account</button>
+                                            <button className='btn btn-dark w-100' type='submit'>{edit ? "Update": "Create Account"}</button>
                                         </Spinner>
                                     </div>
+                                    {!edit && 
                                     <div className='text-center mt-4'>
                                         <input type="checkbox" required /> I agree with <u>Terms & Conditions</u>
                                     </div>
+                                    }
                                 </div>
                             </div>
                         </form>
@@ -601,7 +672,7 @@ const Onboarding = () => {
 export default Onboarding;
 
 
-export const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
+const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
     getSeller(id: $id) {
       id
       name
@@ -624,7 +695,7 @@ export const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
     }
   }`
 
-export const createSeller = /* GraphQL */ `mutation CreateSeller(
+const createSeller = /* GraphQL */ `mutation CreateSeller(
     $input: CreateSellerInput!
   ) {
     createSeller(input: $input) {
@@ -632,7 +703,7 @@ export const createSeller = /* GraphQL */ `mutation CreateSeller(
     }
   }
   `
-  export const createUser = /* GraphQL */ `mutation CreateUser(
+const createUser = /* GraphQL */ `mutation CreateUser(
     $input: CreateUserInput!
   ) {
     createUser(input: $input) {
@@ -640,7 +711,7 @@ export const createSeller = /* GraphQL */ `mutation CreateSeller(
     }
   }
   `
-  export const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
+const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
     $input: CreateSellerUserInput!
   ) {
     createSellerUser(input: $input) {
@@ -648,3 +719,12 @@ export const createSeller = /* GraphQL */ `mutation CreateSeller(
     }
   }
   ` 
+  const updateSeller = /* GraphQL */ `mutation UpdateSeller(
+    $input: UpdateSellerInput!
+    $condition: ModelSellerConditionInput
+  ) {
+    updateSeller(input: $input, condition: $condition) {
+      id
+    }
+  }
+  `

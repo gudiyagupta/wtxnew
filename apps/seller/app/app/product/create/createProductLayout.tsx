@@ -73,13 +73,11 @@ const CreateProductLayout = () => {
       name: "Manufactured Date",
       value: "",
       type: "date",
-      required: true,
     },
     {
       name: "Expiry Date",
       value: "",
       type: "date",
-      required: true,
     },
     {
       name: "SKU",
@@ -141,12 +139,6 @@ const CreateProductLayout = () => {
     price: "",
     discountPrice: "",
   }])
-
-
-
-  useEffect(() => {
-    handleGetCategory()
-  }, [])
 
 
   const handleGetCategory = async () => {
@@ -257,11 +249,6 @@ const CreateProductLayout = () => {
     }finally{setSubmit(false)}
   }
 
-  const removeImageVideos = (id: any) => {
-    const filter = formData.imageVideos?.filter((item: any) => item !== id)
-    setFormData((prev:any) => ({ ...prev, imageVideos: filter }))
-  }
-
   const removeCertificate = (id: any) => {
     const filter = formData.certificates?.filter((item: any) => item !== id)
     setFormData((prev:any) => ({ ...prev, certificates: filter }))
@@ -346,6 +333,12 @@ const CreateProductLayout = () => {
      }
     }, [formData?.category])
 
+    
+    useEffect(() => {
+      handleGetCategory()
+    }, [])
+
+
   if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
     <div className="spinner-border primary" role="status">
     </div>
@@ -417,21 +410,27 @@ const CreateProductLayout = () => {
             <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
               {medias?.map((item: any, index: any) => (
                 (item?.type === 'image') ?
-                  <div key={index} className='mx-2 position-relative '>
-                    <div className='d-flex gap-2' >
+                  <div key={index} className='position-relative '>
                       <a href={item?.url} target='_blank'>
                         <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                       </a>
-                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => removeImageVideos(item)}></i>
-                    </div>
+                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => {
+                        let temp = structuredClone(medias)
+                        setMedias(temp.filter((x:any) => x?.url !== item?.url))
+                      }}></i>
                   </div>
                   :
-                  <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
-                    <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
-                      <source src={item?.url} type='video/mp4' />
-                    </video>
-                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => removeImageVideos(item)}></i>
-                  </a>
+                  <div key={index} className='position-relative'>
+                    <a href={item?.url} target='_blank' key={index}>
+                      <video autoPlay muted loop className='d-block ' style={{ width: '160px', height: '100px' }}>
+                        <source src={item?.url} type='video/mp4' />
+                      </video>
+                    </a>
+                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => {
+                      let temp = structuredClone(medias)
+                      setMedias(temp.filter((x: any) => x?.url !== item?.url))
+                    }}></i>
+                  </div>
               ))}
           </div>
           <div className="col-lg-12">
@@ -450,14 +449,14 @@ const CreateProductLayout = () => {
                 {attributes?.map((item: any, index: any) => (
                   <div className="col-lg-6" key={index}>
                     <div className="form-group pb-3">
-                      <label className="form-label">{item?.name}  {item?.required && <span className="text-danger">*</span>}  </label>
-                      {item?.type === "date" ? <input className="form-control" required type="date" name="manufacturedDate" value={item.value}
+                      <label className="form-label">{item?.name}  {item?.type==="date" && <span className="text-danger">*</span>}  </label>
+                      {item?.type === "date" ? <input className="form-control" required type="date" value={item.value}
                         onChange={(e) => {
                           let temp = [...attributes];
                           temp[index].value = e.target.value;
                           setAttributes(temp);
                         }}
-                      /> : <input className="form-control" required={item?.required} placeholder ={item?.name} type="text" name="brand" value={item?.value}
+                      /> : <input className="form-control" placeholder ={item?.name} type="text" value={item?.value}
                         onChange={(e) => {
                           let temp = [...attributes];
                           temp[index].value = e.target.value;
