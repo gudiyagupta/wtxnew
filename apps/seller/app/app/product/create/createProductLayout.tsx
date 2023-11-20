@@ -266,16 +266,8 @@ const CreateProductLayout = () => {
       filter = {
         productCategoryId : {eq  : formData?.category?.value},
         or: [
-          {
-            name: {
-              wildcard: "*" + inputValue + "*",
-            },
-          },
-          {
-            name: {
-              matchPhrasePrefix: inputValue,
-            },
-          },
+          {name: {wildcard: "*" + inputValue + "*",},},
+          {name: {matchPhrasePrefix: inputValue,},},
         ],
       }; 
     let res: any = await API.graphql({
