@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react';
-import { useGlobalContext } from '../../Context/store';
-import { API } from 'aws-amplify';
+import { API, Auth } from 'aws-amplify';
 import { GraphQLQuery, graphqlOperation } from '@aws-amplify/api';
 import LocationSearch from './LocationSearch';
 import toast, { Toaster } from 'react-hot-toast';
@@ -309,25 +308,60 @@ const stripePromise = loadStripe('pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHK
 
 const CheckoutPage = () => {
     const [loading, setLoading] = useState(false);
-    const { user } = useGlobalContext();
     const [buyerUserId, setBuyerUserId] = useState<string | undefined>(undefined);
     const [buyerAddress, setBuyerAddress] = useState<any>([]);
     const [deliveryAddress, setDeliveryAddress] = useState(initialState);
     const [selectedAddress, setSelectedAddress] = useState<any>(null);
-    const { cartItems, handleIncrement, handleDecrement } = useGlobalContext();
+    const [cartItems, setCartItems] = useState<any[]>([]);
     const [method, setMethod] = useState<any>();
     const [stripeSecret, setStripeSecret] = useState<any>('');
     const [processLoading, setProcessLoading] = useState(false);
     const [buyerCartItemsId, setBuyerCartItemsId] = useState<any>(null);
     const [show, setShow] = useState(false);
-    
-      
-    
-    
+    const [user, setUser] = useState<any>(null);
+    const [edit, setEdit] = useState<any>({})
+
+
+    useEffect(() => {
+        handleGetUser();
+    }, []);
+
+    const handleGetUser = async () => {
+        try {
+            const currentUser = await Auth.currentAuthenticatedUser();
+            setUser(currentUser?.attributes);
+        } catch (error) {
+            console.error("Error fetching user: ", error);
+        }
+    };
+
+
+    useEffect(() => {
+        const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+        setCartItems(existingCartItems);
+    }, []);
+
+    const handleIncrement = (index: number) => {
+        const updatedCartItems = [...cartItems];
+        updatedCartItems[index].quantity += 1;
+        localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
+        setCartItems(updatedCartItems);
+    };
+
+    const handleDecrement = (index: number) => {
+        const updatedCartItems = [...cartItems];
+        if (updatedCartItems[index].quantity > 1) {
+            updatedCartItems[index].quantity -= 1;
+        } else {
+            updatedCartItems.splice(index, 1);
+        }
+        localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
+        setCartItems(updatedCartItems);
+    };
+
 
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
-
 
     const areObjectsEqual = (obj1: any, obj2: any) => {
         if (obj1 === null || obj2 === null || typeof obj1 !== 'object' || typeof obj2 !== 'object') {
@@ -355,12 +389,12 @@ const CheckoutPage = () => {
 
     const addressData = JSON.parse(buyerAddress?.address || '[]');
 
+
     useEffect(() => {
         if (user?.sub) {
             handleFetchBuyerUser();
         }
     }, [user?.sub]);
-
 
     useEffect(() => {
         if (buyerUserId) {
@@ -430,12 +464,24 @@ const CheckoutPage = () => {
                 });
                 const existingAddresses = response?.data?.getBuyer?.address || '[]';
                 const existingAddressArray = JSON.parse(existingAddresses);
-                existingAddressArray.push(deliveryAddress);
-                await API.graphql({
-                    query: updateBuyer,
-                    variables: { input: { address: JSON.stringify(existingAddressArray), id: buyerUserId } },
-                });
-                toast.success("Address added")
+                if (!edit?.edit) {
+                    existingAddressArray.push(deliveryAddress);
+                    await API.graphql({
+                        query: updateBuyer,
+                        variables: { input: { address: JSON.stringify(existingAddressArray), id: buyerUserId } },
+                    });
+                    toast.success("Address added")
+                } else {
+                    let temp = [...existingAddressArray];
+                    temp[edit?.index] = deliveryAddress;
+                    let finalAddress = temp;
+                    await API.graphql({
+                        query: updateBuyer,
+                        variables: { input: { address: JSON.stringify(finalAddress), id: buyerUserId } },
+                    });
+                    toast.success("Address added")
+                    setEdit(false)
+                }
             } else {
                 console.error("buyerUserId is null or undefined");
             }
@@ -490,8 +536,8 @@ const CheckoutPage = () => {
         setProcessLoading(true)
         try {
             const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub }));
-            const stripeResponse = JSON.parse(response?.data?.processCart);  
-            localStorage.setItem("clientSecret", JSON.stringify(stripeResponse?.body?.clientSecret))        
+            const stripeResponse = JSON.parse(response?.data?.processCart);
+            localStorage.setItem("clientSecret", JSON.stringify(stripeResponse?.body?.clientSecret))
             setStripeSecret(stripeResponse?.body);
             setProcessLoading(false)
         } catch (error) {
@@ -532,13 +578,18 @@ const CheckoutPage = () => {
                     query: cartOperation,
                     variables: { input: data }
                 });
-
                 await ProcessCartCheckout();
             } catch (error) {
                 console.log(error);
             }
         }
-    };        
+    };
+
+    const handleEditAddress = (address: any, index: number) => {
+        setDeliveryAddress(address)
+        setEdit({ edit: true, index: index })
+        setShow(true)
+    }
 
     return (
         <>
@@ -567,12 +618,15 @@ const CheckoutPage = () => {
                             <div className="mt-5">
                                 <div className="row">
                                     {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
+
+
+
                                         return (
                                             <div className={`col-lg-6 col-12 mb-4`} key={index}>
                                                 <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
                                                     <div className="form-check mb-4">
                                                         <input className="form-check-input" type="radio" name="flexRadioDefault" id={`addressRadio${index}`}
-                                                            onChange={() => handleSelectAddress(item)} checked={selectedAddress === item} />
+                                                            onChange={() => handleSelectAddress(item)} checked={selectedAddress?.label === item?.label} />
                                                         <label className="form-check-label text-dark" htmlFor="homeRadio">
                                                             {item?.label}
                                                         </label>
@@ -585,9 +639,11 @@ const CheckoutPage = () => {
                                                         <b>postal code:</b> {item?.postal_code}<br />
                                                     </address>
 
-                                                    <div className="text-end">
+                                                    <div className="d-flex justify-content-between">
+                                                        <button className='btn btn-dark' onClick={() => handleEditAddress(item, index)}>Edit</button>
                                                         <button className="btn btn-dark" style={{ width: 'fit-content' }} onClick={() => handleDeleteAddress(index)}>Delete</button>
                                                     </div>
+
                                                 </div>
                                             </div>
                                         )
@@ -602,7 +658,7 @@ const CheckoutPage = () => {
                                 <form onSubmit={handleSubmit}>
                                     <Modal.Header closeButton>
                                         <Modal.Title>
-                                            <h5 className="modal-title" id="exampleModalCenterTitle">Add Delivery Address</h5>
+                                            <h5 className="modal-title" id="exampleModalCenterTitle"> {!edit ? 'Add Delivery Address' : 'Edit Delivery Address'}</h5>
                                         </Modal.Title>
                                     </Modal.Header>
                                     <Modal.Body>
@@ -709,6 +765,7 @@ const CheckoutPage = () => {
                                                                 type="number"
                                                                 value={cart.quantity}
                                                                 readOnly
+                                                                style={{ width: '34px' }}
                                                             />
                                                             <input
                                                                 className="button-plus btn btn-sm"
@@ -721,8 +778,8 @@ const CheckoutPage = () => {
                                                     <div className="col-3 text-lg-end text-start text-md-end col-md-3">
                                                         <span className="fw-bold">
                                                             {/* {`(${cart?.unitPrice} * ${cart?.quantity}) =`} */}
-                                                             ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}
-                                                            </span>
+                                                            ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </li>

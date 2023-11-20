@@ -40,13 +40,13 @@ function AuthControl() {
           </button>
           <div className='btn-hover-box-dropdown p-5'>
             <div>
-              <a href='/orders'>
+              <a href='/app/orders'>
                 <p className='text-primary'>My Orders</p>
               </a>
               <a href='/'>
                 <p className='text-primary'> Messages</p>
               </a>
-              <a href='/profile'>
+              <a href='/app/profile'>
                 <p className='text-primary'> Account</p>
               </a>
               <a onClick={() => handleLogout()}>

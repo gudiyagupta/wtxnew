@@ -1,3 +1,4 @@
+import { LoadScript } from '@react-google-maps/api';
 import React, { useEffect, useState } from 'react';
 import PlacesAutocomplete, { geocodeByPlaceId, } from 'react-places-autocomplete';
 
@@ -56,8 +57,8 @@ function LocationSearch(props: LocationSearchProps) {
 
     return (
         <div>
+            <LoadScript googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={["places"]}>
             <PlacesAutocomplete value={input} onSelect={handleSelect}
-
                 onChange={(newValue) => setInput(newValue)}>
                 {({ getInputProps, suggestions, getSuggestionItemProps }) => (
                     <div className='search-input-container col-12 p-0'>
@@ -75,6 +76,7 @@ function LocationSearch(props: LocationSearchProps) {
                     </div>
                 )}
             </PlacesAutocomplete>
+            </LoadScript>
         </div>
     );
 };

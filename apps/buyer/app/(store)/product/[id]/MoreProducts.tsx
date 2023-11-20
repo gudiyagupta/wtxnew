@@ -89,13 +89,9 @@ const productsBySellerId = /* GraphQL */ `query ProductsBySellerId(
   
 
 const MoreProducts = (props: ProductCategory) => {
-
-    console.log(props, "props");
     
 
     const [products, setProducts] = useState<Product[]>([]);
-
-    console.log(products, "products");
     
 
     useEffect(() =>{

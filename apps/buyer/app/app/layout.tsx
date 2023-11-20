@@ -13,6 +13,7 @@ import { usePathname } from 'next/navigation';
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
+console.log(pathname, "pathname");
 
 
   return (
@@ -22,7 +23,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           <div className="d-flex flex-column gap-2 mt-8">
             <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/orders' ? 'active' : ''} cursor-pointer`} href='/orders'>
+                <a className={`nav-link ${pathname === '/app/orders' ? 'active' : ''} cursor-pointer`} href='/app/orders'>
                   <i className="feather-icon icon-bell me-2"></i> My Orders
                 </a>
               </li>
@@ -32,22 +33,22 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
                 </a>
               </li> */}
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/personal-profile' ? 'active' : ''} cursor-pointer`} href='/personal-profile'>
+                <a className={`nav-link ${pathname === '/app/personal-profile' ? 'active' : ''} cursor-pointer`} href='/app/personal-profile'>
                   <i className="feather-icon icon-settings me-2"></i>My Profile
                 </a>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/setting' ? 'active' : ''} cursor-pointer`} href='/setting'>
+                <a className={`nav-link ${pathname === '/app/setting' ? 'active' : ''} cursor-pointer`} href='/app/setting'>
                   <i className="feather-icon icon-credit-card me-2"></i>Reset Settings
                 </a>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/address' ? 'active' : ''} cursor-pointer`} href='/address'>
+                <a className={`nav-link ${pathname === '/app/address' ? 'active' : ''} cursor-pointer`} href='/app/address'>
                   <i className="feather-icon icon-map-pin me-2"></i>Address
                 </a>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/notification' ? 'active' : ''} cursor-pointer`} href='/notification'>
+                <a className={`nav-link ${pathname === '/app/notification' ? 'active' : ''} cursor-pointer`} href='/app/notification'>
                   <i className="feather-icon icon-bell me-2"></i>Notification
                 </a>
               </li>
