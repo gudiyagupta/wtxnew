@@ -5,57 +5,24 @@ import { API, Storage } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from "react";
 import toast from 'react-hot-toast';
+import AsyncSelect from 'react-select/async';
 import CreatableSelect from 'react-select/creatable';
-interface categoriesProps {
-  searchProductCategories: {
-    items: any
-  }
-}
+import { handleSearchCategories } from "../../../../../../libs/shared/utils/utils";
 
-interface subCategoriesProps {
-  searchProductSubCategories: {
-    items: any
-  }
-}
-
-interface createProductProps {
-  searchProductCategories: {
-    category: any,
-    subcategory: any,
-    productName: any,
-    productImage: any,
-    imageVideos: any,
-    description: any,
-    keySpecification: any,
-    keywords: any,
-    unitType: any,
-    availableQuantity: any,
-    saleType: any,
-    taxExempt: any,
-    actualPrice: any,
-    discountedPrice: any,
-    certificates: any,
-    dispatchTime: any
-  }
-}
 
 const CreateProductLayout = () => {
   const {id} = useParams()
   const [loading,setLoading] = useState(id ? true : false)
   const [submit,setSubmit]  = useState(false)
-  const [category, setCategory] = useState<any>([])
-  const [subCategory, setSubCategory] = useState<any>([])
-  const [tempSubCategory, setTempSubCategory] = useState<any>([])
   const [currentSellerId, setCurrentSellerId] = useState(null)
 
   const [formData, setFormData] = useState<any>({
-    category: '',
-    subcategory: '',
+    category: {},
+    subcategory: {},
     productName: '',
     productImage: '',
     imageVideos: [],
     description: '',
-    keySpecification: '',
     unitType: '',
     availableQuantity: '',
     saleType: 'saleByQuantity',
@@ -141,22 +108,6 @@ const CreateProductLayout = () => {
   }])
 
 
-  const handleGetCategory = async () => {
-    try {
-      const categories = await API.graphql<GraphQLQuery<categoriesProps>>({
-        query: searchProductCategories,
-      })
-      const subCategories = await API.graphql<GraphQLQuery<subCategoriesProps>>({
-        query: searchProductSubCategories,
-      })
-      setCategory(categories?.data?.searchProductCategories?.items)
-      setSubCategory(subCategories?.data?.searchProductSubCategories?.items)
-      setTempSubCategory(subCategories?.data?.searchProductSubCategories?.items) 
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
   const selectColor = (theme:any) => ({
     ...theme,
     colors: {
@@ -217,36 +168,36 @@ const CreateProductLayout = () => {
         image: formData?.productImage,
         images: JSON.stringify(medias),
         keywords:keywords?.map((item:any)=>item.value),
-        listPrice: Number(formData?.actualPrice),
+        listPrice:  formData?.saleType === "saleByQuantity" ? Number(formData?.discountedPrice) : Number(tierPrice.at(-1).discountPrice),
         name: formData?.productName,
-        productCategoryId: formData?.category,
-        productSubCategoryId: formData?.subcategory,
+        productCategoryId: formData?.category?.value,
+        productSubCategoryId: formData?.subcategory?.value,
         sellerId: currentSellerId,
         taxExempt: formData?.taxExempt === 'no' ? false : true,
-        unitPrice: Number(formData?.discountedPrice),
+        unitPrice: formData?.saleType === "saleByQuantity" ? Number(formData?.actualPrice) : Number(tierPrice.at(-1).price),
         unitType: formData?.unitType,
-        tierPrice: JSON.stringify(tierPrice),
+        tierPrice: formData?.saleType === "saleByQuantity" ? null : JSON.stringify(tierPrice),
         stock:formData?.availableQuantity,
         leadTime:formData?.dispatchTime
       }
-
       if(id) input = {...input,id:id}
-
-      const product = await API.graphql<GraphQLQuery<createProductProps>>({
+      await API.graphql<GraphQLQuery<any>>({
         query: id ? updateProduct : createProduct,
         variables: {
           input: input
         }
       })
 
-      if (product) {
-        window.location.href = "/app/product"
-      }
+      window.location.href = "/app/product"
+      toast.success(`Product ${id ? "updated" : "added"} successfully.`)
+
     } catch (error) {
       toast.dismiss(toastId)
       toast.error("Something went wrong !")
       console.log(error)
-    }finally{setSubmit(false)}
+    }finally{{
+      toast.dismiss(toastId)
+      setSubmit(false)}}
   }
 
   const removeCertificate = (id: any) => {
@@ -277,13 +228,12 @@ const CreateProductLayout = () => {
       let res :any = await API.graphql({query : getProduct ,variables : {id }})
       const data:any = res.data.getProduct
       setFormData({
-        category: data?.productCategoryId,
-        subcategory: data?.productSubCategoryId,
+        category: {label : data?.productCategory?.name, value : data?.productCategoryId},
+        subcategory: {label : data?.productSubCategory?.name , value:data?.productSubCategoryId},
         productName: data?.name,
         productImage: data?.image,
         imageVideos: data?.images ? JSON.parse(data?.images) : [],
         description: data?.description,
-        keySpecification: "",
         unitType: data?.unitType,
         availableQuantity: data?.stock,
         saleType: data?.unitPrice === 0 ? "saleByBulk" : "saleByQuantity",
@@ -310,33 +260,54 @@ const CreateProductLayout = () => {
       console.log(error)
     }finally{setLoading(false)}
   }
+
+  const filterSubCategories = async (inputValue: any) => {
+    let filter: any;
+      filter = {
+        productCategoryId : {eq  : formData?.category?.value},
+        or: [
+          {
+            name: {
+              wildcard: "*" + inputValue + "*",
+            },
+          },
+          {
+            name: {
+              matchPhrasePrefix: inputValue,
+            },
+          },
+        ],
+      }; 
+    let res: any = await API.graphql({
+      query: searchProductSubCategories,
+      variables: {
+        filter: filter,
+      },
+    });
+    let values = res.data.searchProductSubCategories.items.map((item: any) => {
+      return { label: item.name, value: item.id };
+    });
+    return values;
+  };
+
+  const handleSearchSubCategories: any = (inputValue: any) =>
+    new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(filterSubCategories(inputValue));
+      }, 1000);
+  });
+
  
   useEffect(() => {
-      let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-      setCurrentSellerId(currentSeller.sellerId)
-    }, []);
+    let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+    setCurrentSellerId(currentSeller.sellerId)
+  }, []);
 
-    useEffect(() => {
-     if(id){
+  useEffect(() => {
+    if (id) {
       getProductData()
-     }
-    }, [id])
-
-    useEffect(() => {
-     if(formData?.category){
-      let temp = [...tempSubCategory]
-      temp = temp.filter((item:any) => item?.productCategory?.id.toLowerCase() === formData?.category.toLowerCase())
-      setSubCategory(temp)
-     }else{
-      setSubCategory(tempSubCategory) 
-
-     }
-    }, [formData?.category])
-
-    
-    useEffect(() => {
-      handleGetCategory()
-    }, [])
+    }
+  }, [id])
 
 
   if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -361,23 +332,17 @@ const CreateProductLayout = () => {
           <div className="col-lg-6">
             <div className="form-group pb-3">
               <label className="form-label">Category <span className="text-danger">*</span></label>
-              <select required className="form-control" name="category" value={formData?.category} onChange={handleChange} >
-                <option value='' disabled>Select category</option>
-                {category?.map((item: any) => (
-                    <option key={item.id} value={item?.id}>{item?.name}</option>
-                ))}
-              </select>
+               <AsyncSelect defaultValue={formData?.category} theme={selectColor} required placeholder="Select Category" cacheOptions loadOptions={handleSearchCategories} defaultOptions onChange={(e)=>{
+                setFormData((prev:any)=>({...prev,category : e}))
+               }}/>
             </div>
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
               <label className="form-label">Subcategory <span className="text-danger">*</span></label>
-              <select required className="form-control" name="subcategory" value={formData?.subcategory} key={formData?.category} onChange={handleChange} >
-                <option value='' disabled>Select subcategory</option>
-                {subCategory?.map((item: any) => (
-                    <option key={item?.id} value={item?.id}>{item?.name}</option>
-                ))}
-              </select>
+                 <AsyncSelect theme={selectColor} key={formData?.category?.value} placeholder="Select Subcategory" cacheOptions loadOptions={handleSearchSubCategories} required defaultOptions defaultValue={formData?.subcategory} onChange={(e)=>{
+                setFormData((prev:any)=>({...prev,subcategory : e}))
+               }}/>
             </div>
           </div>
           <div className="col-lg-12">
@@ -527,14 +492,14 @@ const CreateProductLayout = () => {
             <div className="form-group pb-3">
               <label className="form-label">Sale Type <span className="text-danger">*</span></label><br />
               <div className="form-check form-check-inline">
-                <input disabled={id ? true : false} className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
+                <input className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
                   checked={formData?.saleType === 'saleByQuantity' ? true : false} onChange={handleChange} />
                 <label className="form-check-label" htmlFor="saleType1">
                   Sale by quantity
                 </label>
               </div>
               <div className="form-check form-check-inline">
-                <input className="form-check-input" disabled={id ? true : false} type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
+                <input className="form-check-input" type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
                 <label className="form-check-label" htmlFor="saleType2">
                   Sale by bulk
                 </label>
@@ -596,9 +561,9 @@ const CreateProductLayout = () => {
                   </div>
                   <div className='col-md-3'>
                     <label className="form-label">Actual Price <span className="text-danger">*</span></label>
-                    <input className="form-control" type="number" value={item?.actualPrice} onChange={(e)=>{
+                    <input className="form-control" type="number" value={item?.price} onChange={(e)=>{
                       let temp = [...tierPrice]
-                      tierPrice[idx].actualPrice = e.target.value
+                      tierPrice[idx].price = e.target.value
                       setTierPrice(temp)
                     }} required />
                   </div>
@@ -675,29 +640,6 @@ const CreateProductLayout = () => {
 
 export default CreateProductLayout
 
-const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
-    $filter: SearchableProductCategoryFilterInput
-    $sort: [SearchableProductCategorySortInput]
-    $limit: Int
-    $nextToken: String
-    $from: Int
-    $aggregates: [SearchableProductCategoryAggregationInput]
-  ) {
-    searchProductCategories(
-      filter: $filter
-      sort: $sort
-      limit: $limit
-      nextToken: $nextToken
-      from: $from
-      aggregates: $aggregates
-    ) {
-      items {
-        id
-        name
-      }
-    }
-  }
-  `
 
 const searchProductSubCategories = /* GraphQL */ `query SearchProductSubCategories(
     $filter: SearchableProductSubCategoryFilterInput
@@ -875,3 +817,5 @@ const updateProduct = /* GraphQL */ `mutation UpdateProduct(
     }
   }
   ` 
+
+  
