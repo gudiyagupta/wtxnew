@@ -152,65 +152,77 @@ const Onboarding = () => {
     const handleSubmit = async () => {
         showSpinner(true)
         try {
-            let res = await API.graphql<any>({
-                query: createSeller,
-                variables: {
-                    input: {
-                        name: formData?.business_name,
-                        email: formData?.business_email,
-                        phone: formData?.business_phone || null,
-                        image: profileImg || null,
-                        profile: formData?.about_company,
-                        documents:JSON.stringify(documents),
-                        images: JSON.stringify({ certificates, gallery }),
-                        address: JSON.stringify({
-                            address_line1: formData?.address?.address_line1,
-                            address_line2:formData?.address?.address_line2,
-                            state: formData?.address?.state,
-                            city: formData?.address?.city,
-                            postal_code: formData?.address?.zip_code,
-                            country: formData?.address?.country,
-                            latitude: formData?.address?.lat,
-                            longitude: formData?.address?.long
-                        }),
-                        bank: JSON.stringify({
-                            bank_name: formData?.bank_name,
-                            account_name: formData?.account_name,
-                            account_number: formData?.account_number,
-                            routing_number: formData?.routing_number
-                        })
-                    }
-                }
-            })
-            let userData:any = await API.graphql({
-                query: createUser,
-                variables: {
-                  input: {
-                    id: cognitoData?.sub,
-                    name: formData?.contact_name,
-                    email: cognitoData?.email,
-                  },
-                },
-            })
-
-            await API.graphql({
-                query: createSellerUser,
-                variables: {
-                    input: {
-                    sellerId: res?.data?.createSeller?.id,
-                    userId: userData?.data?.createUser?.id,
-                    role: "OWNER",
+            let input:any = {
+                name: formData?.business_name,
+                email: formData?.business_email,
+                phone: formData?.business_phone?.length > 9 ? formData?.business_phone : null,
+                image: profileImg || null,
+                profile: formData?.about_company,
+                documents: JSON.stringify(documents),
+                images: JSON.stringify({ certificates, gallery }),
+                address: JSON.stringify({
+                    address_line1: formData?.address?.address_line1,
+                    address_line2: formData?.address?.address_line2,
+                    state: formData?.address?.state,
+                    city: formData?.address?.city,
+                    postal_code: formData?.address?.zip_code,
+                    country: formData?.address?.country,
+                    latitude: formData?.address?.lat,
+                    longitude: formData?.address?.long
+                }),
+                bank: JSON.stringify({
+                    bank_name: formData?.bank_name,
+                    account_name: formData?.account_name,
+                    account_number: formData?.account_number,
+                    routing_number: formData?.routing_number
+                })
+            }
+            // if it is onboarding page
+            if (!edit) {
+                let res = await API.graphql<any>({
+                    query: createSeller,
+                    variables: {input}
+                })
+                let userData: any = await API.graphql({
+                    query: createUser,
+                    variables: {
+                        input: {
+                            id: cognitoData?.sub,
+                            name: formData?.contact_name,
+                            email: cognitoData?.email,
+                        },
                     },
-                },
-            })
+                })
+
+                await API.graphql({
+                    query: createSellerUser,
+                    variables: {
+                        input: {
+                            sellerId: res?.data?.createSeller?.id,
+                            userId: userData?.data?.createUser?.id,
+                            role: "OWNER",
+                        },
+                    },
+                })
+                window.location.href = "/sso"
+            }else { 
+                //if it is update seller page
+                let seller = JSON.parse(window.localStorage.getItem("seller") || '');
+                if(seller?.sellerId){
+                    input = {...input,id : seller?.sellerId}
+                    await API.graphql({query : updateSeller,variables:{input}})
+                }else{
+                    toast.error("Seller not found.")
+                }
+                window.location.href = "/app/seller-profile"
+            }
             toast.success("Profile updated successfully.")
-            window.location.href = "/sso"
         } catch (err:any) {
-            // if(err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
-            //     toast.error("Invalid Phone Number")
-            // }else {
+            if(err?.errors && err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")){
+                toast.error("Invalid Phone Number !")
+            }else {
                 toast.error("Failed to update seller profile.")
-            // }
+            }
             console.log(err)
         } finally { showSpinner(false) }
     }
@@ -255,7 +267,6 @@ const Onboarding = () => {
             const bank = JSON.parse(data?.bank)
             setGallery(images?.gallery)
             setCertificates(images?.certificates)
-            console.log(images?.certificates)
             setDocuments(JSON.parse(data?.documents))
             setFormData({
                 business_name: data?.name,
@@ -273,12 +284,14 @@ const Onboarding = () => {
                     city: address?.city,
                     country:address?.country,
                     zip_code: address?.postal_code,
+                    lat: address?.latitude,
+                    long: address?.longitude,
                 },
                 about_company: data?.profile,
             })
         } catch (error) {
-            
-        }
+            console.log(error)
+        }finally{setLoading(false)}
     }
 
     useEffect(() => {
@@ -291,7 +304,7 @@ const Onboarding = () => {
             }
         }).catch(e=>{
             console.log(e)
-        }).finally(()=>setLoading(false))
+        })
     }, [])
 
     if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -302,7 +315,7 @@ const Onboarding = () => {
 
     return (
         <section className='row my-5'>
-            <div className={`${edit ? "col-8" :"col-md-6"} mx-auto`}>
+            <div className={`${edit ? "col-md-8" :"col-md-6"} mx-auto`}>
                {edit && <h2>Edit Seller Profile</h2>} 
                 <div>
                     <div>
@@ -473,7 +486,7 @@ const Onboarding = () => {
                                         <label className='text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
                                             {documents?.map((item: any, index: any) =>
                                                 <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
-                                                    <select className="form-select" aria-label="Certificate" required onChange={(e:any)=>{
+                                                    <select className="form-select" aria-label="Certificate" value={item?.documentName} required onChange={(e:any)=>{
                                                             let temp = structuredClone(documents)
                                                             temp[index].documentName = e.target.value
                                                             setDocuments(temp)
@@ -529,7 +542,7 @@ const Onboarding = () => {
                                                             </div>
                                                         ))}
                                                         {index !== 0 && (
-                                                            <i className="bi bi-trash-fill ms-auto text-danger fs-3 cursor-pointer" onClick={() => {
+                                                            <i className="bi bi-trash-fill ms-auto text-danger cursor-pointer" onClick={() => {
                                                                 let temp = structuredClone(documents)
                                                                 temp = temp.filter((x: any) => x.id !== item.id)
                                                                 setDocuments(temp)
@@ -704,3 +717,12 @@ const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
     }
   }
   ` 
+  const updateSeller = /* GraphQL */ `mutation UpdateSeller(
+    $input: UpdateSellerInput!
+    $condition: ModelSellerConditionInput
+  ) {
+    updateSeller(input: $input, condition: $condition) {
+      id
+    }
+  }
+  `
