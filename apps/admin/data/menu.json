@@ -1,0 +1,12 @@
+[
+    {
+      "name": "Dashboard",
+      "icon": "house",
+      "href": "/app/dashboard"
+    },
+    {
+      "name": "Sellers",
+      "icon": "person-check",
+      "href": "/app/sellers"
+    }
+  ]

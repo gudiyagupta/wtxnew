@@ -135,7 +135,6 @@ return (
                                 <ul className="dropdown-menu">
                                   <li>
                                     <button className="dropdown-item" onClick={()=>toggleSellerStatus(seller?.id,seller?.verified)}>
-                                      {/* <i className="bi bi-trash me-3"></i> */}
                                       {!seller?.verified ? "Verify" : "Block"}
                                     </button>
                                   </li>
