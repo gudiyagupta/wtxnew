@@ -1,14 +1,12 @@
 'use client'
 
 import { GraphQLQuery } from '@aws-amplify/api';
-import { handleSearchCategories } from '@wtx/helper';
 import { API, Storage } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from "react";
 import toast from 'react-hot-toast';
 import AsyncSelect from 'react-select/async';
 import CreatableSelect from 'react-select/creatable';
-
 
 const CreateProductLayout = () => {
   const {id} = useParams()
@@ -260,6 +258,38 @@ const CreateProductLayout = () => {
       console.log(error)
     }finally{setLoading(false)}
   }
+
+
+  const filterCategories = async (inputValue: any) => {
+    let filter:any;
+    if (inputValue.length !== 0) {
+        filter = {
+            or: [
+                {name: {wildcard: "*" + inputValue + "*",},},
+                {name: {matchPhrasePrefix: inputValue,},},
+            ],
+        };
+    }
+
+    let res: any = await API.graphql({
+        query: searchProductCategories,
+        variables: {
+            filter: filter,
+        },
+    });
+    let values = res.data.searchProductCategories.items.map((item: any) => {
+        return { label: item.name, value: item.id };
+    });
+    return values;
+};
+
+
+  const handleSearchCategories: any = (inputValue: any) =>
+    new Promise((resolve) => {
+        setTimeout(() => {
+            resolve(filterCategories(inputValue));
+        }, 1000);
+    });
 
   const filterSubCategories = async (inputValue: any) => {
     let filter: any;
@@ -810,4 +840,26 @@ const updateProduct = /* GraphQL */ `mutation UpdateProduct(
   }
   ` 
 
-  
+  const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
+    $filter: SearchableProductCategoryFilterInput
+    $sort: [SearchableProductCategorySortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableProductCategoryAggregationInput]
+    ) {
+    searchProductCategories(
+        filter: $filter
+        sort: $sort
+        limit: $limit
+        nextToken: $nextToken
+        from: $from
+        aggregates: $aggregates
+    ) {
+        items {
+        id
+        name
+        }
+    }
+    }
+    `

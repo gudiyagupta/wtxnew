@@ -1,10 +1,14 @@
 "use client"
-import { ToastContainer } from 'react-toastify';
+import AdminHeader from '../components/admin-header/AdminHeader';
+import LoginPage from './(auth)/login/page';
 /* eslint-disable */
-import Login from './auth/login';
+
 export default async function Index() {
 
   return (
-    <Login />
+    <>
+      <AdminHeader />
+      <LoginPage />
+    </>
   );
 }
