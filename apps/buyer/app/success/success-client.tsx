@@ -60,7 +60,7 @@ const SuccessClient = () => {
 
 
     return (
-        <a href={`/orders/${orderId}`} className='btn btn-dark px-3 mb-5' style={{ width: 'fit-content' }}>{orderId ? 'View Your Orders' : 'Loading...'}</a>
+        <a href={`/app/orders/${orderId}`} className='btn btn-dark px-3 mb-5' style={{ width: 'fit-content' }}>{orderId ? 'View Your Orders' : 'Loading...'}</a>
     )
 }
 

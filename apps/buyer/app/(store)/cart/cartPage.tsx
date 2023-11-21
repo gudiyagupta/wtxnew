@@ -1,36 +1,53 @@
 "use client"
-import { useEffect, useState } from 'react';
-import { Auth } from 'aws-amplify';
 import { Spinner } from '@wtx/shared/ui';
-import { useGlobalContext } from '../../Context/store';
+import { Auth } from 'aws-amplify';
 import Link from 'next/link';
-
-// function generateUniqueSixDigitCode(existingCodes:any) {
-//     let code;
-//     do {
-//         code = Math.floor(100000 + Math.random() * 900000);
-//     } while (existingCodes.includes(code));
-
-//     return code;
-// }
-
-// Example usage
-// let existingCodes:any = [];
-// let sixDigitCode = generateUniqueSixDigitCode(existingCodes);
-
+import { useEffect, useState } from 'react';
 
 
 function CartPage() {
     const [user, setUser] = useState<any>(null);
-    const { cartItems, handleIncrement, handleDecrement, handleRemove } = useGlobalContext();
     const [spinner, showSpinner] = useState<boolean>(false)
+    const [cartItems, setCartItems] = useState<any[]>([]);
+
+    useEffect(() => {
+        const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+        setCartItems(existingCartItems);
+        handleGetUser()
+    }, []);
+
+    const handleIncrement = (index: number) => {
+        const updatedCartItems = [...cartItems];
+        updatedCartItems[index].quantity += 1;
+        localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
+        setCartItems(updatedCartItems);
+    };
+
+    const handleDecrement = (index: number) => {
+        const updatedCartItems = [...cartItems];
+        if (updatedCartItems[index].quantity > 1) {
+            updatedCartItems[index].quantity -= 1;
+        } else {
+            updatedCartItems.splice(index, 1);
+        }
+        localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
+        setCartItems(updatedCartItems);
+    };
+
+    const handleRemove = (index: number) => {
+        const updatedCartItems = [...cartItems];
+        updatedCartItems.splice(index, 1);
+        localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
+        setCartItems(updatedCartItems);
+    };
+
 
     useEffect(() => {
         handleGetUser();
     }, []);
 
     const handleGetUser = async () => {
-    //   showSpinner(true)
+        //   showSpinner(true)
         try {
             const currentUser = await Auth.currentAuthenticatedUser();
             setUser(currentUser?.attributes);
@@ -49,27 +66,27 @@ function CartPage() {
     };
 
     const totalAmount = cartItems.reduce((acc: any, data: any) => {
-        console.log(data, "data");
-        
         acc = acc + (data?.unitPrice * data?.quantity)
         return acc;
     }, 0)
-    
+
+
+
 
     return (
         <Spinner show={spinner}>
             <section className='px-10'>
                 {
                     cartItems?.length === 0 ?
-                        <div className="row mt-5 align-items-center" style={{height: '75vh'}}>
+                        <div className="row mt-5 align-items-center" style={{ height: '75vh' }}>
                             <div className="col-6 mx-auto">
                                 <div className="card py-1 border-0 mb-8">
-                                  <div className="mx-auto text-center">
-                                    <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{width: '300px'}} />
-                                  <h2>Your Cart Is Empty. 
-                                    Add Products to your Cart</h2>
-                                  <Link href="/" className="btn btn-dark text-white mt-4" style={{width: 'fit-content'}}>Add Products</Link>
-                                  </div>
+                                    <div className="mx-auto text-center">
+                                        <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{ width: '300px' }} />
+                                        <h2>Your Cart Is Empty.
+                                            Add Products to your Cart</h2>
+                                        <Link href="/top-ranking" className="btn btn-dark text-white mt-4" style={{ width: 'fit-content' }}>Add Products</Link>
+                                    </div>
                                 </div>
                             </div>
                         </div> :
@@ -83,10 +100,10 @@ function CartPage() {
                                                     <li className="list-group-item py-3 py-lg-0 px-0 border-top">
                                                         <div className="row align-items-center">
                                                             <div className="col-3 col-md-2">
-                                                               <Link href={`/product/${cart?.id}`}>
-                                                               <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" />
-                                                               </Link>
-                                                                </div>
+                                                                <Link href={`/product/${cart?.id}`}>
+                                                                    <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" />
+                                                                </Link>
+                                                            </div>
                                                             <div className="col-4 col-md-5">
                                                                 <a href="shop-single.html" className="text-inherit"><h6 className="mb-0">{cart.name}</h6></a>
                                                                 <div className="mt-2 small lh-1"> <p className="text-decoration-none text-inherit cursor-pointer "> <span className="me-1 align-text-bottom">
@@ -97,10 +114,10 @@ function CartPage() {
                                                                         <line x1={10} y1={11} x2={10} y2={17} />
                                                                         <line x1={14} y1={11} x2={14} y2={17} />
                                                                     </svg>
-                                                                    </span>
+                                                                </span>
                                                                     <span className="text-muted" onClick={() => handleRemove(index)}>Remove</span>
-                                                                    </p>
-                                                                    </div>
+                                                                </p>
+                                                                </div>
                                                             </div>
                                                             <div className="col-3 col-md-3 col-lg-2">
                                                                 <div className="input-group input-spinner">
@@ -115,6 +132,7 @@ function CartPage() {
                                                                         type="number"
                                                                         value={cart.quantity}
                                                                         readOnly
+                                                                        style={{ width: '34px' }}
                                                                     />
                                                                     <input
                                                                         className="button-plus btn btn-sm"
@@ -141,7 +159,7 @@ function CartPage() {
                                         <h2 className="h5 mb-4">Cart Subtotal</h2>
                                         <div className="card mb-2">
                                             <ul className="list-group list-group-flush">
-                                            <li className="list-group-item d-flex justify-content-between align-items-start">
+                                                <li className="list-group-item d-flex justify-content-between align-items-start">
                                                     <div className="me-auto">
                                                         <div className="text-muted">Total Unique Item(s)</div>
                                                     </div>
