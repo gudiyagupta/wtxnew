@@ -321,7 +321,6 @@ const CheckoutPage = () => {
     const [user, setUser] = useState<any>(null);
     const [edit, setEdit] = useState<any>({})
 
-
     useEffect(() => {
         handleGetUser();
     }, []);
@@ -429,8 +428,8 @@ const CheckoutPage = () => {
     }
 
     const getBuyUser = async () => {
+        setLoading(true)
         try {
-            setLoading(true)
             if (buyerUserId) {
                 const response = await API.graphql<any>({
                     query: getBuyer,
@@ -539,6 +538,7 @@ const CheckoutPage = () => {
             const stripeResponse = JSON.parse(response?.data?.processCart);
             localStorage.setItem("clientSecret", JSON.stringify(stripeResponse?.body?.clientSecret))
             setStripeSecret(stripeResponse?.body);
+            handleStripeShow()
             setProcessLoading(false)
         } catch (error) {
             setProcessLoading(false)
@@ -548,6 +548,10 @@ const CheckoutPage = () => {
 
     const handlePayment = async (e: any) => {
         e.preventDefault();
+
+        if(!method){
+           toast.error("Please Select Any One Of the payment Method")
+        }
 
         if (method === "PAYPAL") {
             alert("Pay With Paypal");
@@ -591,22 +595,45 @@ const CheckoutPage = () => {
         setShow(true)
     }
 
-    return (
-        <>
-            <div className="row mt-5">
-                {/* col */}
-                <div className="col-12">
-                    <div>
-                        <div className="mb-8">
-                            {/* text */}
-                            <h1 className="fw-bold mb-0">Checkout</h1>
+    const [showStripe, setShowStripe] = useState(false);
+
+    const handleStripeClose = () => setShowStripe(false);
+    const handleStripeShow = () => setShowStripe(true);
+
+
+
+    if(cartItems.length === 0) {
+        return (
+            <div className="row mt-5 align-items-center" style={{ height: '75vh' }}>
+                <div className="col-6 mx-auto">
+                    <div className="card py-1 border-0 mb-8">
+                        <div className="mx-auto text-center">
+                            <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{ width: '300px' }} />
+                            <h2>No Orders.
+                                Add Products to Process Order</h2>
+                            <a href="/top-ranking" className="btn btn-dark text-white mt-4" style={{ width: 'fit-content' }}>Add Products</a>
                         </div>
                     </div>
                 </div>
             </div>
+        )
+    }
+
+    return (
+        <>
+           <div className="container-fluid">
+           <div className="row mt-5">
+                {/* col */}
+                <div className="col-12">
+                        <div className="mb-8">
+                            {/* text */}
+                            <h1 className="fw-bold mb-0">Checkout</h1>
+                        </div>
+                </div>
+            </div>
             <div className='mb-3'>
                 <div className="row">
-                    <div className="col-lg-7 col-md-12">
+                    <div className="col-12 col-md-12 col-lg-7">
                         <div className="d-flex justify-content-between align-items-center">
                             <a href="#" className="fs-5 text-inherit text-primary h4 ">
                                 <i className="feather-icon icon-map-pin me-2 text-muted" />Add delivery address
@@ -614,13 +641,13 @@ const CheckoutPage = () => {
                             <button type="button" className="btn btn-outline-dark btn-sm" onClick={handleShow}>Add a new address </button>
                         </div>
 
-                        <div id="flush-collapseOne">
+                        {loading ? <div className="d-flex justify-content-center align-items-lg-center">
+                    <div className="spinner-border primary" role="status">
+                    </div>
+                  </div> : <div id="flush-collapseOne">
                             <div className="mt-5">
                                 <div className="row">
                                     {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
-
-
-
                                         return (
                                             <div className={`col-lg-6 col-12 mb-4`} key={index}>
                                                 <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
@@ -650,7 +677,9 @@ const CheckoutPage = () => {
                                     })}
                                 </div>
                             </div>
-                        </div>
+                        </div> }
+
+                        
 
 
                         <div>
@@ -802,12 +831,20 @@ const CheckoutPage = () => {
                     </div>
                 </div>
             </div>
+           </div>
 
-            <div className="container-fluid">
+               <Modal show={showStripe} onHide={handleStripeClose} centered>
+                <Modal.Header closeButton>
+                <Modal.Title>Proceed With Payment</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
                 {stripeSecret && <Elements stripe={stripePromise} options={stripeSecret}>
-                    <CheckoutForm buyerUserId={buyerUserId} />
+                    <CheckoutForm buyerUserId={buyerUserId} handleStripeClose={handleStripeClose} />
                 </Elements>}
-            </div>
+                </Modal.Body>
+              </Modal>
+
+            
 
             <Toaster />
         </>

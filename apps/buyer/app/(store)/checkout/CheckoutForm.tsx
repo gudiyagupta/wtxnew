@@ -1,7 +1,7 @@
 "use client"
 import { PaymentElement } from '@stripe/react-stripe-js';
 import { API } from 'aws-amplify';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 
 const updateCart = /* GraphQL */ `mutation UpdateCart(
@@ -54,11 +54,11 @@ const updateCart = /* GraphQL */ `mutation UpdateCart(
 
 interface CheckoutFormProps {
   buyerUserId: any;
+  handleStripeClose: any;
 }
 
-
-const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => {
-
+const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId, handleStripeClose }) => {
+  const [stripeDetailsAvailable, setStripeDetailsAvailable] = useState(false);
   const updateCartCheckout = async (buyerUserId: any) => {
     try {
       await API.graphql({
@@ -70,23 +70,33 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
     }
   }
 
+  const handleStripeDetailsChange = (details: any) => {
+    console.log(details, "details")
+    setStripeDetailsAvailable(details?.complete)
+  };
+
+  // test 
+
   const handleSubmit = async (e: any) => {
     e.preventDefault()
     if (buyerUserId) {
       await updateCartCheckout(buyerUserId)
     }
     localStorage.setItem('cartItems', JSON.stringify([]));
-    toast.success("Payment Initiated!");
+    toast.loading("Payment Initiated!");
     window.location.href = '/success';
   };
 
   return (
     <>
       <div className="row">
-        <div className="col-lg-6">
+        <div className="col-lg-12">
           <form className='card p-5' onSubmit={handleSubmit}>
-            <PaymentElement />
-            <button className='btn btn-dark text-white mt-4' style={{ width: 'fit-content' }}>Submit</button>
+            <PaymentElement 
+            onChange={handleStripeDetailsChange} 
+            />
+            <button className='btn btn-dark text-white mt-4' style={{ width: 'fit-content' }} 
+            disabled={!stripeDetailsAvailable}>Submit</button>
           </form>
         </div>
       </div>
