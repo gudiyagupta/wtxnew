@@ -1,6 +1,6 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import { handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
+import { LIMIT, handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -20,19 +20,19 @@ const SellerList = () => {
   const fetchSellers = async () => {
     let filter: any = {}
     if (searchParam) {
-      filter = { name: { matchPhrasePrefix: `${searchParam}*` } }
+      filter = { name: { matchPhrasePrefix: `${searchParam}` } }
     }
-    if (selectFilter !== null) {
+    if (selectFilter !== null && selectFilter !== undefined) {
       filter = { active : {eq : selectFilter} }
     }
     if (searchParam && (selectFilter !== null)) {
-      filter = { name: { matchPhrasePrefix: `${searchParam}*` } , active : {eq : selectFilter} }
+      filter = { name: { matchPhrasePrefix: `${searchParam}` } , active : {eq : selectFilter} }
     }
 
     try {
       const res = await API.graphql<any>({
         query: searchSellers,
-        variables: { limit: 10 ,filter:filter,nextToken},
+        variables: { limit: LIMIT ,filter:filter,nextToken},
       });
 
       setToken(res.data.searchSellers.nextToken);
@@ -73,18 +73,13 @@ useEffect(() => {
 
 return (
     <div className="row ">
+      <h3 className='my-3'>Sellers</h3>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-          <div>
             <div className="p-6">
               <div className="row justify-content-between">
                 <div className='input-group w-md-25 col-lg-3 col-md-4 col-12'>
-                    <input className='form-control rounded' type='search' onChange={(e) => setSearchParam(e.target.value)} placeholder='Search' />
-                    <span className='input-group-append'>
-                        <button className='btn bg-white border border-start-0 ms-n10' type='button'>
-                          <i className='bi bi-x'></i>
-                        </button>
-                    </span>
+                    <input className='form-control search rounded' type='search' onChange={(e) => setSearchParam(e.target.value)} placeholder='Search by Seller Name' />
                 </div>
                 <div className="col-lg-3 col-md-4 col-12">
                     <Select
@@ -96,7 +91,6 @@ return (
                     />
                 </div>
               </div>
-            </div>
           </div>
           {isLoading ?
             (
@@ -108,7 +102,7 @@ return (
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                  <table className="table table-centered  table-hover text-nowrap table-borderless">
                     <thead className="bg-light">
                       <tr>
                         <th>Photo</th>
@@ -122,7 +116,7 @@ return (
                     <tbody>
                       {sellers?.length > 0 ? sellers?.map((seller:any) => (
                         <tr key={seller?.id}>
-                          <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover"}}/></td>
+                          <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/></td>
                           <td>{seller?.name}</td>
                           <td>{seller?.email}</td>
                           <td className={`${seller?.active ? 'text-success' : 'text-danger'}`}>{seller?.active ? "Active" : "Inactive"}</td>
@@ -145,10 +139,9 @@ return (
                       )) :
                         <tr className='text-center py-3'>
                           <td colSpan={8}>
-                            <h3 className='m-0 text-muted py-4'>
-                              <i className="fa fa-warning me-2" />
+                            <h4 className='m-0 text-muted py-4'>
                               No Sellers Found
-                            </h3>
+                            </h4>
                           </td>
                         </tr>
                       }
