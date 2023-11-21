@@ -70,11 +70,9 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
   }
 
   const handleStripeDetailsChange = (details: any) => {
-    console.log(details, "details")
     setStripeDetailsAvailable(details?.complete)
   };
 
-  // test 
 
   const handleSubmit = async (e: any) => {
     e.preventDefault()
@@ -86,6 +84,8 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
     window.location.href = '/success';
   };
 
+
+
   return (
     <>
       <div className="row">
@@ -94,7 +94,7 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
             <PaymentElement 
             onChange={handleStripeDetailsChange} 
             />
-            <button className='btn btn-dark text-white mt-4' style={{ width: 'fit-content' }} 
+            <button className='btn btn-dark text-white mt-4' style={{ width: 'fit-content' }}  
             disabled={!stripeDetailsAvailable}>Submit</button>
           </form>
         </div>
