@@ -1,10 +1,8 @@
 "use client"
 import { GraphQLQuery } from '@aws-amplify/api';
-import { useGlobalContext } from 'apps/buyer/app/Context/store';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
-
 
 const customGetProduct = /* GraphQL */ `query GetProduct($id: ID!) {
     getProduct(id: $id) {
@@ -87,21 +85,17 @@ const customGetProduct = /* GraphQL */ `query GetProduct($id: ID!) {
     }
   }
   `
-
 interface CounterProps {
     ProductID: string;
 }
 
 const Counter = (props: CounterProps) => {
-    const { handleAddToCart  } = useGlobalContext();
     const [count, setCount] = useState(1);
     const [prod, setProd] = useState<any>([]); 
-    
 
-    console.log(count, "count");
+    console.log(prod, "prod");
     
     
-
     useEffect(() => {
         handleGetProduct()
     }, [])
@@ -127,33 +121,40 @@ const Counter = (props: CounterProps) => {
     };
     const handleAddToCartLocal = () => {
         if (prod.stock > count) {
-            const cartItem = {
-                id: prod?.id,
-                name: prod?.name,
-                price: prod?.listPrice,
-                quantity: count,
-                image: prod?.image,
-                rating: null,
-                review: null,
-                sellerId: prod?.sellerId,
-                thumbnail: prod?.image,
-                tierPrice: prod?.tierPrice,
-                unit: prod?.unitType,
-                weight: prod?.weight,
-                stock: prod?.stock,
-                unitPrice: prod?.unitPrice,
-            };
-            
             // Call handleAddToCart from your store.js file
-            handleAddToCart(cartItem, count);
-
+            const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+                const existingCartItem = existingCartItems.find((item: any) => item.id === prod.id);
+                if (existingCartItem) {
+                    existingCartItem.quantity += count;
+                } else {                    
+                    const cartItem = {
+                        id: prod?.id,
+                        name: prod?.name,
+                        price: prod?.listPrice,
+                        quantity: count,
+                        rating: null,
+                        review: null,
+                        sellerId: prod?.sellerId,
+                        image: prod?.image,
+                        thumbnail: prod?.image,
+                        tierPrice: prod?.tierPrice,
+                        unit: prod?.unitType,
+                        weight: prod?.weight,
+                        stock: prod?.stock,
+                        unitPrice: prod?.unitPrice,
+                    };
+                    console.log(cartItem, "cartItem");
+                    existingCartItems.push(cartItem);
+                }
+                localStorage.setItem('cartItems', JSON.stringify(existingCartItems));
+               setTimeout(() =>{
+                window.location.reload();
+               }, 1000)
             toast.success("Item Added to cart");
         } else {
             toast.error("Out of stock!!");
         }
     };
-
-    console.log(prod, "prod");
 
 
     return (
@@ -171,6 +172,7 @@ const Counter = (props: CounterProps) => {
                         type="number"
                         value={count}
                         readOnly
+                        style={{width: '34px'}}
                     />
                     <input
                         className="button-plus btn btn-sm"

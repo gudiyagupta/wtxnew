@@ -31,10 +31,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params.id
-  const product = await getProductById(id)
-
-  console.log(product, "product");
-  
+  const product = await getProductById(id)  
 
   return {
     title: `${product.name} - WorldTradeX`,

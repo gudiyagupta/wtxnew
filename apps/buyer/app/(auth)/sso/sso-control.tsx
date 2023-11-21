@@ -19,7 +19,7 @@ const SsoControl = () => {
             if (buyers.data?.buyerUsersByUserId?.items?.length > 0) {
                 localStorage.setItem('buyers', JSON.stringify(buyers.data?.buyerUsersByUserId?.items))
                 localStorage.setItem('buyer', JSON.stringify(buyers?.data?.buyerUsersByUserId?.items[0]))
-                window.location.href = '/app/dashboard';
+                window.location.href = '/';
             } else {
                 localStorage.setItem('buyers', JSON.stringify([]))
                 localStorage.setItem('buyer', JSON.stringify({}))
