@@ -54,10 +54,9 @@ const updateCart = /* GraphQL */ `mutation UpdateCart(
 
 interface CheckoutFormProps {
   buyerUserId: any;
-  handleStripeClose: any;
 }
 
-const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId, handleStripeClose }) => {
+const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => {
   const [stripeDetailsAvailable, setStripeDetailsAvailable] = useState(false);
   const updateCartCheckout = async (buyerUserId: any) => {
     try {

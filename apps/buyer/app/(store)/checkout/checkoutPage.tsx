@@ -839,12 +839,10 @@ const CheckoutPage = () => {
                 </Modal.Header>
                 <Modal.Body>
                 {stripeSecret && <Elements stripe={stripePromise} options={stripeSecret}>
-                    <CheckoutForm buyerUserId={buyerUserId} handleStripeClose={handleStripeClose} />
+                    <CheckoutForm buyerUserId={buyerUserId} />
                 </Elements>}
                 </Modal.Body>
               </Modal>
-
-            
 
             <Toaster />
         </>
