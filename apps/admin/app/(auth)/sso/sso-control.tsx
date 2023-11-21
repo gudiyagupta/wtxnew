@@ -22,7 +22,7 @@ const SsoControl = () => {
               window.location.href = "/onboarding"
             }else if(userData.data?.getUser?.role === "OWNER"){
               localStorage.setItem('ADMIN', JSON.stringify(userData.data?.getUser))
-              window.location.href = "/app/sellers"
+              window.location.href = "/app/dashboard"
             }else{
               Auth.signOut()
               window.location.href = "/"

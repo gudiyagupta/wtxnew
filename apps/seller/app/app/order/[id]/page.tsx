@@ -6,6 +6,7 @@ import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
 import orderStatusData from '../../../../data/order_status.json';
+import { useParams } from 'next/navigation';
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -111,7 +112,7 @@ const updateOrder = /* GraphQL */ `mutation UpdateOrder(
 `;
 
 export default function OrderDetails({ params }: any) {
-  const { id } = params
+  const { id } = useParams()
   const [orderItems, setOrderItems] = useState([])
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,

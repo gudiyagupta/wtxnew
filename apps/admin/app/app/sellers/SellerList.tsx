@@ -1,38 +1,44 @@
 "use client"
-import TableHeader from 'apps/admin/components/table-header/table-header'
-import { API } from 'aws-amplify'
-import React, { useEffect, useState } from 'react'
-import moment from 'moment';
+import Pagination from 'apps/admin/components/pagination';
+import { LIMIT, handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
+import { API } from 'aws-amplify';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import Select from 'react-select';
 
 
 const SellerList = () => {
   const [sellers, setSellers] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParam, setSearchParam] = useState<string>("");
-  const [selectFilter, setSelectFilter] = useState<any>('all');
-
+  const [selectFilter, setSelectFilter] = useState<any>(null);
+  const [token, setToken] = useState(null);
+  const [tokens, setTokens] = useState<[]>([]);
+  const [nextToken, setNextToken] = useState(null);
 
 
   const fetchSellers = async () => {
     let filter: any = {}
-    setIsLoading(true)
     if (searchParam) {
-      filter = { name: { matchPhrasePrefix: `${searchParam}*` } }
+      filter = { name: { matchPhrasePrefix: `${searchParam}` } }
     }
-    try {
-      const response = await API.graphql<any>({
-        query: searchSellers,
-        variables: { limit: 100 ,filter:filter}
-      });
-      response.data?.searchProducts?.items.forEach((item: any) => {
-        if (item?.createdAt) {
-          item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
-          item.tierPrice = item?.tierPrice && JSON.parse(item?.tierPrice || '')
-        }
-      })
+    if (selectFilter !== null && selectFilter !== undefined) {
+      filter = { active : {eq : selectFilter} }
+    }
+    if (searchParam && (selectFilter !== null)) {
+      filter = { name: { matchPhrasePrefix: `${searchParam}` } , active : {eq : selectFilter} }
+    }
 
-      setSellers(response?.data?.searchSellers?.items)
+    try {
+      const res = await API.graphql<any>({
+        query: searchSellers,
+        variables: { limit: LIMIT ,filter:filter,nextToken},
+      });
+
+      setToken(res.data.searchSellers.nextToken);
+      setTokens((prev):any => [...prev!, res.data.searchSellers.nextToken]);
+
+      setSellers(res?.data?.searchSellers?.items)
       setIsLoading(false)
     } catch (error) {
       console.log(error);
@@ -46,24 +52,46 @@ const SellerList = () => {
       let temp = structuredClone(sellers)
       const idx = temp.findIndex((item:any) =>item.id === sellerId)
       temp[idx].verified = !verified
+      temp[idx].active = !verified
       setSellers(temp)
     } catch (error) {
       console.log(error)
     }
   }
 
-  useEffect(() => {
-    fetchSellers()
-  }, [searchParam])
-  
+
+useEffect(() => {
+  setIsLoading(true)
+  setTokens([])
+  setToken(null)
+  let timer = setTimeout(()=>{
+    fetchSellers();
+  },600)
+
+  return ()=>clearTimeout(timer)
+}, [searchParam,nextToken,selectFilter]);
 
 return (
-  <>
     <div className="row ">
+      <h3 className='my-3'>Sellers</h3>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-          <TableHeader searchPlaceholder='Search By Seller Name' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
-
+            <div className="p-6">
+              <div className="row justify-content-between">
+                <div className='input-group w-md-25 col-lg-3 col-md-4 col-12'>
+                    <input className='form-control search rounded' type='search' onChange={(e) => setSearchParam(e.target.value)} placeholder='Search by Seller Name' />
+                </div>
+                <div className="col-lg-3 col-md-4 col-12">
+                    <Select
+                      isClearable
+                      placeholder="Select status"
+                      options={[{label:"Active",value : true},{label:"Inactive",value : false}]}
+                      onChange={(e)=>setSelectFilter(e?.value)}
+                      theme={selectColor}
+                    />
+                </div>
+              </div>
+          </div>
           {isLoading ?
             (
               <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -74,23 +102,25 @@ return (
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+                  <table className="table table-centered  table-hover text-nowrap table-borderless">
                     <thead className="bg-light">
                       <tr>
                         <th>Photo</th>
                         <th>Name</th>
                         <th>Email</th>
-                        <th>Status</th>
+                        <th>Current Status</th>
+                        <th className='text-center'>Verified</th>
                         <th className='text-center'>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {sellers?.length > 0 ? sellers?.map((seller:any) => (
-                        <tr>
-                          <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover"}}/></td>
+                        <tr key={seller?.id}>
+                          <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/></td>
                           <td>{seller?.name}</td>
                           <td>{seller?.email}</td>
-                          <td className={`${seller?.verified ? 'text-success' : 'text-danger'}`}>{seller?.verified ? "Active" : "Inactive"}</td>
+                          <td className={`${seller?.active ? 'text-success' : 'text-danger'}`}>{seller?.active ? "Active" : "Inactive"}</td>
+                          <td className={`${seller?.verified ? 'text-success' : 'text-danger'} fs-3`} align="center">{seller?.verified ? <i className="bi bi-patch-check-fill"></i> : <i className="bi bi-exclamation-circle-fill"></i>}</td>
                           <td align='center'>
                               <div className="dropdown">
                                 <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
@@ -99,8 +129,7 @@ return (
                                 <ul className="dropdown-menu">
                                   <li>
                                     <button className="dropdown-item" onClick={()=>toggleSellerStatus(seller?.id,seller?.verified)}>
-                                      {/* <i className="bi bi-trash me-3"></i> */}
-                                      {!seller?.verified ? "Make Active" : "Make Inactive"}
+                                      {!seller?.verified ? "Verify" : "Block"}
                                     </button>
                                   </li>
                                 </ul>
@@ -110,10 +139,9 @@ return (
                       )) :
                         <tr className='text-center py-3'>
                           <td colSpan={8}>
-                            <h3 className='m-0 text-muted py-4'>
-                              <i className="fa fa-warning me-2" />
+                            <h4 className='m-0 text-muted py-4'>
                               No Sellers Found
-                            </h3>
+                            </h4>
                           </td>
                         </tr>
                       }
@@ -122,24 +150,16 @@ return (
                 </div>
               </div>)
           }
-          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {/* {count !== 0 && <>
-              <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
-              <nav className="mt-2 mt-md-0">
-                <ul className="pagination mb-0 ">
-                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                </ul>
-              </nav>
-            </>
-            } */}
-          </div>
+           <Pagination
+            handleNext={()=> handleNext(setNextToken,setToken,token)}
+            handlePrev={()=> handlePrev(setNextToken,setTokens,tokens)}
+            length={tokens.length}
+            token={token}
+          />
         </div>
       </div>
     </div>
-  </>
-)
-          }
+)}
 
 export default SellerList;
 

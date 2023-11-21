@@ -1,5 +1,5 @@
 import React from 'react'
-import SellerList from './seller-list'
+import SellerList from './SellerList'
 
 export default function page() {
   return (
