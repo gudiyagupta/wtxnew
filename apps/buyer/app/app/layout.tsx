@@ -13,7 +13,6 @@ import { usePathname } from 'next/navigation';
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-console.log(pathname, "pathname");
 
 
   return (
