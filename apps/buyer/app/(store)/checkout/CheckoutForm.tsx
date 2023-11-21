@@ -84,8 +84,6 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
     window.location.href = '/success';
   };
 
-
-
   return (
     <>
       <div className="row">
