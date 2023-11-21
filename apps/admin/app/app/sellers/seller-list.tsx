@@ -6,13 +6,10 @@ import moment from 'moment';
 import toast from 'react-hot-toast';
 
 
-const ProductList = () => {
+const SellerList = () => {
   const [sellers, setSellers] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [totalOrders, setTotalOrders] = useState<number>(0)
-  const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>("");
-  const [count, setCount] = useState<number | null>(null);
   const [selectFilter, setSelectFilter] = useState<any>('all');
 
 
@@ -103,7 +100,7 @@ return (
                                   <li>
                                     <button className="dropdown-item" onClick={()=>toggleSellerStatus(seller?.id,seller?.verified)}>
                                       {/* <i className="bi bi-trash me-3"></i> */}
-                                      {seller?.active ? "Make Active" : "Make Inactive"}
+                                      {!seller?.verified ? "Make Active" : "Make Inactive"}
                                     </button>
                                   </li>
                                 </ul>
@@ -144,7 +141,7 @@ return (
 )
           }
 
-export default ProductList
+export default SellerList;
 
 const searchSellers = /* GraphQL */ `query SearchSellers(
   $filter: SearchableSellerFilterInput
