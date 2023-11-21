@@ -1,0 +1,43 @@
+import { Storage } from "aws-amplify";
+import toast from "react-hot-toast";
+
+export const LIMIT = 30
+
+
+export function handleNext(setNextToken: any, setToken: any, token: string | null) {
+    setNextToken(token);
+    setToken(null);
+}
+
+export function handlePrev(setNextToken: any,setTokens: any,tokens: any ) {
+    let temp: any = structuredClone(tokens);
+    temp.pop();
+    temp.pop();
+    setTokens(temp);
+    setNextToken(temp.at(-1));
+}
+export const selectColor = (theme:any) => ({
+  ...theme,
+  colors: {
+    ...theme.colors,
+    text: "orangered",
+    primary25: "#f0f0f0",
+    primary: "#00000",
+  },
+})
+
+export const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  let toastID = toast.loading("Uploading...")
+  try {
+  e.preventDefault()
+  if (e.target.files) {
+    const file = e.target.files[0]
+    const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+    const url = await Storage.get(stored.key, { level: 'public' })
+    const splitUrl = url.split('?')[0]
+    return {type : file?.type.substring(0, file?.type.indexOf("/")) , url : splitUrl}
+  }
+  } catch (error) {
+    toast.error("Failed to Upload.Try again !")
+  }finally{toast.dismiss(toastID)}
+}

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 const AdminHeader = () => {
     const [user, setUser] = useState<any>(null)
     const path = usePathname()
-console.log(path)
+
     useEffect(() => {
         try {
             if (typeof window !== 'undefined' && window.localStorage) {

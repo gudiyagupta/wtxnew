@@ -2,6 +2,8 @@
 import { AdminMenu } from '@wtx/shared/ui';
 import AdminHeader from 'apps/admin/components/admin-header/AdminHeader'
 
+const items = require("../../data/menu.json")
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <>
@@ -36,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                                 <div className='simplebar-mask'>
                                     <div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}>
                                         <div className='simplebar-content-wrapper' tabIndex={0} role='region' aria-label='scrollable content'>
-                                            <AdminMenu />
+                                            <AdminMenu items={items}/>
                                         </div>
                                     </div>
                                 </div>
@@ -70,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                                     <div className='simplebar-mask'>
                                         <div className='simplebar-offset' style={{ right: '0px', bottom: '0px' }}>
                                             <div className='simplebar-content-wrapper' tabIndex={0} role='region' aria-label='scrollable content' style={{ height: '100%', overflow: 'hidden scroll' }}>
-                                                <AdminMenu />
+                                                <AdminMenu items={items}/>
                                             </div>
                                         </div>
                                     </div>

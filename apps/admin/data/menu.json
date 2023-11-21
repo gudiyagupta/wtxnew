@@ -1,0 +1,22 @@
+[
+    {
+      "name": "Dashboard",
+      "icon": "house",
+      "href": "/app/dashboard"
+    },
+    {
+      "name": "Categories",
+      "icon": "cart",
+      "href": "/app/categories"
+    },
+    {
+      "name": "Products",
+      "icon": "cart",
+      "href": "/app/products"
+    },
+    {
+      "name": "Sellers",
+      "icon": "person-check",
+      "href": "/app/sellers"
+    }
+  ]
