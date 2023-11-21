@@ -156,38 +156,6 @@ const Onboarding = () => {
 
 export default Onboarding;
 
-
-const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
-    getSeller(id: $id) {
-      id
-      name
-      profile
-      image
-      taxId
-      active
-      verified
-      phone
-      email
-      website
-      address
-      attributes
-      images
-      documents
-      rating
-      bank
-      age
-      gender
-    }
-  }`
-
-const createSeller = /* GraphQL */ `mutation CreateSeller(
-    $input: CreateSellerInput!
-  ) {
-    createSeller(input: $input) {
-      id
-    }
-  }
-  `
 const createUser = /* GraphQL */ `mutation CreateUser(
     $input: CreateUserInput!
   ) {
@@ -195,21 +163,4 @@ const createUser = /* GraphQL */ `mutation CreateUser(
       id
     }
   }
-  `
-const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
-    $input: CreateSellerUserInput!
-  ) {
-    createSellerUser(input: $input) {
-      id
-    }
-  }
-  ` 
-  const updateSeller = /* GraphQL */ `mutation UpdateSeller(
-    $input: UpdateSellerInput!
-    $condition: ModelSellerConditionInput
-  ) {
-    updateSeller(input: $input, condition: $condition) {
-      id
-    }
-  }
-  `
+`
