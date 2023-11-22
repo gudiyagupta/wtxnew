@@ -1,6 +1,6 @@
 'use client'
 
-import TableHeader from "apps/admin/components/table-header/table-header";
+import TableHeader from "apps/admin/components/table-header/TableHeader";
 import { useEffect, useState } from "react";
 import { Modal } from 'react-bootstrap';
 import StarRatings from 'react-star-ratings';
@@ -135,7 +135,7 @@ const ReviewList = () => {
                 <div className="row ">
                     <div className="col-xl-12 col-12 mb-5">
                         <div className="card h-100 card-lg">
-                            <TableHeader statusOptions={feesbackStatus?.data[feesbackStatus?.data?.length - 1]?.options || []} onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} searchPlaceholder='Search product' />
+                            <TableHeader statusOptions={feesbackStatus?.data[feesbackStatus?.data?.length - 1]?.options || []} onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} searchPlaceholder='Search product' />
                             <div className="px-6 py-6 ">
                                 <div className="card-body p-0">
                                         <Spinner show={spinner}>

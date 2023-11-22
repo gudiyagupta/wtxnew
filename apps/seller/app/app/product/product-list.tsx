@@ -1,5 +1,5 @@
 "use client"
-import TableHeader from 'apps/admin/components/table-header/table-header'
+import TableHeader from 'apps/admin/components/table-header/TableHeader'
 import { API } from 'aws-amplify'
 import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/product_list.json';
@@ -188,7 +188,7 @@ const ProductList = () => {
             <div className="row ">
                 <div className="col-xl-12 col-12 mb-5">
                     <div className="card h-100 card-lg">
-                        <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+                        <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
 
                         {isLoading ?
                             (
