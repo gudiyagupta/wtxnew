@@ -3,6 +3,7 @@ import Pagination from 'apps/admin/components/pagination';
 import { LIMIT, handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import Select from 'react-select';
 
 
@@ -45,13 +46,27 @@ const CategoryList = () => {
     }
   }
 
-useEffect(() => {
-  setIsLoading(true)
-  setTokens([])
-  setToken(null)
-  let timer = setTimeout(()=>{
-    fetchCategories();
-  },600)
+  const toggleStatus = async (id:any,status:boolean) =>{
+    try {
+      await API.graphql({query : updateProductCategory,variables:{input : {id,active:!status}}})
+      let temp = structuredClone(categories)
+      const idx = temp.findIndex((item:any) =>item.id === id)
+      temp[idx].active = !status
+      setcategories(temp)
+      toast.success("Subcategory status updated.")
+    } catch (error) {
+      console.log(error)
+      toast.error("Something went wrong !")
+    }
+  }
+
+  useEffect(() => {
+    setIsLoading(true)
+    setTokens([])
+    setToken(null)
+    let timer = setTimeout(() => {
+      fetchCategories();
+    }, 600)
 
   return ()=>clearTimeout(timer)
 }, [searchParam,nextToken,selectFilter]);
@@ -93,20 +108,20 @@ return (
                   <table className="table table-centered  table-hover text-nowrap table-borderless ">
                     <thead className="bg-light">
                       <tr>
-                        <th>Photo</th>
                         <th>Name</th>
                         <th className='text-center'>Subcategories</th>
-                        <th className='text-center'>Current Status</th>
+                        <th className='text-center'>Products</th>
+                        <th>Current Status</th>
                         <th className='text-center'>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {categories?.length > 0 ? categories?.map((category:any) => (
                         <tr key={category?.id}>
-                          <td><img src={category?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='category_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/></td>
-                          <td>{category?.name}</td>
-                          <td align='center'>{category?.productSubCategories?.items?.length}</td>
-                          <td align='center' className={`${category?.active ? 'text-success' : 'text-danger'}`}>{category?.active ? "Active" : "Inactive"}</td>
+                          <td><img src={category?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='category_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/> <span className='ms-2'>{category?.name}</span></td>
+                          <td align='center'><a target='_blank' href={`/app/subcategories?categoryId=${category?.id}&value=${category?.name}`}><u>{category?.productSubCategories?.items?.length}</u></a></td>
+                          <td align='center' ><a href=""><u>{category?.products?.items?.length}</u></a></td>
+                          <td className={`${category?.active ? 'text-success' : 'text-danger'}`}>{category?.active ? "Active" : "Inactive"}</td>
                           <td align='center'>
                               <div className="dropdown">
                                 <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
@@ -115,6 +130,9 @@ return (
                                 <ul className="dropdown-menu">
                                   <li>
                                     <button className="dropdown-item" onClick={()=>window.location.href = `/app/categories/edit/${category?.id}`}>Edit</button>
+                                  </li>
+                                  <li>
+                                    <button className="dropdown-item" onClick={()=>toggleStatus(category?.id,category?.active)}>Make {category?.active ? "Inactive" :  "Active" }</button>
                                   </li>
                                 </ul>
                               </div>
@@ -166,6 +184,11 @@ const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
         name
         image
         active
+        products{
+          items{
+            id
+          }
+        }
         productSubCategories {
             items {
               id
@@ -177,3 +200,11 @@ const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
     }
   }
   ` ;
+  const updateProductCategory = /* GraphQL */ `mutation UpdateProductCategory(
+    $input: UpdateProductCategoryInput!
+  ) {
+    updateProductCategory(input: $input) {
+      id
+    }
+  }
+  `

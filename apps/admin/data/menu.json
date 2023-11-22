@@ -6,8 +6,13 @@
     },
     {
       "name": "Categories",
-      "icon": "cart",
+      "icon": "basket2",
       "href": "/app/categories"
+    },
+    {
+      "name": "Subcategories",
+      "icon": "basket2-fill",
+      "href": "/app/subcategories"
     },
     {
       "name": "Products",

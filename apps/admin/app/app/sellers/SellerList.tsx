@@ -105,7 +105,6 @@ return (
                   <table className="table table-centered  table-hover text-nowrap table-borderless">
                     <thead className="bg-light">
                       <tr>
-                        <th>Photo</th>
                         <th>Name</th>
                         <th>Email</th>
                         <th>Current Status</th>
@@ -116,8 +115,7 @@ return (
                     <tbody>
                       {sellers?.length > 0 ? sellers?.map((seller:any) => (
                         <tr key={seller?.id}>
-                          <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/></td>
-                          <td>{seller?.name}</td>
+                          <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/> <span className='ms-2'>{seller?.name}</span></td>
                           <td>{seller?.email}</td>
                           <td className={`${seller?.active ? 'text-success' : 'text-danger'}`}>{seller?.active ? "Active" : "Inactive"}</td>
                           <td className={`${seller?.verified ? 'text-success' : 'text-danger'} fs-3`} align="center">{seller?.verified ? <i className="bi bi-patch-check-fill"></i> : <i className="bi bi-exclamation-circle-fill"></i>}</td>

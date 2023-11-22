@@ -1,4 +1,4 @@
-import { Storage } from "aws-amplify";
+import { API, Storage } from "aws-amplify";
 import toast from "react-hot-toast";
 
 export const LIMIT = 30
@@ -41,3 +41,55 @@ export const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) =
     toast.error("Failed to Upload.Try again !")
   }finally{toast.dismiss(toastID)}
 }
+
+const filterCategories = async (inputValue: any) => {
+  let filter:any;
+  if (inputValue.length !== 0) {
+      filter = {
+          or: [
+              {name: {wildcard: "*" + inputValue + "*",},},
+              {name: {matchPhrasePrefix: inputValue,},},
+          ],
+      };
+  }
+
+  let res: any = await API.graphql({
+      query: searchProductCategories,
+      variables: {
+          filter: filter,
+      },
+  });
+  let values = res.data.searchProductCategories.items.map((item: any) => {
+      return { label: item.name, value: item.id };
+  });
+  return values;
+};
+
+
+export const handleSearchCategories: any = (inputValue: any) =>
+  new Promise((resolve) => {
+      setTimeout(() => {
+          resolve(filterCategories(inputValue));
+      }, 1000);
+  });
+
+  
+  const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
+    $filter: SearchableProductCategoryFilterInput
+    $sort: [SearchableProductCategorySortInput]
+    $limit: Int
+    $nextToken: String
+    ) {
+    searchProductCategories(
+        filter: $filter
+        sort: $sort
+        limit: $limit
+        nextToken: $nextToken
+    ) {
+        items {
+        id
+        name
+        }
+    }
+    }
+    `
