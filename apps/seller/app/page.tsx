@@ -75,7 +75,7 @@ export default async function Index() {
       </div>
       <div className='bg-dark py-8'>
         <div className='p-lg-12 px-3'>
-          <h1 className='text-center text-white mb-7'>Check your category data performance on Worldtrade.com</h1>
+          <h1 className='text-center text-white mb-7'>Check your category data performance on WorldtradeX</h1>
           <p className='text-center fs-3  text-white'>Input your category and get understanding of market size, top buying countries, trendy product selection and more.</p>
           <div className='text-center'>
             <div className='row justify-content-center mt-7'>
