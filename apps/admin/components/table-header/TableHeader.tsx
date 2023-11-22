@@ -27,7 +27,7 @@ export default function TableHeader({setSelectFilter,searchParams,setSearch,setT
       )}
       {searchParams && (
         <div className="col-auto">
-          <AsyncSelect isClearable theme={selectColor} defaultValue={{ label: searchParams.get("value") || "Search Category", value: searchParams.get("categoryId") || null }} required placeholder="Select Category" cacheOptions loadOptions={handleSearchCategories} defaultOptions onChange={(e: any) => {
+          <AsyncSelect isClearable theme={selectColor} defaultValue={searchParams.get("categoryId") ? { label: searchParams.get("value") , value: searchParams.get("categoryId") } : null} required placeholder="Select Category" cacheOptions loadOptions={handleSearchCategories} defaultOptions onChange={(e: any) => {
             setTokens([])
             const params = new URLSearchParams(searchParams)
             if (!e?.value) {
