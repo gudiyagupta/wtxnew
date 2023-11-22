@@ -73,6 +73,21 @@ export const handleSearchCategories: any = (inputValue: any) =>
       }, 1000);
   });
 
+export const toggleStatus = async (id: any, status: boolean , query:any ,state:any ,setState:any) => {
+  const loading = toast.loading("Loading...")
+  try {
+    await API.graphql({ query: query, variables: { input: { id, active: !status } } })
+    let temp = structuredClone(state)
+    const idx = temp.findIndex((item: any) => item.id === id)
+    temp[idx].active = !status
+    setState(temp)
+    toast.success(`Status updated.`)
+  } catch (error) {
+    console.log(error)
+    toast.error("Something went wrong !")
+  }finally{toast.dismiss(loading)}
+}
+
   
   const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
     $filter: SearchableProductCategoryFilterInput

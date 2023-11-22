@@ -24,7 +24,7 @@ const Onboarding = () => {
         business_name: "",
         business_email: '',
         business_phone: '',
-        website: 'https://',
+        website: "",
         bank_name: '',
         account_name: '',
         account_number: '',

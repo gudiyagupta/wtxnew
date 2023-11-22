@@ -343,7 +343,8 @@ const ViewProduct = () => {
         <div className="col-md-12">
           <div className="d-md-flex justify-content-between align-items-center">
             <div>
-              <h2>{id ? "Edit" : "Create"} Product</h2>
+              {/* <h2>{id ? "View" : "Create"} Product</h2> */}
+              <h2>Product Details</h2>
             </div>
           </div>
         </div>
@@ -352,31 +353,31 @@ const ViewProduct = () => {
         <div className="row">
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Category <span className="text-danger">*</span></label>
-               <AsyncSelect defaultValue={formData?.category} theme={selectColor} required placeholder="Select Category" cacheOptions loadOptions={handleSearchCategories} defaultOptions onChange={(e)=>{
+              <label className="form-label">Category</label>
+               <AsyncSelect isDisabled defaultValue={formData?.category} theme={selectColor} required placeholder="Select Category" cacheOptions loadOptions={handleSearchCategories} defaultOptions onChange={(e)=>{
                 setFormData((prev:any)=>({...prev,category : e}))
                }}/>
             </div>
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Subcategory <span className="text-danger">*</span></label>
-                 <AsyncSelect theme={selectColor} key={formData?.category?.value} placeholder="Select Subcategory" cacheOptions loadOptions={handleSearchSubCategories} required defaultOptions defaultValue={formData?.subcategory} onChange={(e)=>{
+              <label className="form-label">Subcategory</label>
+                 <AsyncSelect isDisabled theme={selectColor} key={formData?.category?.value} placeholder="Select Subcategory" cacheOptions loadOptions={handleSearchSubCategories} required defaultOptions defaultValue={formData?.subcategory} onChange={(e)=>{
                 setFormData((prev:any)=>({...prev,subcategory : e}))
                }}/>
             </div>
           </div>
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Product Name <span className="text-danger">*</span></label>
-              <input className="form-control " type="text" name="productName" value={formData?.productName} onChange={handleChange} required />
+              <label className="form-label">Product Name</label>
+              <input className="form-control" disabled  type="text" name="productName" value={formData?.productName} onChange={handleChange} required />
             </div>
           </div>
 
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Product Hero Image <span className="text-danger">*</span></label>
-              <input className="form-control " type="file" name="productImage" onChange={handleChange} required={!formData?.productImage} />
+              <label className="form-label">Product Hero Image</label>
+              {/* <input className="form-control " type="file" name="productImage" onChange={handleChange} required={!formData?.productImage} /> */}
             </div>
           </div>
           {formData?.productImage &&
@@ -389,7 +390,7 @@ const ViewProduct = () => {
           <div className="col-lg-12">
             <div className="form-group pb-3">
               <label className="form-label">Other Images and Videos</label>
-              <input className="form-control " type="file" accept='image/*,video/*' name="imageVideos" onChange={handleChange} />
+              {/* <input className="form-control " type="file" accept='image/*,video/*' name="imageVideos" onChange={handleChange} /> */}
             </div>
           </div>
           
@@ -400,10 +401,10 @@ const ViewProduct = () => {
                       <a href={item?.url} target='_blank'>
                         <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                       </a>
-                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => {
+                      {/* <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => {
                         let temp = structuredClone(medias)
                         setMedias(temp.filter((x:any) => x?.url !== item?.url))
-                      }}></i>
+                      }}></i> */}
                   </div>
                   :
                   <div key={index} className='position-relative'>
@@ -412,17 +413,17 @@ const ViewProduct = () => {
                         <source src={item?.url} type='video/mp4' />
                       </video>
                     </a>
-                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => {
+                    {/* <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => {
                       let temp = structuredClone(medias)
                       setMedias(temp.filter((x: any) => x?.url !== item?.url))
-                    }}></i>
+                    }}></i> */}
                   </div>
               ))}
           </div>
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Product Description <span className="text-danger">*</span></label>
-              <textarea className="form-control " name="description" value={formData?.description} onChange={handleChange} required></textarea>
+              <label className="form-label">Product Description</label>
+              <textarea disabled className="form-control"rows={7}  name="description" value={formData?.description} onChange={handleChange} required></textarea>
             </div>
           </div>
         </div>
@@ -435,32 +436,32 @@ const ViewProduct = () => {
                 {attributes?.map((item: any, index: any) => (
                   <div className="col-lg-6" key={index}>
                     <div className="form-group pb-3">
-                      <label className="form-label">{item?.name}  {item?.type==="date" && <span className="text-danger">*</span>}  </label>
-                      {item?.type === "date" ? <input className="form-control" required type="date" value={item.value}
+                      <label className="form-label">{item?.name}  </label>
+                      {item?.type === "date" ? <input disabled className="form-control" required type="date" value={item.value}
                         onChange={(e) => {
                           let temp = [...attributes];
                           temp[index].value = e.target.value;
                           setAttributes(temp);
                         }}
-                      /> : <input className="form-control" placeholder ={item?.name} type="text" value={item?.value}
+                      /> : <input className="form-control" disabled   placeholder ={item?.name} type="text" value={item?.value}
                         onChange={(e) => {
                           let temp = [...attributes];
                           temp[index].value = e.target.value;
                           setAttributes(temp);
                         }}
                       />}
-                      {index > 10 && (
+                      {/* {index > 10 && (
                       <div className='text-end text-danger cursor-pointer' onClick={()=>{
                         let temp = [...attributes]
                         temp = temp.filter((x: any,idx:number) => idx !== index)
                         setAttributes(temp)
-                      }}><i className="bi bi-trash"></i></div>
-                    )}
+                      }}><i className="bi bi-trash"></i></div> */}
+                    {/* )} */}
                     </div>
               </div>
               ))}
             </div>
-            <div className='row'>
+            {/* <div className='row'>
                 <div className="col-lg-6">
                   <div className="form-group pb-3">
                     <label className="form-label">Attribute</label>
@@ -481,22 +482,22 @@ const ViewProduct = () => {
                   value: "",
                   notEditable: true,})
                 }}>Save</button></div>
-              </div>
+              </div> */}
             </div>
         </div>
 
         <div className="col-lg-12 pt-3">
           <div className="form-group pb-3">
-            <label className="form-label">Product Keywords <span className="text-danger">*</span></label>
-            <CreatableSelect required={true} isMulti theme={selectColor} defaultValue={keywords} onChange={(e:any)=>setKeywords(e)}/>
+            <label className="form-label">Product Keywords</label>
+            <CreatableSelect isDisabled required={true} isMulti theme={selectColor} defaultValue={keywords} onChange={(e:any)=>setKeywords(e)}/>
           </div>
         </div>
         <h4>Trade Information</h4>
         <div className="row">
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Unit type <span className="text-danger">*</span></label>
-              <select className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required  placeholder='Unit Type'>
+              <label className="form-label">Unit type</label>
+              <select disabled className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required  placeholder='Unit Type'>
                 <option value={""} disabled>Select type</option>
                 <option value={'KG'}>KG</option>
                 <option value={'PACK'}>Pack</option>
@@ -505,22 +506,22 @@ const ViewProduct = () => {
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Available Quantity <span className="text-danger">*</span></label>
-              <input className="form-control" type="number" name="availableQuantity" value={formData?.availableQuantity} onChange={handleChange} required />
+              <label className="form-label">Available Quantity</label>
+              <input disabled className="form-control" type="number" name="availableQuantity" value={formData?.availableQuantity} onChange={handleChange} required />
             </div>
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Sale Type <span className="text-danger">*</span></label><br />
+              <label className="form-label">Sale Type </label><br />
               <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
+                <input disabled className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
                   checked={formData?.saleType === 'saleByQuantity' ? true : false} onChange={handleChange} />
                 <label className="form-check-label" htmlFor="saleType1">
                   Sale by quantity
                 </label>
               </div>
               <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
+                <input disabled className="form-check-input" type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
                 <label className="form-check-label" htmlFor="saleType2">
                   Sale by bulk
                 </label>
@@ -529,17 +530,17 @@ const ViewProduct = () => {
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label m-0">Tax exempt <span className="text-danger">*</span></label>
+              <label className="form-label m-0">Tax exempt </label>
               <p className="p-0 m-0" style={{ fontSize: '10px' }}>Determines whether this product is tax exempt (tax will not be applied to this product at checkout).</p>
               <div className="form-check form-check-inline mt-2">
-                <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault1" value='yes' onChange={handleChange}
+                <input disabled className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault1" value='yes' onChange={handleChange}
                   checked={formData?.taxExempt === 'yes' ? true : false} />
                 <label className="form-check-label" htmlFor="flexRadioDefault1">
                   Yes
                 </label>
               </div>
               <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault2" value='no' onChange={handleChange} checked={formData?.taxExempt === 'no' ? true : false} />
+                <input disabled className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault2" value='no' onChange={handleChange} checked={formData?.taxExempt === 'no' ? true : false} />
                 <label className="form-check-label" htmlFor="flexRadioDefault2">
                   No
                 </label>
@@ -550,14 +551,14 @@ const ViewProduct = () => {
           <>
            <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Actual Price <span className="text-danger">*</span></label>
-              <input className="form-control" type="number" name="actualPrice" value={formData?.actualPrice} onChange={handleChange} required />
+              <label className="form-label">Actual Price </label>
+              <input disabled className="form-control" type="number" name="actualPrice" value={formData?.actualPrice} onChange={handleChange} required />
             </div>
           </div>
           <div className="col-lg-6">
             <div className="form-group pb-3">
-              <label className="form-label">Discounted Price <span className="text-danger">*</span></label>
-              <input className="form-control" type="number" name="discountedPrice" value={formData?.discountedPrice} onChange={handleChange} required />
+              <label className="form-label">Discounted Price </label>
+              <input disabled className="form-control" type="number" name="discountedPrice" value={formData?.discountedPrice} onChange={handleChange} required />
             </div>
           </div>
           </>
@@ -565,24 +566,24 @@ const ViewProduct = () => {
               {tierPrice?.map((item: any,idx:any) => (
                 <div className='row my-1' key={idx}>
                   <div className='col-md-3'>
-                    <label className="form-label">Min Qty <span className="text-danger">*</span></label>
-                    <input className="form-control" type="number" value={item?.minQty}  onChange={(e)=>{
+                    <label className="form-label">Min Qty </label>
+                    <input disabled className="form-control" type="number" value={item?.minQty}  onChange={(e)=>{
                       let temp = [...tierPrice]
                       tierPrice[idx].minQty = e.target.value
                       setTierPrice(temp)
                     }} required />
                   </div>
                   <div className='col-md-3'>
-                    <label className="form-label">Max Qty <span className="text-danger">*</span></label>
-                    <input className="form-control" type="number" value={item?.maxQty} onChange={(e)=>{
+                    <label className="form-label">Max Qty </label>
+                    <input disabled className="form-control" type="number" value={item?.maxQty} onChange={(e)=>{
                       let temp = [...tierPrice]
                       tierPrice[idx].maxQty = e.target.value
                       setTierPrice(temp)
                     }} required />
                   </div>
                   <div className='col-md-3'>
-                    <label className="form-label">Actual Price <span className="text-danger">*</span></label>
-                    <input className="form-control" type="number" value={item?.price} onChange={(e)=>{
+                    <label className="form-label">Actual Price </label>
+                    <input disabled className="form-control" type="number" value={item?.price} onChange={(e)=>{
                       let temp = [...tierPrice]
                       tierPrice[idx].price = e.target.value
                       setTierPrice(temp)
@@ -590,7 +591,7 @@ const ViewProduct = () => {
                   </div>
                   <div className='col-md-3'>
                     <label className="form-label">Discount Price</label>
-                    <input className="form-control" type="number" value={item?.discountPrice} onChange={(e)=>{
+                    <input disabled className="form-control" type="number" value={item?.discountPrice} onChange={(e)=>{
                       let temp = [...tierPrice]
                       tierPrice[idx].discountPrice = e.target.value
                       setTierPrice(temp)
@@ -605,14 +606,14 @@ const ViewProduct = () => {
                     )}
                 </div>
               ))}
-              <div className='text-end cursor-pointer mt-3' onClick={()=>{
+              {/* <div className='text-end cursor-pointer mt-3' onClick={()=>{
                 setTierPrice((prev:any)=>([...prev,{
                   minQty: +tierPrice.at(-1).maxQty + 1,
                   maxQty: "",
                   price: "",
                   discountPrice: "",
                 }]))
-              }}>Add More</div>
+              }}>Add More</div> */}
           </div>}
          
           <div className="col-lg-12 mt-2">
@@ -629,14 +630,14 @@ const ViewProduct = () => {
                       <a href={item?.url} target='_blank'>
                         <img alt='docx' src={item?.url} height={50} width={80} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                       </a>
-                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => removeCertificate(item)}></i>
+                      {/* <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => removeCertificate(item)}></i> */}
 
                     </div> :
                     <div className='position-relative '>
                       <a href={item?.url} target='_blank'>
                         <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={50} width={50} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
                       </a>
-                      <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => removeCertificate(item)}></i>
+                      {/* <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => removeCertificate(item)}></i> */}
                     </div>}
                 </div>
               ))}
@@ -644,13 +645,13 @@ const ViewProduct = () => {
           <h4>Logistics Information</h4>
           <div className="col-lg-12">
             <div className="form-group pb-3">
-              <label className="form-label">Expected Dispatch time (Hrs) <span className="text-danger">*</span></label>
-              <input className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
+              <label className="form-label">Expected Dispatch time (Hrs) </label>
+              {/* <input disabled className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required /> */}
             </div>
           </div>
         </div>
         <div className='d-flex'>
-           <button className="btn btn-dark ms-auto" disabled={submit}>{id ? "Update" : "Save"} Product</button>   
+           {/* <button className="btn btn-dark ms-auto" disabled={submit}>{id ? "Update" : "Save"} Product</button>    */}
         </div>
       </form>
     </div>

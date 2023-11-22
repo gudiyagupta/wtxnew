@@ -1,16 +1,17 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import { LIMIT, handleNext, handlePrev, handleSearchCategories, selectColor } from 'apps/admin/components/utils/utils';
+import { LIMIT, handleNext, handlePrev, handleSearchCategories, selectColor, toggleStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import AsyncSelect from 'react-select/async';
 import Select from 'react-select';
 import { usePathname, useSearchParams, useRouter } from 'next/navigation';
+import TableHeader from 'apps/admin/components/table-header/TableHeader';
 
 
 const SubcategoriesList = () => {
-  const [subcategories, setcategories] = useState<any>([])
+  const [subcategories, setSubcategories] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
   const [selectFilter, setSelectFilter] = useState<any>(null);
@@ -19,23 +20,33 @@ const SubcategoriesList = () => {
   const [nextToken, setNextToken] = useState(null);
   const [total, setTotal] = useState(0)
   const searchParams: any = useSearchParams()
-  const pathname = usePathname()
-  const { replace } = useRouter()
 
-  const fetchCategories = async () => {
+  const fetchSubcategories = async () => {
     let filter: any = {}
     if (search) {
       filter = { name: { matchPhrasePrefix: `${search}` } }
     }
+
     if (searchParams.get("categoryId")) {
       filter = { productCategoryId: { eq: searchParams.get("categoryId") } }
     }
-    if (selectFilter !== null && selectFilter !== undefined) {
+
+    if (searchParams.get("categoryId") && search) {
+      filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` } }
+    }
+   
+    if (searchParams.get("categoryId" && selectFilter !== null && selectFilter !== undefined)) {
+      filter = { productCategoryId: { eq: searchParams.get("categoryId") }, active: { eq: selectFilter } }
+    }
+
+    if (selectFilter !== null && selectFilter !== undefined ) {
       filter = { active: { eq: selectFilter } }
     }
-    if (search && (selectFilter !== null)) {
-      filter = { name: { matchPhrasePrefix: `${search}` }, active: { eq: selectFilter } }
+
+    if (searchParams.get("categoryId") && search && selectFilter !== null && selectFilter !== undefined) {
+      filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` },active: { eq: selectFilter } }
     }
+   
 
     try {
       const res = await API.graphql<any>({
@@ -46,33 +57,34 @@ const SubcategoriesList = () => {
       setToken(res.data.searchProductSubCategories.nextToken);
       setTokens((prev): any => [...prev!, res.data.searchProductSubCategories.nextToken]);
 
-      setcategories(res?.data?.searchProductSubCategories?.items)
+      setSubcategories(res?.data?.searchProductSubCategories?.items)
       setIsLoading(false)
     } catch (error) {
       console.log(error);
     }
   }
 
-  const toggleStatus = async (id: any, status: boolean) => {
+  const handleDelete = async (id: any, products:any ) => {
+    if(products?.length > 0){
+      return toast.error("Unable to Delete. Some products are associated with the subcategory !")
+    }
+    const loading = toast.loading("Loading...")
     try {
-      await API.graphql({ query: updateProductSubCategory, variables: { input: { id, active: !status } } })
-      let temp = structuredClone(subcategories)
-      const idx = temp.findIndex((item: any) => item.id === id)
-      temp[idx].active = !status
-      setcategories(temp)
-      toast.success("Subcategory status updated.")
+      await API.graphql({ query: deleteProductSubCategory, variables: { input: { id }} })
+      setSubcategories((prev:any)=>prev.filter((item:any)=>item?.id !== id))
+      toast.success("Subcategory Deleted Successfully.")
     } catch (error) {
       console.log(error)
       toast.error("Something went wrong !")
-    }
+    }finally{toast.dismiss(loading)}
   }
+
 
   useEffect(() => {
     setIsLoading(true)
-    setTokens([])
     setToken(null)
     let timer = setTimeout(() => {
-      fetchCategories();
+      fetchSubcategories();
     }, 600)
 
     return () => clearTimeout(timer)
@@ -86,35 +98,7 @@ const SubcategoriesList = () => {
       </div>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-          <div className="p-6">
-            <div className="row">
-              <div className='input-group w-md-25 col-lg-3 col-md-4 col-12'>
-                <input className='form-control search rounded' type='search' onChange={(e) => setSearch(e.target.value)} placeholder='Search by Subcategory Name' />
-              </div>
-              <div className="col-auto ms-auto">
-                <Select
-                  isClearable
-                  placeholder="Select status"
-                  options={[{ label: "Active", value: true }, { label: "Inactive", value: false }]}
-                  onChange={(e) => setSelectFilter(e?.value)}
-                  theme={selectColor}
-                />
-              </div>
-              <div className="col-auto">
-                <AsyncSelect isClearable theme={selectColor} defaultValue={{ label: searchParams.get("value") || "Search Category", value: searchParams.get("categoryId") || null }} required placeholder="Select Category" cacheOptions loadOptions={handleSearchCategories} defaultOptions onChange={(e: any) => {
-                  const params = new URLSearchParams(searchParams)
-                  if (!e?.value) {
-                    params.delete("categoryId")
-                    params.delete("value")
-                  } else {
-                    params.set("categoryId", e?.value)
-                    params.set("value", e?.label)
-                  }
-                  replace(`${pathname}?${params?.toString()}`)
-                }} />
-              </div>
-            </div>
-          </div>
+          <TableHeader setSelectFilter={setSelectFilter}searchParams={searchParams}setSearch={setSearch} setTokens={setTokens}/>
           {isLoading ?
             (
               <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -130,7 +114,8 @@ const SubcategoriesList = () => {
                       <tr>
                         <th>Name</th>
                         <th>Category</th>
-                        <th>Current Status</th>
+                        <th className='text-center'>Products</th>
+                        <th className='text-center'>Current Status</th>
                         <th className='text-center'>Action</th>
                       </tr>
                     </thead>
@@ -143,7 +128,16 @@ const SubcategoriesList = () => {
                             <span className='ms-2'>{item?.productCategory?.name}</span>
                           </td>
 
-                          <td className={`${item?.active ? 'text-success' : 'text-danger'}`}>{item?.active ? "Active" : "Inactive"}</td>
+                          <td align='center'><a target='_blank' href={`/app/products?subCategoryId=${item?.id}&subvalue=${item?.name}`}>
+                            <u>{item?.products?.items?.length}</u></a></td>
+                          <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
+                            <div className="form-check form-switch" style={{ height: "3rem" }}>
+                              <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked={item?.active}
+                                onChange={() => toggleStatus(item?.id, item?.active,updateProductSubCategory,subcategories,setSubcategories)}
+                              />
+                              <label className="form-check-label" htmlFor="flexSwitchCheckDefault" />
+                            </div>
+                          </td>
                           <td align='center'>
                             <div className="dropdown">
                               <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
@@ -154,7 +148,10 @@ const SubcategoriesList = () => {
                                   <button className="dropdown-item" onClick={() => window.location.href = `/app/subcategories/edit/${item?.id}`}>Edit</button>
                                 </li>
                                 <li>
-                                  <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active)}>Make {item?.active ? "Inactive" : "Active"}</button>
+                                  <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active,updateProductSubCategory,subcategories,setSubcategories)}>Make {item?.active ? "Inactive" : "Active"}</button>
+                                </li>
+                                <li>
+                                  <button className="dropdown-item" onClick={() => handleDelete(item?.id,item?.products?.items)}>Delete</button>
                                 </li>
                               </ul>
                             </div>
@@ -164,7 +161,7 @@ const SubcategoriesList = () => {
                         <tr className='text-center py-3'>
                           <td colSpan={8}>
                             <h4 className='m-0 text-muted py-4'>
-                              No subcategory Found
+                              No Subcategory Found
                             </h4>
                           </td>
                         </tr>
@@ -214,6 +211,11 @@ const searchProductSubCategories = /* GraphQL */ `query SearchProductSubCategori
         name
         image
       }
+      products{
+        items{
+          id
+        }
+      }
       createdAt
     }
     nextToken
@@ -230,3 +232,12 @@ const updateProductSubCategory = /* GraphQL */ `mutation UpdateProductSubCategor
   }
 }
 `;
+const deleteProductSubCategory = /* GraphQL */ `mutation DeleteProductSubCategory(
+  $input: DeleteProductSubCategoryInput!
+  $condition: ModelProductSubCategoryConditionInput
+) {
+  deleteProductSubCategory(input: $input, condition: $condition) {
+    id
+  }
+}
+` ;

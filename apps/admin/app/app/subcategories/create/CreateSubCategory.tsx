@@ -12,7 +12,7 @@ export default function CreateSubCategory() {
     const [submitting,setSubmitting] = useState(false)
     const [subcategory,setSubCategory] = useState<any>({
       name : "",
-      category:"",
+      category:null,
       img:null
     })
 
