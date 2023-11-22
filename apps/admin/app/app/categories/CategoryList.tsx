@@ -1,42 +1,44 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import { LIMIT, handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
+import TableHeader from 'apps/admin/components/table-header/TableHeader';
+import { LIMIT, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
-import Select from 'react-select';
+import toast from 'react-hot-toast';
 
 
 const CategoryList = () => {
   const [categories, setcategories] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [searchParam, setSearchParam] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
   const [selectFilter, setSelectFilter] = useState<any>(null);
   const [token, setToken] = useState(null);
   const [tokens, setTokens] = useState<[]>([]);
   const [nextToken, setNextToken] = useState(null);
-  const [total,setTotal] = useState(0)
+  const [total, setTotal] = useState(0)
+  const [updating,setUpdating] = useState(false)
 
 
   const fetchCategories = async () => {
     let filter: any = {}
-    if (searchParam) {
-      filter = { name: { matchPhrasePrefix: `${searchParam}` } }
+    if (search) {
+      filter = { name: { matchPhrasePrefix: `${search}` } }
     }
     if (selectFilter !== null && selectFilter !== undefined) {
-      filter = { active : {eq : selectFilter} }
+      filter = { active: { eq: selectFilter } }
     }
-    if (searchParam && (selectFilter !== null)) {
-      filter = { name: { matchPhrasePrefix: `${searchParam}` } , active : {eq : selectFilter} }
+    if (search && (selectFilter !== null)) {
+      filter = { name: { matchPhrasePrefix: `${search}` }, active: { eq: selectFilter } }
     }
 
     try {
       const res = await API.graphql<any>({
         query: searchProductCategories,
-        variables: { limit: LIMIT ,filter:filter,nextToken,sort : {direction: "desc", field: "createdAt"} },
+        variables: { limit: LIMIT, filter: filter, nextToken, sort: { direction: "desc", field: "createdAt" } },
       });
       setTotal(res.data.searchProductCategories.total)
       setToken(res.data.searchProductCategories.nextToken);
-      setTokens((prev):any => [...prev!, res.data.searchProductCategories.nextToken]);
+      setTokens((prev): any => [...prev!, res.data.searchProductCategories.nextToken]);
 
       setcategories(res?.data?.searchProductCategories?.items)
       setIsLoading(false)
@@ -45,41 +47,66 @@ const CategoryList = () => {
     }
   }
 
-useEffect(() => {
-  setIsLoading(true)
-  setTokens([])
-  setToken(null)
-  let timer = setTimeout(()=>{
-    fetchCategories();
-  },600)
+  const toggleStatus = async (id: any, status: boolean,subcategories:any) => {
+    setUpdating(true)
+    const loading = toast.loading("Loading...")
+    try {
+      await API.graphql({ query: updateProductCategory, variables: { input: { id, active: !status } } })
+      for(let item of subcategories){
+        await API.graphql({query: updateProductSubCategory, variables: { input: { id:item?.id, active: !status } } })
+      }
+      let temp = structuredClone(categories)
+      const idx = temp.findIndex((item: any) => item.id === id)
+      temp[idx].active = !status
+      setcategories(temp)
+      toast.success("Category status updated.")
+    } catch (error) {
+      console.log(error)
+      toast.error("Something went wrong !")
+    }finally{
+      setUpdating(false)
+      toast.dismiss(loading)}
+  }
 
-  return ()=>clearTimeout(timer)
-}, [searchParam,nextToken,selectFilter]);
+  const handleDelete = async (id: any, products:any, subcategories:any ) => {
+    if(products?.length > 0){
+      return toast.error("Unable to Delete. Some products are associated with the category !")
+    }
+    const loading = toast.loading("Loading...")
+    try {
+      await API.graphql({ query: deleteProductCategory, variables: { input: { id }} })
 
-return (
+      for(let item of subcategories){
+        await API.graphql({query: deleteProductSubCategory, variables: { input: { id:item?.id} } })
+      }
+
+      setcategories((prev:any)=>prev.filter((item:any)=>item?.id !== id))
+      toast.success("Category Deleted Successfully.")
+    } catch (error) {
+      console.log(error)
+      toast.error("Something went wrong !")
+    }finally{toast.dismiss(loading)}
+  }
+
+  useEffect(() => {
+    setIsLoading(true)
+    setToken(null)
+    let timer = setTimeout(() => {
+      fetchCategories();
+    }, 600)
+
+    return () => clearTimeout(timer)
+  }, [search, nextToken, selectFilter]);
+
+  return (
     <div className="row ">
-        <div className='d-flex justify-content-between my-3'>
-            <h3>Categories</h3>
-            <button className='btn btn-primary' onClick={()=>window.location.href = "/app/categories/create"}>Create Category</button>
-        </div>
+      <div className='d-flex justify-content-between my-3'>
+        <h3>Categories</h3>
+        <a target='_blank' className='btn btn-primary' href = "/app/categories/create">Create Category</a>
+      </div>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-            <div className="p-6">
-              <div className="row justify-content-between">
-                <div className='input-group w-md-25 col-lg-3 col-md-4 col-12'>
-                    <input className='form-control search rounded' type='search' onChange={(e) => setSearchParam(e.target.value)} placeholder='Search by Category Name' />
-                </div>
-                <div className="col-lg-3 col-md-4 col-12">
-                    <Select
-                      isClearable
-                      placeholder="Select status"
-                      options={[{label:"Active",value : true},{label:"Inactive",value : false}]}
-                      onChange={(e)=>setSelectFilter(e?.value)}
-                      theme={selectColor}
-                    />
-                </div>
-              </div>
-          </div>
+          <TableHeader setSelectFilter={setSelectFilter} setSearch={setSearch} setTokens={setTokens}/>
           {isLoading ?
             (
               <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -93,38 +120,55 @@ return (
                   <table className="table table-centered  table-hover text-nowrap table-borderless ">
                     <thead className="bg-light">
                       <tr>
-                        <th>Photo</th>
                         <th>Name</th>
                         <th className='text-center'>Subcategories</th>
+                        <th className='text-center'>Products</th>
                         <th className='text-center'>Current Status</th>
                         <th className='text-center'>Action</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {categories?.length > 0 ? categories?.map((category:any) => (
+                      {categories?.length > 0 ? categories?.map((category: any) => (
                         <tr key={category?.id}>
-                          <td><img src={category?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='category_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/></td>
-                          <td>{category?.name}</td>
-                          <td align='center'>{category?.productSubCategories?.items?.length}</td>
-                          <td align='center' className={`${category?.active ? 'text-success' : 'text-danger'}`}>{category?.active ? "Active" : "Inactive"}</td>
+                          <td><img src={category?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='category_img' height={40} width={40} style={{ objectFit: "cover", borderRadius: 7 }} /> <span className='ms-2'>{category?.name}</span></td>
+
+                          <td align='center'><a target='_blank' href={`/app/subcategories?categoryId=${category?.id}&value=${category?.name}`}><u>{category?.productSubCategories?.items?.length}</u></a></td>
+
+                          <td align='center'><a target='_blank' href={`/app/products?categoryId=${category?.id}&value=${category?.name}`}><u>{category?.products?.items?.length}</u></a></td>
+
+                          <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
+                            <div className="form-check form-switch" style={{ height: "3rem" }}>
+                              <input disabled={updating} className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked={category?.active}
+                                onChange={() => toggleStatus(category?.id, category?.active,category?.productSubCategories?.items)}
+                              />
+                              <label className="form-check-label" htmlFor="flexSwitchCheckDefault" />
+                            </div>
+                          </td>
+                          
                           <td align='center'>
-                              <div className="dropdown">
-                                <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                  <i className="feather-icon icon-more-vertical fs-5"></i>
-                                </a>
-                                <ul className="dropdown-menu">
-                                  <li>
-                                    <button className="dropdown-item" onClick={()=>window.location.href = `/app/categories/edit/${category?.id}`}>Edit</button>
-                                  </li>
-                                </ul>
-                              </div>
-                            </td>
+                            <div className="dropdown">
+                              <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i className="feather-icon icon-more-vertical fs-5"></i>
+                              </a>
+                              <ul className="dropdown-menu">
+                                <li>
+                                  <a target='_blank' href={`/app/categories/edit/${category?.id}`} className="dropdown-item">Edit</a>
+                                </li>
+                                <li>
+                                  <button className="dropdown-item" onClick={() => toggleStatus(category?.id, category?.active,category?.productSubCategories?.items)}>Make {category?.active ? "Inactive" : "Active"}</button>
+                                </li>
+                                <li>
+                                  <button className="dropdown-item" onClick={() => handleDelete(category?.id,category?.products?.items,category?.productSubCategories?.items)}>Delete</button>
+                                </li>
+                              </ul>
+                            </div>
+                          </td>
                         </tr>
                       )) :
                         <tr className='text-center py-3'>
                           <td colSpan={8}>
                             <h4 className='m-0 text-muted py-4'>
-                              No category Found
+                              No Category Found
                             </h4>
                           </td>
                         </tr>
@@ -134,18 +178,19 @@ return (
                 </div>
               </div>)
           }
-            {total > LIMIT && (
-                <Pagination
-                    handleNext={() => handleNext(setNextToken, setToken, token)}
-                    handlePrev={() => handlePrev(setNextToken, setTokens, tokens)}
-                    length={tokens.length}
-                    token={token}
-                />
-            )}
+          {total > LIMIT && (
+            <Pagination
+              handleNext={() => handleNext(setNextToken, setToken, token)}
+              handlePrev={() => handlePrev(setNextToken, setTokens, tokens)}
+              length={tokens.length}
+              token={token}
+            />
+          )}
         </div>
       </div>
     </div>
-)}
+  )
+}
 
 export default CategoryList;
 
@@ -166,6 +211,11 @@ const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
         name
         image
         active
+        products{
+          items{
+            id
+          }
+        }
         productSubCategories {
             items {
               id
@@ -174,6 +224,39 @@ const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
       }
       nextToken
       total
+    }
+  }
+  ` ;
+const updateProductCategory = /* GraphQL */ `mutation UpdateProductCategory(
+    $input: UpdateProductCategoryInput!
+  ) {
+    updateProductCategory(input: $input) {
+      id
+    }
+  }
+  `
+const deleteProductCategory = /* GraphQL */ `mutation DeleteProductCategory(
+    $input: DeleteProductCategoryInput!
+  ) {
+    deleteProductCategory(input: $input) {
+      id
+    }
+  }
+  `
+  const updateProductSubCategory = /* GraphQL */ `mutation UpdateProductSubCategory(
+    $input: UpdateProductSubCategoryInput!
+  ) {
+    updateProductSubCategory(input: $input) {
+      id
+    }
+  }
+  `;
+  const deleteProductSubCategory = /* GraphQL */ `mutation DeleteProductSubCategory(
+    $input: DeleteProductSubCategoryInput!
+    $condition: ModelProductSubCategoryConditionInput
+  ) {
+    deleteProductSubCategory(input: $input, condition: $condition) {
+      id
     }
   }
   ` ;

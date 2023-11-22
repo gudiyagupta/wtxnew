@@ -12,7 +12,6 @@ export default function CreateCategory() {
     const [name,setName] = useState("")
     const [img,setImg] = useState<any>(null)
     const [submitting,setSubmitting] = useState(false)
-    const [subCategories,setSubCategories] = useState<any>([])
 
     const handleUpload = async (e: any) => {
         try {
@@ -58,8 +57,6 @@ export default function CreateCategory() {
             const data = res.data.getProductCategory
             setName(data.name)
             setImg(data.image)
-            console.log(data)
-            setSubCategories(data?.productSubCategories?.items)
         } catch (error) {
             console.log(error)
         }finally{toast.dismiss(loader)}
@@ -90,49 +87,6 @@ export default function CreateCategory() {
                       </div>
                 </form>
             </div>
-            <div className="card p-0 my-3">
-                <div className="table-responsive">
-                  <table className="table table-centered  table-hover text-nowrap table-borderless ">
-                    <thead className="bg-light">
-                      <tr>
-                        <th>Photo</th>
-                        <th>Name</th>
-                        <th className='text-center'>Current Status</th>
-                        <th className='text-center'>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {subCategories?.length > 0 ? subCategories?.map((category:any) => (
-                        <tr key={category?.id}>
-                          <td><img src={category?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='category_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/></td>
-                          <td>{category?.name}</td>
-                          <td align='center' className={`${category?.active ? 'text-success' : 'text-danger'}`}>{category?.active ? "Active" : "Inactive"}</td>
-                          <td align='center'>
-                              <div className="dropdown">
-                                <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
-                                  <i className="feather-icon icon-more-vertical fs-5"></i>
-                                </a>
-                                <ul className="dropdown-menu">
-                                  <li>
-                                    <button className="dropdown-item" onClick={()=>window.location.href = `/app/categories/edit/${category?.id}`}>Edit</button>
-                                  </li>
-                                </ul>
-                              </div>
-                            </td>
-                        </tr>
-                      )) :
-                        <tr className='text-center py-3'>
-                          <td colSpan={8}>
-                            <h4 className='m-0 text-muted py-4'>
-                              No category Found
-                            </h4>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              </div>
         </div>
     </div>
   )
@@ -152,14 +106,6 @@ const createProductCategory = /* GraphQL */ `mutation CreateProductCategory(
         id
         name
         image
-        productSubCategories(sortDirection: DESC) {
-            items {
-                id
-              image
-              name
-              active
-            }
-        }
     }
   }`
 
