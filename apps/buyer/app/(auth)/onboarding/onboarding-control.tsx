@@ -1,679 +1,40 @@
-'use client'
-import { LoadScript } from '@react-google-maps/api'
-import { Spinner } from '@wtx/shared/ui'
-import { API, Amplify, Auth, Storage } from 'aws-amplify'
-import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { toast } from 'react-hot-toast'
-import PhoneInput from "react-phone-input-2"
-import "react-phone-input-2/lib/style.css"
-import PlacesAutocomplete, { geocodeByPlaceId } from 'react-places-autocomplete'
-import awsExports from 'src/aws-exports'
+"use client"
+import { GraphQLQuery } from '@aws-amplify/api'
+import 'react-phone-number-input/style.css'
+import { API, Auth } from 'aws-amplify'
+import {useState, useEffect} from 'react'
+import { Toaster, toast } from 'react-hot-toast';
 
-const Onboarding = () => {
-    Amplify.configure(awsExports);
-    const path = usePathname()
-    const edit = path?.includes("edit")
-
-    const certificateNames = ["Trade Certificate", "FSSAI Certificate", "Agriculture Certificate"]
-    const industries = ["Fruits", "Vegetables", "Dry Ingredients"]
-    const businesses = ["Sole Proprietorship", "LLC", "Corporation"]
-    const [spinner, showSpinner] = useState<boolean>(false)
-    const [loading, setLoading] = useState<boolean>(false)
-    const [formData, setFormData] = useState<any>({
-        business_name: "",
-        business_email: '',
-        business_phone: '',
-        website: "",
-        bank_name: '',
-        account_name: '',
-        account_number: '',
-        routing_number: '',
-        contact_name: "",
-        address: {
-            address_line1: '',
-            address_line2: '',
-            lat: '',
-            long: '',
-            state: '',
-            city: '',
-            country: '',
-            zip_code: '',
-        },
-        about_company: '',
-    })
-    const [documents, setDocuments] = useState<any>([
-        {
-            id: Math.random().toString(36),
-            documentName: "Select Certificate",
-            documentNumber: "",
-            medias: []
-        }
-    ])
-    const [gallery, setGallery] = useState([])
-    const [certificates, setCertificates] = useState<any>([])
-    const [profileImg, setProfileImg] = useState<any>("")
-    const [cognitoData, setCognitoData] = useState<any>({})
-
-    const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>, state: any, setState: any) => {
-        const toastId = toast.loading('Uploading...');
-        try {
-            e.preventDefault()
-            if (e.target.files) {
-                const file = e.target.files[0]
-                const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-                const url = await Storage.get(result.key, { level: 'public' })
-                let ImageUrl = url.split('?')[0]
-
-                let newState = [...state]
-                let temp: any = {};
-                temp.id = result.key;
-                temp.name = result.key;
-                temp.type = file?.type.substring(0, file?.type.indexOf("/"));
-                temp.url = ImageUrl
-
-                newState.push(temp)
-                setState(newState)
-                toast.success("Uploaded")
-            }
-        } catch (error) {
-            toast.error("Failed to Uploaded.Try Again !")
-        } finally { toast.dismiss(toastId) }
-
+const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
+    $filter: SearchableProductCategoryFilterInput
+    $sort: [SearchableProductCategorySortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableProductCategoryAggregationInput]
+  ) {
+    searchProductCategories(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        name
+      }
     }
-
-    const handleChangeProfile = async (e: any) => {
-        const toastId = toast.loading('Uploading...');
-        try {
-            e.preventDefault()
-            if (e.target.files) {
-                const file = e.target.files[0]
-                const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-                const url = await Storage.get(result.key, { level: 'public' })
-                let imgUrl = url.split('?')[0]
-
-                setProfileImg(imgUrl)
-                toast.success("Uploaded")
-            }
-        } catch (error) {
-            toast.error("Failed to Uploaded.Try Again !")
-        } finally { toast.dismiss(toastId) }
-
-    }
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLTextAreaElement>, name: string) => {
-        setFormData((prev: any) => ({
-            ...prev,
-            [name]: e.target.value,
-        }));
-    }
-
-    const handleRemoveImage = (url: any, setState: any) => {
-        setState((prev: any) => prev.filter((item: any) => item?.url !== url))
-    }
-
-    const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any) => {
-        const toastId = toast.loading('Uploading...');
-        if (e.target.files) {
-            try {
-                const file = e.target.files[0]
-                const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-                const url = await Storage.get(result.key, { level: 'public' })
-                let ImageUrl = url.split('?')[0]
-
-                let newState = structuredClone(documents)
-                let temp: any = {};
-                temp.id = result.key;
-                temp.name = result.key;
-                temp.type = file?.type.substring(0, file?.type.indexOf("/"));
-                temp.url = ImageUrl
-
-                newState[idx].medias.push(temp)
-                setDocuments(newState)
-                toast.success("Uploaded")
-
-            } catch (error) {
-                console.log(error)
-                toast.error("Failed to upload ! Try again .")
-            } finally { toast.dismiss(toastId) }
-        }
-
-    }
-
-    const handleAddMoreDocx = () => {
-        setDocuments((prev: any) => ([...prev, {
-            id: Math.random().toString(36),
-            documentName: "Select Certificate",
-            documentNumber: "",
-            medias: []
-        }]))
-    }
-
-    const handleSubmit = async () => {
-        showSpinner(true)
-        try {
-            let input: any = {
-                name: formData?.business_name,
-                email: formData?.business_email,
-                phone: formData?.business_phone?.length > 9 ? formData?.business_phone : null,
-                image: profileImg || null,
-                profile: formData?.about_company,
-                documents: JSON.stringify(documents),
-                website: formData?.website,
-                images: JSON.stringify({ certificates, gallery }),
-                address: JSON.stringify({
-                    address_line1: formData?.address?.address_line1,
-                    address_line2: formData?.address?.address_line2,
-                    state: formData?.address?.state,
-                    city: formData?.address?.city,
-                    postal_code: formData?.address?.zip_code,
-                    country: formData?.address?.country,
-                    latitude: formData?.address?.lat,
-                    longitude: formData?.address?.long
-                }),
-                bank: JSON.stringify({
-                    bank_name: formData?.bank_name,
-                    account_name: formData?.account_name,
-                    account_number: formData?.account_number,
-                    routing_number: formData?.routing_number
-                })
-            }
-            // if it is onboarding page
-            if (!edit) {
-                let res = await API.graphql<any>({
-                    query: createSeller,
-                    variables: { input }
-                })
-                let userData: any = await API.graphql({
-                    query: createUser,
-                    variables: {
-                        input: {
-                            id: cognitoData?.sub,
-                            name: formData?.contact_name,
-                            email: cognitoData?.email,
-                        },
-                    },
-                })
-
-                await API.graphql({
-                    query: createSellerUser,
-                    variables: {
-                        input: {
-                            sellerId: res?.data?.createSeller?.id,
-                            userId: userData?.data?.createUser?.id,
-                            role: "OWNER",
-                        },
-                    },
-                })
-                window.location.href = "/sso"
-            } else {
-                //if it is update seller page
-                let seller = JSON.parse(window.localStorage.getItem("seller") || '');
-                if (seller?.sellerId) {
-                    input = { ...input, id: seller?.sellerId }
-                    await API.graphql({ query: updateSeller, variables: { input } })
-                } else {
-                    toast.error("Seller not found.")
-                }
-                window.location.href = "/app/seller-profile"
-            }
-            toast.success("Profile updated successfully.")
-        } catch (err: any) {
-            if (err?.errors && err?.errors[0]?.message?.includes("Variable 'phone' has an invalid value")) {
-                toast.error("Invalid Phone Number !")
-            } else {
-                toast.error("Failed to update seller profile.")
-            }
-            console.log(err)
-        } finally { showSpinner(false) }
-    }
-
-    const handleAddressChange = (address: any) => {
-        setFormData((prevData: any) => ({
-            ...prevData,
-            address: {
-                ...prevData.address,
-                address_line1: address,
-            },
-        }));
-    }
-
-    const handleAddressSelect = async (address: any, placeId: any) => {
-        let results = await geocodeByPlaceId(placeId);
-        if (results.length > 0) {
-            setFormData((prevData: any) => ({
-                ...prevData,
-                address: {
-                    ...prevData.address,
-                    address_line1: results[0].formatted_address,
-                    lat: results[0].geometry.location.lat(),
-                    long: results[0].geometry.location.lng(),
-                    city: results[0].address_components.filter((x) => x.types.includes('locality'))[0]?.long_name,
-                    state: results[0].address_components.filter((x) => x.types.includes('administrative_area_level_1'))[0]?.long_name,
-                    country: results[0].address_components.filter((x) => x.types.includes('country'))[0]?.long_name,
-                    zip_code: results[0].address_components.filter((x) => x.types.includes('postal_code'))[0]?.long_name,
-                },
-            }));
-        }
-    };
-
-    const getUser = async (sellerId: String) => {
-        try {
-            setLoading(true)
-            let res: any = await API.graphql({ query: getSellerQuery, variables: { id: sellerId } })
-            const data = res.data.getSeller
-            console.log(data)
-            setProfileImg(data?.image)
-            const address = JSON.parse(data?.address)
-            const images = JSON.parse(data?.images)
-            const bank = JSON.parse(data?.bank)
-            setGallery(images?.gallery)
-            setCertificates(images?.certificates)
-            setDocuments(JSON.parse(data?.documents))
-            setFormData({
-                business_name: data?.name,
-                business_email: data?.email,
-                business_phone: data?.phone,
-                website: data?.website,
-                bank_name: bank?.bank_name,
-                account_name: bank?.account_name,
-                account_number: bank?.account_number,
-                routing_number: bank?.routing_number,
-                address: {
-                    address_line1: address?.address_line1,
-                    address_line2: address?.address_line2,
-                    state: address?.state,
-                    city: address?.city,
-                    country: address?.country,
-                    zip_code: address?.postal_code,
-                    lat: address?.latitude,
-                    long: address?.longitude,
-                },
-                about_company: data?.profile,
-            })
-        } catch (error) {
-            console.log(error)
-        } finally { setLoading(false) }
-    }
-
-    useEffect(() => {
-        Auth.currentAuthenticatedUser().then((res: any) => {
-            setFormData((prev: any) => ({ ...prev, business_email: res.attributes.email }))
-            setCognitoData(res?.attributes)
-            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-            if (edit && currentSeller?.sellerId) {
-                getUser(currentSeller?.sellerId)
-            }
-        }).catch(e => {
-            console.log(e)
-        })
-    }, [])
-
-    if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-        <div className="spinner-border primary" role="status">
-        </div>
-    </div>
-
-    return (
-        <section className='row my-5'>
-            <div className={`${edit ? "col-md-8" : "col-md-6"} mx-auto`}>
-                {edit && <h2>Edit Seller Profile</h2>}
-                <div>
-                    <div>
-                        {!edit &&
-                            <h5 className='text-center'>Tell us a little about your business to get connected with the right supporting team</h5>
-                        }
-                        <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }}>
-                            <div className='form-group mt-3'>
-                                <div>
-                                    <div className='card p-3 my-3'>
-                                        <h4 className='text-center bg-light p-2 rounded-1 mb-5'>Business Info</h4>
-                                        <div>
-                                            {
-                                                profileImg ?
-                                                    <div className='pb-2'>
-                                                        <img src={profileImg} alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px', objectFit: "cover" }} />
-                                                    </div>
-                                                    :
-                                                    <h1>
-                                                        <img src='https://cdn.worldtradex.com/img/profile.png' alt='' className='avatar avatar-md rounded-circle' style={{ width: '110px', height: '106px' }} />
-                                                    </h1>
-                                            }
-                                        </div>
-                                        <div className='col-lg-6 mb-3'>
-                                            <label className='text-dark'>Profile Image</label>
-                                            <input name='image' className='form-control' accept='image/*' width={100} type='file' id='profile' onChange={(e) => handleChangeProfile(e)} />
-                                        </div>
-
-                                        <div className='form-group mb-3'>
-                                            <label className='text-dark'>Business Name <span className='text-danger'>*</span></label>
-                                            <input type='text' required className='form-control' value={formData?.business_name} onChange={(e) => handleChange(e, 'business_name')} placeholder='Business Name' />
-                                        </div>
-                                        {!edit && (
-                                            <div className='form-group mb-3'>
-                                                <label className='text-dark'>Contact Name <span className='text-danger'>*</span></label>
-                                                <input type='text' required className='form-control' value={formData?.contact_name} onChange={(e) => handleChange(e, 'contact_name')} placeholder='Contact Name' />
-                                            </div>
-                                        )}
-
-                                        <div className='form-group text-dark mb-3'>
-                                            <label>Business Email</label>
-                                            <input disabled type='email' required className='form-control' onChange={(e) => handleChange(e, 'business_email')} placeholder='Business Email' value={formData?.business_email} />
-                                        </div>
-
-                                        <div className='form-group text-dark mb-3'>
-                                            <label>Website </label>
-                                            <div className='input-group'>
-                                                <input className='form-control' onChange={(e) => handleChange(e, 'website')} placeholder='Website' value={formData?.website} />
-                                            </div>
-                                        </div>
-
-                                        <div className='form-group text-dark mb-3'>
-                                            <label>Type of Business</label>
-                                            <select className="form-select" aria-label="business" >
-                                                {businesses?.map((item: any) => (
-                                                    <option key={item} value={item}>{item}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div className='form-group text-dark mb-3'>
-                                            <label>Industry or Category</label>
-                                            <select className="form-select" aria-label="industry" >
-                                                {industries?.map((item: any) => (
-                                                    <option key={item} value={item}>{item}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-
-                                        <div className='my-1 text-dark mb-3'>
-                                            <label>Business Phone</label>
-                                            <div className='input-group'>
-                                                <PhoneInput
-                                                    inputProps={{
-                                                        name: "phone",
-                                                        required: false,
-                                                        autoFocus: false,
-                                                    }}
-                                                    country={"us"}
-                                                    value={formData?.business_phone}
-                                                    onChange={(phone: any) => setFormData((prev: any) => ({ ...prev, business_phone: "+" + phone }))}
-                                                />
-                                            </div>
-
-                                        </div>
-
-                                        <div>
-                                            <div className='row mb-3'>
-                                                <div className='col-md-6'>
-                                                    <label className='text-dark'>Addresss Line 1 <span className='text-danger'>*</span></label>
-                                                    <LoadScript googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={["places"]}>
-                                                        <PlacesAutocomplete value={formData?.address?.address_line1} onChange={handleAddressChange} onSelect={handleAddressSelect}>
-                                                            {({ getInputProps, suggestions, getSuggestionItemProps }) => (
-                                                                <div>
-                                                                    <input required {...getInputProps({ className: 'form-control' })} placeholder='Select address' />
-                                                                    <div className='autocomplete-container rounded'>
-                                                                        {suggestions.map((suggestion, index) => {
-                                                                            return (
-                                                                                <div key={index} className='border bg-light cursor-pointer'>
-                                                                                    <div {...getSuggestionItemProps(suggestion)} className='suggestion-item p-2' >
-                                                                                        {suggestion.description}
-                                                                                    </div>
-                                                                                </div>
-                                                                            );
-                                                                        })}
-                                                                    </div>
-                                                                </div>
-                                                            )}
-                                                        </PlacesAutocomplete>
-                                                    </LoadScript>
-                                                </div>
-                                                <div className='col-md-6'>
-                                                    <label className='text-dark'>Addresss Line 2</label>
-                                                    <input type='text' className='form-control' value={formData?.address?.address_line2} placeholder='Address Line 2' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
-                                                        temp.address.address_line2 = e.target.value
-                                                        setFormData(temp)
-                                                    }} />
-                                                </div>
-                                            </div>
-                                            <div className='row mb-3'>
-                                                <div className='col-md-6'>
-                                                    <label className='text-dark'>Country <span className='text-danger'>*</span></label>
-                                                    <input required type='text' className='form-control' value={formData?.address?.country} placeholder='Country' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
-                                                        temp.address.country = e.target.value
-                                                        setFormData(temp)
-                                                    }}
-                                                    />
-                                                </div>
-                                                <div className='col-md-6'>
-                                                    <label className='text-dark'>Zip Code <span className='text-danger'>*</span></label>
-                                                    <input type='text' required className='form-control' value={formData?.address?.zip_code} placeholder='Zip Code' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
-                                                        temp.address.zip_code = e.target.value
-                                                        setFormData(temp)
-                                                    }} />
-                                                </div>
-                                            </div>
-                                            <div className='row mb-3'>
-                                                <div className='col-md-6'>
-                                                    <label className='text-dark'>State <span className='text-danger'>*</span></label>
-                                                    <input type='text' required className='form-control' value={formData?.address?.state} placeholder='State' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
-                                                        temp.address.state = e.target.value
-                                                        setFormData(temp)
-                                                    }} />
-                                                </div>
-                                                <div className='col-md-6'>
-                                                    <label className='text-dark'>City <span className='text-danger'>*</span></label>
-                                                    <input type='text' required className='form-control' value={formData?.address?.city} placeholder='City' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
-                                                        temp.address.city = e.target.value
-                                                        setFormData(temp)
-                                                    }} />
-                                                </div>
-
-                                            </div>
-                                        </div>
-
-                                        <div className='form-group mb-3 text-dark'>
-                                            <label>About the Company <span className='text-danger'>*</span></label>
-                                            <textarea required className='form-control' id='exampleFormControlTextarea1' onChange={(e) => handleChange(e, 'about_company')} value={formData?.about_company} rows={4} />
-                                        </div>
-                                    </div>
-                                    <div className='card p-3 my-3'>
-                                        <h4 className='text-center bg-light p-2 rounded-1 mb-5'>KYC Documents</h4>
-                                        <div className='card p-3'>
-                                            <label className='text-dark'>Business Registration Certificates <span className='text-danger'>*</span></label>
-                                            {documents?.map((item: any, index: any) =>
-                                                <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
-                                                    <select className="form-select" aria-label="Certificate" value={item?.documentName} required onChange={(e: any) => {
-                                                        let temp = structuredClone(documents)
-                                                        temp[index].documentName = e.target.value
-                                                        setDocuments(temp)
-                                                    }}>
-                                                        {certificateNames?.map((item: any) => (
-                                                            <option key={item} value={item}>{item}</option>
-                                                        ))}
-                                                    </select>
-                                                    <div>
-                                                        <input required type="text" placeholder='Certificate Number' className='form-control' value={item?.documentNumber} onChange={(e: any) => {
-                                                            let temp = structuredClone(documents)
-                                                            temp[index].documentNumber = e.target.value
-                                                            setDocuments(temp)
-                                                        }} />
-                                                    </div>
-                                                    <div className='d-flex gap-2 cursor-pointer flex-wrap'>
-                                                        <input
-                                                            id={index + "idx"}
-                                                            type='file'
-                                                            style={{ display: 'none' }}
-                                                            accept='image/*,.pdf'
-                                                            onChange={(e) =>
-                                                                handleUploadDocx(e, index)}
-                                                        />
-                                                        <label htmlFor={index + "idx"} className='bg-white d-flex justify-content-center align-items-center ' style={{ height: 50, width: 50, borderRadius: 7 }}>
-                                                            <i className="bi bi-plus-circle-fill cursor-pointer"></i>
-                                                        </label>
-                                                        {item?.medias?.map((media: any, i: any) => (
-                                                            <div key={i}>
-                                                                {media?.type === "image" ?
-                                                                    <div className='position-relative '>
-                                                                        <a href={media?.url} target='_blank'>
-                                                                            <img alt='docx' src={media?.url} height={50} width={80} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                                        </a>
-                                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                                                            let temp = structuredClone(documents)
-                                                                            temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
-                                                                            setDocuments(temp)
-                                                                        }}></i>
-
-                                                                    </div> :
-                                                                    <div className='position-relative '>
-                                                                        <a href={media?.url} target='_blank'>
-                                                                            <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={50} width={50} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
-                                                                        </a>
-                                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                                                            let temp = structuredClone(documents)
-                                                                            temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
-                                                                            setDocuments(temp)
-                                                                        }}></i>
-
-                                                                    </div>}
-                                                            </div>
-                                                        ))}
-                                                        {index !== 0 && (
-                                                            <i className="bi bi-trash-fill ms-auto text-danger cursor-pointer" onClick={() => {
-                                                                let temp = structuredClone(documents)
-                                                                temp = temp.filter((x: any) => x.id !== item.id)
-                                                                setDocuments(temp)
-                                                            }}></i>
-                                                        )}
-                                                    </div>
-
-                                                </div>
-                                            )}
-                                            <div className='ms-auto mt-1' style={{ cursor: "pointer" }} onClick={handleAddMoreDocx}>Add More</div>
-                                        </div>
-                                        <div className='mb-3 text-dark' >
-                                            <label className='text-dark my-1'>Company Images and videos</label>
-                                            <div className='form-group d-flex flex-wrap gap-2'>
-                                                <label htmlFor="VideoUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{ height: 100, width: 100, borderRadius: 7 }}>
-                                                    <i className="bi bi-plus-circle-fill"></i>
-                                                </label>
-                                                <input
-                                                    id='VideoUpload'
-                                                    type='file'
-                                                    style={{ display: 'none' }}
-                                                    multiple
-                                                    accept='image/*,video/mp4'
-                                                    onChange={(e) => handleUploadImg(e, gallery, setGallery)}
-                                                />
-                                                {gallery?.map((item: any, index: any) => (
-                                                    (item?.type === 'video') ?
-                                                        <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
-                                                            <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
-                                                                <source src={item?.url} type='video/mp4' />
-                                                            </video>
-                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => handleRemoveImage(item?.url, setGallery)}></i>
-                                                        </a>
-                                                        :
-                                                        <div key={index} className='mx-2 position-relative '>
-                                                            <div className='d-flex gap-2' >
-                                                                <a href={item?.url} target='_blank'>
-                                                                    <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                                </a>
-                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => handleRemoveImage(item?.url, setGallery)}></i>
-                                                            </div>
-                                                        </div>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        <div className='mb-3 text-dark' id='fileUploadDiv'>
-                                            <label className='my-1'>Images of Awards and Recognitions</label>
-                                            <div className='form-group d-flex flex-wrap gap-2'>
-                                                <label htmlFor="fileUpload" className='bg-light d-flex justify-content-center align-items-center  cursor-pointer' style={{ height: 100, width: 100, borderRadius: 7 }}>
-                                                    <i className="bi bi-plus-circle-fill"></i>
-                                                </label>
-                                                <input
-                                                    id='fileUpload'
-                                                    type='file'
-                                                    style={{ display: 'none' }}
-                                                    multiple
-                                                    accept='image/*'
-                                                    onChange={(e) => handleUploadImg(e, certificates, setCertificates)}
-                                                />
-                                                {certificates?.map((item: any, index: any) => (
-                                                    <div key={index} className='mx-2 position-relative'>
-                                                        {item?.type === "image" ?
-                                                            <div className='d-flex gap-2' >
-                                                                <a href={item?.url} target='_blank'>
-                                                                    <img alt='product_image' src={item?.url} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                                                </a>
-                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => handleRemoveImage(item?.url, setCertificates)}></i>
-                                                            </div> :
-                                                            <div className='d-flex gap-2' >
-                                                                <a href={item?.url} target='_blank'>
-                                                                    <img alt='product_image' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
-                                                                </a>
-                                                                <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.id} onClick={() => handleRemoveImage(item?.url, setCertificates)}></i>
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                ))}
-
-                                            </div>
-                                        </div>
-
-                                        <div className='row mb-3'>
-                                            <div className='col-lg-6'>
-                                                <label className='text-dark'>Bank Name <span className='text-danger'>*</span></label>
-                                                <input type='text' required className='form-control' onChange={(e) => handleChange(e, 'bank_name')} placeholder='Bank Name' value={formData?.bank_name} />
-                                            </div>
-                                            <div className='col-lg-6'>
-                                                <label className='text-dark'>Account Holder Name <span className='text-danger'>*</span></label>
-                                                <input type='text' required className='form-control' onChange={(e) => handleChange(e, 'account_name')} placeholder='Account Name' value={formData?.account_name} />
-                                            </div>
-                                        </div>
-
-                                        <div className='row mb-3'>
-                                            <div className='col-lg-6'>
-                                                <label className='text-dark'>Account Number <span className='text-danger'>*</span></label>
-                                                <input type='number' required className='form-control' onChange={(e) => e.target.value.length < 13 && handleChange(e, 'account_number')} placeholder='Account Number' value={formData?.account_number} />
-                                            </div>
-                                            <div className='col-lg-6'>
-                                                <label className='text-dark'>Routing Number <span className='text-danger'>*</span></label>
-                                                <input required maxLength={9} className='form-control' onChange={(e) => handleChange(e, 'routing_number')} placeholder='Routing Number' value={formData?.routing_number} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className='mt-3'>
-                                        <Spinner show={spinner}>
-                                            <button className='btn btn-dark w-100' type='submit'>{edit ? "Update" : "Create Account"}</button>
-                                        </Spinner>
-                                    </div>
-                                    {!edit &&
-                                        <div className='text-center mt-4'>
-                                            <input type="checkbox" required /> I agree with <u>Terms & Conditions</u>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </section>
-    )
-}
-
-export default Onboarding;
-
-
-const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
-    getSeller(id: $id) {
+  }
+  `
+const createBuyer = /* GraphQL */ `mutation CreateBuyer(
+    $input: CreateBuyerInput!
+    $condition: ModelBuyerConditionInput
+  ) {
+    createBuyer(input: $input, condition: $condition) {
       id
+      buyerType
       name
       profile
       image
@@ -687,43 +48,374 @@ const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
       attributes
       images
       documents
+      categories
+      cart {
+        id
+        items
+        subTotal
+        taxTotal
+        deliveryTotal
+        total
+        pickupAddress
+        billingAddress
+        deliveryAddress
+        lock
+        createdAt
+        updatedAt
+        cartBuyerId
+        __typename
+      }
       rating
-      bank
       age
       gender
+      orders {
+        nextToken
+        __typename
+      }
+      users {
+        nextToken
+        __typename
+      }
+      chats {
+        nextToken
+        __typename
+      }
+      messages {
+        nextToken
+        __typename
+      }
+      payments {
+        nextToken
+        __typename
+      }
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
     }
-  }`
-
-const createSeller = /* GraphQL */ `mutation CreateSeller(
-    $input: CreateSellerInput!
+  }
+  ` 
+const createBuyerUser = /* GraphQL */ `mutation CreateBuyerUser(
+    $input: CreateBuyerUserInput!
+    $condition: ModelBuyerUserConditionInput
   ) {
-    createSeller(input: $input) {
+    createBuyerUser(input: $input, condition: $condition) {
       id
+      buyerId
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      userId
+      user {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      role
+      productFeedbacks {
+        nextToken
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
     }
   }
   `
-const createUser = /* GraphQL */ `mutation CreateUser(
+  const createUser = /* GraphQL */ `mutation CreateUser(
     $input: CreateUserInput!
+    $condition: ModelUserConditionInput
   ) {
-    createUser(input: $input) {
+    createUser(input: $input, condition: $condition) {
       id
+      name
+      photo
+      phone
+      email
+      role
+      deleted
+      buyers {
+        nextToken
+        __typename
+      }
+      sellers {
+        nextToken
+        __typename
+      }
+      devices {
+        nextToken
+        __typename
+      }
+      notifications {
+        nextToken
+        __typename
+      }
+      orders {
+        nextToken
+        __typename
+      }
+      payments {
+        nextToken
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
     }
   }
   `
-const createSellerUser = /* GraphQL */ `mutation CreateSellerUser(
-    $input: CreateSellerUserInput!
-  ) {
-    createSellerUser(input: $input) {
-      id
+interface Category {
+id: string;
+name: string;
+}
+
+const initialState = {
+    email: "",
+    name: "",
+    phone: "",
+    terms: false,
+}
+
+const Onboarding = () => {
+    const [user, setUser] = useState<any>(null);
+    const [values, setvalues] = useState(initialState)
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+    const [errors, setErrors] = useState<any>({});
+    const [loading, setLoading] = useState(false)
+
+    useEffect(() => {
+        handleGetUser();
+    }, []);
+
+    const handleGetUser = async () => {
+        try {
+            const currentUser = await Auth.currentAuthenticatedUser();
+            setUser(currentUser?.attributes);
+        } catch (error) {
+            console.error("Error fetching user: ", error);
+        }
+    };
+
+    useEffect(() =>{
+        fetchCategories()
+    }, [])
+
+    const fetchCategories = async () =>{
+        try {
+            const response = await API.graphql<GraphQLQuery<any>>({
+                query: searchProductCategories,
+                variables: {
+                     sort: { direction: 'asc', field: 'name' },
+                 }
+              });
+              setCategories(response?.data?.searchProductCategories?.items);
+              
+        } catch (error) {
+            console.log(error);
+        }
     }
-  }
-  `
-const updateSeller = /* GraphQL */ `mutation UpdateSeller(
-    $input: UpdateSellerInput!
-    $condition: ModelSellerConditionInput
-  ) {
-    updateSeller(input: $input, condition: $condition) {
-      id
+
+    const handleSelectCategories = (categoryName:any) =>{
+     const isCategorySelected = selectedCategories.includes(categoryName)
+     if(isCategorySelected){
+        const updatedCategories = selectedCategories.filter((category:any) => category != categoryName)
+        setSelectedCategories(updatedCategories);
+     } else {
+        setSelectedCategories([...selectedCategories, categoryName]);
+     }
     }
-  }
-  `
+
+    const handleChange = (e:any) => {
+        const { name, value, type, checked } = e.target;
+
+        setErrors((prevErrors: any) => ({
+            ...prevErrors,
+            [name]: undefined,
+          }));
+
+        setvalues((prevValues:any) => ({
+          ...prevValues,
+          [name]: type === 'checkbox' ? checked : value,
+        }));
+      };
+      
+      const handleSubmit = async (e:any) => {
+        setLoading(false)
+        e.preventDefault();
+
+        let formErrors: any = {};
+
+        // Validation logic
+        if(selectedCategories.length < 3){
+            formErrors.categories = 'Select at least three categories';
+        }
+
+        if (!values.name || values.name.trim() === '') {
+          formErrors.name = 'Name is required';
+        }
+      
+        if (!values.email || !/\S+@\S+\.\S+/.test(values.email)) {
+          formErrors.email = 'Valid email is required';
+        }
+      
+        if (!values.phone || values.phone.length < 10) {
+          formErrors.phone = 'Valid phone number is required';
+        }
+      
+        if (!values.terms) {
+          formErrors.terms = 'Please accept terms & conditions';
+        }
+      
+        setErrors(formErrors);
+
+        if (Object.keys(formErrors).length === 0) {
+            const {email, name, phone} = values
+            const newValues = {
+                 email,
+                 name,
+                 phone,
+                 categories: selectedCategories,
+            }
+
+           const response = await API.graphql<GraphQLQuery<any>>({
+                query: createBuyer,
+                variables: { input: newValues }
+              });
+
+            let userData = await API.graphql<GraphQLQuery<any>>({
+                query: createUser,
+                variables: { input: {
+                    id: user?.sub,
+                    name: phone,
+                    email: user?.email,
+                }, }
+              });
+
+              console.log(userData, "res");
+              
+
+              const resData = response?.data?.createBuyer;
+
+              const buyerUserValues = {
+                buyerId: resData?.id,
+                userId: userData?.data?.createUser?.id,
+                role: 'OWNER'
+              }
+
+
+
+              await API.graphql<GraphQLQuery<any>>({
+                query: createBuyerUser,
+                variables: { input: buyerUserValues }
+              });
+
+              setvalues(initialState);
+              setSelectedCategories([]);
+              toast.success("Profile Created Successfully")
+              window.location.href = "/"
+              setLoading(false)
+        } else {
+            console.log('Errors in form:', formErrors);
+        }
+      };
+              
+
+  return (
+   <>
+    <div className="container my-5">
+       <div className="row">
+        <div className="col-lg-8 mx-auto">
+        <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+        <label className="form-label" htmlFor="email">Email Address</label>
+        <input type="email" id="email" className="form-control" placeholder="email@example.com" name="email" value={values?.email} onChange={handleChange} />
+        {errors?.email && (
+        <p className='text-danger'>{errors?.email}</p>
+        )}
+        </div>
+
+        <div className="mb-3">
+        <label className="form-label" htmlFor="textInput">Business Name</label>
+        <input type="text" id="textInput" className="form-control" placeholder="Enter Your Busines Name" name="name" value={values?.name} onChange={handleChange} />
+        {errors?.name && (
+        <p className='text-danger'>{errors?.name}</p>
+        )}
+        </div>
+
+        <div className="mb-3">
+        <label htmlFor="telinput" className="form-label">Phone</label>
+        <input className="form-control" type="tel" id="telinput" placeholder="+91 12 3456 7890" name="phone" value={values?.phone} onChange={handleChange} />
+        {errors?.phone && (
+        <p className='text-danger'>{errors?.phone}</p>
+        )}
+        </div>
+
+        <div className="mb-3">
+            <h4>Choose Your Categories</h4>
+            <p>Select at least three Preferences</p>
+
+           <div className="d-flex flex-wrap">
+            {
+                categories?.map((category:any) =>{
+                    return <button key={category?.id} className={`btn btn-outline-secondary mb-2 me-3 ${
+                        selectedCategories.includes(category?.name) ? 'bg-dark' : ''
+                      }`} onClick={()=> handleSelectCategories(category?.name)}>{category?.name}</button>
+                })
+            }
+           </div>
+           {errors?.categories  && (
+        <p className='text-danger'>{errors?.categories }</p>
+        )}
+        </div>
+
+       <div className="form-check mb-3">
+        <input className="form-check-input" type="checkbox" id="flexCheckDefault" name="terms" checked={values?.terms} onChange={handleChange} />
+        {errors?.terms && (
+        <p className='text-danger'>{errors?.terms}</p>
+        )}
+        <label className="form-check-label" htmlFor="flexCheckDefault">
+           I Agree With <a href="#">Terms & Conditions</a>
+        </label>
+        </div>
+
+        <button type='submit' className='btn btn-dark'> {loading ? 'Loading...' : 'Create Account'} </button>
+        </form>
+        </div>
+       </div>
+    </div>
+       <Toaster />
+   </>
+  )
+}
+
+export default Onboarding
