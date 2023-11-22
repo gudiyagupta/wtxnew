@@ -314,7 +314,6 @@ const Onboarding = () => {
         </div>
     </div>
 
-
     return (
         <section className='row my-5'>
             <div className={`${edit ? "col-md-8" : "col-md-6"} mx-auto`}>
