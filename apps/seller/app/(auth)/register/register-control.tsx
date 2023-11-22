@@ -16,6 +16,8 @@ export default function RegisterControl() {
         showSpinner(false);
     }, [])
 
+
+    
     const components: any = {
         Header() {
             return (

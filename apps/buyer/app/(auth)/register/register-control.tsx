@@ -20,7 +20,7 @@ export default function RegisterControl() {
         Header() {
             return (
                 <div className='text-center'>
-                    <h1 className='text-dark mb-2'>Start selling on WorldTradeX.com</h1>
+                    <h1 className='text-dark mb-2'>Start Buying on WorldTradeX.com</h1>
                 </div>
             )
         },
@@ -62,6 +62,7 @@ export default function RegisterControl() {
                 <Authenticator formFields={formFields} initialState='signUp' components={components}>
                     {
                         ({ user }) => {
+                            console.log(user, "user");
                             if (user) window.location.href = '/sso';
                             return <></>
                         }
