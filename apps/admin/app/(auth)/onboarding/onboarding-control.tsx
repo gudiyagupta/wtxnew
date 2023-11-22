@@ -55,7 +55,6 @@ const Onboarding = () => {
                         id: cognitoData?.sub,
                         name: formData?.name,
                         email: cognitoData?.email,
-                        role :"OWNER",
                         photo : profileImg || null
                     },
                 },

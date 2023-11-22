@@ -20,9 +20,8 @@ export const selectColor = (theme:any) => ({
   ...theme,
   colors: {
     ...theme.colors,
-    text: "orangered",
-    primary25: "#f0f0f0",
-    primary: "#00000",
+    primary25: '#ececec',
+    primary: 'black',
   },
 })
 

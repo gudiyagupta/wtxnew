@@ -23,5 +23,10 @@
       "name": "Sellers",
       "icon": "person-check",
       "href": "/app/sellers"
+    },
+    {
+      "name": "Users",
+      "icon": "people-fill",
+      "href": "/app/users"
     }
   ]

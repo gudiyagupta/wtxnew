@@ -23,20 +23,7 @@ const ProductList = () => {
 
   const fetchProducts = async () => {
     let filter: any = {}
-    // if (search) {
-
-    //   filter = { name: { matchPhrasePrefix: `${search}` } }
-    // }
-    // if (searchParams.get("categoryId")) {
-    //   filter = { productCategoryId: { eq: searchParams.get("categoryId") } }
-    // }
-    // if (selectFilter !== null && selectFilter !== undefined) {
-    //   filter = { active: { eq: selectFilter } }
-    // }
-    // if (search && (selectFilter !== null)) {
-    //   filter = { name: { matchPhrasePrefix: `${search}` }, active: { eq: selectFilter } }
-    // }
-
+    
     if (search) {
       filter = { name: { matchPhrasePrefix: `${search}` } }
     }

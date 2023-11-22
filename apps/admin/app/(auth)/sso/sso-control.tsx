@@ -20,8 +20,8 @@ const SsoControl = () => {
 
             if(userData.data?.getUser === null){
               window.location.href = "/onboarding"
-            }else if(userData.data?.getUser?.role === "OWNER"){
-              localStorage.setItem('ADMIN', JSON.stringify(userData.data?.getUser))
+            }else if(userData.data?.getUser?.role){
+              localStorage.setItem('user', JSON.stringify(userData.data?.getUser))
               window.location.href = "/app/dashboard"
             }else{
               Auth.signOut()
@@ -48,7 +48,7 @@ const SsoControl = () => {
 
 export default SsoControl;
 
-export const getUser = /* GraphQL */ `query GetUser($id: ID!) {
+ const getUser = /* GraphQL */ `query GetUser($id: ID!) {
   getUser(id: $id) {
     id
     name
