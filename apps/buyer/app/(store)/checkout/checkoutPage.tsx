@@ -321,7 +321,6 @@ const CheckoutPage = () => {
     const [user, setUser] = useState<any>(null);
     const [edit, setEdit] = useState<any>({})
 
-
     useEffect(() => {
         handleGetUser();
     }, []);
@@ -429,8 +428,8 @@ const CheckoutPage = () => {
     }
 
     const getBuyUser = async () => {
+        setLoading(true)
         try {
-            setLoading(true)
             if (buyerUserId) {
                 const response = await API.graphql<any>({
                     query: getBuyer,
@@ -500,6 +499,7 @@ const CheckoutPage = () => {
                 });
                 setBuyerAddress({ ...buyerAddress, address: JSON.stringify(updatedAddresses) });
             }
+            toast.success("Address Deleted")
         } catch (error) {
             console.error("Error deleting address:", error);
         }
@@ -539,6 +539,7 @@ const CheckoutPage = () => {
             const stripeResponse = JSON.parse(response?.data?.processCart);
             localStorage.setItem("clientSecret", JSON.stringify(stripeResponse?.body?.clientSecret))
             setStripeSecret(stripeResponse?.body);
+            handleStripeShow()
             setProcessLoading(false)
         } catch (error) {
             setProcessLoading(false)
@@ -549,13 +550,16 @@ const CheckoutPage = () => {
     const handlePayment = async (e: any) => {
         e.preventDefault();
 
+        if (!method) {
+            toast.error("Please Select Any One Of the payment Method")
+        }
+
         if (method === "PAYPAL") {
             alert("Pay With Paypal");
         }
 
         if (method === "CARD") {
-            toast.success("Initiating Your Payment");
-
+            const toastId = toast.loading('Initiating Your Payment...');
             try {
                 const data = {
                     billingAddress: JSON.stringify(selectedAddress),
@@ -579,6 +583,9 @@ const CheckoutPage = () => {
                     variables: { input: data }
                 });
                 await ProcessCartCheckout();
+               setTimeout(() => {
+                toast.dismiss(toastId);
+               }, 2000);
             } catch (error) {
                 console.log(error);
             }
@@ -591,168 +598,198 @@ const CheckoutPage = () => {
         setShow(true)
     }
 
+    const [showStripe, setShowStripe] = useState(false);
+
+    const handleStripeClose = () => setShowStripe(false);
+    const handleStripeShow = () => setShowStripe(true);
+
+
+
+    if (cartItems.length === 0) {
+        return (
+            <div className="row mt-5 align-items-center" style={{ height: '75vh' }}>
+                <div className="col-6 mx-auto">
+                    <div className="card py-1 border-0 mb-8">
+                        <div className="mx-auto text-center">
+                            <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{ width: '300px' }} />
+                            <h2>No Orders.
+                                Add Products to Process Order</h2>
+                            <a href="/top-ranking" className="btn btn-dark text-white mt-4" style={{ width: 'fit-content' }}>Add Products</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
     return (
         <>
-            <div className="row mt-5">
-                {/* col */}
-                <div className="col-12">
-                    <div>
+            <div className="container">
+                <div className="row mt-5">
+                    {/* col */}
+                    <div className="col-12">
                         <div className="mb-8">
                             {/* text */}
                             <h1 className="fw-bold mb-0">Checkout</h1>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div className='mb-3'>
-                <div className="row">
-                    <div className="col-lg-7 col-md-12">
-                        <div className="d-flex justify-content-between align-items-center">
-                            <a href="#" className="fs-5 text-inherit text-primary h4 ">
-                                <i className="feather-icon icon-map-pin me-2 text-muted" />Add delivery address
-                            </a>
-                            <button type="button" className="btn btn-outline-dark btn-sm" onClick={handleShow}>Add a new address </button>
-                        </div>
-
-                        <div id="flush-collapseOne">
-                            <div className="mt-5">
-                                <div className="row">
-                                    {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
-
-
-
-                                        return (
-                                            <div className={`col-lg-6 col-12 mb-4`} key={index}>
-                                                <div className={`card card-body p-6`} style={{ border: areObjectsEqual(selectedAddress, item) ? '1px solid green' : '1px solid #e3dfdf' }}>
-                                                    <div className="form-check mb-4">
-                                                        <input className="form-check-input" type="radio" name="flexRadioDefault" id={`addressRadio${index}`}
-                                                            onChange={() => handleSelectAddress(item)} checked={selectedAddress?.label === item?.label} />
-                                                        <label className="form-check-label text-dark" htmlFor="homeRadio">
-                                                            {item?.label}
-                                                        </label>
-                                                    </div>
-                                                    <address> <strong>{user?.name}</strong> <br />
-                                                        {item?.address_line1} <br />
-                                                        <b>city:</b> {item?.city}<br />
-                                                        <b>state:</b> {item?.state}<br />
-                                                        <b>country:</b> {item?.country}<br />
-                                                        <b>postal code:</b> {item?.postal_code}<br />
-                                                    </address>
-
-                                                    <div className="d-flex justify-content-between">
-                                                        <button className='btn btn-dark' onClick={() => handleEditAddress(item, index)}>Edit</button>
-                                                        <button className="btn btn-dark" style={{ width: 'fit-content' }} onClick={() => handleDeleteAddress(index)}>Delete</button>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
+                <div className='mb-3'>
+                    <div className="row">
+                        <div className="col-12 col-md-12 col-lg-7">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <a href="#" className="fs-5 text-inherit text-primary h4 ">
+                                    <i className="feather-icon icon-map-pin me-2 text-muted" />Add delivery address
+                                </a>
+                                <button type="button" className="btn btn-outline-dark btn-sm" onClick={handleShow}>Add address <i className="bi bi-plus"></i> </button>
                             </div>
-                        </div>
 
-
-                        <div>
-                            <Modal show={show} onHide={handleClose}>
-                                <form onSubmit={handleSubmit}>
-                                    <Modal.Header closeButton>
-                                        <Modal.Title>
-                                            <h5 className="modal-title" id="exampleModalCenterTitle"> {!edit ? 'Add Delivery Address' : 'Edit Delivery Address'}</h5>
-                                        </Modal.Title>
-                                    </Modal.Header>
-                                    <Modal.Body>
-                                        <div className="col-12 mb-3">
-                                            <LocationSearch onChange={handleChange} value={deliveryAddress.location} deliveryAddress={deliveryAddress} setDeliveryAddress={setDeliveryAddress} />
-                                        </div>
-                                        <div className="col-12 mb-3">
-                                            <input type="text" className="form-control" required placeholder="Address Label" name="label" value={deliveryAddress.label} onChange={handleChange} />
-                                        </div>
-                                        <div className="col-12 mb-3">
-                                            <input type="text" className="form-control" required placeholder="Address Line 1" name="address_line1" value={deliveryAddress.address_line1} onChange={handleChange} />
-                                        </div>
-                                        <div className="col-12 mb-3">
-                                            <input type="text" className="form-control" required placeholder="Address Line 2" name="address_line2" value={deliveryAddress.address_line2} onChange={handleChange} />
-                                        </div>
-                                        <div className="col-12 mb-3">
-                                            <input type="text" className="form-control" required placeholder="City" name="city" value={deliveryAddress.city} onChange={handleChange} />
-                                        </div>
-                                        <div className="col-12 mb-3">
-                                            <input type="text" className="form-control" required placeholder="State" name="state" value={deliveryAddress.state} onChange={handleChange} />
-                                        </div>
-                                        <div className="col-12 mb-3">
-                                            <input type="text" className="form-control" required placeholder="Zip Code" name="postal_code" value={deliveryAddress.postal_code} onChange={handleChange} />
-                                        </div>
-                                    </Modal.Body>
-                                    <Modal.Footer>
-                                        <Button variant="secondary" onClick={handleClose}>
-                                            Cancel
-                                        </Button>
-                                        <button className='btn btn-dark' type="submit" onClick={handleClose} disabled={loading}>
-                                            {loading ? "Saving..." : "Save Address"}
-                                        </button>
-                                    </Modal.Footer>
-                                </form>
-                            </Modal>
-
-                        </div>
-
-
-                        <div className="accordion-item py-4">
-                            <a href="#" className="text-inherit h5 collapsed text-primary">
-                                <i className="feather-icon icon-credit-card me-2 text-muted" />Payment Method</a>
-                            <div id="flush-collapseFour">
-                                <div className="mt-5">
-                                    <form onSubmit={handlePayment}>
-                                        <div className="card card-bordered shadow-none mb-2">
-                                            <div className="card-body p-6">
-                                                <div className="d-flex mb-4">
-                                                    <div className="form-check ">
-                                                        <input
-                                                            className="form-check-input"
-                                                            type="radio"
-                                                            name="payment_mode"
-                                                            id="cardradio"
-                                                            value="CARD"
-                                                            onChange={(e) => setMethod("CARD")}
-                                                        />
-                                                        <label className="form-check-label ms-2" htmlFor="creditdebitcard">
-                                                        </label>
-                                                    </div>
-                                                    <div>
-                                                        <h5 className="mb-1 h6"> Credit / Debit Card Through Stripe</h5>
-                                                        <p className="mb-0 small">Safe money transfer using your bank accou k account. We support
-                                                            Mastercard tercard, Visa, Discover and Stripe.</p>
-                                                    </div>
-                                                </div>
-
+                            {loading ? <div className="d-flex justify-content-center align-items-lg-center">
+                                <div className="spinner-border primary" role="status">
+                                </div>
+                            </div> :
+                                <div id="flush-collapseOne">
+                                    <div className="mt-5">
+                                        <div className="row mx-0">
+                                            <div className={`card card-body`}>
+                                                {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
+                                                    return (
+                                                        <>
+                                                            <div className={`col-12 mb-1 mx-0`} key={index}>
+                                                                <div className={`row mx-4 mx-0 py-2 ${areObjectsEqual(selectedAddress, item) && 'rounded'}`} style={{ backgroundColor: areObjectsEqual(selectedAddress, item) ? 'rgb(0 0 0 / 3%)' : '' }}>
+                                                                    <div className="col-lg-10 mx-0">
+                                                                        <div className="form-check mb-1">
+                                                                            <input className="form-check-input" type="radio" name="flexRadioDefault" id={`addressRadio${index}`}
+                                                                                onChange={() => handleSelectAddress(item)} checked={selectedAddress?.label === item?.label} />
+                                                                            <label className="form-check-label text-dark" htmlFor="homeRadio">
+                                                                                {item?.label}
+                                                                            </label>
+                                                                        </div>
+                                                                        <address> <strong>{user?.name}</strong> <br />
+                                                                            {item?.address_line1} <br />
+                                                                        </address>
+                                                                    </div>
+                                                                    <div className="col-lg-2 mx-0">
+                                                                        <div className="d-flex justify-content-end">
+                                                                            <i className="bi bi-pencil-square me-3 text-dark cursor-pointer" onClick={() => handleEditAddress(item, index)}></i>
+                                                                            <i className="bi bi-trash text-dark cursor-pointer" onClick={() => handleDeleteAddress(index)}></i>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </>
+                                                    )
+                                                })}
                                             </div>
                                         </div>
-                                        <div className="mt-5 d-flex justify-content-end">
-                                            <button type='submit' className="btn btn-dark ms-2" disabled={processLoading}> {processLoading ? 'Loading...' : 'Place Order'} </button>
-                                        </div>
+                                    </div>
+                                </div>}
+
+
+
+
+                            <div>
+                                <Modal show={show} onHide={handleClose}>
+                                    <form onSubmit={handleSubmit}>
+                                        <Modal.Header closeButton>
+                                            <Modal.Title>
+                                                <h5 className="modal-title" id="exampleModalCenterTitle"> {!edit ? 'Add Delivery Address' : 'Edit Delivery Address'}</h5>
+                                            </Modal.Title>
+                                        </Modal.Header>
+                                        <Modal.Body>
+                                            <div className="col-12 mb-3">
+                                                <LocationSearch onChange={handleChange} value={deliveryAddress.location} deliveryAddress={deliveryAddress} setDeliveryAddress={setDeliveryAddress} />
+                                            </div>
+                                            <div className="col-12 mb-3">
+                                                <input type="text" className="form-control" required placeholder="Address Label" name="label" value={deliveryAddress.label} onChange={handleChange} />
+                                            </div>
+                                            <div className="col-12 mb-3">
+                                                <input type="text" className="form-control" required placeholder="Address Line 1" name="address_line1" value={deliveryAddress.address_line1} onChange={handleChange} />
+                                            </div>
+                                            <div className="col-12 mb-3">
+                                                <input type="text" className="form-control" required placeholder="Address Line 2" name="address_line2" value={deliveryAddress.address_line2} onChange={handleChange} />
+                                            </div>
+                                            <div className="col-12 mb-3">
+                                                <input type="text" className="form-control" required placeholder="City" name="city" value={deliveryAddress.city} onChange={handleChange} />
+                                            </div>
+                                            <div className="col-12 mb-3">
+                                                <input type="text" className="form-control" required placeholder="State" name="state" value={deliveryAddress.state} onChange={handleChange} />
+                                            </div>
+                                            <div className="col-12 mb-3">
+                                                <input type="text" className="form-control" required placeholder="Zip Code" name="postal_code" value={deliveryAddress.postal_code} onChange={handleChange} />
+                                            </div>
+                                        </Modal.Body>
+                                        <Modal.Footer>
+                                            <Button variant="secondary" onClick={handleClose}>
+                                                Cancel
+                                            </Button>
+                                            <button className='btn btn-dark' type="submit" onClick={handleClose} disabled={loading}>
+                                                {loading ? "Saving..." : "Save Address"}
+                                            </button>
+                                        </Modal.Footer>
                                     </form>
+                                </Modal>
+
+                            </div>
+
+
+                            <div className="accordion-item py-4">
+                                <a href="#" className="text-inherit h5 collapsed text-primary">
+                                    <i className="feather-icon icon-credit-card me-2 text-muted" />Payment Method</a>
+                                <div id="flush-collapseFour">
+                                    <div className="mt-5">
+                                        <form onSubmit={handlePayment}>
+                                            <div className="card card-bordered shadow-none mb-2">
+                                                <div className="card-body p-6">
+                                                    <div className="d-flex mb-4">
+                                                        <div className="form-check ">
+                                                            <input
+                                                                className="form-check-input"
+                                                                type="radio"
+                                                                name="payment_mode"
+                                                                id="cardradio"
+                                                                value="CARD"
+                                                                onChange={(e) => setMethod("CARD")}
+                                                            />
+                                                            <label className="form-check-label ms-2" htmlFor="creditdebitcard">
+                                                            </label>
+                                                        </div>
+                                                        <div>
+                                                            <h5 className="mb-1 h6"> Credit / Debit Card Through Stripe</h5>
+                                                            <p className="mb-0 small">Safe money transfer using your bank accou k account. We support
+                                                                Mastercard tercard, Visa, Discover and Stripe.</p>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                            <div className="mt-5 d-flex justify-content-end">
+                                                <button type='submit' className="btn btn-dark ms-2" disabled={processLoading}> {processLoading ? 'Loading...' : 'Place Order'} </button>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    <div className="col-12 col-md-12 col-lg-5">
-                        <div className="mt-4 mt-lg-0">
-                            <div className="card shadow-sm">
-                                <h5 className="px-6 py-4 bg-transparent mb-0">Order Details</h5>
-                                <ul className="list-group list-group-flush">
 
-                                    {
-                                        cartItems?.map((cart: any, index: any) =>
-                                        (
-                                            <li className="list-group-item px-4 py-3" key={index}>
-                                                <div className="row align-items-center">
-                                                    <div className="col-2 col-md-2">
-                                                        <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" /></div>
-                                                    <div className="col-4 col-md-4">
-                                                        <h6 className="mb-0">{cart?.name}</h6>
-                                                    </div>
-                                                    <div className="col-3 col-md-3 text-center text-muted">
+
+                        </div>
+                        <div className="col-12 col-md-12 col-lg-5">
+                            <div className="mt-4 mt-lg-0">
+                                <div className="card shadow-sm">
+                                    <h5 className="px-6 py-4 bg-transparent mb-0">Order Summary</h5>
+                                    <ul className="list-group list-group-flush">
+
+                                        {
+                                            cartItems?.map((cart: any, index: any) =>
+                                            (
+                                                <li className="list-group-item px-4 py-3" key={index}>
+                                                    <div className="row align-items-center">
+                                                        <div className="col-2 col-md-2">
+                                                            <img src={cart?.thumbnail} alt="Ecommerce" className="img-fluid" /></div>
+                                                        <div className="col-4 col-md-4">
+                                                            <h6 className="mb-0">{cart?.name}</h6>
+                                                        </div>
+                                                        {/* <div className="col-3 col-md-3 text-center text-muted">
                                                         <div className="input-group input-spinner">
                                                             <input
                                                                 className="button-minus btn btn-sm"
@@ -774,40 +811,45 @@ const CheckoutPage = () => {
                                                                 onClick={() => handleIncrement(index)}
                                                             />
                                                         </div>
+                                                    </div> */}
+                                                        <div className="col-3 text-lg-end text-start text-md-end col-md-3">
+                                                            <span className="fw-bold">
+                                                                ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}
+                                                            </span>
+                                                        </div>
                                                     </div>
-                                                    <div className="col-3 text-lg-end text-start text-md-end col-md-3">
-                                                        <span className="fw-bold">
-                                                            {/* {`(${cart?.unitPrice} * ${cart?.quantity}) =`} */}
-                                                            ${`${(cart?.unitPrice * cart?.quantity).toFixed(2)}`}
-                                                        </span>
-                                                    </div>
+                                                </li>
+                                            ))
+                                        }
+                                        {/* list group item */}
+                                        <li className="list-group-item px-4 py-3">
+                                            <div className="d-flex align-items-center justify-content-between fw-bold">
+                                                <div>
+                                                    Order Total:
                                                 </div>
-                                            </li>
-                                        ))
-                                    }
-                                    {/* list group item */}
-                                    <li className="list-group-item px-4 py-3">
-                                        <div className="d-flex align-items-center justify-content-between fw-bold">
-                                            <div>
-                                                Subtotal
+                                                <div>
+                                                    USD ${(totalAmount).toFixed(2)}
+                                                </div>
                                             </div>
-                                            <div>
-                                                USD ${(totalAmount).toFixed(2)}
-                                            </div>
-                                        </div>
-                                    </li>
-                                </ul>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="container-fluid">
-                {stripeSecret && <Elements stripe={stripePromise} options={stripeSecret}>
-                    <CheckoutForm buyerUserId={buyerUserId} />
-                </Elements>}
-            </div>
+            <Modal show={showStripe} onHide={handleStripeClose} centered>
+                <Modal.Header closeButton>
+                    <Modal.Title>Proceed With Payment</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    {stripeSecret && <Elements stripe={stripePromise} options={stripeSecret}>
+                        <CheckoutForm buyerUserId={buyerUserId} />
+                    </Elements>}
+                </Modal.Body>
+            </Modal>
 
             <Toaster />
         </>

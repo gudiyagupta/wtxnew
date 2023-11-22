@@ -195,7 +195,7 @@ const [spinner, setSpinner] = useState(false)
               { orders?.length ? orders?.map((item: any, index) => (
               <tr key={index}>
                 <td className="align-middle border-top-0">
-                  <a href={`/orders/${item?.id}`} className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
+                  <a href={`/app/orders/${item?.id}`} className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
                 </td>
                 <td className="align-middle border-top-0">
                  {moment(item?.createdAt).format('DD-MM-yyyy')}
@@ -210,7 +210,7 @@ const [spinner, setSpinner] = useState(false)
                   ${item.total}
                 </td>
                 <td className="text-muted align-middle border-top-0">
-                  <a href={`/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
+                  <a href={`/app/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
                 </td>
               </tr>
               )) : 

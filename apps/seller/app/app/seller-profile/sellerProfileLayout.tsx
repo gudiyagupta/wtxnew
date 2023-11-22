@@ -54,6 +54,7 @@ interface DeliveryAddress {
 
 interface Certificate {
     url: string
+    type:string
 }
 
 interface Document {
@@ -66,18 +67,21 @@ export type GetSellerQuery = {
 };
 
 const SellerProfileLayout = () => {
+    const [currentSeller, setCurrentSeller] = useState()
     const [seller, setSeller] = useState<Seller>()
     const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
     const [spinner, showSpinner] = useState<boolean>(true)
-    const [image, setImage] = useState<string | null>('')
+    const [image, setImage] = useState<any>()
     const [modal, showModal] = useState(false)
     const [key, setKey] = useState<number>(Math.random())
 
-    const fetchSeller = async () => {
-        let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+    useEffect(() => {
+        setCurrentSeller(JSON.parse(window.localStorage.getItem("seller") || ''))
+    }, [])
 
-        let address = JSON.parse(seller?.address || "{}");
-        setSellerAddress(address);
+    const fetchSeller = async () => {
+        let currentSeller: any = JSON.parse(window.localStorage.getItem("seller") || '');
+
         showSpinner(true)
         try {
             const res = await API.graphql<GraphQLQuery<GetSellerQuery>>({
@@ -89,6 +93,7 @@ const SellerProfileLayout = () => {
             if (sellerData) {
                 try {
                     setSeller(sellerData);
+                    setSellerAddress(JSON.parse(sellerData?.address || "{}"));
                 } catch (error) {
                     console.error("Error parsing JSON data:", error);
                 }
@@ -96,6 +101,7 @@ const SellerProfileLayout = () => {
                 console.error("Seller data not found in the response.");
             }
             showSpinner(false)
+            setKey(Math.random())
         } catch (error) {
             showSpinner(false)
             console.log("error", error);
@@ -104,11 +110,7 @@ const SellerProfileLayout = () => {
 
     useEffect(() => {
         fetchSeller()
-    }, [])
-
-    console.log(sellerAddress, "sellerAddress");
-
-
+    }, [currentSeller])
 
     return (
         <>
@@ -242,13 +244,23 @@ const SellerProfileLayout = () => {
                     <h4 className='p-3'>Company Awards and Achievements</h4>
                     <div className='row ms-2'>
                         {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
-                        <div className="col-lg-3">
-                            <div key={certificate.url} className="card p-1" onClick={() => { setImage(certificate.url); showModal(true) }}>
-                                {
-                                    certificate?.url &&
-                                    <img className="d-block w-100" width="200px" height="200px" src={certificate?.url} />
-                                }
-                            </div>
+                        <div className="col-lg-3 mb-2">
+                                <div key={certificate.url} className="card p-1">
+                                    {certificate?.type === 'image' && certificate?.url && (
+                                        <img className="d-block w-100 cursor-pointer" width="200px" height="200px" src={certificate.url} onClick={() => { setImage(certificate); showModal(true) }} alt="Certificate" key={certificate?.url} />
+                                    )}
+                                    {certificate?.type === 'video' && certificate?.url && (
+                                        <video style={{ height: '464px' }} className='cursor-pointer' autoPlay loop muted key={certificate?.url}>
+                                            <source src={certificate.url} type='video/mp4' />
+                                        </video>
+                                    )}
+                                    {
+                                        certificate?.type === 'document' && 
+                                        <a href={certificate.url}>
+                                            <img className="d-block w-100" width="200px" height="200px" src='https://wtx-cdn.s3.amazonaws.com/img/pdf.jpg' key={certificate?.url} />
+                                        </a>
+                                    }
+                                </div>
                             </div>
                             )
                             :
@@ -279,8 +291,13 @@ const SellerProfileLayout = () => {
                     </div>
                 </section>
                 <Modal show={modal} onHide={() => showModal(false)}>
-                    {image &&
-                        <img className="avatar-img" src={image} alt="..." style={{ 'height': '500px' }} />
+                    {(image && image?.type === 'image') ?
+                        <img className="avatar-img" src={image?.url} alt="..." style={{ 'height': '500px' }} /> :
+                            <>
+                                <video style={{ height: '464px' }} autoPlay loop muted key={image?.url}>
+                                    <source src={image?.url} type='video/mp4' />
+                                </video>
+                            </>
                     }
                 </Modal>
             </section>
