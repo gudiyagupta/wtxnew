@@ -141,9 +141,9 @@ const SubcategoriesList = () => {
                           </td>
                           <td align='center'>
                             <div className="dropdown">
-                              <button title='btn-drop' className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
+                              <a href="#" className="text-reset show" data-bs-toggle="dropdown" aria-expanded="true">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
-                              </button>
+                              </a>
                               <ul className="dropdown-menu">
                                 <li>
                                   <a target='_blank' className="dropdown-item" href={`/app/subcategories/edit/${item?.id}`}>Edit</a>
