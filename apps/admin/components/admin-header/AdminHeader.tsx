@@ -20,18 +20,11 @@ const AdminHeader = () => {
             console.log(data)
             setUser(data)
             localStorage.setItem('user', JSON.stringify(data))
-            // if(data === null){
-            //   window.location.href = "/onboarding"
-            // }else if(data?.role){
-            //   window.location.href = "/app/dashboard"
-            // }else{
-            //   Auth.signOut()
-            //   window.location.href = "/"
-            //   toast.error("Not authorized !")
-            // }
         }).catch((error: any) => {
             console.error('error', error)
-            window.location.href = "/"
+            Auth.signOut()
+            window.localStorage.clear()
+            window.location.href = "/not-authorized"
         })
     }, [])
 

@@ -1,10 +1,10 @@
 import React from 'react'
 import Select from 'react-select'
 import AsyncSelect from 'react-select/async';
-import { handleSearchCategories, selectColor } from '../utils/utils'
+import { handleSearchCategories, handleSearchSubCategories, selectColor } from '../utils/utils'
 import { usePathname, useRouter } from 'next/navigation';
 
-export default function TableHeader({setSelectFilter,searchParams,setSearch,setTokens}:any) {
+export default function TableHeader({setSelectFilter,searchParams,setSearch,setTokens,searchParamsSubcat}:any) {
   const pathname = usePathname()
   const { replace } = useRouter()
   return (
@@ -18,7 +18,7 @@ export default function TableHeader({setSelectFilter,searchParams,setSearch,setT
         <div className="col-auto ms-auto">
           <Select
             isClearable
-            placeholder="Select status"
+            placeholder="Select Status"
             options={[{ label: "Active", value: true }, { label: "Inactive", value: false }]}
             onChange={(e) => {setTokens([]) ; setSelectFilter(e?.value)}}
             theme={selectColor}
@@ -36,6 +36,22 @@ export default function TableHeader({setSelectFilter,searchParams,setSearch,setT
             } else {
               params.set("categoryId", e?.value)
               params.set("value", e?.label)
+            }
+            replace(`${pathname}?${params?.toString()}`)
+          }} />
+        </div>
+      )}
+      {searchParamsSubcat && (
+        <div className="col-auto">
+          <AsyncSelect isClearable theme={selectColor} defaultValue={searchParams.get("subCategoryId") ? { label: searchParams.get("subvalue") , value: searchParams.get("subcategoryId") } : null} required placeholder="Select Subcategory" cacheOptions loadOptions={handleSearchSubCategories} defaultOptions onChange={(e: any) => {
+            setTokens([])
+            const params = new URLSearchParams(searchParams)
+            if (!e?.value) {
+              params.delete("subCategoryId")
+              params.delete("subvalue")
+            } else {
+              params.set("subCategoryId", e?.value)
+              params.set("subvalue", e?.label)
             }
             replace(`${pathname}?${params?.toString()}`)
           }} />

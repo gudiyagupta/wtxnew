@@ -140,7 +140,7 @@ const SubcategoriesList = () => {
                           </td>
                           <td align='center'>
                             <div className="dropdown">
-                              <button className="text-reset btn" data-bs-toggle="dropdown" aria-expanded="false">
+                              <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
                               </button>
                               <ul className="dropdown-menu">

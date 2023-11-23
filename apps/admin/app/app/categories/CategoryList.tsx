@@ -102,7 +102,7 @@ const CategoryList = () => {
     <div className="row ">
       <div className='d-flex justify-content-between my-3'>
         <h3>Categories</h3>
-        <a target='_blank' className='btn btn-primary' href = "/app/categories/create">Create Category</a>
+        <a className='btn btn-primary' href = "/app/categories/create">Create Category</a>
       </div>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
@@ -147,9 +147,9 @@ const CategoryList = () => {
                           
                           <td align='center'>
                             <div className="dropdown">
-                              <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                              <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
-                              </a>
+                              </button>
                               <ul className="dropdown-menu">
                                 <li>
                                   <a target='_blank' href={`/app/categories/edit/${category?.id}`} className="dropdown-item">Edit</a>

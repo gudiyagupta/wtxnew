@@ -31,6 +31,9 @@ const ProductList = () => {
     if (searchParams.get("categoryId")) {
       filter = { productCategoryId: { eq: searchParams.get("categoryId") } }
     }
+    if (searchParams.get("subCategoryId")) {
+      filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId") } }
+    }
     if (searchParams.get("categoryId") && search) {
       filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` } }
     }
@@ -73,7 +76,7 @@ const ProductList = () => {
     }, 600)
 
     return () => clearTimeout(timer)
-  }, [search, nextToken, selectFilter, searchParams.get("categoryId")]);
+  }, [search, nextToken, selectFilter, searchParams]);
 
   return (
     <div className="row ">
@@ -82,7 +85,7 @@ const ProductList = () => {
       </div>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-            <TableHeader setSelectFilter={setSelectFilter}searchParams={searchParams}setSearch={setSearch} setTokens={setTokens}/>
+            <TableHeader setSelectFilter={setSelectFilter}searchParams={searchParams}setSearch={setSearch} setTokens={setTokens} searchParamsSubcat={searchParams}/>
           {isLoading ?
             (
               <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -124,9 +127,9 @@ const ProductList = () => {
                           </td>
                           <td align='center' onClick={(e)=>e.stopPropagation()}>
                             <div className="dropdown">
-                              <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                              <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
-                              </a>
+                              </button>
                               <ul className="dropdown-menu">
                                 <li>
                                   <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active,updateProduct,products,setProducts)}>Make {item?.active ? "Inactive" : "Active"}</button>

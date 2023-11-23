@@ -7,7 +7,7 @@ export default async function Index() {
 
   return (
     <>
-      <AdminHeader />
+      {/* <AdminHeader /> */}
       <LoginPage />
     </>
   );
