@@ -115,9 +115,9 @@ return (
                           <td className={`${seller?.verified ? 'text-success' : 'text-danger'} fs-3`} align="center">{seller?.verified ? <i className="bi bi-patch-check-fill"></i> : <i className="bi bi-exclamation-circle-fill"></i>}</td>
                           <td align='center'>
                               <div className="dropdown">
-                                <button title='btn-drop' className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
+                                <a href="#" className="text-reset show" data-bs-toggle="dropdown" aria-expanded="true">
                                   <i className="feather-icon icon-more-vertical fs-5"></i>
-                                </button>
+                                </a>
                                 <ul className="dropdown-menu">
                                  <li>
                                     <a href={`/app/sellers/view/${seller?.id}`} className="dropdown-item" onClick={() => handleVerify(seller?.id)}>
