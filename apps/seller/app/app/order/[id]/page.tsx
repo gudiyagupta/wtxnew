@@ -6,6 +6,8 @@ import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
 import orderStatusData from '../../../../data/order_status.json';
+import shipment from '../../../../data/shipment.json';
+
 import { useParams } from 'next/navigation';
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
@@ -166,14 +168,14 @@ export default function OrderDetails({ params }: any) {
   }
 
   async function updateOrderStatus(status: any) {
-    // try {
-    //   await API.graphql({ query: updateOrder, variables: { input: { id, orderStatus: status, shipmentDetails: JSON.stringify(shipment) } } })
-    //   toast.success(`Order status has been updated to ${status}.`)
-    //   setOrderDetails((prev) => ({ ...prev, orderStatus: status }))
-    // } catch (error) {
-    //   toast.error("Failed to update order.")
-    //   console.log(error)
-    // }
+    try {
+      await API.graphql({ query: updateOrder, variables: { input: { id, orderStatus: status, shipmentDetails: JSON.stringify(shipment) } } })
+      toast.success(`Order status has been updated to ${status}.`)
+      setOrderDetails((prev) => ({ ...prev, orderStatus: status }))
+    } catch (error) {
+      toast.error("Failed to update order.")
+      console.log(error)
+    }
   }
 
   useEffect(() => {
@@ -206,14 +208,14 @@ export default function OrderDetails({ params }: any) {
                       </div>
                       {/* select option */}
                       <div className="mb-2 mb-md-0">
-                        {/* {orderDetails?.orderStatus !== "OPEN" && (
+                        {orderDetails?.orderStatus !== "OPEN" && (
                           <Select
                             placeholder="Change Order Status"
                             options={[{ label: "IN_TRANSIT", value: "IN_TRANSIT" }, { label: "DELIVERED", value: "DELIVERED" }, { label: "RETURNED", value: "RETURNED" }, { label: "CANCELLED", value: "CANCELLED" }]}
                             defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
                             onChange={(e) => updateOrderStatus(e?.value!)}
                           />
-                        )} */}
+                        )}
                         {orderDetails?.orderStatus === "OPEN" && (
                           <>
                             <button className='btn btn-primary rounded me-1' onClick={() => {

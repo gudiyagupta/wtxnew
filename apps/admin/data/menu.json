@@ -25,6 +25,11 @@
       "href": "/app/sellers"
     },
     {
+      "name": "Orders",
+      "icon": "bookmark-check-fill",
+      "href": "/app/orders"
+    },
+    {
       "name": "Users",
       "icon": "people-fill",
       "href": "/app/users"

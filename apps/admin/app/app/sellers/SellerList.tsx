@@ -120,7 +120,7 @@ return (
                                 </a>
                                 <ul className="dropdown-menu">
                                  <li>
-                                    <a href={`/app/sellers/view/${seller?.id}`} className="dropdown-item" onClick={() => handleVerify(seller?.id)}>
+                                    <a href={`/app/sellers/view/${seller?.id}`} className="dropdown-item">
                                       View Profile
                                     </a>
                                   </li>
