@@ -244,7 +244,9 @@ const ViewProduct = () => {
         setMedias(JSON.parse(data?.images))
       }
       if(data?.attributes){
-        setAttributes(JSON.parse(data?.attributes))
+        let temp = JSON.parse(data?.attributes)
+        temp = temp.filter((item:any) => item.value !== "")
+        setAttributes(temp)
       }
       let keys = data?.keywords.map((item:any)=>{
         return {label : item,value  : item}
