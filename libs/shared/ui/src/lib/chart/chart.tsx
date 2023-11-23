@@ -1,4 +1,4 @@
-import React from 'react';
+'use client'
 import { Doughnut } from 'react-chartjs-2';
 import { ArcElement } from "chart.js";
 import Chart from "chart.js/auto";

@@ -2,7 +2,7 @@
 import { API, GraphQLQuery } from '@aws-amplify/api';
 import { useEffect, useState } from 'react'
 import { Spinner } from '@wtx/shared/ui';
-import DoughnutChart from './chart';
+import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 
 const DashboardControl = () => {
     const [currentSellerId, setCurrentSellerId] = useState<any>()
