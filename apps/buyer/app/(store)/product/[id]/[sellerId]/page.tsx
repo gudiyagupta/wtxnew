@@ -1,4 +1,5 @@
 import { API, GraphQLQuery } from "@aws-amplify/api";
+import { getProduct } from "src/graphql/queries";
 
 const getSeller = /* GraphQL */ `query GetSeller($id: ID!) {
     getSeller(id: $id) {
@@ -64,9 +65,30 @@ async function getSellerById(sellerId: string) {
     return product;
 }
 
+// async function getProductById(prodId: string) {
+//     const response: any = await API.graphql<GraphQLQuery<any>>({
+//       query: getProduct,
+//       variables: { id: prodId }
+//     })
+
+//     const product = response.data.getProduct;
+//     product.tierPrice = JSON.parse(product?.tierPrice)
+//     product.attributes = JSON.parse(product?.attributes)
+//     product.documents = JSON.parse(product?.documents)
+//     product.images = JSON.parse(product?.images)
+//     if (product.seller?.address) product.seller.address = JSON.parse(product.seller.address)
+  
+//     return product;
+//   }
+  
+
 export default async function Id({ params }: Props) {
-    const id = params.sellerId
-    const product = await getSellerById(id)
+    const sellerId = params.sellerId
+    const prodId = params?.id
+    const product = await getSellerById(sellerId)
+    // const productDetail = await getProductById(prodId)
+    
+
     return (
         <div className="container-fluid">
             <div key={product?.id}>
