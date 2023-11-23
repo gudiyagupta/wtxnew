@@ -1,6 +1,6 @@
 'use client';
 
-import store from 'libs/helper/src/lib/store';
+// import store from 'libs/helper/src/lib/store';
 import { Provider } from 'react-redux';
 import Footer from '../footer/footer';
 import Header from '../header/header';
@@ -13,7 +13,7 @@ export interface PublicLayoutProps {
 function PublicLayout(props: PublicLayoutProps) {
   return (
     <div>
-      <Provider store={store}>
+      {/* <Provider store={store}> */}
         <Header />
         <div className='main'>
           <main className='buyer-main'>
@@ -23,7 +23,7 @@ function PublicLayout(props: PublicLayoutProps) {
           </main>
         </div>
         <Footer />
-      </Provider>
+      {/* </Provider> */}
     </div>
   );
 }
