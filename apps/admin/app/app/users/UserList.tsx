@@ -69,7 +69,6 @@ const Users = () => {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         let user = JSON.parse(window.localStorage.getItem("user") || '');
-        console.log(user)
         if(user?.role === "OWNER") setAllow(true)
       } else {
         console.log("not avaialable");
@@ -118,9 +117,9 @@ const Users = () => {
                           <td>{item?.email}</td>
                           <td>{item?.phone}</td>
 
-                          <td><Select theme={selectColor} defaultValue={{label: item?.role,value : item?.role}} 
+                          <td><Select theme={selectColor} isDisabled={JSON.parse(window.localStorage.getItem("user") || '')?.role !== "OWNER"} defaultValue={{label: item?.role,value : item?.role}} 
                           options={[{ label: "OWNER", value: "OWNER" }, { label: "EDITOR", value: "EDITOR" }, { label: "VIEWER", value: "VIEWER" }]}
-                          onChange={(e)=>toggleRole(e?.value,item?.id)}
+                          onChange={(e)=>{toggleRole(e?.value,item?.id)}}
                           /></td>
                         </tr>
                       )) :

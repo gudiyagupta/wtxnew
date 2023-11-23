@@ -1,7 +1,7 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
-import { LIMIT, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
+import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -48,6 +48,7 @@ const CategoryList = () => {
   }
 
   const toggleStatus = async (id: any, status: boolean,subcategories:any) => {
+    if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
     setUpdating(true)
     const loading = toast.loading("Loading...")
     try {
@@ -69,6 +70,7 @@ const CategoryList = () => {
   }
 
   const handleDelete = async (id: any, products:any, subcategories:any ) => {
+    if(!checkAuthStatus()) return toast.error("User doesn't have access !")
     if(products?.length > 0){
       return toast.error("Unable to Delete. Some products are associated with the category !")
     }
@@ -147,7 +149,7 @@ const CategoryList = () => {
                           
                           <td align='center'>
                             <div className="dropdown">
-                              <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
+                              <button title='btn-drop' className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
                               </button>
                               <ul className="dropdown-menu">

@@ -1,6 +1,6 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import { LIMIT, handleNext, handlePrev, handleSearchCategories, selectColor, toggleStatus } from 'apps/admin/components/utils/utils';
+import { LIMIT, checkAuthStatus, handleNext, handlePrev, handleSearchCategories, selectColor, toggleStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -65,6 +65,7 @@ const SubcategoriesList = () => {
   }
 
   const handleDelete = async (id: any, products:any ) => {
+    if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
     if(products?.length > 0){
       return toast.error("Unable to Delete. Some products are associated with the subcategory !")
     }
@@ -140,12 +141,12 @@ const SubcategoriesList = () => {
                           </td>
                           <td align='center'>
                             <div className="dropdown">
-                              <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
+                              <button title='btn-drop' className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
                               </button>
                               <ul className="dropdown-menu">
                                 <li>
-                                  <button className="dropdown-item" onClick={() => window.location.href = `/app/subcategories/edit/${item?.id}`}>Edit</button>
+                                  <a target='_blank' className="dropdown-item" href={`/app/subcategories/edit/${item?.id}`}>Edit</a>
                                 </li>
                                 <li>
                                   <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active,updateProductSubCategory,subcategories,setSubcategories)}>Make {item?.active ? "Inactive" : "Active"}</button>

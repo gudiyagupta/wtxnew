@@ -1,7 +1,7 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
-import { LIMIT, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
+import { LIMIT, checkAuthStatus, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -47,6 +47,7 @@ const SellerList = () => {
 
   const handleVerify = async (id:any) =>{
     try{
+    if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
       await API.graphql({query : updateSeller, variables:{input :{id},verified : true}})
       let temp = structuredClone(sellers)
       let idx = temp.findIndex((x:any)=> x.id === id)
@@ -103,7 +104,9 @@ return (
                           {/* <td className={`${seller?.active ? 'text-success' : 'text-danger'}`}>{seller?.active ? "Active" : "Inactive"}</td> */}
                           <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
                             <div className="form-check form-switch" style={{ height: "3rem" }}>
-                              <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked={seller?.active}
+                               <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" 
+                               disabled={ checkAuthStatus() === false}
+                               checked={seller?.active}
                                 onChange={() => toggleStatus(seller?.id,seller?.active,updateSeller,sellers,setSellers)}
                               />
                               <label className="form-check-label" htmlFor="flexSwitchCheckDefault" />
@@ -112,7 +115,7 @@ return (
                           <td className={`${seller?.verified ? 'text-success' : 'text-danger'} fs-3`} align="center">{seller?.verified ? <i className="bi bi-patch-check-fill"></i> : <i className="bi bi-exclamation-circle-fill"></i>}</td>
                           <td align='center'>
                               <div className="dropdown">
-                                <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
+                                <button title='btn-drop' className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                   <i className="feather-icon icon-more-vertical fs-5"></i>
                                 </button>
                                 <ul className="dropdown-menu">
