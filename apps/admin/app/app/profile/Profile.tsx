@@ -30,7 +30,7 @@ const customGetUser = /* GraphQL */ `
 const Profile = () => {
     const [spinner, showSpinner] = useState<boolean>(true)
     const [profile, setProfile] = useState<any>({})
-    const [password,setPassword] = useState<any>({old :"" ,new : ""})
+    const [password,setPassword] = useState<any>({old :"" ,new : "",confirm :""})
 
     useEffect(() => {
         Amplify.configure(awsmobile)
@@ -86,6 +86,7 @@ const Profile = () => {
     async function changePassword(e:any) {
         try {
         e.preventDefault()
+        if(password?.new !== password?.confirm) return toast.error("Confirm Password doesn't match !")
           const user = await Auth.currentAuthenticatedUser();
           const data = await Auth.changePassword(user, password?.old, password?.new);
           console.log(data);
@@ -156,6 +157,8 @@ const Profile = () => {
                             <input required className='form-control' value={password?.old} placeholder ="*******" type="text" onChange={(e)=>setPassword((prev:any)=>({...prev,old:e.target.value}))}/>
                             <label >New Password <span className='text-danger'>*</span></label>
                             <input required className='form-control' value={password?.new} onChange={(e)=>setPassword((prev:any)=>({...prev,new:e.target.value}))} placeholder="*******" type="text" />
+                            <label >Confirm New Password <span className='text-danger'>*</span></label>
+                            <input required className='form-control' value={password?.confirm} onChange={(e)=>setPassword((prev:any)=>({...prev,confirm:e.target.value}))} placeholder="*******" type="text" />
                             <button className='btn btn-primary'>Change</button>
                         </form>
                         </div>
