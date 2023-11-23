@@ -20,12 +20,15 @@ const SsoControl = () => {
 
             if(userData.data?.getUser === null){
               window.location.href = "/onboarding"
-            }else if(userData.data?.getUser?.role){
-              localStorage.setItem('user', JSON.stringify(userData.data?.getUser))
-              window.location.href = "/app/dashboard"
-            }else{
-              Auth.signOut()
-              window.location.href = "/"
+            }
+            else if (!userData.data?.getUser?.role) {
+                return window.location.href = "/not-authorized"
+            } else if (userData.data?.getUser?.role) {
+                localStorage.setItem('user', JSON.stringify(userData.data?.getUser))
+                window.location.href = "/app/dashboard"
+            } else {
+                Auth.signOut()
+                window.location.href = "/"
               toast.error("Not authorized !")
             }
             showSpinner(false)

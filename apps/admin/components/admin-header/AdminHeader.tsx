@@ -2,7 +2,6 @@
 import { API, Auth } from 'aws-amplify';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 
 const AdminHeader = () => {
     const [user, setUser] = useState<any>(null)
@@ -17,7 +16,7 @@ const AdminHeader = () => {
                 }
             })
             const data = userData.data?.getUser;
-            console.log(data)
+            if(!data?.role) return window.location.href = "/not-authorized"
             setUser(data)
             localStorage.setItem('user', JSON.stringify(data))
         }).catch((error: any) => {

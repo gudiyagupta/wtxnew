@@ -1,6 +1,6 @@
 'use client'
 
-import { handleUploadFile } from "apps/admin/components/utils/utils"
+import { checkAuth, handleUploadFile } from "apps/admin/components/utils/utils"
 import { API } from "aws-amplify"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -12,7 +12,6 @@ export default function CreateCategory() {
     const [name,setName] = useState("")
     const [img,setImg] = useState<any>(null)
     const [submitting,setSubmitting] = useState(false)
-
     const handleUpload = async (e: any) => {
         try {
             if (!e.target.files[0].type.includes("image")) {
@@ -32,6 +31,7 @@ export default function CreateCategory() {
         let loader = toast.loading("Loading...")
         try {
             let input:any = {
+                id : name.split(" ").join("-").toLowerCase(),
                 name ,
                 image : img || null,
                 active : true
@@ -63,6 +63,7 @@ export default function CreateCategory() {
     }
 
     useEffect(() => {
+      checkAuth()
         id && getCategory()
     }, [id])
     

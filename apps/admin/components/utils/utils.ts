@@ -100,6 +100,8 @@ export const handleSearchCategories: any = (inputValue: any) =>
   });
 
 export const toggleStatus = async (id: any, status: boolean , query:any ,state:any ,setState:any) => {
+  if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
+
   const loading = toast.loading("Loading...")
   try {
     await API.graphql({ query: query, variables: { input: { id, active: !status } } })
@@ -112,6 +114,20 @@ export const toggleStatus = async (id: any, status: boolean , query:any ,state:a
     console.log(error)
     toast.error("Something went wrong !")
   }finally{toast.dismiss(loading)}
+}
+
+export const checkAuth = () =>{
+  if (typeof window !== 'undefined' && window.localStorage) {
+    let user = JSON.parse(window.localStorage.getItem("user") || '');
+    if(user?.role === "VIEWER") return window.location.href = "/app/not-authorized"
+  }
+}
+export const checkAuthStatus = () =>{
+  if (typeof window !== 'undefined' && window.localStorage) {
+    let user = JSON.parse(window.localStorage.getItem("user") || '');
+    if(user?.role === "VIEWER") return false 
+    else return true
+  }
 }
 
   

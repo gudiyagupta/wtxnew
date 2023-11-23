@@ -127,12 +127,15 @@ const ProductList = () => {
                           </td>
                           <td align='center' onClick={(e)=>e.stopPropagation()}>
                             <div className="dropdown">
-                              <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
+                              <button title='btn-drop' className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
                               </button>
                               <ul className="dropdown-menu">
                                 <li>
                                   <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active,updateProduct,products,setProducts)}>Make {item?.active ? "Inactive" : "Active"}</button>
+                                </li>
+                                <li>
+                                  <button className="dropdown-item" onClick={() => window.location.href = `/app/products/view/${item?.id}`}>View Product</button>
                                 </li>
                               </ul>
                             </div>

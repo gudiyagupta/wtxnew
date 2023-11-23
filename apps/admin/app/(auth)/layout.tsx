@@ -1,9 +1,9 @@
-import AdminHeader from 'apps/admin/components/admin-header/AdminHeader';
+import PublicHeader from 'apps/admin/components/public-header/PublicHeader';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <>
-            <AdminHeader />
+            <PublicHeader />
             {children}
         </>
     );

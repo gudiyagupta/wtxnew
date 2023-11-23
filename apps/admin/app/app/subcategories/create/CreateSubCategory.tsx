@@ -1,6 +1,6 @@
 'use client'
 
-import { handleSearchCategories, handleUploadFile, selectColor } from "apps/admin/components/utils/utils"
+import { checkAuth, handleSearchCategories, handleUploadFile, selectColor } from "apps/admin/components/utils/utils"
 import { API } from "aws-amplify"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -35,6 +35,7 @@ export default function CreateSubCategory() {
         let loader = toast.loading("Loading...")
         try {
             let input:any = {
+                id : subcategory?.name.split(" ").join("-").toLowerCase(),
                 name :subcategory?.name,
                 image : subcategory?.img || null,
                 productCategoryId : subcategory?.category?.value,
@@ -67,6 +68,7 @@ export default function CreateSubCategory() {
     }
 
     useEffect(() => {
+      checkAuth()
         id && getCategory()
     }, [id])
     
