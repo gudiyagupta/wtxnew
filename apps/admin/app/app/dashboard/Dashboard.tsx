@@ -2,6 +2,7 @@
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import orderStatusData from "../../../data/order_status.json"
 
 export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
@@ -13,23 +14,13 @@ function Dashboard(props: DashboardProps) {
   const [products, setProducts] = useState<any>()
   const [orders, setOrders] = useState<any>()
   const [ordersCount, setOrdersCount] = useState<any>()
-  const [categories, setCategories] = useState<any>()
 
-//   const fetchCategories = async () => {
-//     try {
-//       const res = await API.graphql<any>({
-//         query: searchProductCategories,
-//       })
-//       setCategories(res?.data?.searchProductCategories?.total)
-//     } catch (error) {
-//       console.log("error:", error)
-//     }
-//   }
   const fetchOrders = async () => {
     try {
       const res = await API.graphql<any>({
         query: searchOrders,
         variables: {
+          limit:5,
           sort: {
             direction: "desc",
             field: "createdAt"
@@ -41,7 +32,7 @@ function Dashboard(props: DashboardProps) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-      setOrders(res?.data?.searchOrders?.items.slice(0, 5));
+      setOrders(res?.data?.searchOrders?.items);
       setOrdersCount(res?.data?.searchOrders?.total)
     } catch (error) {
       console.log("error:", error)
@@ -79,7 +70,6 @@ function Dashboard(props: DashboardProps) {
   }
 
   useEffect(() => {
-    // fetchCategories();
     fetchOrders();
     fetchProducts();
     fetchSellers();
@@ -88,24 +78,11 @@ function Dashboard(props: DashboardProps) {
   return (
       <div>
         <div className="row mb-8">
-          <div className="col-md-12">
-            {/* card */}
-            <div className="card bg-light border-0 rounded-4" style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
-              <div className="card-body p-lg-12">
-                <h1>Welcome to World Trade X
-                </h1>
-              </div>
-            </div>
-          </div>
         </div>
-        {/* TABLE */}
         <div className="row">
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
                     <h4 className="mb-0 fs-5">Earnings</h4>
@@ -114,7 +91,6 @@ function Dashboard(props: DashboardProps) {
                     <i className="bi bi-currency-dollar fs-5" />
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
                   <h1 className=" mb-2 fw-bold fs-2">$93,438.78</h1>
                   <span>Monthly revenue</span>
@@ -123,11 +99,8 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
                     <h4 className="mb-0 fs-5">Orders</h4>
@@ -136,7 +109,6 @@ function Dashboard(props: DashboardProps) {
                     <i className="bi bi-cart fs-5" />
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
                   <h1 className=" mb-2 fw-bold fs-2">{ordersCount}</h1>
                   <span><span className="text-dark me-1">Orders and counting....</span></span>
@@ -145,11 +117,8 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
                     <h4 className="mb-0 fs-5">Buyers</h4>
@@ -158,7 +127,6 @@ function Dashboard(props: DashboardProps) {
                     <i className="bi bi-people fs-5" />
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
                   <h1 className=" mb-2 fw-bold fs-2">{buyers}</h1>
                   <span><span className="text-dark me-1">Buyers and counting...</span></span>
@@ -167,11 +135,8 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
                     <h4 className="mb-0 fs-5">Products</h4>
@@ -180,7 +145,6 @@ function Dashboard(props: DashboardProps) {
                     <i className="bi bi-bag f5-5"></i>
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
                   <h1 className=" mb-2 fw-bold fs-2">{products}</h1>
                   <span>Products and counting... </span>
@@ -189,11 +153,8 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
                     <h4 className="mb-0 fs-5">Seller</h4>
@@ -202,7 +163,6 @@ function Dashboard(props: DashboardProps) {
                     <i className="bi bi-cart fs-5" />
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
                   <h1 className=" mb-2 fw-bold fs-2">{sellers}</h1>
                   <span><span className="text-dark me-1">Sellers and counting...</span></span>
@@ -211,11 +171,8 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
           <div className="col-lg-4 col-12 mb-6">
-            {/* card */}
             <div className="card h-100 card-lg">
-              {/* card body */}
               <div className="card-body p-6">
-                {/* heading */}
                 <div className="d-flex justify-content-between align-items-center mb-6">
                   <div>
                     <h4 className="mb-0 fs-5">Support</h4>
@@ -224,7 +181,6 @@ function Dashboard(props: DashboardProps) {
                     <i className="bi bi-headset fs-5"></i>
                   </div>
                 </div>
-                {/* project number */}
                 <div className="lh-1">
                   <h1 className=" mb-2 fw-bold fs-2">324</h1>
                   <span><span className="text-dark me-1">12+</span>New Requests</span>
@@ -233,22 +189,20 @@ function Dashboard(props: DashboardProps) {
             </div>
           </div>
         </div>
-        {/* <Chartadmin/> */}
-        {/* CARD TABLE */}
+
         <div className="p-6">
           <h3 className="mb-0 fs-5">Recent Order</h3>
         </div>
         <div className="card-body p-0">
-          {/* table */}
           <div className="table-responsive">
             <table className="table table-centered table-borderless text-nowrap table-hover">
               <thead className="bg-light">
                 <tr>
-                  <th scope="col">Order Number</th>
-                  <th scope="col">Buyer Name</th>
-                  <th scope="col">Seller Name</th>
-                  <th scope="col">Order Date</th>
-                  <th scope="col">Order Status</th>
+                  <th>Order Number</th>
+                  <th>Buyer Name</th>
+                  <th>Seller Name</th>
+                  <th>Order Date</th>
+                  <th className='text-center'>Order Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -261,7 +215,9 @@ function Dashboard(props: DashboardProps) {
                       <td>{data?.buyer?.name}</td>
                       <td>{data?.seller?.name}</td>
                       <td>{data?.createdAt}</td>
-                      <td>{data?.orderStatus}</td>
+                      <td align='center'><span className=
+                        {`${orderStatusData?.data?.find((x: any) => x?.orderStatus === data.orderStatus && x?.order_css)?.order_css}`}
+                      >{orderStatusData?.data?.find((x: any) => x?.orderStatus === data.orderStatus && x?.order_css)?.search_value}</span></td>
                     </tr>
                   ))
                 }

@@ -126,8 +126,7 @@ const OrderList = () => {
                       {orders?.length > 0 ? orders?.map((item: any) => (
                         <tr key={item?.id} style={{cursor:"pointer"}} onClick={()=>window.location.href = `/app/orders/view/${item?.id}`}>
                             <td>{item?.code}</td>
-                            <td>{moment(item?.orderDate).format("MM-DD-YYYY")}</td>
-                            {/* <td align='center'>{item?.orderStatus}</td> */}
+                            <td>{moment(item?.orderDate).local().format("D-MMM-YY, HH:mm").toString()}</td>
                             <td align='center'><span className=
                               {`${orderStatusData?.data?.find((data: any) => data?.orderStatus === item.orderStatus && data?.order_css)?.order_css}`}
                             >{orderStatusData?.data?.find((data: any) => data?.orderStatus === item.orderStatus && data?.order_css)?.search_value}</span></td>
