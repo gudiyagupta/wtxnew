@@ -38,7 +38,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               </li>
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/setting' ? 'active' : ''} cursor-pointer`} href='/app/setting'>
-                  <i className="feather-icon icon-credit-card me-2"></i>Reset Settings
+                  <i className="feather-icon icon-credit-card me-2"></i>Reset Password
                 </a>
               </li>
               <li className="nav-item">
@@ -49,6 +49,11 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/notification' ? 'active' : ''} cursor-pointer`} href='/app/notification'>
                   <i className="feather-icon icon-bell me-2"></i>Notification
+                </a>
+              </li>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/app/transactions' ? 'active' : ''} cursor-pointer`} href='/app/transactions'>
+                  <i className="feather-icon icon-bell me-2"></i>Transactions
                 </a>
               </li>
               <li className="nav-item">
