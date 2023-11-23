@@ -27,7 +27,6 @@ const DashboardControl = () => {
     }, [currentSellerId]);
 
     useEffect(() => {
-        console.log('hello use effect', ordersData)
         if (ordersData?.length > 0) {
             const statusCount = countOrderStatus();
             const resultObject = createResultObject(statusCount);
