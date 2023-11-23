@@ -45,15 +45,15 @@ const SellerList = () => {
     }
   }
 
-  const handleVerify = async (id:any) =>{
+  const handleVerify = async (id:any,verified:boolean) =>{
     try{
     if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
-      await API.graphql({query : updateSeller, variables:{input :{id},verified : true}})
+      await API.graphql({query : updateSeller, variables:{input :{id},verified : verified}})
       let temp = structuredClone(sellers)
       let idx = temp.findIndex((x:any)=> x.id === id)
-      temp[idx].verified = true
+      temp[idx].verified = verified
       setSellers(temp)
-      toast.success("Seller verifed")
+      toast.success(`Seller ${verified ? "Verified" : "Rejected"}.`)
     }catch(e){
       console.log(e)
       toast.error("Something went wrong !")
@@ -101,7 +101,7 @@ return (
                         <tr key={seller?.id}>
                           <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/> <span className='ms-2'>{seller?.name}</span></td>
                           <td>{seller?.email}</td>
-                          {/* <td className={`${seller?.active ? 'text-success' : 'text-danger'}`}>{seller?.active ? "Active" : "Inactive"}</td> */}
+
                           <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
                             <div className="form-check form-switch" style={{ height: "3rem" }}>
                                <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" 
@@ -112,7 +112,12 @@ return (
                               <label className="form-check-label" htmlFor="flexSwitchCheckDefault" />
                             </div>
                           </td>
-                          <td className={`${seller?.verified ? 'text-success' : 'text-danger'} fs-3`} align="center">{seller?.verified ? <i className="bi bi-patch-check-fill"></i> : <i className="bi bi-exclamation-circle-fill"></i>}</td>
+                          <td className={`${seller?.verified ? 'text-success' : 'text-danger'} fs-3`} align="center">
+                          {seller?.verified && <i className="bi bi-patch-check-fill"></i> } 
+                          {seller?.verified === false && <i className="bi bi-exclamation-circle-fill"></i>}
+                          {seller?.verified === null && <i className="bi bi-hourglass-bottom text-warning"></i>}
+
+                          </td>
                           <td align='center'>
                               <div className="dropdown">
                                 <a href="#" className="text-reset show" data-bs-toggle="dropdown" aria-expanded="true">
@@ -125,11 +130,18 @@ return (
                                     </a>
                                   </li>
                                   {!seller?.verified && (
+                                    <>
                                   <li>
-                                    <button className="dropdown-item" onClick={() => handleVerify(seller?.id)}>
+                                    <button className="dropdown-item" onClick={() => handleVerify(seller?.id,true)}>
                                       Verify
                                     </button>
                                   </li>
+                                  <li>
+                                    <button className="dropdown-item" onClick={() => handleVerify(seller?.id,false)}>
+                                      Reject
+                                    </button>
+                                  </li>
+                                    </>
                                 )}
                                 </ul>
                               </div>
