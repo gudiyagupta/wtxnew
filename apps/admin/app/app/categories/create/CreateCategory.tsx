@@ -69,7 +69,7 @@ export default function CreateCategory() {
   return (
     <div className="row">
         <div className="col-8 mx-auto">
-            <h3 className="my-3">{id ? "Edit" :  "Add"} Category</h3>
+           <h3 className="my-3">{id ? "Edit" :  "Add"} Category</h3>
             <div className="card p-5">
                 <form onSubmit={handleSubmit}>
                       <div className="form-group pb-3">
@@ -82,7 +82,7 @@ export default function CreateCategory() {
                         {img &&  <img src={img} height={100} width={160} className="rounded mt-2" style={{objectFit:"cover"}} alt="categoryimg" />}
                       </div>
                       <div className="d-flex gap-2">
-                      <button type="button" className="btn btn-light ms-auto" onClick={()=>window.location.href = "/app/categories"}>Cancel</button>
+                      <button type="button" className="btn btn-light ms-auto" onClick={()=>window.location.href = "/app/categories"}>Go back</button>
                       <button type="submit" className="btn btn-primary" disabled={submitting}>Save</button>
                       </div>
                 </form>

@@ -1,25 +1,33 @@
 'use client';
-import { Auth } from 'aws-amplify';
+import { API, Auth } from 'aws-amplify';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 const AdminHeader = () => {
     const [user, setUser] = useState<any>(null)
     const path = usePathname()
 
     useEffect(() => {
-        try {
-            if (typeof window !== 'undefined' && window.localStorage) {
-                setUser(JSON.parse(window.localStorage.getItem("ADMIN") || ''))
-            } else {
-                console.log("not avaialable");
-            }
-            // getUserInfo()
-        } catch (error) {
-            // window.location.href = "/"
-            console.log(error)
-        }
+        Auth.currentAuthenticatedUser().then(async (user: any) => {
+            const userData: any = await API.graphql<any>({
+                query: getUser,
+                variables: {
+                    id: user.attributes.sub
+                }
+            })
+            const data = userData.data?.getUser;
+            console.log(data)
+            setUser(data)
+            localStorage.setItem('user', JSON.stringify(data))
+        }).catch((error: any) => {
+            console.error('error', error)
+            Auth.signOut()
+            window.localStorage.clear()
+            window.location.href = "/not-authorized"
+        })
     }, [])
+
 
 
     async function handleLogout() {
@@ -93,13 +101,14 @@ const AdminHeader = () => {
 export default AdminHeader;
 
 
-
-const customGetUser = /* GraphQL */ `
-  query GetUser($id: ID!) {
+const getUser = /* GraphQL */ `query GetUser($id: ID!) {
     getUser(id: $id) {
       id
       name
       photo
+      phone
+      email
+      role
     }
   }
-`;
+  `;

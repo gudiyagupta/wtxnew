@@ -4,6 +4,7 @@ import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { LIMIT, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 
 const SellerList = () => {
@@ -31,7 +32,7 @@ const SellerList = () => {
     try {
       const res = await API.graphql<any>({
         query: searchSellers,
-        variables: { limit: LIMIT ,filter:filter,nextToken},
+        variables: { limit: LIMIT ,filter:filter,nextToken,sort:{direction:"desc",field :"createdAt"}},
       });
 
       setToken(res.data.searchSellers.nextToken);
@@ -41,6 +42,20 @@ const SellerList = () => {
       setIsLoading(false)
     } catch (error) {
       console.log(error);
+    }
+  }
+
+  const handleVerify = async (id:any) =>{
+    try{
+      await API.graphql({query : updateSeller, variables:{input :{id},verified : true}})
+      let temp = structuredClone(sellers)
+      let idx = temp.findIndex((x:any)=> x.id === id)
+      temp[idx].verified = true
+      setSellers(temp)
+      toast.success("Seller verifed")
+    }catch(e){
+      console.log(e)
+      toast.error("Something went wrong !")
     }
   }
 
@@ -75,7 +90,7 @@ return (
                       <tr>
                         <th>Name</th>
                         <th>Email</th>
-                        <th>Current Status</th>
+                        <th className='text-center'>Current Status</th>
                         <th className='text-center'>Verified</th>
                         <th className='text-center'>Action</th>
                       </tr>
@@ -85,19 +100,34 @@ return (
                         <tr key={seller?.id}>
                           <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/> <span className='ms-2'>{seller?.name}</span></td>
                           <td>{seller?.email}</td>
-                          <td className={`${seller?.active ? 'text-success' : 'text-danger'}`}>{seller?.active ? "Active" : "Inactive"}</td>
+                          {/* <td className={`${seller?.active ? 'text-success' : 'text-danger'}`}>{seller?.active ? "Active" : "Inactive"}</td> */}
+                          <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
+                            <div className="form-check form-switch" style={{ height: "3rem" }}>
+                              <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked={seller?.active}
+                                onChange={() => toggleStatus(seller?.id,seller?.active,updateSeller,sellers,setSellers)}
+                              />
+                              <label className="form-check-label" htmlFor="flexSwitchCheckDefault" />
+                            </div>
+                          </td>
                           <td className={`${seller?.verified ? 'text-success' : 'text-danger'} fs-3`} align="center">{seller?.verified ? <i className="bi bi-patch-check-fill"></i> : <i className="bi bi-exclamation-circle-fill"></i>}</td>
                           <td align='center'>
                               <div className="dropdown">
-                                <a href="#" className="text-reset" data-bs-toggle="dropdown" aria-expanded="false">
+                                <button className="btn btn-white" data-bs-toggle="dropdown" aria-expanded="false">
                                   <i className="feather-icon icon-more-vertical fs-5"></i>
-                                </a>
+                                </button>
                                 <ul className="dropdown-menu">
+                                 <li>
+                                    <a href={`/app/sellers/view/${seller?.id}`} className="dropdown-item" onClick={() => handleVerify(seller?.id)}>
+                                      View Profile
+                                    </a>
+                                  </li>
+                                  {!seller?.verified && (
                                   <li>
-                                    <button className="dropdown-item" onClick={()=>toggleStatus(seller?.id,seller?.verified,updateSeller,sellers,setSellers)}>
-                                      {!seller?.verified ? "Verify" : "Block"}
+                                    <button className="dropdown-item" onClick={() => handleVerify(seller?.id)}>
+                                      Verify
                                     </button>
                                   </li>
+                                )}
                                 </ul>
                               </div>
                             </td>

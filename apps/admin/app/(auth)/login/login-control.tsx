@@ -9,6 +9,7 @@ export default function LoginControl() {
   const [spinner, showSpinner] = useState(true)
 
   useEffect(() => {
+    Auth.signOut()
     Auth.currentAuthenticatedUser().then((user: any) => {
       window.location.href = '/sso';
     }).catch((error: any) => {

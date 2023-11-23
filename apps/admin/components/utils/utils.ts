@@ -20,9 +20,8 @@ export const selectColor = (theme:any) => ({
   ...theme,
   colors: {
     ...theme.colors,
-    text: "orangered",
-    primary25: "#f0f0f0",
-    primary: "#00000",
+    primary25: '#ececec',
+    primary: 'black',
   },
 })
 
@@ -73,6 +72,33 @@ export const handleSearchCategories: any = (inputValue: any) =>
       }, 1000);
   });
 
+  const filterSubCategories = async (inputValue: any) => {
+    let filter: any;
+      filter = {
+        or: [
+          {name: {wildcard: "*" + inputValue + "*",},},
+          {name: {matchPhrasePrefix: inputValue,},},
+        ],
+      }; 
+    let res: any = await API.graphql({
+      query: searchProductSubCategories,
+      variables: {
+        filter: filter,
+      },
+    });
+    let values = res.data.searchProductSubCategories.items.map((item: any) => {
+      return { label: item.name, value: item.id };
+    });
+    return values;
+  };
+
+  export const handleSearchSubCategories: any = (inputValue: any) =>
+    new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(filterSubCategories(inputValue));
+      }, 1000);
+  });
+
 export const toggleStatus = async (id: any, status: boolean , query:any ,state:any ,setState:any) => {
   const loading = toast.loading("Loading...")
   try {
@@ -106,5 +132,33 @@ export const toggleStatus = async (id: any, status: boolean , query:any ,state:a
         name
         }
     }
+    }
+    `
+
+    const searchProductSubCategories = /* GraphQL */ `query SearchProductSubCategories(
+      $filter: SearchableProductSubCategoryFilterInput
+      $sort: [SearchableProductSubCategorySortInput]
+      $limit: Int
+      $nextToken: String
+      $from: Int
+      $aggregates: [SearchableProductSubCategoryAggregationInput]
+    ) {
+      searchProductSubCategories(
+        filter: $filter
+        sort: $sort
+        limit: $limit
+        nextToken: $nextToken
+        from: $from
+        aggregates: $aggregates
+      ) {
+        items {
+          id
+          name
+          productCategory{
+            id
+            name
+          }
+        }
+      }
     }
     `
