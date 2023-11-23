@@ -26,11 +26,11 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
                   <i className="feather-icon icon-bell me-2"></i> My Orders
                 </a>
               </li>
-              {/* <li className="nav-item">
-                <a className={`nav-link ${pathname === '/profile' ? 'active' : ''} cursor-pointer`} href='/profile'>
+              <li className="nav-item">
+                <a className={`nav-link ${pathname === '/app/profile' ? 'active' : ''} cursor-pointer`} href='/app/profile'>
                   <i className="feather-icon icon-shopping-bag me-2"></i> Buyers Profile
                 </a>
-              </li> */}
+              </li>
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/personal-profile' ? 'active' : ''} cursor-pointer`} href='/app/personal-profile'>
                   <i className="feather-icon icon-settings me-2"></i>My Profile
