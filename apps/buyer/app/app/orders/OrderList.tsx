@@ -94,24 +94,8 @@ function OrderList() {
 const [orders, setOrders] = useState<any[]>([])
 const [spinner, setSpinner] = useState(false)
 
-// useEffect(() =>{
-//   fetchOrders()
-// }, [])
-
-// const fetchOrders = async () =>{
-//   setSpinner(true)
-//    try {
-//     const response = await API.graphql<any>({
-//       query: searchOrders,
-//     });
-//     setSpinner(false)
-//     setOrders(response?.data?.searchOrders?.items)
-//    } catch (error) {
-//     console.log(error);
-//    }
-// }
-
   useEffect(() => {
+    setSpinner(true)
     try {
       Auth.currentUserInfo().then((user: any) => {
         if(user?.attributes?.sub){
@@ -141,6 +125,8 @@ const [spinner, setSpinner] = useState(false)
           }
           getbuyerId()
         }else{
+          setSpinner(false)
+
           setSpinner(false)
         }
     })

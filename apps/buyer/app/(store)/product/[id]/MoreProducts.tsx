@@ -61,21 +61,21 @@ const productsBySellerId = /* GraphQL */ `query ProductsBySellerId(
     name: string;
     description: string;
     image: string;
-    images: string; // Note: This field seems to be a JSON string, consider changing its type if it's meant to be an array of objects.
-    documents: string; // Note: This field seems to be a JSON string, consider changing its type if it's meant to be an array of objects.
+    images: string; 
+    documents: string; 
     listPrice: number;
     unitPrice: number;
     tierPrice: number | null;
     unitType: string;
     taxCategoryId: string | null;
-    attributes: string; // Note: This field seems to be a JSON string, consider changing its type if it's meant to be an array of objects.
+    attributes: string; 
     weight: number;
     active: boolean;
     verified: boolean;
     taxExempt: boolean;
     keywords: string[];
     leadTime: string;
-    rating: number | null; // You might want to define a more specific type for rating if applicable.
+    rating: number | null;
     stock: number;
     sellerId: string;
     productCategoryId: string;

@@ -105,7 +105,7 @@ function CartPage() {
                                                                 </Link>
                                                             </div>
                                                             <div className="col-4 col-md-5">
-                                                                <a href="shop-single.html" className="text-inherit"><h6 className="mb-0">{cart.name}</h6></a>
+                                                                <a href={`/product/${cart?.id}`} className="text-inherit"><h6 className="mb-0">{cart.name}</h6></a>
                                                                 <div className="mt-2 small lh-1"> <p className="text-decoration-none text-inherit cursor-pointer "> <span className="me-1 align-text-bottom">
                                                                     <svg xmlns="http://www.w3.org/2000/svg" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2 text-success">
                                                                         <polyline points="3 6 5 6 21 6" />

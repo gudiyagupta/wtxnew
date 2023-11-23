@@ -586,7 +586,7 @@ const CheckoutPage = () => {
                     query: cartOperation,
                     variables: { input: data }
                 });
-                // await ProcessCartCheckout();
+                await ProcessCartCheckout();
                setTimeout(() => {
                 toast.dismiss(toastId);
                }, 2000);

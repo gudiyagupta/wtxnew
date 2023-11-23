@@ -1,8 +1,6 @@
 /* eslint-disable*/
 'use client';
-import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { API, Auth, Storage } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-hot-toast';
@@ -103,7 +101,6 @@ function PersonalProfile(props: ProfileProps) {
   }
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('hello image change')
     e.preventDefault()
     if (e.target.files) {
       const file = e.target.files[0]
@@ -157,7 +154,7 @@ function PersonalProfile(props: ProfileProps) {
               <h4 className="mb-5 h5">Profile Image</h4>
               <div className="mb-4 d-flex">
                 <div className="position-relative">
-                  <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={formData?.image} alt="Image" />
+                  <img className="image  icon-shape icon-xxxl bg-light rounded-4" src={formData?.image ? formData?.image : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt="Image" />
                   <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
                     <input type="file" id='profile' className="file-input" onChange={(e) => handleImageChange(e)} />
                     <label htmlFor="profile">
@@ -214,35 +211,7 @@ function PersonalProfile(props: ProfileProps) {
 
 export default PersonalProfile;
 
-const buyerUsersByUserId = /* GraphQL */ `
-  query BuyerUsersByUserId(
-    $userId: ID!
-    $sortDirection: ModelSortDirection
-    $filter: ModelBuyerUserFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    buyerUsersByUserId(
-      userId: $userId
-      sortDirection: $sortDirection
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-        buyerId
-        userId
-        role
-        createdAt
-        updatedAt
-        __typename
-      }
-      nextToken
-      __typename
-    }
-  }
-`;
+
 
 const getUser = /* GraphQL */ `
 query GetUser($id: ID!) {
