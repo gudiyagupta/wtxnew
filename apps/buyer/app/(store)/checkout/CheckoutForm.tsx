@@ -76,9 +76,9 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
 
   const handleSubmit = async (e: any) => {
     e.preventDefault()
-    if (buyerUserId) {
-      await updateCartCheckout(buyerUserId)
-    }
+    // if (buyerUserId) {
+    //   await updateCartCheckout(buyerUserId)
+    // }
     localStorage.setItem('cartItems', JSON.stringify([]));
     toast.loading("Payment Initiated!");
     window.location.href = '/success';

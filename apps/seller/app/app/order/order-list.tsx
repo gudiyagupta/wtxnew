@@ -2,7 +2,7 @@
 "use client"
 
 import { GraphQLQuery } from '@aws-amplify/api';
-import TableHeader from 'apps/admin/components/table-header/table-header';
+import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from "react";
@@ -173,7 +173,7 @@ function OrderList(props: OrdersProps) {
       <div className="col-xl-12 col-12 mb-5">
         {/* card */}
         <div className="card h-100 card-lg">
-          <TableHeader statusOptions={orderStatusData?.data[orderStatusData?.data?.length - 2].options || []} searchPlaceholder='Search By Order Number' onChange={(e) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+          <TableHeader statusOptions={orderStatusData?.data[orderStatusData?.data?.length - 2].options || []} searchPlaceholder='Search By Order Number' onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
           {/* card body */}
           {isLoading ?
             (

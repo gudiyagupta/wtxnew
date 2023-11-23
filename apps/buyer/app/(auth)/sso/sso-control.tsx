@@ -25,7 +25,6 @@ const SsoControl = () => {
                 localStorage.setItem('buyer', JSON.stringify({}))
                 window.location.href = '/onboarding';
             }
-
             showSpinner(false)
         }).catch((error: any) => {
             console.error('error', error)

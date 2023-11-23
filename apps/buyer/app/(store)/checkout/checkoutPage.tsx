@@ -321,6 +321,10 @@ const CheckoutPage = () => {
     const [user, setUser] = useState<any>(null);
     const [edit, setEdit] = useState<any>({})
 
+    console.log(buyerUserId, "buyerUserId");
+    console.log(user, "user");
+    
+
     useEffect(() => {
         handleGetUser();
     }, []);
@@ -582,7 +586,7 @@ const CheckoutPage = () => {
                     query: cartOperation,
                     variables: { input: data }
                 });
-                await ProcessCartCheckout();
+                // await ProcessCartCheckout();
                setTimeout(() => {
                 toast.dismiss(toastId);
                }, 2000);

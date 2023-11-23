@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import OnboardingControl from './onboarding-control';
 
 export const metadata: Metadata = {
-    title: `Seller Onboarding - ${PAGE_TITLE}`,
+    title: `Buyer Onboarding - ${PAGE_TITLE}`,
     description: '',
 };
 
