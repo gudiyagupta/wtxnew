@@ -33,7 +33,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params.id
   const product = await getProductById(id)  
   console.log(product, "product");
-
   return {
     title: `${product.name} - WorldTradeX`,
   }
@@ -42,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Id({ params }: Props) {
   const id = params.id
   const product = await getProductById(id);  
+    
 
   return (
     <>
@@ -125,10 +125,11 @@ export default async function Id({ params }: Props) {
             <div className="my-4">
               <p className="mb-0">{product?.description} </p>
               <div>
+             
               </div>
             </div>
 
-            <a href="" className="btn btn-dark mb-4">View Profile</a>
+           
 
             <table className="table table-striped">
               <tbody>
@@ -260,6 +261,7 @@ export default async function Id({ params }: Props) {
             <div className="my-4">
               <p className="mb-0">{product?.seller?.profile} </p>
               <div>
+              <a href={`/product/${id}/${product?.sellerId}`} className="btn btn-dark my-4">View Seller Profile</a>
               </div>
             </div>
             <table className="table table-striped">
