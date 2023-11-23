@@ -4,7 +4,8 @@ import 'react-phone-number-input/style.css'
 import { API, Auth } from 'aws-amplify'
 import {useState, useEffect} from 'react'
 import { Toaster, toast } from 'react-hot-toast';
-
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
 const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
     $filter: SearchableProductCategoryFilterInput
     $sort: [SearchableProductCategorySortInput]
@@ -211,7 +212,7 @@ const Onboarding = () => {
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [errors, setErrors] = useState<any>({});
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(false)    
 
     useEffect(() => {
         handleGetUser();
@@ -221,6 +222,10 @@ const Onboarding = () => {
         try {
             const currentUser = await Auth.currentAuthenticatedUser();
             setUser(currentUser?.attributes);
+            setvalues((prevValues: any) => ({
+              ...prevValues,
+              email: currentUser?.attributes?.email || "",
+          }));
         } catch (error) {
             console.error("Error fetching user: ", error);
         }
@@ -270,8 +275,10 @@ const Onboarding = () => {
       };
       
       const handleSubmit = async (e:any) => {
-        setLoading(false)
+        
         e.preventDefault();
+
+        setLoading(true)
 
         let formErrors: any = {};
 
@@ -305,8 +312,8 @@ const Onboarding = () => {
                  name,
                  phone,
                  categories: selectedCategories,
-            }
-
+            }            
+            
            const response = await API.graphql<GraphQLQuery<any>>({
                 query: createBuyer,
                 variables: { input: newValues }
@@ -319,10 +326,7 @@ const Onboarding = () => {
                     name: phone,
                     email: user?.email,
                 }, }
-              });
-
-              console.log(userData, "res");
-              
+              });              
 
               const resData = response?.data?.createBuyer;
 
@@ -332,19 +336,19 @@ const Onboarding = () => {
                 role: 'OWNER'
               }
 
-
-
               await API.graphql<GraphQLQuery<any>>({
                 query: createBuyerUser,
                 variables: { input: buyerUserValues }
               });
 
+              setLoading(false)
               setvalues(initialState);
               setSelectedCategories([]);
               toast.success("Profile Created Successfully")
               window.location.href = "/"
               setLoading(false)
         } else {
+             setLoading(false)
             console.log('Errors in form:', formErrors);
         }
       };
@@ -358,11 +362,20 @@ const Onboarding = () => {
         <form onSubmit={handleSubmit}>
         <div className="mb-3">
         <label className="form-label" htmlFor="email">Email Address</label>
-        <input type="email" id="email" className="form-control" placeholder="email@example.com" name="email" value={values?.email} onChange={handleChange} />
+        <input 
+          type="email" 
+          id="email" 
+          className="form-control" 
+          placeholder="email@example.com" 
+          name="email" 
+          disabled={user?.email ? true : false}
+          value={values.email || ''}
+          onChange={handleChange}
+        />
         {errors?.email && (
-        <p className='text-danger'>{errors?.email}</p>
+          <p className='text-danger'>{errors?.email}</p>
         )}
-        </div>
+      </div>
 
         <div className="mb-3">
         <label className="form-label" htmlFor="textInput">Business Name</label>
@@ -372,13 +385,22 @@ const Onboarding = () => {
         )}
         </div>
 
-        <div className="mb-3">
-        <label htmlFor="telinput" className="form-label">Phone</label>
-        <input className="form-control" type="tel" id="telinput" placeholder="+91 12 3456 7890" name="phone" value={values?.phone} onChange={handleChange} />
-        {errors?.phone && (
-        <p className='text-danger'>{errors?.phone}</p>
-        )}
-        </div>
+        <div className='my-1 text-dark mb-3'>
+          <label>Business Phone</label>
+          <div className='input-group'>
+              <PhoneInput
+              inputStyle={{width: '100%'}}
+                  inputProps={{
+                      name: "phone",
+                      required: false,
+                      autoFocus: false,
+                  }}
+                  country={"us"}
+                  value={values?.phone}
+                  onChange={(phone: any) => setvalues((prev: any) => ({ ...prev, phone: "+" + phone }))}
+              />
+          </div>
+            </div>
 
         <div className="mb-3">
             <h4>Choose Your Categories</h4>
@@ -408,7 +430,7 @@ const Onboarding = () => {
         </label>
         </div>
 
-        <button type='submit' className='btn btn-dark'> {loading ? 'Loading...' : 'Create Account'} </button>
+        <button type='submit' className='btn btn-dark' disabled={loading}> {loading ? 'Loading...' : 'Create Account'} </button>
         </form>
         </div>
        </div>

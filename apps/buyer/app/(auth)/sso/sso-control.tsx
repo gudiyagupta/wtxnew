@@ -10,14 +10,12 @@ const SsoControl = () => {
 
     useEffect(() => {
         Auth.currentAuthenticatedUser().then(async (user: any) => {
-          console.log(user, "user");
             const buyers: any = await API.graphql<GraphQLQuery<any>>({
                 query: buyerUsersByUserId,
                 variables: {
                     userId: user.attributes.sub
                 }
             })
-            console.log(buyers, "buyers");
             if (buyers.data?.buyerUsersByUserId?.items?.length > 0) {
                 localStorage.setItem('buyers', JSON.stringify(buyers.data?.buyerUsersByUserId?.items))
                 localStorage.setItem('buyer', JSON.stringify(buyers?.data?.buyerUsersByUserId?.items[0]))
