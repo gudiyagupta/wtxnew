@@ -32,6 +32,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params.id
   const product = await getProductById(id)  
+  console.log(product, "product");
 
   return {
     title: `${product.name} - WorldTradeX`,
@@ -126,6 +127,8 @@ export default async function Id({ params }: Props) {
               <div>
               </div>
             </div>
+
+            <a href="" className="btn btn-dark mb-4">View Profile</a>
 
             <table className="table table-striped">
               <tbody>

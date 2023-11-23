@@ -1,8 +1,6 @@
 /* eslint-disable*/
 'use client';
-import Layout from 'apps/buyer/components/PublicLayout/PublicLayout';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { API, Auth, Storage } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-hot-toast';
@@ -214,35 +212,7 @@ function PersonalProfile(props: ProfileProps) {
 
 export default PersonalProfile;
 
-const buyerUsersByUserId = /* GraphQL */ `
-  query BuyerUsersByUserId(
-    $userId: ID!
-    $sortDirection: ModelSortDirection
-    $filter: ModelBuyerUserFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    buyerUsersByUserId(
-      userId: $userId
-      sortDirection: $sortDirection
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-        buyerId
-        userId
-        role
-        createdAt
-        updatedAt
-        __typename
-      }
-      nextToken
-      __typename
-    }
-  }
-`;
+
 
 const getUser = /* GraphQL */ `
 query GetUser($id: ID!) {
