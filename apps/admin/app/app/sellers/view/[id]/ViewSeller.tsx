@@ -1,8 +1,10 @@
 'use client'
 import { Spinner } from '@wtx/shared/ui';
+import { checkAuthStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 
 const SellerProfile = () => {
@@ -34,6 +36,19 @@ const SellerProfile = () => {
         }finally{showSpinner(false)}
     };
 
+    const handleVerify = async (verified:boolean) =>{
+      try{
+      if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
+        await API.graphql({query : updateSeller, variables:{input :{id,verified : verified}}})
+        setSeller((prev:any)=>({...prev,verified : verified}))
+        toast.success(`Seller ${verified ? "Verified" : "Rejected"}.`)
+      }catch(e){
+        console.log(e)
+        toast.error("Something went wrong !")
+      }
+    }
+  
+
     useEffect(() => {
         fetchSeller()
     }, [id])
@@ -42,6 +57,10 @@ const SellerProfile = () => {
       <Spinner show={spinner}>
         <div className='row' style={{marginBottom:"3rem"}}>
           <div className='col-8 mx-auto'>
+            <div className='d-flex my-2 gap-2'>
+              <button className='btn btn-primary ms-auto' onClick={()=>handleVerify(true)}>Verify</button>
+              <button className='btn btn-danger' onClick={()=>handleVerify(false)}>Reject</button>
+            </div>
             <div className='card'>
               <div className='p-5 p-5 d-flex flex-row  flex-wrap gap-3'>
               <div className='flex-grow-1'>
@@ -67,6 +86,8 @@ const SellerProfile = () => {
               <img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} className='img-fluid rounded' style={{objectFit:"cover"}} height={300} width={360} alt="seller-profile" />
               </div>
              {seller?.verified && <div className='text-success text-center bg-light p-2'><i className="bi bi-patch-check-fill"></i> Verified</div>} 
+             {seller?.verified === null && <div className='text-center text-warning p-2'><i className="bi bi-hourglass-bottom"></i> Pending</div>} 
+             {seller?.verified === false && <div className='text-center bg-danger text-white p-2'><i className="bi bi-exclamation-circle-fill"></i> Rejected</div>} 
             </div>
             {seller?.profile && (
               <>
@@ -173,3 +194,12 @@ const customGetSeller = `
     }
   }
 `;
+const updateSeller = /* GraphQL */ `mutation UpdateSeller(
+  $input: UpdateSellerInput!
+  $condition: ModelSellerConditionInput
+) {
+  updateSeller(input: $input, condition: $condition) {
+    id
+  }
+}
+` 
