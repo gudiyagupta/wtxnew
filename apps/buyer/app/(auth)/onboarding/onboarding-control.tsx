@@ -213,6 +213,7 @@ const Onboarding = () => {
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [errors, setErrors] = useState<any>({});
     const [loading, setLoading] = useState(false)    
+    
 
     useEffect(() => {
         handleGetUser();
@@ -278,7 +279,7 @@ const Onboarding = () => {
         
         e.preventDefault();
 
-        setLoading(true)
+        // setLoading(true)
 
         let formErrors: any = {};
 
@@ -341,24 +342,37 @@ const Onboarding = () => {
                 variables: { input: buyerUserValues }
               });
 
-              setLoading(false)
+              // setLoading(false)
               setvalues(initialState);
               setSelectedCategories([]);
               toast.success("Profile Created Successfully")
               window.location.href = "/"
-              setLoading(false)
+              // setLoading(false)
         } else {
-             setLoading(false)
+            //  setLoading(false)
             console.log('Errors in form:', formErrors);
         }
       };
-              
+            
+      async function handleLogout() {
+        try {
+            await Auth.signOut()
+            window.localStorage.clear()
+            window.location.href = "/"
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
   return (
    <>
     <div className="container my-5">
        <div className="row">
         <div className="col-lg-8 mx-auto">
+          <div className="d-flex justify-content-between mb-4">
+          <h2>Tell Us More About You   </h2>
+          <button type='button' onClick={handleLogout} className='btn btn-dark'>Logout</button>
+          </div>
         <form onSubmit={handleSubmit}>
         <div className="mb-3">
         <label className="form-label" htmlFor="email">Email Address</label>
@@ -400,6 +414,9 @@ const Onboarding = () => {
                   onChange={(phone: any) => setvalues((prev: any) => ({ ...prev, phone: "+" + phone }))}
               />
           </div>
+          {errors?.phone && (
+        <p className='text-danger'>{errors?.phone}</p>
+        )}
             </div>
 
         <div className="mb-3">
