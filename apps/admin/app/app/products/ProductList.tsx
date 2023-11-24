@@ -31,33 +31,32 @@ const ProductList = () => {
   const fetchProducts = async () => {
     let filter: any = {}
     
-    if (search) {
-      filter = { name: { matchPhrasePrefix: `${search}` } }
-    }
+    if (search) filter = { name: { matchPhrasePrefix: search}}        
+    if (selectFilter !== null && selectFilter !== undefined )  filter = { active: { eq: selectFilter } }
+    if (searchParams.get("categoryId")) filter = { productCategoryId: { eq: searchParams.get("categoryId")}}
+    if (searchParams.get("subCategoryId")) filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId")}}
 
-    if (searchParams.get("categoryId")) {
-      filter = { productCategoryId: { eq: searchParams.get("categoryId") } }
-    }
-    if (searchParams.get("subCategoryId")) {
-      filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId") } }
+    if(searchParams.get("categoryId") && searchParams.get("subCategoryId")){
+      filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId") } ,productCategoryId: { eq: searchParams.get("categoryId") }}
     }
     if (searchParams.get("categoryId") && search) {
       filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` } }
     }
-  
-   
-    if (searchParams.get("categoryId" && selectFilter !== null && selectFilter !== undefined)) {
-      filter = { productCategoryId: { eq: searchParams.get("categoryId") }, active: { eq: selectFilter } }
+    if (searchParams.get("subCategoryId") && search) {
+      filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId") } ,name: { matchPhrasePrefix: `${search}` } }
     }
 
-   
-    if (selectFilter !== null && selectFilter !== undefined ) {
-      filter = { active: { eq: selectFilter } }
+    if (searchParams.get("categoryId") && ( selectFilter !== null && selectFilter !== undefined) ) {
+      filter = { productCategoryId: { eq: searchParams.get("categoryId") }, active: { eq: selectFilter } }
     }
 
     if (searchParams.get("categoryId") && search && selectFilter !== null && selectFilter !== undefined) {
       filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` },active: { eq: selectFilter } }
     }
+    if (searchParams.get("categoryId") && search && (selectFilter !== null && selectFilter !== undefined) && searchParams.get("subCategoryId")) {
+      filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` },active: { eq: selectFilter },productSubCategoryId: { eq: searchParams.get("subCategoryId") } }
+    }
+
 
     try {
       const res = await API.graphql<any>({

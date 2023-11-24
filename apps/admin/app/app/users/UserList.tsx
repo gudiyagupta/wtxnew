@@ -19,9 +19,9 @@ const Users = () => {
   const [allow,setAllow] = useState(false)
 
   const fetchUsers = async () => {
-    let filter: any = {role : {exists : true}}
+    let filter: any = {}
     if (search) {
-      filter = {...filter, name: { matchPhrasePrefix: `${search}` } }
+      filter = {...filter, name: { matchPhrasePrefix: search },email: { matchPhrasePrefix: search } }
     }
 
     try {
@@ -126,7 +126,7 @@ const Users = () => {
                         <tr className='text-center py-3'>
                           <td colSpan={8}>
                             <h4 className='m-0 text-muted py-4'>
-                              No Subcategory Found
+                              No Users Found
                             </h4>
                           </td>
                         </tr>
