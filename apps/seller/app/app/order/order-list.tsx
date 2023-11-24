@@ -2,11 +2,11 @@
 "use client"
 
 import { GraphQLQuery } from '@aws-amplify/api';
-import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from "react";
 import orderStatusData from '../../../data/order_status.json';
+import { TableHeader } from '@wtx/shared/ui';
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -113,7 +113,7 @@ function OrderList(props: OrdersProps) {
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: { limit, from, filter: filter }
+        variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
       })      
       res.data?.searchOrders?.items.forEach((item) => {
         if (item?.orderDate) {

@@ -115,7 +115,7 @@ export default async function Id({ params }: Props) {
                             <div className="col-md-4">
                                 <div className="me-6">
                                     <img
-                                        src={product.image}
+                                        src={product.image ? product.image : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'}
                                         alt={product?.name}
                                         className="img-fluid rounded"
                                     />
@@ -149,29 +149,49 @@ export default async function Id({ params }: Props) {
                                 </div>
                             </div>
                         </div>
-                        <div className="row mt-10">
-                            <h2>Certificates</h2>
-                            {
-                                product?.images?.certificates?.map((item: any) => {
-                                    return <>
-                                        <div className="col-lg-4">
-                                            <img src={item?.url} alt={item?.name} className="img-fluid rounded" style={{ objectFit: 'contain' }} />
-                                        </div>
-                                    </>
-                                })
-                            }
+                        
+
+
+                    <div className="mt-5">
+                    <h2>Certificates</h2>
+                    <div className="row">
+                    {product?.images?.certificates?.map((item: any, i: any) => (
+                    <div key={i} className="col-lg-4">
+                        {item?.type === "image" ?
+                        <div className=''>
+                        <a href={item?.url} target='_blank'>
+                            <img alt='docx' src={item?.url} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} className="img-fluid rounded" />
+                        </a>
+                        </div> :
+                        <div className=''>
+                        <a href={item?.url} target='_blank'>
+                            <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} className="img-fluid rounded"  style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
+                        </a>
                         </div>
+                        }
+                        </div> 
+                        ))}
+                        </div>
+                        </div>
+
                         <div className="row mt-10">
-                            <h2>Documents</h2>
-                            {
-                                product?.documents[0]?.medias?.map((item: any) => {
-                                    return <>
-                                        <div className="col-lg-4">
-                                            <img src={item?.url} alt={item?.name} className="img-fluid rounded" style={{ objectFit: 'contain' }} />
-                                        </div>
-                                    </>
-                                })
-                            }
+                        <h2>Documents</h2>
+                        {product?.documents[0]?.medias?.map((item: any, i: any) => (
+                        <div key={i} className="col-lg-4">
+                        {item?.type === "image" ?
+                        <div className=''>
+                        <a href={item?.url} target='_blank'>
+                            <img alt='docx' src={item?.url} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} className="img-fluid rounded" />
+                        </a>
+                        </div> :
+                        <div className=''>
+                        <a href={item?.url} target='_blank'>
+                            <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} className="img-fluid rounded"  style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
+                        </a>
+                        </div>
+                        }
+                        </div> 
+                        ))}
                         </div>
                     </div>
                 </div>

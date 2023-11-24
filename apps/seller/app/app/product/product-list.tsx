@@ -1,9 +1,9 @@
 "use client"
-import TableHeader from 'apps/admin/components/table-header/TableHeader'
 import { API } from 'aws-amplify'
 import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/product_list.json';
 import moment from 'moment';
+import { TableHeader } from '@wtx/shared/ui';
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -130,7 +130,7 @@ const ProductList = () => {
         try {
             const response = await API.graphql<any>({
                 query: searchProducts,
-                variables: { limit, from, filter: filter }
+                variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
             });
             response.data?.searchProducts?.items.forEach((item: any) => {
                 if (item?.createdAt) {

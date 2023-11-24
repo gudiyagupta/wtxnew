@@ -61,7 +61,7 @@ const ReviewList = () => {
     const numberOfOrders = async (token: string | null) => {
         const res = await API.graphql<GraphQLQuery<any>>({
             query: customSearchProducts,
-            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } } }
+            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } }, sort: { direction: 'desc', field: 'createdAt' }, }
         })
         return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
     }
