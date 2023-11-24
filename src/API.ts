@@ -192,6 +192,10 @@ export type Seller = {
   bank?: string | null,
   age?: number | null,
   gender?: Gender | null,
+  industryId?: string | null,
+  industry?: Industry | null,
+  businessId?: string | null,
+  business?: Business | null,
   products?: ModelProductConnection | null,
   orders?: ModelOrderConnection | null,
   users?: ModelSellerUserConnection | null,
@@ -207,6 +211,30 @@ export enum Gender {
   OTHER = "OTHER",
 }
 
+
+export type Industry = {
+  __typename: "Industry",
+  id: string,
+  name?: string | null,
+  sellers?: ModelSellerConnection | null,
+  createdAt: string,
+  updatedAt: string,
+};
+
+export type ModelSellerConnection = {
+  __typename: "ModelSellerConnection",
+  items:  Array<Seller | null >,
+  nextToken?: string | null,
+};
+
+export type Business = {
+  __typename: "Business",
+  id: string,
+  name?: string | null,
+  sellers?: ModelSellerConnection | null,
+  createdAt: string,
+  updatedAt: string,
+};
 
 export type ModelOrderConnection = {
   __typename: "ModelOrderConnection",
@@ -528,6 +556,7 @@ export type Message = {
   buyer?: Buyer | null,
   parentMessage?: Message | null,
   sender: User,
+  senderReceiver?: string | null,
   content?: string | null,
   media?: string | null,
   readBy?: string | null,
@@ -934,6 +963,8 @@ export type CreateSellerInput = {
   bank?: string | null,
   age?: number | null,
   gender?: Gender | null,
+  industryId?: string | null,
+  businessId?: string | null,
 };
 
 export type ModelSellerConditionInput = {
@@ -954,6 +985,8 @@ export type ModelSellerConditionInput = {
   bank?: ModelStringInput | null,
   age?: ModelIntInput | null,
   gender?: ModelGenderInput | null,
+  industryId?: ModelIDInput | null,
+  businessId?: ModelIDInput | null,
   and?: Array< ModelSellerConditionInput | null > | null,
   or?: Array< ModelSellerConditionInput | null > | null,
   not?: ModelSellerConditionInput | null,
@@ -978,6 +1011,8 @@ export type UpdateSellerInput = {
   bank?: string | null,
   age?: number | null,
   gender?: Gender | null,
+  industryId?: string | null,
+  businessId?: string | null,
 };
 
 export type DeleteSellerInput = {
@@ -1347,6 +1382,7 @@ export type CreateMessageInput = {
   chatId: string,
   sellerId?: string | null,
   buyerId?: string | null,
+  senderReceiver?: string | null,
   content?: string | null,
   media?: string | null,
   readBy?: string | null,
@@ -1358,6 +1394,7 @@ export type ModelMessageConditionInput = {
   chatId?: ModelIDInput | null,
   sellerId?: ModelIDInput | null,
   buyerId?: ModelIDInput | null,
+  senderReceiver?: ModelStringInput | null,
   content?: ModelStringInput | null,
   media?: ModelStringInput | null,
   readBy?: ModelIDInput | null,
@@ -1373,6 +1410,7 @@ export type UpdateMessageInput = {
   chatId?: string | null,
   sellerId?: string | null,
   buyerId?: string | null,
+  senderReceiver?: string | null,
   content?: string | null,
   media?: string | null,
   readBy?: string | null,
@@ -1381,6 +1419,48 @@ export type UpdateMessageInput = {
 };
 
 export type DeleteMessageInput = {
+  id: string,
+};
+
+export type CreateIndustryInput = {
+  id?: string | null,
+  name?: string | null,
+};
+
+export type ModelIndustryConditionInput = {
+  name?: ModelStringInput | null,
+  and?: Array< ModelIndustryConditionInput | null > | null,
+  or?: Array< ModelIndustryConditionInput | null > | null,
+  not?: ModelIndustryConditionInput | null,
+};
+
+export type UpdateIndustryInput = {
+  id: string,
+  name?: string | null,
+};
+
+export type DeleteIndustryInput = {
+  id: string,
+};
+
+export type CreateBusinessInput = {
+  id?: string | null,
+  name?: string | null,
+};
+
+export type ModelBusinessConditionInput = {
+  name?: ModelStringInput | null,
+  and?: Array< ModelBusinessConditionInput | null > | null,
+  or?: Array< ModelBusinessConditionInput | null > | null,
+  not?: ModelBusinessConditionInput | null,
+};
+
+export type UpdateBusinessInput = {
+  id: string,
+  name?: string | null,
+};
+
+export type DeleteBusinessInput = {
   id: string,
 };
 
@@ -1895,6 +1975,8 @@ export type SearchableSellerFilterInput = {
   rating?: SearchableFloatFilterInput | null,
   bank?: SearchableStringFilterInput | null,
   age?: SearchableIntFilterInput | null,
+  industryId?: SearchableIDFilterInput | null,
+  businessId?: SearchableIDFilterInput | null,
   createdAt?: SearchableStringFilterInput | null,
   updatedAt?: SearchableStringFilterInput | null,
   gender?: SearchableStringFilterInput | null,
@@ -1926,6 +2008,8 @@ export enum SearchableSellerSortableFields {
   rating = "rating",
   bank = "bank",
   age = "age",
+  industryId = "industryId",
+  businessId = "businessId",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
 }
@@ -1956,6 +2040,8 @@ export enum SearchableSellerAggregateField {
   bank = "bank",
   age = "age",
   gender = "gender",
+  industryId = "industryId",
+  businessId = "businessId",
   createdAt = "createdAt",
   updatedAt = "updatedAt",
 }
@@ -2201,6 +2287,106 @@ export type SearchableUserConnection = {
   aggregateItems:  Array<SearchableAggregateResult | null >,
 };
 
+export type SearchableSellerUserFilterInput = {
+  id?: SearchableIDFilterInput | null,
+  sellerId?: SearchableIDFilterInput | null,
+  userId?: SearchableIDFilterInput | null,
+  createdAt?: SearchableStringFilterInput | null,
+  updatedAt?: SearchableStringFilterInput | null,
+  role?: SearchableStringFilterInput | null,
+  and?: Array< SearchableSellerUserFilterInput | null > | null,
+  or?: Array< SearchableSellerUserFilterInput | null > | null,
+  not?: SearchableSellerUserFilterInput | null,
+};
+
+export type SearchableSellerUserSortInput = {
+  field?: SearchableSellerUserSortableFields | null,
+  direction?: SearchableSortDirection | null,
+};
+
+export enum SearchableSellerUserSortableFields {
+  id = "id",
+  sellerId = "sellerId",
+  userId = "userId",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableSellerUserAggregationInput = {
+  name: string,
+  type: SearchableAggregateType,
+  field: SearchableSellerUserAggregateField,
+};
+
+export enum SearchableSellerUserAggregateField {
+  id = "id",
+  sellerId = "sellerId",
+  userId = "userId",
+  role = "role",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableSellerUserConnection = {
+  __typename: "SearchableSellerUserConnection",
+  items:  Array<SellerUser | null >,
+  nextToken?: string | null,
+  total?: number | null,
+  aggregateItems:  Array<SearchableAggregateResult | null >,
+};
+
+export type SearchableBuyerUserFilterInput = {
+  id?: SearchableIDFilterInput | null,
+  buyerId?: SearchableIDFilterInput | null,
+  userId?: SearchableIDFilterInput | null,
+  createdAt?: SearchableStringFilterInput | null,
+  updatedAt?: SearchableStringFilterInput | null,
+  role?: SearchableStringFilterInput | null,
+  and?: Array< SearchableBuyerUserFilterInput | null > | null,
+  or?: Array< SearchableBuyerUserFilterInput | null > | null,
+  not?: SearchableBuyerUserFilterInput | null,
+};
+
+export type SearchableBuyerUserSortInput = {
+  field?: SearchableBuyerUserSortableFields | null,
+  direction?: SearchableSortDirection | null,
+};
+
+export enum SearchableBuyerUserSortableFields {
+  id = "id",
+  buyerId = "buyerId",
+  userId = "userId",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableBuyerUserAggregationInput = {
+  name: string,
+  type: SearchableAggregateType,
+  field: SearchableBuyerUserAggregateField,
+};
+
+export enum SearchableBuyerUserAggregateField {
+  id = "id",
+  buyerId = "buyerId",
+  userId = "userId",
+  role = "role",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableBuyerUserConnection = {
+  __typename: "SearchableBuyerUserConnection",
+  items:  Array<BuyerUser | null >,
+  nextToken?: string | null,
+  total?: number | null,
+  aggregateItems:  Array<SearchableAggregateResult | null >,
+};
+
 export type SearchableChatFilterInput = {
   id?: SearchableIDFilterInput | null,
   buyerId?: SearchableIDFilterInput | null,
@@ -2257,6 +2443,7 @@ export type SearchableMessageFilterInput = {
   chatId?: SearchableIDFilterInput | null,
   sellerId?: SearchableIDFilterInput | null,
   buyerId?: SearchableIDFilterInput | null,
+  senderReceiver?: SearchableStringFilterInput | null,
   content?: SearchableStringFilterInput | null,
   media?: SearchableStringFilterInput | null,
   readBy?: SearchableIDFilterInput | null,
@@ -2279,6 +2466,7 @@ export enum SearchableMessageSortableFields {
   chatId = "chatId",
   sellerId = "sellerId",
   buyerId = "buyerId",
+  senderReceiver = "senderReceiver",
   content = "content",
   media = "media",
   readBy = "readBy",
@@ -2300,6 +2488,7 @@ export enum SearchableMessageAggregateField {
   chatId = "chatId",
   sellerId = "sellerId",
   buyerId = "buyerId",
+  senderReceiver = "senderReceiver",
   content = "content",
   media = "media",
   readBy = "readBy",
@@ -2313,6 +2502,96 @@ export enum SearchableMessageAggregateField {
 export type SearchableMessageConnection = {
   __typename: "SearchableMessageConnection",
   items:  Array<Message | null >,
+  nextToken?: string | null,
+  total?: number | null,
+  aggregateItems:  Array<SearchableAggregateResult | null >,
+};
+
+export type SearchableIndustryFilterInput = {
+  id?: SearchableIDFilterInput | null,
+  name?: SearchableStringFilterInput | null,
+  createdAt?: SearchableStringFilterInput | null,
+  updatedAt?: SearchableStringFilterInput | null,
+  and?: Array< SearchableIndustryFilterInput | null > | null,
+  or?: Array< SearchableIndustryFilterInput | null > | null,
+  not?: SearchableIndustryFilterInput | null,
+};
+
+export type SearchableIndustrySortInput = {
+  field?: SearchableIndustrySortableFields | null,
+  direction?: SearchableSortDirection | null,
+};
+
+export enum SearchableIndustrySortableFields {
+  id = "id",
+  name = "name",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableIndustryAggregationInput = {
+  name: string,
+  type: SearchableAggregateType,
+  field: SearchableIndustryAggregateField,
+};
+
+export enum SearchableIndustryAggregateField {
+  id = "id",
+  name = "name",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableIndustryConnection = {
+  __typename: "SearchableIndustryConnection",
+  items:  Array<Industry | null >,
+  nextToken?: string | null,
+  total?: number | null,
+  aggregateItems:  Array<SearchableAggregateResult | null >,
+};
+
+export type SearchableBusinessFilterInput = {
+  id?: SearchableIDFilterInput | null,
+  name?: SearchableStringFilterInput | null,
+  createdAt?: SearchableStringFilterInput | null,
+  updatedAt?: SearchableStringFilterInput | null,
+  and?: Array< SearchableBusinessFilterInput | null > | null,
+  or?: Array< SearchableBusinessFilterInput | null > | null,
+  not?: SearchableBusinessFilterInput | null,
+};
+
+export type SearchableBusinessSortInput = {
+  field?: SearchableBusinessSortableFields | null,
+  direction?: SearchableSortDirection | null,
+};
+
+export enum SearchableBusinessSortableFields {
+  id = "id",
+  name = "name",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableBusinessAggregationInput = {
+  name: string,
+  type: SearchableAggregateType,
+  field: SearchableBusinessAggregateField,
+};
+
+export enum SearchableBusinessAggregateField {
+  id = "id",
+  name = "name",
+  createdAt = "createdAt",
+  updatedAt = "updatedAt",
+}
+
+
+export type SearchableBusinessConnection = {
+  __typename: "SearchableBusinessConnection",
+  items:  Array<Business | null >,
   nextToken?: string | null,
   total?: number | null,
   aggregateItems:  Array<SearchableAggregateResult | null >,
@@ -2470,15 +2749,11 @@ export type ModelSellerFilterInput = {
   bank?: ModelStringInput | null,
   age?: ModelIntInput | null,
   gender?: ModelGenderInput | null,
+  industryId?: ModelIDInput | null,
+  businessId?: ModelIDInput | null,
   and?: Array< ModelSellerFilterInput | null > | null,
   or?: Array< ModelSellerFilterInput | null > | null,
   not?: ModelSellerFilterInput | null,
-};
-
-export type ModelSellerConnection = {
-  __typename: "ModelSellerConnection",
-  items:  Array<Seller | null >,
-  nextToken?: string | null,
 };
 
 export type ModelProductFilterInput = {
@@ -2611,6 +2886,7 @@ export type ModelMessageFilterInput = {
   chatId?: ModelIDInput | null,
   sellerId?: ModelIDInput | null,
   buyerId?: ModelIDInput | null,
+  senderReceiver?: ModelStringInput | null,
   content?: ModelStringInput | null,
   media?: ModelStringInput | null,
   readBy?: ModelIDInput | null,
@@ -2619,6 +2895,34 @@ export type ModelMessageFilterInput = {
   not?: ModelMessageFilterInput | null,
   messageParentMessageId?: ModelIDInput | null,
   messageSenderId?: ModelIDInput | null,
+};
+
+export type ModelIndustryFilterInput = {
+  id?: ModelIDInput | null,
+  name?: ModelStringInput | null,
+  and?: Array< ModelIndustryFilterInput | null > | null,
+  or?: Array< ModelIndustryFilterInput | null > | null,
+  not?: ModelIndustryFilterInput | null,
+};
+
+export type ModelIndustryConnection = {
+  __typename: "ModelIndustryConnection",
+  items:  Array<Industry | null >,
+  nextToken?: string | null,
+};
+
+export type ModelBusinessFilterInput = {
+  id?: ModelIDInput | null,
+  name?: ModelStringInput | null,
+  and?: Array< ModelBusinessFilterInput | null > | null,
+  or?: Array< ModelBusinessFilterInput | null > | null,
+  not?: ModelBusinessFilterInput | null,
+};
+
+export type ModelBusinessConnection = {
+  __typename: "ModelBusinessConnection",
+  items:  Array<Business | null >,
+  nextToken?: string | null,
 };
 
 export enum ModelSortDirection {
@@ -2715,6 +3019,7 @@ export type ModelSubscriptionMessageFilterInput = {
   chatId?: ModelSubscriptionIDInput | null,
   sellerId?: ModelSubscriptionIDInput | null,
   buyerId?: ModelSubscriptionIDInput | null,
+  senderReceiver?: ModelSubscriptionStringInput | null,
   content?: ModelSubscriptionStringInput | null,
   media?: ModelSubscriptionStringInput | null,
   readBy?: ModelSubscriptionIDInput | null,
@@ -2722,9 +3027,24 @@ export type ModelSubscriptionMessageFilterInput = {
   or?: Array< ModelSubscriptionMessageFilterInput | null > | null,
 };
 
+export type ModelSubscriptionIndustryFilterInput = {
+  id?: ModelSubscriptionIDInput | null,
+  name?: ModelSubscriptionStringInput | null,
+  and?: Array< ModelSubscriptionIndustryFilterInput | null > | null,
+  or?: Array< ModelSubscriptionIndustryFilterInput | null > | null,
+};
+
+export type ModelSubscriptionBusinessFilterInput = {
+  id?: ModelSubscriptionIDInput | null,
+  name?: ModelSubscriptionStringInput | null,
+  and?: Array< ModelSubscriptionBusinessFilterInput | null > | null,
+  or?: Array< ModelSubscriptionBusinessFilterInput | null > | null,
+};
+
 export type ProcessCartMutationVariables = {
   id: string,
   userId: string,
+  note?: string | null,
 };
 
 export type ProcessCartMutation = {
@@ -2973,6 +3293,8 @@ export type CreateOrderMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3087,6 +3409,8 @@ export type UpdateOrderMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3201,6 +3525,8 @@ export type DeleteOrderMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -3822,6 +4148,22 @@ export type CreateSellerMutation = {
     bank?: string | null,
     age?: number | null,
     gender?: Gender | null,
+    industryId?: string | null,
+    industry?:  {
+      __typename: "Industry",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    businessId?: string | null,
+    business?:  {
+      __typename: "Business",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -3873,6 +4215,22 @@ export type UpdateSellerMutation = {
     bank?: string | null,
     age?: number | null,
     gender?: Gender | null,
+    industryId?: string | null,
+    industry?:  {
+      __typename: "Industry",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    businessId?: string | null,
+    business?:  {
+      __typename: "Business",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -3924,6 +4282,22 @@ export type DeleteSellerMutation = {
     bank?: string | null,
     age?: number | null,
     gender?: Gender | null,
+    industryId?: string | null,
+    industry?:  {
+      __typename: "Industry",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    businessId?: string | null,
+    business?:  {
+      __typename: "Business",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -3999,6 +4373,8 @@ export type CreateProductMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4085,6 +4461,8 @@ export type UpdateProductMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4171,6 +4549,8 @@ export type DeleteProductMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4276,6 +4656,8 @@ export type CreateProductFeedbackMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4358,6 +4740,8 @@ export type UpdateProductFeedbackMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4440,6 +4824,8 @@ export type DeleteProductFeedbackMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4615,6 +5001,8 @@ export type CreateSellerUserMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4667,6 +5055,8 @@ export type UpdateSellerUserMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -4719,6 +5109,8 @@ export type DeleteSellerUserMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5142,6 +5534,8 @@ export type CreateChatMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5151,6 +5545,7 @@ export type CreateChatMutation = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -5225,6 +5620,8 @@ export type UpdateChatMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5234,6 +5631,7 @@ export type UpdateChatMutation = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -5308,6 +5706,8 @@ export type DeleteChatMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5317,6 +5717,7 @@ export type DeleteChatMutation = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -5375,6 +5776,8 @@ export type CreateMessageMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5410,6 +5813,7 @@ export type CreateMessageMutation = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -5430,6 +5834,7 @@ export type CreateMessageMutation = {
       createdAt: string,
       updatedAt: string,
     },
+    senderReceiver?: string | null,
     content?: string | null,
     media?: string | null,
     readBy?: string | null,
@@ -5480,6 +5885,8 @@ export type UpdateMessageMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5515,6 +5922,7 @@ export type UpdateMessageMutation = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -5535,6 +5943,7 @@ export type UpdateMessageMutation = {
       createdAt: string,
       updatedAt: string,
     },
+    senderReceiver?: string | null,
     content?: string | null,
     media?: string | null,
     readBy?: string | null,
@@ -5585,6 +5994,8 @@ export type DeleteMessageMutation = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -5620,6 +6031,7 @@ export type DeleteMessageMutation = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -5640,6 +6052,7 @@ export type DeleteMessageMutation = {
       createdAt: string,
       updatedAt: string,
     },
+    senderReceiver?: string | null,
     content?: string | null,
     media?: string | null,
     readBy?: string | null,
@@ -5647,6 +6060,120 @@ export type DeleteMessageMutation = {
     updatedAt: string,
     messageParentMessageId?: string | null,
     messageSenderId: string,
+  } | null,
+};
+
+export type CreateIndustryMutationVariables = {
+  input: CreateIndustryInput,
+  condition?: ModelIndustryConditionInput | null,
+};
+
+export type CreateIndustryMutation = {
+  createIndustry?:  {
+    __typename: "Industry",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type UpdateIndustryMutationVariables = {
+  input: UpdateIndustryInput,
+  condition?: ModelIndustryConditionInput | null,
+};
+
+export type UpdateIndustryMutation = {
+  updateIndustry?:  {
+    __typename: "Industry",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type DeleteIndustryMutationVariables = {
+  input: DeleteIndustryInput,
+  condition?: ModelIndustryConditionInput | null,
+};
+
+export type DeleteIndustryMutation = {
+  deleteIndustry?:  {
+    __typename: "Industry",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type CreateBusinessMutationVariables = {
+  input: CreateBusinessInput,
+  condition?: ModelBusinessConditionInput | null,
+};
+
+export type CreateBusinessMutation = {
+  createBusiness?:  {
+    __typename: "Business",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type UpdateBusinessMutationVariables = {
+  input: UpdateBusinessInput,
+  condition?: ModelBusinessConditionInput | null,
+};
+
+export type UpdateBusinessMutation = {
+  updateBusiness?:  {
+    __typename: "Business",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type DeleteBusinessMutationVariables = {
+  input: DeleteBusinessInput,
+  condition?: ModelBusinessConditionInput | null,
+};
+
+export type DeleteBusinessMutation = {
+  deleteBusiness?:  {
+    __typename: "Business",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
   } | null,
 };
 
@@ -5940,6 +6467,8 @@ export type SearchSellersQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -6117,6 +6646,90 @@ export type SearchUsersQuery = {
   } | null,
 };
 
+export type SearchSellerUsersQueryVariables = {
+  filter?: SearchableSellerUserFilterInput | null,
+  sort?: Array< SearchableSellerUserSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableSellerUserAggregationInput | null > | null,
+};
+
+export type SearchSellerUsersQuery = {
+  searchSellerUsers?:  {
+    __typename: "SearchableSellerUserConnection",
+    items:  Array< {
+      __typename: "SellerUser",
+      id: string,
+      sellerId: string,
+      userId: string,
+      role?: Role | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchBuyerUsersQueryVariables = {
+  filter?: SearchableBuyerUserFilterInput | null,
+  sort?: Array< SearchableBuyerUserSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableBuyerUserAggregationInput | null > | null,
+};
+
+export type SearchBuyerUsersQuery = {
+  searchBuyerUsers?:  {
+    __typename: "SearchableBuyerUserConnection",
+    items:  Array< {
+      __typename: "BuyerUser",
+      id: string,
+      buyerId: string,
+      userId: string,
+      role?: Role | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
 export type SearchChatsQueryVariables = {
   filter?: SearchableChatFilterInput | null,
   sort?: Array< SearchableChatSortInput | null > | null,
@@ -6177,6 +6790,7 @@ export type SearchMessagesQuery = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -6184,6 +6798,86 @@ export type SearchMessagesQuery = {
       updatedAt: string,
       messageParentMessageId?: string | null,
       messageSenderId: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchIndustriesQueryVariables = {
+  filter?: SearchableIndustryFilterInput | null,
+  sort?: Array< SearchableIndustrySortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableIndustryAggregationInput | null > | null,
+};
+
+export type SearchIndustriesQuery = {
+  searchIndustries?:  {
+    __typename: "SearchableIndustryConnection",
+    items:  Array< {
+      __typename: "Industry",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+    total?: number | null,
+    aggregateItems:  Array< {
+      __typename: "SearchableAggregateResult",
+      name: string,
+      result: ( {
+          __typename: "SearchableAggregateScalarResult",
+          value: number,
+        } | {
+          __typename: "SearchableAggregateBucketResult",
+          buckets?:  Array< {
+            __typename: string,
+            key: string,
+            doc_count: number,
+          } | null > | null,
+        }
+      ) | null,
+    } | null >,
+  } | null,
+};
+
+export type SearchBusinessesQueryVariables = {
+  filter?: SearchableBusinessFilterInput | null,
+  sort?: Array< SearchableBusinessSortInput | null > | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  from?: number | null,
+  aggregates?: Array< SearchableBusinessAggregationInput | null > | null,
+};
+
+export type SearchBusinessesQuery = {
+  searchBusinesses?:  {
+    __typename: "SearchableBusinessConnection",
+    items:  Array< {
+      __typename: "Business",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
     } | null >,
     nextToken?: string | null,
     total?: number | null,
@@ -6371,6 +7065,8 @@ export type GetOrderQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -6767,6 +7463,22 @@ export type GetSellerQuery = {
     bank?: string | null,
     age?: number | null,
     gender?: Gender | null,
+    industryId?: string | null,
+    industry?:  {
+      __typename: "Industry",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
+    businessId?: string | null,
+    business?:  {
+      __typename: "Business",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null,
     products?:  {
       __typename: "ModelProductConnection",
       nextToken?: string | null,
@@ -6821,6 +7533,8 @@ export type ListSellersQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -6877,6 +7591,8 @@ export type GetProductQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7023,6 +7739,8 @@ export type GetProductFeedbackQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7159,6 +7877,8 @@ export type GetSellerUserQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7447,6 +8167,8 @@ export type GetChatQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7456,6 +8178,7 @@ export type GetChatQuery = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -7535,6 +8258,8 @@ export type GetMessageQuery = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -7570,6 +8295,7 @@ export type GetMessageQuery = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -7590,6 +8316,7 @@ export type GetMessageQuery = {
       createdAt: string,
       updatedAt: string,
     },
+    senderReceiver?: string | null,
     content?: string | null,
     media?: string | null,
     readBy?: string | null,
@@ -7615,6 +8342,7 @@ export type ListMessagesQuery = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -7622,6 +8350,82 @@ export type ListMessagesQuery = {
       updatedAt: string,
       messageParentMessageId?: string | null,
       messageSenderId: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetIndustryQueryVariables = {
+  id: string,
+};
+
+export type GetIndustryQuery = {
+  getIndustry?:  {
+    __typename: "Industry",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListIndustriesQueryVariables = {
+  filter?: ModelIndustryFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListIndustriesQuery = {
+  listIndustries?:  {
+    __typename: "ModelIndustryConnection",
+    items:  Array< {
+      __typename: "Industry",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetBusinessQueryVariables = {
+  id: string,
+};
+
+export type GetBusinessQuery = {
+  getBusiness?:  {
+    __typename: "Business",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListBusinessesQueryVariables = {
+  filter?: ModelBusinessFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type ListBusinessesQuery = {
+  listBusinesses?:  {
+    __typename: "ModelBusinessConnection",
+    items:  Array< {
+      __typename: "Business",
+      id: string,
+      name?: string | null,
+      createdAt: string,
+      updatedAt: string,
     } | null >,
     nextToken?: string | null,
   } | null,
@@ -7922,6 +8726,86 @@ export type PaymentsByPaymentIntentIdQuery = {
       status?: PaymentStatus | null,
       paymentIntentId?: string | null,
       paymentIntent?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type SellersByIndustryIdQueryVariables = {
+  industryId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelSellerFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type SellersByIndustryIdQuery = {
+  sellersByIndustryId?:  {
+    __typename: "ModelSellerConnection",
+    items:  Array< {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type SellersByBusinessIdQueryVariables = {
+  businessId: string,
+  sortDirection?: ModelSortDirection | null,
+  filter?: ModelSellerFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type SellersByBusinessIdQuery = {
+  sellersByBusinessId?:  {
+    __typename: "ModelSellerConnection",
+    items:  Array< {
+      __typename: "Seller",
+      id: string,
+      name?: string | null,
+      profile?: string | null,
+      image?: string | null,
+      taxId?: string | null,
+      active?: boolean | null,
+      verified?: boolean | null,
+      phone?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      attributes?: string | null,
+      images?: string | null,
+      documents?: string | null,
+      rating?: number | null,
+      bank?: string | null,
+      age?: number | null,
+      gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -8338,6 +9222,7 @@ export type MessagesByChatIdQuery = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -8367,6 +9252,7 @@ export type MessagesBySellerIdQuery = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -8396,6 +9282,7 @@ export type MessagesByBuyerIdQuery = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -8628,6 +9515,8 @@ export type OnCreateChatSubscription = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -8637,6 +9526,7 @@ export type OnCreateChatSubscription = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -8710,6 +9600,8 @@ export type OnUpdateChatSubscription = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -8719,6 +9611,7 @@ export type OnUpdateChatSubscription = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -8792,6 +9685,8 @@ export type OnDeleteChatSubscription = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -8801,6 +9696,7 @@ export type OnDeleteChatSubscription = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -8858,6 +9754,8 @@ export type OnCreateMessageSubscription = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -8893,6 +9791,7 @@ export type OnCreateMessageSubscription = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -8913,6 +9812,7 @@ export type OnCreateMessageSubscription = {
       createdAt: string,
       updatedAt: string,
     },
+    senderReceiver?: string | null,
     content?: string | null,
     media?: string | null,
     readBy?: string | null,
@@ -8962,6 +9862,8 @@ export type OnUpdateMessageSubscription = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -8997,6 +9899,7 @@ export type OnUpdateMessageSubscription = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -9017,6 +9920,7 @@ export type OnUpdateMessageSubscription = {
       createdAt: string,
       updatedAt: string,
     },
+    senderReceiver?: string | null,
     content?: string | null,
     media?: string | null,
     readBy?: string | null,
@@ -9066,6 +9970,8 @@ export type OnDeleteMessageSubscription = {
       bank?: string | null,
       age?: number | null,
       gender?: Gender | null,
+      industryId?: string | null,
+      businessId?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null,
@@ -9101,6 +10007,7 @@ export type OnDeleteMessageSubscription = {
       chatId: string,
       sellerId?: string | null,
       buyerId?: string | null,
+      senderReceiver?: string | null,
       content?: string | null,
       media?: string | null,
       readBy?: string | null,
@@ -9121,6 +10028,7 @@ export type OnDeleteMessageSubscription = {
       createdAt: string,
       updatedAt: string,
     },
+    senderReceiver?: string | null,
     content?: string | null,
     media?: string | null,
     readBy?: string | null,
@@ -9128,5 +10036,113 @@ export type OnDeleteMessageSubscription = {
     updatedAt: string,
     messageParentMessageId?: string | null,
     messageSenderId: string,
+  } | null,
+};
+
+export type OnCreateIndustrySubscriptionVariables = {
+  filter?: ModelSubscriptionIndustryFilterInput | null,
+};
+
+export type OnCreateIndustrySubscription = {
+  onCreateIndustry?:  {
+    __typename: "Industry",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnUpdateIndustrySubscriptionVariables = {
+  filter?: ModelSubscriptionIndustryFilterInput | null,
+};
+
+export type OnUpdateIndustrySubscription = {
+  onUpdateIndustry?:  {
+    __typename: "Industry",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnDeleteIndustrySubscriptionVariables = {
+  filter?: ModelSubscriptionIndustryFilterInput | null,
+};
+
+export type OnDeleteIndustrySubscription = {
+  onDeleteIndustry?:  {
+    __typename: "Industry",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnCreateBusinessSubscriptionVariables = {
+  filter?: ModelSubscriptionBusinessFilterInput | null,
+};
+
+export type OnCreateBusinessSubscription = {
+  onCreateBusiness?:  {
+    __typename: "Business",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnUpdateBusinessSubscriptionVariables = {
+  filter?: ModelSubscriptionBusinessFilterInput | null,
+};
+
+export type OnUpdateBusinessSubscription = {
+  onUpdateBusiness?:  {
+    __typename: "Business",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnDeleteBusinessSubscriptionVariables = {
+  filter?: ModelSubscriptionBusinessFilterInput | null,
+};
+
+export type OnDeleteBusinessSubscription = {
+  onDeleteBusiness?:  {
+    __typename: "Business",
+    id: string,
+    name?: string | null,
+    sellers?:  {
+      __typename: "ModelSellerConnection",
+      nextToken?: string | null,
+    } | null,
+    createdAt: string,
+    updatedAt: string,
   } | null,
 };
