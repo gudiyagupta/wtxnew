@@ -233,7 +233,7 @@ const ViewProduct = () => {
         description: data?.description,
         unitType: data?.unitType,
         availableQuantity: data?.stock,
-        saleType: data?.unitPrice === 0 ? "saleByBulk" : "saleByQuantity",
+        saleType: data?.tierPrice && JSON.parse(data?.tierPrice)?.length > 0 ? "saleByBulk" : "saleByQuantity",
         taxExempt: data?.taxExempt ? "yes" : "no",
         actualPrice: data?.unitPrice || 0,
         discountedPrice: data?.listPrice || 0,
