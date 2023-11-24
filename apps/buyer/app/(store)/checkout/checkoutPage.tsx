@@ -319,8 +319,7 @@ const CheckoutPage = () => {
     const [buyerCartItemsId, setBuyerCartItemsId] = useState<any>(null);
     const [show, setShow] = useState(false);
     const [user, setUser] = useState<any>(null);
-    const [edit, setEdit] = useState<any>({})
-    
+    const [edit, setEdit] = useState<any>({})    
 
     useEffect(() => {
         handleGetUser();
@@ -550,6 +549,10 @@ const CheckoutPage = () => {
 
     const handlePayment = async (e: any) => {
         e.preventDefault();
+
+        if(selectedAddress === null){
+            return toast.error("Please add Address")
+        }
 
         if (!method) {
             toast.error("Please Select Any One Of the payment Method")

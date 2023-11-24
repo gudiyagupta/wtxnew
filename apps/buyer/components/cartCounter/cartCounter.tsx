@@ -91,10 +91,7 @@ interface CounterProps {
 
 const Counter = (props: CounterProps) => {
     const [count, setCount] = useState(1);
-    const [prod, setProd] = useState<any>([]); 
-
-    console.log(prod, "prod");
-    
+    const [prod, setProd] = useState<any>([]);     
     
     useEffect(() => {
         handleGetProduct()
@@ -143,7 +140,6 @@ const Counter = (props: CounterProps) => {
                         stock: prod?.stock,
                         unitPrice: prod?.unitPrice,
                     };
-                    console.log(cartItem, "cartItem");
                     existingCartItems.push(cartItem);
                 }
                 localStorage.setItem('cartItems', JSON.stringify(existingCartItems));

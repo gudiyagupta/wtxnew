@@ -28,7 +28,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               </li>
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/profile' ? 'active' : ''} cursor-pointer`} href='/app/profile'>
-                  <i className="feather-icon icon-shopping-bag me-2"></i> Buyers Profile
+                  <i className="feather-icon icon-shopping-bag me-2"></i> Busines Details
                 </a>
               </li>
               <li className="nav-item">

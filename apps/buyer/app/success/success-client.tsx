@@ -65,7 +65,7 @@ const SuccessClient = () => {
     try {
       const response = await API.graphql<GraphQLQuery<any>>({
         query: paymentsByPaymentIntentId,
-        variables: { paymentIntentId: 'pi_3OErsQHgbfz47ame0cRAFSbm' }
+        variables: { paymentIntentId: clientSecret }
       });
       const fetchedOrderItems: OrderItem[] = response?.data?.paymentsByPaymentIntentId?.items[0]?.orders?.items || [];
       const parsedOrderItems = fetchedOrderItems.map((item) => ({
@@ -84,25 +84,18 @@ const SuccessClient = () => {
     fetchOrdersByPayment()
   }, [clientSecret])
 
-  // console.log(orderItems, "orderItems");
-
-  //  const totalCount = orderItems.map((orderItem:any) => {
-  //   return {
-       
-  //   }
-  //  })
 
   return (
     <>
       <div className="row">
-       <div className="col-lg-8 mx-auto">
+       <div className="col-lg-10 mx-auto">
         <div className="row">
-        <div className="col-lg-7">
+        <div className="col-lg-4">
           <div className="d-flex flex-column">
             <img src="https://wtx-cdn.s3.amazonaws.com/img/order-placed-new.png" alt="" className="img-fluid" style={{ width: '500px' }} />
           </div>
         </div>
-        <div className="col-lg-5 my-auto">
+        <div className="col-lg-8 my-auto">
           <div className="mt-4 mt-lg-0">
             <div className="card shadow-sm">
               <h5 className="px-6 py-4 bg-transparent mb-0">Order Details</h5>
@@ -122,7 +115,7 @@ const SuccessClient = () => {
                                     className="img-fluid"
                                   />
                                 </div>
-                                <div className="col-5 col-md-5">
+                                <div className="col-5 col-md-4">
                                   <a href={`/app/orders/${orderItem?.id}`}> <h6 className="mb-0">{item?.name}</h6></a>
                                   <span>
                                     <small className="text-muted">${item?.unitPrice} / {item?.unit}</small>
@@ -131,8 +124,11 @@ const SuccessClient = () => {
                                 <div className="col-2 col-md-2 text-center text-muted">
                                   <span>{item?.quantity}</span>
                                 </div>
-                                <div className="col-3 text-lg-end text-start text-md-end col-md-3">
+                                <div className="col-3 text-lg-end text-start text-md-end col-md-2">
                                   <span className="fw-bold">${item?.price}</span>
+                                </div>
+                                <div className="col-lg-2">
+                                <a href={`/app/orders/${orderItem?.id}`} className='btn btn-dark'>View</a>
                                 </div>
                               </div>
                             </li>
