@@ -194,6 +194,62 @@ const createBuyerUser = /* GraphQL */ `mutation CreateBuyerUser(
     }
   }
   `
+
+  const getCart = /* GraphQL */ `query GetCart($id: ID!) {
+    getCart(id: $id) {
+        id
+        __typename
+    }
+    }
+    `
+
+    const createCart = /* GraphQL */ `mutation CreateCart(
+      $input: CreateCartInput!
+      $condition: ModelCartConditionInput
+      ) {
+      createCart(input: $input, condition: $condition) {
+          id
+          buyer {
+          id
+          buyerType
+          name
+          profile
+          image
+          taxId
+          active
+          verified
+          phone
+          email
+          website
+          address
+          attributes
+          images
+          documents
+          categories
+          rating
+          age
+          gender
+          createdAt
+          updatedAt
+          buyerCartId
+          __typename
+          }
+          items
+          subTotal
+          taxTotal
+          deliveryTotal
+          total
+          pickupAddress
+          billingAddress
+          deliveryAddress
+          lock
+          createdAt
+          updatedAt
+          cartBuyerId
+          __typename
+      }
+      }
+      `
 interface Category {
 id: string;
 name: string;
@@ -213,6 +269,7 @@ const Onboarding = () => {
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [errors, setErrors] = useState<any>({});
     const [loading, setLoading] = useState(false)    
+    
 
     useEffect(() => {
         handleGetUser();
@@ -278,7 +335,6 @@ const Onboarding = () => {
         
         e.preventDefault();
 
-        setLoading(true)
 
         let formErrors: any = {};
 
@@ -312,7 +368,9 @@ const Onboarding = () => {
                  name,
                  phone,
                  categories: selectedCategories,
-            }            
+            }          
+            
+            setLoading(true)
             
            const response = await API.graphql<GraphQLQuery<any>>({
                 query: createBuyer,
@@ -336,6 +394,17 @@ const Onboarding = () => {
                 role: 'OWNER'
               }
 
+            //  create cart 
+            const data = {
+              cartBuyerId: resData?.id,
+              id: resData?.id
+             };
+
+            await API.graphql<GraphQLQuery<any>>({
+              query: createCart,
+              variables: { input: data }
+            });
+
               await API.graphql<GraphQLQuery<any>>({
                 query: createBuyerUser,
                 variables: { input: buyerUserValues }
@@ -352,13 +421,26 @@ const Onboarding = () => {
             console.log('Errors in form:', formErrors);
         }
       };
-              
+            
+      async function handleLogout() {
+        try {
+            await Auth.signOut()
+            window.localStorage.clear()
+            window.location.href = "/"
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
   return (
    <>
     <div className="container my-5">
        <div className="row">
         <div className="col-lg-8 mx-auto">
+          <div className="d-flex justify-content-between mb-4">
+          <h2>Tell Us More About You   </h2>
+          <button type='button' onClick={handleLogout} className='btn btn-dark'>Logout</button>
+          </div>
         <form onSubmit={handleSubmit}>
         <div className="mb-3">
         <label className="form-label" htmlFor="email">Email Address</label>
@@ -386,7 +468,7 @@ const Onboarding = () => {
         </div>
 
         <div className='my-1 text-dark mb-3'>
-          <label>Business Phone</label>
+          <label>Phone Number</label>
           <div className='input-group'>
               <PhoneInput
               inputStyle={{width: '100%'}}
@@ -400,6 +482,9 @@ const Onboarding = () => {
                   onChange={(phone: any) => setvalues((prev: any) => ({ ...prev, phone: "+" + phone }))}
               />
           </div>
+          {errors?.phone && (
+        <p className='text-danger'>{errors?.phone}</p>
+        )}
             </div>
 
         <div className="mb-3">
