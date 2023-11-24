@@ -16,7 +16,10 @@ const AdminHeader = () => {
                 }
             })
             const data = userData.data?.getUser;
-            if(!data?.role) return window.location.href = "/not-authorized"
+            if(!data?.role)  {
+                window.location.href = "/not-authorized"
+                return
+            }
             setUser(data)
             localStorage.setItem('user', JSON.stringify(data))
         }).catch((error: any) => {

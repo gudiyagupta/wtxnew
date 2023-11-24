@@ -108,7 +108,7 @@ const CategoryList = () => {
       </div>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-          <TableHeader setSelectFilter={setSelectFilter} setSearch={setSearch} setTokens={setTokens}/>
+          <TableHeader setSelectFilter={setSelectFilter} setSearch={setSearch} setTokens={setTokens} search={search}/>
           {isLoading ?
             (
               <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>

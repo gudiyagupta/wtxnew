@@ -20,6 +20,11 @@
       "href": "/app/products"
     },
     {
+      "name": "Product Reviews",
+      "icon": "star",
+      "href": "/app/product-reviews"
+    },
+    {
       "name": "Sellers",
       "icon": "person-check",
       "href": "/app/sellers"
@@ -28,6 +33,11 @@
       "name": "Orders",
       "icon": "bookmark-check-fill",
       "href": "/app/orders"
+    },
+    {
+      "name": "Transactions",
+      "icon": "cash-stack",
+      "href": "/app/transactions"
     },
     {
       "name": "Users",

@@ -4,13 +4,13 @@ import AsyncSelect from 'react-select/async';
 import { handleSearchCategories, handleSearchSubCategories, selectColor } from '../utils/utils'
 import { usePathname, useRouter } from 'next/navigation';
 
-export default function TableHeader({setSelectFilter,searchParams,setSearch,setTokens,searchParamsSubcat}:any) {
+export default function TableHeader({setSelectFilter,searchParams,setSearch,setTokens,searchParamsSubcat,search}:any) {
   const pathname = usePathname()
   const { replace } = useRouter()
   return (
     <div className="row p-6">
     <div className='input-group w-md-25 col-lg-3 col-md-4 col-12'>
-      <input className='form-control search rounded' type='search' onChange={(e) =>{
+      <input className='form-control search rounded' type='search' value={search} onChange={(e) =>{
         setTokens([])
         setSearch(e.target.value)}} placeholder='Search by name' />
     </div>

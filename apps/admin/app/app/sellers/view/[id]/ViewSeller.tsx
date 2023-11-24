@@ -35,11 +35,10 @@ const SellerProfile = () => {
             console.log("error", error);
         }finally{showSpinner(false)}
     };
-
     const handleVerify = async (verified:boolean) =>{
       try{
       if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
-        await API.graphql({query : updateSeller, variables:{input :{id,verified : verified}}})
+        await API.graphql({query : updateSeller, variables:{input :{id,verified : verified,active:verified}}})
         setSeller((prev:any)=>({...prev,verified : verified}))
         toast.success(`Seller ${verified ? "Verified" : "Rejected"}.`)
       }catch(e){
@@ -70,7 +69,7 @@ const SellerProfile = () => {
                   <p className='m-0'>Phone : {seller?.phone}</p>
                   <div>Address
                     <div className='p-3 card' style={{width:"fit-content"}}>
-                      {address?.length > 0 ? <>
+                      {address?.address_line1 ? <>
                         <p className='m-0'>{address?.address_line1}</p>
                       <p className='m-0'>{address?.address_line2}</p>
                       <p className='m-0'>{address?.city}</p>

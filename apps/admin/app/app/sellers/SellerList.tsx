@@ -5,6 +5,7 @@ import { LIMIT, checkAuthStatus, handleNext, handlePrev, toggleStatus } from 'ap
 import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import StarRatings from 'react-star-ratings';
 
 
 const SellerList = () => {
@@ -48,10 +49,11 @@ const SellerList = () => {
   const handleVerify = async (id:any,verified:boolean) =>{
     try{
     if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
-      await API.graphql({query : updateSeller, variables:{input :{id},verified : verified}})
+      await API.graphql({query : updateSeller, variables:{input :{id,verified : verified,active:verified}}})
       let temp = structuredClone(sellers)
       let idx = temp.findIndex((x:any)=> x.id === id)
       temp[idx].verified = verified
+      temp[idx].active = verified
       setSellers(temp)
       toast.success(`Seller ${verified ? "Verified" : "Rejected"}.`)
     }catch(e){
@@ -75,7 +77,7 @@ return (
       <h3 className='my-3'>Sellers</h3>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-            <TableHeader setSelectFilter={setSelectFilter} setSearch={setSearch} setTokens={setTokens}/>
+            <TableHeader setSelectFilter={setSelectFilter} setSearch={setSearch} setTokens={setTokens}  search={search}/>
           {isLoading ?
             (
               <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -91,6 +93,7 @@ return (
                       <tr>
                         <th>Name</th>
                         <th>Email</th>
+                        <th>Rating</th>
                         <th className='text-center'>Current Status</th>
                         <th className='text-center'>Verified</th>
                         <th className='text-center'>Action</th>
@@ -101,7 +104,7 @@ return (
                         <tr key={seller?.id}>
                           <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{objectFit:"cover",borderRadius:7}}/> <span className='ms-2'>{seller?.name}</span></td>
                           <td>{seller?.email}</td>
-
+                          <td><StarRatings rating={seller?.rating || 0} starRatedColor='#FFCD3C' starDimension='14px' starSpacing='1px' /></td>
                           <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
                             <div className="form-check form-switch" style={{ height: "3rem" }}>
                                <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" 
@@ -129,7 +132,7 @@ return (
                                       View Profile
                                     </a>
                                   </li>
-                                  {!seller?.verified && (
+                                  {/* {!seller?.verified && ( */}
                                     <>
                                   <li>
                                     <button className="dropdown-item" onClick={() => handleVerify(seller?.id,true)}>
@@ -142,7 +145,7 @@ return (
                                     </button>
                                   </li>
                                     </>
-                                )}
+                                {/* )} */}
                                 </ul>
                               </div>
                             </td>
