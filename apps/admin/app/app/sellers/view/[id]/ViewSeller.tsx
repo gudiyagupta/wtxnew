@@ -35,11 +35,10 @@ const SellerProfile = () => {
             console.log("error", error);
         }finally{showSpinner(false)}
     };
-
     const handleVerify = async (verified:boolean) =>{
       try{
       if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
-        await API.graphql({query : updateSeller, variables:{input :{id,verified : verified}}})
+        await API.graphql({query : updateSeller, variables:{input :{id,verified : verified,active:verified}}})
         setSeller((prev:any)=>({...prev,verified : verified}))
         toast.success(`Seller ${verified ? "Verified" : "Rejected"}.`)
       }catch(e){
@@ -57,10 +56,13 @@ const SellerProfile = () => {
       <Spinner show={spinner}>
         <div className='row' style={{marginBottom:"3rem"}}>
           <div className='col-8 mx-auto'>
-            <div className='d-flex my-2 gap-2'>
+            {seller?.verified === null && (
+              <div className='d-flex my-2 gap-2'>
               <button className='btn btn-primary ms-auto' onClick={()=>handleVerify(true)}>Verify</button>
               <button className='btn btn-danger' onClick={()=>handleVerify(false)}>Reject</button>
             </div>
+            )}
+            
             <div className='card'>
               <div className='p-5 p-5 d-flex flex-row  flex-wrap gap-3'>
               <div className='flex-grow-1'>
@@ -70,7 +72,7 @@ const SellerProfile = () => {
                   <p className='m-0'>Phone : {seller?.phone}</p>
                   <div>Address
                     <div className='p-3 card' style={{width:"fit-content"}}>
-                      {address?.length > 0 ? <>
+                      {address?.address_line1 ? <>
                         <p className='m-0'>{address?.address_line1}</p>
                       <p className='m-0'>{address?.address_line2}</p>
                       <p className='m-0'>{address?.city}</p>
@@ -104,7 +106,7 @@ const SellerProfile = () => {
                       <p className='m-0'>{doc?.documentName}</p>
                       <div className='d-flex flex-row gap-2'>
                         {doc?.medias?.map((item: any) => (
-                          <div>
+                          <div key={item?.url}>
                             <a target='_blank' href={item?.url}>{item?.type === "image" ? <img src={item?.url} alt="cert" className=' rounded' height={100} width={200} style={{objectFit:'cover'}}/>
                               : <img src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} alt="cert" className='img-fluid rounded' width={100} />}</a>
                           </div>
@@ -121,7 +123,7 @@ const SellerProfile = () => {
                 <h4 className='mt-3'>Awards and Achievements</h4>
                 <div className='d-flex flex-wrap gap-3'>
                   {certificates?.map((item: any) => (
-                    <div>
+                    <div key={item?.url}>
                       <a target='_blank' href={item?.url}><img src={item?.type === "image" ? item?.url : "https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} alt="cert" style={item?.type === "image" ? { objectFit: "cover" } : { objectFit: "contain" }} className='rounded' height={100} width={200} /></a>
                     </div>
                   ))}

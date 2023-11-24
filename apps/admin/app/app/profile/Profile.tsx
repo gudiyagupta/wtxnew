@@ -88,8 +88,7 @@ const Profile = () => {
         e.preventDefault()
         if(password?.new !== password?.confirm) return toast.error("Confirm Password doesn't match !")
           const user = await Auth.currentAuthenticatedUser();
-          const data = await Auth.changePassword(user, password?.old, password?.new);
-          console.log(data);
+          await Auth.changePassword(user, password?.old, password?.new);
           toast.success("Password changed successfully.")
         } catch (err:any) {
           console.log(err);

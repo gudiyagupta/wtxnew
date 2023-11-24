@@ -648,7 +648,7 @@ const ViewProduct = () => {
           <div className="col-lg-12">
             <div className="form-group pb-3">
               <label className="form-label">Expected Dispatch time (Hrs) </label>
-              {/* <input disabled className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required /> */}
+              <input disabled className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
             </div>
           </div>
         </div>

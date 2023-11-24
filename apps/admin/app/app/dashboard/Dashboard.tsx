@@ -3,6 +3,9 @@ import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import orderStatusData from "../../../data/order_status.json"
+import toast from 'react-hot-toast';
+import 'bootstrap-daterangepicker/daterangepicker.css';
+import DateRangePicker from 'react-bootstrap-daterangepicker';
 
 export interface DashboardProps { }
 function Dashboard(props: DashboardProps) {
@@ -14,13 +17,27 @@ function Dashboard(props: DashboardProps) {
   const [products, setProducts] = useState<any>()
   const [orders, setOrders] = useState<any>()
   const [ordersCount, setOrdersCount] = useState<any>()
+  const [dateFilters, setDateFilters] = useState<any>(null);
 
+  const handleDateApplied = (event:any, picker:any) => {
+    const fromDate = Math.floor(
+      moment(picker.startDate).startOf("day").valueOf()
+    );
+    const toDate = Math.floor(moment(picker.endDate).endOf("day").valueOf());
+    let start = new Date(fromDate).toISOString();
+    let end = new Date(toDate).toISOString();
+    setDateFilters({ start, end });
+  };
   const fetchOrders = async () => {
     try {
+      let filter:any = {}
+      if(dateFilters){
+        filter = {createdAt: {gte: dateFilters?.start, lte: dateFilters?.end}}}
       const res = await API.graphql<any>({
         query: searchOrders,
         variables: {
           limit:5,
+          filter,
           sort: {
             direction: "desc",
             field: "createdAt"
@@ -40,8 +57,11 @@ function Dashboard(props: DashboardProps) {
   }
   const fetchProducts = async () => {
     try {
+      let filter:any = {}
+      if(dateFilters){
+        filter = {createdAt: {gte: dateFilters?.start, lte: dateFilters?.end}}}
       const res = await API.graphql<any>({
-        query: searchProducts
+        query: searchProducts,variables:{filter}
       })
       setProducts(res?.data?.searchProducts?.total)
     } catch (error) {
@@ -50,8 +70,11 @@ function Dashboard(props: DashboardProps) {
   }
   const fetchSellers = async () => {
     try {
+      let filter:any = {}
+      if(dateFilters){
+        filter = {createdAt: {gte: dateFilters?.start, lte: dateFilters?.end}}}
       const res = await API.graphql<any>({
-        query: searchSellers
+        query: searchSellers,variables:{filter}
       })
       setSellers(res?.data?.searchSellers?.total)
     } catch (error) {
@@ -60,8 +83,11 @@ function Dashboard(props: DashboardProps) {
   }
   const fetchBuyers = async () => {
     try {
+      let filter:any = {}
+      if(dateFilters){
+        filter = {createdAt: {gte: dateFilters?.start, lte: dateFilters?.end}}}
       const res = await API.graphql<any>({
-        query: searchBuyers
+        query: searchBuyers,variables:{filter}
       })
       setBuyers(res?.data?.searchBuyers?.total)
     } catch (error) {
@@ -69,14 +95,45 @@ function Dashboard(props: DashboardProps) {
     }
   }
 
+  const reslove = async()=>{
+    let load = toast.loading("Loading")
+    Promise.all([fetchOrders(),fetchProducts(),fetchSellers(),fetchBuyers()]).then(()=>toast.dismiss(load))
+  }
+
   useEffect(() => {
-    fetchOrders();
-    fetchProducts();
-    fetchSellers();
-    fetchBuyers();
-  }, [])
+    reslove()
+  }, [dateFilters])
+  
   return (
       <div>
+       <DateRangePicker
+       key={dateFilters}
+        initialSettings={{
+          startDate:  moment(dateFilters?.start).format("MM-DD-YYYY"),
+          endDate: moment(dateFilters?.end).format("MM-DD-YYYY"),
+          linkedCalendars: true,
+          showCustomRangeLabel: true,
+          showDropdowns: true,
+          alwaysShowCalendars: true,
+          ranges: {
+            'Tomorrow': [moment().add(1, 'day'), moment().add(1, 'day')],
+            'Today': [moment(), moment()],
+            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+            'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+            'Last 14 Days': [moment().subtract(13, 'days'), moment()],
+            'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+            'This Month': [moment().startOf('month'), moment().endOf('month')],
+            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+          }
+        }}
+        onApply={handleDateApplied}
+      >
+        <input
+          className={`btn ${dateFilters ? "btn-primary" : "btn-white"
+            } ml-2 pointer`}
+        />
+      </DateRangePicker>
+      <i className='bi bi-x ms-3' style={{cursor:"pointer"}} onClick={()=>setDateFilters(null)}></i>
         <div className="row mb-8">
         </div>
         <div className="row">
@@ -210,7 +267,7 @@ function Dashboard(props: DashboardProps) {
                   orders &&
                   orders.map((data: any) =>
                   (
-                    <tr key={data?.id}>
+                    <tr key={data?.id} style={{cursor:"pointer"}} onClick={()=>window.location.href = `/app/orders/view/${data?.id}`}>
                       <td>{data?.code}</td>
                       <td>{data?.buyer?.name}</td>
                       <td>{data?.seller?.name}</td>

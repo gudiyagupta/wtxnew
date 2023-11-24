@@ -1,13 +1,11 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import TableHeader from 'apps/admin/components/table-header/TableHeader';
-import { LIMIT, checkAuthStatus, handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
+import { LIMIT, handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import orderStatusData from "../../../data/order_status.json"
 import Select from 'react-select';
+import orderStatusData from "../../../data/order_status.json";
 
 
 const OrderList = () => {
@@ -44,7 +42,7 @@ const OrderList = () => {
     if (selectFilter !== null && selectFilter !== undefined) {
       filter = { orderStatus: { eq: selectFilter } }
     }
-    if (search && (selectFilter !== null)) {
+    if (search && (selectFilter !== null && selectFilter !== undefined)) {
       filter = { code: { matchPhrasePrefix: `${search}` }, orderStatus: { eq: selectFilter } }
     }
 
@@ -53,7 +51,6 @@ const OrderList = () => {
         query: searchOrders,
         variables: { limit: LIMIT, filter: filter, nextToken, sort: { direction: "desc", field: "createdAt" } },
       });
-
       setTotal(res.data.searchOrders.total)
       setToken(res.data.searchOrders.nextToken);
       setTokens((prev): any => [...prev!, res.data.searchOrders.nextToken]);
@@ -84,7 +81,7 @@ const OrderList = () => {
       <div className="col-xl-12 col-12 mb-5">
       <div className="row p-6">
                   <div className='input-group w-md-25 col-lg-3 col-md-4 col-12'>
-                      <input className='form-control search rounded' type='search' onChange={(e) => {
+                      <input className='form-control search rounded' type='search' value={search} onChange={(e) => {
                           setTokens([])
                           setSearch(e.target.value)
                       }} placeholder='Search by Order ID' />
