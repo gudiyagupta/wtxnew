@@ -27,6 +27,9 @@ export function Chartadmin(props: ChartProps) {
 
 
 
+  
+
+
   let apexData: any = {
     options: {
       chart: {
