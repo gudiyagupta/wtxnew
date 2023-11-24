@@ -71,11 +71,11 @@ const PublicHeader = () => {
                             <div className="dropdown-menu dropdown-menu-end p-0">
                                 <div className="border-top px-1 py-1">
                                     <ul className="list-unstyled py-3">
-                                        <li>
+                                        {/* <li>
                                             <a className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
                                                 Profile
                                             </a>
-                                        </li>
+                                        </li> */}
                                         <li >
                                             <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
                                                 Logout

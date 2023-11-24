@@ -143,9 +143,9 @@ const SubcategoriesList = () => {
                                   <MenuButton variation="link" size="small" width="40%">
                                     <i className="feather-icon icon-more-vertical fs-5"></i>
                                   </MenuButton>}>
-                                <MenuItem backgroundColor={"#d1d6d2"}><a target='_blank' className="dropdown-item" href={`/app/subcategories/edit/${item?.id}`}>Edit</a></MenuItem>
-                                <MenuItem backgroundColor={"#d1d6d2"}><button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active, updateProductSubCategory, subcategories, setSubcategories)}>Make {item?.active ? "Inactive" : "Active"}</button></MenuItem>
-                                <MenuItem backgroundColor={"#d1d6d2"}><button className="dropdown-item" onClick={() => handleDelete(item?.id, item?.products?.items)}>Delete</button></MenuItem>
+                                <MenuItem backgroundColor={"#fbfbfb"}><a target='_blank' className="dropdown-item" href={`/app/subcategories/edit/${item?.id}`}>Edit</a></MenuItem>
+                                <MenuItem backgroundColor={"#fbfbfb"}><button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active, updateProductSubCategory, subcategories, setSubcategories)}>Make {item?.active ? "Inactive" : "Active"}</button></MenuItem>
+                                <MenuItem backgroundColor={"#fbfbfb"}><button className="dropdown-item" onClick={() => handleDelete(item?.id, item?.products?.items)}>Delete</button></MenuItem>
                               </Menu>
                           </td>
                         </tr>
