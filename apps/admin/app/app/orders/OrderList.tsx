@@ -42,7 +42,7 @@ const OrderList = () => {
     if (selectFilter !== null && selectFilter !== undefined) {
       filter = { orderStatus: { eq: selectFilter } }
     }
-    if (search && (selectFilter !== null)) {
+    if (search && (selectFilter !== null && selectFilter !== undefined)) {
       filter = { code: { matchPhrasePrefix: `${search}` }, orderStatus: { eq: selectFilter } }
     }
 
@@ -51,7 +51,6 @@ const OrderList = () => {
         query: searchOrders,
         variables: { limit: LIMIT, filter: filter, nextToken, sort: { direction: "desc", field: "createdAt" } },
       });
-
       setTotal(res.data.searchOrders.total)
       setToken(res.data.searchOrders.nextToken);
       setTokens((prev): any => [...prev!, res.data.searchOrders.nextToken]);

@@ -180,7 +180,7 @@ const ProductList = () => {
                               <th align='center' onClick={()=>{
                                 setProdDetails({name : item?.name, feedbacks : item?.feedbacks?.items})
                                 setShowModal(true)
-                              }}><i className='bi bi-eye'></i></th>
+                              }}><i className='bi bi-eye' style={{cursor:"pointer"}}></i></th>
                             </>
                           )}
                         </tr>

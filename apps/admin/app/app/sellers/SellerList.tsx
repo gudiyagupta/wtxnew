@@ -25,9 +25,11 @@ const SellerList = () => {
     }
     if (selectFilter !== null && selectFilter !== undefined) {
       filter = { active : {eq : selectFilter} }
+      if(selectFilter === false) filter = { active : {ne : true} }
     }
-    if (search && (selectFilter !== null)) {
+    if (search && (selectFilter !== null && selectFilter !== undefined)) {
       filter = { name: { matchPhrasePrefix: `${search}` } , active : {eq : selectFilter} }
+      if(selectFilter === false) filter =  { name: { matchPhrasePrefix: `${search}` } , active : {ne : true} }
     }
 
     try {
