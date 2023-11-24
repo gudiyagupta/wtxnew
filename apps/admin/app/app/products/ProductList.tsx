@@ -95,6 +95,7 @@ const ProductList = () => {
       let temp = structuredClone(state)
       const idx = temp.findIndex((item: any) => item.id === id)
       temp[idx].active = !status
+      temp[idx].verified = !status
       setState(temp)
       toast.success(`Status updated.`)
     } catch (error) {
