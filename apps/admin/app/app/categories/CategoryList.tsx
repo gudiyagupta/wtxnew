@@ -1,4 +1,5 @@
 "use client"
+import { Menu, MenuButton, MenuItem } from '@aws-amplify/ui-react';
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
@@ -72,7 +73,7 @@ const CategoryList = () => {
   const handleDelete = async (id: any, products:any, subcategories:any ) => {
     if(!checkAuthStatus()) return toast.error("User doesn't have access !")
     if(products?.length > 0){
-      return toast.error("Unable to Delete. Some products are associated with the category !")
+      return toast.error("Unable to Delete. Some products are associated with this category !")
     }
     const loading = toast.loading("Loading...")
     try {
@@ -148,22 +149,14 @@ const CategoryList = () => {
                           </td>
                           
                           <td align='center'>
-                            <div className="dropdown">
-                              <a href="#" className="text-reset show" data-bs-toggle="dropdown" aria-expanded="true">
-                                <i className="feather-icon icon-more-vertical fs-5"></i>
-                              </a>
-                              <ul className="dropdown-menu">
-                                <li>
-                                  <a target='_blank' href={`/app/categories/edit/${category?.id}`} className="dropdown-item">Edit</a>
-                                </li>
-                                <li>
-                                  <button className="dropdown-item" onClick={() => toggleStatus(category?.id, category?.active,category?.productSubCategories?.items)}>Make {category?.active ? "Inactive" : "Active"}</button>
-                                </li>
-                                <li>
-                                  <button className="dropdown-item" onClick={() => handleDelete(category?.id,category?.products?.items,category?.productSubCategories?.items)}>Delete</button>
-                                </li>
-                              </ul>
-                            </div>
+                            <Menu trigger={
+                                  <MenuButton variation="link" size="small" width="40%">
+                                    <i className="feather-icon icon-more-vertical fs-5"></i>
+                                  </MenuButton>}>
+                                <MenuItem backgroundColor={"#fbfbfb"}><a target='_blank' href={`/app/categories/edit/${category?.id}`} className="dropdown-item">Edit</a></MenuItem>
+                                <MenuItem backgroundColor={"#fbfbfb"}><button className="dropdown-item" onClick={() => toggleStatus(category?.id, category?.active,category?.productSubCategories?.items)}>Make {category?.active ? "Inactive" : "Active"}</button></MenuItem>
+                                <MenuItem backgroundColor={"#fbfbfb"}> <button className="dropdown-item" onClick={() => handleDelete(category?.id,category?.products?.items,category?.productSubCategories?.items)}>Delete</button></MenuItem>
+                              </Menu>
                           </td>
                         </tr>
                       )) :
