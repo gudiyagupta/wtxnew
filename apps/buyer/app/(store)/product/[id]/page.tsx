@@ -2,17 +2,120 @@ import { GraphQLQuery } from "@aws-amplify/api";
 // import Layout from "apps/buyer/components/layout/layout";
 import { API } from "aws-amplify";
 import { Metadata } from "next";
-import { getProduct } from "src/graphql/queries";
+// import { getProduct } from "src/graphql/queries";
 import SwiperCarousel from "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel";
 import Counter from "apps/buyer/components/cartCounter/cartCounter";
 import MoreProducts from "./MoreProducts";
+import moment from "moment";
+
+const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
+  getProduct(id: $id) {
+    id
+    code
+    name
+    description
+    image
+    images
+    documents
+    listPrice
+    unitPrice
+    tierPrice
+    unitType
+    taxCategoryId
+    attributes
+    weight
+    active
+    verified
+    taxExempt
+    keywords
+    leadTime
+    rating
+    stock
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      createdAt
+      updatedAt
+      __typename
+    }
+    productCategoryId
+    productCategory {
+      id
+      productType
+      name
+      image
+      active
+      sort
+      createdAt
+      updatedAt
+      __typename
+    }
+    productSubCategoryId
+    productSubCategory {
+      id
+      name
+      image
+      active
+      sort
+      productCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    feedbacks {
+      items {
+        createdAt
+        comment
+        buyerUserId
+        isVerified
+        media
+        id
+        productFeedbackSellerId
+        productId
+        rating
+        updatedAt
+        buyerUser {
+          user {
+            name
+            photo
+          }
+        }
+      }
+      nextToken
+      __typename
+    }
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+`
 
 async function getProductById(id: string) {
   const response: any = await API.graphql<GraphQLQuery<any>>({
     query: getProduct,
     variables: { id: id }
   })
+  
   const product = response.data.getProduct;
+  // console.log(product, "product test");
   product.tierPrice = JSON.parse(product?.tierPrice)
   product.attributes = JSON.parse(product?.attributes)
   product.documents = JSON.parse(product?.documents)
@@ -32,16 +135,17 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params.id
   const product = await getProductById(id)  
-  console.log(product, "product");
   return {
     title: `${product.name} - WorldTradeX`,
   }
 }
 
+
 export default async function Id({ params }: Props) {
   const id = params.id
   const product = await getProductById(id);  
     
+  // console.log(product?.feedbacks, "product");
 
   return (
     <>
@@ -146,115 +250,78 @@ export default async function Id({ params }: Props) {
           </div>
 
           <div className="tab-pane fade" id="reviews-tab-pane" role="tabpanel" aria-labelledby="reviews-tab" tabIndex={0}>
-            <div className="my-8">
-              {/* row */}
-              <div className="row">
-                <div className="col-md-4">
-                  <div className="me-lg-12 mb-6 mb-md-0">
-                    <div className="mb-5">
-                      {/* title */}
-                      <h4 className="mb-3">Customer reviews</h4>
-                      <span>
-                        {/* rating */} <small className="text-warning"> <i className="bi bi-star-fill" />
-                          <i className="bi bi-star-fill" />
-                          <i className="bi bi-star-fill" />
-                          <i className="bi bi-star-fill" />
-                          <i className="bi bi-star-half" /></small><span className="ms-3">4.1 out of 5</span><small className="ms-3">11,130 global ratings</small></span>
-                    </div>
-                    <div className="mb-8">
-                      {/* progress */}
-                      <div className="d-flex align-items-center mb-2">
-                        <div className="text-nowrap me-3 text-muted"><span className="d-inline-block align-middle text-muted">5</span><i className="bi bi-star-fill ms-1 small text-warning" /></div>
-                        <div className="w-100">
-                          <div className="progress" style={{ height: 6 }}>
-                            <div className="progress-bar bg-warning" role="progressbar" style={{ width: "60%" }} aria-valuenow={60} aria-valuemin={0} aria-valuemax={100} />
+            {
+               product?.feedbacks?.items.length !== 0 ? (
+                <div className="my-8">
+                {/* row */}
+                <div className="row">
+                  <div className="col-md-12">
+                  <div className="d-flex justify-content-between align-items-center mb-8">
+                          <div>
+                            <h4>Reviews</h4>
                           </div>
-                        </div><span className="text-muted ms-3">53%</span>
-                      </div>
-                      {/* progress */}
-                      <div className="d-flex align-items-center mb-2">
-                        <div className="text-nowrap me-3 text-muted"><span className="d-inline-block align-middle text-muted">4</span><i className="bi bi-star-fill ms-1 small text-warning" /></div>
-                        <div className="w-100">
-                          <div className="progress" style={{ height: 6 }}>
-                            <div className="progress-bar bg-warning" role="progressbar" style={{ width: "50%" }} aria-valuenow={50} aria-valuemin={0} aria-valuemax={50} />
-                          </div>
-                        </div><span className="text-muted ms-3">22%</span>
-                      </div>
-                      {/* progress */}
-                      <div className="d-flex align-items-center mb-2">
-                        <div className="text-nowrap me-3 text-muted"><span className="d-inline-block align-middle text-muted">3</span><i className="bi bi-star-fill ms-1 small text-warning" /></div>
-                        <div className="w-100">
-                          <div className="progress" style={{ height: 6 }}>
-                            <div className="progress-bar bg-warning" role="progressbar" style={{ width: "35%" }} aria-valuenow={35} aria-valuemin={0} aria-valuemax={35} />
-                          </div>
-                        </div><span className="text-muted ms-3">14%</span>
-                      </div>
-                      {/* progress */}
-                      <div className="d-flex align-items-center mb-2">
-                        <div className="text-nowrap me-3 text-muted"><span className="d-inline-block align-middle text-muted">2</span><i className="bi bi-star-fill ms-1 small text-warning" /></div>
-                        <div className="w-100">
-                          <div className="progress" style={{ height: 6 }}>
-                            <div className="progress-bar bg-warning" role="progressbar" style={{ width: "22%" }} aria-valuenow={22} aria-valuemin={0} aria-valuemax={22} />
-                          </div>
-                        </div><span className="text-muted ms-3">5%</span>
-                      </div>
-                      {/* progress */}
-                      <div className="d-flex align-items-center mb-2">
-                        <div className="text-nowrap me-3 text-muted"><span className="d-inline-block align-middle text-muted">1</span><i className="bi bi-star-fill ms-1 small text-warning" /></div>
-                        <div className="w-100">
-                          <div className="progress" style={{ height: 6 }}>
-                            <div className="progress-bar bg-warning" role="progressbar" style={{ width: "14%" }} aria-valuenow={14} aria-valuemin={0} aria-valuemax={14} />
-                          </div>
-                        </div><span className="text-muted ms-3">7%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-md-8">
-                  <div className="mb-10">
-                    <div className="d-flex justify-content-between align-items-center mb-8">
-                      <div>
-                        <h4>Reviews</h4>
-                      </div>
-                      <div>
-                        <select className="form-select">
-                          <option>Top Review</option>
-                          <option value={1}>One</option>
-                          <option value={2}>Two</option>
-                          <option value={3}>Three</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div className="d-flex border-bottom pb-6 mb-6">
-                      <img src="https://freshcart.codescandy.com/assets/images/avatar/avatar-10.jpg" className="rounded-circle avatar-lg" />
-                      <div className="ms-5">
-                        <h6 className="mb-1">
-                          Shankar Subbaraman
-                        </h6>
-
-                        <p className="small"> <span className="text-muted">30 December 2022</span></p>
-
-                        <div className=" mb-2">
-                          <i className="bi bi-star-fill text-warning" />
-                          <i className="bi bi-star-fill text-warning" />
-                          <i className="bi bi-star-fill text-warning" />
-                          <i className="bi bi-star-fill text-warning" />
-                          <i className="bi bi-star-fill text-warning" />
-
+                          {/* <div>
+                            <select className="form-select">
+                              <option>Top Review</option>
+                              <option value={1}>One</option>
+                              <option value={2}>Two</option>
+                              <option value={3}>Three</option>
+                            </select>
+                          </div> */}
                         </div>
-                        {/* text*/}
-                        <p>Product quality is good. But, weight seemed less than 1kg. Since it is being sent in open
-                          package, there is a possibility of pilferage in between. FreshCart sends the veggies and
-                          fruits through sealed plastic covers and Barcode on the weight etc. .</p>
+                    {
+                      product?.feedbacks?.items?.map((item:any) =>{
+                        const {createdAt, rating} = item;
+                        const itemCreatedAt = createdAt;
+                        const formattedDate = moment(itemCreatedAt).format('YYYY-MM-DD');
+                        const formattedTime = moment(itemCreatedAt).format('hh:mm:ss A');
+                  
+                       return (
+                        <div className="mb-10">
+                        <div className="d-flex border-bottom pb-6 mb-6">
+                          <img src={item?.buyerUser?.user?.photo ? item?.buyerUser?.user?.photo : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} className="rounded-circle avatar-lg" />
+                          <div className="ms-5">
+                            <h6 className="mb-1">
+                             {item?.buyerUser?.user?.name}
+                            </h6>
+    
+                            <p className="small"> <span className="text-muted">{formattedDate} {formattedTime}</span></p>
+    
+                            <div className=" mb-2">
+                             Rating: 
+                             <div className="star-rating">
+                                  {[...Array(rating).slice(0,5)].map((star, index) => {
+                                    index += 1;
+                                    return (
+                                        <span className="star" key={index}>  <i className="bi bi-star-fill text-warning" /> </span>
+                                    );
+                                  })}
+                                </div>
+                            </div>
+                            {/* text*/}
+                            <p>{item?.comment}</p>
+                          </div>
+                        </div>
+                        {/* <div>
+                          <a href="#" className="btn btn-outline-gray-400 text-muted">Read More Reviews</a>
+                        </div> */}
                       </div>
-                    </div>
-                    <div>
-                      <a href="#" className="btn btn-outline-gray-400 text-muted">Read More Reviews</a>
-                    </div>
+                       )
+                      })
+                    }
+                   
                   </div>
                 </div>
               </div>
-            </div>
+               ) : (
+                <div className="my-4">
+                  <div className="col-md-4">
+                  <h2>No Reviews Found</h2>
+                 </div>
+                </div>
+               )
+            }
+           
           </div>
 
           <div className="tab-pane fade" id="seller-tab-pane" role="tabpanel" aria-labelledby="seller-tab" tabIndex={0}>

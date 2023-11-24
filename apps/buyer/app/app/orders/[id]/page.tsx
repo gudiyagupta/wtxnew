@@ -44,6 +44,9 @@ export default async function Id({ params }: Props) {
   const id = params.id
   const orderData = await getOrderById(id);
 
+  console.log(orderData, "orderData");
+  
+
   return (
     <div className='container'>
       <div className="card h-100 card-lg mt-10 mb-10">
@@ -153,10 +156,13 @@ export default async function Id({ params }: Props) {
                 </thead>
                 {/* tbody */}
                 <tbody>
-                  {orderData?.items && JSON.parse(orderData?.items)?.map((item: any) => (
-                    <tr>
+                  {orderData?.items && JSON.parse(orderData?.items)?.map((item: any) => {
+                    console.log(item, "item");
+                    
+                    return (
+                      <tr>
                       <td>
-                        <a href="#" className="text-inherit">
+                        <a href={`/product/${item.id}`} className="text-inherit">
                           <div className="d-flex align-items-center">
                             <div>
                               <img src={item?.thumbnail} className="icon-shape icon-lg" />
@@ -176,7 +182,8 @@ export default async function Id({ params }: Props) {
                       <a href="#" className="btn btn-dark">Review Product</a>
                     </td> */}
                     </tr>
-                  ))}
+                    )
+                  })}
 
                   <tr>
                     <td className="border-bottom-0 pb-0" />
@@ -220,6 +227,10 @@ export default async function Id({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {/* <div className="row my-5">
+          <h2>Add Review</h2>
+         </div> */}
     </div>
   );
 }
