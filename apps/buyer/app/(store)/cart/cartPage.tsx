@@ -41,6 +41,7 @@ function CartPage() {
         updatedCartItems.splice(index, 1);
         localStorage.setItem('cartItems', JSON.stringify(updatedCartItems));
         setCartItems(updatedCartItems);
+        window.location.reload()
     };
 
 

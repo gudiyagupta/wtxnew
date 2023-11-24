@@ -460,7 +460,7 @@ const Onboarding = () => {
       </div>
 
         <div className="mb-3">
-        <label className="form-label" htmlFor="textInput">Business Name</label>
+        <label className="form-label" htmlFor="textInput">Name</label>
         <input type="text" id="textInput" className="form-control" placeholder="Enter Your Busines Name" name="name" value={values?.name} onChange={handleChange} />
         {errors?.name && (
         <p className='text-danger'>{errors?.name}</p>
@@ -507,11 +507,9 @@ const Onboarding = () => {
 
        <div className="form-check mb-3">
         <input className="form-check-input" type="checkbox" id="flexCheckDefault" name="terms" checked={values?.terms} onChange={handleChange} />
-        {errors?.terms && (
-        <p className='text-danger'>{errors?.terms}</p>
-        )}
+        
         <label className="form-check-label" htmlFor="flexCheckDefault">
-           I Agree With <a href="#">Terms & Conditions</a>
+           {errors?.terms ? <p className='text-danger'>{errors?.terms}</p> : <p> I Agree With <a href="#">Terms & Conditions</a></p>  }
         </label>
         </div>
 

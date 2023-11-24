@@ -768,7 +768,7 @@ const CheckoutPage = () => {
                                                 </div>
                                             </div>
                                             <div className="mt-5 d-flex justify-content-end">
-                                                <button type='submit' className="btn btn-dark ms-2" disabled={processLoading}> {processLoading ? 'Loading...' : 'Place Order'} </button>
+                                                <button type='submit' className="btn btn-dark ms-2" disabled={processLoading}> {processLoading ? 'Loading...' : 'Continue'} </button>
                                             </div>
                                         </form>
                                     </div>
