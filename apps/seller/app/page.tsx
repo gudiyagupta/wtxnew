@@ -22,8 +22,8 @@ export default async function Index() {
                 <p className='fs-3 m-0 mb-3'>Sell on WorldTradeX</p>
                 <h1 className='display-6'>Reach millions of B2B buyers globally</h1>
                 <div className='d-flex gap-5 pt-9'>
-                  <button className='btn btn-dark btn-radius' type='submit'>Start Selling</button>
-                  <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Find buyers now</button>
+                  <a href='/register'><button className='btn btn-dark btn-radius'>Start Selling</button></a>
+                  <a href="https://buy.worldtradex.com/" target='_blank'><button className='btn btn-outline-dark btn-radius btn-padding'>Find buyers now</button></a>
                 </div>
               </div>
               <div>
@@ -102,7 +102,7 @@ export default async function Index() {
           <ImageSlider slides={SliderData} />
         </div>
         <div className='text-center pt-8 pb-10'>
-          <button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button>
+          <a href="/success-stories"><button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button></a>
         </div>
       </div>
 
@@ -145,7 +145,7 @@ export default async function Index() {
             <span className='fs-1 text-white'>Ready to Grow Your Business?</span>
             <div className='d-flex align-items-center gap-3 pt-4'>
               <button type='button' className='btn btn-outline-white btn-radius btn-padding py-2'><span className='fs-5'>Chat with consultant</span></button>
-              <button className='btn btn-white btn-radius text-black px-7 py-2' type='submit'><span className='fs-5'>Start Selling</span></button>
+              <a href='/register'><button className='btn btn-white btn-radius text-black px-7 py-2' type='submit'><span className='fs-5'>Start Selling</span></button></a>
             </div>
           </div>
         </div>
