@@ -47,7 +47,7 @@ const PublicHeader = () => {
                         <p className='mt-3 ms-auto'>Welcome, {user?.name}</p>
                         <li className="dropdown ms-4">
                             <a
-                                href=""
+                                href="#"
                                 role="button"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"

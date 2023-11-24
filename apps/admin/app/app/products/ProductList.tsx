@@ -2,7 +2,7 @@
 import { Menu, MenuButton, MenuItem } from '@aws-amplify/ui-react';
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
-import { LIMIT, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
+import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -31,33 +31,32 @@ const ProductList = () => {
   const fetchProducts = async () => {
     let filter: any = {}
     
-    if (search) {
-      filter = { name: { matchPhrasePrefix: `${search}` } }
-    }
+    if (search) filter = { name: { matchPhrasePrefix: search}}        
+    if (selectFilter !== null && selectFilter !== undefined )  filter = { active: { eq: selectFilter } }
+    if (searchParams.get("categoryId")) filter = { productCategoryId: { eq: searchParams.get("categoryId")}}
+    if (searchParams.get("subCategoryId")) filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId")}}
 
-    if (searchParams.get("categoryId")) {
-      filter = { productCategoryId: { eq: searchParams.get("categoryId") } }
-    }
-    if (searchParams.get("subCategoryId")) {
-      filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId") } }
+    if(searchParams.get("categoryId") && searchParams.get("subCategoryId")){
+      filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId") } ,productCategoryId: { eq: searchParams.get("categoryId") }}
     }
     if (searchParams.get("categoryId") && search) {
       filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` } }
     }
-  
-   
-    if (searchParams.get("categoryId" && selectFilter !== null && selectFilter !== undefined)) {
-      filter = { productCategoryId: { eq: searchParams.get("categoryId") }, active: { eq: selectFilter } }
+    if (searchParams.get("subCategoryId") && search) {
+      filter = { productSubCategoryId: { eq: searchParams.get("subCategoryId") } ,name: { matchPhrasePrefix: `${search}` } }
     }
 
-   
-    if (selectFilter !== null && selectFilter !== undefined ) {
-      filter = { active: { eq: selectFilter } }
+    if (searchParams.get("categoryId") && ( selectFilter !== null && selectFilter !== undefined) ) {
+      filter = { productCategoryId: { eq: searchParams.get("categoryId") }, active: { eq: selectFilter } }
     }
 
     if (searchParams.get("categoryId") && search && selectFilter !== null && selectFilter !== undefined) {
       filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` },active: { eq: selectFilter } }
     }
+    if (searchParams.get("categoryId") && search && (selectFilter !== null && selectFilter !== undefined) && searchParams.get("subCategoryId")) {
+      filter = { productCategoryId: { eq: searchParams.get("categoryId") } ,name: { matchPhrasePrefix: `${search}` },active: { eq: selectFilter },productSubCategoryId: { eq: searchParams.get("subCategoryId") } }
+    }
+
 
     try {
       const res = await API.graphql<any>({
@@ -86,6 +85,24 @@ const ProductList = () => {
       toast.error("Something went wrong !")
     }
   } 
+
+  const toggleStatus = async (id: any, status: boolean , query:any ,state:any ,setState:any) => {
+    if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
+  
+    const loading = toast.loading("Loading...")
+    try {
+      await API.graphql({ query: query, variables: { input: { id, verified: !status,active : !status } } })
+      let temp = structuredClone(state)
+      const idx = temp.findIndex((item: any) => item.id === id)
+      temp[idx].active = !status
+      temp[idx].verified = !status
+      setState(temp)
+      toast.success(`Status updated.`)
+    } catch (error) {
+      console.log(error)
+      toast.error("Something went wrong !")
+    }finally{toast.dismiss(loading)}
+  }
 
   useEffect(() => {
     setIsLoading(true)
@@ -152,7 +169,7 @@ const ProductList = () => {
                               <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
                                 <div className="form-check form-switch" style={{ height: "3rem" }}>
                                   <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked={item?.active}
-                                    onChange={() => toggleStatus(item?.id, item?.active, updateProduct, products, setProducts)}
+                                    onChange={() => toggleStatus(item?.id, item?.verified, updateProduct, products, setProducts)}
                                   />
                                   <label className="form-check-label" htmlFor="flexSwitchCheckDefault" />
                                 </div>

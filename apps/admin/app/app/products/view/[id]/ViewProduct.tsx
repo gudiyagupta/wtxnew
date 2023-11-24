@@ -233,7 +233,7 @@ const ViewProduct = () => {
         description: data?.description,
         unitType: data?.unitType,
         availableQuantity: data?.stock,
-        saleType: data?.unitPrice === 0 ? "saleByBulk" : "saleByQuantity",
+        saleType: data?.tierPrice && JSON.parse(data?.tierPrice)?.length > 0 ? "saleByBulk" : "saleByQuantity",
         taxExempt: data?.taxExempt ? "yes" : "no",
         actualPrice: data?.unitPrice || 0,
         discountedPrice: data?.listPrice || 0,
@@ -384,7 +384,7 @@ const ViewProduct = () => {
           </div>
           {formData?.productImage &&
             <div className="col-lg-12 pb-3">
-              <a href={formData?.productImage } className="position-relative w-10 ">
+              <a target='_blank' href={formData?.productImage } className="position-relative w-10 ">
                 <img src={formData?.productImage} alt="Product Image" height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }}></img>
               </a>
             </div>
@@ -621,7 +621,7 @@ const ViewProduct = () => {
           <div className="col-lg-12 mt-2">
             <div className="form-group pb-3">
               <label className="form-label">Product Certificates</label>
-              <input className="form-control" type="file"accept='image/*,.pdf' name="certificates" onChange={handleChange} />
+              {/* <input className="form-control" type="file"accept='image/*,.pdf' name="certificates" onChange={handleChange} /> */}
             </div>
           </div>
           <div className="col-lg-12 pb-3 d-flex gap-1">

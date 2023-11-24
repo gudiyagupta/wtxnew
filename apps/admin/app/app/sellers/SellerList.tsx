@@ -105,7 +105,7 @@ const SellerList = () => {
                     <tbody>
                       {sellers?.length > 0 ? sellers?.map((seller: any) => (
                         <tr key={seller?.id}>
-                          <td><img src={seller?.image || "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{ objectFit: "cover", borderRadius: 7 }} /> <span className='ms-2'>{seller?.name}</span></td>
+                          <td><img src={seller?.image?.includes("jpg") ? seller?.image : "https://wtx-cdn.s3.amazonaws.com/img/profile.png"} alt='seller_img' height={40} width={40} style={{ objectFit: "cover", borderRadius: 7 }} /> <span className='ms-2'>{seller?.name}</span></td>
                           <td>{seller?.email}</td>
                           <td><StarRatings rating={seller?.rating || 0} starRatedColor='#FFCD3C' starDimension='14px' starSpacing='1px' /></td>
                           <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
