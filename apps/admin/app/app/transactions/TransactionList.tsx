@@ -30,7 +30,6 @@ const Transactions = () => {
 
       setToken(res.data.searchPayments.nextToken);
       setTokens((prev):any => [...prev!, res.data.searchPayments.nextToken]);
-
       setTransactions(res?.data?.searchPayments?.items)
       setIsLoading(false)
     } catch (error) {
@@ -85,7 +84,10 @@ return (
                         <tr key={item?.id}>
                          <td>{item?.paymentIntentId}</td>
                          <td>{item?.buyer?.name}</td>
-                         <td>{item?.amount}</td>
+                         <td>{new Intl.NumberFormat("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                          }).format(item?.amount/100)}</td>
                          <td>{moment(item?.createdAt).local().format("D-MMM-YY, HH:mm").toString()}</td>
                          <td align='center'>{item?.status}</td>
                         </tr>
