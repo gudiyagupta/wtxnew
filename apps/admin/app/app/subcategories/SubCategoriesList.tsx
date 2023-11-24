@@ -1,13 +1,11 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import { LIMIT, checkAuthStatus, handleNext, handlePrev, handleSearchCategories, selectColor, toggleStatus } from 'apps/admin/components/utils/utils';
+import TableHeader from 'apps/admin/components/table-header/TableHeader';
+import { LIMIT, checkAuthStatus, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import AsyncSelect from 'react-select/async';
-import Select from 'react-select';
-import { usePathname, useSearchParams, useRouter } from 'next/navigation';
-import TableHeader from 'apps/admin/components/table-header/TableHeader';
 
 
 const SubcategoriesList = () => {
@@ -140,7 +138,7 @@ const SubcategoriesList = () => {
                             </div>
                           </td>
                           <td align='center'>
-                            <div className="dropdown">
+                            {/* <div className="dropdown">
                               <a href="#" className="text-reset show" data-bs-toggle="dropdown" aria-expanded="true">
                                 <i className="feather-icon icon-more-vertical fs-5"></i>
                               </a>
@@ -153,6 +151,22 @@ const SubcategoriesList = () => {
                                 </li>
                                 <li>
                                   <button className="dropdown-item" onClick={() => handleDelete(item?.id,item?.products?.items)}>Delete</button>
+                                </li>
+                              </ul>
+                            </div> */}
+                            <div className="dropdown">
+                              <button className="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i className="feather-icon icon-more-vertical fs-5"></i>
+                              </button>
+                              <ul className="dropdown-menu">
+                                <li>
+                                  <a target='_blank' className="dropdown-item" href={`/app/subcategories/edit/${item?.id}`}>Edit</a>
+                                </li>
+                                <li>
+                                  <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active, updateProductSubCategory, subcategories, setSubcategories)}>Make {item?.active ? "Inactive" : "Active"}</button>
+                                </li>
+                                <li>
+                                  <button className="dropdown-item" onClick={() => handleDelete(item?.id, item?.products?.items)}>Delete</button>
                                 </li>
                               </ul>
                             </div>
