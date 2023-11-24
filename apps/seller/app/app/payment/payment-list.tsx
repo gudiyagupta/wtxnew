@@ -3,8 +3,7 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react'
 import paymentJson from '../../../data/paymentList.json'
-import { Spinner } from '@wtx/shared/ui';
-import TableHeader from 'apps/admin/components/table-header/TableHeader';
+import { Spinner, TableHeader } from '@wtx/shared/ui';
 
 const PaymentList = () => {
   const [listPayments, setListPayments] = useState<any>();

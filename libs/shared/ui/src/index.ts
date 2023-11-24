@@ -7,4 +7,5 @@ export * from './lib/privacyPolicy/privacyPolacy';
 export * from './lib/shared-ui';
 export * from './lib/spinner/spinner';
 export * from './lib/swiperCarousel/swiperCarousel';
-export * from './lib/chart/chart'
+export * from './lib/chart/chart';
+export * from './lib/table-header/TableHeader'
