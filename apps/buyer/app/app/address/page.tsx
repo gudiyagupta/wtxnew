@@ -53,6 +53,9 @@ const page = () => {
     default: false
   })
 
+  console.log(buyerData, "buyerData");
+  
+
   function generateRandomAlphanumeric() {
     let alphanumeric = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
     let randomValue = '';
@@ -201,6 +204,7 @@ const page = () => {
     }
   }
 
+  
   return (
     <Spinner show={spinner}>
       <div className="container">
@@ -258,8 +262,10 @@ const page = () => {
                 </Modal>
               </div>
               <div className="row">
-                {buyerData?.map((item: any, index: number) => (
-                  <div className="col-lg-5 col-xxl-4 col-12 mb-4">
+                {buyerData?.map((item: any, index: number) => {
+                  console.log(item, "item");
+                  return(
+                    <div className="col-lg-5 col-xxl-4 col-12 mb-4">
                     <div className="card">
                       <div className="card-body p-6">
                         <div className="form-check mb-4">
@@ -268,7 +274,12 @@ const page = () => {
                             {item?.businessName}
                           </label>
                         </div>
-                        <p className="mb-6">{item?.address1}, {item?.address2}, {item?.city}, {item?.state}, {item?.country} - {item?.zipcode}</p>
+                        <p className="mb-6">{item?.address_line1}</p>
+                        <p>{item?.address_line2}</p>
+                        <p>City: {item?.city}</p>
+                        <p>State: {item?.state}</p>
+                        <p>Country: {item?.country}</p>
+                        <p>Zipcode: {item?.postal_code}</p>
                         <div className="mt-4">
                           <a className="text-inherit cursor-pointer" onClick={() => onEdit(index)}>Edit </a>
                           <a className="text-danger ms-3 cursor-pointer" onClick={() => onDelete(item?.id)}>Delete
@@ -277,7 +288,10 @@ const page = () => {
                       </div>
                     </div>
                   </div>
-                ))}
+                  )
+                }
+                  
+                )}
               </div>
             </div>
           </div>

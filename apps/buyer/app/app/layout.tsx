@@ -23,7 +23,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
             <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/orders' ? 'active' : ''} cursor-pointer`} href='/app/orders'>
-                  <i className="feather-icon icon-bell me-2"></i> My Orders
+                  <i className="feather-icon icon-book me-2"></i> My Orders
                 </a>
               </li>
               <li className="nav-item">
@@ -53,7 +53,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               </li>
               <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/transactions' ? 'active' : ''} cursor-pointer`} href='/app/transactions'>
-                  <i className="feather-icon icon-bell me-2"></i>Transactions
+                  <i className="feather-icon icon-layers me-2"></i>Transactions
                 </a>
               </li>
               <li className="nav-item">
