@@ -46,10 +46,7 @@ interface OrderItem {
 const SuccessClient = () => {
 
   const [clientSecret, setClientSecret] = useState("")
-  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
-
-  console.log(orderItems, "orderItems");
-  
+  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);  
 
   useEffect(() => {
     setClientSecret(JSON.parse(window.localStorage.getItem("clientSecret") || "")?.split('_secret')[0])
