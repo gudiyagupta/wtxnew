@@ -113,7 +113,7 @@ function OrderList(props: OrdersProps) {
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: { limit, from, filter: filter }
+        variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
       })      
       res.data?.searchOrders?.items.forEach((item) => {
         if (item?.orderDate) {

@@ -130,7 +130,7 @@ const ProductList = () => {
         try {
             const response = await API.graphql<any>({
                 query: searchProducts,
-                variables: { limit, from, filter: filter }
+                variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
             });
             response.data?.searchProducts?.items.forEach((item: any) => {
                 if (item?.createdAt) {
