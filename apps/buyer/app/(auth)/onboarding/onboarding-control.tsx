@@ -194,6 +194,62 @@ const createBuyerUser = /* GraphQL */ `mutation CreateBuyerUser(
     }
   }
   `
+
+  const getCart = /* GraphQL */ `query GetCart($id: ID!) {
+    getCart(id: $id) {
+        id
+        __typename
+    }
+    }
+    `
+
+    const createCart = /* GraphQL */ `mutation CreateCart(
+      $input: CreateCartInput!
+      $condition: ModelCartConditionInput
+      ) {
+      createCart(input: $input, condition: $condition) {
+          id
+          buyer {
+          id
+          buyerType
+          name
+          profile
+          image
+          taxId
+          active
+          verified
+          phone
+          email
+          website
+          address
+          attributes
+          images
+          documents
+          categories
+          rating
+          age
+          gender
+          createdAt
+          updatedAt
+          buyerCartId
+          __typename
+          }
+          items
+          subTotal
+          taxTotal
+          deliveryTotal
+          total
+          pickupAddress
+          billingAddress
+          deliveryAddress
+          lock
+          createdAt
+          updatedAt
+          cartBuyerId
+          __typename
+      }
+      }
+      `
 interface Category {
 id: string;
 name: string;
@@ -279,7 +335,6 @@ const Onboarding = () => {
         
         e.preventDefault();
 
-        // setLoading(true)
 
         let formErrors: any = {};
 
@@ -313,7 +368,9 @@ const Onboarding = () => {
                  name,
                  phone,
                  categories: selectedCategories,
-            }            
+            }          
+            
+            setLoading(true)
             
            const response = await API.graphql<GraphQLQuery<any>>({
                 query: createBuyer,
@@ -337,19 +394,30 @@ const Onboarding = () => {
                 role: 'OWNER'
               }
 
+            //  create cart 
+            const data = {
+              cartBuyerId: resData?.id,
+              id: resData?.id
+             };
+
+            await API.graphql<GraphQLQuery<any>>({
+              query: createCart,
+              variables: { input: data }
+            });
+
               await API.graphql<GraphQLQuery<any>>({
                 query: createBuyerUser,
                 variables: { input: buyerUserValues }
               });
 
-              // setLoading(false)
+              setLoading(false)
               setvalues(initialState);
               setSelectedCategories([]);
               toast.success("Profile Created Successfully")
               window.location.href = "/"
-              // setLoading(false)
+              setLoading(false)
         } else {
-            //  setLoading(false)
+             setLoading(false)
             console.log('Errors in form:', formErrors);
         }
       };
@@ -400,7 +468,7 @@ const Onboarding = () => {
         </div>
 
         <div className='my-1 text-dark mb-3'>
-          <label>Business Phone</label>
+          <label>Phone Number</label>
           <div className='input-group'>
               <PhoneInput
               inputStyle={{width: '100%'}}

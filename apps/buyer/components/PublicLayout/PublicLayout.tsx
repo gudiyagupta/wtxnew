@@ -1,7 +1,7 @@
 'use client';
 
 // import store from 'libs/helper/src/lib/store';
-import { Provider } from 'react-redux';
+// import { Provider } from 'react-redux';
 import Footer from '../footer/footer';
 import Header from '../header/header';
 

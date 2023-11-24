@@ -320,9 +320,6 @@ const CheckoutPage = () => {
     const [show, setShow] = useState(false);
     const [user, setUser] = useState<any>(null);
     const [edit, setEdit] = useState<any>({})
-
-    console.log(buyerUserId, "buyerUserId");
-    console.log(user, "user");
     
 
     useEffect(() => {
@@ -521,7 +518,7 @@ const CheckoutPage = () => {
         if (buyerUserId) {
             getCartItemsList();
         }
-    }, [])
+    }, [buyerUserId])
 
     const getCartItemsList = async () => {
         try {
@@ -535,11 +532,11 @@ const CheckoutPage = () => {
         }
     }
 
-    // processcart 
+    // processcart
     const ProcessCartCheckout = async () => {
         setProcessLoading(true)
         try {
-            const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub }));
+            const response = await API.graphql<any>(graphqlOperation(processCart, { id: buyerUserId, userId: user?.sub, note:"test" }));
             const stripeResponse = JSON.parse(response?.data?.processCart);
             localStorage.setItem("clientSecret", JSON.stringify(stripeResponse?.body?.clientSecret))
             setStripeSecret(stripeResponse?.body);
@@ -578,12 +575,12 @@ const CheckoutPage = () => {
                     id: buyerUserId
                 };
 
-                const cartOperation = buyerCartItemsId && buyerCartItemsId === buyerUserId
-                    ? createCart
-                    : updateCart;
+                // const cartOperation = buyerCartItemsId && buyerCartItemsId === buyerUserId
+                //     ? createCart
+                //     : updateCart;
 
                 await API.graphql<any>({
-                    query: cartOperation,
+                    query: updateCart,
                     variables: { input: data }
                 });
                 await ProcessCartCheckout();
