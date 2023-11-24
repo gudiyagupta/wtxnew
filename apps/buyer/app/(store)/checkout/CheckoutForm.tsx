@@ -92,8 +92,10 @@ const CheckoutForm: FunctionComponent<CheckoutFormProps> = ({ buyerUserId }) => 
             <PaymentElement 
             onChange={handleStripeDetailsChange} 
             />
-            <button className='btn btn-dark text-white mt-4' style={{ width: 'fit-content' }}  
-            disabled={!stripeDetailsAvailable}>Submit</button>
+           <div className="mx-auto">
+           <button className='btn btn-dark text-white mt-4 text-center' style={{ width: 'fit-content' }}  
+            disabled={!stripeDetailsAvailable}>Place Order</button>
+           </div>
           </form>
         </div>
       </div>
