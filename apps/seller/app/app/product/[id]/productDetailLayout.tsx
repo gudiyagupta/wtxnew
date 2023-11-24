@@ -123,7 +123,7 @@ const ProductDetailLayout = () => {
     return (
         <>
             <div className='pt-3'>
-                <AdminPageHeader name={"Product Details"} />
+                <AdminPageHeader name={"Product Details"} buttonName='Back' link='/app/product' />
             </div>
             <Spinner show={isLoading}>
                 <div className='d-lg-flex px-3 pb-3'>

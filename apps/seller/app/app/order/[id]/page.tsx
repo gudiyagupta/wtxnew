@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
-import orderStatusData from '../../../../data/order_status.json';
 import shipment from '../../../../data/shipment.json';
-
 import { useParams } from 'next/navigation';
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
@@ -114,6 +112,7 @@ const updateOrder = /* GraphQL */ `mutation UpdateOrder(
 `;
 
 export default function OrderDetails({ params }: any) {
+  const orderStatusData = require('../../../../data/order_status.json')
   const { id } = useParams()
   const [orderItems, setOrderItems] = useState([])
   const [orderCharges, setOrderCharges] = useState({
@@ -188,6 +187,9 @@ export default function OrderDetails({ params }: any) {
     <>
       <div>
         <Toaster />
+        <div className='text-end py-5'>
+          <button className='btn btn-dark' onClick={() => window.location.href = '/app/order'}>Back</button>
+        </div>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
@@ -211,7 +213,7 @@ export default function OrderDetails({ params }: any) {
                         {orderDetails?.orderStatus !== "OPEN" && (
                           <Select
                             placeholder="Change Order Status"
-                            options={[{ label: "IN_TRANSIT", value: "IN_TRANSIT" }, { label: "DELIVERED", value: "DELIVERED" }, { label: "RETURNED", value: "RETURNED" }, { label: "CANCELLED", value: "CANCELLED" }]}
+                            options={orderStatusData?.filter ? orderStatusData?.filter : []}
                             defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
                             onChange={(e) => updateOrderStatus(e?.value!)}
                           />
@@ -361,7 +363,7 @@ export default function OrderDetails({ params }: any) {
               </div>
             </div>
           </div>
-        </div>
+          d</div>
       </div>
       <Modal centered size='sm' show={show} onHide={() => setShow(false)}>
         <form onSubmit={(e) => {
