@@ -168,7 +168,7 @@ const ProductList = () => {
                               <td className='d-flex justify-content-center align-items-center' onClick={(e) => e.stopPropagation()}>
                                 <div className="form-check form-switch" style={{ height: "3rem" }}>
                                   <input className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked={item?.active}
-                                    onChange={() => toggleStatus(item?.id, item?.active, updateProduct, products, setProducts)}
+                                    onChange={() => toggleStatus(item?.id, item?.verified, updateProduct, products, setProducts)}
                                   />
                                   <label className="form-check-label" htmlFor="flexSwitchCheckDefault" />
                                 </div>
