@@ -9,6 +9,8 @@ function CartPage() {
     const [user, setUser] = useState<any>(null);
     const [spinner, showSpinner] = useState<boolean>(false)
     const [cartItems, setCartItems] = useState<any[]>([]);
+    console.log(cartItems, "cartItems");
+    
 
     useEffect(() => {
         const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
@@ -116,6 +118,7 @@ function CartPage() {
                                                                     </svg>
                                                                 </span>
                                                                     <span className="text-muted" onClick={() => handleRemove(index)}>Remove</span>
+                                                                    <p className='small text-muted mt-3'>Stock: <b className="text-muted mt-3">{cart?.stock}</b></p>
                                                                 </p>
                                                                 </div>
                                                             </div>
