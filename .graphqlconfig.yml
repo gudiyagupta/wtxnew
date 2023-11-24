@@ -5,7 +5,6 @@ projects:
       - src/graphql/**/*.ts
     excludes:
       - ./amplify/**
-      - src/API.ts
     extensions:
       amplify:
         codeGenTarget: typescript
@@ -14,6 +13,3 @@ projects:
         region: us-east-1
         apiId: null
         maxDepth: 2
-extensions:
-  amplify:
-    version: 3
