@@ -1,4 +1,5 @@
 "use client"
+import { Menu, MenuButton, MenuItem } from '@aws-amplify/ui-react';
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { LIMIT, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
@@ -157,19 +158,13 @@ const ProductList = () => {
                                 </div>
                               </td>
                               <td align='center' onClick={(e) => e.stopPropagation()}>
-                                <div className="dropdown">
-                                  <a href="#" className="text-reset show" data-bs-toggle="dropdown" aria-expanded="true">
+                                <Menu trigger={
+                                  <MenuButton variation="link" size="small" width="40%">
                                     <i className="feather-icon icon-more-vertical fs-5"></i>
-                                  </a>
-                                  <ul className="dropdown-menu">
-                                    <li>
-                                      <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active, updateProduct, products, setProducts)}>Make {item?.active ? "Inactive" : "Active"}</button>
-                                    </li>
-                                    <li>
-                                      <button className="dropdown-item" onClick={() => window.location.href = `/app/products/view/${item?.id}`}>View Product</button>
-                                    </li>
-                                  </ul>
-                                </div>
+                                  </MenuButton>}>
+                                <MenuItem backgroundColor={"#fbfbfb"}><button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active, updateProduct, products, setProducts)}>Make {item?.active ? "Inactive" : "Active"}</button></MenuItem>
+                                <MenuItem backgroundColor={"#fbfbfb"}> <button className="dropdown-item" onClick={() => window.location.href = `/app/products/view/${item?.id}`}>View Product</button></MenuItem>
+                              </Menu>
                               </td>
                             </>
                           )}
