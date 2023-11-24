@@ -2,7 +2,7 @@
 import { Menu, MenuButton, MenuItem } from '@aws-amplify/ui-react';
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
-import { LIMIT, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
+import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -85,6 +85,23 @@ const ProductList = () => {
       toast.error("Something went wrong !")
     }
   } 
+
+  const toggleStatus = async (id: any, status: boolean , query:any ,state:any ,setState:any) => {
+    if(checkAuthStatus() === false) return toast.error("User doesn't have access !")
+  
+    const loading = toast.loading("Loading...")
+    try {
+      await API.graphql({ query: query, variables: { input: { id, verified: !status,active : !status } } })
+      let temp = structuredClone(state)
+      const idx = temp.findIndex((item: any) => item.id === id)
+      temp[idx].active = !status
+      setState(temp)
+      toast.success(`Status updated.`)
+    } catch (error) {
+      console.log(error)
+      toast.error("Something went wrong !")
+    }finally{toast.dismiss(loading)}
+  }
 
   useEffect(() => {
     setIsLoading(true)
