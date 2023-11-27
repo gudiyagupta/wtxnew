@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/product_list.json';
 import moment from 'moment';
 import { TableHeader } from '@wtx/shared/ui';
+import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
+import { AdminPageHeader } from "@wtx/shared/ui";
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -75,12 +77,12 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
   `
 
 const ProductList = () => {
-    const [currentSellerId, setCurrentSellerId] = useState(null)
+    const [currentSeller, setcurrentSeller] = useState<any>(null)
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
-            let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-            setCurrentSellerId(currentSellerId.sellerId)
+            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            setcurrentSeller(currentSeller)
         } else {
             console.log("not avaialable");
         }
@@ -99,17 +101,17 @@ const ProductList = () => {
 
 
     useEffect(() => {
-        if (currentSellerId) {
+        if (currentSeller) {
             fetchListProducts()
         }
-    }, [from, searchParam, currentSellerId, selectFilter])
+    }, [from, searchParam, currentSeller, selectFilter])
 
     const fetchListProducts = async () => {
         setIsLoading(true)
-        let filter: any = { sellerId: { eq: currentSellerId } };
+        let filter: any = { sellerId: { eq: currentSeller?.sellerId } };
 
         if (searchParam) {
-            filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSellerId } }
+            filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSeller?.sellerId } }
         }
         if (selectFilter) {
             let status: any = productListData?.data.filter((data: any) => {
@@ -117,13 +119,13 @@ const ProductList = () => {
                 return returnData
             })
             if (searchParam) {
-                filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSellerId } }
+                filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
             }
             if (searchParam !== 'all' && searchParam) {
-                filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSellerId } }
+                filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
             }
             if (searchParam !== 'all' && !searchParam) {
-                filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSellerId } }
+                filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSeller?.sellerId } }
             }
 
         }
@@ -147,10 +149,10 @@ const ProductList = () => {
     }
 
     useEffect(() => {
-        if (currentSellerId) {
+        if (currentSeller) {
             getData(null)
         }
-    }, [currentSellerId])
+    }, [currentSeller])
 
     const getData = async (nextToken: string | null = null) => {
         let count = 0;
@@ -165,7 +167,7 @@ const ProductList = () => {
     const numberOfOrders = async (token: string | null) => {
         const res = await API.graphql<any>({
             query: searchProducts,
-            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } } }
+            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
         })
         return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
     }
@@ -185,10 +187,11 @@ const ProductList = () => {
     }
     return (
         <>
+            <AdminPageHeader name='Products' buttonName={(currentSeller?.seller?.verified && currentSeller?.seller?.active) ? 'Create Product' : ''} link="/app/product/create" />
             <div className="row ">
                 <div className="col-xl-12 col-12 mb-5">
                     <div className="card h-100 card-lg">
-                        <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+                        <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e: any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
 
                         {isLoading ?
                             (
@@ -210,7 +213,7 @@ const ProductList = () => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {
+                                                {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                                                     productList.length !== 0 ? (
                                                         productList.map((product: any) => {
                                                             return (
@@ -231,14 +234,17 @@ const ProductList = () => {
                                                         })
                                                     ) : (
                                                         <tr className='text-center py-3'>
-                                                            <td colSpan={8}>
+                                                            <td colSpan={9}>
                                                                 <h3 className='m-0 text-muted py-4'>
                                                                     <i className="fa fa-warning me-2" />
                                                                     No Products Available
                                                                 </h3>
                                                             </td>
                                                         </tr>
-                                                    )
+                                                    ) :
+                                                    <td colSpan={9}>
+                                                        <VerifySeller />
+                                                    </td>
                                                 }
                                             </tbody>
                                         </table>

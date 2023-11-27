@@ -10,9 +10,10 @@ import moment from "moment";
 import { Spinner } from "@wtx/shared/ui";
 import Star from "apps/admin/components/star/star";
 import feesbackStatus from "../../../data/feedback.json"
+import VerifySeller from "apps/seller/components/verify-seller/verify-seller";
 
 const ReviewList = () => {
-    const [currentSellerId, setCurrentSellerId] = useState(null)
+    const [currentSeller, setcurrentSeller] = useState<any>(null)
     const [modal, showModal] = useState<boolean>(false)
     const [totalReviews, setTotalReviews] = useState<number>(0)
     const [count, setCount] = useState<number>()
@@ -27,25 +28,25 @@ const ReviewList = () => {
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
-            let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-            setCurrentSellerId(currentSellerId.sellerId)
+            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            setcurrentSeller(currentSeller)
         } else {
             console.log("not avaialable");
         }
     }, []);
 
     useEffect(() => {
-        if (currentSellerId) {
+        if (currentSeller) {
             fetchReviews()
         }
-    }, [from, selectFilter, searchParam, currentSellerId])
+    }, [from, selectFilter, searchParam, currentSeller])
 
 
     useEffect(() => {
-        if (currentSellerId) {
+        if (currentSeller) {
             getData()
         }
-    }, [currentSellerId])
+    }, [currentSeller])
 
     const getData = async (nextToken: string | null = null) => {
         let count = 0;
@@ -61,28 +62,28 @@ const ReviewList = () => {
     const numberOfOrders = async (token: string | null) => {
         const res = await API.graphql<GraphQLQuery<any>>({
             query: customSearchProducts,
-            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } }, sort: { direction: 'desc', field: 'createdAt' }, }
+            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } }, sort: { direction: 'desc', field: 'createdAt' }, }
         })
         return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
     }
 
     const fetchReviews = async () => {
-        if (currentSellerId) {
+        if (currentSeller) {
             showSpinner(true);
-            let filter: any = { sellerId: { eq: currentSellerId } }
+            let filter: any = { sellerId: { eq: currentSeller?.sellerId } }
             if (selectFilter) {
                 let status: any = feesbackStatus?.data.filter((data: any) => {
                     let returnData = data?.search_value === selectFilter && data
                     return returnData
                 })
                 if (searchParam) {
-                    filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSellerId } }
+                    filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
                 }
                 if (searchParam !== 'all' && searchParam) {
-                    filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSellerId } }
+                    filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
                 }
                 if (searchParam !== 'all' && !searchParam) {
-                    filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSellerId } }
+                    filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSeller?.sellerId } }
                 }
             }
             try {
@@ -151,7 +152,7 @@ const ReviewList = () => {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {
+                                                    {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                                                         feedback?.length > 0 ? feedback?.map((data: any, index: number) => (
                                                             <tr key={index} className="cursor-pointer">
                                                                 <td><img src={data?.image ? data?.image : ''} className="icon-shape icon-md" /></td>
@@ -180,7 +181,10 @@ const ReviewList = () => {
                                                                         No Reviews found
                                                                     </h3>
                                                                 </td>
-                                                            </tr>
+                                                            </tr> :
+                                                        <td colSpan={9}>
+                                                            <VerifySeller />
+                                                        </td>
                                                     }
                                                 </tbody>
                                             </table>

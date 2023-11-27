@@ -109,6 +109,12 @@ export function PublicHeader() {
                           </li>
                       ))
                     }
+                    {
+                      loggedIn &&
+                      <li className='nav-item dropdown w-100 w-lg-auto'>
+                          <a className='nav-link dropdown-item cursor-pointer text-dark' href='/sso'>Dashboard</a>
+                      </li>
+                    }
                   </ul>
                 </div>
               </div>

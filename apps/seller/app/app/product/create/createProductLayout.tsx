@@ -184,8 +184,9 @@ const CreateProductLayout = () => {
           input: input
         }
       })
-
-      window.location.href = "/app/product"
+      setTimeout(()=>{
+        window.location.href = "/app/product"
+      },2000)
       toast.success(`Product ${id ? "updated" : "added"} successfully.`)
 
     } catch (error) {

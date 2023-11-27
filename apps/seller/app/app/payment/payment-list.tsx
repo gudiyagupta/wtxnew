@@ -4,8 +4,10 @@ import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react'
 import paymentJson from '../../../data/paymentList.json'
 import { Spinner, TableHeader } from '@wtx/shared/ui';
+import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 
 const PaymentList = () => {
+  const [currentSeller, setCurrentSeller] = useState<any>()
   const [listPayments, setListPayments] = useState<any>();
   const [from, setFrom] = useState(0);
   const [limit, setLimit] = useState(10);
@@ -16,6 +18,8 @@ const PaymentList = () => {
 
   useEffect(() => {
     getData(null)
+    let temp = (JSON.parse(localStorage?.getItem('seller') || ''))
+    setCurrentSeller(temp)
   }, [])
 
   useEffect(() => {
@@ -98,7 +102,7 @@ const PaymentList = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {
+                    {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                       listPayments?.length !== 0 ? (
                         listPayments?.map((paymnet: any) => {
                           return (
@@ -117,11 +121,14 @@ const PaymentList = () => {
                           <td colSpan={8}>
                             <h3 className='m-0 text-muted py-4'>
                               <i className="fa fa-warning me-2" />
-                                No Payments Available 
+                              No Payments Available
                             </h3>
                           </td>
                         </tr>
-                      )
+                      ) :
+                      <td colSpan={7}>
+                        <VerifySeller />
+                      </td>
                     }
                   </tbody>
                 </Spinner>
@@ -129,7 +136,7 @@ const PaymentList = () => {
             </div>
           </div>
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {count !== 0 && <>
+            {count !== 0 && currentSeller?.seller?.verified && currentSeller?.seller?.active && <>
               <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
               <nav className="mt-2 mt-md-0">
                 <ul className="pagination mb-0 ">
