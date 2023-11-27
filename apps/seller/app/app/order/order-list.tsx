@@ -7,6 +7,7 @@ import moment from 'moment';
 import { useEffect, useState } from "react";
 import orderStatusData from '../../../data/order_status.json';
 import { TableHeader } from '@wtx/shared/ui';
+import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -67,12 +68,12 @@ interface OrdersProps { }
 
 function OrderList(props: OrdersProps) {
 
-  const [currentSellerId, setCurrentSellerId] = useState(null)
+  const [currentSeller, setcurrentSeller] = useState<any>(null)
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.localStorage) {
-      let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-      setCurrentSellerId(currentSellerId.sellerId)
+      let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+      setcurrentSeller(currentSeller)
     } else {
       console.log("not avaialable");
     }
@@ -89,10 +90,10 @@ function OrderList(props: OrdersProps) {
 
 
   useEffect(() => {
-    if (currentSellerId) {
+    if (currentSeller) {
       fetchOrders()
     }
-  }, [from, searchParam, selectFilter, currentSellerId]);
+  }, [from, searchParam, selectFilter, currentSeller]);
 
   const fetchOrders = async () => {
     setIsLoading(true);
@@ -104,9 +105,9 @@ function OrderList(props: OrdersProps) {
       })
 
       if (selectFilter === 'all') {
-        filter = { code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSellerId } }
+        filter = { code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSeller?.sellerId } }
       } else {
-        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSellerId } }
+        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSeller?.sellerId } }
       }
     }
 
@@ -131,10 +132,10 @@ function OrderList(props: OrdersProps) {
 
   // 34 entries count
   useEffect(() => {
-    if (currentSellerId) {
+    if (currentSeller?.sellerId) {
       getData(null)
     }
-  }, [currentSellerId])
+  }, [currentSeller])
 
   const getData = async (nextToken: string | null = null) => {
     let count = 0;
@@ -149,7 +150,7 @@ function OrderList(props: OrdersProps) {
   const numberOfOrders = async (token: string | null) => {
     const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
       query: searchOrders,
-      variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } } }
+      variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
     })
     return { count: res?.data?.searchOrders?.items?.length, nextToken: res?.data?.searchOrders?.nextToken };
   }
@@ -193,9 +194,12 @@ function OrderList(props: OrdersProps) {
                         </th>))}
                     </tr>
                   </thead>
+                  <>
+                    {console.log(currentSeller?.seller,'hello current seller')}
+                  </>
                   <tbody>
-                    {
-                      orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
+                    {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
+                     ( orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
                         <tr key={order.code} onClick={() => window.location.href = `/app/order/${order?.id}`} style={{ cursor: "pointer" }}>
                           <td><a href={`/app/order/${order?.id}`} className="text-reset">{order.code}</a></td>
                           <td>{order.buyer?.name}</td>
@@ -216,7 +220,10 @@ function OrderList(props: OrdersProps) {
                               No Orders Available
                             </h3>
                           </td>
-                        </tr>
+                        </tr>) :
+                        <td colSpan={7}>
+                          <VerifySeller/>
+                        </td>
                     }
                   </tbody>
                 </table>

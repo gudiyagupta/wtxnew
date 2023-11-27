@@ -3,28 +3,29 @@ import { API, GraphQLQuery } from '@aws-amplify/api';
 import { useEffect, useState } from 'react'
 import { Spinner } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
+import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 
 const DashboardControl = () => {
-    const [currentSellerId, setCurrentSellerId] = useState<any>()
+    const [currentSeller, setCurrentSeller] = useState<any>()
     const [ordersData, setOrdersData] = useState<any>([])
     const [chatObject, setChatObject] = useState<any>()
     const [totalOrders, setTotalOrders] = useState(0)
     const [spinner, showSpinner] = useState<boolean>(true)
 
     useEffect(() => {
-        let temp = (JSON.parse(localStorage?.getItem('seller') || '')?.sellerId)
-        setCurrentSellerId(temp)
+        let temp = (JSON.parse(localStorage?.getItem('seller') || ''))
+        setCurrentSeller(temp)
     }, [])
 
     useEffect(() => {
-        if (currentSellerId) {
+        if (currentSeller?.sellerId) {
             const fetchData = async () => {
                 await getData();
             };
 
             fetchData();
         }
-    }, [currentSellerId]);
+    }, [currentSeller]);
 
     useEffect(() => {
         if (ordersData?.length > 0) {
@@ -50,7 +51,7 @@ const DashboardControl = () => {
         try {
             const res = await API.graphql<GraphQLQuery<any>>({
                 query: searchOrders,
-                variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSellerId } } }
+                variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
             })
             return { data: res?.data?.searchOrders?.items, nextToken: res?.data?.searchOrders?.nextToken, total: res?.data?.searchOrders?.items?.length };
         } catch (err) {
@@ -88,14 +89,18 @@ const DashboardControl = () => {
 
     return (
         <section>
-            <div className='card bg-light border-0 rounded-4' style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg)', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
+            <div className='card bg-light border-0 rounded-top' style={{ backgroundImage: 'url(https://freshcart.codescandy.com/assets/images/slider/slider-image-1.jpg)', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', backgroundPosition: 'right' }}>
                 <div className='card-body p-lg-12'>
                     <h1>Welcome back!</h1>
                 </div>
             </div>
-            <div className='py-3'>
+            <div className=''>
                 <Spinner show={spinner}>
-                    <div className='col-xl-6'>
+                    {
+                        (!currentSeller?.seller?.verified || !currentSeller?.seller?.active) &&
+                        <VerifySeller />
+                    }
+                    <div className='col-xl-6 py-3'>
                         <div className='card'>
                             <div className='card-header'>
                                 <h4 className='card-header-title py-2 m-0'>{totalOrders > 0 ? `Total Orders ${totalOrders}` : 'No Orders'}</h4>

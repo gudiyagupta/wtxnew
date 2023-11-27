@@ -174,6 +174,8 @@ const sellerUsersByUserId = /* GraphQL */ `
           phone
           profile
           rating
+          verified
+          active
         }
         user {
           email
