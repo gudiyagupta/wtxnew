@@ -11,48 +11,73 @@ const TransactionList = () => {
 
     const [buyerid, setBuyerId] = useState(null)
     const [listTransactions, setListTransactions] = useState([])
-  
+    const [selectFilter, setSelectFilter] = useState<any>('ALL');
+    const [loading, setLoading] = useState(false)
+
     useEffect(() => {
       const buyerUser = JSON.parse(window.localStorage.getItem("buyer") || '')
       setBuyerId(buyerUser?.buyerId)
-    }, [buyerid])
+    }, [buyerid, selectFilter])
     
     useEffect(() =>{
       if(buyerid){
         getTransaction()
       }
-    }, [buyerid])
+    }, [buyerid, selectFilter])
     
     const getTransaction = async () =>{
+        setLoading(true)
         try {
+            let filter: any = {};
+            if (selectFilter !== 'ALL') {
+                filter = { ...filter, status: { eq: selectFilter } };
+              }  
             const response = await API.graphql<GraphQLQuery<any>>({
               query: paymentsByBuyerId,
-              variables: { buyerId: buyerid }
+              variables: { 
+                buyerId: buyerid, 
+                filter: filter 
+            }
             });
+            setLoading(false)
             setListTransactions(response?.data?.paymentsByBuyerId?.items);
         } catch (error) {
           console.log(error);
         }
     }
   
-    if(listTransactions.length === 0){
-      return <h2>No Transactions Found</h2>
-    }
-  
-    
 
   return (
-   <table className="table table-bordered">
+   <>
+   <div className="row mb-5">
+    <div className="col-6">
+        <h2>List Transactions</h2>
+    </div>
+   <div className="col-6">
+            <select className="form-select w-50 ms-auto" value={selectFilter} defaultValue="" onChange={(e)=> setSelectFilter(e.target.value)}>
+              <option selected>ALL</option>
+              <option value="INITIATED">INITIATED</option>
+              <option value="PENDING">PENDING</option>
+              <option value="PROCESSING">PROCESSING</option>
+              <option value="REFUND_PROCESSING">REFUND_PROCESSING</option>
+              <option value="REFUNDED">REFUNDED</option>
+              <option value="SUCCEEDED">SUCCEEDED</option>
+              <option value="FAILED">FAILED</option>
+            </select>
+          </div>
+   </div>
+  
+   {loading ? <h2>Loading...</h2> :  <table className="table table-bordered">
       <thead>
         <tr>
-          <th scope="col"># Id</th>
-          <th scope="col">currency</th>
-          <th scope="col">amount</th>
-          <th scope="col">status</th>
-          <th scope="col">createdAt</th>
+          <th scope="col">#Id</th>
+          <th scope="col">Currency</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Status</th>
+          <th scope="col">CreatedAt</th>
         </tr>
       </thead>
-      <tbody>
+      {listTransactions.length !== 0 ? <tbody>
         {
           listTransactions?.map((listTransaction:any) => {
             return (
@@ -69,8 +94,12 @@ const TransactionList = () => {
           })
         }
         
-      </tbody>
-    </table>
+      </tbody> : <>
+      <h2 className='mt-4'>No Transactions</h2>
+      </>}
+    </table> }
+
+   </>
   )
 }
 

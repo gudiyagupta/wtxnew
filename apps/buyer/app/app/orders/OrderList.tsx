@@ -94,7 +94,6 @@ function OrderList() {
 const [orders, setOrders] = useState<any[]>([])
 const [spinner, setSpinner] = useState(false)
 const [selectFilter, setSelectFilter] = useState<any>('ALL');
-console.log(selectFilter, "selectFilter");
 
   useEffect(() => {
     setSpinner(true)
@@ -166,9 +165,7 @@ console.log(selectFilter, "selectFilter");
           </div>
         </div>
         <div className="table-responsive-xxl border-0">
-          {/* Table */}
           <table className="table mb-0 text-nowrap table-centered ">
-            {/* Table Head */}
             <thead className="bg-light">
               <tr>
                 <th>Order Id</th>
@@ -177,11 +174,9 @@ console.log(selectFilter, "selectFilter");
                 <th>Status</th>
                 <th>Amount</th>
                 <th>View</th>
-                {/* <th /> */}
               </tr>
             </thead>
             <tbody>
-              {/* Table body */}
               {orders?.length ? orders?.map((item: any, index) => {                
                 return (
                   <tr key={index}>
