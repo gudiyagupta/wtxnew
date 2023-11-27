@@ -115,7 +115,6 @@ async function getProductById(id: string) {
   })
   
   const product = response.data.getProduct;
-  // console.log(product, "product test");
   product.tierPrice = JSON.parse(product?.tierPrice)
   product.attributes = JSON.parse(product?.attributes)
   product.documents = JSON.parse(product?.documents)
@@ -124,8 +123,6 @@ async function getProductById(id: string) {
 
   return product;
 }
-
-
 
 type Props = {
   params: { id: string }
@@ -140,13 +137,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-
 export default async function Id({ params }: Props) {
   const id = params.id
   const product = await getProductById(id);  
     
-  // console.log(product?.feedbacks, "product");
-
   return (
     <>
       <div className="container">

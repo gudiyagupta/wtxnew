@@ -93,6 +93,7 @@ const searchOrders = /* GraphQL */ `query SearchOrders(
 function OrderList() {
 const [orders, setOrders] = useState<any[]>([])
 const [spinner, setSpinner] = useState(false)
+const [selectFilter, setSelectFilter] = useState<any>('ALL');
 
   useEffect(() => {
     setSpinner(true)
@@ -107,10 +108,12 @@ const [spinner, setSpinner] = useState(false)
               }
             })
   
-    
             if(res?.data?.buyerUsersByUserId?.items[0].buyerId){
               let sort = { field: 'createdAt', direction: 'desc' }
-              const filter = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
+              let filter: any = { buyerId: { eq: res?.data?.buyerUsersByUserId?.items[0].buyerId} };
+              if (selectFilter !== 'ALL') {
+                filter = { ...filter, orderStatus: { eq: selectFilter } };
+              }  
               const orders = await API.graphql<GraphQLQuery<fetchOrdersProps>>({
                 query: searchOrders,
                 variables: {
@@ -126,14 +129,12 @@ const [spinner, setSpinner] = useState(false)
           getbuyerId()
         }else{
           setSpinner(false)
-
-          setSpinner(false)
         }
     })
     } catch (error) {
       setSpinner(false)
     }
-  },[])
+  },[selectFilter])
 
 
 
@@ -152,19 +153,19 @@ const [spinner, setSpinner] = useState(false)
               <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
             </form>
           </div> */}
-          <div className="col-lg-2 col-md-4 col-12">
-            {/* <select className="form-select">
-              <option selected>Status</option>
-              <option value="Success">Success</option>
-              <option value="Pending">Pending</option>
-              <option value="Cancel">Cancel</option>
-            </select> */}
+          <div className="col-lg-2 col-md-4 col-12 ms-auto">
+            <select className="form-select" value={selectFilter} defaultValue="" onChange={(e)=> setSelectFilter(e.target.value)}>
+              <option selected>ALL</option>
+              <option value="DELIVERED">DELIVERED</option>
+              <option value="OPEN">OPEN</option>
+              <option value="IN_TRANSIT">IN_TRANSIT</option>
+              <option value="READY_FOR_PICKUP">READY_FOR_PICKUP</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
           </div>
         </div>
         <div className="table-responsive-xxl border-0">
-          {/* Table */}
           <table className="table mb-0 text-nowrap table-centered ">
-            {/* Table Head */}
             <thead className="bg-light">
               <tr>
                 <th>Order Id</th>
@@ -173,13 +174,12 @@ const [spinner, setSpinner] = useState(false)
                 <th>Status</th>
                 <th>Amount</th>
                 <th>View</th>
-                {/* <th /> */}
               </tr>
             </thead>
             <tbody>
-              {/* Table body */}
-              { orders?.length ? orders?.map((item: any, index) => (
-              <tr key={index}>
+              {orders?.length ? orders?.map((item: any, index) => {                
+                return (
+                  <tr key={index}>
                 <td className="align-middle border-top-0">
                   <a href={`/app/orders/${item?.id}`} className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
                 </td>
@@ -199,7 +199,8 @@ const [spinner, setSpinner] = useState(false)
                   <a href={`/app/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
                 </td>
               </tr>
-              )) : 
+                )
+              }) : 
               <tr>
                 <td>No Orders</td>
               </tr>
