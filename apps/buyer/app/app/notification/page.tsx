@@ -1,3 +1,12 @@
+import { Metadata } from "next"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: `Notification Messages - WorldTradeX`,
+  }
+}
+
+
 const notification = () => {
   return (
     <div className="py-6 p-md-6 p-lg-10">

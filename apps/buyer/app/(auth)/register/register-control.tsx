@@ -62,7 +62,6 @@ export default function RegisterControl() {
                 <Authenticator formFields={formFields} initialState='signUp' components={components}>
                     {
                         ({ user }) => {
-                            console.log(user, "user");
                             if (user) window.location.href = '/sso';
                             return <></>
                         }
