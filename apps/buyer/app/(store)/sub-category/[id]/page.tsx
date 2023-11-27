@@ -10,7 +10,6 @@ async function getSubCategory(productSubCategoryId: string) {
     query: getProductSubCategory,
     variables: { id: productSubCategoryId }
   })
-
   return response.data.getProductSubCategory;
 }
 
@@ -19,7 +18,6 @@ async function getCategories() {
     query: listProductCategories,
     variables: {}
   });
-
   return response.data.listProductCategories.items;
 }
 
@@ -58,7 +56,7 @@ export default async function Id({ params }: Props) {
     <>
       <div className="mt-8 mb-lg-14 mb-8">
         <div className="container-fluid">
-          <div className="row gx-10 px-3">
+          <div className="row">
 
             <aside className="col-xl-2 col-lg-3 col-md-4 mb-6 mb-md-0">
               <div className="offcanvas offcanvas-start offcanvas-collapse w-md-50 " tabIndex={-1} id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
