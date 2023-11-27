@@ -4,6 +4,8 @@ import { API } from 'aws-amplify';
 import { Metadata } from "next";
 import moment from 'moment'
 import { getOrder } from 'src/graphql/queries';
+import AddReview from '../add-review';
+
 
 interface getBuyerByUserProps {
   getOrder: {
@@ -20,10 +22,10 @@ async function getOrderById(id: string) {
     }
   })
 
-  const data = res?.data?.getOrder
+  let data = res?.data?.getOrder
+  data.items = JSON.parse(data?.items)
   return data
 }
-
 
 type Props = {
   params: { id: string }
@@ -32,21 +34,20 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params?.id
-  const order = await getOrderById(id)
-
+  const order = await getOrderById(id);
   return {
     title: `WorldTradeX - ${order?.id?.split('-'[0])}`,
   }
 }
 
 export default async function Id({ params }: Props) {
-
   const id = params.id
-  const orderData = await getOrderById(id);
+  const orderData = await getOrderById(id);  
 
-  console.log(orderData, "orderData");
+  const productId = orderData?.items?.[0].id;
+  const userId = orderData?.user?.id;
   
-
+  
   return (
     <div className='container'>
       <div className="card h-100 card-lg mt-10 mb-10">
@@ -156,9 +157,7 @@ export default async function Id({ params }: Props) {
                 </thead>
                 {/* tbody */}
                 <tbody>
-                  {orderData?.items && JSON.parse(orderData?.items)?.map((item: any) => {
-                    console.log(item, "item");
-                    
+                  {orderData?.items && orderData?.items?.map((item: any) => {                    
                     return (
                       <tr>
                       <td>
@@ -228,9 +227,9 @@ export default async function Id({ params }: Props) {
         </div>
       </div>
 
-      {/* <div className="row my-5">
-          <h2>Add Review</h2>
-         </div> */}
+         <div className="row my-5">
+          <AddReview productId={productId} userId={userId} />
+         </div>
     </div>
   );
 }

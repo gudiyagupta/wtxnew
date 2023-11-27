@@ -1,23 +1,41 @@
 "use client"
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API } from 'aws-amplify';
 import React, {useState} from 'react'
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 
+const createProductFeedback = /* GraphQL */ `
+  mutation CreateProductFeedback(
+    $input: CreateProductFeedbackInput!
+    $condition: ModelProductFeedbackConditionInput
+  ) {
+    createProductFeedback(input: $input, condition: $condition) {
+      id
+      productId
+      buyerUserId
+      comment
+      isVerified
+      rating
+      media
+      createdAt
+      updatedAt
+      productFeedbackSellerId
+      __typename
+    }
+  }
+`;
+
 interface AddReviewProps {
-    // buyerUserId?: string;
-    // productId: string;
+    userId?: string;
+    productId: string;
     // list?:any
 }
 
-const AddReview: React.FC<AddReviewProps> = () => {
+const AddReview: React.FC<AddReviewProps> = ({productId, userId}) => {
     const [show, setShow] = useState<any>(null);
     const [rating, setRating] = useState<any>(0)
     const [comments, setComments] = useState<string>("")
-
-
-    
-// buyerUserId 
-// productId 
 
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
@@ -43,13 +61,23 @@ const AddReview: React.FC<AddReviewProps> = () => {
         return stars;
       };
 
-      const handleSubmit = (e:any) =>{
+      const handleSubmit = async (e:any) =>{
          e.preventDefault();
          handleClose();
          setRating(null)
          setComments("")
-         console.log(rating, "rating");
-         console.log(comments, "comments");
+        
+         const data = {
+          buyerUserId: userId,
+          productId: productId,
+          comment: comments,
+          rating: rating,
+         }
+
+         await API.graphql<GraphQLQuery<any>>({
+          query: createProductFeedback,
+          variables: { input: data }
+        });
       }
 
   return (
@@ -91,7 +119,7 @@ const AddReview: React.FC<AddReviewProps> = () => {
         </Modal.Footer>
             </form>
       </Modal>
-    <button className="btn btn-dark mt-3" onClick={handleShow}>Write a Product Review</button>
+    <button className="btn btn-dark mt-3" onClick={handleShow} style={{width: 'fit-content'}}>Write a Product Review</button>
     </>
   )
 }

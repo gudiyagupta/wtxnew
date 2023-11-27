@@ -11,7 +11,7 @@ export function ProductCard(props: any) {
                 <span className="badge bg-success">{discount}</span>
                 <span className="badge bg-danger">{badgeText}</span>
               </div> */}
-              <img src={props.product.image} alt="Product" className="mb-3 img-fluid" style={{ height: '200px' }} />
+              <img src={props.product.image} alt="Product" className="mb-3 img-fluid" style={{ height: '200px', objectFit: 'contain' }} />
             </div>
             <div className="text-small mb-1">
               <a href="#!" className="text-decoration-none text-muted">
