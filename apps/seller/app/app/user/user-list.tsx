@@ -4,89 +4,86 @@ import { useEffect, useState } from "react"
 import usersListData from '../../../data/usersList.json';
 import moment from "moment";
 import { AdminPageHeader } from "@wtx/shared/ui";
-
-
-const sellerUsersBySellerId = /* GraphQL */ `query SellerUsersBySellerId(
-    $sellerId: ID!
-    $sortDirection: ModelSortDirection
-    $filter: ModelSellerUserFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    sellerUsersBySellerId(
-      sellerId: $sellerId
-      sortDirection: $sortDirection
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-        sellerId
-        userId
-        role
-        createdAt
-        updatedAt
-        __typename
-        user {
-            name
-            id
-            email
-            photo
-            role
-            phone
-            createdAt
-          }
-      }
-      nextToken
-      __typename
-    }
-  }
-  `
+import { GraphQLQuery } from "@aws-amplify/api";
+import toast from "react-hot-toast";
 
 const UserList = () => {
 
-  const [currentSellerId, setCurrentSellerId] = useState(null)
+  const [currentSeller, setcurrentSeller] = useState<any>(null)
   const [usersList, setUsersList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.localStorage) {
-      let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-      setCurrentSellerId(currentSellerId.sellerId)
+      let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+      setcurrentSeller(currentSeller)
     } else {
       console.log("not avaialable");
     }
   }, []);
 
   useEffect(() => {
-    if (currentSellerId) {
+    if (currentSeller?.sellerId) {
       fetchListUsers()
     }
-  }, [currentSellerId])
+  }, [currentSeller])
 
   const fetchListUsers = async () => {
     setIsLoading(true)
     try {
       const response = await API.graphql<any>({
-        query: sellerUsersBySellerId,
+        query: searchSellerUsers,
         variables: {
-          sellerId: currentSellerId,
+          filter: { sellerId: { eq: currentSeller?.sellerId } },
+          sort: { direction: 'desc', field: 'createdAt' },
         }
       });
-      response.data?.sellerUsersBySellerId?.items.forEach((item: any) => {
+      response.data?.searchSellerUsers?.items.forEach((item: any) => {
         if (item?.createdAt) {
           item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
         }
       })
-      setUsersList(response?.data?.sellerUsersBySellerId?.items)
+      setUsersList(response?.data?.searchSellerUsers?.items)
       setIsLoading(false)
     } catch (error) {
       console.log(error);
     }
   }
 
+  const handelRemoveUser = (seller: any, index: any) => {
+    setIsLoading(true)
+    try {
+      if (currentSeller?.user?.id === seller?.user?.id || currentSeller?.role !== 'OWNER') {
+        toast.error('User not authorised')
+        setIsLoading(false)
+        return
+      }
+      else {
+        if (seller?.role !== 'OWNER') {
+          const deleteUser = API.graphql<GraphQLQuery<any>>({
+            query: deleteSellerUser,
+            variables: {
+              input: {
+                id: seller?.id
+              }
+            }
+          })
+          let temp = [...usersList]
+          temp.splice(index, 1)
+          setUsersList(temp)
+          toast.success('User removed successfully')
+          setIsLoading(false)
+        } else {
+          toast.error('')
+          setIsLoading(false)
+        }
+      }
 
+    } catch (err) {
+      console.log(err)
+      setIsLoading(false)
+    }
+  }
 
   return (
     <div className="row ">
@@ -118,7 +115,7 @@ const UserList = () => {
                     <tbody>
                       {
                         usersList.length !== 0 ? (
-                          usersList.map((sellerUser: any) => {
+                          usersList.map((sellerUser: any, index: number) => {
                             return (
                               <tr key={sellerUser?.id}>
                                 <td> <img src={sellerUser?.user?.photo || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} style={{ width: '50px' }} alt="" className="img-fluid" /> </td>
@@ -127,6 +124,23 @@ const UserList = () => {
                                 <td>{sellerUser?.user?.phone ? sellerUser?.user?.phone : 'n/a'}</td>
                                 <td>{sellerUser?.role ? sellerUser?.role : 'n/a'}</td>
                                 <td>{sellerUser?.createdAt ? sellerUser?.createdAt : 'n/a'}</td>
+                                <td>
+                                  <div className='dropdown'>
+                                    <a className='ps-5 nav-link' role='button' data-bs-toggle='dropdown' aria-haspopup='true' aria-expanded='true'>
+                                      <i className="bi bi-three-dots-vertical"></i>
+                                    </a>
+                                    <div className='dropdown-menu'>
+                                      <a className="nav-link" href={`/app/user/edit/${sellerUser?.id}`}>
+                                        <div className='dropdown-item cursor-pointer'>
+                                          Edit
+                                        </div>
+                                      </a>
+                                      <div className='dropdown-item cursor-pointer' onClick={() => { handelRemoveUser(sellerUser, index) }}>
+                                        Remove User
+                                      </div>
+                                    </div>
+                                  </div>
+                                </td>
                               </tr>
                             );
                           })
@@ -163,3 +177,112 @@ const UserList = () => {
 }
 
 export default UserList
+
+const deleteSellerUser = /* GraphQL */ `
+  mutation DeleteSellerUser(
+    $input: DeleteSellerUserInput!
+    $condition: ModelSellerUserConditionInput
+  ) {
+    deleteSellerUser(input: $input, condition: $condition) {
+      id
+      sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        rating
+        bank
+        age
+        gender
+        industryId
+        businessId
+        createdAt
+        updatedAt
+      }
+      userId
+      user {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+      }
+      role
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+const searchSellerUsers = /* GraphQL */ `
+  query SearchSellerUsers(
+    $filter: SearchableSellerUserFilterInput
+    $sort: [SearchableSellerUserSortInput]
+    $limit: Int
+    $nextToken: String
+    $from: Int
+    $aggregates: [SearchableSellerUserAggregationInput]
+  ) {
+    searchSellerUsers(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
+      items {
+        id
+        sellerId
+        userId
+        role
+        createdAt
+        updatedAt
+        __typename
+        user {
+            name
+            id
+            email
+            photo
+            role
+            phone
+            createdAt
+          }
+      }
+      nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
+      __typename
+    }
+  }
+`;

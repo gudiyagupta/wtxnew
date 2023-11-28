@@ -12,7 +12,8 @@
             "Email Address",
             "Phone", 
             "Role", 
-            "Created On"
+            "Created On",
+            "Actions"
         ]
       }
     ]
