@@ -22,8 +22,8 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           <div className="d-flex flex-column gap-2 mt-8">
             <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/orders' ? 'active' : ''} cursor-pointer`} href='/app/orders'>
-                  <i className="feather-icon icon-book me-2"></i> My Orders
+                <a className={`nav-link ${pathname === '/app/personal-profile' ? 'active' : ''} cursor-pointer`} href='/app/personal-profile'>
+                  <i className="feather-icon icon-settings me-2"></i>My Profile
                 </a>
               </li>
               <li className="nav-item">
@@ -32,13 +32,13 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
                 </a>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/personal-profile' ? 'active' : ''} cursor-pointer`} href='/app/personal-profile'>
-                  <i className="feather-icon icon-settings me-2"></i>My Profile
+                <a className={`nav-link ${pathname === '/app/orders' ? 'active' : ''} cursor-pointer`} href='/app/orders'>
+                  <i className="feather-icon icon-book me-2"></i> My Orders
                 </a>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/setting' ? 'active' : ''} cursor-pointer`} href='/app/setting'>
-                  <i className="feather-icon icon-credit-card me-2"></i>Reset Password
+                <a className={`nav-link ${pathname === '/app/transactions' ? 'active' : ''} cursor-pointer`} href='/app/transactions'>
+                  <i className="feather-icon icon-layers me-2"></i>Transactions
                 </a>
               </li>
               <li className="nav-item">
@@ -47,13 +47,18 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
                 </a>
               </li>
               <li className="nav-item">
+                <a className={`nav-link ${pathname === '/app/setting' ? 'active' : ''} cursor-pointer`} href='/app/setting'>
+                  <i className="feather-icon icon-credit-card me-2"></i>Reset Password
+                </a>
+              </li>
+              <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/notification' ? 'active' : ''} cursor-pointer`} href='/app/notification'>
                   <i className="feather-icon icon-bell me-2"></i>Notification
                 </a>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/transactions' ? 'active' : ''} cursor-pointer`} href='/app/transactions'>
-                  <i className="feather-icon icon-layers me-2"></i>Transactions
+                <a className={`nav-link ${pathname === '/app/messages' ? 'active' : ''} cursor-pointer`} href='/app/messages'>
+                  <i className="feather-icon icon-bell me-2"></i>Messages
                 </a>
               </li>
               <li className="nav-item">
