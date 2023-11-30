@@ -25,7 +25,7 @@ function AuthControl() {
   }
 
   const handleLogout = async () => {
-    localStorage.removeItem('cartItems');
+    localStorage.clear();
     await Auth.signOut();
     window.location.href = "/";
   }

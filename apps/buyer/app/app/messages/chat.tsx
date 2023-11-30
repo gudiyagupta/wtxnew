@@ -1,10 +1,11 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 // import ReceiverMessage from "./receiver-message"
-import { API } from "aws-amplify"
+import { API, Storage } from "aws-amplify"
 import { GraphQLQuery, GraphQLSubscription, graphqlOperation } from "@aws-amplify/api"
 import moment from "moment"
 import { OnUpdateMessageSubscriptionVariables } from "graphql"
+import toast from "react-hot-toast"
 // import SenderMessage from "./sender-message"
 
 const searchChats = /* GraphQL */ `
@@ -295,6 +296,10 @@ const onCreateMessage = /* GraphQL */ `
 const Chat = () => {
     // const [messages, setMessages] = useState<any>([])
     const [message, setMessage] = useState("")
+    const [assets, setAssets] = useState<any[]>([]);
+
+    console.log(assets, "assets");
+    
     const [sellerChatsList, setSellerChatList] = useState([])
     const [buyerid, setBuyerId] = useState("")
     const [chatId, setChatId] = useState("")
@@ -302,8 +307,7 @@ const Chat = () => {
     const [userId, setUserId] = useState("")
     const [chatItems, setChatItems] = useState([])
     const subRef = useRef<any>(null);
-
-
+    
     useEffect(() => {
         const buyerUser = JSON.parse(window.localStorage.getItem("buyer") || '')
         setBuyerId(buyerUser?.buyerId)
@@ -322,10 +326,8 @@ const Chat = () => {
             const response = await API.graphql<GraphQLQuery<any>>({
                 query: searchChats,
                 // variables: { filter: { buyerId: { eq: buyerid } } }
-                variables: { filter: { buyerId: { eq: '12139a13-e08e-47e1-8dad-c0446616c96c' } } }
-              });
-              console.log(response, "response");
-              
+                variables: { filter: { buyerId: { eq: buyerid } } }
+              });              
               setSellerChatList(response?.data?.searchChats?.items);
         } catch (error) {
             console.log(error);
@@ -361,6 +363,7 @@ const Chat = () => {
             setChatItems((prev: any) => {
                   const newMessage = {
                       content: JSON.parse(value?.data?.onCreateMessage?.content),
+                      media: JSON.parse(value?.data?.onCreateMessage?.media),
                       senderReceiver: value?.data?.onCreateMessage?.senderReceiver
                   };
                   const updatedMessages: any = [newMessage, ...prev];
@@ -378,12 +381,12 @@ const Chat = () => {
           query: searchMessages,
           variables: { filter: { chatId: { eq: chatId } }, sort: { direction: "desc", field: "createdAt" } }
         });
-        console.log(response, "response");
   
         if (response?.data?.searchMessages?.items) {
           const parsedItems = response.data.searchMessages.items.map((item: any) => ({
             ...item,
-            content: JSON.parse(item.content)
+            content: JSON.parse(item.content),
+            media: JSON.parse(item.media)
           }))
           setChatItems(parsedItems)
         }
@@ -392,10 +395,44 @@ const Chat = () => {
       }
     }
   
+    const handleFileChange = async (e:any, type:any) =>{
+      console.log(e, "event");
+      
+
+      if (e.target.files) {
+       const file = e.target.files[0]
+       const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+       const url = await Storage.get(stored.key, { level: 'public' })
+       let ImageUrl = url.split('?')[0]
+       
+       if(ImageUrl){
+        const parts = ImageUrl.split('/');
+        const filename = parts[parts.length - 1];
+        const id = filename.split('.')[0];
+        const name = filename
+        const updatedAssets  = [...assets, {url: ImageUrl, type, id, name} ]
+        setAssets(updatedAssets)
+        // const assetsJsonString = JSON.stringify(updatedAssets);
+        // console.log("Assets JSON:", assetsJsonString);
+       }
+
+     }
+     }
+
+     const handleRemoveItem = (indexToRemove: number) =>{
+     const updatedAssets =assets.filter((_, index) => index != indexToRemove)
+     setAssets(updatedAssets)
+     }
+     
 
     const handleSubmit = async (e:any) =>{
         e.preventDefault()
-        if (message) {
+        const assetsJsonString = JSON.stringify(assets); 
+        // const trimmedMessage = message.trim();
+        // if (trimmedMessage.length === 0 && (!assets || assets.length === 0)) {
+        //   return; 
+        // }
+        if (message?.trim() || assets?.length > 0) {
             try {
               const content =
               {
@@ -412,23 +449,28 @@ const Chat = () => {
                   input: {
                     chatId: chatId,
                     messageSenderId: userId,
-                    // senderReceiver: `${buyerid}:${sellerId}`,
-                    senderReceiver: `12139a13-e08e-47e1-8dad-c0446616c96c:${sellerId}`,
-                    content: JSON.stringify(content)
+                    senderReceiver: `${buyerid}:${sellerId}`,
+                    content: JSON.stringify(content),
+                    media: assetsJsonString,
                   }
                 }
+                
               })
               setMessage('')
+              setAssets([])
+              toast.success('success')
             } catch (err) {
               console.log(err)
             }
-          }
+          }else {
+            toast.error('please enter valid message')
+        }
       }
+    
 
-    
-    
-    console.log(sellerChatsList, "sellerChatsList");
-    
+      console.log(chatItems, "assets.length");
+      
+     
 
   return (
     <div className="container-fluid">
@@ -476,21 +518,22 @@ const Chat = () => {
                    {sellerChatsList.map((item:any) =>{
                      const { updatedAt } = item;
                      const {id,sellerId, seller} = item;
+                     
                      const formattedUpdatedAt = moment(updatedAt).format('DD MMM YY, h:mm:ss a');
-                            return <div className="py-5 px-3 bg-light rounded w-100 mb-3 cursor-pointer" onClick={()=> handleChatId(id,sellerId)}>
-                            <div className="d-flex align-items-center">
-                            <div>
-                                <img src={seller?.image} alt="" className="avatar avatar-md rounded-circle" />
+                        return <div className={`py-5 px-3 rounded w-100 mb-3 cursor-pointer ${chatId === id ? 'bg-dark text-white' : 'bg-light'}`} onClick={()=> handleChatId(id,sellerId)}>
+                        <div className="d-flex align-items-center">
+                        <div>
+                            <img src={seller?.image} alt={seller?.name ? seller?.name : 'worldtradex'} className="avatar avatar-md rounded-circle" />
+                        </div>
+                        <div className="ms-3 lh-1 w-100">
+                            <div className="w-100">
+                            <h6 className={`mb-0 ${chatId === id && 'text-white'}`}>{seller?.name}</h6>
+                            <p className="mb-0 mt-2">{formattedUpdatedAt}</p>
                             </div>
-                            <div className="ms-3 lh-1 w-100">
-                                <div className="d-flex justify-content-between w-100">
-                                <h6 className="mb-0">{seller?.name}</h6>
-                                <p className="mb-0">{formattedUpdatedAt}</p>
-                                </div>
-                            </div>
-                            </div>
-                            </div>
-                        })}
+                        </div>
+                        </div>
+                        </div>
+                    })}
                 </div>
 
                 
@@ -503,37 +546,113 @@ const Chat = () => {
                       <div className="rounded mb-2 w-100" style={{ width: 'fit-content' }}>
                         {
                           chatItems?.map((message: any) => (
-                            message?.senderReceiver?.split(':')[0] === '12139a13-e08e-47e1-8dad-c0446616c96c' ?
+                            message?.senderReceiver?.split(':')[0] === `${buyerid}` ?
                               <div className='my-7'>
                                 <div className='text-end '>
-                                  <span className='bg-light rounded p-3'>{message?.content?.text}</span>
+                                  <span className='bg-light rounded p-3'>{message?.content && message?.content?.text}</span>
+                                </div>
+                                <div className="text-end my-7">
+                                {message?.media && message?.media?.map((item:any) => <img src={item?.url} style={{width: '100px'}} className="rounded" alt="" /> )}
                                 </div>
                               </div> :
                               <div className='my-7'>
                                 <div className='text-start'>
-                                  <span className='bg-light rounded p-3'>{message?.content?.text}</span>
+                                  <span className='bg-light rounded p-3'>{message?.content && message?.content?.text}</span>
+                                  <img src={message?.media} alt="" className="img-fluid" />
+                                </div>
+                                <div className="text-start my-7">
+                                {message?.media && message?.media?.map((item:any) => <img src={item?.url} style={{width: '100px'}} className="rounded" alt="" /> )}
                                 </div>
                               </div>
                           )).reverse()
                         }
                       </div>
                     </div>
-                     {/* <SenderMessage chatId={chatId} messages={messages} buyerId={buyerid} sellerId={sellerId} userId={userId}  /> */}
-                     {/* <ReceiverMessage messages={messages} /> */}
                      </div>
 
-                     <form onSubmit={handleSubmit} className="position-absolute bg-white rounded" style={{bottom: '4px', width: '97%', border: '1px solid #e0e0e0'}}>
+                  {/* card */}
+                 {chatId && assets.length > 0 && <div className="mx-4">
+                  <div className="card mb-3 card-lift w-auto">
+                    <div className="card-body text-center py-6 text-center d-flex justify-content-start flex-wrap">
+                    {assets?.map((item, index) => {
+                  return (
+                    <div className="position-relative me-3" key={index}>
+                      {item.type === 'Image' && (
+                        <img src={item?.url} alt="image" className="img-fluid" style={{ width: '75px' }} />
+                      )}
+                      {item.type === 'Video' && (
+                        <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
+                        <source src={item?.url} type='video/mp4' />
+                    </video>
+                      )}
+                      {item.type === 'Document' && (
+                        <div className="document-display">
+                          <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt="" className="img-fluid" style={{ width: '75px' }} />
+                        </div>
+                      )}
+                      <div className="position-absolute bg-dark p-1 rounded cursor-pointer" onClick={()=> handleRemoveItem(index)} style={{ top: '0', right: '0' }}>
+                        <i className="bi bi-x-circle"></i>
+                      </div>
+                    </div>
+                  );
+                })}
+                    </div>
+                  </div>
+                  </div>} 
+
+
+                     {chatId ?  <form onSubmit={handleSubmit} className="position-absolute bg-white rounded" style={{bottom: '4px', width: '97%', border: '1px solid #e0e0e0'}}>
                     <div className="d-flex justify-content-between align-items-center">
                     <input type="text" id="fname" className="form-control border-0" style={{outline: 'none'}} name="fname" placeholder="Enter Your First Name" value={message} 
                     onChange={(event)=> setMessage(event.target.value)} />
-                    <i className="feather-icon fs-4 icon-image me-2 text-center mx-auto"></i>
-                     <button className="me-2 fs-4 px-5 text-center mx-auto bg-success text-white rounded" style={{border: 'none', width: 'fit-content'}}>
-                     <i className="feather-icon icon-send"></i>
-                     </button>
-                    </div>
-                     </form>
-                     </div>
+                    {/* <i className="feather-icon fs-4 icon-paperclip me-2 text-center mx-auto cursor-pointer"></i> */}
 
+                    <div className="btn-group dropup-center">
+                          <button type="button" className="btn btn-secondary" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                              <i className="bi bi-paperclip"></i>
+                          </button>
+                          <div className="dropdown-menu">
+                              <div className="file-input">
+                                  <input type="file" accept="image/*" name="file-input" typeof="" id="file-input" className="file-input__input"
+                                      onChange={(e) => handleFileChange(e, 'Image')} />
+                                  <label className="file-input__label" htmlFor="file-input">
+                                      <i className="bi bi-image primary"></i>
+                                      <span className="ms-1">Image</span>
+                                      </label>
+                              </div>
+                              <br />
+
+                              <div className="file-input">
+                                  <input type="file" accept="video/*" name="file-input" id="file-input" className="file-input__input"
+                                      onChange={(e) => handleFileChange(e, 'Video')} />
+                                  <label className="file-input__label" htmlFor="file-input">
+                                      <i className="bi bi-play-btn primary"></i>
+                                      <span className="ms-1">Video</span></label>
+                              </div>
+                              <br />
+
+                              <div className="file-input">
+                                  <input type="file" name="file-input" id="file-input" className="file-input__input"
+                                      accept=".doc, .docx, .pdf, .txt, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, text/plain"
+                                      onChange={(e) => handleFileChange(e, 'Document')}
+                                  />
+                                  <label className="file-input__label" htmlFor="file-input">
+                                      <i className="bi bi-file-earmark primary"></i>
+                                      <span className="ms-1">Document</span></label>
+                              </div>
+                          </div>
+                      </div>
+
+                    <button type="submit" className="btn btn-primary"> send </button>
+                    </div>
+                     </form> : 
+                     <div className="card mb-3 card-lift">
+                      <div className="card-body text-center py-6 text-center">
+                        <div>Select Seller to start conversation</div>
+                      </div>
+                    </div>
+                     }
+                     </div>
                     </div>
                 </div>
             </div>

@@ -104,7 +104,7 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
                         className="text-decoration-none text-inherit"
                         >
                         <div className="card card-product">
-                            <div className="card-body text-center py-8">
+                            <div className="card-body text-center py-8 text-center">
                             <img
                                 src={item?.image}
                                 alt="Grocery Ecommerce Template"

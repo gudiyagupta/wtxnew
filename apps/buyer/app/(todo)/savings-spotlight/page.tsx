@@ -104,7 +104,7 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
                         href={`/product/${item?.id}`}
                         className="text-decoration-none text-inherit"
                         >
-                        <div className="card card-product">
+                        <div className="card card-product text-center">
                             <div className="card-body text-center py-8">
                             <img
                                 src={item?.image}
