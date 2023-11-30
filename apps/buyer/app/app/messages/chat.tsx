@@ -1,10 +1,11 @@
 "use client"
-import { useEffect, useState } from "react"
-import ReceiverMessage from "./receiver-message"
+import { useEffect, useRef, useState } from "react"
+// import ReceiverMessage from "./receiver-message"
 import { API } from "aws-amplify"
-import { GraphQLQuery } from "@aws-amplify/api"
+import { GraphQLQuery, GraphQLSubscription, graphqlOperation } from "@aws-amplify/api"
 import moment from "moment"
-import SenderMessage from "./sender-message"
+import { OnUpdateMessageSubscriptionVariables } from "graphql"
+// import SenderMessage from "./sender-message"
 
 const searchChats = /* GraphQL */ `
   query SearchChats(
@@ -185,6 +186,112 @@ mutation CreateMessage(
 }
 `;
 
+const onCreateMessage = /* GraphQL */ `
+  subscription OnCreateMessage($filter: ModelSubscriptionMessageFilterInput) {
+    onCreateMessage(filter: $filter) {
+      id
+      chatId
+      chat {
+        id
+        buyerId
+        sellerId
+        createdAt
+        updatedAt
+        chatMessageId
+        __typename
+      }
+      sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        rating
+        bank
+        age
+        gender
+        industryId
+        businessId
+        createdAt
+        updatedAt
+        __typename
+      }
+      buyerId
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      parentMessage {
+        id
+        chatId
+        sellerId
+        buyerId
+        senderReceiver
+        content
+        media
+        readBy
+        createdAt
+        updatedAt
+        messageParentMessageId
+        messageSenderId
+        __typename
+      }
+      sender {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      senderReceiver
+      content
+      media
+      readBy
+      createdAt
+      updatedAt
+      messageParentMessageId
+      messageSenderId
+      __typename
+    }
+  }
+`;
+
 const Chat = () => {
     // const [messages, setMessages] = useState<any>([])
     const [message, setMessage] = useState("")
@@ -194,6 +301,7 @@ const Chat = () => {
     const [sellerId, setSellerId] = useState("")
     const [userId, setUserId] = useState("")
     const [chatItems, setChatItems] = useState([])
+    const subRef = useRef<any>(null);
 
 
     useEffect(() => {
@@ -230,13 +338,39 @@ const Chat = () => {
         setSellerId(sellerId)
      }
 
-   
-
-
 
     useEffect(() => {
-      fetchMessages()
+      if (chatId) {
+        fetchMessages()
+      }
+      getCreatedMessages()
     }, [chatId])
+
+
+    const getCreatedMessages = () => {
+      if (subRef.current) {
+          subRef.current.unsubscribe();
+      }
+      const variables = {
+          filter: { chatId: { eq: chatId } }
+      }
+      subRef.current = API.graphql<GraphQLSubscription<OnUpdateMessageSubscriptionVariables>>(
+          graphqlOperation(onCreateMessage, variables)
+      ).subscribe({
+          next: ({ provider, value }: any) => {
+            setChatItems((prev: any) => {
+                  const newMessage = {
+                      content: JSON.parse(value?.data?.onCreateMessage?.content),
+                      senderReceiver: value?.data?.onCreateMessage?.senderReceiver
+                  };
+                  const updatedMessages: any = [newMessage, ...prev];
+                  return updatedMessages;
+              });
+          },
+          error: (error) => console.warn(error)
+      });
+  }
+
   
     const fetchMessages = async () => {
       try {
@@ -259,11 +393,10 @@ const Chat = () => {
     }
   
 
-    const handleSubmit = (e:any) =>{
+    const handleSubmit = async (e:any) =>{
         e.preventDefault()
         if (message) {
             try {
-              console.log("message", message)
               const content =
               {
                 "productQuantity": null,
@@ -273,7 +406,7 @@ const Chat = () => {
                 "type": "text",
                 "productName": null
               }
-              const messageCreate = API.graphql<GraphQLQuery<any>>({
+             await API.graphql<GraphQLQuery<any>>({
                 query: createMessage,
                 variables: {
                   input: {
@@ -302,7 +435,7 @@ const Chat = () => {
             <div className="p-4 mb-5 position-relative" style={{backgroundColor: '#12121221'}} >
                 
                 <div className="row">
-                  <div className="col-lg-4">
+                  <div className="col-lg-3">
                   <div className="py-2 px-3 bg-white rounded w-100 mb-3" >
                         <div className="d-flex align-items-center">
                         <div>
@@ -317,7 +450,7 @@ const Chat = () => {
                         </div>
                         </div>
                   </div>
-                  <div className="col-lg-8">
+                  <div className="col-lg-9">
                   <div className="py-2 px-3 bg-white rounded w-100 mb-3" >
                         <div className="d-flex align-items-center">
                         <div>
@@ -339,11 +472,11 @@ const Chat = () => {
                 </div>
 
             <div className="row position-relative">
-                <div className="col-lg-4" style={{height: '71vh', overflowY: 'scroll', scrollbarWidth: 'none'}}>
+                <div className="col-lg-3" style={{height: '71vh', overflowY: 'scroll', scrollbarWidth: 'none'}}>
                    {sellerChatsList.map((item:any) =>{
                      const { updatedAt } = item;
                      const {id,sellerId, seller} = item;
-                     const formattedUpdatedAt = moment(updatedAt).format('DD MMM YYYY, h:mm:ss a');
+                     const formattedUpdatedAt = moment(updatedAt).format('DD MMM YY, h:mm:ss a');
                             return <div className="py-5 px-3 bg-light rounded w-100 mb-3 cursor-pointer" onClick={()=> handleChatId(id,sellerId)}>
                             <div className="d-flex align-items-center">
                             <div>
@@ -361,31 +494,30 @@ const Chat = () => {
                 </div>
 
                 
-                <div className="col-lg-8 position-relative">
+                <div className="col-lg-9 position-relative">
                     <div className="py-5 bg-white rounded w-100" style={{height: '65vh', overflowY: 'scroll', scrollbarWidth: 'none'}}>
                      <div className="d-flex flex-column justify-content-between h-100 ">
                      <div className="chats px-3">
-                        
 
                      <div className="senders-msg">
-        <div className="rounded mb-2 w-100" style={{ width: 'fit-content' }}>
-          {
-            chatItems?.map((message: any) => (
-              message?.senderReceiver?.split(':')[0] === '12139a13-e08e-47e1-8dad-c0446616c96c' ?
-                <div className='my-5'>
-                  <div className='text-end '>
-                    <span className='bg-light rounded my-5 p-3'>{message?.content?.text}</span>
-                  </div>
-                </div> :
-                <div className='my-5'>
-                  <div className='text-start'>
-                    <span className='bg-light rounded my-5 p-3'>{message?.content?.text}</span>
-                  </div>
-                </div>
-            )).reverse()
-          }
-        </div>
-      </div>
+                      <div className="rounded mb-2 w-100" style={{ width: 'fit-content' }}>
+                        {
+                          chatItems?.map((message: any) => (
+                            message?.senderReceiver?.split(':')[0] === '12139a13-e08e-47e1-8dad-c0446616c96c' ?
+                              <div className='my-7'>
+                                <div className='text-end '>
+                                  <span className='bg-light rounded p-3'>{message?.content?.text}</span>
+                                </div>
+                              </div> :
+                              <div className='my-7'>
+                                <div className='text-start'>
+                                  <span className='bg-light rounded p-3'>{message?.content?.text}</span>
+                                </div>
+                              </div>
+                          )).reverse()
+                        }
+                      </div>
+                    </div>
                      {/* <SenderMessage chatId={chatId} messages={messages} buyerId={buyerid} sellerId={sellerId} userId={userId}  /> */}
                      {/* <ReceiverMessage messages={messages} /> */}
                      </div>
@@ -394,9 +526,9 @@ const Chat = () => {
                     <div className="d-flex justify-content-between align-items-center">
                     <input type="text" id="fname" className="form-control border-0" style={{outline: 'none'}} name="fname" placeholder="Enter Your First Name" value={message} 
                     onChange={(event)=> setMessage(event.target.value)} />
-                    <i className="feather-icon icon-image me-2 text-center mx-auto"></i>
-                     <button className="me-2 text-center mx-auto" style={{border: 'none', width: 'fit-content'}}>
-                     <i className="feather-icon icon-send me-2"></i>
+                    <i className="feather-icon fs-4 icon-image me-2 text-center mx-auto"></i>
+                     <button className="me-2 fs-4 px-5 text-center mx-auto bg-success text-white rounded" style={{border: 'none', width: 'fit-content'}}>
+                     <i className="feather-icon icon-send"></i>
                      </button>
                     </div>
                      </form>

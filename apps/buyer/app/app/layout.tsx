@@ -18,7 +18,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className='container-fluid'>
       <div className='row mx-1'>
-        <aside className="col-lg-3 col-md-12 mb-6 mb-md-0 border-end">
+        <aside className="col-lg-2 col-md-12 mb-6 mb-md-0 border-end">
           <div className="d-flex flex-column gap-2 mt-8">
             <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
               <li className="nav-item">
@@ -67,7 +67,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
             </ul>
           </div>
       </aside>
-      <section className="col-lg-9 col-md-12">{children}</section>
+      <section className="col-lg-10 col-md-12">{children}</section>
       </div>
       
       {/* Modal for Delete Account */}
