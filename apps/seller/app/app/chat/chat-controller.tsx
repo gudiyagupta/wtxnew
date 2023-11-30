@@ -140,7 +140,7 @@ const Chat = () => {
                     <div className="chat col-lg-4" style={{ height: "100%", overflowY: "auto" }} id="scroll-style">
                         {
                             chats?.map((charData: any) => (
-                                <div className="cursor-pointer" key={charData?.id} onClick={() => setChatId(charData?.id)}>
+                                <div className="cursor-pointer my-3" key={charData?.id} onClick={() => setChatId(charData?.id)}>
                                     <Contact userId={chatId || ''} id={charData?.id} name={charData?.buyer?.name} image_url={charData?.buyer?.image} last_message={charData?.message?.content?.text} date={(moment(charData?.message?.createdAt).local().format("D-MMM-YY, HH:mm")).toString()} />
                                 </div>
                             ))
