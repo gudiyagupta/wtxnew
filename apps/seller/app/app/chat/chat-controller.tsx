@@ -19,6 +19,7 @@ const Chat = () => {
     useEffect(() => {
         let temp = JSON.parse(localStorage?.getItem('seller') || '')
         setCurrentSeller(temp)
+        getCreatedMessages()
     }, [])
 
     useEffect(() => {
@@ -54,7 +55,6 @@ const Chat = () => {
         if (chatId) {
             handleGetChatMessages()
         }
-        getCreatedMessages()
     }, [chatId])
 
 
