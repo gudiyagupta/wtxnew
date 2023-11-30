@@ -228,7 +228,7 @@ const Contact = ({ name, image_url, last_message, date, id, userId }: ContactPro
                     <p>{name}</p>
                     <small className={`${userId === id ? 'text-white' : 'text-dark'}`}>{date}</small>
                 </div>
-                <p>{last_message}</p>
+                {/* <p>{last_message}</p> */}
             </div>
         </div>
     )
@@ -241,7 +241,7 @@ interface MessageProps {
 
 const SenderMessage = (message: MessageProps) => {
     return (
-        <div className="sendermessage text-end">
+        <div className="sendermessage text-end" style={{ overflowWrap: 'break-word' }}>
             <div>
                 <span className="p-2 m-1 rounded" style={{ background: 'black', color: 'white' }}>{message.content}</span>
             </div>
