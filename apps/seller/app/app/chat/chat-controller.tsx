@@ -135,18 +135,18 @@ const Chat = () => {
             <div className="mx-7">
                 <AdminPageHeader name='Chat' />
             </div>
-            <div className="mx-10 bg-light rounded-4" style={{ height: "75vh" }}>
+            <div className="mx-10 bg-light" style={{ height: "75vh" }}>
                 <div className="row mx-2 py-2" style={{ height: "100%" }}>
                     <div className="chat col-lg-4" style={{ height: "100%", overflowY: "auto" }} id="scroll-style">
                         {
                             chats?.map((charData: any) => (
-                                <div className="cursor-pointer my-3" key={charData?.id} onClick={() => setChatId(charData?.id)}>
+                                <div className="cursor-pointer mb-3" key={charData?.id} onClick={() => setChatId(charData?.id)}>
                                     <Contact userId={chatId || ''} id={charData?.id} name={charData?.buyer?.name} image_url={charData?.buyer?.image} last_message={charData?.message?.content?.text} date={(moment(charData?.message?.createdAt).local().format("D-MMM-YY, HH:mm")).toString()} />
                                 </div>
                             ))
                         }
                     </div>
-                    <div className="message col-lg-8 bg-white rounded-4 pb-3 pe-5" style={{ height: "100%" }} >
+                    <div className="message col-lg-8 bg-white pb-3 pe-5" style={{ height: "100%" }} >
                         <div className="w-100 d-flex flex-column-reverse p-2 my-2" style={{ height: "90%", overflowY: "auto" }} id="scroll-style">
                             {!chatId && <p>Welcome to Chat</p>}
                             {chatId &&
@@ -170,7 +170,7 @@ const Chat = () => {
                                 </div>
                                 <button className="btn btn-primary mt-2 me-1 col-1" onClick={() => handleSendMessage()}><i className="bi bi-send"></i></button>
                                 <div className="btn-group dropup-center">
-                                    <button type="button" className="btn btn-secondary rounded" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <button type="button" className="btn btn-secondary" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         <i className="bi bi-paperclip"></i>
                                     </button>
                                     <div className="dropdown-menu">
@@ -219,7 +219,7 @@ interface ContactProps {
 
 const Contact = ({ name, image_url, last_message, date, id, userId }: ContactProps) => {
     return (
-        <div className="p-2 d-flex gap-2 rounded-4" style={{ background: userId === id ? 'black' : 'white', color: userId === id ? 'white' : 'black' }}>
+        <div className="p-2 d-flex gap-1 align-items-center" style={{ background: userId === id ? 'black' : 'white', color: userId === id ? 'white' : 'black' }}>
             <div className="d-flex justify-content-start align-items-center m-2">
                 <img src={image_url} alt="dp" width={40} height={40} className=" rounded-circle" />
             </div>
