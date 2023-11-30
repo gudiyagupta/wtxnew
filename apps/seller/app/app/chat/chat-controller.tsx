@@ -7,6 +7,7 @@ import { API } from "aws-amplify";
 import { GraphQLQuery, GraphQLSubscription, graphqlOperation } from "@aws-amplify/api";
 import moment from "moment";
 import { OnUpdateMessageSubscriptionVariables } from "graphql";
+import toast from "react-hot-toast";
 
 const Chat = () => {
     const [chatId, setChatId] = useState<string>('')
@@ -55,6 +56,7 @@ const Chat = () => {
         if (chatId) {
             handleGetChatMessages()
         }
+        getCreatedMessages()
     }, [chatId])
 
 
@@ -100,7 +102,7 @@ const Chat = () => {
     }
 
     const handleSendMessage = async () => {
-        if (sendMessage) {
+        if (sendMessage?.trim()) {
             try {
                 const buyerId = chats[chats.findIndex((item: any) => item?.id === chatId)]?.buyerId
                 const content =
@@ -127,6 +129,8 @@ const Chat = () => {
             } catch (err) {
                 console.log(err)
             }
+        } else {
+            toast.error('please enter valid message')
         }
     }
 
