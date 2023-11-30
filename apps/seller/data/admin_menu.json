@@ -30,6 +30,11 @@
     "href": "/app/user"
   },
   {
+    "name":"chat",
+    "icon":"chat",
+    "href":"/app/chat"
+  },
+  {
     "name": "Seller profile",
     "icon": "person-check",
     "href": "/app/seller-profile"
