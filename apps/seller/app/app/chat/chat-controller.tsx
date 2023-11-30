@@ -3,11 +3,12 @@
 import { AdminPageHeader } from "@wtx/shared/ui";
 import { useRef } from 'react'
 import { useEffect, useState } from "react";
-import { API } from "aws-amplify";
+import { API, Storage } from "aws-amplify";
 import { GraphQLQuery, GraphQLSubscription, graphqlOperation } from "@aws-amplify/api";
 import moment from "moment";
 import { OnUpdateMessageSubscriptionVariables } from "graphql";
 import toast from "react-hot-toast";
+import { Modal } from "react-bootstrap";
 
 const Chat = () => {
     const [chatId, setChatId] = useState<string>('')
@@ -15,6 +16,7 @@ const Chat = () => {
     const [currentSeller, setCurrentSeller] = useState<any>({})
     const [chatMessages, setChatMessages] = useState<any>([])
     const [sendMessage, setSendMessage] = useState('')
+    const [files, setFiles] = useState<any>([])
     const subRef = useRef<any>(null);
 
     useEffect(() => {
@@ -40,9 +42,11 @@ const Chat = () => {
         ).subscribe({
             next: ({ provider, value }: any) => {
                 setChatMessages((prev: any) => {
+                    let media = (value?.data?.onCreateMessage?.media)
                     const newMessage = {
                         content: JSON.parse(value?.data?.onCreateMessage?.content),
-                        senderReceiver: value?.data?.onCreateMessage?.senderReceiver
+                        senderReceiver: value?.data?.onCreateMessage?.senderReceiver,
+                        media: media ? JSON.parse(media) : ''
                     };
                     const updatedMessages: any = [newMessage, ...prev];
                     return updatedMessages;
@@ -59,9 +63,6 @@ const Chat = () => {
         getCreatedMessages()
     }, [chatId])
 
-
-
-
     const handleGetChatMessages = async () => {
         try {
             const chatMessages = await API.graphql<GraphQLQuery<any>>({
@@ -72,13 +73,16 @@ const Chat = () => {
                 }
             })
             chatMessages?.data?.searchMessages?.items?.map((item: any) => {
+                let temp = item?.media
                 item.content = JSON.parse(item?.content || '')
+                if (temp) {
+                    item.media = JSON.parse(temp)
+                }
             })
             setChatMessages(chatMessages?.data?.searchMessages?.items)
         } catch (err) {
             console.log(err)
         }
-
     }
 
     const handleGetChat = async () => {
@@ -102,30 +106,31 @@ const Chat = () => {
     }
 
     const handleSendMessage = async () => {
-        if (sendMessage?.trim()) {
+        if (sendMessage?.trim() || files?.length > 0) {
             try {
                 const buyerId = chats[chats.findIndex((item: any) => item?.id === chatId)]?.buyerId
-                const content =
-                {
+                const content = {
                     "productQuantity": null,
                     "productImage": null,
                     "productId": null,
-                    "text": sendMessage,
+                    "text": sendMessage ? sendMessage : '',
                     "type": "text",
                     "productName": null
                 }
-                const messageCreate = API.graphql<GraphQLQuery<any>>({
+                API.graphql<GraphQLQuery<any>>({
                     query: createMessage,
                     variables: {
                         input: {
                             chatId: chatId,
                             messageSenderId: currentSeller?.user?.id,
                             senderReceiver: `${currentSeller?.sellerId}:${buyerId}`,
-                            content: JSON.stringify(content)
+                            content: JSON.stringify(content),
+                            media: JSON.stringify(files)
                         }
                     }
                 })
                 setSendMessage('')
+                setFiles([])
             } catch (err) {
                 console.log(err)
             }
@@ -134,8 +139,30 @@ const Chat = () => {
         }
     }
 
+    const handleFileChange = async (e: any, fileType: any) => {
+        let toastId = toast.loading('Uploading please wait')
+        const file = e.target.files[0];
+        if (file) {
+            const file = e.target.files[0]
+            const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+            const url = await Storage.get(result.key, { level: 'public' })
+            let ImageUrl = url.split('?')[0]
+            if (ImageUrl) {
+                setFiles((prev: any) => [...prev,
+                {
+                    id: ImageUrl?.split('/public')[1],
+                    name: file?.name,
+                    url: ImageUrl,
+                    type: fileType?.toLowerCase(),
+                }]);
+                toast.dismiss(toastId)
+                toast.success('uploaded')
+            }
+        }
+    };
+
     return (
-        <>
+        <section>
             <div className="mx-7">
                 <AdminPageHeader name='Chat' />
             </div>
@@ -150,27 +177,95 @@ const Chat = () => {
                             ))
                         }
                     </div>
-                    <div className="message col-lg-8 bg-white pb-3 pe-5" style={{ height: "100%" }} >
-                        <div className="w-100 d-flex flex-column-reverse p-2 my-2" style={{ height: "90%", overflowY: "auto" }} id="scroll-style">
+
+                    <div className="message col-lg-8 bg-white pb-3 pe-5" style={{ height: "100%" }}>
+                        <div className='w-100 d-flex flex-column-reverse p-2 my-2' style={{ height: "90%", overflowY: "auto" }} id="scroll-style">
+                            <div className={`w-100 d-flex ${files?.length <= 0 ? 'flex-column-reverse' : 'align-items-end gap-1 flex-wrap'}  p-2 my-2`}>
+                                {
+                                    files?.map((media: any, index: any) => (
+                                        <div key={index}>
+                                            <div className='d-flex gap-2 cursor-pointer flex-wrap my-1'>
+                                                {media?.type === "image" &&
+                                                    <div className='position-relative'>
+                                                        <img
+                                                            alt={`Image ${index}`}
+                                                            src={media?.url}
+                                                            height={100}
+                                                            width={100}
+                                                            style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }}
+                                                        />
+                                                        <i
+                                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer bg-light rounded"
+                                                            style={{ color: 'black' }}
+                                                            onClick={() => {
+                                                                let temp = [...files];
+                                                                temp.splice(index, 1);
+                                                                setFiles(temp);
+                                                            }}
+                                                        ></i>
+                                                    </div>
+                                                }
+                                                {media?.type === "attachment" &&
+                                                    <>
+                                                        <div className='position-relative'>
+                                                            <a href={media?.url} target="_blank">
+                                                                <img
+                                                                    alt={`Image ${index}`}
+                                                                    src='https://wtx-cdn.s3.amazonaws.com/img/attachment.png'
+                                                                    height={100}
+                                                                    width={100}
+                                                                    style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }}
+                                                                /><br /><strong className="text-center ms-4">Document</strong>
+                                                            </a>
+                                                            <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer text-dark bg-light rounded" key={media?.url} onClick={() => {
+                                                                let temp = [...files];
+                                                                temp.splice(index, 1);
+                                                                setFiles(temp);
+                                                            }}></i>
+                                                        </div>
+                                                    </>
+                                                }
+                                                {media?.type === "video" &&
+                                                    <div className='position-relative'>
+                                                        <a href={media?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
+                                                            <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
+                                                                <source src={media?.url} type='video/mp4' />
+                                                            </video>
+                                                        </a>
+                                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer text-dark bg-light rounded" key={media?.url} onClick={() => {
+                                                            let temp = [...files];
+                                                            temp.splice(index, 1);
+                                                            setFiles(temp);
+                                                        }}></i>
+                                                    </div>
+                                                }
+
+                                            </div>
+                                        </div>
+                                    ))
+                                }
+                            </div>
                             {!chatId && <p>Welcome to Chat</p>}
-                            {chatId &&
-                                chatMessages?.map((message: any, index: any) => {
-                                    return message?.senderReceiver?.split(':')[0] === currentSeller?.sellerId ? (
-                                        <div>
-                                            <SenderMessage key={index} content={message?.content?.text} timestamp={(moment(message?.updatedAt).local().format("D-MMM-YY, HH:mm")).toString()} />
-                                        </div>
-                                    ) : (
-                                        <div>
-                                            <ReceiverMessage key={index} content={message?.content?.text} timestamp={(moment(message?.updatedAt).local().format("D-MMM-YY, HH:mm")).toString()} />
-                                        </div>
-                                    )
-                                })
-                            }
+                            <div style={{ display: files?.length > 0 ? 'none' : '' }}>
+                                {chatId &&
+                                    chatMessages?.map((message: any, index: any) => {
+                                        return message?.senderReceiver?.split(':')[0] === currentSeller?.sellerId ? (
+                                            <div>
+                                                <SenderMessage media={message?.media} key={index} content={message?.content?.text} type={message?.content?.type} timestamp={(moment(message?.updatedAt).local().format("D-MMM-YY, HH:mm")).toString()} />
+                                            </div>
+                                        ) : (
+                                            <div>
+                                                <ReceiverMessage key={index} media={message?.media} content={message?.content?.text} type={message?.content?.type} timestamp={(moment(message?.updatedAt).local().format("D-MMM-YY, HH:mm")).toString()} />
+                                            </div>
+                                        )
+                                    }).reverse()
+                                }
+                            </div>
                         </div>
                         {chatId &&
                             <form className="form d-flex align-items-end justify-content-center" onSubmit={(e) => e.preventDefault()}>
                                 <div className="form-group mx-sm-3 mt-2 col-10">
-                                    <input type="text" className="form-control" id="inputtext" placeholder="Text message" value={sendMessage || ''} onChange={(e) => setSendMessage(e.target.value)} />
+                                    <input className={`form-control`} id="inputtext" placeholder="Text message" value={sendMessage || ''} onChange={(e) => setSendMessage(e.target.value)} />
                                 </div>
                                 <button className="btn btn-primary mt-2 me-1 col-1" onClick={() => handleSendMessage()}><i className="bi bi-send"></i></button>
                                 <div className="btn-group dropup-center">
@@ -179,21 +274,26 @@ const Chat = () => {
                                     </button>
                                     <div className="dropdown-menu">
                                         <div className="file-input">
-                                            <input type="file" name="file-input" id="file-input" className="file-input__input" />
+                                            <input type="file" accept="image/*" name="file-input" typeof="" id="file-input" className="file-input__input"
+                                                onChange={(e) => handleFileChange(e, 'Image')} />
                                             <label className="file-input__label" htmlFor="file-input">
                                                 <i className="bi bi-image primary"></i>
                                                 <span className="ms-1">Image</span></label>
                                         </div>
 
                                         <div className="file-input">
-                                            <input type="file" name="file-input" id="file-input" className="file-input__input" />
+                                            <input type="file" accept="video/*" name="file-input" id="file-input" className="file-input__input"
+                                                onChange={(e) => handleFileChange(e, 'Video')} />
                                             <label className="file-input__label" htmlFor="file-input">
                                                 <i className="bi bi-play-btn primary"></i>
                                                 <span className="ms-1">Video</span></label>
                                         </div>
 
                                         <div className="file-input">
-                                            <input type="file" name="file-input" id="file-input" className="file-input__input" />
+                                            <input type="file" name="file-input" id="file-input" className="file-input__input"
+                                                accept=".doc, .docx, .pdf, .txt, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, text/plain"
+                                                onChange={(e) => handleFileChange(e, 'Attachment')}
+                                            />
                                             <label className="file-input__label" htmlFor="file-input">
                                                 <i className="bi bi-file-earmark primary"></i>
                                                 <span className="ms-1">Document</span></label>
@@ -206,7 +306,7 @@ const Chat = () => {
                     </div>
                 </div>
             </div>
-        </>
+        </section>
     )
 }
 
@@ -240,32 +340,135 @@ const Contact = ({ name, image_url, last_message, date, id, userId }: ContactPro
 
 interface MessageProps {
     content: string;
-    timestamp: string
+    timestamp: string;
+    type: string
+    media: any
 }
 
 const SenderMessage = (message: MessageProps) => {
+    const [modal, showModal] = useState<boolean>(false)
+    const [modalFile, setModalFile] = useState<any>()
+
+    const handleOpenFile = (url: string) => {
+        window.location.href = url
+    }
+
     return (
         <div className="sendermessage text-end" style={{ overflowWrap: 'break-word' }}>
             <div>
-                <span className="p-2 m-1 rounded" style={{ background: 'black', color: 'white' }}>{message.content}</span>
+                <div>
+                    {message?.media &&
+                        message?.media?.map((media: any) =>
+                            <>
+                                <div key={media?.url}>
+                                    {media?.type === 'image' &&
+                                        <img src={media?.url} onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} className="mb-1 cursor-pointer" alt="" />
+                                    }
+                                    {media?.type === 'video' &&
+                                        <div className="d-flex flex-column align-items-end cursor-pointer">
+                                            <video autoPlay muted loop className='d-block bg-dark' onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} >
+                                                <source src={media?.url} type='video/mp4' />
+                                            </video>
+                                        </div>
+                                    }
+                                </div>
+                                {media?.type === 'attachment' &&
+                                    <>
+                                        <span>
+                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" className="cursor-pointer" onClick={() => handleOpenFile(media?.url)} width={100} height={100} alt="" />
+                                        </span>
+                                        <p>{media?.name}</p>
+                                    </>
+                                }
+                            </>
+                        )
+                    }
+                    {message.content &&
+                        <span className="p-2 m-1 rounded" style={{ background: 'black', color: 'white' }}>{message.content}</span>
+                    }
+                </div>
+                <div className="ms-3 m-1">
+                    <small className="text-muted">{message.timestamp}</small>
+                </div>
             </div>
-            <div className="ms-3 m-1">
-                <small className="text-muted">{message.timestamp}</small>
-            </div>
+
+            <Modal show={modal}>
+                <Modal.Body>
+                    {modalFile?.type.toLowerCase() === 'image' &&
+                        <img src={modalFile?.url} width={470} className="mb-1" alt="" />
+                    }
+                    {modalFile?.type.toLowerCase() === 'video' &&
+                        <video autoPlay muted loop className='d-block' width={470} controls>
+                            <source src={modalFile?.url} type='video/mp4' />
+                        </video>
+                    }
+                    <div className="text-end p-2 m-0">
+                        <button className="btn btn-dark" onClick={() => showModal(false)}>close</button>
+                        <a href={modalFile?.url} target="_blank" className="ms-3"><button className="btn btn-light">Open</button></a>
+                    </div>
+                </Modal.Body>
+            </Modal>
         </div>
     )
 }
 
-
 const ReceiverMessage = (message: MessageProps) => {
+    const [modal, showModal] = useState<boolean>(false)
+    const [modalFile, setModalFile] = useState<any>()
+
     return (
         <div className="receivermessage text-start">
             <div>
-                <span className="bg-light p-2 m-1 rounded">{message.content}</span>
+                <div>
+                    {message?.media &&
+                        message?.media.map((media: any) =>
+                            <>
+                                <div key={media?.url} className="cursor-pointer">
+                                    {media?.type.toLowerCase() === 'image' &&
+                                        <img src={media?.url} onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} className="mb-1" alt="" />
+                                    }
+                                    {media?.type.toLowerCase() === 'video' &&
+                                        <video autoPlay muted loop className='d-block' onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} >
+                                            <source src={media?.url} type='video/mp4' />
+                                        </video>
+
+                                    }
+                                </div>
+                                {media?.type.toLowerCase() === 'attachment' &&
+                                    <a href={media?.url} className="nav-link" target="_blank">
+                                        <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" width={100} height={100} alt="" />
+                                        <p>{media?.name}</p>
+                                    </a>
+                                }
+                            </>
+                        )
+                    }
+                    {
+                        message.content &&
+                        <span className="p-2 m-1 rounded bg-light">{message.content}</span>
+                    }
+                </div>
+                <div className="text-start m-1">
+                    <small className="text-muted">{message.timestamp}</small>
+                </div>
             </div>
-            <div className="ms-3 m-1">
-                <small className="text-muted">{message.timestamp}</small>
-            </div>
+
+            <Modal show={modal}>
+                <Modal.Body>
+                    {modalFile?.type.toLowerCase() === 'image' &&
+                        <img src={modalFile?.url} width={470} className="mb-1" alt="" />
+                    }
+                    {modalFile?.type.toLowerCase() === 'video' &&
+                        <video autoPlay muted loop className='d-block' width={470} controls>
+                            <source src={modalFile?.url} type='video/mp4' />
+                        </video>
+                    }
+                    <div className="text-end p-2 m-0">
+                        <button className="btn btn-dark" onClick={() => showModal(false)}>close</button>
+                        <a href={modalFile?.url} target="_blank" className="ms-3"><button className="btn btn-light">Open</button></a>
+                    </div>
+                </Modal.Body>
+            </Modal>
         </div>
     )
 }
