@@ -349,10 +349,6 @@ const SenderMessage = (message: MessageProps) => {
     const [modal, showModal] = useState<boolean>(false)
     const [modalFile, setModalFile] = useState<any>()
 
-    const handleOpenFile = (url: string) => {
-        window.location.href = url
-    }
-
     return (
         <div className="sendermessage text-end" style={{ overflowWrap: 'break-word' }}>
             <div>
@@ -375,7 +371,7 @@ const SenderMessage = (message: MessageProps) => {
                                 {media?.type === 'attachment' &&
                                     <>
                                         <span>
-                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" className="cursor-pointer" onClick={() => handleOpenFile(media?.url)} width={100} height={100} alt="" />
+                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" className="cursor-pointer" onClick={() => { window.location.href = media?.url }} width={100} height={100} alt="" />
                                         </span>
                                         <p>{media?.name}</p>
                                     </>
@@ -435,10 +431,12 @@ const ReceiverMessage = (message: MessageProps) => {
                                     }
                                 </div>
                                 {media?.type.toLowerCase() === 'attachment' &&
-                                    <a href={media?.url} className="nav-link" target="_blank">
-                                        <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" width={100} height={100} alt="" />
+                                    <>
+                                        <span>
+                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" className="cursor-pointer" onClick={() => { window.location.href = media?.url }} width={100} height={100} alt="" />
+                                        </span>
                                         <p>{media?.name}</p>
-                                    </a>
+                                    </>
                                 }
                             </>
                         )
