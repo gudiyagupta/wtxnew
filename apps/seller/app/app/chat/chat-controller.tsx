@@ -361,8 +361,8 @@ const SenderMessage = (message: MessageProps) => {
                                         <img src={media?.url} onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} className="mb-1 cursor-pointer" alt="" />
                                     }
                                     {media?.type === 'video' &&
-                                        <div className="d-flex flex-column align-items-end cursor-pointer">
-                                            <video autoPlay muted loop className='d-block bg-dark' onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} >
+                                        <div className="d-flex flex-column align-items-end">
+                                            <video autoPlay muted loop className='d-block bg-dark cursor-pointer mb-1' onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} >
                                                 <source src={media?.url} type='video/mp4' />
                                             </video>
                                         </div>
@@ -419,12 +419,12 @@ const ReceiverMessage = (message: MessageProps) => {
                     {message?.media &&
                         message?.media.map((media: any) =>
                             <>
-                                <div key={media?.url} className="cursor-pointer">
+                                <div key={media?.url}>
                                     {media?.type.toLowerCase() === 'image' &&
-                                        <img src={media?.url} onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} className="mb-1" alt="" />
+                                        <img src={media?.url} onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} className="mb-1 cursor-pointer" alt="" />
                                     }
                                     {media?.type.toLowerCase() === 'video' &&
-                                        <video autoPlay muted loop className='d-block' onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} >
+                                        <video autoPlay muted loop className='d-block cursor-pointer' onClick={() => { setModalFile(media); showModal(true) }} width={100} height={100} >
                                             <source src={media?.url} type='video/mp4' />
                                         </video>
 
