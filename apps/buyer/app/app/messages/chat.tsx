@@ -307,13 +307,15 @@ const Chat = () => {
   const [sellerId, setSellerId] = useState("")
   const [userId, setUserId] = useState("")
   const [chatItems, setChatItems] = useState([])
+  const [show, setShow] = useState(false);
   const subRef = useRef<any>(null);
+  const [loading, setLoading] = useState(false)
 
-  useEffect(() =>{
+  useEffect(() => {
     getCurrentUser()
   }, [])
-  
-  const getCurrentUser = async () =>{
+
+  const getCurrentUser = async () => {
     try {
       const response = await Auth.currentAuthenticatedUser();
       setUser(response?.attributes);
@@ -337,12 +339,13 @@ const Chat = () => {
   }, [buyerid])
 
   const getsearchChats = async () => {
+    setLoading(true)
     try {
       const response = await API.graphql<GraphQLQuery<any>>({
         query: searchChats,
-        // variables: { filter: { buyerId: { eq: buyerid } } }
         variables: { filter: { buyerId: { eq: buyerid } } }
       });
+      setLoading(false)
       setSellerChatList(response?.data?.searchChats?.items);
     } catch (error) {
       console.log(error);
@@ -439,10 +442,6 @@ const Chat = () => {
   const handleSubmit = async (e: any) => {
     e.preventDefault()
     const assetsJsonString = JSON.stringify(assets);
-    // const trimmedMessage = message.trim();
-    // if (trimmedMessage.length === 0 && (!assets || assets.length === 0)) {
-    //   return; 
-    // }
     if (message?.trim() || assets?.length > 0) {
       try {
         const content =
@@ -477,17 +476,12 @@ const Chat = () => {
     }
   }
 
-
-  const [show, setShow] = useState(false);
-
   const handleClose = () => setShow(false);
-  const handleShow = (videoURL:any) => {
+  const handleShow = (videoURL: any) => {
     setShow(true)
     setVideoUrl(videoURL)
   };
 
-  console.log(chatItems, "chatItems");
-  
   return (
     <div className="container-fluid">
       <div className="p-4 mb-5 position-relative" style={{ backgroundColor: '#12121221' }} >
@@ -528,10 +522,16 @@ const Chat = () => {
 
         <div className="row position-relative">
           <div className="col-lg-3" style={{ height: '71vh', overflowY: 'scroll', scrollbarWidth: 'none' }}>
-            {sellerChatsList.map((item: any) => {
+            {loading ? (
+              <div className="text-center">
+            <div className="spinner-border" role="status">
+              <span className="sr-only"></span>
+            </div>
+            </div>
+            ) : (
+              sellerChatsList.map((item: any) => {
               const { updatedAt } = item;
               const { id, sellerId, seller } = item;
-
               const formattedUpdatedAt = moment(updatedAt).format('DD MMM YY, h:mm:ss a');
               return <div className={`py-5 px-3 rounded w-100 mb-3 cursor-pointer ${chatId === id ? 'bg-dark text-white' : 'bg-light'}`} onClick={() => handleChatId(id, sellerId)}>
                 <div className="d-flex align-items-center">
@@ -546,23 +546,23 @@ const Chat = () => {
                   </div>
                 </div>
               </div>
-            })}
+            }))}
           </div>
           <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
               <Modal.Title>Video Modal</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-            <video autoPlay muted loop controls className='d-block' style={{width: '100%'}}>
-            <source src={videoUrl} type='video/mp4' />
-          </video>
+              <video autoPlay muted loop controls className='d-block' style={{ width: '100%' }}>
+                <source src={videoUrl} type='video/mp4' />
+              </video>
             </Modal.Body>
             <Modal.Footer>
               <Button variant="secondary" onClick={handleClose}>
                 Close
               </Button>
               <Button variant="primary" onClick={handleClose}>
-               <a href={videoUrl} target="_blank" className="nav-link"> Download </a>
+                <a href={videoUrl} target="_blank" className="nav-link"> Download </a>
               </Button>
             </Modal.Footer>
           </Modal>
@@ -579,72 +579,72 @@ const Chat = () => {
                               {message?.content?.text && <div className='text-end '>
                                 <span className='bg-light rounded p-3'>{message?.content?.text}</span>
                               </div>}
-                            
+
                               <div className="text-end my-7">
                                 {message?.media && message?.media.map((item: any, index: number) => (
                                   <>
-                                  <div key={index}>
-                                    {item.type === 'image' && (
-                                      <a href={item?.url} target="_blank">
-                                      <img src={item?.url} style={{ width: '100px' }} className="rounded" alt="" />
-                                      </a>
-                                    )}
-                                    {item.type === 'video' && (
-                                      <video autoPlay muted loop style={{ width: '100px' }} className="rounded" onClick={()=> handleShow(item?.url)}>
-                                        <source src={item?.url} type="video/mp4" />
-                                      </video>
-                                    )}
-                                    {item.type === 'document' && (
-                                      <div className="document-display rounded">
+                                    <div key={index}>
+                                      {item.type === 'image' && (
                                         <a href={item?.url} target="_blank">
-                                          <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
-                                            className="img-fluid" style={{ width: '75px' }} />
+                                          <img src={item?.url} style={{ width: '100px' }} className="rounded" alt="" />
                                         </a>
-                                      </div>
-                                    )}
-                                  </div>
-                                 <span className="my-2">
-                                  {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
-                                 </span>
+                                      )}
+                                      {item.type === 'video' && (
+                                        <video autoPlay muted loop style={{ width: '100px' }} className="rounded" onClick={() => handleShow(item?.url)}>
+                                          <source src={item?.url} type="video/mp4" />
+                                        </video>
+                                      )}
+                                      {item.type === 'document' && (
+                                        <div className="document-display rounded">
+                                          <a href={item?.url} target="_blank">
+                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
+                                              className="img-fluid" style={{ width: '75px' }} />
+                                          </a>
+                                        </div>
+                                      )}
+                                    </div>
+                                    <span className="my-2">
+                                      {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
+                                    </span>
                                   </>
                                 ))}
                               </div>
                             </div> :
                             <div className='my-7'>
-                            {message?.content?.text && <div className='text-start '>
-                              <span className='bg-light rounded p-3'>{message?.content?.text}</span>
-                            </div>}
-                          
-                            <div className="text-start my-7">
-                              {message?.media && message?.media.map((item: any, index: number) => (
-                                <>
-                                <div key={index}>
-                                  {item.type === 'image' && (
-                                    <a href={item?.url} target="_blank">
-                                    <img src={item?.url} style={{ width: '100px' }} className="rounded" alt="" />
-                                    </a>
-                                  )}
-                                  {item.type === 'video' && (
-                                    <video autoPlay muted loop style={{ width: '100px' }} className="rounded" onClick={()=> handleShow(item?.url)}>
-                                      <source src={item?.url} type="video/mp4" />
-                                    </video>
-                                  )}
-                                  {item.type === 'document' && (
-                                    <div className="document-display rounded">
-                                      <a href={item?.url} target="_blank">
-                                        <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
-                                          className="img-fluid" style={{ width: '75px' }} />
-                                      </a>
+                              {message?.content?.text && <div className='text-start '>
+                                <span className='bg-light rounded p-3'>{message?.content?.text}</span>
+                              </div>}
+
+                              <div className="text-start my-7">
+                                {message?.media && message?.media.map((item: any, index: number) => (
+                                  <>
+                                    <div key={index}>
+                                      {item.type === 'image' && (
+                                        <a href={item?.url} target="_blank">
+                                          <img src={item?.url} style={{ width: '100px' }} className="rounded" alt="" />
+                                        </a>
+                                      )}
+                                      {item.type === 'video' && (
+                                        <video autoPlay muted loop style={{ width: '100px' }} className="rounded" onClick={() => handleShow(item?.url)}>
+                                          <source src={item?.url} type="video/mp4" />
+                                        </video>
+                                      )}
+                                      {item.type === 'document' && (
+                                        <div className="document-display rounded">
+                                          <a href={item?.url} target="_blank">
+                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
+                                              className="img-fluid" style={{ width: '75px' }} />
+                                          </a>
+                                        </div>
+                                      )}
                                     </div>
-                                  )}
-                                </div>
-                               <span className="my-2">
-                                {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
-                               </span>
-                                </>
-                              ))}
+                                    <span className="my-2">
+                                      {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
+                                    </span>
+                                  </>
+                                ))}
+                              </div>
                             </div>
-                          </div>
                         )).reverse()
                       }
                     </div>
@@ -724,7 +724,7 @@ const Chat = () => {
                     <button type="submit" className="btn btn-primary"> send </button>
                   </div>
                 </form> :
-                  <div className="card mb-3 card-lift mx-3" style={{height: '75vh'}}>
+                  <div className="card mb-3 card-lift mx-3" style={{ height: '75vh' }}>
                     <div className="card-body text-center py-6 text-center d-flex justify-content-center align-items-center">
                       <div>Select Seller to start conversation</div>
                     </div>
