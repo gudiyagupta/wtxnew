@@ -43,8 +43,9 @@ const Chat = () => {
             next: ({ provider, value }: any) => {
                 setChatMessages((prev: any) => {
                     let media = (value?.data?.onCreateMessage?.media)
+                    let content = value?.data?.onCreateMessage?.content
                     const newMessage = {
-                        content: JSON.parse(value?.data?.onCreateMessage?.content),
+                        content: content ? JSON.parse(content) : '',
                         senderReceiver: value?.data?.onCreateMessage?.senderReceiver,
                         media: media ? JSON.parse(media) : ''
                     };
@@ -204,7 +205,7 @@ const Chat = () => {
                                                         ></i>
                                                     </div>
                                                 }
-                                                {media?.type === "attachment" &&
+                                                {media?.type === "document" &&
                                                     <>
                                                         <div className='position-relative'>
                                                             <a href={media?.url} target="_blank">
@@ -291,7 +292,7 @@ const Chat = () => {
                                         <div className="file-input">
                                             <input type="file" name="file-input" id="file-input" className="file-input__input"
                                                 accept=".doc, .docx, .pdf, .txt, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, text/plain"
-                                                onChange={(e) => handleFileChange(e, 'Attachment')}
+                                                onChange={(e) => handleFileChange(e, 'document')}
                                             />
                                             <label className="file-input__label" htmlFor="file-input">
                                                 <i className="bi bi-file-earmark primary"></i>
@@ -367,7 +368,7 @@ const SenderMessage = (message: MessageProps) => {
                                         </div>
                                     }
                                 </div>
-                                {media?.type === 'attachment' &&
+                                {media?.type === 'document' &&
                                     <>
                                         <span>
                                             <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" className="cursor-pointer" onClick={() => { window.location.href = media?.url }} width={100} height={100} alt="" />
@@ -429,10 +430,10 @@ const ReceiverMessage = (message: MessageProps) => {
 
                                     }
                                 </div>
-                                {media?.type.toLowerCase() === 'attachment' &&
+                                {media?.type.toLowerCase() === 'document' &&
                                     <>
                                         <span>
-                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" className="cursor-pointer" onClick={() => { window.location.href = media?.url }} width={100} height={100} alt="" />
+                                        <img src="https://wtx-cdn.s3.amazonaws.com/img/attachment.png" className="cursor-pointer" onClick={() => { window.location.href = media?.url }} width={100} height={100} alt="" />
                                         </span>
                                         <p>{media?.name}</p>
                                     </>
