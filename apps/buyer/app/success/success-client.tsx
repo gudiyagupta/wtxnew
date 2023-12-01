@@ -31,17 +31,14 @@ const paymentsByPaymentIntentId = /* GraphQL */ `query PaymentsByPaymentIntentId
     }
   }
   `
-
 interface Item {
   unitPrice: number;
   image: string;
-  // Add other properties as needed...
 }
 
 interface OrderItem {
   id: string;
   items: Item[];
-  // Add other properties as needed...
 }
 const SuccessClient = () => {
 
@@ -79,11 +76,9 @@ const SuccessClient = () => {
     }
   };
 
-
   useEffect(() => {
     fetchOrdersByPayment()
   }, [clientSecret])
-
 
   return (
     <>
@@ -134,29 +129,13 @@ const SuccessClient = () => {
                             </li>
                           ))}
                         </div>
-
                       </>
                     );
                   })
                 }
-
-
-                {/* <li className="list-group-item px-4 py-3">
-      <div className="d-flex align-items-center justify-content-between fw-bold">
-        <div>Total</div>
-        <div>${(subtotal * 1.1).toFixed(2)}</div>
-      </div>
-    </li> */}
-
-
-
-
-
               </ul>
             </div>
           </div>
-
-
         </div>
         </div>
        </div>

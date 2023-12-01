@@ -12,9 +12,6 @@ interface sellerChatProps {
 const SellerChat = (props: sellerChatProps) => {
     const [buyerId, setBuyerId] = useState("")
 
-
-
-
     useEffect(() => {
         let temp = window.localStorage.getItem('buyer')
         if(temp){
