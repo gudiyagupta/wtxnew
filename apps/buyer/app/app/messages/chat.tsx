@@ -1,6 +1,5 @@
 "use client"
 import { Fragment, useEffect, useRef, useState } from "react"
-// import ReceiverMessage from "./receiver-message"
 import { API, Auth, Storage } from "aws-amplify"
 import { GraphQLQuery, GraphQLSubscription, graphqlOperation } from "@aws-amplify/api"
 import moment from "moment"
@@ -8,7 +7,6 @@ import { OnUpdateMessageSubscriptionVariables } from "graphql"
 import toast from "react-hot-toast"
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
-// import SenderMessage from "./sender-message"
 
 const searchChats = /* GraphQL */ `
   query SearchChats(
@@ -296,7 +294,6 @@ const onCreateMessage = /* GraphQL */ `
 `;
 
 const Chat = () => {
-  // const [messages, setMessages] = useState<any>([])
   const [message, setMessage] = useState("")
   const [assets, setAssets] = useState<any[]>([]);
   const [videoUrl, setVideoUrl] = useState("")
@@ -324,13 +321,12 @@ const Chat = () => {
     }
   }
 
-
   useEffect(() => {
     const buyerUser = JSON.parse(window.localStorage.getItem("buyer") || '')
     setBuyerId(buyerUser?.buyerId)
     setUserId(buyerUser?.user?.id)
+    getCreatedMessages()
   }, [])
-
 
   useEffect(() => {
     if (buyerid) {
@@ -352,12 +348,10 @@ const Chat = () => {
     }
   }
 
-
   const handleChatId = (id: any, sellerId: any) => {
     setChatId(id)
     setSellerId(sellerId)
   }
-
 
   useEffect(() => {
     if (chatId) {
@@ -365,7 +359,6 @@ const Chat = () => {
     }
     getCreatedMessages()
   }, [chatId])
-
 
   const getCreatedMessages = () => {
     if (subRef.current) {
@@ -391,7 +384,6 @@ const Chat = () => {
       error: (error) => console.warn(error)
     });
   }
-
 
   const fetchMessages = async () => {
     try {
@@ -438,7 +430,6 @@ const Chat = () => {
     setAssets(updatedAssets)
   }
 
-
   const handleSubmit = async (e: any) => {
     e.preventDefault()
     const assetsJsonString = JSON.stringify(assets);
@@ -472,7 +463,7 @@ const Chat = () => {
         console.log(err)
       }
     } else {
-      toast.error('please enter valid message')
+      toast.error('Field Cannot be empty')
     }
   }
 
@@ -481,7 +472,7 @@ const Chat = () => {
     setShow(true)
     setVideoUrl(videoURL)
   };
-  
+
   return (
     <div className="container-fluid">
       <div className="p-4 mb-5 position-relative" style={{ backgroundColor: '#12121221' }} >
@@ -524,29 +515,29 @@ const Chat = () => {
           <div className="col-lg-3" style={{ height: '71vh', overflowY: 'scroll', scrollbarWidth: 'none' }}>
             {loading ? (
               <div className="text-center">
-            <div className="spinner-border" role="status">
-              <span className="sr-only"></span>
-            </div>
-            </div>
+                <div className="spinner-border" role="status">
+                  <span className="sr-only"></span>
+                </div>
+              </div>
             ) : (
-              sellerChatsList.map((item: any) => {                
-              const { updatedAt } = item;
-              const { id, sellerId, seller } = item;
-              const formattedUpdatedAt = moment(updatedAt).format('DD MMM YY, h:mm:ss a');
-              return <div key={id} className={`py-5 px-3 rounded w-100 mb-3 cursor-pointer ${chatId === id ? 'bg-dark text-white' : 'bg-light'}`} onClick={() => handleChatId(id, sellerId)}>
-                <div className="d-flex align-items-center">
-                  <div>
-                    <img src={seller?.image} alt={seller?.name ? seller?.name : 'worldtradex'} className="avatar avatar-md rounded-circle" />
-                  </div>
-                  <div className="ms-3 lh-1 w-100">
-                    <div className="w-100">
-                      <h6 className={`mb-0 ${chatId === id && 'text-white'}`}>{seller?.name}</h6>
-                      <p className="mb-0 mt-2">{formattedUpdatedAt}</p>
+              sellerChatsList.map((item: any) => {
+                const { updatedAt } = item;
+                const { id, sellerId, seller } = item;
+                const formattedUpdatedAt = moment(updatedAt).format('DD MMM YY, h:mm:ss a');
+                return <div key={id} className={`py-5 px-3 rounded w-100 mb-3 cursor-pointer ${chatId === id ? 'bg-dark text-white' : 'bg-light'}`} onClick={() => handleChatId(id, sellerId)}>
+                  <div className="d-flex align-items-center">
+                    <div>
+                      <img src={seller?.image} alt={seller?.name ? seller?.name : 'worldtradex'} className="avatar avatar-md rounded-circle" />
+                    </div>
+                    <div className="ms-3 lh-1 w-100">
+                      <div className="w-100">
+                        <h6 className={`mb-0 ${chatId === id && 'text-white'}`}>{seller?.name}</h6>
+                        <p className="mb-0 mt-2">{formattedUpdatedAt}</p>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            }))}
+              }))}
           </div>
           <Modal show={show} onHide={handleClose}>
             <Modal.Header closeButton>
@@ -575,47 +566,58 @@ const Chat = () => {
                       {
                         chatItems?.map((message: any) => (
                           message?.senderReceiver?.split(':')[0] === `${buyerid}` ?
-                            <div className='my-7' key={message?.id}>
-                              {message?.content?.text && <div className='text-end '>
-                                <span className='bg-light rounded p-3'>{message?.content?.text}</span>
-                              </div>}
+                            <div key={message?.id}>
+                              <div className='mt-4' >
+                                {
+                                  message?.content?.text && <div className='text-end '>
+                                    <span className='bg-light rounded p-3'>{message?.content?.text}</span>
 
-                              <div className="text-end my-7">
-                                {message?.media && message?.media.map((item: any, index: number) => (
-                                  <>
-                                    <div key={index}>
-                                      {item.type === 'image' && (
-                                        <a href={item?.url} target="_blank">
-                                          <img src={item?.url} style={{ width: '100px' }} className="rounded" alt="" />
-                                        </a>
-                                      )}
-                                      {item.type === 'video' && (
-                                        <video autoPlay muted loop style={{ width: '100px' }} className="rounded" onClick={() => handleShow(item?.url)}>
-                                          <source src={item?.url} type="video/mp4" />
-                                        </video>
-                                      )}
-                                      {item.type === 'document' && (
-                                        <div className="document-display rounded">
+
+                                  </div>
+                                }
+
+                                <div className="text-end my-2">
+                                  {message?.media && message?.media.map((item: any, index: number) => (
+                                    <>
+                                      <div key={index}>
+                                        {item.type === 'image' && (
                                           <a href={item?.url} target="_blank">
-                                            <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
-                                              className="img-fluid" style={{ width: '75px' }} />
+                                            <img src={item?.url} style={{ width: '100px' }} className="rounded" alt="" />
                                           </a>
-                                        </div>
-                                      )}
-                                    </div>
-                                    <span className="my-2">
-                                      {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
-                                    </span>
-                                  </>
-                                ))}
+                                        )}
+                                        {item.type === 'video' && (
+                                          <video autoPlay muted loop style={{ width: '100px' }} className="rounded" onClick={() => handleShow(item?.url)}>
+                                            <source src={item?.url} type="video/mp4" />
+                                          </video>
+                                        )}
+                                        {item.type === 'document' && (
+                                          <div className="document-display rounded">
+                                            <a href={item?.url} target="_blank">
+                                              <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
+                                                className="img-fluid" style={{ width: '75px' }} />
+                                            </a>
+                                          </div>
+                                        )}
+                                      </div>
+
+                                    </>
+                                  ))}
+                                </div>
                               </div>
-                            </div> :
-                            <div className='my-7'>
+
+                              <div className="text-end">
+                                <span>
+                                  {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
+                                </span>
+                              </div>
+                            </div>
+                            :
+                            <div key={message?.id}>
+                              <div className='mt-4'>
                               {message?.content?.text && <div className='text-start '>
                                 <span className='bg-light rounded p-3'>{message?.content?.text}</span>
                               </div>}
-
-                              <div className="text-start my-7">
+                              <div className="text-start my-2">
                                 {message?.media && message?.media.map((item: any, index: number) => (
                                   <Fragment key={index}>
                                     <div>
@@ -643,6 +645,12 @@ const Chat = () => {
                                     </span>
                                   </Fragment>
                                 ))}
+                              </div>
+                            </div>
+                            <div className="text-start">
+                                <span>
+                                  {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
+                                </span>
                               </div>
                             </div>
                         )).reverse()
