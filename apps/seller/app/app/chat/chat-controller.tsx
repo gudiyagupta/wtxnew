@@ -325,7 +325,7 @@ const Contact = ({ name, image_url, last_message, date, id, userId }: ContactPro
     return (
         <div className="p-2 d-flex gap-1 align-items-center rounded" style={{ background: userId === id ? 'black' : 'white', color: userId === id ? 'white' : 'black' }}>
             <div className="d-flex justify-content-start align-items-center m-2">
-                <img src={image_url} alt="dp" width={40} height={40} className=" rounded-circle" />
+                <img src={image_url ? image_url : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt="dp" width={40} height={40} className=" rounded-circle" />
             </div>
             <div className="w-100">
                 <div className="d-flex flex-row justify-content-between w-100 ">
