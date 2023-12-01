@@ -1,5 +1,6 @@
 import { API, GraphQLQuery } from "@aws-amplify/api";
-import { getProduct } from "src/graphql/queries";
+import SellerChat from "./sellerChat";
+// import { getProduct } from "src/graphql/queries";
 
 const getSeller = /* GraphQL */ `query GetSeller($id: ID!) {
     getSeller(id: $id) {
@@ -84,9 +85,12 @@ async function getSellerById(sellerId: string) {
 
 export default async function Id({ params }: Props) {
     const sellerId = params.sellerId
-    const prodId = params?.id
+    // const prodId = params?.id
     const product = await getSellerById(sellerId)
     // const productDetail = await getProductById(prodId)
+    
+    // console.log(product, "product");
+    // console.log(sellerId, "sellerId");
     
 
     return (
@@ -107,9 +111,12 @@ export default async function Id({ params }: Props) {
                                             <p className="mb-0 lead"> Email:- <a href={`mailto:${product?.email}`}>{product?.email}</a> </p>
                                         </div>
                                     </div>
-                                    <div className="col-lg-12 mt-3">
+                                   <div className="row">
+                                   <div className="col-lg-12 mt-3">
                                         <p className="mb-0 lead"> website:- <a href={product?.website}>{product?.website}</a> </p>
                                     </div>
+                                    
+                                   </div>
                                 </div>
                             </div>
                             <div className="col-md-4">

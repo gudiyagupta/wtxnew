@@ -25,7 +25,7 @@ function AuthControl() {
   }
 
   const handleLogout = async () => {
-    localStorage.removeItem('cartItems');
+    localStorage.clear();
     await Auth.signOut();
     window.location.href = "/";
   }
@@ -43,7 +43,7 @@ function AuthControl() {
               <a href='/app/orders'>
                 <p className='text-primary'>My Orders</p>
               </a>
-              <a href='/'>
+              <a href='/app/messages'>
                 <p className='text-primary'> Messages</p>
               </a>
               <a href='/app/profile'>

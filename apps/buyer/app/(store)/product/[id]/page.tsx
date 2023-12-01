@@ -7,6 +7,7 @@ import SwiperCarousel from "libs/shared/ui/src/lib/swiperCarousel/swiperCarousel
 import Counter from "apps/buyer/components/cartCounter/cartCounter";
 import MoreProducts from "./MoreProducts";
 import moment from "moment";
+import SellerChat from "./[sellerId]/sellerChat";
 
 const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
   getProduct(id: $id) {
@@ -140,7 +141,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Id({ params }: Props) {
   const id = params.id
   const product = await getProductById(id);  
-    
+
+  
+  const sellerId = ""
   return (
     <>
       <div className="container">
@@ -216,6 +219,9 @@ export default async function Id({ params }: Props) {
             <button className="nav-link" id="seller-tab" data-bs-toggle="tab" data-bs-target="#seller-tab-pane" type="button" role="tab" aria-controls="seller-tab-pane" aria-selected="false" tabIndex={-1}>
               Seller Info
             </button>
+          </li>
+          <li className="nav-item mt-2" >
+            <SellerChat sellerId={product?.sellerId} />
           </li>
         </ul>
         <div className="tab-content" id="myTabContent">
