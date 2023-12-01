@@ -4,6 +4,7 @@ import awsExports from 'src/aws-exports';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import Menu from '../components/menu/menu';
+import { Toaster } from 'react-hot-toast';
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>
           {children}
         </main>
+        <Toaster />
         <Footer />
       </body>
     </html>
