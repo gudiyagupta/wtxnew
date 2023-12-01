@@ -570,9 +570,7 @@ const Chat = () => {
                               <div className='mt-4' >
                                 {
                                   message?.content?.text && <div className='text-end '>
-                                    <span className='bg-light rounded p-3'>{message?.content?.text}</span>
-
-
+                                    <span className='bg-dark rounded p-3 text-white'>{message?.content?.text}</span>
                                   </div>
                                 }
 
