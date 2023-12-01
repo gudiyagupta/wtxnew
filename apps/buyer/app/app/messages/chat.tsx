@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 // import ReceiverMessage from "./receiver-message"
 import { API, Auth, Storage } from "aws-amplify"
 import { GraphQLQuery, GraphQLSubscription, graphqlOperation } from "@aws-amplify/api"
@@ -481,7 +481,7 @@ const Chat = () => {
     setShow(true)
     setVideoUrl(videoURL)
   };
-
+  
   return (
     <div className="container-fluid">
       <div className="p-4 mb-5 position-relative" style={{ backgroundColor: '#12121221' }} >
@@ -529,11 +529,11 @@ const Chat = () => {
             </div>
             </div>
             ) : (
-              sellerChatsList.map((item: any) => {
+              sellerChatsList.map((item: any) => {                
               const { updatedAt } = item;
               const { id, sellerId, seller } = item;
               const formattedUpdatedAt = moment(updatedAt).format('DD MMM YY, h:mm:ss a');
-              return <div className={`py-5 px-3 rounded w-100 mb-3 cursor-pointer ${chatId === id ? 'bg-dark text-white' : 'bg-light'}`} onClick={() => handleChatId(id, sellerId)}>
+              return <div key={id} className={`py-5 px-3 rounded w-100 mb-3 cursor-pointer ${chatId === id ? 'bg-dark text-white' : 'bg-light'}`} onClick={() => handleChatId(id, sellerId)}>
                 <div className="d-flex align-items-center">
                   <div>
                     <img src={seller?.image} alt={seller?.name ? seller?.name : 'worldtradex'} className="avatar avatar-md rounded-circle" />
@@ -575,7 +575,7 @@ const Chat = () => {
                       {
                         chatItems?.map((message: any) => (
                           message?.senderReceiver?.split(':')[0] === `${buyerid}` ?
-                            <div className='my-7'>
+                            <div className='my-7' key={message?.id}>
                               {message?.content?.text && <div className='text-end '>
                                 <span className='bg-light rounded p-3'>{message?.content?.text}</span>
                               </div>}
@@ -617,8 +617,8 @@ const Chat = () => {
 
                               <div className="text-start my-7">
                                 {message?.media && message?.media.map((item: any, index: number) => (
-                                  <>
-                                    <div key={index}>
+                                  <Fragment key={index}>
+                                    <div>
                                       {item.type === 'image' && (
                                         <a href={item?.url} target="_blank">
                                           <img src={item?.url} style={{ width: '100px' }} className="rounded" alt="" />
@@ -641,7 +641,7 @@ const Chat = () => {
                                     <span className="my-2">
                                       {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
                                     </span>
-                                  </>
+                                  </Fragment>
                                 ))}
                               </div>
                             </div>
