@@ -1,10 +1,10 @@
 'use client'
 import { GraphQLQuery } from '@aws-amplify/api';
-import { Spinner } from "@wtx/shared/ui";
+import { AdminPageHeader, Spinner } from "@wtx/shared/ui";
 import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
+import toast from 'react-hot-toast';
 
 interface sellerProps {
     getSellerUser: {
@@ -15,7 +15,8 @@ interface sellerProps {
 
 function Page() {
     const params = useParams()
-    const [spinner, setSpinner] = useState(true)
+    const [spinner, showSpinner] = useState(true)
+    const [buttonSpinner, showButtonSpinner] = useState<boolean>(false)
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -29,7 +30,7 @@ function Page() {
     }, [])
 
     const fetchData = async (id: any) => {
-        setSpinner(true)
+        showSpinner(true)
         try {
             const seller = await API.graphql<GraphQLQuery<sellerProps>>({
                 query: getSellerUser,
@@ -45,15 +46,16 @@ function Page() {
                     role: item?.role,
                 })
             }
-            setSpinner(false)
+            showSpinner(false)
         } catch (error) {
-            setSpinner(false)
+            showSpinner(false)
         }
 
     }
 
     const onSubmit = async (e: any) => {
         e.preventDefault()
+        showButtonSpinner(true)
         try {
             if (params?.id) {
                 const seller = await API.graphql<GraphQLQuery<sellerProps>>({
@@ -68,14 +70,18 @@ function Page() {
 
                 if (seller) {
                     toast.success("User updated successfully")
-                    window.location.href = '/users'
+                    setTimeout(() => {
+                        window.location.href = '/app/user'
+                        showButtonSpinner(false)
+                    }, 2000)
                 }
-
             } else {
                 toast.error("Something went wrong, Please try again later")
+                showButtonSpinner(false)
             }
         } catch (error) {
             toast.error("Something went wrong, Please try again later")
+            showButtonSpinner(false)
         }
     }
 
@@ -85,16 +91,8 @@ function Page() {
 
     return (
         <>
+            <AdminPageHeader name='Update User' buttonName={'Back'} link={'/app/user'} />
             <div className={'container'}>
-                <div className="row mb-8">
-                    <div className="col-md-12">
-                        <div className="d-md-flex justify-content-between align-items-center">
-                            <div>
-                                <h2>Update User</h2>
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 <Spinner show={spinner}>
                     <form onSubmit={onSubmit}>
                         <div className="form-group pb-3">
@@ -141,7 +139,9 @@ function Page() {
                                 <option value={'EDITOR'}>Editor</option>
                             </select>
                         </div>
-                        <button className="btn btn-dark" type="submit">Update</button>
+                        <Spinner show={buttonSpinner}>
+                            <button className="btn btn-dark" type="submit">Update</button>
+                        </Spinner>
                     </form>
                 </Spinner>
             </div>

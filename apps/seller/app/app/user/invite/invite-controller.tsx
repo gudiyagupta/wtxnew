@@ -133,7 +133,6 @@ const InviteController = () => {
         setTimeout(() => {
           window.location.href = '/app/user'
         }, 2000)
-        console.log(sellerUserCreate?.data?.createSellerUser, 'createSellerUser')
       }
 
     } catch (err: any) {
