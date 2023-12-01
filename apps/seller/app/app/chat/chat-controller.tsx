@@ -177,7 +177,6 @@ const Chat = () => {
                             ))
                         }
                     </div>
-
                     <div className="message col-lg-8 bg-white pb-3 pe-5" style={{ height: "100%" }}>
                         <div className='w-100 d-flex flex-column-reverse p-2 my-2' style={{ height: "90%", overflowY: "auto" }} id="scroll-style">
                             <div className={`w-100 d-flex ${files?.length <= 0 ? 'flex-column-reverse' : 'align-items-end gap-1 flex-wrap'}  p-2 my-2`}>
@@ -281,7 +280,7 @@ const Chat = () => {
                                                 <span className="ms-1">Image</span></label>
                                         </div>
 
-                                        <div className="file-input">
+                                        <div className="file-input my-3">
                                             <input type="file" accept="video/*" name="file-input" id="file-input" className="file-input__input"
                                                 onChange={(e) => handleFileChange(e, 'Video')} />
                                             <label className="file-input__label" htmlFor="file-input">
@@ -323,7 +322,7 @@ interface ContactProps {
 
 const Contact = ({ name, image_url, last_message, date, id, userId }: ContactProps) => {
     return (
-        <div className="p-2 d-flex gap-1 align-items-center" style={{ background: userId === id ? 'black' : 'white', color: userId === id ? 'white' : 'black' }}>
+        <div className="p-2 d-flex gap-1 align-items-center rounded" style={{ background: userId === id ? 'black' : 'white', color: userId === id ? 'white' : 'black' }}>
             <div className="d-flex justify-content-start align-items-center m-2">
                 <img src={image_url} alt="dp" width={40} height={40} className=" rounded-circle" />
             </div>
