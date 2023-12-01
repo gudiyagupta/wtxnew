@@ -638,9 +638,9 @@ const Chat = () => {
                                         </div>
                                       )}
                                     </div>
-                                    <span className="my-2">
+                                    {/* <span className="my-2">
                                       {moment(message?.updatedAt).format('DD MMM YY, h:mm a')}
-                                    </span>
+                                    </span> */}
                                   </Fragment>
                                 ))}
                               </div>
