@@ -594,7 +594,7 @@ const Chat = () => {
                                         <source src={item?.url} type="video/mp4" />
                                       </video>
                                     )}
-                                    {item.type === 'attachment' && (
+                                    {item.type === 'document' && (
                                       <div className="document-display rounded">
                                         <a href={item?.url} target="_blank">
                                           <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
@@ -629,7 +629,7 @@ const Chat = () => {
                                       <source src={item?.url} type="video/mp4" />
                                     </video>
                                   )}
-                                  {item.type === 'attachment' && (
+                                  {item.type === 'document' && (
                                     <div className="document-display rounded">
                                       <a href={item?.url} target="_blank">
                                         <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt=""
@@ -666,7 +666,7 @@ const Chat = () => {
                                 <source src={item?.url} type='video/mp4' />
                               </video>
                             )}
-                            {item.type.toLowerCase() === 'attachment' && (
+                            {item.type.toLowerCase() === 'document' && (
                               <div className="document-display">
                                 <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt="" className="img-fluid" style={{ width: '75px' }} />
                               </div>
@@ -712,7 +712,7 @@ const Chat = () => {
                         <div className="file-input">
                           <input type="file" name="file-input" id="file-input" className="file-input__input"
                             accept=".doc, .docx, .pdf, .txt, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, text/plain"
-                            onChange={(e) => handleFileChange(e, 'attachment')}
+                            onChange={(e) => handleFileChange(e, 'document')}
                           />
                           <label className="file-input__label" htmlFor="file-input">
                             <i className="bi bi-file-earmark primary"></i>
