@@ -9,11 +9,14 @@ import orderStatusData from '../../../../../data/order_status.json';
 import shipment from '../../../../../data/shipment.json';
 import { useParams } from 'next/navigation';
 import { selectColor } from 'apps/admin/components/utils/utils';
-
+import './flipcard.css'
 
 export default function OrderDetails({ params }: any) {
   const { id } = useParams()
   const [orderItems, setOrderItems] = useState([])
+  const [sellerDetails, setSellerDetails] = useState<any>(null)
+  const [sellerAddress, setSellerAddress] = useState<any>(null)
+  
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
     taxTotal: 0,
@@ -26,11 +29,14 @@ export default function OrderDetails({ params }: any) {
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false)
   const [status, setStatus] = useState("")
+  const [flipCard, setFlipCard] = useState(false)
 
   const fetchOrder = async () => {
     setIsLoading(true)
     try {
       const { data } = await API.graphql<any>({ query: getOrder, variables: { id: id } })
+      setSellerDetails(data?.getOrder?.seller && data?.getOrder?.seller)
+      setSellerAddress(data?.getOrder?.seller?.address && JSON.parse(data?.getOrder?.seller?.address))
       setOrderItems(data?.getOrder?.items && JSON.parse(data?.getOrder?.items));
       setBuyerDetails(data?.getOrder?.buyer);
       setDeliveryAddress(JSON.parse(data?.getOrder?.deliveryAddress ?? ""));
@@ -82,11 +88,15 @@ export default function OrderDetails({ params }: any) {
     }
   }, [])
 
+  const handleBackCard = () => {
+    setFlipCard(!flipCard)
+  }
+
   return (
     <>
       <div>
         <Toaster />
-        <div className="row ">
+        <div className="row">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
@@ -108,7 +118,7 @@ export default function OrderDetails({ params }: any) {
                       <div className="mb-2 mb-md-0">
                         {orderDetails?.orderStatus !== "OPEN" && (
                           <Select
-                          theme={selectColor}
+                            theme={selectColor}
                             placeholder="Change Order Status"
                             options={[{ label: "IN_TRANSIT", value: "IN_TRANSIT" }, { label: "DELIVERED", value: "DELIVERED" }, { label: "RETURNED", value: "RETURNED" }, { label: "CANCELLED", value: "CANCELLED" }]}
                             defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
@@ -165,8 +175,8 @@ export default function OrderDetails({ params }: any) {
                   </>)
                 }
               </div>
-              <div className="row">
-                <div className="col-12">
+              <div className="row pb-4">
+                <div className="col-lg-6"  >
                   <div className="table-responsive">
                     {/* Table */}
                     <table className="table mb-0 text-nowrap table-centered">
@@ -201,7 +211,6 @@ export default function OrderDetails({ params }: any) {
                               <td><span className="text-body">${orderItem?.price?.toFixed(2)}</span></td>
                               <td>{orderItem.quantity}<span> {orderItem.unit}</span></td>
                               <td>${(orderItem.quantity * orderItem.price)?.toFixed(2)}</td>
-
                             </tr>
                           ))
                         }
@@ -255,6 +264,62 @@ export default function OrderDetails({ params }: any) {
                         </tr>
                       </tbody>
                     </table>
+                  </div>
+                </div>
+                <div className="col-lg-6 d-flex justify-content-center">
+                  <div className="scene scene--card">
+                    <div className={`${flipCard ? 'is-flipped' : ' '} card h-100`} onClick={handleBackCard}>
+                      <div className="card__face card__face_front rounded">
+                        <div className="d-flex flex-column h-100 justify-content-around">
+                        <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4>
+                        <div className=''>
+                        <h2 className='text-white'>NATURAL</h2>
+                        <h4 className='text-white text-uppercase'>{sellerDetails?.name}</h4>
+                        </div>
+                        <div className="px-3 d-flex justify-content-between">
+                          {orderItems?.map((orderItem:any) =>{
+                           return <div className=''>
+                           <p className='mb-0 text-start'>Quantity: {orderItem?.quantity}</p>
+                           <p className='text-start'>Price: USD {orderItem?.price}</p>
+                           </div>
+                          })}
+                           <div>
+                           <i className="bi bi-qr-code fs-3"></i>
+                           </div>
+                        </div>
+                        </div>
+                        </div>
+                      <div className="card__face card__face_back rounded px-3">
+                        <div className="d-flex justify-content-between pt-3">
+                            <h3 className='text-white'>WTX</h3>
+                            <i className="bi bi-info-circle"></i>
+                        </div>
+                        <div className="d-flex">
+                          <img src={sellerDetails?.image} alt="" className="img-fluid rounded" style={{width: '75px'}} />
+                          <div className="ms-2 text-start">
+                            <h6 className='text-white'>{sellerDetails?.name}</h6>
+                            <p style={{fontSize: '10px'}}>{sellerAddress?.address_line1}</p>
+                          </div>
+                        </div>
+                          <div className="d-flex align-items-center mt-3">
+                            <h2 className='me-2 mb-0'> <i className="bi bi-house-gear-fill fs-5 text-white"></i> </h2>
+                            <p className='mb-0'>{sellerDetails?.name}</p>
+                          </div>
+                          <div className="d-flex align-items-center">
+                            <h2 className='me-2 mb-0'> <i className="bi bi-envelope fs-5 text-white"></i> </h2>
+                            <p className='mb-0'>{sellerDetails?.email}</p>
+                          </div>
+                          <div className="d-flex align-items-center">
+                            <h2 className='me-2 mb-0'><i className="bi bi-telephone fs-5 text-white"></i> </h2>
+                            <p className='mb-0'>{sellerDetails?.phone}</p>
+                          </div>
+                          <p className='text-start mb-0 mt-2'>Farmer History</p>
+                          <div className="text-start">
+                          <i className="bi bi-star"></i> {sellerDetails?.rating}
+                          </div>
+                           {/* <p style={{fontSize: '10px'}} className='text-start'>Last Updated: 2023-12-01</p> */}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -371,8 +436,8 @@ const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
     }
   }
   ` ;
-  
-  const updateOrder = /* GraphQL */ `mutation UpdateOrder(
+
+const updateOrder = /* GraphQL */ `mutation UpdateOrder(
     $input: UpdateOrderInput!
     $condition: ModelOrderConditionInput
   ) {
@@ -381,4 +446,3 @@ const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
     }
   }
   `;
-  

@@ -1,0 +1,42 @@
+
+  .scene {
+    display: inline-block;
+    width: 50%;
+    height: 100%;
+    margin: 0px 0;
+    perspective: 600px;
+  }
+  
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transform-origin: center right;
+    transition: transform 1s;
+  }
+  
+  .card.is-flipped {
+    transform: translateX(-100%) rotateY(-180deg);
+  }
+  
+  .card__face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    backface-visibility: hidden;
+    border: 1px solid goldenrod;
+  }
+  
+  .card__face_front {
+    background-color: #000;
+  }
+  
+  .card__face_back {
+    background: #000;
+    transform: rotateY(180deg);
+  }
