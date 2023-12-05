@@ -102,6 +102,11 @@ const Logistics = () => {
     const [flipCard, setFlipCard] = useState<any[]>(listOrders.map((order: any) => ({ id: order.id, isFlip: false })));
     const [locationLat, setLocationLong] = useState<any>({})
     const [mapInstance, setMapInstance] = useState<any>(null);
+    const [mapCenter, setMapCenter] = useState({
+        lat: 38.1022015,
+        lng: -84.55154979999999
+    });
+
 
     const mapRef = useRef<any>(null);
 
@@ -109,10 +114,10 @@ const Logistics = () => {
     console.log(locationLat, "locationLat");
 
 
-    const center = {
-        lat: 38.1022015,
-        lng: -84.55154979999999
-    };
+    // const center = {
+    //     lat: 38.1022015,
+    //     lng: -84.55154979999999
+    // };
 
 
     useEffect(() => {
@@ -123,7 +128,7 @@ const Logistics = () => {
         try {
             const response = await API.graphql<GraphQLQuery<any>>({
                 query: searchOrders,
-                variables: { limit: 4 }
+                variables: { limit: 6 }
             });
             const parsedOrders = response?.data?.searchOrders?.items?.map((order: any) => {
                 if (order?.seller?.address) {
@@ -144,8 +149,8 @@ const Logistics = () => {
 
 
             if (parsedOrders && parsedOrders.length > 0) {
-                const firstCard = parsedOrders[0]; 
-                const { latitude, longitude } = firstCard.seller.address; 
+                const firstCard = parsedOrders[0];
+                const { latitude, longitude } = firstCard.seller.address;
 
                 if (latitude && longitude) {
                     setLocationLong({ lat: parseFloat(latitude), lng: parseFloat(longitude) });
@@ -169,39 +174,46 @@ const Logistics = () => {
 
     const [map, setMap] = React.useState(null)
     console.log(map, "map");
-    
 
-    const onLoad = React.useCallback(function callback(map: any) {
+
+    const onLoad = React.useCallback(function callback(map:any) {
         mapRef.current = map;
         setMapInstance(map);
-        const bounds = new window.google.maps.LatLngBounds(center);
-        map.fitBounds(bounds);
-        setMap(map)
-    }, [])
 
-    const onUnmount = React.useCallback(function callback(map: any) {
-        setMap(null)
-    }, [])
+        // Set the center dynamically based on mapCenter
+        const bounds = new window.google.maps.LatLngBounds(mapCenter);
+        map.fitBounds(bounds);
+        setMap(map);
+    }, [mapCenter]);
+
+    const onUnmount = React.useCallback(function callback(map:any) {
+        setMap(null);
+    }, []);
+
+    useEffect(() => {
+        if (locationLat && !isNaN(locationLat.lat) && !isNaN(locationLat.lng)) {
+            setMapCenter({ lat: locationLat.lat, lng: locationLat.lng });
+        }
+    }, [locationLat]);
 
     useEffect(() => {
         if (mapInstance && locationLat.lat && locationLat.lng) {
-          const map = mapRef.current;
-    
-          const currentCenter = map.getCenter();
-    
-          // Ensure the geometry library is loaded
-          if (window.google.maps.geometry) {
-            const newCenter = new window.google.maps.LatLng(locationLat.lat, locationLat.lng);
-            const distance = window.google.maps.geometry.spherical.computeDistanceBetween(currentCenter, newCenter);
-            const zoomLevel = Math.floor(16 - Math.log2(distance / 1000));
-    
-            map.panTo({ lat: locationLat.lat, lng: locationLat.lng });
-            map.setZoom(zoomLevel > 0 ? zoomLevel : 1);
-          } else {
-            console.error('Google Maps Geometry library not loaded.');
-          }
+            const map = mapRef.current;
+
+            const currentCenter = map.getCenter();
+
+            if (window.google.maps.geometry) {
+                const newCenter = new window.google.maps.LatLng(locationLat.lat, locationLat.lng);
+                const distance = window.google.maps.geometry.spherical.computeDistanceBetween(currentCenter, newCenter);
+                const zoomLevel = Math.floor(16 - Math.log2(distance / 1000));
+
+                map.panTo({ lat: locationLat.lat, lng: locationLat.lng });
+                map.setZoom(zoomLevel > 0 ? zoomLevel : 1);
+            } else {
+                console.error('Google Maps Geometry library not loaded.');
+            }
         }
-      }, [mapInstance, locationLat]);
+    }, [mapInstance, locationLat]);
 
     // handle Flip BackCard 
     const handleBackCard = (id: any, lat: any, lng: any) => {
@@ -223,7 +235,7 @@ const Logistics = () => {
         <>
             <GoogleMap
                 mapContainerStyle={containerStyle}
-                center={center}
+                center={mapCenter}
                 zoom={10}
                 onLoad={onLoad}
                 onUnmount={onUnmount}
