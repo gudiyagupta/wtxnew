@@ -168,7 +168,7 @@ const Onboarding = () => {
     const handleAddMoreDocx = () => {
         setDocuments((prev: any) => ([...prev, {
             id: Math.random().toString(36),
-            documentName: "Select Certificate",
+            documentName: "Trade Certificate",
             documentNumber: "",
             medias: []
         }]))
