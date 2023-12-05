@@ -48,5 +48,10 @@
       "name": "Users",
       "icon": "people-fill",
       "href": "/app/users"
+    },
+    {
+      "name": "New Registered Sellers",
+      "icon": "people-fill",
+      "href": "/app/new-seller-users"
     }
   ]

@@ -421,8 +421,8 @@ const Logistics = () => {
                     </Modal.Header>
                     <Modal.Body>
                        <h6>Order Number: {modalOrder?.code}</h6>
-                       <h6>Order Date: {modalOrder?.createdAt.slice(0,10)}</h6>
-                       <h6>Last Updated: {modalOrder?.updatedAt.slice(0,10)}</h6>
+                       <h6>Order Date: {modalOrder?.createdAt?.slice(0,10)}</h6>
+                       <h6>Last Updated: {modalOrder?.updatedAt?.slice(0,10)}</h6>
                        <h6>Order Status: {modalOrder?.orderStatus}</h6>
                        <h6>Total Price: ${modalOrder?.total}</h6>
                        <h6>Sold By: {modalOrder?.seller?.name}</h6>

@@ -270,10 +270,10 @@ export default function OrderDetails({ params }: any) {
                     <div className={`${flipCard ? 'is-flipped' : ' '} card h-100`} style={{border: 'none'}} onClick={handleBackCard}>
                       <div className="card__face card__face_front rounded" style={{border: 'none'}}>
                         <div className="d-flex flex-column h-100 justify-content-around">
-                          <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4>
+                          {/* <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4> */}
                           <div className=''>
-                            <h2 className='text-white'>NATURAL</h2>
-                            <h4 className='text-white text-uppercase'>{sellerDetails?.name}</h4>
+                            {/* <h2 className='text-white'>NATURAL</h2> */}
+                            {/* <h4 className='text-white text-uppercase'>{sellerDetails?.name}</h4> */}
                           </div>
                           <div className="px-3 d-flex justify-content-between">
                             {orderItems?.map((orderItem: any) => {
@@ -288,11 +288,7 @@ export default function OrderDetails({ params }: any) {
                           </div>
                         </div>
                       </div>
-                      <div className="card__face card__face_back rounded px-3">
-                        <div className="d-flex justify-content-between pt-3">
-                          <h3 className='text-white'>WTX</h3>
-                          <i className="bi bi-info-circle"></i>
-                        </div>
+                      <div className="card__face card__face_back rounded px-3 d-flex flex-column justify-content-end ps-10">
                         <div className="d-flex">
                           <img src={sellerDetails?.image} alt="" className="img-fluid rounded" style={{ width: '75px' }} />
                           <div className="ms-2 text-start">
@@ -318,6 +314,9 @@ export default function OrderDetails({ params }: any) {
                         </div>
                         {/* <p style={{fontSize: '10px'}} className='text-start'>Last Updated: 2023-12-01</p> */}
                       </div>
+
+
+                      
                     </div>
                   </div>
                 </div>
