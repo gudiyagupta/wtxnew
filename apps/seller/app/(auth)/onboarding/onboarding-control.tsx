@@ -184,7 +184,7 @@ const Onboarding = () => {
                 image: profileImg || null,
                 profile: formData?.about_company,
                 documents: JSON.stringify(documents),
-                website: formData?.website ? (formData?.website?.includes('https://') ? "https://" + formData?.website : formData?.website) : null,
+                website: formData?.website ? (!formData?.website?.includes('https://') ? "https://" + formData?.website : formData?.website) : null,
                 images: JSON.stringify({ certificates, gallery }),
                 industryId: formData?.industry_type && formData?.industry_type,
                 businessId: formData?.business_type && formData?.business_type,
