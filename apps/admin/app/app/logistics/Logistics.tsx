@@ -1,5 +1,5 @@
 "use client"
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { GoogleMap, Marker, useJsApiLoader } from '@react-google-maps/api';
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
@@ -101,6 +101,10 @@ const Logistics = () => {
     const [listOrders, setListOrders] = useState([])
     const [flipCard, setFlipCard] = useState<any[]>(listOrders.map((order: any) => ({ id: order.id, isFlip: false })));
     const [locationLat, setLocationLong] = useState<any>({})
+    const [mapInstance, setMapInstance] = useState<any>(null);
+
+    const mapRef = useRef<any>(null);
+
 
     console.log(locationLat, "locationLat");
 
@@ -159,12 +163,17 @@ const Logistics = () => {
 
     const { isLoaded } = useJsApiLoader({
         id: 'google-map-script',
-        googleMapsApiKey: "AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc"
+        googleMapsApiKey: "AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc",
+        libraries: ['geometry']
     })
 
     const [map, setMap] = React.useState(null)
+    console.log(map, "map");
+    
 
     const onLoad = React.useCallback(function callback(map: any) {
+        mapRef.current = map;
+        setMapInstance(map);
         const bounds = new window.google.maps.LatLngBounds(center);
         map.fitBounds(bounds);
         setMap(map)
@@ -173,6 +182,26 @@ const Logistics = () => {
     const onUnmount = React.useCallback(function callback(map: any) {
         setMap(null)
     }, [])
+
+    useEffect(() => {
+        if (mapInstance && locationLat.lat && locationLat.lng) {
+          const map = mapRef.current;
+    
+          const currentCenter = map.getCenter();
+    
+          // Ensure the geometry library is loaded
+          if (window.google.maps.geometry) {
+            const newCenter = new window.google.maps.LatLng(locationLat.lat, locationLat.lng);
+            const distance = window.google.maps.geometry.spherical.computeDistanceBetween(currentCenter, newCenter);
+            const zoomLevel = Math.floor(16 - Math.log2(distance / 1000));
+    
+            map.panTo({ lat: locationLat.lat, lng: locationLat.lng });
+            map.setZoom(zoomLevel > 0 ? zoomLevel : 1);
+          } else {
+            console.error('Google Maps Geometry library not loaded.');
+          }
+        }
+      }, [mapInstance, locationLat]);
 
     // handle Flip BackCard 
     const handleBackCard = (id: any, lat: any, lng: any) => {
