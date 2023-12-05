@@ -87,16 +87,13 @@ const SellerProfileLayout = () => {
             setKey(Math.random())
             if (sellerData) {
                 try {
-                    console.log(sellerData, 'hello seller data')
                     let media = sellerData?.images
                     let documents = sellerData?.documents
                     if (media) {
                         let allMedia = JSON.parse(media)
-                        console.log(allMedia, 'hello all media')
                     }
                     if (documents) {
                         let allDocuments = JSON.parse(documents)
-                        console.log(allDocuments, 'hello all documents')
                     }
                     setSeller(sellerData);
                     setSellerAddress(JSON.parse(sellerData?.address || "{}"));
