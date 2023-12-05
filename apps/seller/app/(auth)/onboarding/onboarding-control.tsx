@@ -48,7 +48,7 @@ const Onboarding = () => {
     const [documents, setDocuments] = useState<any>([
         {
             id: Math.random().toString(36),
-            documentName: "Select Certificate",
+            documentName: "Trade Certificate",
             documentNumber: "",
             medias: []
         }
@@ -168,7 +168,7 @@ const Onboarding = () => {
     const handleAddMoreDocx = () => {
         setDocuments((prev: any) => ([...prev, {
             id: Math.random().toString(36),
-            documentName: "Select Certificate",
+            documentName: "Trade Certificate",
             documentNumber: "",
             medias: []
         }]))
@@ -176,7 +176,6 @@ const Onboarding = () => {
 
     const handleSubmit = async () => {
         showSpinner(true)
-        console.log(formData, 'hello formData')
         try {
             let input: any = {
                 name: formData?.business_name,
@@ -185,7 +184,7 @@ const Onboarding = () => {
                 image: profileImg || null,
                 profile: formData?.about_company,
                 documents: JSON.stringify(documents),
-                website: formData?.website ? "https://" + formData?.website : null,
+                website: formData?.website ? (!formData?.website?.includes('https://') ? "https://" + formData?.website : formData?.website) : null,
                 images: JSON.stringify({ certificates, gallery }),
                 industryId: formData?.industry_type && formData?.industry_type,
                 businessId: formData?.business_type && formData?.business_type,
@@ -207,7 +206,6 @@ const Onboarding = () => {
                 })
             }
             // if it is onboarding page
-            console.log(input, 'hello input')
             if (!edit) {
                 let res = await API.graphql<any>({
                     query: createSeller,
@@ -308,6 +306,8 @@ const Onboarding = () => {
                 account_name: bank?.account_name,
                 account_number: bank?.account_number,
                 routing_number: bank?.routing_number,
+                business_type: data?.business?.id,
+                industry_type: data?.industry?.id,
                 address: {
                     address_line1: address?.address_line1,
                     address_line2: address?.address_line2,
@@ -338,11 +338,10 @@ const Onboarding = () => {
         })
     }, [])
 
-    if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-        <div className="spinner-border primary" role="status">
-        </div>
-    </div>
-
+    // if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
+    //     <div className="spinner-border primary" role="status">
+    //     </div>
+    // </div>
 
     return (
         <section className='row my-5'>
@@ -400,19 +399,33 @@ const Onboarding = () => {
 
                                         <div className='form-group text-dark mb-3'>
                                             <label>Type of Business <span className='text-danger'>*</span></label>
-                                            <select className="form-select" onChange={(e) => handleChange(e, 'business_type')} aria-label="business_type" >
+                                            <select
+                                                className="form-select"
+                                                value={formData?.business_type || ''}
+                                                onChange={(e) => handleChange(e, 'business_type')}
+                                                aria-label="business_type"
+                                            >
                                                 <option value='' className='text-muted'>Select Business</option>
                                                 {businesses?.map((item: any) => (
-                                                    <option key={item?.id} value={item?.id}>{item?.name}</option>
+                                                    <option key={item?.id} value={item?.id}>
+                                                        {item?.name}
+                                                    </option>
                                                 ))}
                                             </select>
                                         </div>
                                         <div className='form-group text-dark mb-3'>
                                             <label>Type of Industry <span className='text-danger'>*</span></label>
-                                            <select className="form-select" aria-label="industry_type" onChange={(e) => handleChange(e, 'industry_type')}>
+                                            <select
+                                                className="form-select"
+                                                value={formData?.industry_type || ''}
+                                                onChange={(e) => handleChange(e, 'industry_type')}
+                                                aria-label="industry_type"
+                                            >
                                                 <option value='' className='text-muted'>Select Industry</option>
                                                 {industries?.map((item: any) => (
-                                                    <option key={item?.id} value={item?.id}>{item?.name}</option>
+                                                    <option key={item?.id} value={item?.id}>
+                                                        {item?.name}
+                                                    </option>
                                                 ))}
                                             </select>
                                         </div>
@@ -723,6 +736,14 @@ const getSellerQuery = /* GraphQL */ `query GetSeller($id: ID!) {
       bank
       age
       gender
+      industry {
+      name
+      id
+    }
+    business {
+      name
+      id
+    }
     }
   }`
 

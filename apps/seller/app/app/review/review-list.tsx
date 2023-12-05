@@ -1,13 +1,12 @@
 'use client'
 
-import TableHeader from "apps/admin/components/table-header/TableHeader";
 import { useEffect, useState } from "react";
 import { Modal } from 'react-bootstrap';
 import StarRatings from 'react-star-ratings';
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import moment from "moment";
-import { Spinner } from "@wtx/shared/ui";
+import { Spinner, TableHeader } from "@wtx/shared/ui";
 import Star from "apps/admin/components/star/star";
 import feesbackStatus from "../../../data/feedback.json"
 import VerifySeller from "apps/seller/components/verify-seller/verify-seller";
