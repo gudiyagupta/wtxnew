@@ -9,14 +9,13 @@ import orderStatusData from '../../../../../data/order_status.json';
 import shipment from '../../../../../data/shipment.json';
 import { useParams } from 'next/navigation';
 import { selectColor } from 'apps/admin/components/utils/utils';
-import './flipcard.css'
 
 export default function OrderDetails({ params }: any) {
   const { id } = useParams()
   const [orderItems, setOrderItems] = useState([])
   const [sellerDetails, setSellerDetails] = useState<any>(null)
   const [sellerAddress, setSellerAddress] = useState<any>(null)
-  
+
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
     taxTotal: 0,
@@ -271,53 +270,53 @@ export default function OrderDetails({ params }: any) {
                     <div className={`${flipCard ? 'is-flipped' : ' '} card h-100`} onClick={handleBackCard}>
                       <div className="card__face card__face_front rounded">
                         <div className="d-flex flex-column h-100 justify-content-around">
-                        <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4>
-                        <div className=''>
-                        <h2 className='text-white'>NATURAL</h2>
-                        <h4 className='text-white text-uppercase'>{sellerDetails?.name}</h4>
+                          <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4>
+                          <div className=''>
+                            <h2 className='text-white'>NATURAL</h2>
+                            <h4 className='text-white text-uppercase'>{sellerDetails?.name}</h4>
+                          </div>
+                          <div className="px-3 d-flex justify-content-between">
+                            {orderItems?.map((orderItem: any) => {
+                              return <div className=''>
+                                <p className='mb-0 text-start'>Quantity: {orderItem?.quantity}</p>
+                                <p className='text-start'>Price: USD {orderItem?.price}</p>
+                              </div>
+                            })}
+                            <div>
+                              <i className="bi bi-qr-code fs-3"></i>
+                            </div>
+                          </div>
                         </div>
-                        <div className="px-3 d-flex justify-content-between">
-                          {orderItems?.map((orderItem:any) =>{
-                           return <div className=''>
-                           <p className='mb-0 text-start'>Quantity: {orderItem?.quantity}</p>
-                           <p className='text-start'>Price: USD {orderItem?.price}</p>
-                           </div>
-                          })}
-                           <div>
-                           <i className="bi bi-qr-code fs-3"></i>
-                           </div>
-                        </div>
-                        </div>
-                        </div>
+                      </div>
                       <div className="card__face card__face_back rounded px-3">
                         <div className="d-flex justify-content-between pt-3">
-                            <h3 className='text-white'>WTX</h3>
-                            <i className="bi bi-info-circle"></i>
+                          <h3 className='text-white'>WTX</h3>
+                          <i className="bi bi-info-circle"></i>
                         </div>
                         <div className="d-flex">
-                          <img src={sellerDetails?.image} alt="" className="img-fluid rounded" style={{width: '75px'}} />
+                          <img src={sellerDetails?.image} alt="" className="img-fluid rounded" style={{ width: '75px' }} />
                           <div className="ms-2 text-start">
                             <h6 className='text-white'>{sellerDetails?.name}</h6>
-                            <p style={{fontSize: '10px'}}>{sellerAddress?.address_line1}</p>
+                            <p style={{ fontSize: '10px' }}>{sellerAddress?.address_line1}</p>
                           </div>
                         </div>
-                          <div className="d-flex align-items-center mt-3">
-                            <h2 className='me-2 mb-0'> <i className="bi bi-house-gear-fill fs-5 text-white"></i> </h2>
-                            <p className='mb-0'>{sellerDetails?.name}</p>
-                          </div>
-                          <div className="d-flex align-items-center">
-                            <h2 className='me-2 mb-0'> <i className="bi bi-envelope fs-5 text-white"></i> </h2>
-                            <p className='mb-0'>{sellerDetails?.email}</p>
-                          </div>
-                          <div className="d-flex align-items-center">
-                            <h2 className='me-2 mb-0'><i className="bi bi-telephone fs-5 text-white"></i> </h2>
-                            <p className='mb-0'>{sellerDetails?.phone}</p>
-                          </div>
-                          <p className='text-start mb-0 mt-2'>Farmer History</p>
-                          <div className="text-start">
+                        <div className="d-flex align-items-center mt-3">
+                          <h2 className='me-2 mb-0'> <i className="bi bi-house-gear-fill fs-5 text-white"></i> </h2>
+                          <p className='mb-0'>{sellerDetails?.name}</p>
+                        </div>
+                        <div className="d-flex align-items-center">
+                          <h2 className='me-2 mb-0'> <i className="bi bi-envelope fs-5 text-white"></i> </h2>
+                          <p className='mb-0'>{sellerDetails?.email}</p>
+                        </div>
+                        <div className="d-flex align-items-center">
+                          <h2 className='me-2 mb-0'><i className="bi bi-telephone fs-5 text-white"></i> </h2>
+                          <p className='mb-0'>{sellerDetails?.phone}</p>
+                        </div>
+                        <p className='text-start mb-0 mt-2'>Farmer History</p>
+                        <div className="text-start">
                           <i className="bi bi-star"></i> {sellerDetails?.rating}
-                          </div>
-                           {/* <p style={{fontSize: '10px'}} className='text-start'>Last Updated: 2023-12-01</p> */}
+                        </div>
+                        {/* <p style={{fontSize: '10px'}} className='text-start'>Last Updated: 2023-12-01</p> */}
                       </div>
                     </div>
                   </div>
@@ -344,6 +343,7 @@ export default function OrderDetails({ params }: any) {
     </>
   )
 }
+
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
     getOrder(id: $id) {
       id

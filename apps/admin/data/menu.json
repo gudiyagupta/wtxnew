@@ -5,6 +5,11 @@
       "href": "/app/dashboard"
     },
     {
+      "name": "Logistics",
+      "icon": "truck-front",
+      "href": "/app/logistics"
+    },
+    {
       "name": "Categories",
       "icon": "basket2",
       "href": "/app/categories"
