@@ -1,9 +1,22 @@
 "use client"
 import React, { useEffect, useRef, useState } from 'react'
-import { GoogleMap, InfoWindow, Marker, useJsApiLoader } from '@react-google-maps/api';
+import { GoogleMap, InfoWindow, Marker, Polyline, useJsApiLoader } from '@react-google-maps/api';
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import '../assets/styles/custom.css'
+import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
+
+// Import Swiper React components
+import { Swiper, SwiperSlide } from 'swiper/react';
+
+// Import Swiper styles
+import 'swiper/css';
+import 'swiper/css/free-mode';
+import 'swiper/css/pagination';
+
+// import required modules
+import { FreeMode, Pagination } from 'swiper/modules';
 
 const searchOrders = /* GraphQL */ `
 query SearchOrders(
@@ -95,20 +108,23 @@ const containerStyle = {
     height: '500px'
 };
 
-
 const Logistics = () => {
-
+    const [show, setShow] = useState(false);
+    const [destination, setDestination] = useState<any>({ lat: 0, lng: 0 });
+    const [path, setPath] = useState<any>([]);
+    const [truckPosition, setTruckPosition] = useState<any>({ lat: 38.1022015, lng: -84.55154979999999 });
+    const [index, setIndex] = useState<any>(0);
     const [listOrders, setListOrders] = useState([])
     const [flipCard, setFlipCard] = useState<any[]>(listOrders.map((order: any) => ({ id: order.id, isFlip: false })));
     const [locationLat, setLocationLong] = useState<any>({})
     const [mapInstance, setMapInstance] = useState<any>(null);
     const [mapCenter, setMapCenter] = useState({
         lat: 38.1022015,
-        lng: -84.55154979999999
+        lng: -84.55154979999999,
     });
-    const [selectedMarker, setSelectedMarker] = useState<any>(null); // State to keep track of selected marker
-    const [infoWindowContent, setInfoWindowContent] = useState<any>({}); // State to store InfoWindow content
-    console.log(infoWindowContent, "infoWindowContent");
+    const [selectedMarker, setSelectedMarker] = useState<any>(null);
+    const [infoWindowContent, setInfoWindowContent] = useState<any>({});
+    console.log(destination, "destination");
 
     const mapRef = useRef<any>(null);
 
@@ -120,7 +136,7 @@ const Logistics = () => {
         try {
             const response = await API.graphql<GraphQLQuery<any>>({
                 query: searchOrders,
-                variables: { limit: 6 }
+                variables: { limit: 20 }
             });
             const parsedOrders = response?.data?.searchOrders?.items?.map((order: any) => {
                 if (order?.seller?.address) {
@@ -174,6 +190,15 @@ const Logistics = () => {
         const bounds = new window.google.maps.LatLngBounds(mapCenter);
         map.fitBounds(bounds);
         setMap(map);
+
+        const interval = setInterval(() => {
+            if (index < path.length - 1) {
+                setTruckPosition(path[index]);
+                setIndex((prevIndex: any) => prevIndex + 1);
+            } else {
+                clearInterval(interval); // Stop the interval when the truck reaches the destination
+            }
+        }, 2000);
     }, [mapCenter]);
 
     const onUnmount = React.useCallback(function callback(map: any) {
@@ -207,6 +232,11 @@ const Logistics = () => {
 
     // handle Flip BackCard 
     const handleBackCard = (id: any, lat: any, lng: any) => {
+        setDestination({ lat: parseFloat(lat), lng: parseFloat(lng) });
+        setPath([
+            { lat: mapCenter.lat, lng: mapCenter.lng }, // Start from mapCenter
+            { lat: parseFloat(lat), lng: parseFloat(lng) }, // Dummy destination
+        ]);
         const cardIndex = flipCard.findIndex((card: any) => card.id === id);
         const updatedFlipCard = [...flipCard];
         updatedFlipCard[cardIndex].isFlip = !updatedFlipCard[cardIndex].isFlip;
@@ -221,18 +251,46 @@ const Logistics = () => {
         }
     }
 
+    const handleClose = () => setShow(false);
+    const handleShow = () => setShow(true);
+
     console.log(listOrders, "listOrder");
-    
+
 
     return isLoaded ? (
         <>
             <GoogleMap
                 mapContainerStyle={containerStyle}
                 center={mapCenter}
-                zoom={10}
+                zoom={100}
                 onLoad={onLoad}
                 onUnmount={onUnmount}
             >
+
+                {path.length > 0 && (
+                    <>
+                        <Polyline
+                            path={path}
+                            options={{
+                                strokeColor: '#FF0000',
+                                strokeOpacity: 1,
+                                strokeWeight: 2,
+                            }}
+                        />
+                        {truckPosition.lat !== 0 && (
+                            <Marker
+                                position={truckPosition}
+                                icon={{
+                                    url: 'https://maps.google.com/mapfiles/kml/shapes/truck.png', // Truck icon URL
+                                    scaledSize: new window.google.maps.Size(40, 40), // Icon size
+                                    origin: new window.google.maps.Point(0, 0),
+                                    anchor: new window.google.maps.Point(20, 20),
+                                }}
+                            />
+                        )}
+                    </>
+                )}
+
                 {listOrders.map((listOrder: any) => (
                     <Marker
                         key={listOrder.id}
@@ -256,15 +314,15 @@ const Logistics = () => {
                         onCloseClick={() => setSelectedMarker(null)}
                     >
                         <div>
-                           <div className="d-flex align-items-center flex-wrap mb-2">
-                           <div className="">
-                           <img src={infoWindowContent?.seller?.image} alt="" className="img-fluid me-3" style={{width: '50px'}} />
-                           </div>
-                           <div className="">
-                           <h4>{infoWindowContent?.seller?.name}</h4>
-                           <p>{infoWindowContent?.seller?.address.address_line1}</p>
-                           </div>
-                           </div>
+                            <div className="d-flex align-items-center flex-wrap mb-2">
+                                <div className="">
+                                    <img src={infoWindowContent?.seller?.image} alt="" className="img-fluid me-3" style={{ width: '50px' }} />
+                                </div>
+                                <div className="">
+                                    <h4>{infoWindowContent?.seller?.name}</h4>
+                                    <p>{infoWindowContent?.seller?.address.address_line1}</p>
+                                </div>
+                            </div>
                             <p className='mb-2'> <b>Email</b>: {infoWindowContent?.seller?.email}</p>
                             <p className='mb-2'> <b>phone</b>: {infoWindowContent?.seller?.phone}</p>
                             <p className='mb-2'> <b>Rating</b>: {infoWindowContent?.seller?.rating}</p>
@@ -276,70 +334,100 @@ const Logistics = () => {
             </GoogleMap>
             <>
                 <div className="row mt-5">
+                    <Swiper
+                        slidesPerView={6}
+                        spaceBetween={30}
+                        freeMode={true}
+                        pagination={{
+                            clickable: true,
+                        }}
+                        modules={[FreeMode, Pagination]}
+                        className="mySwiper"
+                    >
                     {listOrders.map((listOrder: any) => {
                         return (
-                            <div className="col-lg-2 d-flex justify-content-center" key={listOrder?.id}>
-                                <div className="logistics_scene scene--card">
-                                    <div className={`${flipCard.find((card: any) => card.id === listOrder.id)?.isFlip ? 'is-flipped' : ''} card h-100`} onClick={() =>
-                                        handleBackCard(listOrder?.id, listOrder?.seller?.address?.latitude, listOrder.seller.address.longitude)
-                                    }>
-                                        <div className="card__face card__face_front rounded">
-                                            <div className="d-flex flex-column h-100 justify-content-around">
-                                                <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4>
-                                                <div className=''>
-                                                    <h4 className='text-white text-uppercase'>{listOrder?.seller?.name}</h4>
-                                                </div>
-                                                <div className="px-3 d-flex justify-content-between">
-                                                    <div className=''>
-                                                        <p className='mb-0 text-start'>{listOrder?.seller?.address?.country}</p>
-                                                        <p className='text-start'>Total: USD {listOrder?.total}</p>
+                            <>
+                                <SwiperSlide>
+                                <div className="w-100" key={listOrder?.id}>
+                                    <div className="logistics_scene scene--card">
+                                        <div className={`${flipCard.find((card: any) => card.id === listOrder.id)?.isFlip ? 'is-flipped' : ''} card h-100`}
+                                        style={{border: 'none'}}
+                                        onClick={() =>
+                                            handleBackCard(listOrder?.id, listOrder?.seller?.address?.latitude, listOrder.seller.address.longitude)
+                                        }>
+                                            <div className="card__face card__face_front rounded position-relative" style={{border: 'none'}}>
+                                                <div className="d-flex flex-column h-100 justify-content-around">
+                                                    <div className='position-absolute name-one'>
+                                                        <h4 className='text-white text-uppercase'>{listOrder?.seller?.name}</h4>
                                                     </div>
-                                                    <div>
-                                                        <i className="bi bi-qr-code fs-3"></i>
+                                                    <div className="position-absolute name-two w-100">
+                                                    <div className="px-3 d-flex justify-content-between">
+                                                        <div className=''>
+                                                            <p className='mb-0 text-start' style={{fontSize: '14px'}}>{listOrder?.seller?.address?.country}</p>
+                                                            <p className='text-start' style={{fontSize: '14px'}}>Total: USD {listOrder?.total}</p>
+                                                        </div>
+                                                        <div onClick={handleShow}>
+                                                            <i className="bi bi-qr-code fs-3"></i>
+                                                        </div>
+                                                    </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div className="card__face card__face_back rounded px-3">
-                                            <div className="d-flex justify-content-between pt-3">
-                                                <h3 className='text-white'>WTX</h3>
-                                                <i className="bi bi-info-circle"></i>
-                                            </div>
-                                            <div className="d-flex">
-                                                <img src={listOrder?.seller?.image} alt="" className="img-fluid rounded" style={{ width: '75px', objectFit: 'contain' }} />
-                                                <div className="ms-2 text-start">
-                                                    <h6 className='text-white'>{listOrder?.seller?.name}</h6>
-                                                    <p style={{ fontSize: '14px' }}>{listOrder?.seller?.address?.address_line1}</p>
+                                            <div className="card__face card__face_back rounded px-3" style={{border: 'none'}}>
+                                            <div className="position-relative h-100 w-100">
+                                                <div className="d-flex position-absolute back-one">
+                                                    <img src={listOrder?.seller?.image} alt="" className="img-fluid rounded" style={{ width: '75px', objectFit: 'contain' }} />
+                                                    <div className="ms-2 text-start">
+                                                        <h6 className='text-white'>{listOrder?.seller?.name}</h6>
+                                                        <p style={{ fontSize: '12px' }}>{listOrder?.seller?.address?.address_line1}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="back-two position-absolute">
+                                                <div className="d-flex align-items-center mt-3">
+                                                    <h2 className='me-2 mb-0'> <i className="bi bi-house-gear-fill fs-5 text-white"></i> </h2>
+                                                    <p className='mb-0' style={{fontSize: '10px'}}>{listOrder?.seller?.name}</p>
+                                                </div>
+                                                <div className="d-flex align-items-center">
+                                                    <h2 className='me-2 mb-0'> <i className="bi bi-envelope fs-5 text-white"></i> </h2>
+                                                    <p className='mb-0' style={{fontSize: '10px'}}>{listOrder?.seller?.email}</p>
+                                                </div>
+                                                <div className="d-flex align-items-center">
+                                                    <h2 className='me-2 mb-0'><i className="bi bi-telephone fs-5 text-white"></i> </h2>
+                                                    <p className='mb-0' style={{fontSize: '10px'}}>{listOrder?.seller?.phone}</p>
+                                                </div>
+                                                <p className='text-start mb-0' style={{fontSize: '10px'}}>Farmer History</p>
+                                                <div className="text-start mt-2">
+                                                    <i className="bi bi-star"></i> <span style={{fontSize: '15px'}}>{listOrder?.seller?.rating ? listOrder?.seller?.rating : 'No Ratings'}</span> 
+                                                </div>
                                                 </div>
                                             </div>
-                                            <div className="d-flex align-items-center mt-3">
-                                                <h2 className='me-2 mb-0'> <i className="bi bi-house-gear-fill fs-5 text-white"></i> </h2>
-                                                <p className='mb-0'>{listOrder?.seller?.name}</p>
-                                            </div>
-                                            <div className="d-flex align-items-center">
-                                                <h2 className='me-2 mb-0'> <i className="bi bi-envelope fs-5 text-white"></i> </h2>
-                                                <p className='mb-0'>{listOrder?.seller?.email}</p>
-                                            </div>
-                                            <div className="d-flex align-items-center">
-                                                <h2 className='me-2 mb-0'><i className="bi bi-telephone fs-5 text-white"></i> </h2>
-                                                <p className='mb-0'>{listOrder?.seller?.phone}</p>
-                                            </div>
-                                            <p className='text-start mb-0 mt-2'>Farmer History</p>
-                                            <div className="text-start">
-                                                <i className="bi bi-star"></i> {listOrder?.seller?.rating ? listOrder?.seller?.rating : 'No Ratings'}
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                                </SwiperSlide>
+                            </>
                         )
                     })}
-
+                    </Swiper>
                 </div>
+
+                <Modal show={show} onHide={handleClose}>
+                    <Modal.Header closeButton>
+                        <Modal.Title>Modal heading</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>Woohoo, you are reading this text in a modal!</Modal.Body>
+                    <Modal.Footer>
+                        <Button variant="secondary" onClick={handleClose}>
+                            Close
+                        </Button>
+                        <Button variant="primary" onClick={handleClose}>
+                            Save Changes
+                        </Button>
+                    </Modal.Footer>
+                </Modal>
             </>
-
         </>
-
     ) : <></>
 }
 
