@@ -54,12 +54,7 @@ interface DeliveryAddress {
 
 interface Certificate {
     url: string
-    type:string
-}
-
-interface Document {
-    name: string,
-    url: string
+    type: string
 }
 
 export type GetSellerQuery = {
@@ -92,6 +87,17 @@ const SellerProfileLayout = () => {
             setKey(Math.random())
             if (sellerData) {
                 try {
+                    console.log(sellerData, 'hello seller data')
+                    let media = sellerData?.images
+                    let documents = sellerData?.documents
+                    if (media) {
+                        let allMedia = JSON.parse(media)
+                        console.log(allMedia, 'hello all media')
+                    }
+                    if (documents) {
+                        let allDocuments = JSON.parse(documents)
+                        console.log(allDocuments, 'hello all documents')
+                    }
                     setSeller(sellerData);
                     setSellerAddress(JSON.parse(sellerData?.address || "{}"));
                 } catch (error) {
@@ -114,21 +120,21 @@ const SellerProfileLayout = () => {
 
     return (
         <>
-        <Spinner show={spinner}>
-            <section key={key}>
-                <div className={'mx-5 mb-5'}>
-                    <div className="row">
-                        <div className="col mb-3">
-                            <h2 className='p-0 m-0'>Seller Details</h2>
-                        </div>
-                        <div className="col-auto">
-                            <button className="btn btn-primary" onClick={() => window.location.href = "/app/seller-profile/edit"}>Edit</button>
+            <Spinner show={spinner}>
+                <section key={key}>
+                    <div className={'mx-5 mb-5'}>
+                        <div className="row">
+                            <div className="col mb-3">
+                                <h2 className='p-0 m-0'>Seller Details</h2>
+                            </div>
+                            <div className="col-auto">
+                                <button className="btn btn-primary" onClick={() => window.location.href = "/app/seller-profile/edit"}>Edit</button>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <section className='pb-4'>
-                    <div className='d-lg-flex px-3 pb-3'>
-                        <div className="card col p-0 m-0">
+                    <section className='pb-4'>
+                        <div className='d-lg-flex px-3 pb-3'>
+                            <div className="card col p-0 m-0">
                                 <div className="card-body ">
                                     <div className="row align-items-center">
                                         <div className="col-md-4 col-12">
@@ -231,76 +237,76 @@ const SellerProfileLayout = () => {
                                         </div>
                                     </div>
                                 </div>
-                        </div>
-                    </div>
-                    <div className='mt-5'>
-                        <div className="row mx-4">
-                            <div className="card pt-3">
-                                <h4>About the company</h4>
-                                    {seller?.profile ? <p>  {seller?.profile} </p> : <p>NO DESCRIPTION AVAILABLE</p>}
                             </div>
                         </div>
-                    </div>
-                    <h4 className='p-3'>Company Awards and Achievements</h4>
-                    <div className='row ms-2'>
-                        {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
-                        <div className="col-lg-3 mb-2">
-                                <div key={certificate.url} className="card p-1">
-                                    {certificate?.type === 'image' && certificate?.url && (
-                                        <img className="d-block w-100 cursor-pointer" width="200px" height="200px" src={certificate.url} onClick={() => { setImage(certificate); showModal(true) }} alt="Certificate" key={certificate?.url} />
-                                    )}
-                                    {certificate?.type === 'video' && certificate?.url && (
-                                        <video style={{ height: '464px' }} className='cursor-pointer' autoPlay loop muted key={certificate?.url}>
-                                            <source src={certificate.url} type='video/mp4' />
-                                        </video>
-                                    )}
-                                    {
-                                        certificate?.type === 'document' && 
-                                        <a href={certificate.url}>
-                                            <img className="d-block w-100" width="200px" height="200px" src='https://wtx-cdn.s3.amazonaws.com/img/pdf.jpg' key={certificate?.url} />
-                                        </a>
-                                    }
+                        <div className='mt-5'>
+                            <div className="row mx-4">
+                                <div className="card pt-3">
+                                    <h4>About the company</h4>
+                                    {seller?.profile ? <p>  {seller?.profile} </p> : <p>NO DESCRIPTION AVAILABLE</p>}
                                 </div>
                             </div>
+                        </div>
+                        <h4 className='p-3'>Company Awards and Achievements</h4>
+                        <div className='row ms-2'>
+                            {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
+                                <div className="col-lg-3 mb-2">
+                                    <div key={certificate.url} className="card p-1">
+                                        {certificate?.type === 'image' && certificate?.url && (
+                                            <img className="d-block w-100 cursor-pointer" width="200px" height="200px" src={certificate.url} onClick={() => { setImage(certificate); showModal(true) }} alt="Certificate" key={certificate?.url} />
+                                        )}
+                                        {certificate?.type === 'video' && certificate?.url && (
+                                            <video style={{ height: '464px' }} className='cursor-pointer' autoPlay loop muted key={certificate?.url}>
+                                                <source src={certificate.url} type='video/mp4' />
+                                            </video>
+                                        )}
+                                        {
+                                            certificate?.type === 'document' &&
+                                            <a href={certificate.url}>
+                                                <img className="d-block w-100" width="200px" height="200px" src='https://wtx-cdn.s3.amazonaws.com/img/pdf.jpg' key={certificate?.url} />
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
                             )
-                            :
-                            <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
-                                <p>No Awards Or Achievements Uploaded</p>
-                            </div>
-                        }
-                    </div>
-                    <h4 className='p-3 mt-4'>Registration Certificates</h4>
-                    <div className='row ms-2'>
-                        {
-                            (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any) =>
-                                <div className='col-lg-3'>
-                                    {
-                                        document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
-                                            <div key={item.url} className="card p-4">
-                                                <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.documentName}</h5></div>
-                                                <img className="d-block w-100" width="200px" height="200px" src={item?.url} onClick={() => { setImage(item.url); showModal(true) }} />
-                                            </div>
-                                        ))
-                                    }
-                                </div>)
                                 :
                                 <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
-                                    <p>No Certificates Uploaded</p>
+                                    <p>No Awards Or Achievements Uploaded</p>
                                 </div>
-                        }
-                    </div>
-                </section>
-                <Modal show={modal} onHide={() => showModal(false)}>
-                    {(image && image?.type === 'image') ?
-                        <img className="avatar-img" src={image?.url} alt="..." style={{ 'height': '500px' }} /> :
+                            }
+                        </div>
+                        <h4 className='p-3 mt-4'>Registration Certificates</h4>
+                        <div className='row ms-2'>
+                            {
+                                (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any) =>
+                                    <div className='col-lg-3'>
+                                        {
+                                            document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
+                                                <div key={item.url} className="card p-4">
+                                                    <div className="d-lg-flex flex-col align-items-center"><h5 className='mt-3 ms-1'>{document?.documentName}</h5></div>
+                                                    <img className="d-block w-100" width="200px" height="200px" src={item?.url} onClick={() => { setImage({ url: item?.url, type: 'image' }); showModal(true) }} />
+                                                </div>
+                                            ))
+                                        }
+                                    </div>)
+                                    :
+                                    <div className="card col-lg-12 p-1 align-items-center justify-content-center" style={{ height: "200px" }}>
+                                        <p>No Certificates Uploaded</p>
+                                    </div>
+                            }
+                        </div>
+                    </section>
+                    <Modal show={modal} onHide={() => showModal(false)}>
+                        {(image && image?.type === 'image') ?
+                            <img className="avatar-img" src={image?.url} alt="..." style={{ 'height': '500px' }} /> :
                             <>
                                 <video style={{ height: '464px' }} autoPlay loop muted key={image?.url}>
                                     <source src={image?.url} type='video/mp4' />
                                 </video>
                             </>
-                    }
-                </Modal>
-            </section>
+                        }
+                    </Modal>
+                </section>
             </Spinner>
         </>
     )
