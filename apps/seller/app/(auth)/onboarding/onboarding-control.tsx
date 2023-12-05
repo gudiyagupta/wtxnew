@@ -48,7 +48,7 @@ const Onboarding = () => {
     const [documents, setDocuments] = useState<any>([
         {
             id: Math.random().toString(36),
-            documentName: "Select Certificate",
+            documentName: "Trade Certificate",
             documentNumber: "",
             medias: []
         }
