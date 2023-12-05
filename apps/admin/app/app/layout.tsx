@@ -1,8 +1,8 @@
 
 import { AdminMenu } from '@wtx/shared/ui';
 import AdminHeader from 'apps/admin/components/admin-header/AdminHeader'
-
 const items = require("../../data/menu.json")
+import './assets/styles/custom.css'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (

@@ -5,6 +5,11 @@
       "href": "/app/dashboard"
     },
     {
+      "name": "Logistics",
+      "icon": "truck-front",
+      "href": "/app/logistics"
+    },
+    {
       "name": "Categories",
       "icon": "basket2",
       "href": "/app/categories"
@@ -43,5 +48,10 @@
       "name": "Users",
       "icon": "people-fill",
       "href": "/app/users"
+    },
+    {
+      "name": "New Registered Sellers",
+      "icon": "people-fill",
+      "href": "/app/new-seller-users"
     }
   ]
