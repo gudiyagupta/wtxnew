@@ -1,6 +1,6 @@
 "use client"
 import React, { useEffect, useRef, useState } from 'react'
-import { GoogleMap, Marker, useJsApiLoader } from '@react-google-maps/api';
+import { GoogleMap, InfoWindow, Marker, useJsApiLoader } from '@react-google-maps/api';
 import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import '../assets/styles/custom.css'
@@ -106,19 +106,11 @@ const Logistics = () => {
         lat: 38.1022015,
         lng: -84.55154979999999
     });
-
+    const [selectedMarker, setSelectedMarker] = useState<any>(null); // State to keep track of selected marker
+    const [infoWindowContent, setInfoWindowContent] = useState<any>({}); // State to store InfoWindow content
+    console.log(infoWindowContent, "infoWindowContent");
 
     const mapRef = useRef<any>(null);
-
-
-    console.log(locationLat, "locationLat");
-
-
-    // const center = {
-    //     lat: 38.1022015,
-    //     lng: -84.55154979999999
-    // };
-
 
     useEffect(() => {
         fetchOrders()
@@ -173,10 +165,8 @@ const Logistics = () => {
     })
 
     const [map, setMap] = React.useState(null)
-    console.log(map, "map");
 
-
-    const onLoad = React.useCallback(function callback(map:any) {
+    const onLoad = React.useCallback(function callback(map: any) {
         mapRef.current = map;
         setMapInstance(map);
 
@@ -186,7 +176,7 @@ const Logistics = () => {
         setMap(map);
     }, [mapCenter]);
 
-    const onUnmount = React.useCallback(function callback(map:any) {
+    const onUnmount = React.useCallback(function callback(map: any) {
         setMap(null);
     }, []);
 
@@ -231,6 +221,9 @@ const Logistics = () => {
         }
     }
 
+    console.log(listOrders, "listOrder");
+    
+
     return isLoaded ? (
         <>
             <GoogleMap
@@ -240,8 +233,44 @@ const Logistics = () => {
                 onLoad={onLoad}
                 onUnmount={onUnmount}
             >
-                {locationLat.lat && locationLat.lng && (
-                    <Marker position={{ lat: locationLat.lat, lng: locationLat.lng }} />
+                {listOrders.map((listOrder: any) => (
+                    <Marker
+                        key={listOrder.id}
+                        position={{
+                            lat: parseFloat(listOrder.seller.address.latitude),
+                            lng: parseFloat(listOrder.seller.address.longitude)
+                        }}
+                        onClick={() => {
+                            setSelectedMarker(listOrder);
+                            setInfoWindowContent(listOrder);
+                        }}
+                    />
+                ))}
+
+                {selectedMarker && (
+                    <InfoWindow
+                        position={{
+                            lat: parseFloat(selectedMarker.seller.address.latitude),
+                            lng: parseFloat(selectedMarker.seller.address.longitude)
+                        }}
+                        onCloseClick={() => setSelectedMarker(null)}
+                    >
+                        <div>
+                           <div className="d-flex align-items-center flex-wrap mb-2">
+                           <div className="">
+                           <img src={infoWindowContent?.seller?.image} alt="" className="img-fluid me-3" style={{width: '50px'}} />
+                           </div>
+                           <div className="">
+                           <h4>{infoWindowContent?.seller?.name}</h4>
+                           <p>{infoWindowContent?.seller?.address.address_line1}</p>
+                           </div>
+                           </div>
+                            <p className='mb-2'> <b>Email</b>: {infoWindowContent?.seller?.email}</p>
+                            <p className='mb-2'> <b>phone</b>: {infoWindowContent?.seller?.phone}</p>
+                            <p className='mb-2'> <b>Rating</b>: {infoWindowContent?.seller?.rating}</p>
+                            <p className='mb-2'> <b>subTotal</b>: {infoWindowContent?.total}</p>
+                        </div>
+                    </InfoWindow>
                 )}
                 <> </>
             </GoogleMap>
