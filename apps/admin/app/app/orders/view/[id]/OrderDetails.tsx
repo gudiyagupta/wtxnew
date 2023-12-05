@@ -267,8 +267,8 @@ export default function OrderDetails({ params }: any) {
                 </div>
                 <div className="col-lg-6 d-flex justify-content-center">
                   <div className="scene scene--card">
-                    <div className={`${flipCard ? 'is-flipped' : ' '} card h-100`} onClick={handleBackCard}>
-                      <div className="card__face card__face_front rounded">
+                    <div className={`${flipCard ? 'is-flipped' : ' '} card h-100`} style={{border: 'none'}} onClick={handleBackCard}>
+                      <div className="card__face card__face_front rounded" style={{border: 'none'}}>
                         <div className="d-flex flex-column h-100 justify-content-around">
                           <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4>
                           <div className=''>
