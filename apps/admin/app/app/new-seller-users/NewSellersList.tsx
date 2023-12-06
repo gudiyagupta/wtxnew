@@ -8,7 +8,10 @@ import BuyerList from "./BuyerList";
 const NewSellerList = () => {
 
     // buyer 
-    const [selectUser, setSelectUser] = useState<any>('Seller')    
+    const [selectUser, setSelectUser] = useState<any>({ label: "Seller", value:"Seller"})    
+
+    console.log(selectUser, "selectUser");
+    
 
     // const handleVerify = async (id: any, verified: boolean) => {
     //     try {
@@ -75,14 +78,14 @@ const NewSellerList = () => {
                     <Select
                         isClearable
                         placeholder="Select Users"
-                        options={[{ label: "Seller"}, { label: "Buyer"}]}
+                        options={[{ label: "Seller", value:"Seller"}, { label: "Buyer", value:"Buyer"}]}
                         onChange={setSelectUser}
                         theme={selectColor}
                     />
                 </div>
             </div>
             <div className="col-xl-12 col-12 mb-5">
-              {selectUser === 'Seller' || selectUser === null ? <SellerList /> : <BuyerList /> } 
+              {selectUser?.label === 'Seller' || selectUser?.label === null ? <SellerList /> : <BuyerList /> } 
             </div>
         </div>
     )
