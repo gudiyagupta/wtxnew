@@ -292,7 +292,10 @@ export default function OrderDetails({ params }: any) {
                                   <p className='text-start' style={{ fontSize: '14px' }}>Total: {orderCharges?.total}</p>
                                 </div>
                               })}
-                              <div onClick={() => handleOrderModalShow()}>
+                              <div onClick={(e) => {
+                                e.stopPropagation();
+                                handleOrderModalShow();
+                              }}>
                                 <i className="bi bi-qr-code fs-3"></i>
                               </div>
                             </div>
@@ -302,7 +305,7 @@ export default function OrderDetails({ params }: any) {
                       <div className="card__face card__face_back rounded px-3" style={{ border: 'none' }}>
                         <div className="position-relative h-100 w-100">
                           <div className="d-flex position-absolute back-one">
-                            <img src={sellerDetails?.image} alt="" className="img-fluid" style={{ width: '75px', objectFit: 'contain',borderRadius: '10px' }} />
+                            <img src={sellerDetails?.image} alt="" className="img-fluid" style={{ width: '75px', objectFit: 'contain', borderRadius: '10px' }} />
                             <div className="ms-2 text-start">
                               <h6 className='text-white'>{sellerDetails?.name}</h6>
                               <p style={{ fontSize: '12px' }}>{sellerAddress?.address_line1}</p>
