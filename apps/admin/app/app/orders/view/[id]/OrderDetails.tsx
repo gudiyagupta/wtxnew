@@ -12,9 +12,15 @@ import { selectColor } from 'apps/admin/components/utils/utils';
 
 export default function OrderDetails({ params }: any) {
   const { id } = useParams()
+  const [OrderModalshow, setOrderModalShow] = useState(false);
   const [orderItems, setOrderItems] = useState([])
   const [sellerDetails, setSellerDetails] = useState<any>(null)
   const [sellerAddress, setSellerAddress] = useState<any>(null)
+
+  console.log(sellerDetails, "sellerDetails");
+  console.log(sellerAddress, "sellerAddress");
+  console.log(orderItems, "orderItems");
+
 
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
@@ -29,6 +35,7 @@ export default function OrderDetails({ params }: any) {
   const [show, setShow] = useState(false)
   const [status, setStatus] = useState("")
   const [flipCard, setFlipCard] = useState(false)
+  console.log(orderDetails, "orderDetails");
 
   const fetchOrder = async () => {
     setIsLoading(true)
@@ -90,6 +97,10 @@ export default function OrderDetails({ params }: any) {
   const handleBackCard = () => {
     setFlipCard(!flipCard)
   }
+
+  const handleOrderModalClose = () => setOrderModalShow(false);
+  const handleOrderModalShow = () => setOrderModalShow(true);
+
 
   return (
     <>
@@ -175,7 +186,7 @@ export default function OrderDetails({ params }: any) {
                 }
               </div>
               <div className="row pb-4">
-                <div className="col-lg-6"  >
+                <div className="col-lg-10"  >
                   <div className="table-responsive">
                     {/* Table */}
                     <table className="table mb-0 text-nowrap table-centered">
@@ -208,7 +219,7 @@ export default function OrderDetails({ params }: any) {
                                 </a>
                               </td>
                               <td><span className="text-body">${orderItem?.price?.toFixed(2)}</span></td>
-                              <td>{orderItem.quantity}<span> {orderItem.unit}</span></td>
+                              <td>{orderItem.quantity}<span> {orderItem.unit} </span></td>
                               <td>${(orderItem.quantity * orderItem.price)?.toFixed(2)}</td>
                             </tr>
                           ))
@@ -265,58 +276,58 @@ export default function OrderDetails({ params }: any) {
                     </table>
                   </div>
                 </div>
-                <div className="col-lg-6 d-flex justify-content-center">
-                  <div className="scene scene--card">
-                    <div className={`${flipCard ? 'is-flipped' : ' '} card h-100`} style={{border: 'none'}} onClick={handleBackCard}>
-                      <div className="card__face card__face_front rounded" style={{border: 'none'}}>
+                <div className="col-lg-2 d-flex justify-content-center">
+                  <div className="logistics_scene scene--card">
+                    <div className={`${flipCard ? 'is-flipped' : ' '} card h-100`} style={{ border: 'none' }} onClick={handleBackCard}>
+                      <div className="card__face card__face_front rounded position-relative" style={{ border: 'none' }}>
                         <div className="d-flex flex-column h-100 justify-content-around">
-                          {/* <h4 className='text-white pt-3'>WORLD TRADE <i className="bi bi-info-circle"></i></h4> */}
-                          <div className=''>
-                            {/* <h2 className='text-white'>NATURAL</h2> */}
-                            {/* <h4 className='text-white text-uppercase'>{sellerDetails?.name}</h4> */}
+                          <div className='position-absolute name-one'>
+                            <h4 className='text-3d text-uppercase'>{sellerDetails?.name}</h4>
                           </div>
-                          <div className="px-3 d-flex justify-content-between">
-                            {orderItems?.map((orderItem: any) => {
-                              return <div className=''>
-                                <p className='mb-0 text-start'>Quantity: {orderItem?.quantity}</p>
-                                <p className='text-start'>Price: USD {orderItem?.price}</p>
+                          <div className="position-absolute name-two w-100">
+                            <div className="px-3 d-flex justify-content-between">
+                              {orderItems?.map((item: any) => {
+                                return <div className=''>
+                                  <p className='mb-0 text-start' style={{ fontSize: '14px' }}>QUANTITY: {item?.quantity}</p>
+                                  <p className='text-start' style={{ fontSize: '14px' }}>Total: {orderCharges?.total}</p>
+                                </div>
+                              })}
+                              <div onClick={() => handleOrderModalShow()}>
+                                <i className="bi bi-qr-code fs-3"></i>
                               </div>
-                            })}
-                            <div>
-                              <i className="bi bi-qr-code fs-3"></i>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div className="card__face card__face_back rounded px-3 d-flex flex-column justify-content-end ps-10">
-                        <div className="d-flex">
-                          <img src={sellerDetails?.image} alt="" className="img-fluid rounded" style={{ width: '75px' }} />
-                          <div className="ms-2 text-start">
-                            <h6 className='text-white'>{sellerDetails?.name}</h6>
-                            <p style={{ fontSize: '10px' }}>{sellerAddress?.address_line1}</p>
+                      <div className="card__face card__face_back rounded px-3" style={{ border: 'none' }}>
+                        <div className="position-relative h-100 w-100">
+                          <div className="d-flex position-absolute back-one">
+                            <img src={sellerDetails?.image} alt="" className="img-fluid" style={{ width: '75px', objectFit: 'contain',borderRadius: '10px' }} />
+                            <div className="ms-2 text-start">
+                              <h6 className='text-white'>{sellerDetails?.name}</h6>
+                              <p style={{ fontSize: '12px' }}>{sellerAddress?.address_line1}</p>
+                            </div>
+                          </div>
+                          <div className="back-two position-absolute">
+                            <div className="d-flex align-items-center mt-3">
+                              <h2 className='me-2 mb-0'> <i className="bi bi-house-gear-fill fs-5 text-white"></i> </h2>
+                              <p className='mb-0' style={{ fontSize: '10px' }}>{sellerDetails?.name}</p>
+                            </div>
+                            <div className="d-flex align-items-center">
+                              <h2 className='me-2 mb-0'> <i className="bi bi-envelope fs-5 text-white"></i> </h2>
+                              <p className='mb-0' style={{ fontSize: '10px' }}>{sellerDetails?.email}</p>
+                            </div>
+                            <div className="d-flex align-items-center">
+                              <h2 className='me-2 mb-0'><i className="bi bi-telephone fs-5 text-white"></i> </h2>
+                              <p className='mb-0' style={{ fontSize: '10px' }}>{sellerDetails?.phone}</p>
+                            </div>
+                            <p className='text-start mb-0' style={{ fontSize: '10px' }}>Farmer History</p>
+                            <div className="text-start mt-2">
+                              <i className="bi bi-star"></i> <span style={{ fontSize: '15px' }}>{sellerDetails?.rating}</span>
+                            </div>
                           </div>
                         </div>
-                        <div className="d-flex align-items-center mt-3">
-                          <h2 className='me-2 mb-0'> <i className="bi bi-house-gear-fill fs-5 text-white"></i> </h2>
-                          <p className='mb-0'>{sellerDetails?.name}</p>
-                        </div>
-                        <div className="d-flex align-items-center">
-                          <h2 className='me-2 mb-0'> <i className="bi bi-envelope fs-5 text-white"></i> </h2>
-                          <p className='mb-0'>{sellerDetails?.email}</p>
-                        </div>
-                        <div className="d-flex align-items-center">
-                          <h2 className='me-2 mb-0'><i className="bi bi-telephone fs-5 text-white"></i> </h2>
-                          <p className='mb-0'>{sellerDetails?.phone}</p>
-                        </div>
-                        <p className='text-start mb-0 mt-2'>Farmer History</p>
-                        <div className="text-start">
-                          <i className="bi bi-star"></i> {sellerDetails?.rating}
-                        </div>
-                        {/* <p style={{fontSize: '10px'}} className='text-start'>Last Updated: 2023-12-01</p> */}
                       </div>
-
-
-                      
                     </div>
                   </div>
                 </div>
@@ -338,6 +349,26 @@ export default function OrderDetails({ params }: any) {
             <Button type="submit"> Yes</Button>
           </Modal.Footer>
         </form>
+      </Modal>
+
+
+      <Modal show={OrderModalshow} onHide={handleOrderModalClose}>
+        <Modal.Header closeButton>
+          <Modal.Title>Order Details</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <h6>Order Number: {orderDetails?.orderId} </h6>
+          <h6>Order Date: {orderDetails?.orderDate?.slice(0, 10)} </h6>
+          <h6>Order Status: {orderDetails?.orderStatus} </h6>
+          <h6>Total Price: {orderDetails?.orderTotal} </h6>
+          <h6>Sold By: {sellerDetails?.name} </h6>
+          <h6>Seller rating: {sellerDetails?.rating} </h6>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="dark" onClick={handleOrderModalClose}>
+            Close
+          </Button>
+        </Modal.Footer>
       </Modal>
     </>
   )

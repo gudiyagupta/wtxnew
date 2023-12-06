@@ -71,6 +71,14 @@
     left: 14px;
   }
 
+  .text-3d{
+    color: #D9B570;
+    letter-spacing: .15em;
+    text-shadow: 
+      -1px -1px 1px #efede3, 
+      0px 1px 0 #2e2e2e, 
+  }
+
 /* slider */
   .swiper {
     width: 100%;

@@ -125,7 +125,6 @@ const Logistics = () => {
     const [selectedMarker, setSelectedMarker] = useState<any>(null);
     const [infoWindowContent, setInfoWindowContent] = useState<any>({});
     const [modalOrder, setModalOrder] = useState<any>({})
-    console.log(modalOrder, "modalOrder");
 
     const mapRef = useRef<any>(null);
 
@@ -256,9 +255,6 @@ const Logistics = () => {
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
 
-    console.log(listOrders, "listOrder");
-
-
     return isLoaded ? (
         <>
             <GoogleMap
@@ -346,21 +342,21 @@ const Logistics = () => {
                         modules={[FreeMode, Pagination]}
                         className="mySwiper"
                     >
-                    {listOrders.map((listOrder: any) => {
+                    {listOrders?.map((listOrder: any) => {
                         return (
                             <>
                                 <SwiperSlide>
                                 <div className="w-100" key={listOrder?.id}>
                                     <div className="logistics_scene scene--card">
-                                        <div className={`${flipCard.find((card: any) => card.id === listOrder.id)?.isFlip ? 'is-flipped' : ''} card h-100`}
+                                        <div className={`${flipCard.find((card: any) => card?.id === listOrder.id)?.isFlip ? 'is-flipped' : ''} card h-100`}
                                         style={{border: 'none'}}
                                         onClick={() =>
-                                            handleBackCard(listOrder?.id, listOrder?.seller?.address?.latitude, listOrder.seller.address.longitude, listOrder)
+                                            handleBackCard(listOrder?.id, listOrder?.seller?.address?.latitude, listOrder?.seller?.address?.longitude, listOrder)
                                         }>
                                             <div className="card__face card__face_front rounded position-relative" style={{border: 'none'}}>
                                                 <div className="d-flex flex-column h-100 justify-content-around">
                                                     <div className='position-absolute name-one'>
-                                                        <h4 className='text-white text-uppercase'>{listOrder?.seller?.name}</h4>
+                                                        <h4 className='text-3d text-uppercase'>{listOrder?.seller?.name}</h4>
                                                     </div>
                                                     <div className="position-absolute name-two w-100">
                                                     <div className="px-3 d-flex justify-content-between">
@@ -368,8 +364,7 @@ const Logistics = () => {
                                                             <p className='mb-0 text-start' style={{fontSize: '14px'}}>{listOrder?.seller?.address?.country}</p>
                                                             <p className='text-start' style={{fontSize: '14px'}}>Total: USD {listOrder?.total}</p>
                                                         </div>
-                                                        <div onClick={
-                                                            ()=> handleShow()} >
+                                                        <div onClick={()=> handleShow()} >
                                                             <i className="bi bi-qr-code fs-3"></i>
                                                         </div>
                                                     </div>
@@ -381,7 +376,7 @@ const Logistics = () => {
                                                 <div className="d-flex position-absolute back-one">
                                                     <img src={listOrder?.seller?.image} alt="" className="img-fluid rounded" style={{ width: '75px', objectFit: 'contain' }} />
                                                     <div className="ms-2 text-start">
-                                                        <h6 className='text-white'>{listOrder?.seller?.name}</h6>
+                                                        <h6 className='text-3d'>{listOrder?.seller?.name}</h6>
                                                         <p style={{ fontSize: '12px' }}>{listOrder?.seller?.address?.address_line1}</p>
                                                     </div>
                                                 </div>
