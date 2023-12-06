@@ -231,8 +231,7 @@ const Logistics = () => {
     }, [mapInstance, locationLat]);
 
     // handle Flip BackCard 
-    const handleBackCard = (id: any, lat: any, lng: any, orderModal:any) => {
-        setModalOrder(orderModal)
+    const handleBackCard = (id: any, lat: any, lng: any) => {
         setDestination({ lat: parseFloat(lat), lng: parseFloat(lng) });
         setPath([
             { lat: mapCenter.lat, lng: mapCenter.lng }, // Start from mapCenter
@@ -253,7 +252,10 @@ const Logistics = () => {
     }
 
     const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
+    const handleShow = (listOrderModal:any) => {
+        setModalOrder(listOrderModal)
+        setShow(true);
+    }
 
     return isLoaded ? (
         <>
@@ -351,7 +353,7 @@ const Logistics = () => {
                                         <div className={`${flipCard.find((card: any) => card?.id === listOrder.id)?.isFlip ? 'is-flipped' : ''} card h-100`}
                                         style={{border: 'none'}}
                                         onClick={() =>
-                                            handleBackCard(listOrder?.id, listOrder?.seller?.address?.latitude, listOrder?.seller?.address?.longitude, listOrder)
+                                            handleBackCard(listOrder?.id, listOrder?.seller?.address?.latitude, listOrder?.seller?.address?.longitude)
                                         }>
                                             <div className="card__face card__face_front rounded position-relative" style={{border: 'none'}}>
                                                 <div className="d-flex flex-column h-100 justify-content-around">
@@ -364,7 +366,10 @@ const Logistics = () => {
                                                             <p className='mb-0 text-start' style={{fontSize: '14px'}}>{listOrder?.seller?.address?.country}</p>
                                                             <p className='text-start' style={{fontSize: '14px'}}>Total: USD {listOrder?.total}</p>
                                                         </div>
-                                                        <div onClick={()=> handleShow()} >
+                                                        <div onClick={(e)=> {
+                                                            handleShow(listOrder),
+                                                            e.stopPropagation()
+                                                        }} >
                                                             <i className="bi bi-qr-code fs-3"></i>
                                                         </div>
                                                     </div>

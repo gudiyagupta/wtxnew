@@ -22,6 +22,8 @@ const NewSellerList = () => {
     const [key, setKey] = useState(Math.random())
     let sellersUsers: any = []
 
+    console.log(sellers, "sellers");
+    
     useEffect(() => {
         setIsLoading(true)
         getData()
@@ -39,7 +41,7 @@ const NewSellerList = () => {
             nextToken = result?.nextToken;
         } while (nextToken);
         setKey(Math.random())
-        const updatedSellers = sellersUsers.reduce((acc: any[], item: any) => {
+        const updatedSellers = sellersUsers?.reduce((acc: any[], item: any) => {
             const hasUserType = item?.users?.items?.some((data: any) => data?.user?.userTypeId);
             if (hasUserType) {
                 return [...acc, item];
