@@ -50,7 +50,7 @@
       "href": "/app/users"
     },
     {
-      "name": "New Registered Sellers",
+      "name": "New Registered",
       "icon": "people-fill",
       "href": "/app/new-seller-users"
     }
