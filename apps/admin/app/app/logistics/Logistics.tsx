@@ -343,6 +343,29 @@ const Logistics = () => {
                         }}
                         modules={[FreeMode, Pagination]}
                         className="mySwiper"
+                        breakpoints={{
+                            320: {
+                              slidesPerView: 1,
+                            },
+                            576: {
+                              slidesPerView: 2,
+                            },
+                            768: {
+                              slidesPerView: 2,
+                            },
+                            992: {
+                              slidesPerView: 4,
+                            },
+                            1300: {
+                              slidesPerView: 4,
+                            },
+                            1440: {
+                              slidesPerView: 4,
+                            },
+                            1660: {
+                              slidesPerView: 6,
+                            },
+                          }}
                     >
                     {listOrders?.map((listOrder: any) => {
                         return (
