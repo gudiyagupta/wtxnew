@@ -176,7 +176,7 @@ const Logistics = () => {
 
     const { isLoaded } = useJsApiLoader({
         id: 'google-map-script',
-        googleMapsApiKey: "AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc",
+        googleMapsApiKey: "AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4",
         libraries: ['geometry']
     })
 
@@ -232,10 +232,12 @@ const Logistics = () => {
 
     // handle Flip BackCard 
     const handleBackCard = (id: any, lat: any, lng: any) => {
+        const randomLat = Math.random() * 180 - 90; 
+        const randomLng = Math.random() * 360 - 180;
         setDestination({ lat: parseFloat(lat), lng: parseFloat(lng) });
         setPath([
-            { lat: mapCenter.lat, lng: mapCenter.lng }, // Start from mapCenter
-            { lat: parseFloat(lat), lng: parseFloat(lng) }, // Dummy destination
+            { lat: mapCenter.lat, lng: mapCenter.lng },
+            { lat: randomLat, lng: randomLng }, 
         ]);
         const cardIndex = flipCard.findIndex((card: any) => card.id === id);
         const updatedFlipCard = [...flipCard];
