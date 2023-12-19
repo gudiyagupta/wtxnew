@@ -22,7 +22,7 @@ export default function RegisterControl() {
         Header() {
             return (
                 <div className='text-center'>
-                    <h1 className='text-dark mb-2'>Start selling on WorldTradeX.com</h1>
+                    <h1 className='text-dark mb-2'>Start Selling</h1>
                 </div>
             )
         },
@@ -44,16 +44,18 @@ export default function RegisterControl() {
             email: {
                 order: 2,
                 isRequired: true,
-                label: 'Email *',
-                placeholder: 'Enter Your Email',
+                label: 'Business Email *',
+                placeholder: 'Enter your business email',
             },
             password: {
                 order: 4,
-                isRequired: true
+                isRequired: true,
+                placeholder: 'Enter your password',
             },
             confirm_password: {
                 order: 5,
-                isRequired: true
+                isRequired: true,
+                placeholder: 'Please confirm your password',
             },
         },
     }
