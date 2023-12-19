@@ -306,7 +306,7 @@ const CreateSeller = () => {
 
                                         <div>
                                             <div className='mb-3'>
-                                                <LoadScriptNext googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={['places']}>
+                                                <LoadScriptNext googleMapsApiKey={'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4'} libraries={['places']}>
                                                     <PlacesAutocomplete value={formData?.address?.address_line1} onChange={handleAddressChange} onSelect={handleAddressSelect}>
                                                         {({ getInputProps, suggestions, getSuggestionItemProps }) => (
                                                             <div>

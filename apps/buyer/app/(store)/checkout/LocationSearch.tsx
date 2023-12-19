@@ -56,7 +56,7 @@ function LocationSearch(props: LocationSearchProps) {
 
     return (
         <div>
-            <LoadScript googleMapsApiKey={'AIzaSyD6ejCRm3Z3wcbKPt4qZrNTEMc0E-S_8hc'} libraries={["places"]}>
+            <LoadScript googleMapsApiKey={'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4'} libraries={["places"]}>
             <PlacesAutocomplete value={input} onSelect={handleSelect}
                 onChange={(newValue) => setInput(newValue)}>
                 {({ getInputProps, suggestions, getSuggestionItemProps }) => (
