@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const Dashboard = () => {
     return (
         <>
-            <AdminPageHeader name='Dashboard' />
+            {/* <AdminPageHeader /> */}
             <DashboardControl />
         </>
     )
