@@ -124,21 +124,23 @@ const SellerList = () => {
                             {seller?.verified === null && <i className="bi bi-hourglass-bottom text-warning"></i>}
 
                           </td>
-                          <td align='center'>
-                            <Menu trigger={
-                              <MenuButton variation="link" size="small" width="40%">
-                                <i className="feather-icon icon-more-vertical fs-5"></i>
-                              </MenuButton>}>
-                              <MenuItem backgroundColor={"#fbfbfb"}><a href={`/app/sellers/view/${seller?.id}`} className="dropdown-item">
-                                View Profile
-                              </a></MenuItem>
-                              <MenuItem backgroundColor={"#fbfbfb"}> <button className="dropdown-item" onClick={() => handleVerify(seller?.id, true)}>
-                                Verify
-                              </button></MenuItem>
-                              <MenuItem backgroundColor={"#fbfbfb"}><button className="dropdown-item" onClick={() => handleVerify(seller?.id, false)}>
-                                Reject
-                              </button></MenuItem>
-                            </Menu>
+                          <td className='text-center'>
+                            <div className='dropdown'>
+                              <a className='dropdown-ellipses' role='button' data-bs-toggle='dropdown' aria-expanded='true'>
+                                <i className="feather-icon icon-more-vertical  icon-more-vertical-after fs-5"></i>
+                              </a>
+                              <div className='dropdown-menu' aria-labelledby='dropdownMenuLink'>
+                                <div className='dropdown-item cursor-pointer' onClick={() => { window.location.href = `/app/sellers/view/${seller?.id}` }}>
+                                  View Profile
+                                </div>
+                                <div className='dropdown-item cursor-pointer' onClick={() => { handleVerify(seller?.id, true) }}>
+                                  Verify
+                                </div>
+                                <div className='dropdown-item cursor-pointer' onClick={() => { handleVerify(seller?.id, false) }}>
+                                  Reject
+                                </div>
+                              </div>
+                            </div>
                           </td>
                         </tr>
                       )) :
