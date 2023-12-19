@@ -19,7 +19,11 @@ const SsoControl = () => {
             if (sellers.data?.sellerUsersByUserId?.items?.length > 0) {
                 localStorage.setItem('sellers', JSON.stringify(sellers.data?.sellerUsersByUserId?.items))
                 localStorage.setItem('seller', JSON.stringify(sellers?.data?.sellerUsersByUserId?.items[0]))
+              if (sellers.data?.sellerUsersByUserId?.items.some((data: any) => data?.seller?.verified && data?.seller?.active)){
                 window.location.href = '/app/dashboard';
+              }else{
+                window.location.href = '/account-pending'
+              }
             } else {
                 localStorage.setItem('sellers', JSON.stringify([]))
                 localStorage.setItem('seller', JSON.stringify({}))
