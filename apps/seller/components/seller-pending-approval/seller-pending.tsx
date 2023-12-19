@@ -1,9 +1,4 @@
-'use client'
-
 const SellerPending = () => {
-    const handleClick = () => {
-        window.location.href = '/sign-in'
-    }
     return (
         <section className="mb-10">
             <div style={{ height: '80vh' }} className="d-flex flex-column justify-content-center align-items-center ">
