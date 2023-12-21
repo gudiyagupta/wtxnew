@@ -966,6 +966,10 @@ export const createBuyer = /* GraphQL */ `mutation CreateBuyer(
       nextToken
       __typename
     }
+    quotes {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     buyerCartId
@@ -1036,6 +1040,10 @@ export const updateBuyer = /* GraphQL */ `mutation UpdateBuyer(
       nextToken
       __typename
     }
+    quotes {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     buyerCartId
@@ -1103,6 +1111,10 @@ export const deleteBuyer = /* GraphQL */ `mutation DeleteBuyer(
       __typename
     }
     payments {
+      nextToken
+      __typename
+    }
+    quotes {
       nextToken
       __typename
     }
@@ -1177,6 +1189,10 @@ export const createSeller = /* GraphQL */ `mutation CreateSeller(
       nextToken
       __typename
     }
+    quotes {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     __typename
@@ -1247,6 +1263,10 @@ export const updateSeller = /* GraphQL */ `mutation UpdateSeller(
       nextToken
       __typename
     }
+    quotes {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     __typename
@@ -1314,6 +1334,10 @@ export const deleteSeller = /* GraphQL */ `mutation DeleteSeller(
       __typename
     }
     messages {
+      nextToken
+      __typename
+    }
+    quotes {
       nextToken
       __typename
     }
@@ -1408,6 +1432,10 @@ export const createProduct = /* GraphQL */ `mutation CreateProduct(
       nextToken
       __typename
     }
+    quotes {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     __typename
@@ -1499,6 +1527,10 @@ export const updateProduct = /* GraphQL */ `mutation UpdateProduct(
       nextToken
       __typename
     }
+    quotes {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     __typename
@@ -1587,6 +1619,10 @@ export const deleteProduct = /* GraphQL */ `mutation DeleteProduct(
       __typename
     }
     feedbacks {
+      nextToken
+      __typename
+    }
+    quotes {
       nextToken
       __typename
     }
@@ -3344,4 +3380,316 @@ export const deleteUserType = /* GraphQL */ `mutation DeleteUserType(
 ` as GeneratedMutation<
   APITypes.DeleteUserTypeMutationVariables,
   APITypes.DeleteUserTypeMutation
+>;
+export const createQuote = /* GraphQL */ `mutation CreateQuote(
+  $input: CreateQuoteInput!
+  $condition: ModelQuoteConditionInput
+) {
+  createQuote(input: $input, condition: $condition) {
+    id
+    productId
+    product {
+      id
+      code
+      name
+      description
+      image
+      images
+      documents
+      listPrice
+      unitPrice
+      tierPrice
+      unitType
+      taxCategoryId
+      attributes
+      weight
+      active
+      verified
+      taxExempt
+      keywords
+      leadTime
+      rating
+      stock
+      sellerId
+      productCategoryId
+      productSubCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      details
+      productDetails
+      industryId
+      businessId
+      createdAt
+      updatedAt
+      __typename
+    }
+    quantity
+    amount
+    media
+    details
+    status
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.CreateQuoteMutationVariables,
+  APITypes.CreateQuoteMutation
+>;
+export const updateQuote = /* GraphQL */ `mutation UpdateQuote(
+  $input: UpdateQuoteInput!
+  $condition: ModelQuoteConditionInput
+) {
+  updateQuote(input: $input, condition: $condition) {
+    id
+    productId
+    product {
+      id
+      code
+      name
+      description
+      image
+      images
+      documents
+      listPrice
+      unitPrice
+      tierPrice
+      unitType
+      taxCategoryId
+      attributes
+      weight
+      active
+      verified
+      taxExempt
+      keywords
+      leadTime
+      rating
+      stock
+      sellerId
+      productCategoryId
+      productSubCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      details
+      productDetails
+      industryId
+      businessId
+      createdAt
+      updatedAt
+      __typename
+    }
+    quantity
+    amount
+    media
+    details
+    status
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.UpdateQuoteMutationVariables,
+  APITypes.UpdateQuoteMutation
+>;
+export const deleteQuote = /* GraphQL */ `mutation DeleteQuote(
+  $input: DeleteQuoteInput!
+  $condition: ModelQuoteConditionInput
+) {
+  deleteQuote(input: $input, condition: $condition) {
+    id
+    productId
+    product {
+      id
+      code
+      name
+      description
+      image
+      images
+      documents
+      listPrice
+      unitPrice
+      tierPrice
+      unitType
+      taxCategoryId
+      attributes
+      weight
+      active
+      verified
+      taxExempt
+      keywords
+      leadTime
+      rating
+      stock
+      sellerId
+      productCategoryId
+      productSubCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      details
+      productDetails
+      industryId
+      businessId
+      createdAt
+      updatedAt
+      __typename
+    }
+    quantity
+    amount
+    media
+    details
+    status
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedMutation<
+  APITypes.DeleteQuoteMutationVariables,
+  APITypes.DeleteQuoteMutation
 >;

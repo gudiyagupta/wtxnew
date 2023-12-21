@@ -1,5 +1,7 @@
 "use client"
-import { useState } from 'react';
+import { GraphQLQuery } from '@aws-amplify/api';
+import { API } from 'aws-amplify';
+import { useEffect, useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import toast from 'react-hot-toast';
 
@@ -16,23 +18,35 @@ const initialState ={
     details: ""
 }
 
-const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
-    console.log(product, "product Second");
-    
-
+const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {    
     const [lgShow, setLgShow] = useState(false);
     const handleClose = () => setLgShow(false);
     const handleShow = () => setLgShow(true);
     const [values, setValues] = useState(initialState);
     const [errors, setErrors] = useState<any>({})
 
-    const handleChange = (e:any) =>{
+    const handleChange = async (e:any) =>{
          const {name, value} = e.target;
          setValues({...values, [name]:value})
          setErrors({...errors, [name]: ''})
     }
 
-    const handleSubmit = (e:any) =>{
+    const [buyerID, setBuyerId] = useState<any>({})    
+
+    useEffect(() => {
+        try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+                let currentBuyerId = JSON.parse(window.localStorage.getItem("buyer") || '');
+                setBuyerId(currentBuyerId?.buyerId)
+            } else {
+                console.log("not avaialable");
+            }
+        } catch (error) {
+          console.log(error)
+        }
+    }, [])
+
+    const handleSubmit = async (e:any) =>{
        const validationErrors:any = {};
 
        e.preventDefault()
@@ -50,6 +64,33 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
         setErrors(validationErrors);
         return;
        }
+
+       const {quantity, details} = values; 
+       const detailsData = {
+        details: {
+            details: details
+        }
+       }
+
+       const {sellerId, id:productId, } = product;
+
+       const data = {
+        quantity: quantity,
+        details: JSON.stringify(detailsData),
+        buyerId: buyerID,
+        productId: productId,
+        sellerId: sellerId,
+       }
+
+      try {
+        await API.graphql<GraphQLQuery<any>>({
+            query: createQuote,
+            variables: { input: data }
+          });
+      } catch (error) {
+        console.log(error);
+      }
+
        toast.success("Quatation Sent!")
        setValues(initialState);
        setErrors({});
@@ -109,3 +150,107 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
 }
 
 export default RequestForQuote
+
+
+
+const createQuote = /* GraphQL */ `mutation CreateQuote(
+    $input: CreateQuoteInput!
+    $condition: ModelQuoteConditionInput
+  ) {
+    createQuote(input: $input, condition: $condition) {
+      id
+      productId
+      product {
+        id
+        code
+        name
+        description
+        image
+        images
+        documents
+        listPrice
+        unitPrice
+        tierPrice
+        unitType
+        taxCategoryId
+        attributes
+        weight
+        active
+        verified
+        taxExempt
+        keywords
+        leadTime
+        rating
+        stock
+        sellerId
+        productCategoryId
+        productSubCategoryId
+        createdAt
+        updatedAt
+        __typename
+      }
+      buyerId
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        rating
+        bank
+        age
+        gender
+        details
+        productDetails
+        industryId
+        businessId
+        createdAt
+        updatedAt
+        __typename
+      }
+      quantity
+      amount
+      media
+      details
+      status
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+  `
