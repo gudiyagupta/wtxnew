@@ -38,5 +38,10 @@
     "name": "My profile",
     "icon": "person-check",
     "href": "/app/seller-profile"
+  },
+  {
+    "name": "RFQ",
+    "icon": "person-check",
+    "href": "/app/rfq"
   }
 ]

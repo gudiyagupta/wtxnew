@@ -1,0 +1,565 @@
+"use client"
+
+import { GraphQLQuery } from "@aws-amplify/api"
+import toast from 'react-hot-toast';
+import { API, Storage } from "aws-amplify"
+import { useEffect, useState } from "react"
+import moment from 'moment';
+import Modal from 'react-bootstrap/Modal';
+
+const initialState = {
+    quantity: '',
+    amount: '',
+    details: '',
+    quoteId: ''
+}
+
+const RequestForQuote = () => {
+    const [quotes, setQuotes] = useState([])
+    const [sellerId, setSellerId] = useState<string | null>(null);
+    const [tabStatus, setTabStatus] = useState('PENDING')
+    const [loading, setLoading] = useState(false)
+    const [values, setValues] = useState(initialState)
+    const [assets, setAssets] = useState<any[]>([]);
+    const [show, setShow] = useState(false);
+    const handleClose = () => setShow(false);
+    const handleShow = () => setShow(true);
+
+    useEffect(() => {
+        try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+                let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
+                setSellerId(currentSellerId?.sellerId)
+            } else {
+                console.log("not avaialable");
+            }
+        } catch (error) {
+            console.log(error)
+        }
+    }, [])
+
+
+    useEffect(() => {
+        if (sellerId) {
+            fetchQuotes()
+        }
+    }, [sellerId, tabStatus])
+
+    const fetchQuotes = async () => {
+        setLoading(true)
+        try {
+            let response = await API.graphql<GraphQLQuery<any>>({
+                query: listQuotes,
+                variables: { filter: { sellerId: { eq: sellerId }, status: { eq: tabStatus } } }
+            });
+            const parsedQuotes = response.data.listQuotes.items.map((quote: any) => {
+                const parsedMedia = JSON.parse(quote.media);
+                const parsedDetails = JSON.parse(quote.details)
+                return {
+                    ...quote,
+                    media: parsedMedia,
+                    details: parsedDetails,
+                }
+            })
+            setQuotes(parsedQuotes)
+            setLoading(false)
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    const handleReject = async (id: any) => {
+        try {
+            await API.graphql<GraphQLQuery<any>>({
+                query: updateQuote,
+                variables: { input: { id: id, status: 'REJECTED' } }
+            });
+            toast.success("Rejected")
+            fetchQuotes()
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    const handlegetData = (data:any) =>{
+        setValues({
+            ...values,
+            quantity: data.quantity,
+            quoteId: data?.id,
+        })
+    }
+
+    const handleChange = (e:any) =>{
+         const {name, value} = e.target;
+         setValues({...values, [name]:value})    
+    }
+
+    const handleFileChange = async (e:any, type:any) =>{
+        if (e.target.files) {
+          const file = e.target.files[0]
+          const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+          const url = await Storage.get(stored.key, { level: 'public' })
+          let ImageUrl = url.split('?')[0]
+          console.log(ImageUrl, "ImageUrl");
+          if (ImageUrl) {
+            const parts = ImageUrl.split('/');
+            const filename = parts[parts.length - 1];
+            const id = filename.split('.')[0];
+            const name = filename
+            const updatedAssets = [...assets, { url: ImageUrl, type, id, name }]
+            setAssets(updatedAssets)
+          }
+        }
+    }
+
+    const handleSubmit = async (e:any) =>{
+       e.preventDefault()
+
+       const mediaData = JSON.stringify(assets)
+       const {amount, details, quantity, quoteId} = values;
+       console.log(quoteId, "quoteId");
+       
+       const detailsData = {
+        sellerComment: details,
+       }
+
+       const data = {
+        id: quoteId,
+        amount: amount,
+        quantity: quantity,
+        details: detailsData,
+        media: mediaData,
+        status: 'ACCEPTED'
+       }
+
+       try {
+        await API.graphql<GraphQLQuery<any>>({
+            query: updateQuote,
+            variables: { input: data }
+          });
+       } catch (error) {
+        console.log(error);
+       }
+
+       setValues(initialState)
+       handleClose()
+    }
+
+    
+
+    return (
+        <>
+            {/* javascript behavior pills */}
+            <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                <li className="nav-item" onClick={() => setTabStatus('PENDING')}>
+                    <a
+                        className="nav-link active"
+                        id="pills-home-tab"
+                        data-bs-toggle="pill"
+                        href="#pills-home"
+                        role="tab"
+                        aria-controls="pills-home"
+                        aria-selected="true"
+                    >
+                        New
+                    </a>
+                </li>
+                <li className="nav-item" onClick={() => setTabStatus('ACCEPTED')}>
+                    <a
+                        className="nav-link"
+                        id="pills-profile-tab"
+                        data-bs-toggle="pill"
+                        href="#pills-profile"
+                        role="tab"
+                        aria-controls="pills-profile"
+                        aria-selected="false"
+                    >
+                        Accepted
+                    </a>
+                </li>
+                <li className="nav-item" onClick={() => setTabStatus('REJECTED')}>
+                    <a
+                        className="nav-link"
+                        id="pills-contact-tab"
+                        data-bs-toggle="pill"
+                        href="#pills-contact"
+                        role="tab"
+                        aria-controls="pills-contact"
+                        aria-selected="false"
+                    >
+                        Rejected
+                    </a>
+                </li>
+            </ul>
+            <div className="tab-content" id="pills-tabContent">
+                <div
+                    className="tab-pane fade show active"
+                    id="pills-home"
+                    role="tabpanel"
+                    aria-labelledby="pills-home-tab"
+                >
+                    {loading ? <div className="spinner-border" role="status">
+                        <span className="visually-hidden"></span>
+                    </div> :
+                        <div className="row">
+                            {quotes.map((quote: any) => {
+                                const formattedDate = moment(quote?.createdAt).format('ddd, MM/DD/YYYY');
+                                return (
+                                    <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote?.id}>
+                                        <div className="card card-product" style={{ maxWidth: 390 }}>
+                                            {/* card body */}
+                                            <div className="card-body">
+                                                <div className="row align-items-center">
+                                                    {/* col */}
+                                                    <div className="col-md-4 col-12">
+                                                        <div className="text-center position-relative">
+                                                            <img src={quote.product.image || ''} alt="worldtradex" className="img-fluid rounded" />
+                                                        </div>
+                                                    </div>
+                                                    <div className="col-md-8 col-12 flex-grow-1">
+                                                        <h2 className="fs-6">
+                                                            {quote.product.name}
+                                                        </h2>
+                                                        <div className="text-small mb-1">
+                                                            <small>Quantity: {quote?.quantity}</small>
+                                                        </div>
+                                                        <div className="text-small mb-1">
+                                                            <small>Date: {formattedDate}</small>
+                                                        </div>
+                                                        <div className="text-small mb-1">
+                                                            <b>Details: {JSON.stringify(quote?.details?.details) || ""}</b>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="d-flex justify-content-between mt-3">
+                                                    <button type="button" className="btn btn-secondary fs-6" onClick={() => handleReject(quote?.id)}>Reject</button>
+                                                    <button type="button" className="btn btn-dark fs-6" onClick={() => {
+                                                        handleShow()
+                                                        handlegetData(quote)
+                                                    }}>Accept</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    }
+                </div>
+                <div
+                    className="tab-pane fade"
+                    id="pills-profile"
+                    role="tabpanel"
+                    aria-labelledby="pills-profile-tab"
+                >
+                    <div className="row">
+                        {loading ? <div className="spinner-border" role="status">
+                            <span className="visually-hidden"></span>
+                        </div> :
+                            <div className="row">
+                                {quotes.map((quote: any) => {
+                                    const formattedDate = moment(quote?.createdAt).format('ddd, MM/DD/YYYY');
+                                    return (
+                                        <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote?.id}>
+                                            <div className="card card-product" style={{ maxWidth: 390 }}>
+                                                {/* card body */}
+                                                <div className="card-body">
+                                                    <div className="row align-items-center">
+                                                        {/* col */}
+                                                        <div className="col-md-4 col-12">
+                                                            <div className="text-center position-relative">
+                                                                <img src={quote.product.image || ''} alt="worldtradex" className="img-fluid rounded" />
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-8 col-12 flex-grow-1">
+                                                            <h2 className="fs-6">
+                                                                {quote.product.name}
+                                                            </h2>
+                                                            <div className="text-small mb-1">
+                                                                <small>Quantity: {quote?.quantity}</small>
+                                                            </div>
+                                                            <div className="text-small mb-1">
+                                                                <small>Date: {formattedDate}</small>
+                                                            </div>
+                                                            <div className="text-small mb-1">
+                                                                <b>Details: {JSON.stringify(quote?.details?.details) || ""}</b>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div
+                    className="tab-pane fade"
+                    id="pills-contact"
+                    role="tabpanel"
+                    aria-labelledby="pills-contact-tab"
+                >
+                    <div className="row">
+                        {loading ? <div className="spinner-border" role="status">
+                            <span className="visually-hidden"></span>
+                        </div> :
+                            <div className="row">
+                                {quotes.map((quote: any) => {
+                                    const formattedDate = moment(quote?.createdAt).format('ddd, MM/DD/YYYY');
+                                    return (
+                                        <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote?.id}>
+                                            <div className="card card-product" style={{ maxWidth: 390 }}>
+                                                {/* card body */}
+                                                <div className="card-body">
+                                                    <div className="row align-items-center">
+                                                        {/* col */}
+                                                        <div className="col-md-4 col-12">
+                                                            <div className="text-center position-relative">
+                                                                <img src={quote.product.image || ''} alt="worldtradex" className="img-fluid rounded" />
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-8 col-12 flex-grow-1">
+                                                            <h2 className="fs-6">
+                                                                {quote.product.name}
+                                                            </h2>
+                                                            <div className="text-small mb-1">
+                                                                <small>Quantity: {quote?.quantity}</small>
+                                                            </div>
+                                                            <div className="text-small mb-1">
+                                                                <small>Date: {formattedDate}</small>
+                                                            </div>
+                                                            <div className="text-small mb-1">
+                                                                <b>Details: {JSON.stringify(quote?.details?.details) || ""}</b>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <Modal show={show} onHide={handleClose} centered size="lg">
+                <Modal.Header closeButton>
+                    <Modal.Title>Request For Quotation</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <form onSubmit={handleSubmit}>
+                        <div className="row">
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label" htmlFor="quantity">
+                                    Quantity
+                                    <span className="text-danger">*</span>
+                                </label>
+                                <input
+                                    required
+                                    type="number"
+                                    id="quantity"
+                                    className="form-control"
+                                    name="quantity"
+                                    placeholder="Enter Your Quantity"
+                                    value={values.quantity}
+                                    onChange={handleChange}
+                                />
+                                <div className="invalid-feedback">Please enter quantity.</div>
+                            </div>
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label" htmlFor="price">
+                                    Preferred price
+                                    <span className="text-danger">*</span>
+                                </label>
+                                <input
+                                    required
+                                    type="number"
+                                    id="amount"
+                                    className="form-control"
+                                    name="amount"
+                                    placeholder="Enter Your price"
+                                    value={values.amount}
+                                    onChange={handleChange}
+                                />
+                                <div className="invalid-feedback">Please enter amount.</div>
+                            </div>
+
+                            <div className="col-md-12 mb-3">
+                                {/* input */}
+                                <label htmlFor="validationTextarea" className="form-label">
+                                    Comments
+                                </label>
+                                <textarea
+                                    required
+                                    className="form-control"
+                                    id="validationTextarea"
+                                    rows={4}
+                                    name="details"
+                                    placeholder="Enter Your Comments"
+                                    value={values.details}
+                                    onChange={handleChange}
+                                />
+                                <div className="invalid-feedback">
+                                    Please enter a message in the textarea.
+                                </div>
+                            </div>
+
+                            <div className="mb-3">
+                                <label htmlFor="formFile" className="form-label">
+                                    Select Image
+                                </label>
+                                <input className="form-control" type="file" accept="image/*" name="file-input" typeof="" id="file-input"
+                                onChange={(e) => handleFileChange(e, 'image')} />
+                            </div>
+
+                            <div className="text-center">
+                                <button type="submit" className="btn btn-dark mb-2 w-50">
+                                    Accept
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </Modal.Body>
+            </Modal>
+        </>
+    )
+}
+
+export default RequestForQuote
+
+const listQuotes = /* GraphQL */ `query ListQuotes(
+    $filter: ModelQuoteFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    listQuotes(filter: $filter, limit: $limit, nextToken: $nextToken) {
+      items {
+        product {
+            name
+            image
+          }
+        id
+        productId
+        buyerId
+        sellerId
+        quantity
+        amount
+        media
+        details
+        status
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+  `
+
+const updateQuote = /* GraphQL */ `mutation UpdateQuote(
+    $input: UpdateQuoteInput!
+    $condition: ModelQuoteConditionInput
+  ) {
+    updateQuote(input: $input, condition: $condition) {
+      id
+      productId
+      product {
+        id
+        code
+        name
+        description
+        image
+        images
+        documents
+        listPrice
+        unitPrice
+        tierPrice
+        unitType
+        taxCategoryId
+        attributes
+        weight
+        active
+        verified
+        taxExempt
+        keywords
+        leadTime
+        rating
+        stock
+        sellerId
+        productCategoryId
+        productSubCategoryId
+        createdAt
+        updatedAt
+        __typename
+      }
+      buyerId
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images
+        documents
+        rating
+        bank
+        age
+        gender
+        details
+        productDetails
+        industryId
+        businessId
+        createdAt
+        updatedAt
+        __typename
+      }
+      quantity
+      amount
+      media
+      details
+      status
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+  `
+
