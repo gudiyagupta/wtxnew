@@ -1,5 +1,4 @@
 'use client'
-
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Storage } from 'aws-amplify';
 import { useParams } from 'next/navigation';
@@ -326,7 +325,6 @@ const CreateProductLayout = () => {
       }, 1000);
     });
 
-
   useEffect(() => {
     let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
     setCurrentSellerId(currentSeller.sellerId)
@@ -337,7 +335,6 @@ const CreateProductLayout = () => {
       getProductData()
     }
   }, [id])
-
 
   if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
     <div className="spinner-border primary" role="status">

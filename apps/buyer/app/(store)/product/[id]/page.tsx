@@ -8,6 +8,7 @@ import Counter from "apps/buyer/components/cartCounter/cartCounter";
 import MoreProducts from "./MoreProducts";
 import moment from "moment";
 import SellerChat from "./[sellerId]/sellerChat";
+import RequestForQuote from "apps/buyer/components/request-for-quote/request-for-quote";
 
 const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
   getProduct(id: $id) {
@@ -114,7 +115,7 @@ async function getProductById(id: string) {
     query: getProduct,
     variables: { id: id }
   })
-  
+
   const product = response.data.getProduct;
   product.tierPrice = JSON.parse(product?.tierPrice)
   product.attributes = JSON.parse(product?.attributes)
@@ -132,7 +133,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = params.id
-  const product = await getProductById(id)  
+  const product = await getProductById(id)
   return {
     title: `${product.name} - WorldTradeX`,
   }
@@ -140,10 +141,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Id({ params }: Props) {
   const id = params.id
-  const product = await getProductById(id);  
+  const product = await getProductById(id);
 
-  
-  const sellerId = ""
   return (
     <>
       <div className="container">
@@ -203,7 +202,7 @@ export default async function Id({ params }: Props) {
             </div>
           </div>
         </div>
-
+        
         <ul className="nav nav-pills nav-lb-tab" id="myTab" role="tablist">
           <li className="nav-item" role="presentation">
             <button className="nav-link active" id="product-tab" data-bs-toggle="tab" data-bs-target="#product-tab-pane" type="button" role="tab" aria-controls="product-tab-pane" aria-selected="true">
@@ -223,17 +222,19 @@ export default async function Id({ params }: Props) {
           <li className="nav-item mt-2" >
             <SellerChat sellerId={product?.sellerId} />
           </li>
+          <li className="nav-item mt-2">
+            <RequestForQuote product={product} />
+          </li>
+
         </ul>
         <div className="tab-content" id="myTabContent">
           <div className="tab-pane fade active show" id="product-tab-pane" role="tabpanel" aria-labelledby="product-tab" tabIndex={0}>
             <div className="my-4">
               <p className="mb-0">{product?.description} </p>
               <div>
-             
+
               </div>
             </div>
-
-           
 
             <table className="table table-striped">
               <tbody>
@@ -251,16 +252,16 @@ export default async function Id({ params }: Props) {
 
           <div className="tab-pane fade" id="reviews-tab-pane" role="tabpanel" aria-labelledby="reviews-tab" tabIndex={0}>
             {
-               product?.feedbacks?.items.length !== 0 ? (
+              product?.feedbacks?.items.length !== 0 ? (
                 <div className="my-8">
-                {/* row */}
-                <div className="row">
-                  <div className="col-md-12">
-                  <div className="d-flex justify-content-between align-items-center mb-8">
-                          <div>
-                            <h4>Reviews</h4>
-                          </div>
-                          {/* <div>
+                  {/* row */}
+                  <div className="row">
+                    <div className="col-md-12">
+                      <div className="d-flex justify-content-between align-items-center mb-8">
+                        <div>
+                          <h4>Reviews</h4>
+                        </div>
+                        {/* <div>
                             <select className="form-select">
                               <option>Top Review</option>
                               <option value={1}>One</option>
@@ -268,67 +269,67 @@ export default async function Id({ params }: Props) {
                               <option value={3}>Three</option>
                             </select>
                           </div> */}
-                        </div>
-                    {
-                      product?.feedbacks?.items?.map((item:any) =>{
-                        const {createdAt, rating} = item;
-                        const itemCreatedAt = createdAt;
-                        const formattedDate = moment(itemCreatedAt).format('YYYY-MM-DD');
-                        const formattedTime = moment(itemCreatedAt).format('hh:mm:ss A');
-                  
-                       return (
-                        <div className="mb-10">
-                        <div className="d-flex border-bottom pb-6 mb-6">
-                          <img src={item?.buyerUser?.user?.photo ? item?.buyerUser?.user?.photo : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} className="rounded-circle avatar-lg" />
-                          <div className="ms-5">
-                            <h6 className="mb-1">
-                             {item?.buyerUser?.user?.name}
-                            </h6>
-    
-                            <p className="small"> <span className="text-muted">{formattedDate} {formattedTime}</span></p>
-    
-                            <div className=" mb-2">
-                             Rating: 
-                             <div className="star-rating">
-                                  {[...Array(rating).slice(0,5)].map((star, index) => {
-                                    index += 1;
-                                    return (
-                                        <span className="star" key={index}>  <i className="bi bi-star-fill text-warning" /> </span>
-                                    );
-                                  })}
+                      </div>
+                      {
+                        product?.feedbacks?.items?.map((item: any) => {
+                          const { createdAt, rating } = item;
+                          const itemCreatedAt = createdAt;
+                          const formattedDate = moment(itemCreatedAt).format('YYYY-MM-DD');
+                          const formattedTime = moment(itemCreatedAt).format('hh:mm:ss A');
+
+                          return (
+                            <div className="mb-10">
+                              <div className="d-flex border-bottom pb-6 mb-6">
+                                <img src={item?.buyerUser?.user?.photo ? item?.buyerUser?.user?.photo : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} className="rounded-circle avatar-lg" />
+                                <div className="ms-5">
+                                  <h6 className="mb-1">
+                                    {item?.buyerUser?.user?.name}
+                                  </h6>
+
+                                  <p className="small"> <span className="text-muted">{formattedDate} {formattedTime}</span></p>
+
+                                  <div className=" mb-2">
+                                    Rating:
+                                    <div className="star-rating">
+                                      {[...Array(rating).slice(0, 5)].map((star, index) => {
+                                        index += 1;
+                                        return (
+                                          <span className="star" key={index}>  <i className="bi bi-star-fill text-warning" /> </span>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                  {/* text*/}
+                                  <p>{item?.comment}</p>
                                 </div>
-                            </div>
-                            {/* text*/}
-                            <p>{item?.comment}</p>
-                          </div>
-                        </div>
-                        {/* <div>
+                              </div>
+                              {/* <div>
                           <a href="#" className="btn btn-outline-gray-400 text-muted">Read More Reviews</a>
                         </div> */}
-                      </div>
-                       )
-                      })
-                    }
-                   
+                            </div>
+                          )
+                        })
+                      }
+
+                    </div>
                   </div>
                 </div>
-              </div>
-               ) : (
+              ) : (
                 <div className="my-4">
                   <div className="col-md-4">
-                  <h2>No Reviews Found</h2>
-                 </div>
+                    <h2>No Reviews Found</h2>
+                  </div>
                 </div>
-               )
+              )
             }
-           
+
           </div>
 
           <div className="tab-pane fade" id="seller-tab-pane" role="tabpanel" aria-labelledby="seller-tab" tabIndex={0}>
             <div className="my-4">
               <p className="mb-0">{product?.seller?.profile} </p>
               <div>
-              <a href={`/product/${id}/${product?.sellerId}`} className="btn btn-dark my-4">View Seller Profile</a>
+                <a href={`/product/${id}/${product?.sellerId}`} className="btn btn-dark my-4">View Seller Profile</a>
               </div>
             </div>
             <table className="table table-striped">
