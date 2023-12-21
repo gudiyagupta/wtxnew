@@ -10,7 +10,10 @@ import Modal from 'react-bootstrap/Modal';
 const initialState = {
     quantity: '',
     amount: '',
-    details: '',
+    details: {
+        details: '',
+        sellerComment: ''
+    },
     quoteId: ''
 }
 
@@ -86,6 +89,10 @@ const RequestForQuote = () => {
             ...values,
             quantity: data.quantity,
             quoteId: data?.id,
+            details: {
+                ...values.details, // Copy existing details properties
+                sellerComment: data.details.sellerComment // Update sellerComment
+            }
         })
     }
 
@@ -117,17 +124,19 @@ const RequestForQuote = () => {
 
        const mediaData = JSON.stringify(assets)
        const {amount, details, quantity, quoteId} = values;
-       console.log(quoteId, "quoteId");
+       console.log(details, "details");
        
+       const sellerCommentValue = typeof details === 'string' ? details : ''; // Validate 'details' or set a default value
+
        const detailsData = {
-        sellerComment: details,
+        sellerComment: sellerCommentValue,
        }
 
        const data = {
         id: quoteId,
         amount: amount,
         quantity: quantity,
-        details: detailsData,
+        details: JSON.stringify(detailsData),
         media: mediaData,
         status: 'ACCEPTED'
        }
@@ -400,7 +409,7 @@ const RequestForQuote = () => {
                                     rows={4}
                                     name="details"
                                     placeholder="Enter Your Comments"
-                                    value={values.details}
+                                    value={values.details.sellerComment}
                                     onChange={handleChange}
                                 />
                                 <div className="invalid-feedback">
