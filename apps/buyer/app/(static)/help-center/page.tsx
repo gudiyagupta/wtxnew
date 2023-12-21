@@ -33,7 +33,7 @@ function HelpCenter() {
           <div className='col col-md-3'>
             <div className='card border-0 shadow-sm card-hover card-hover-primary h-100 mx-2'>
               <div className='card-body' style={{ boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px' }}>
-                <a className='nav-link cursor-pointer' href='/coming-soon'>
+                <a className='nav-link cursor-pointer' href='/help-center/source-on-wtx'>
                   <div className='text-center'>
                     <img src='https://cdn.worldtradex.com/img/learning-center-2.png' width={100} alt='' />
                     <h4> Sourcing on WorldTradeX</h4>
@@ -75,7 +75,7 @@ function HelpCenter() {
           <div className='col col-md-3'>
             <div className='card border-0 shadow-sm card-hover card-hover-primary h-100 mx-2'>
               <div className='card-body' style={{ boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px' }}>
-                <a className='nav-link cursor-pointer' href='/coming-soon'>
+                <a className='nav-link cursor-pointer' href='/help-center/source-on-wtx'>
                   <div className='text-center'>
                     <img src='https://cdn.worldtradex.com/img/learning-center-4.png' width={100} alt='' />
                     <h4>WorldTradeX Logistics</h4>
@@ -95,7 +95,7 @@ function HelpCenter() {
           <div className='d-lg-flex justify-content-center align-items-center gap-6'>
             <div>
               <div className='card card-body cursor-pointer' style={{ width: '20rem', boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px' }}>
-                <a href='/coming-soon'>
+                <a href='/help-center/source-on-wtx'>
                   <div className='d-flex align-items-center gap-3'>
                     <div>
                       <img src='https://cdn.worldtradex.com/img/headphones.png' width={50} alt='' />

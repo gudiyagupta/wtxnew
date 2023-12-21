@@ -99,11 +99,11 @@ export function Menu() {
                       </div>
                       <div className='col-lg-3 col-md-3 border-left pe-3'>
                         <div className='d-flex flex-column gap-3'>
-                          <a className='dropdown-item' href='/coming-soon'>Sample Centers</a>
-                          <a className='dropdown-item' href='/coming-soon'>Trade Shows</a>
-                          <a className='dropdown-item' href='/coming-soon'>Tips</a>
-                          <a className='dropdown-item' href='/coming-soon'>Live</a>
-                          <a className='dropdown-item' href='/coming-soon'>Global Suppliers</a>
+                          <a className='dropdown-item' href='/sample-centers'>Sample Centers</a>
+                          <a className='dropdown-item' href='/trade-shows'>Trade Shows</a>
+                          <a className='dropdown-item' href='/tips'>Tips</a>
+                          <a className='dropdown-item' href='/live'>Live</a>
+                          <a className='dropdown-item' href='/global-suppliers'>Global Suppliers</a>
                         </div>
                       </div>
                     </div>
@@ -208,10 +208,10 @@ export function Menu() {
                       </div>
                       <div className='col-lg-2 col-12 mb-4 mb-lg-0'>
                         <h6 className='text-primary ps-3'>Webinars</h6>
-                        <a className='dropdown-item' href='/coming-soon'>Overview</a>
-                        <a className='dropdown-item' href='/coming-soon'>Meet the peers</a>
-                        <a className='dropdown-item' href='/coming-soon'>E-commerce academy</a>
-                        <a className='dropdown-item' href='/coming-soon'>How to source</a>
+                        <a className='dropdown-item' href='/overview'>Overview</a>
+                        <a className='dropdown-item' href='/meet-the-peers'>Meet the peers</a>
+                        <a className='dropdown-item' href='/academy'>E-commerce academy</a>
+                        <a className='dropdown-item' href='/how-to-source'>How to source</a>
                       </div>
                       <div className='col-lg-1 col-6 mb-4 mb-lg-0'>
                       </div>
