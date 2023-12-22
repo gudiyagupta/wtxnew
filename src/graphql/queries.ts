@@ -903,6 +903,61 @@ export const searchUserTypes = /* GraphQL */ `query SearchUserTypes(
   APITypes.SearchUserTypesQueryVariables,
   APITypes.SearchUserTypesQuery
 >;
+export const searchQuotes = /* GraphQL */ `query SearchQuotes(
+  $filter: SearchableQuoteFilterInput
+  $sort: [SearchableQuoteSortInput]
+  $limit: Int
+  $nextToken: String
+  $from: Int
+  $aggregates: [SearchableQuoteAggregationInput]
+) {
+  searchQuotes(
+    filter: $filter
+    sort: $sort
+    limit: $limit
+    nextToken: $nextToken
+    from: $from
+    aggregates: $aggregates
+  ) {
+    items {
+      id
+      productId
+      buyerId
+      sellerId
+      quantity
+      amount
+      media
+      details
+      status
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    total
+    aggregateItems {
+      name
+      result {
+        ... on SearchableAggregateScalarResult {
+          value
+        }
+        ... on SearchableAggregateBucketResult {
+          buckets {
+            key
+            doc_count
+            __typename
+          }
+        }
+      }
+      __typename
+    }
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.SearchQuotesQueryVariables,
+  APITypes.SearchQuotesQuery
+>;
 export const getProductCategory = /* GraphQL */ `query GetProductCategory($id: ID!) {
   getProductCategory(id: $id) {
     id
@@ -1391,6 +1446,10 @@ export const getBuyer = /* GraphQL */ `query GetBuyer($id: ID!) {
       nextToken
       __typename
     }
+    quotes {
+      nextToken
+      __typename
+    }
     createdAt
     updatedAt
     buyerCartId
@@ -1492,6 +1551,10 @@ export const getSeller = /* GraphQL */ `query GetSeller($id: ID!) {
       __typename
     }
     messages {
+      nextToken
+      __typename
+    }
+    quotes {
       nextToken
       __typename
     }
@@ -1618,6 +1681,10 @@ export const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
       __typename
     }
     feedbacks {
+      nextToken
+      __typename
+    }
+    quotes {
       nextToken
       __typename
     }
@@ -2482,6 +2549,132 @@ export const listUserTypes = /* GraphQL */ `query ListUserTypes(
 ` as GeneratedQuery<
   APITypes.ListUserTypesQueryVariables,
   APITypes.ListUserTypesQuery
+>;
+export const getQuote = /* GraphQL */ `query GetQuote($id: ID!) {
+  getQuote(id: $id) {
+    id
+    productId
+    product {
+      id
+      code
+      name
+      description
+      image
+      images
+      documents
+      listPrice
+      unitPrice
+      tierPrice
+      unitType
+      taxCategoryId
+      attributes
+      weight
+      active
+      verified
+      taxExempt
+      keywords
+      leadTime
+      rating
+      stock
+      sellerId
+      productCategoryId
+      productSubCategoryId
+      createdAt
+      updatedAt
+      __typename
+    }
+    buyerId
+    buyer {
+      id
+      buyerType
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      categories
+      rating
+      age
+      gender
+      createdAt
+      updatedAt
+      buyerCartId
+      __typename
+    }
+    sellerId
+    seller {
+      id
+      name
+      profile
+      image
+      taxId
+      active
+      verified
+      phone
+      email
+      website
+      address
+      attributes
+      images
+      documents
+      rating
+      bank
+      age
+      gender
+      details
+      productDetails
+      industryId
+      businessId
+      createdAt
+      updatedAt
+      __typename
+    }
+    quantity
+    amount
+    media
+    details
+    status
+    createdAt
+    updatedAt
+    __typename
+  }
+}
+` as GeneratedQuery<APITypes.GetQuoteQueryVariables, APITypes.GetQuoteQuery>;
+export const listQuotes = /* GraphQL */ `query ListQuotes(
+  $filter: ModelQuoteFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  listQuotes(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    items {
+      id
+      productId
+      buyerId
+      sellerId
+      quantity
+      amount
+      media
+      details
+      status
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.ListQuotesQueryVariables,
+  APITypes.ListQuotesQuery
 >;
 export const productSubCategoriesByProductCategoryId = /* GraphQL */ `query ProductSubCategoriesByProductCategoryId(
   $productCategoryId: ID!
@@ -3568,4 +3761,112 @@ export const messagesByBuyerId = /* GraphQL */ `query MessagesByBuyerId(
 ` as GeneratedQuery<
   APITypes.MessagesByBuyerIdQueryVariables,
   APITypes.MessagesByBuyerIdQuery
+>;
+export const quotesByProductId = /* GraphQL */ `query QuotesByProductId(
+  $productId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelQuoteFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  quotesByProductId(
+    productId: $productId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      productId
+      buyerId
+      sellerId
+      quantity
+      amount
+      media
+      details
+      status
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.QuotesByProductIdQueryVariables,
+  APITypes.QuotesByProductIdQuery
+>;
+export const quotesByBuyerId = /* GraphQL */ `query QuotesByBuyerId(
+  $buyerId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelQuoteFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  quotesByBuyerId(
+    buyerId: $buyerId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      productId
+      buyerId
+      sellerId
+      quantity
+      amount
+      media
+      details
+      status
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.QuotesByBuyerIdQueryVariables,
+  APITypes.QuotesByBuyerIdQuery
+>;
+export const quotesBySellerId = /* GraphQL */ `query QuotesBySellerId(
+  $sellerId: ID!
+  $sortDirection: ModelSortDirection
+  $filter: ModelQuoteFilterInput
+  $limit: Int
+  $nextToken: String
+) {
+  quotesBySellerId(
+    sellerId: $sellerId
+    sortDirection: $sortDirection
+    filter: $filter
+    limit: $limit
+    nextToken: $nextToken
+  ) {
+    items {
+      id
+      productId
+      buyerId
+      sellerId
+      quantity
+      amount
+      media
+      details
+      status
+      createdAt
+      updatedAt
+      __typename
+    }
+    nextToken
+    __typename
+  }
+}
+` as GeneratedQuery<
+  APITypes.QuotesBySellerIdQueryVariables,
+  APITypes.QuotesBySellerIdQuery
 >;

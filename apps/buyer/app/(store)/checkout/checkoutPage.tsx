@@ -688,10 +688,6 @@ const CheckoutPage = () => {
                                         </div>
                                     </div>
                                 </div>}
-
-
-
-
                             <div>
                                 <Modal show={show} onHide={handleClose}>
                                     <form onSubmit={handleSubmit}>

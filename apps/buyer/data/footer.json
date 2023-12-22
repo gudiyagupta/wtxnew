@@ -21,7 +21,7 @@
   {
     "title": "Source on WorldTradeX",
     "links": [
-      { "text": "Request for quotation", "url": "/rfq" },
+      { "text": "Request for quotation", "url": "/request-for-quotation" },
       { "text": "Membership program", "url": "https://seller.worldtradex.com" },
       { "text": "WorldTradeX Logistics", "url": "/logistics" },
       { "text": "Sales tax and VAT", "url": "/sales-tax" },
