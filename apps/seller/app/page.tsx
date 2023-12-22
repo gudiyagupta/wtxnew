@@ -16,7 +16,7 @@ export default async function Index() {
       <PublicHeader />
       <div className='bg-light'>
         <div className='pb-5'>
-          <div className='d-flex flex-column justify-content-center align-items-center' style={{ background: 'url(https://wtx-cdn.s3.amazonaws.com/img/main-header.png)',height:'80vh' }}>
+          <div className='d-flex flex-column justify-content-center align-items-center' style={{ background: 'url(https://wtx-cdn.s3.amazonaws.com/img/main-header.png)',height:'80vh',backgroundSize:'cover',backgroundRepeat:'no-repeat',width:'100%' }}>
             <section className='container pt-4 text-light'>
               <div className='d-lg-flex justify-content-between py-12'>
                 <div>
