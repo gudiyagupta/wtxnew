@@ -15,54 +15,60 @@ export default async function Index() {
     <section>
       <PublicHeader />
       <div className='bg-light'>
-        <div className='pt-4 pb-5'>
-          <section className='container'>
-            <div className='d-lg-flex justify-content-between py-12'>
-              <div>
-                <p className='fs-3 m-0 mb-3'>Sell on WorldTradeX</p>
-                <h1 className='display-6'>Reach millions of B2B buyers globally</h1>
-                <div className='d-flex gap-5 pt-9'>
-                  <a href='/register'><button className='btn btn-dark btn-radius'>Start Selling</button></a>
-                  <a href="https://buy.worldtradex.com/" target='_blank'><button className='btn btn-outline-dark btn-radius btn-padding'>Find buyers now</button></a>
+        <div className='pb-5'>
+          <div className='d-flex flex-column justify-content-center align-items-center' style={{ background: 'url(https://wtx-cdn.s3.amazonaws.com/img/main-header.png)',height:'70vh' }}>
+            <section className='container pt-4 text-light'>
+              <div className='d-lg-flex justify-content-between py-12'>
+                <div>
+                  <p className='fs-3 m-0 mb-3'>Sell on WorldTradeX</p>
+                  <h1 className='display-6 text-light'>Reach millions of B2B buyers globally</h1>
+                  <div className='d-flex gap-5 pt-9'>
+                    <a href='/register'><button className='btn btn-light btn-radius'>Start Selling</button></a>
+                    <a href="https://buy.worldtradex.com/" target='_blank'><button className='btn btn-outline-light btn-radius btn-padding'>Find buyers now</button></a>
+                  </div>
+                </div>
+                <div className=' text-light'>
+                  <div className='pb-7 text-light'>
+                    <h1 className='text-light'>40,000,000+</h1>
+                    <p>active buyers globally</p>
+                  </div>
+                  <div className='pb-7'>
+                    <h1 className='text-light'>280,000+</h1>
+                    <p>product inquiries daily</p>
+                  </div>
+                  <div className='pb-7'>
+                    <h1 className='text-light'>200+</h1>
+                    <p>countries and regions represented</p>
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className='pb-7'>
-                  <h1>40,000,000+</h1>
-                  <p>active buyers globally</p>
-                </div>
-                <div className='pb-7'>
-                  <h1>280,000+</h1>
-                  <p>product inquiries daily</p>
-                </div>
-                <div className='pb-7'>
-                  <h1>200+</h1>
-                  <p>countries and regions represented</p>
-                </div>
-              </div>
-            </div>
-            <div className='card bg-white border-gray shadow-sm p-6 px-lg-12'>
-              <div className='py-3'>
-                <div className='text-center pt-lg-7 px-lg-15 pb-lg-7'>
-                  <h1>WorldTradeX is a leading ecommerce platform that helps SMEs go global</h1>
-                </div>
-                <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-5 pb-5'>
-                  <div className='video-img mb-4'>
-                    <img src='https://cdn.worldtradex.com/img/verified-supplier-video-image.jpg' className='img-fluid' alt='' width='500' />
-                    {/* <h1 onClick={() => showModal(true)}>
+            </section>
+          </div>
+
+
+          <div className='pt-12 container'>
+            <section className='container mb-10'>
+              <div className='card bg-white border-gray shadow-sm p-6 px-lg-12'>
+                <div className='py-3'>
+                  <div className='text-center pt-lg-7 px-lg-15 pb-lg-7'>
+                    <h1>WorldTradeX is a leading ecommerce platform that helps SMEs go global</h1>
+                  </div>
+                  <div className='d-lg-flex justify-content-center gap-16 align-items-center mx-7 mt-5 pb-5'>
+                    <div className='video-img mb-4'>
+                      <img src='https://cdn.worldtradex.com/img/verified-supplier-video-image.jpg' className='img-fluid' alt='' width='500' />
+                      {/* <h1 onClick={() => showModal(true)}>
                         <i className="bi bi-play-circle"></i>
                       </h1> */}
-                  </div>
-                  <div>
-                    <p className='mb-4 mb-lg-8 fs-4'>Connect with millions of business buyers from around the world.</p>
-                    <p className='mb-4 mb-lg-8 fs-4'>Get the tools and know-how to build a successful ecommerce presence for your business.</p>
-                    <p className='mb-4 mb-lg-8 fs-4'>Pocket more from each sale, with take rates as low as 0% in some cases.</p>
+                    </div>
+                    <div>
+                      <p className='mb-4 mb-lg-8 fs-4'>Connect with millions of business buyers from around the world.</p>
+                      <p className='mb-4 mb-lg-8 fs-4'>Get the tools and know-how to build a successful ecommerce presence for your business.</p>
+                      <p className='mb-4 mb-lg-8 fs-4'>Pocket more from each sale, with take rates as low as 0% in some cases.</p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
-          <div className='pt-12 container'>
+            </section>
             <div className='d-flex justify-content-between align-items-center flex-column flex-lg-row'>
               <div>
                 <h3>Don't wait for buyers to find you! Find them first with RFQ.</h3>
