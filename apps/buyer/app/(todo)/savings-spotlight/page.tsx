@@ -74,7 +74,7 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
     try {
       const response = await API.graphql<any>(
         { query: searchProducts,  variables: {
-          sort: { direction: 'asc', field: 'createdAt' }
+          sort: { direction: 'desc', field: 'createdAt' }
           } }
       );      
       return response?.data?.searchProducts?.items || [];
@@ -88,18 +88,25 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
     description: '',
   };
 
-  export default async function SavingspotLightProducts()  {
+
+interface SavingspotLightProductsProps {
+  limit?: number
+}
+
+export default async function SavingspotLightProducts(props: SavingspotLightProductsProps)  {
   
     const listTopRankings = await getData()
 
   return (
-    <div className="container-fluid my-5">
-    <h3 className="mb-4">Saving Spotlight</h3>
+    <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
+      {!props?.limit &&
+        <h3 className="mb-4">Saving Spotlight</h3>
+      }
     <div className="row">
         {
-            listTopRankings?.slice(0,18).map((item:any) =>{
+          listTopRankings?.slice(0, !props?.limit ? 18 : props?.limit).map((item:any) =>{
                 return (
-                    <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4">
+                  <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1">
                         <a
                         href={`/product/${item?.id}`}
                         className="text-decoration-none text-inherit"

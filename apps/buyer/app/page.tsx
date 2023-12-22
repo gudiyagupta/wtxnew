@@ -2,6 +2,9 @@ import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 import SearchProduct from '../components/search-producet/search-product';
 import GetStarted from '../components/home/getStarted';
+import TopRanking from './(todo)/top-ranking/page';
+import NewArrivalProducts from './(todo)/new-arrivals/page';
+import SavingspotLightProducts from './(todo)/savings-spotlight/page';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -12,15 +15,14 @@ export default async function Index() {
   return (
     <>
       <div className='position-relative'>
-        <img src='https://cdn.worldtradex.com/img/buyer-homepage-banner.png' style={{ width: '100%', height: '100%' }} />
-        <div className='position-absolute' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
-          <h4><i className='bi bi-play-circle-fill'></i> Learn More About World Trade X</h4>
-          <h1>The Leading E-commerce</h1>
-          <h1>Platform for Trade</h1>
+        <img src='https://wtx-cdn.s3.amazonaws.com/img/main-header.png' style={{ width: '100%', height: '80%' }} />
+        <div className='position-absolute text-white' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
+          <h4 className='text-white'><i className='bi bi-play-circle-fill'></i> Learn More About World Trade X</h4>
+          <h1 className='text-white'>The Leading E-commerce</h1>
+          <h1 className='text-white'>Platform for Trade</h1>
           <div className='col-lg-12 d-none d-lg-block'>
             <SearchProduct />
           </div>
-
         </div>
       </div>
       {/* CARDS  */}
@@ -89,50 +91,28 @@ export default async function Index() {
         url='/'
       /> */}
       <div className='container-fluid'>
-        <div className='container'>
-          <h3 className='mt-4'>Discover your next business opportunity</h3>
-          <div className='row mt-8'>
-            <div className='col-lg-4'>
-              <div className='d-flex justify-content-between mb-4'>
-                <h5>Top Ranking</h5>
-                <a className='text-primary' href='/top-ranking'><u>View more</u></a>
-              </div>
-              <div className='card p-4' style={{ maxHeight: '20rem' }}>
-                <b className='text-dark'>Most Popular</b>
-                <p>Poly mailing bags</p>
-                <div className='card'>
-                  <img src='https://cdn.worldtradex.com/img/popular.jpg' style={{ height: '13rem' }} />
-                </div>
-              </div>
-            </div>
-            <div className='col-lg-4'>
-              <div className='d-flex justify-content-between mb-4'>
-                <h5>New Arrivals</h5>
-                <a className='text-primary' href='/new-arrivals'><u>View more</u></a>
-              </div>
-              <div className='card p-4' style={{ maxHeight: '20rem' }}>
-                <b className='text-dark'>Recently Added</b>
-                <p>+63500 products added today</p>
-                <div className='card'>
-                  <img src='https://cdn.worldtradex.com/img/recently-added.jpg' style={{ height: '13rem' }} />
-                </div>
-              </div>
-            </div>
-            <div className='col-lg-4'>
-              <div className='d-flex justify-content-between mb-4'>
-                <h5>Savings Spotlight</h5>
-                <a className='text-primary' href='/savings-spotlight'><u>View more</u></a>
-
-              </div>
-              <div className='card p-4' style={{ maxHeight: '20rem' }}>
-                <b className='text-dark'>Deals on bestsellers</b>
-                <p>Lowest Prices in 180 days</p>
-                <div className='card'>
-                  <img src='https://cdn.worldtradex.com/img/savings-spotlight.jpg' style={{ height: '13rem' }} />
-                </div>
-              </div>
-            </div>
+        <div className='mt-7 container'>
+          <div className='d-flex mx-3 justify-content-between'>
+            <h2 className='p-0 mb-1'>Top Ranking</h2>
+            <a className='text-primary' href='/top-ranking'><u>View more</u></a>
           </div>
+          <TopRanking limit={6} />
+        </div>
+
+        <div className='mt-7 container'>
+          <div className='d-flex mx-3 justify-content-between'>
+            <h2 className='p-0 mb-1'>New Arrivals</h2>
+            <a className='text-primary' href='/new-arrivals'><u>View more</u></a>
+          </div>
+          <NewArrivalProducts limit={6} />
+        </div>
+
+        <div className='mt-7 container'>
+          <div className='d-flex mx-3 justify-content-between'>
+            <h2 className='p-0 mb-1'>Saving Spotlight</h2>
+            <a className='text-primary' href='/savings-spotlight'><u>View more</u></a>
+          </div>
+          <SavingspotLightProducts limit={6} />
         </div>
 
       </div>
