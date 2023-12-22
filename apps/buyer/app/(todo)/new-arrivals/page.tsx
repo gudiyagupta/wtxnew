@@ -88,17 +88,23 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
     }
   }
 
-  export default async function NewArrivalProducts()  {
+interface NewArrivalProductsProps {
+  limit?: number
+}
+
+export default async function NewArrivalProducts(props: NewArrivalProductsProps)  {
   const listTopRankings = await getData()
   
   return (
-    <div className="container-fluid my-5">
-    <h3 className="mb-4">New Arrivals</h3>
+    <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
+      {!props?.limit && 
+        <h3 className="mb-4">New Arrivals</h3>
+      }
     <div className="row">
         {
-            listTopRankings?.slice(0,18).map((item:any) =>{
+          listTopRankings?.slice(0, !props?.limit ? 18 : props?.limit).map((item:any) =>{
                 return (
-                    <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4">
+                  <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1">
                         <a
                         href={`/product/${item?.id}`}
                         className="text-decoration-none text-inherit"
