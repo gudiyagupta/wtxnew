@@ -1,5 +1,7 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
+import RfqFooter from './rfq-footer';
+
 
 export const metadata: Metadata = {
     title: `Request for quotation - ${PAGE_TITLE}`,
@@ -7,6 +9,8 @@ export const metadata: Metadata = {
 };
 
 function Rfq() {
+   
+
     return (
         <>
             <div
@@ -76,6 +80,8 @@ function Rfq() {
                     </div>
                 </div>
             </div>
+
+           <RfqFooter />
 
         </>
     );

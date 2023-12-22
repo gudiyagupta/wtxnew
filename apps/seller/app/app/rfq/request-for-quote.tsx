@@ -1,5 +1,4 @@
 "use client"
-
 import { GraphQLQuery } from "@aws-amplify/api"
 import toast from 'react-hot-toast';
 import { API, Storage } from "aws-amplify"
@@ -131,7 +130,6 @@ const RequestForQuote = () => {
 
         const mediaData = JSON.stringify(assets)
         const { amount, details, quantity, quoteId } = values;
-        console.log(details, "details");
 
         const sellerCommentValue = typeof details === 'string' ? details : ''; // Validate 'details' or set a default value
 
@@ -220,7 +218,7 @@ const RequestForQuote = () => {
                         <span className="visually-hidden"></span>
                     </div> :
                         <div className="row">
-                            {quotes.map((quote: any) => {
+                            {quotes.length > 0 ? ( quotes.map((quote: any) => {
                                 const formattedDate = moment(quote?.createdAt).format('ddd, MM/DD/YYYY');
                                 return (
                                     <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote?.id}>
@@ -260,7 +258,9 @@ const RequestForQuote = () => {
                                         </div>
                                     </div>
                                 )
-                            })}
+                            })) : (
+                                <p>No Data</p>
+                            )}
                         </div>
                     }
                 </div>
@@ -275,7 +275,7 @@ const RequestForQuote = () => {
                             <span className="visually-hidden"></span>
                         </div> :
                             <div className="row">
-                                {quotes.map((quote: any) => {
+                                {quotes.length > 0 ? ( quotes.map((quote: any) => {
                                     const formattedDate = moment(quote?.createdAt).format('ddd, MM/DD/YYYY');
                                     return (
                                         <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote?.id}>
@@ -309,7 +309,9 @@ const RequestForQuote = () => {
                                             </div>
                                         </div>
                                     )
-                                })}
+                                })) : (
+                                    <p>No Data</p>
+                                )}
                             </div>
                         }
                     </div>
@@ -325,7 +327,7 @@ const RequestForQuote = () => {
                             <span className="visually-hidden"></span>
                         </div> :
                             <div className="row">
-                                {quotes.map((quote: any) => {
+                                {quotes.length > 0 ? ( quotes.map((quote: any) => {
                                     const formattedDate = moment(quote?.createdAt).format('ddd, MM/DD/YYYY');
                                     return (
                                         <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote?.id}>
@@ -358,7 +360,9 @@ const RequestForQuote = () => {
                                             </div>
                                         </div>
                                     )
-                                })}
+                                })) : (
+                                    <p>No Data</p>
+                                )}
                             </div>
                         }
                     </div>
