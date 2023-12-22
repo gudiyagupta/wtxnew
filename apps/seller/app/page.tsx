@@ -17,28 +17,14 @@ export default async function Index() {
       <div className='bg-light'>
         <div className='pb-5'>
           <div className='d-flex flex-column justify-content-center align-items-center' style={{ background: 'url(https://wtx-cdn.s3.amazonaws.com/img/main-header.png)',height:'80vh',backgroundSize:'cover',backgroundRepeat:'no-repeat',width:'100%' }}>
-            <section className='container pt-4 text-light'>
-              <div className='d-lg-flex justify-content-between py-12'>
+            <section className='container text-light'>
+              <div className='d-lg-flex justify-content-between gsp-3 py-12'>
                 <div>
                   <p className='fs-3 m-0 mb-3'>Sell on WorldTradeX</p>
                   <h1 className='display-6 text-light'>Reach millions of B2B buyers globally</h1>
                   <div className='d-flex gap-5 pt-9'>
                     <a href='/register'><button className='btn btn-light btn-radius'>Start Selling</button></a>
                     <a href="https://buy.worldtradex.com/" target='_blank'><button className='btn btn-outline-light btn-radius btn-padding'>Find buyers now</button></a>
-                  </div>
-                </div>
-                <div className=' text-light'>
-                  <div className='pb-7 text-light'>
-                    <h1 className='text-light'>40,000,000+</h1>
-                    <p>active buyers globally</p>
-                  </div>
-                  <div className='pb-7'>
-                    <h1 className='text-light'>280,000+</h1>
-                    <p>product inquiries daily</p>
-                  </div>
-                  <div className='pb-7'>
-                    <h1 className='text-light'>200+</h1>
-                    <p>countries and regions represented</p>
                   </div>
                 </div>
               </div>
