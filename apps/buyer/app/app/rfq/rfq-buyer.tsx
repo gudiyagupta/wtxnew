@@ -391,16 +391,7 @@ const RfqBuyer = () => {
                                     Please enter a message in the textarea.
                                 </div>
                             </div>
-                            <div className="col-md-12">
-                                {quotes.map((quote:any) =>{
-                                    return (
-                                       <div className="image">
-                                        <h6>Image:</h6>
-                                         <img src={quote?.product?.image} alt="" className="img-fluid" width={100} />
-                                       </div>
-                                    )
-                                })}
-                            </div>
+                           
                             <div className="text-center">
                                 <button type="submit" className="btn btn-dark mb-2 w-50" onClick={handleAddToCartLocal}>
                                     Place Order
