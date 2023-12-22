@@ -57,6 +57,11 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
                 </a>
               </li>
               <li className="nav-item">
+                <a className={`nav-link ${pathname === '/app/rfq' ? 'active' : ''} cursor-pointer`} href='/app/rfq'>
+                  <i className="feather-icon icon-bell me-2"></i> Request for quotation
+                </a>
+              </li>
+              <li className="nav-item">
                 <a className={`nav-link ${pathname === '/app/messages' ? 'active' : ''} cursor-pointer`} href='/app/messages'>
                   <i className="feather-icon icon-bell me-2"></i>Messages
                 </a>

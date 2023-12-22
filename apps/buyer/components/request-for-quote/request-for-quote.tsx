@@ -24,6 +24,7 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
     const handleShow = () => setLgShow(true);
     const [values, setValues] = useState(initialState);
     const [errors, setErrors] = useState<any>({})
+    const [loading, setLoading] = useState(false) 
 
     const handleChange = async (e:any) =>{
          const {name, value} = e.target;
@@ -47,6 +48,7 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
     }, [])
 
     const handleSubmit = async (e:any) =>{
+        setLoading(true)
        const validationErrors:any = {};
 
        e.preventDefault()
@@ -86,6 +88,7 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
             query: createQuote,
             variables: { input: data }
           });
+          setLoading(false)
       } catch (error) {
         console.log(error);
       }
@@ -135,7 +138,7 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
                         </div>
                        <div className="text-center">
                        <button type="submit" className="btn btn-dark mb-2 w-50">
-                            Request For Quotation (RFQ)
+                          {loading ? 'Request For Quotation (RFQ)' : 'Loading'}  
                         </button>
                        </div>
                     </div>

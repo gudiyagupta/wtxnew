@@ -52,10 +52,10 @@ const RequestForQuote = () => {
         setLoading(true)
         try {
             let response = await API.graphql<GraphQLQuery<any>>({
-                query: listQuotes,
+                query: searchQuotes,
                 variables: { filter: { sellerId: { eq: sellerId }, status: { eq: tabStatus } } }
             });
-            const parsedQuotes = response.data.listQuotes.items.map((quote: any) => {
+            const parsedQuotes = response.data.searchQuotes.items.map((quote: any) => {
                 const parsedMedia = JSON.parse(quote.media);
                 const parsedDetails = JSON.parse(quote.details)
                 return {
@@ -159,6 +159,7 @@ const RequestForQuote = () => {
         }
 
         setValues(initialState)
+        setAssets([])
         handleClose()
     }
 
@@ -230,12 +231,12 @@ const RequestForQuote = () => {
                                                     {/* col */}
                                                     <div className="col-md-4 col-12">
                                                         <div className="text-center position-relative">
-                                                            <img src={quote.product.image || ''} alt="worldtradex" className="img-fluid rounded" />
+                                                            <img src={quote?.product?.image || ''} alt="worldtradex" className="img-fluid rounded" />
                                                         </div>
                                                     </div>
                                                     <div className="col-md-8 col-12 flex-grow-1">
                                                         <h2 className="fs-6">
-                                                            {quote.product.name}
+                                                            {quote?.product?.name}
                                                         </h2>
                                                         <div className="text-small mb-1">
                                                             <small>Quantity: {quote?.quantity}</small>
@@ -285,12 +286,12 @@ const RequestForQuote = () => {
                                                         {/* col */}
                                                         <div className="col-md-4 col-12">
                                                             <div className="text-center position-relative">
-                                                                <img src={quote.product.image || ''} alt="worldtradex" className="img-fluid rounded" />
+                                                                <img src={quote?.product?.image || ''} alt="worldtradex" className="img-fluid rounded" />
                                                             </div>
                                                         </div>
                                                         <div className="col-md-8 col-12 flex-grow-1">
                                                             <h2 className="fs-6">
-                                                                {quote.product.name}
+                                                                {quote?.product?.name}
                                                             </h2>
                                                             <div className="text-small mb-1">
                                                                 <small>Quantity: {quote?.quantity}</small>
@@ -335,12 +336,12 @@ const RequestForQuote = () => {
                                                         {/* col */}
                                                         <div className="col-md-4 col-12">
                                                             <div className="text-center position-relative">
-                                                                <img src={quote.product.image || ''} alt="worldtradex" className="img-fluid rounded" />
+                                                                <img src={quote?.product?.image || ''} alt="worldtradex" className="img-fluid rounded" />
                                                             </div>
                                                         </div>
                                                         <div className="col-md-8 col-12 flex-grow-1">
                                                             <h2 className="fs-6">
-                                                                {quote.product.name}
+                                                                {quote?.product?.name}
                                                             </h2>
                                                             <div className="text-small mb-1">
                                                                 <small>Quantity: {quote?.quantity}</small>
@@ -504,12 +505,22 @@ const RequestForQuote = () => {
 
 export default RequestForQuote
 
-const listQuotes = /* GraphQL */ `query ListQuotes(
-    $filter: ModelQuoteFilterInput
+  const searchQuotes = /* GraphQL */ `query SearchQuotes(
+    $filter: SearchableQuoteFilterInput
+    $sort: [SearchableQuoteSortInput]
     $limit: Int
     $nextToken: String
+    $from: Int
+    $aggregates: [SearchableQuoteAggregationInput]
   ) {
-    listQuotes(filter: $filter, limit: $limit, nextToken: $nextToken) {
+    searchQuotes(
+      filter: $filter
+      sort: $sort
+      limit: $limit
+      nextToken: $nextToken
+      from: $from
+      aggregates: $aggregates
+    ) {
       items {
         product {
             name
@@ -529,6 +540,23 @@ const listQuotes = /* GraphQL */ `query ListQuotes(
         __typename
       }
       nextToken
+      total
+      aggregateItems {
+        name
+        result {
+          ... on SearchableAggregateScalarResult {
+            value
+          }
+          ... on SearchableAggregateBucketResult {
+            buckets {
+              key
+              doc_count
+              __typename
+            }
+          }
+        }
+        __typename
+      }
       __typename
     }
   }
