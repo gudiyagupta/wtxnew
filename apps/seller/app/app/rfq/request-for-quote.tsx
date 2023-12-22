@@ -61,7 +61,8 @@ const RequestForQuote = () => {
                 return {
                     ...quote,
                     media: parsedMedia,
-                    details: parsedDetails,
+                    details: parsedDetails.details,
+                    sellerComment: parsedDetails.sellerComment,
                 }
             })
             setQuotes(parsedQuotes)
@@ -84,7 +85,7 @@ const RequestForQuote = () => {
         }
     }
 
-    const handlegetData = (data:any) =>{
+    const handlegetData = (data: any) => {
         setValues({
             ...values,
             quantity: data.quantity,
@@ -96,65 +97,72 @@ const RequestForQuote = () => {
         })
     }
 
-    const handleChange = (e:any) =>{
-         const {name, value} = e.target;
-         setValues({...values, [name]:value})    
+    const handleChange = (e: any) => {
+        const { name, value } = e.target;
+        setValues({ ...values, [name]: value })
     }
 
-    const handleFileChange = async (e:any, type:any) =>{
+    const handleFileChange = async (e: any, type: any) => {
+        const toastId = toast.loading('Uploading...');
         if (e.target.files) {
-          const file = e.target.files[0]
-          const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-          const url = await Storage.get(stored.key, { level: 'public' })
-          let ImageUrl = url.split('?')[0]
-          console.log(ImageUrl, "ImageUrl");
-          if (ImageUrl) {
-            const parts = ImageUrl.split('/');
-            const filename = parts[parts.length - 1];
-            const id = filename.split('.')[0];
-            const name = filename
-            const updatedAssets = [...assets, { url: ImageUrl, type, id, name }]
-            setAssets(updatedAssets)
-          }
+            const file = e.target.files[0]
+            const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+            const url = await Storage.get(stored.key, { level: 'public' })
+            let ImageUrl = url.split('?')[0]
+            if (ImageUrl) {
+                const parts = ImageUrl.split('/');
+                const filename = parts[parts.length - 1];
+                const id = filename.split('.')[0];
+                const name = filename
+                const updatedAssets = [...assets, { url: ImageUrl, type, id, name }]
+                setAssets(updatedAssets)
+            }
+            toast.dismiss(toastId);
         }
     }
 
-    const handleSubmit = async (e:any) =>{
-       e.preventDefault()
+    const handleRemoveItem = (indexToRemove: number) => {
+        const updatedAssets = assets.filter((_, index) => index != indexToRemove)
+        setAssets(updatedAssets)
+      }
 
-       const mediaData = JSON.stringify(assets)
-       const {amount, details, quantity, quoteId} = values;
-       console.log(details, "details");
-       
-       const sellerCommentValue = typeof details === 'string' ? details : ''; // Validate 'details' or set a default value
+    const handleSubmit = async (e: any) => {
+        e.preventDefault()
 
-       const detailsData = {
-        sellerComment: sellerCommentValue,
-       }
+        const mediaData = JSON.stringify(assets)
+        const { amount, details, quantity, quoteId } = values;
+        console.log(details, "details");
 
-       const data = {
-        id: quoteId,
-        amount: amount,
-        quantity: quantity,
-        details: JSON.stringify(detailsData),
-        media: mediaData,
-        status: 'ACCEPTED'
-       }
+        const sellerCommentValue = typeof details === 'string' ? details : ''; // Validate 'details' or set a default value
 
-       try {
-        await API.graphql<GraphQLQuery<any>>({
-            query: updateQuote,
-            variables: { input: data }
-          });
-       } catch (error) {
-        console.log(error);
-       }
+        const detailsData = {
+            sellerComment: sellerCommentValue,
+        }
 
-       setValues(initialState)
-       handleClose()
+        const data = {
+            id: quoteId,
+            amount: amount,
+            quantity: quantity,
+            details: JSON.stringify(detailsData),
+            media: mediaData,
+            status: 'ACCEPTED'
+        }
+
+        try {
+            await API.graphql<GraphQLQuery<any>>({
+                query: updateQuote,
+                variables: { input: data }
+            });
+            fetchQuotes()
+        } catch (error) {
+            console.log(error);
+        }
+
+        setValues(initialState)
+        handleClose()
     }
 
-    
+
 
     return (
         <>
@@ -215,7 +223,7 @@ const RequestForQuote = () => {
                                 const formattedDate = moment(quote?.createdAt).format('ddd, MM/DD/YYYY');
                                 return (
                                     <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote?.id}>
-                                        <div className="card card-product" style={{ maxWidth: 390 }}>
+                                        <div className="card card-product h-100" style={{ maxWidth: 390 }}>
                                             {/* card body */}
                                             <div className="card-body">
                                                 <div className="row align-items-center">
@@ -236,7 +244,7 @@ const RequestForQuote = () => {
                                                             <small>Date: {formattedDate}</small>
                                                         </div>
                                                         <div className="text-small mb-1">
-                                                            <b>Details: {JSON.stringify(quote?.details?.details) || ""}</b>
+                                                            <b>Details: {JSON.stringify(quote?.details) || ""}</b>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -291,7 +299,8 @@ const RequestForQuote = () => {
                                                                 <small>Date: {formattedDate}</small>
                                                             </div>
                                                             <div className="text-small mb-1">
-                                                                <b>Details: {JSON.stringify(quote?.details?.details) || ""}</b>
+                                                                {quote?.details && <b> Details: {`${quote?.details && JSON.stringify(quote?.details) || ""}`}</b> }
+                                                                {quote?.sellerComment && <b> SellerComment: {`${quote?.sellerComment && JSON.stringify(quote?.sellerComment) || ""}`}</b>}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -340,7 +349,7 @@ const RequestForQuote = () => {
                                                                 <small>Date: {formattedDate}</small>
                                                             </div>
                                                             <div className="text-small mb-1">
-                                                                <b>Details: {JSON.stringify(quote?.details?.details) || ""}</b>
+                                                                <b>Details: {JSON.stringify(quote?.details) || ""}</b>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -421,9 +430,64 @@ const RequestForQuote = () => {
                                 <label htmlFor="formFile" className="form-label">
                                     Select Image
                                 </label>
-                                <input className="form-control" type="file" accept="image/*" name="file-input" typeof="" id="file-input"
-                                onChange={(e) => handleFileChange(e, 'image')} />
+                                {/* <input className="form-control" type="file" accept="image/*" name="file-input" typeof="" id="file-input"
+                                onChange={(e) => handleFileChange(e, 'image')} /> */}
+                                <div className="btn-group dropup-center">
+                                    <button type="button" className="btn btn-secondary ms-4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        Choose File
+                                    </button>
+                                    <div className="dropdown-menu">
+                                        <div className="file-input">
+                                            <input type="file" accept="image/*" name="file-input" typeof="" id="file-input" className="file-input__input"
+                                                onChange={(e) => handleFileChange(e, 'image')} />
+                                            <label className="file-input__label" htmlFor="file-input">
+                                                <i className="bi bi-image primary"></i>
+                                                <span className="ms-1">Image</span>
+                                            </label>
+                                        </div>
+                                        <br />
+
+                                        <div className="file-input">
+                                            <input type="file" name="file-input" id="file-input" className="file-input__input"
+                                                accept=".doc, .docx, .pdf, .txt, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, text/plain"
+                                                onChange={(e) => handleFileChange(e, 'document')}
+                                            />
+                                            <label className="file-input__label" htmlFor="file-input">
+                                                <i className="bi bi-file-earmark primary"></i>
+                                                <span className="ms-1">Document</span></label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
+
+                            {assets.length > 0 && <div className="mx-4">
+                  <div className="card mb-3 card-lift w-auto">
+                    <div className="card-body text-center py-6 text-center d-flex justify-content-start flex-wrap">
+                      {assets?.map((item, index) => {
+                        return (
+                          <div className="position-relative me-3" key={index}>
+                            {item.type.toLowerCase() === 'image' && (
+                              <img src={item?.url} alt="image" className="img-fluid" style={{ width: '75px' }} />
+                            )}
+                            {item.type.toLowerCase() === 'video' && (
+                              <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
+                                <source src={item?.url} type='video/mp4' />
+                              </video>
+                            )}
+                            {item.type.toLowerCase() === 'document' && (
+                              <div className="document-display">
+                                <img src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png" alt="" className="img-fluid" style={{ width: '75px' }} />
+                              </div>
+                            )}
+                            <div className="position-absolute bg-dark p-1 rounded cursor-pointer" onClick={() => handleRemoveItem(index)} style={{ top: '0', right: '0' }}>
+                              <i className="bi bi-x-circle"></i>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>}
 
                             <div className="text-center">
                                 <button type="submit" className="btn btn-dark mb-2 w-50">

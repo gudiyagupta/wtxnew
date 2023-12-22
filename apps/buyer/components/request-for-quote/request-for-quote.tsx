@@ -67,9 +67,7 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
 
        const {quantity, details} = values; 
        const detailsData = {
-        details: {
             details: details
-        }
        }
 
        const {sellerId, id:productId, } = product;
@@ -80,6 +78,7 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
         buyerId: buyerID,
         productId: productId,
         sellerId: sellerId,
+        status: 'PENDING'
        }
 
       try {
