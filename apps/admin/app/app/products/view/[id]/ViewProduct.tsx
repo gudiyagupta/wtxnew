@@ -2,13 +2,14 @@
 
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Storage } from 'aws-amplify';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from "react";
 import toast from 'react-hot-toast';
 import AsyncSelect from 'react-select/async';
 import CreatableSelect from 'react-select/creatable';
 
 const ViewProduct = () => {
+  const router = useRouter()
   const {id} = useParams()
   const [loading,setLoading] = useState(id ? true : false)
   const [submit,setSubmit]  = useState(false)
@@ -184,8 +185,8 @@ const ViewProduct = () => {
           input: input
         }
       })
-
-      window.location.href = "/app/product"
+      router.push("/app/product")
+      // window.location.href = "/app/product"
       toast.success(`Product ${id ? "updated" : "added"} successfully.`)
 
     } catch (error) {

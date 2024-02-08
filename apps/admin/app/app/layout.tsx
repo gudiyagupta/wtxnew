@@ -3,6 +3,7 @@ import { AdminMenu } from '@wtx/shared/ui';
 import AdminHeader from 'apps/admin/components/admin-header/AdminHeader'
 const items = require("../../data/menu.json")
 import './assets/styles/custom.css'
+import Link from 'next/link';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
@@ -27,9 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <nav className='navbar-vertical-nav d-none d-xl-block '>
                         <div className='navbar-vertical'>
                             <div className='px-4 py-5'>
-                                <a href='/' className='navbar-brand'>
+                                <Link href='/' className='navbar-brand'>
                                     <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' width={200} alt='' />
-                                </a>
+                                </Link>
                             </div>
                             <div className='simplebar-wrapper' style={{ margin: '0px' }}>
                                 <div className='simplebar-height-auto-observer-wrapper'>
@@ -59,9 +60,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <nav className='navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac' tabIndex={-1} id='offcanvasExample'>
                         <div className='navbar-vertical'>
                             <div className='px-4 py-5 d-flex justify-content-between align-items-center'>
-                                <a href='/' className='navbar-brand'>
+                                <Link href='/' className='navbar-brand'>
                                     <img src='../assets/images/logo/freshcart-logo.svg' alt='' />
-                                </a>
+                                </Link>
                                 <button type='button' className='btn-close' data-bs-dismiss='offcanvas' aria-label='Close'></button>
                             </div>
                             <div className='navbar-vertical-content flex-grow-1 simplebar-scrollable-y' data-simplebar='init'>

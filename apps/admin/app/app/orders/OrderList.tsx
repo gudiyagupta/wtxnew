@@ -6,9 +6,11 @@ import moment from 'moment';
 import { useEffect, useState } from 'react';
 import Select from 'react-select';
 import orderStatusData from "../../../data/order_status.json";
+import { useRouter } from 'next/navigation';
 
 
 const OrderList = () => {
+  const router = useRouter()
   const [orders, setOrders] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
@@ -121,7 +123,7 @@ const OrderList = () => {
                     </thead>
                     <tbody>
                       {orders?.length > 0 ? orders?.map((item: any) => (
-                        <tr key={item?.id} style={{cursor:"pointer"}} onClick={()=>window.location.href = `/app/orders/view/${item?.id}`}>
+                        <tr key={item?.id} style={{cursor:"pointer"}} onClick={()=>router.push(`/app/orders/view/${item?.id}`)}>
                             <td>{item?.code}</td>
                             <td>{moment(item?.orderDate).local().format("D-MMM-YY, HH:mm").toString()}</td>
                             <td align='center'><span className=

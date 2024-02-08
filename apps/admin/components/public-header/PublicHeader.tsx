@@ -1,5 +1,6 @@
 'use client';
 import { API, Auth } from 'aws-amplify';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -87,8 +88,8 @@ const PublicHeader = () => {
                             </div>
                         </li>
                     </> : <>
-                        {path === "/" ? <a href='/register' className='ms-auto btn btn-dark'>Signup</a> :
-                            <a href='/login' className='ms-auto btn btn-dark'>Login</a>
+                        {["/", "/login"].includes(path) ? <Link href='/register' className='ms-auto btn btn-dark'>Signup</Link> :
+                            <Link href='/login' className='ms-auto btn btn-dark'>Login</Link>
                         }
                     </>}
             </ul>

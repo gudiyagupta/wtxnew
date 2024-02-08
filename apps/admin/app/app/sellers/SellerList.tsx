@@ -4,12 +4,14 @@ import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { LIMIT, checkAuthStatus, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import StarRatings from 'react-star-ratings';
 
 
 const SellerList = () => {
+  const router = useRouter()
   const [sellers, setSellers] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
@@ -130,7 +132,7 @@ const SellerList = () => {
                                 <i className="feather-icon icon-more-vertical  icon-more-vertical-after fs-5"></i>
                               </a>
                               <div className='dropdown-menu' aria-labelledby='dropdownMenuLink'>
-                                <div className='dropdown-item cursor-pointer' onClick={() => { window.location.href = `/app/sellers/view/${seller?.id}` }}>
+                                <div className='dropdown-item cursor-pointer' onClick={() => router.push(`/app/sellers/view/${seller?.id}`)}>
                                   View Profile
                                 </div>
                                 <div className='dropdown-item cursor-pointer' onClick={() => { handleVerify(seller?.id, true) }}>

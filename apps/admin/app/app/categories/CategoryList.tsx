@@ -4,6 +4,7 @@ import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -105,7 +106,7 @@ const CategoryList = () => {
     <div className="row ">
       <div className='d-flex justify-content-between my-3'>
         <h3>Categories</h3>
-        <a className='btn btn-primary' href = "/app/categories/create">Create Category</a>
+        <Link className='btn btn-primary' href = "/app/categories/create">Create Category</Link>
       </div>
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
@@ -149,14 +150,33 @@ const CategoryList = () => {
                           </td>
                           
                           <td align='center'>
-                            <Menu trigger={
+                            <div className='dropdown'>
+                              <a className='ps-5 nav-link' role='button' data-bs-toggle='dropdown' aria-haspopup='true' aria-expanded='true'>
+                              <i className="bi bi-three-dots-vertical"></i>
+                              </a>
+                              <div className='dropdown-menu'>
+                              <Link href={`/app/categories/edit/${category?.id}`} className="nav-link">
+                                  <div className='dropdown-item cursor-pointer'>
+                                    Edit
+                                  </div>
+                              </Link>
+                              <div className="nav-link" >
+                                <button className="dropdown-item" onClick={() => toggleStatus(category?.id, category?.active,category?.productSubCategories?.items)}>Make {category?.active ? "Inactive" : "Active"}</button>
+                                </div>
+                                <div className="nav-link"> 
+                                <button className="dropdown-item" onClick={() => handleDelete(category?.id,category?.products?.items,category?.productSubCategories?.items)}>Delete</button>
+                                </div>
+
+                              </div>
+                            </div>
+                            {/* <Menu trigger={
                                   <MenuButton variation="link" size="small" width="40%">
                                     <i className="feather-icon icon-more-vertical fs-5"></i>
                                   </MenuButton>}>
                                 <MenuItem backgroundColor={"#fbfbfb"}><a target='_blank' href={`/app/categories/edit/${category?.id}`} className="dropdown-item">Edit</a></MenuItem>
                                 <MenuItem backgroundColor={"#fbfbfb"}><button className="dropdown-item" onClick={() => toggleStatus(category?.id, category?.active,category?.productSubCategories?.items)}>Make {category?.active ? "Inactive" : "Active"}</button></MenuItem>
                                 <MenuItem backgroundColor={"#fbfbfb"}> <button className="dropdown-item" onClick={() => handleDelete(category?.id,category?.products?.items,category?.productSubCategories?.items)}>Delete</button></MenuItem>
-                              </Menu>
+                              </Menu> */}
                           </td>
                         </tr>
                       )) :
