@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LogoutBtn from "./Logout";
 const items = require('./../../data/admin_menu.json');
 
@@ -10,14 +11,14 @@ export function AdminMenu() {
           items && items.map((item: any, index: number) => {
             return (
               <li className='nav-item' key={index}>
-                <a className='nav-link' href={item.href}>
+                <Link className='nav-link' href={item.href}>
                   <div className='d-flex align-items-center'>
                     <span className='nav-link-icon'>
                       <i className={`bi bi-${item.icon}`} />
                     </span>
                     <span className='nav-link-text'>{item.name}</span>
                   </div>
-                </a>
+                </Link>
               </li>
             )
           })

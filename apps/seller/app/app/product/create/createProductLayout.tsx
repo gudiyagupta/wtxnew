@@ -361,7 +361,7 @@ const CreateProductLayout = () => {
 
                 <div className="card p-5 mt-5">
                   <div className="col-lg-12">
-                    <p><h4 className="mb-4 mt-3 h5">Product Information</h4></p>
+                    <h4 className="mb-4">Product Information</h4>
                     <div className="form-group pb-3">
                       <label className="form-label">Product Name <span className="text-danger">*</span></label>
                       <input className="form-control " type="text" name="productName" value={formData?.productName} onChange={handleChange} required />

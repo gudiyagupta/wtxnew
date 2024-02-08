@@ -2,6 +2,7 @@
 import { LoadScriptNext } from '@react-google-maps/api'
 import { Spinner } from '@wtx/shared/ui'
 import { API, Amplify, Storage } from 'aws-amplify'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Toaster, toast } from 'react-hot-toast'
 import { NumericFormat } from 'react-number-format'
@@ -13,6 +14,7 @@ import awsExports from 'src/aws-exports'
 
 const CreateSeller = () => {
     Amplify.configure(awsExports);
+    const router = useRouter()
     const [currentSeller,setCurrentSeller] = useState<any>({})
     const [errors, showErrors] = useState<boolean>(false)
     const [spinner, showSpinner] = useState<boolean>(false)
@@ -130,7 +132,8 @@ const CreateSeller = () => {
                 }
             })
             toast.success("Seller profile updated successfully.")
-            window.location.href = "/app/seller-profile"
+            router.push("/app/seller-profile")
+            // window.location.href = "/app/seller-profile"
         } catch (err) {
             toast.error("Failed to update seller profile.")
             console.log(err)

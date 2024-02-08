@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import orderStatusData from '../../../data/order_status.json';
 import { TableHeader } from '@wtx/shared/ui';
 import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -67,7 +69,7 @@ interface Orders {
 interface OrdersProps { }
 
 function OrderList(props: OrdersProps) {
-
+  const router = useRouter()
   const [currentSeller, setcurrentSeller] = useState<any>(null)
 
   useEffect(() => {
@@ -200,8 +202,8 @@ function OrderList(props: OrdersProps) {
                   <tbody>
                     {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                      ( orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
-                        <tr key={order.code} onClick={() => window.location.href = `/app/order/${order?.id}`} style={{ cursor: "pointer" }}>
-                          <td><a href={`/app/order/${order?.id}`} className="text-reset">{order.code}</a></td>
+                        <tr key={order.code} onClick={() => router.push(`/app/order/${order?.id}`)} style={{ cursor: "pointer" }}>
+                          <td><Link href={`/app/order/${order?.id}`} className="text-reset">{order.code}</Link></td>
                           <td>{order.buyer?.name}</td>
                           <td>
                             <span className=

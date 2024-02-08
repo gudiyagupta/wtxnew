@@ -6,6 +6,7 @@ import moment from "moment";
 import { AdminPageHeader } from "@wtx/shared/ui";
 import { GraphQLQuery } from "@aws-amplify/api";
 import toast from "react-hot-toast";
+import Link from "next/link";
 
 const UserList = () => {
 
@@ -130,11 +131,11 @@ const UserList = () => {
                                       <i className="bi bi-three-dots-vertical"></i>
                                     </a>
                                     <div className='dropdown-menu'>
-                                      <a className="nav-link" href={`/app/user/edit/${sellerUser?.id}`}>
+                                      <Link className="nav-link" href={`/app/user/edit/${sellerUser?.id}`}>
                                         <div className='dropdown-item cursor-pointer'>
                                           Edit
                                         </div>
-                                      </a>
+                                      </Link>
                                       <div className='dropdown-item cursor-pointer' onClick={() => { handelRemoveUser(sellerUser, index) }}>
                                         Remove User
                                       </div>

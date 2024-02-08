@@ -181,9 +181,11 @@ const ReviewList = () => {
                                                                     </h3>
                                                                 </td>
                                                             </tr> :
-                                                        <td colSpan={9}>
-                                                            <VerifySeller />
-                                                        </td>
+                                                            <tr>
+                                                                <td colSpan={9}>
+                                                                    <VerifySeller />
+                                                                </td>
+                                                            </tr>
                                                     }
                                                 </tbody>
                                             </table>

@@ -169,9 +169,9 @@ const ProductDetailLayout = () => {
                             <p>{product?.description}</p>
                             <>
                                 <h5 className='mt-5'>Key Specifications</h5>
-                                {Array.isArray(attributes) ? attributes?.map((data: Attribute) => (
+                                {Array.isArray(attributes) ? attributes?.map((data: Attribute, i:number) => (
 
-                                    <div className="d-flex w-50" key={data?.id} >
+                                    <div className="d-flex w-50" key={i} >
                                         <ul className="list-group rounded-0 w-50">
                                             <li className="list-group-item list-group-item-secondary border-right-0">{data?.name}</li>
                                         </ul>

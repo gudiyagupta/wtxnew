@@ -6,6 +6,8 @@ import moment from 'moment';
 import { TableHeader } from '@wtx/shared/ui';
 import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import { AdminPageHeader } from "@wtx/shared/ui";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -77,6 +79,7 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
   `
 
 const ProductList = () => {
+    const router = useRouter()
     const [currentSeller, setcurrentSeller] = useState<any>(null)
 
     useEffect(() => {
@@ -217,18 +220,18 @@ const ProductList = () => {
                                                     productList.length !== 0 ? (
                                                         productList.map((product: any) => {
                                                             return (
-                                                                <tr key={product?.id} onClick={() => window.location.href = `/app/product/${product?.id}`} className='cursor-pointer'>
-                                                                    <td><a href={`/app/product/${product?.id}`}>
-                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px' }} className="img-fluid" /></a>
+                                                                <tr key={product?.id} /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className='cursor-pointer'>
+                                                                    <td><Link href={`/app/product/${product?.id}`}>
+                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px' }} className="img-fluid" /></Link>
                                                                     </td>
-                                                                    <td><a href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</a></td>
+                                                                    <td><Link href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</Link></td>
                                                                     <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>
                                                                     <td>{product?.unitPrice ? product?.unitPrice : 'n/a'}</td>
                                                                     <td>{product?.unitType ? product?.unitType : 'n/a'}</td>
                                                                     <td>{product?.stock ? product?.stock : 'n/a'}</td>
                                                                     <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>In Active</span>}</td>
                                                                     <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>
-                                                                    <td><a href={`/app/product/edit/${product?.id}`} className="btn bg-light text-dark"><i className="bi bi-pencil"></i></a></td>
+                                                                    <td><Link href={`/app/product/edit/${product?.id}`} className="btn bg-light text-dark"><i className="bi bi-pencil"></i></Link></td>
                                                                 </tr>
                                                             );
                                                         })
@@ -242,9 +245,11 @@ const ProductList = () => {
                                                             </td>
                                                         </tr>
                                                     ) :
-                                                    <td colSpan={9}>
-                                                        <VerifySeller />
-                                                    </td>
+                                                    <tr>
+                                                        <td colSpan={9}>
+                                                            <VerifySeller />
+                                                        </td>
+                                                    </tr>
                                                 }
                                             </tbody>
                                         </table>

@@ -3,6 +3,8 @@
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui';
 import { API, Auth } from 'aws-amplify';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -37,6 +39,7 @@ interface SellerUsersBySellerIdProps {
 
 
 const InviteController = () => {
+  const router = useRouter()
   const [seller, setSeller] = useState<any>()
   const [spinner, showSpinner] = useState(false)
   const [formData, setFormData] = useState<any>({
@@ -114,7 +117,8 @@ const InviteController = () => {
             toast.success('User Invited successfully')
             setTimeout(() => {
               showSpinner(false)
-              window.location.href = '/app/user'
+              router.push('/app/user')
+              // window.location.href = '/app/user'
             }, 2000)
           }
         }
@@ -131,7 +135,8 @@ const InviteController = () => {
         })
         toast.success('User Invited successfully')
         setTimeout(() => {
-          window.location.href = '/app/user'
+          router.push('/app/user')
+          // window.location.href = '/app/user'
         }, 2000)
       }
 
@@ -151,9 +156,9 @@ const InviteController = () => {
               <div>
                 <h2>Invite User</h2>
               </div>
-              <a href='/app/user'>
+              <Link href='/app/user'>
                 <button className='btn btn-dark'>Back</button>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -195,7 +200,7 @@ const InviteController = () => {
               value={formData?.role}
               required
             >
-              <option value="" selected disabled>
+              <option value="" disabled>
                 Select Role
               </option>
               <option value={'OWNER'}>Owner</option>
