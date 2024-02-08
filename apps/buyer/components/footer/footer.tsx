@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import footer from '../../data/footer.json';
 
 function Footer() {
@@ -63,8 +64,8 @@ function Footer() {
               </ul>
             </div>
             <div className='col-lg-3 d-flex gap-4 text-center'>
-              <a className='text-primary' href='/privacy-policy'>Privacy Policy</a>
-              <a className='text-primary' href='/terms'>Terms and Conditions</a>
+              <Link className='text-primary' href='/privacy-policy'>Privacy Policy</Link>
+              <Link className='text-primary' href='/terms'>Terms and Conditions</Link>
             </div>
             <div className='col-lg-6 mt-4 mt-md-0'>
               <ul className='list-inline mb-0 text-lg-end text-center'>
@@ -85,7 +86,7 @@ function Footer() {
         <div className='border-top py-4 text-center'>
           <div className='row align-items-center grid-center'>
             <div className='flex-column align-items-center'>
-              © 2023 <a href='/' className='text-primary'>WorldTradeX</a>. All rights reserved.
+              © {new Date().getFullYear()} <Link href='/' className='text-primary'>WorldTradeX</Link>. All rights reserved.
             </div>
           </div>
         </div>

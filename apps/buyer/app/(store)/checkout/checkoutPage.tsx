@@ -9,6 +9,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import CheckoutForm from './CheckoutForm';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
+import Link from 'next/link';
 
 const buyerUsersByUserId = /* GraphQL */ `query BuyerUsersByUserId(
         $userId: ID!
@@ -618,7 +619,7 @@ const CheckoutPage = () => {
                             <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{ width: '300px' }} />
                             <h2>No Orders.
                                 Add Products to Process Order</h2>
-                            <a href="/top-ranking" className="btn btn-dark text-white mt-4" style={{ width: 'fit-content' }}>Add Products</a>
+                            <Link href="/top-ranking" className="btn btn-dark text-white mt-4" style={{ width: 'fit-content' }}>Add Products</Link>
                         </div>
                     </div>
                 </div>

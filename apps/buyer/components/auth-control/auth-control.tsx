@@ -1,6 +1,7 @@
 'use client';
 
 import { Auth } from 'aws-amplify';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 function AuthControl() {
@@ -40,28 +41,28 @@ function AuthControl() {
           </button>
           <div className='btn-hover-box-dropdown p-5'>
             <div>
-              <a href='/app/orders'>
-                <p className='text-primary'>My Orders</p>
-              </a>
-              <a href='/app/messages'>
-                <p className='text-primary'> Messages</p>
-              </a>
-              <a href='/app/profile'>
-                <p className='text-primary'> Account</p>
-              </a>
+              <Link href="/app/orders">
+                <p className="text-primary">My Orders</p>
+              </Link>
+              <Link href="/app/messages">
+                <p className="text-primary"> Messages</p>
+              </Link>
+              <Link href="/app/profile">
+                <p className="text-primary"> Account</p>
+              </Link>
               <a onClick={() => handleLogout()}>
-                <p className='text-primary'> Logout</p>
+                <p className="text-primary"> Logout</p>
               </a>
             </div>
           </div>
-        </> : 
-        <>   
-        <a className='btn btn-dark me-3' href='/login'>
-          Sign In
-        </a>
-        <a className='btn btn-outline-dark' href='/register'>
-        Sign Up
-      </a>
+        </> :
+        <>
+          <Link className="btn btn-dark me-3" href="/login">
+            Sign In
+          </Link>
+          <Link className="btn btn-outline-dark" href="/register">
+            Sign Up
+          </Link>
         </>
       }
     </div>

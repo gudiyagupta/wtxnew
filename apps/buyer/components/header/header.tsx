@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import AuthControl from '../auth-control/auth-control';
 import HeaderCartCounter from './headerCartCounter';
 
@@ -10,9 +11,9 @@ function Header() {
             <div className="row w-100 align-items-center gx-3">
               <div className="col-xl-8 col-lg-8">
                 <div className="d-flex align-items-center">
-                  <a className="navbar-brand d-none d-lg-block" href="/">
+                  <Link className="navbar-brand d-none d-lg-block" href="/">
                     <img src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png" alt="WTX Logo" width={180} />
-                  </a>
+                  </Link>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
                     {/* <AsyncSelect placeholder="Search products" loadOptions={searchProducts} onChange={(value: any) => window.location.href = `/product/${value.value}`} /> */}
                   </div>

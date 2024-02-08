@@ -264,7 +264,7 @@ const AddressDetails = () => {
               <div className="row">
                 {buyerData?.map((item: any, index: number) => {
                   return(
-                    <div className="col-lg-5 col-xxl-4 col-12 mb-4">
+                    <div className="col-lg-5 col-xxl-4 col-12 mb-4" key={index}>
                     <div className="card">
                       <div className="card-body p-6">
                         <div className="form-check mb-4">

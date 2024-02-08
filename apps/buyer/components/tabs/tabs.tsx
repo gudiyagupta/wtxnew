@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './tabs.module.css';
 
 /* eslint-disable-next-line */
@@ -22,9 +23,9 @@ const TabItem: React.FunctionComponent<TabItemProps> = ({ href, title, selected 
   return (
     <div className="d-flex flex-column align-items-center me-4">
       <div className="pt-2">
-        <a className={styles.tabsStyle} href={href}>
+        <Link className={styles.tabsStyle} href={href}>
           {title}
-        </a>
+        </Link>
       </div>
       <div style={{ height: '2px' }} className={`w-50 ${selected ? 'bg-dark' : 'bg-white'} rounded-pill`}></div>
     </div>

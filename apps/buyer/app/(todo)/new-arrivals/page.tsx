@@ -1,6 +1,7 @@
 import { PAGE_TITLE } from "@wtx/helper";
 import { API } from "aws-amplify";
 import { Metadata } from "next";
+import Link from "next/link";
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -105,7 +106,7 @@ export default async function NewArrivalProducts(props: NewArrivalProductsProps)
           listTopRankings?.slice(0, !props?.limit ? 18 : props?.limit).map((item:any) =>{
                 return (
                   <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1">
-                        <a
+                        <Link
                         href={`/product/${item?.id}`}
                         className="text-decoration-none text-inherit"
                         >
@@ -124,7 +125,7 @@ export default async function NewArrivalProducts(props: NewArrivalProductsProps)
                                 </div>
                             </div>
                         </div>
-                        </a>
+                        </Link>
                         </div>
                 )
             })

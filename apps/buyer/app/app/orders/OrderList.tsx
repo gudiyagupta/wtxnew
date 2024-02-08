@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { API, Auth } from 'aws-amplify';
 import moment from 'moment'
 import { Spinner } from '@wtx/shared/ui'
+import Link from 'next/link';
 
 interface getBuyerByUserProps {
   buyerUsersByUserId: {
@@ -181,7 +182,7 @@ const [selectFilter, setSelectFilter] = useState<any>('ALL');
                 return (
                   <tr key={index}>
                 <td className="align-middle border-top-0">
-                  <a href={`/app/orders/${item?.id}`} className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</a>
+                  <Link href={`/app/orders/${item?.id}`} className="text-inherit text-uppercase">#{item?.id?.split('-')[0]}</Link>
                 </td>
                 <td className="align-middle border-top-0">
                  {moment(item?.createdAt).format('DD-MM-yyyy')}
@@ -196,7 +197,7 @@ const [selectFilter, setSelectFilter] = useState<any>('ALL');
                   ${item.total}
                 </td>
                 <td className="text-muted align-middle border-top-0">
-                  <a href={`/app/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></a>
+                  <Link href={`/app/orders/${item?.id}`} className="text-inherit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View"><i className="feather-icon icon-eye" /></Link>
                 </td>
               </tr>
                 )

@@ -5,6 +5,7 @@ import GetStarted from '../components/home/getStarted';
 import TopRanking from './(todo)/top-ranking/page';
 import NewArrivalProducts from './(todo)/new-arrivals/page';
 import SavingspotLightProducts from './(todo)/savings-spotlight/page';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -94,7 +95,7 @@ export default async function Index() {
         <div className='mt-7 container'>
           <div className='d-flex mx-3 justify-content-between'>
             <h2 className='p-0 mb-1'>Top Ranking</h2>
-            <a className='text-primary' href='/top-ranking'><u>View more</u></a>
+            <Link className='text-primary' href='/top-ranking'><u>View more</u></Link>
           </div>
           <TopRanking limit={6} />
         </div>
@@ -102,7 +103,7 @@ export default async function Index() {
         <div className='mt-7 container'>
           <div className='d-flex mx-3 justify-content-between'>
             <h2 className='p-0 mb-1'>New Arrivals</h2>
-            <a className='text-primary' href='/new-arrivals'><u>View more</u></a>
+            <Link className='text-primary' href='/new-arrivals'><u>View more</u></Link>
           </div>
           <NewArrivalProducts limit={6} />
         </div>
@@ -110,7 +111,7 @@ export default async function Index() {
         <div className='mt-7 container'>
           <div className='d-flex mx-3 justify-content-between'>
             <h2 className='p-0 mb-1'>Saving Spotlight</h2>
-            <a className='text-primary' href='/savings-spotlight'><u>View more</u></a>
+            <Link className='text-primary' href='/savings-spotlight'><u>View more</u></Link>
           </div>
           <SavingspotLightProducts limit={6} />
         </div>
@@ -186,7 +187,7 @@ export default async function Index() {
           {/* <SliderLayout slides={SliderData} /> */}
         </div>
         <div className='text-center pt-8 pb-10'>
-          <a href="/more-stories" type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</a>
+          <Link href="/more-stories" type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</Link>
         </div>
       </div>
       <GetStarted />

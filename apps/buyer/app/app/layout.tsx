@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 // export async function getServerSideProps(context: any) {
@@ -22,49 +23,49 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           <div className="d-flex flex-column gap-2 mt-8">
             <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/personal-profile' ? 'active' : ''} cursor-pointer`} href='/app/personal-profile'>
+                <Link className={`nav-link ${pathname === '/app/personal-profile' ? 'active' : ''} cursor-pointer`} href='/app/personal-profile'>
                   <i className="feather-icon icon-settings me-2"></i>My Profile
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/profile' ? 'active' : ''} cursor-pointer`} href='/app/profile'>
+                <Link className={`nav-link ${pathname === '/app/profile' ? 'active' : ''} cursor-pointer`} href='/app/profile'>
                   <i className="feather-icon icon-shopping-bag me-2"></i> Business Details
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/orders' ? 'active' : ''} cursor-pointer`} href='/app/orders'>
+                <Link className={`nav-link ${pathname === '/app/orders' ? 'active' : ''} cursor-pointer`} href='/app/orders'>
                   <i className="feather-icon icon-book me-2"></i> My Orders
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/transactions' ? 'active' : ''} cursor-pointer`} href='/app/transactions'>
+                <Link className={`nav-link ${pathname === '/app/transactions' ? 'active' : ''} cursor-pointer`} href='/app/transactions'>
                   <i className="feather-icon icon-layers me-2"></i>Transactions
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/address' ? 'active' : ''} cursor-pointer`} href='/app/address'>
+                <Link className={`nav-link ${pathname === '/app/address' ? 'active' : ''} cursor-pointer`} href='/app/address'>
                   <i className="feather-icon icon-map-pin me-2"></i>Address
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/setting' ? 'active' : ''} cursor-pointer`} href='/app/setting'>
+                <Link className={`nav-link ${pathname === '/app/setting' ? 'active' : ''} cursor-pointer`} href='/app/setting'>
                   <i className="feather-icon icon-credit-card me-2"></i>Reset Password
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/notification' ? 'active' : ''} cursor-pointer`} href='/app/notification'>
+                <Link className={`nav-link ${pathname === '/app/notification' ? 'active' : ''} cursor-pointer`} href='/app/notification'>
                   <i className="feather-icon icon-bell me-2"></i>Notification
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/rfq' ? 'active' : ''} cursor-pointer`} href='/app/rfq'>
+                <Link className={`nav-link ${pathname === '/app/rfq' ? 'active' : ''} cursor-pointer`} href='/app/rfq'>
                   <i className="feather-icon icon-bell me-2"></i> Request for quotation
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
-                <a className={`nav-link ${pathname === '/app/messages' ? 'active' : ''} cursor-pointer`} href='/app/messages'>
+                <Link className={`nav-link ${pathname === '/app/messages' ? 'active' : ''} cursor-pointer`} href='/app/messages'>
                   <i className="feather-icon icon-bell me-2"></i>Messages
-                </a>
+                </Link>
               </li>
               <li className="nav-item">
                 <hr></hr>

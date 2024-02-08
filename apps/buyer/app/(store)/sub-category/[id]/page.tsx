@@ -3,6 +3,7 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { ProductCard } from 'apps/buyer/components/product-card/product-card';
 import { API } from 'aws-amplify';
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { getProductSubCategory, listProductCategories, searchProducts } from 'src/graphql/queries';
 
 async function getSubCategory(productSubCategoryId: string) {
@@ -71,9 +72,9 @@ export default async function Id({ params }: Props) {
                         categories?.map((category: any) =>
                         (
                           <li className="nav-item border-bottom w-100 ">
-                            <a href={`/category/${category?.id}`} className="nav-link collapsed text-primary">
+                            <Link href={`/category/${category?.id}`} className="nav-link collapsed text-primary">
                               {category?.name} <i className="feather-icon icon-chevron-right" />
-                            </a>
+                            </Link>
                           </li>
                         ))
                       }

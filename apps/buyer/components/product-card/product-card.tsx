@@ -14,9 +14,9 @@ export function ProductCard(props: any) {
               <img src={props.product.image} alt="Product" className="mb-3 img-fluid" style={{ height: '200px', objectFit: 'contain' }} />
             </div>
             <div className="text-small mb-1">
-              <a href="#!" className="text-decoration-none text-muted">
+              <div className="text-decoration-none text-muted">
                 <small>{props.product.productSubCategory?.name}</small>
-              </a>
+              </div>
             </div>
             <h2 className="fs-6 mb-0">
               <span className="text-inherit text-decoration-none text-primary">

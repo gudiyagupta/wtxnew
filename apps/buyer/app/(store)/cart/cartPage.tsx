@@ -2,13 +2,15 @@
 import { Spinner } from '@wtx/shared/ui';
 import { Auth } from 'aws-amplify';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 
 function CartPage() {
+    const router = useRouter()
     const [user, setUser] = useState<any>(null);
     const [spinner, showSpinner] = useState<boolean>(false)
-    const [cartItems, setCartItems] = useState<any[]>([]);
+    const [cartItems, setCartItems] = useState<any[]>([]);    
     console.log(cartItems, "cartItems");
     
 
@@ -63,9 +65,11 @@ function CartPage() {
 
     const handleGoCheckout = () => {
         if (user?.sub) {
-            window.location.href = '/checkout';
+            router.push('/checkout')
+            // window.location.href = '/checkout';
         } else {
-            window.location.href = '/login';
+            router.push('/login')
+            // window.location.href = '/login';
         }
     };
 
@@ -109,7 +113,7 @@ function CartPage() {
                                                                 </Link>
                                                             </div>
                                                             <div className="col-4 col-md-5">
-                                                                <a href={`/product/${cart?.id}`} className="text-inherit"><h6 className="mb-0">{cart.name}</h6></a>
+                                                                <Link href={`/product/${cart?.id}`} className="text-inherit"><h6 className="mb-0">{cart.name}</h6></Link>
                                                                 <div className="mt-2 small lh-1"> <p className="text-decoration-none text-inherit cursor-pointer "> <span className="me-1 align-text-bottom">
                                                                     <svg xmlns="http://www.w3.org/2000/svg" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="feather feather-trash-2 text-success">
                                                                         <polyline points="3 6 5 6 21 6" />
@@ -120,7 +124,7 @@ function CartPage() {
                                                                     </svg>
                                                                 </span>
                                                                     <span className="text-muted" onClick={() => handleRemove(index)}>Remove</span>
-                                                                    <p className='small text-muted mt-3'>Stock: <b className="text-muted mt-3">{cart?.stock}</b></p>
+                                                                    <span className='small text-muted mt-3 d-block'>Stock: <b className="text-muted mt-3">{cart?.stock}</b></span>
                                                                 </p>
                                                                 </div>
                                                             </div>
