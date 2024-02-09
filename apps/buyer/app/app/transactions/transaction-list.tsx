@@ -15,8 +15,10 @@ const TransactionList = () => {
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
-      const buyerUser = JSON.parse(window.localStorage.getItem("buyer") || '')
-      setBuyerId(buyerUser?.buyerId)
+      const buyerUser = JSON.parse(JSON.stringify(window.localStorage.getItem("buyer") || ''))
+      if(buyerUser){
+        setBuyerId(buyerUser?.buyerId)
+      }
     }, [buyerid, selectFilter])
     
     useEffect(() =>{

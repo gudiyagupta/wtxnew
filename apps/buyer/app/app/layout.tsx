@@ -1,7 +1,9 @@
 'use client';
 
+import { Auth } from 'aws-amplify';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 // export async function getServerSideProps(context: any) {
 //   const { pathname } = context.req.url;
@@ -13,7 +15,20 @@ import { usePathname } from 'next/navigation';
 // }
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
+  const router = useRouter()
   const pathname = usePathname();
+
+  useEffect(()=>{
+    const getCurrentUser = async () => {
+      try {
+       await Auth.currentAuthenticatedUser()
+      } catch (error) {
+        router.push("/")
+        console.log("account layout",error)
+      }
+    }
+    getCurrentUser()
+  },[])
 
 
   return (
