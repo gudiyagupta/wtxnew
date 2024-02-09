@@ -33,7 +33,7 @@ function AuthControl() {
   
 
   return (
-    <div className='btn-hover-box me-4'>
+    <div className='btn-hover-box auth_button'>
       {
         currentUser?.sub ? <>
           <button className='btn btn-dark'>

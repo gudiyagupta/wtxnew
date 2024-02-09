@@ -54,8 +54,8 @@ const TransactionList = () => {
         <h2>List Transactions</h2>
     </div>
    <div className="col-6">
-            <select className="form-select w-50 ms-auto" value={selectFilter} defaultValue="" onChange={(e)=> setSelectFilter(e.target.value)}>
-              <option selected>ALL</option>
+            <select className="form-select w-50 ms-auto" value={selectFilter} onChange={(e)=> setSelectFilter(e.target.value)}>
+              <option value="ALL">ALL</option>
               <option value="INITIATED">INITIATED</option>
               <option value="PENDING">PENDING</option>
               <option value="PROCESSING">PROCESSING</option>
@@ -79,23 +79,21 @@ const TransactionList = () => {
       </thead>
       {listTransactions.length !== 0 ? <tbody>
         {
-          listTransactions?.map((listTransaction:any) => {
+          listTransactions?.map((listTransaction:any, i:number) => {
             return (
-              <>
-              <tr>
+              <tr key={i}>
               <th scope="row">{index++}</th>
               <td>{listTransaction?.currency}</td>
               <td>{listTransaction?.amount}</td>
               <td>{listTransaction?.status}</td>
               <td>{listTransaction?.createdAt.slice(0,10)}</td>
              </tr>
-              </>
             )
           })
         }
         
       </tbody> : <>
-      <h2 className='mt-4'>No Transactions</h2>
+      <tbody><tr><td><h2 className='mt-4'>No Transactions</h2></td></tr></tbody>
       </>}
     </table> }
 

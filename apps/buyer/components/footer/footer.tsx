@@ -5,12 +5,12 @@ function Footer() {
   return (
     <footer className='footer'>
       <div className='container'>
-        <div className='row g-4 py-4'>
-          <div className='col-12 col-md-1 col-lg-1'>
-          </div>
+        <div className='row justify-content-lg-center g-4 py-4'>
+          {/* <div className='col-12 col-md-1 col-lg-1'>
+          </div> */}
           {
             footer.map((data: any, index: number) =>
-              <div className='col-12 col-md-2 col-lg-2' key={index}>
+              <div className='col-12 col-md-4 col-sm-4 col-lg-2' key={index}>
                 <h6 className='mb-4'>{data.title}</h6>
                 <div className='row'>
                   <div className='col-12'>
@@ -28,8 +28,8 @@ function Footer() {
               </div>
             )
           }
-          <div className='col-12 col-md-1 col-lg-1'>
-          </div>
+          {/* <div className='col-12 col-md-1 col-lg-1'>
+          </div> */}
         </div>
         <div className='border-top py-4'>
           <div className='row align-items-center'>

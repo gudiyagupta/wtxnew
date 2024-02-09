@@ -155,8 +155,8 @@ const [selectFilter, setSelectFilter] = useState<any>('ALL');
             </form>
           </div> */}
           <div className="col-lg-2 col-md-4 col-12 ms-auto">
-            <select className="form-select" value={selectFilter} defaultValue="" onChange={(e)=> setSelectFilter(e.target.value)}>
-              <option selected>ALL</option>
+            <select className="form-select" value={selectFilter} onChange={(e)=> setSelectFilter(e.target.value)}>
+              <option value="ALL">ALL</option>
               <option value="DELIVERED">DELIVERED</option>
               <option value="OPEN">OPEN</option>
               <option value="IN_TRANSIT">IN_TRANSIT</option>
