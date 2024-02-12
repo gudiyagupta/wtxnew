@@ -93,7 +93,11 @@ function OrderList(props: OrdersProps) {
 
   useEffect(() => {
     if (currentSeller) {
-      fetchOrders()
+      const timer = setTimeout(()=>{
+          fetchOrders()
+      },250)
+
+      return () => clearTimeout(timer)
     }
   }, [from, searchParam, selectFilter, currentSeller]);
 

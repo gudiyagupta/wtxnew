@@ -36,7 +36,11 @@ const ReviewList = () => {
 
     useEffect(() => {
         if (currentSeller) {
-            fetchReviews()
+            const timer = setTimeout(()=>{
+                fetchReviews()
+            },250)
+      
+            return () => clearTimeout(timer)            
         }
     }, [from, selectFilter, searchParam, currentSeller])
 

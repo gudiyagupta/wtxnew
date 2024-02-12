@@ -105,7 +105,11 @@ const ProductList = () => {
 
     useEffect(() => {
         if (currentSeller) {
-            fetchListProducts()
+            const timer = setTimeout(()=>{
+                fetchListProducts()
+            },250)
+
+            return () => clearTimeout(timer)
         }
     }, [from, searchParam, currentSeller, selectFilter])
 
