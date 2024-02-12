@@ -61,6 +61,11 @@
 .search_dropdown::-webkit-scrollbar-thumb {
   background: #ddd;
 }
+.error{
+  margin-top: 5px;
+  font-size: 12px;
+  color: #dc3545;
+}
 @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
   .banner_section img {
     height: 375px;
