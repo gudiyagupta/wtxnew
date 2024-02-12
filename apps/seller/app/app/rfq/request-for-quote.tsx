@@ -147,6 +147,8 @@ const RequestForQuote = () => {
         }
 
         try {
+            setShow(false)
+            setLoading(true)
             await API.graphql<GraphQLQuery<any>>({
                 query: updateQuote,
                 variables: { input: data }
