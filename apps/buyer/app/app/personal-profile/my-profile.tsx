@@ -40,6 +40,7 @@ interface updateBuyerProps {
 
 const MyProfile = () => {
   const [spinner, setSpinner] = useState(true)
+  const [disabled, setDisabled] = useState(true)
   const [phone, setphone] = useState<any>()
   const [userData, setuserData] = useState<any>()
   const [formData, setFormData] = useState<any>({
@@ -97,6 +98,12 @@ const MyProfile = () => {
 
   const handleChange = (e: any) => {
     setFormData((prev: any) => ({ ...prev, [e.target.name]: e.target.value }))
+    setDisabled(false);
+  }
+
+  const handlePhoneChange = (e: any) => {
+    setphone(e);
+    setDisabled(false);
   }
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -111,6 +118,7 @@ const MyProfile = () => {
           ...prev,
           image: ImageUrl
         }))
+        setDisabled(false)
       }
     }
 
@@ -134,6 +142,7 @@ const MyProfile = () => {
       })
       toast.success("Profile updated!!")
       setSpinner(false)
+      setDisabled(true);
     } catch (error: any) {
       console.log(error)
       toast.error(error)
@@ -180,7 +189,7 @@ const MyProfile = () => {
 
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Phone number</label>
-                  <PhoneInput placeholder="Enter phone number" value={phone} onChange={setphone} />
+                  <PhoneInput placeholder="Enter phone number" value={phone} onChange={handlePhoneChange} />
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Role</label>
@@ -194,7 +203,7 @@ const MyProfile = () => {
                 </div>
                 {/* input */}
                 <div className="col-lg-12  mt-3">
-                  <button type='submit' className="btn btn-dark">
+                  <button type='submit' className={`btn btn-dark ${disabled && 'disabled'}`}>
                     Update
                   </button>
                 </div>
