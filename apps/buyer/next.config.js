@@ -12,6 +12,14 @@ const nextConfig = {
     // See: https://github.com/gregberge/svgr
     svgr: false,
   },
+  webpack: (config, { isServer, nextRuntime, webpack }) => {
+    // Avoid AWS SDK Node.js require issue
+    if (isServer && nextRuntime === 'nodejs')
+        config.plugins.push(
+            new webpack.IgnorePlugin({ resourceRegExp: /^aws-crt$/ })
+        );
+    return config;
+},
   images: {
     domains: ['picsum.photos'],
   },

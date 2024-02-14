@@ -9,6 +9,7 @@ import { Toaster } from 'react-hot-toast';
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
+import '../styles/index.css'
 
 import '../assets/custom.css'
 

@@ -44,6 +44,7 @@ const BuyerProfile = () => {
 
      // const reduxState = useSelector((state: any) => state.slice)
   const [spinner, setSpinner] = useState(true)
+  const [disabled, setDisabled] = useState(true)
   const [buyerData, setBuyerData] = useState<any>()
   const [phone, setphone] = useState<any>()
   const [formData, setFormData] = useState<any>({
@@ -113,6 +114,7 @@ const BuyerProfile = () => {
 
   const handleChange = (e: any) => {
     setFormData((prev: any) => ({...prev, [e.target.name]: e.target.value}))
+    setDisabled(false);
   }
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -127,9 +129,15 @@ const BuyerProfile = () => {
           ...prev,
           image: ImageUrl
         }))
+        setDisabled(false)
       }
     }
 
+  }
+
+  const handlePhoneChange = (e: any) => {
+    setphone(e);
+    setDisabled(false);
   }
 
   const onSubmit = async (e:any) => {
@@ -152,6 +160,7 @@ const BuyerProfile = () => {
       })
       toast.success("Profile updated!!")
       setSpinner(false)
+      setDisabled(true);
     } catch (error: any) {
       console.log(error)
       toast.error(error)
@@ -194,7 +203,7 @@ const BuyerProfile = () => {
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Phone number</label>
-                  <PhoneInput placeholder="Enter phone number" value={phone} onChange={setphone} />
+                  <PhoneInput placeholder="Enter phone number" value={phone} onChange={handlePhoneChange} />
                 </div>
                 <div className="mb-3 col-lg-12">
                   <label className="form-label">Email</label>
@@ -216,7 +225,7 @@ const BuyerProfile = () => {
                 </div>
                 {/* input */}
                 <div className="col-lg-12  mt-3">
-                  <button type='submit' className="btn btn-dark">
+                  <button type='submit' className={`btn btn-dark ${disabled && 'disabled'}`}>
                     Update
                   </button>
                 </div>
