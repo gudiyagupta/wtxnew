@@ -9,6 +9,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import CheckoutForm from './CheckoutForm';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
+import Link from 'next/link';
 
 const buyerUsersByUserId = /* GraphQL */ `query BuyerUsersByUserId(
         $userId: ID!
@@ -288,6 +289,21 @@ interface BuyerUsersByUserIdQueryResult {
     };
 }
 
+interface IDeliveryState {
+    country: string
+    country_code: string
+    label: string
+    address_line1: string
+    address_line2: string
+    location: string
+    city: string
+    state: string
+    latitude: string
+    longitude: string
+    state_code: string
+    postal_code: string
+}
+
 const initialState = {
     country: "",
     country_code: "",
@@ -303,6 +319,28 @@ const initialState = {
     postal_code: "",
 }
 
+const errorState = {
+    address_line1: "",
+    label: "",
+    location: "",
+    city: "",
+    state: "",
+    postal_code: "",
+}
+
+export function formValid(data:any, errors:any) {
+    let valid = true;
+    errors && Object.values(errors).forEach((val: any) => {
+      val.length > 0 && (valid = false);
+    });
+    data && Object.values(data).forEach((val) => {
+      val === "" && (valid = false);
+    });
+
+    return valid;
+    
+  }
+
 // stripe   
 const stripePromise = loadStripe('pk_test_51NJA07Hgbfz47ameydpOkl3Cc7VsRgeXV3IHKNobh8kzRdBxOdqjoJ3q1nzNDiyezjtod7iAKHrUa5a9aqtM4rRX00dAVgOYuF');
 
@@ -310,7 +348,15 @@ const CheckoutPage = () => {
     const [loading, setLoading] = useState(false);
     const [buyerUserId, setBuyerUserId] = useState<string | undefined>(undefined);
     const [buyerAddress, setBuyerAddress] = useState<any>([]);
-    const [deliveryAddress, setDeliveryAddress] = useState(initialState);
+    const [deliveryAddress, setDeliveryAddress] = useState<IDeliveryState>(initialState);
+    const [errorData, setErrorData] = useState({
+        address_line1: "",
+        label: "",
+        location: "",
+        city: "",
+        state: "",
+        postal_code: "",
+    });
     const [selectedAddress, setSelectedAddress] = useState<any>(null);
     const [cartItems, setCartItems] = useState<any[]>([]);
     const [method, setMethod] = useState<any>();
@@ -319,7 +365,12 @@ const CheckoutPage = () => {
     const [buyerCartItemsId, setBuyerCartItemsId] = useState<any>(null);
     const [show, setShow] = useState(false);
     const [user, setUser] = useState<any>(null);
-    const [edit, setEdit] = useState<any>({})    
+    const [edit, setEdit] = useState<any>({})  
+    
+    const resetState = () => {
+        setDeliveryAddress(initialState)
+        setErrorData(errorState)
+    }
 
     useEffect(() => {
         handleGetUser();
@@ -358,9 +409,24 @@ const CheckoutPage = () => {
         setCartItems(updatedCartItems);
     };
 
+    const handleClose = () => {
+        resetState()
+        setShow(false)
+    };
+    const handleShow = () =>  setShow(true);
 
-    const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
+    const errorValidation = () =>{
+        let error:any = {}
+        
+        error.address_line1 = deliveryAddress.address_line1.length > 0 ? "" : "Enter the Address"
+        error.label = deliveryAddress.label.length > 0 ? "" : "Enter the Address label"
+        error.location = deliveryAddress.location.length > 0 ? "" : "Choose the location"
+        error.city = deliveryAddress.city.length > 0 ? "" : "Enter the city"
+        error.state = deliveryAddress.state.length > 0 ? "" : "Enter the state"
+        error.postal_code = deliveryAddress.postal_code.length > 0 ? "" : "Enter the Zip Code"
+
+        return error
+    }
 
     const areObjectsEqual = (obj1: any, obj2: any) => {
         if (obj1 === null || obj2 === null || typeof obj1 !== 'object' || typeof obj2 !== 'object') {
@@ -452,6 +518,7 @@ const CheckoutPage = () => {
     const handleChange = (e: any) => {
         const { name, value } = e.target;
         setDeliveryAddress({ ...deliveryAddress, [name]: value })
+        setErrorData((state) => ({...state, [name]:""}))
     }
 
     const upateDeliveryAddress = async (deliveryAddress: any) => {
@@ -470,6 +537,7 @@ const CheckoutPage = () => {
                         variables: { input: { address: JSON.stringify(existingAddressArray), id: buyerUserId } },
                     });
                     toast.success("Address added")
+                    resetState()
                 } else {
                     let temp = [...existingAddressArray];
                     temp[edit?.index] = deliveryAddress;
@@ -480,6 +548,7 @@ const CheckoutPage = () => {
                     });
                     toast.success("Address added")
                     setEdit(false)
+                    resetState()
                 }
             } else {
                 console.error("buyerUserId is null or undefined");
@@ -508,9 +577,18 @@ const CheckoutPage = () => {
     // handleSubmit 
     const handleSubmit = async (e: any) => {
         e.preventDefault();
-        await upateDeliveryAddress(deliveryAddress)
-        await getBuyUser()
-        setDeliveryAddress(initialState);
+        const errors = errorValidation()
+        setErrorData(errors)
+        const cloneData = JSON.parse(JSON.stringify(deliveryAddress))
+        delete cloneData.address_line2
+
+        if(formValid(cloneData, errors)){
+            setLoading(true)
+            handleClose()
+            await upateDeliveryAddress(deliveryAddress)
+            await getBuyUser()
+            resetState()
+        }
     }
 
     useEffect(() => {
@@ -607,7 +685,9 @@ const CheckoutPage = () => {
     const handleStripeClose = () => setShowStripe(false);
     const handleStripeShow = () => setShowStripe(true);
 
-
+    const clearError= () => {
+        setErrorData((state) => ({...state, address_line1:"", city:"", location:"", state:""}))
+    }
 
     if (cartItems.length === 0) {
         return (
@@ -618,7 +698,7 @@ const CheckoutPage = () => {
                             <img src="https://wtx-cdn.s3.amazonaws.com/img/cart-new-removebg-preview.png" alt="" className="img-fluid mb-4" style={{ width: '300px' }} />
                             <h2>No Orders.
                                 Add Products to Process Order</h2>
-                            <a href="/top-ranking" className="btn btn-dark text-white mt-4" style={{ width: 'fit-content' }}>Add Products</a>
+                            <Link href="/top-ranking" className="btn btn-dark text-white mt-4" style={{ width: 'fit-content' }}>Add Products</Link>
                         </div>
                     </div>
                 </div>
@@ -658,30 +738,28 @@ const CheckoutPage = () => {
                                             <div className={`card card-body`}>
                                                 {addressData.length === 0 ? <h2>No Address Found</h2> : addressData?.map((item: any, index: any) => {
                                                     return (
-                                                        <>
-                                                            <div className={`col-12 mb-1 mx-0`} key={index}>
-                                                                <div className={`row mx-4 mx-0 py-2 ${areObjectsEqual(selectedAddress, item) && 'rounded'}`} style={{ backgroundColor: areObjectsEqual(selectedAddress, item) ? 'rgb(0 0 0 / 3%)' : '' }}>
-                                                                    <div className="col-lg-10 mx-0">
-                                                                        <div className="form-check mb-1">
-                                                                            <input className="form-check-input" type="radio" name="flexRadioDefault" id={`addressRadio${index}`}
-                                                                                onChange={() => handleSelectAddress(item)} checked={selectedAddress?.label === item?.label} />
-                                                                            <label className="form-check-label text-dark" htmlFor="homeRadio">
-                                                                                {item?.label}
-                                                                            </label>
-                                                                        </div>
-                                                                        <address> <strong>{user?.name}</strong> <br />
-                                                                            {item?.address_line1} <br />
-                                                                        </address>
+                                                        <label className={`col-12 mb-1 mx-0`} key={index}>
+                                                            <div className={`row mx-4 mx-0 py-2 ${areObjectsEqual(selectedAddress, item) && 'rounded'}`} style={{ backgroundColor: areObjectsEqual(selectedAddress, item) ? 'rgb(0 0 0 / 3%)' : '' }}>
+                                                                <div className="col-lg-10 mx-0">
+                                                                    <div className="form-check mb-1">
+                                                                        <input className="form-check-input" type="radio" name="flexRadioDefault" id={`addressRadio${index}`}
+                                                                            onChange={() => handleSelectAddress(item)} checked={selectedAddress?.label === item?.label} />
+                                                                        <label className="form-check-label text-dark" htmlFor={`addressRadio${index}`}>
+                                                                            {item?.label}
+                                                                        </label>
                                                                     </div>
-                                                                    <div className="col-lg-2 mx-0">
-                                                                        <div className="d-flex justify-content-end">
-                                                                            <i className="bi bi-pencil-square me-3 text-dark cursor-pointer" onClick={() => handleEditAddress(item, index)}></i>
-                                                                            <i className="bi bi-trash text-dark cursor-pointer" onClick={() => handleDeleteAddress(index)}></i>
-                                                                        </div>
+                                                                    <address> <strong>{user?.name}</strong> <br />
+                                                                        {item?.address_line1} <br />
+                                                                    </address>
+                                                                </div>
+                                                                <div className="col-lg-2 mx-0">
+                                                                    <div className="d-flex justify-content-end">
+                                                                        <i className="bi bi-pencil-square me-3 text-dark cursor-pointer" onClick={() => handleEditAddress(item, index)}></i>
+                                                                        <i className="bi bi-trash text-dark cursor-pointer" onClick={() => handleDeleteAddress(index)}></i>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </>
+                                                        </label>
                                                     )
                                                 })}
                                             </div>
@@ -698,32 +776,38 @@ const CheckoutPage = () => {
                                         </Modal.Header>
                                         <Modal.Body>
                                             <div className="col-12 mb-3">
-                                                <LocationSearch onChange={handleChange} value={deliveryAddress.location} deliveryAddress={deliveryAddress} setDeliveryAddress={setDeliveryAddress} />
+                                                <LocationSearch clearError={clearError} onChange={handleChange} value={deliveryAddress.location} deliveryAddress={deliveryAddress} setDeliveryAddress={(data:any) => setDeliveryAddress((state) => ({...state, ...data}))} />
+                                                {errorData.location && <div className='error'>{errorData.location}</div>}
                                             </div>
                                             <div className="col-12 mb-3">
                                                 <input type="text" className="form-control" required placeholder="Address Label" name="label" value={deliveryAddress.label} onChange={handleChange} />
+                                                {errorData.label && <div className='error'>{errorData.label}</div>}
                                             </div>
                                             <div className="col-12 mb-3">
                                                 <input type="text" className="form-control" required placeholder="Address Line 1" name="address_line1" value={deliveryAddress.address_line1} onChange={handleChange} />
+                                                {errorData.address_line1 && <div className='error'>{errorData.address_line1}</div>}
                                             </div>
                                             <div className="col-12 mb-3">
                                                 <input type="text" className="form-control" required placeholder="Address Line 2" name="address_line2" value={deliveryAddress.address_line2} onChange={handleChange} />
                                             </div>
                                             <div className="col-12 mb-3">
                                                 <input type="text" className="form-control" required placeholder="City" name="city" value={deliveryAddress.city} onChange={handleChange} />
+                                                {errorData.city && <div className='error'>{errorData.city}</div>}
                                             </div>
                                             <div className="col-12 mb-3">
                                                 <input type="text" className="form-control" required placeholder="State" name="state" value={deliveryAddress.state} onChange={handleChange} />
+                                                {errorData.state && <div className='error'>{errorData.state}</div>}
                                             </div>
                                             <div className="col-12 mb-3">
                                                 <input type="text" className="form-control" required placeholder="Zip Code" name="postal_code" value={deliveryAddress.postal_code} onChange={handleChange} />
+                                                {errorData.postal_code && <div className='error'>{errorData.postal_code}</div>}
                                             </div>
                                         </Modal.Body>
                                         <Modal.Footer>
                                             <Button variant="secondary" onClick={handleClose}>
                                                 Cancel
                                             </Button>
-                                            <button className='btn btn-dark' type="submit" onClick={handleClose} disabled={loading}>
+                                            <button className='btn btn-dark' type="submit" onClick={handleSubmit} disabled={loading}>
                                                 {loading ? "Saving..." : "Save Address"}
                                             </button>
                                         </Modal.Footer>
@@ -739,7 +823,7 @@ const CheckoutPage = () => {
                                 <div id="flush-collapseFour">
                                     <div className="mt-5">
                                         <form onSubmit={handlePayment}>
-                                            <div className="card card-bordered shadow-none mb-2">
+                                            <label className="card card-bordered shadow-none mb-2">
                                                 <div className="card-body p-6">
                                                     <div className="d-flex mb-4">
                                                         <div className="form-check ">
@@ -751,7 +835,7 @@ const CheckoutPage = () => {
                                                                 value="CARD"
                                                                 onChange={(e) => setMethod("CARD")}
                                                             />
-                                                            <label className="form-check-label ms-2" htmlFor="creditdebitcard">
+                                                            <label className="form-check-label ms-2" htmlFor="cardradio">
                                                             </label>
                                                         </div>
                                                         <div>
@@ -762,7 +846,7 @@ const CheckoutPage = () => {
                                                     </div>
 
                                                 </div>
-                                            </div>
+                                            </label>
                                             <div className="mt-5 d-flex justify-content-end">
                                                 <button type='submit' className="btn btn-dark ms-2" disabled={processLoading}> {processLoading ? 'Loading...' : 'Continue'} </button>
                                             </div>

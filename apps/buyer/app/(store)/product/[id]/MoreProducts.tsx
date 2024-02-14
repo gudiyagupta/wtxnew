@@ -1,6 +1,7 @@
 "use client"
 
 import { API } from "aws-amplify"
+import Link from "next/link";
 import { useEffect, useState } from "react"
 
 const productsBySellerId = /* GraphQL */ `query ProductsBySellerId(
@@ -128,7 +129,7 @@ const MoreProducts = (props: ProductCategory) => {
                         data-slick-index={5}
                         aria-hidden="false"
                         >
-                        <a
+                        <Link
                             href={`${item?.id}`}
                             className="text-decoration-none text-inherit"
                             tabIndex={0}
@@ -145,7 +146,7 @@ const MoreProducts = (props: ProductCategory) => {
                                 <div className="text-truncate">USD {item?.listPrice}</div>
                             </div>
                             </div>
-                        </a>
+                        </Link>
                         </div>
             </div>
                     )

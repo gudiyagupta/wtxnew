@@ -3,6 +3,7 @@
 import { Auth } from 'aws-amplify';
 import headerData from '../../data/header.json';
 import {useEffect,useState} from "react"
+import Link from 'next/link';
 
 
 export function PublicHeader() {
@@ -40,14 +41,14 @@ export function PublicHeader() {
           <div className='row w-100 align-items-center gx-lg-2 gx-0'>
             <div className='col-xxl-2 col-lg-3'>
               <div className='d-flex justify-content-between w-100 d-lg-none'>
-                <a className='navbar-brand' href='/'>
+                <Link className='navbar-brand' href='/'>
                   <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={200} />
-                </a>
+                </Link>
                 <div className='d-flex align-items-center lh-1 gap-2'>
                   <div className='d-flex align-items-center gap-3'>
-                    <a className='cursor-pointer' href='/login'>Sign In</a>
+                    <Link className='cursor-pointer' href='/login'>Sign In</Link>
                     <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
-                    <a className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</a>
+                    <Link className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</Link>
                   </div>
                   <button className='navbar-toggler collapsed' type='button' data-bs-toggle='offcanvas' data-bs-target='#navbar-default' aria-controls='navbar-default' aria-label='Toggle navigation'>
                     <svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='currentColor' className='bi bi-text-indent-left text-dark' viewBox='0 0 16 16'>
@@ -69,17 +70,17 @@ export function PublicHeader() {
               <div className='offcanvas-body'>
                 <div className='d-block d-lg-none mb-4'>
                   <div className='text-center'>
-                    <a className='nav-link' href='/'>
+                    <Link className='nav-link' href='/'>
                       <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={250} height={40} />
-                    </a>
+                    </Link>
                   </div>
                 </div>
                 <div className='me-3 d-none d-lg-block'>
                   <ul className='navbar-nav align-items-center '>
                     <li className='nav-item dropdown w-100 w-lg-auto'>
-                      <a className='nav-link' href='/'>
+                      <Link className='nav-link' href='/'>
                         <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={200} height={40} />
-                      </a>
+                      </Link>
                     </li>
                   </ul>
                 </div>
@@ -95,24 +96,24 @@ export function PublicHeader() {
                             <ul className='dropdown-menu'>
                               {data?.subMenu?.map((subData: any, index: number) => (
                                 <li key={index}>
-                                  <a className='dropdown-item cursor-pointer' href={subData?.link}>
+                                  <Link className='dropdown-item cursor-pointer' href={subData?.link}>
                                     {subData?.label}
-                                  </a>
+                                  </Link>
                                 </li>
                               ))}
                             </ul>
                           </li> :
                           <li className='nav-item w-100 w-lg-auto cursor-pointer' key={index}>
-                            <a className='nav-link' href={data?.link} >
+                            <Link className='nav-link' href={data?.link} >
                               {data?.label}
-                            </a>
+                            </Link>
                           </li>
                       ))
                     }
                     {
                       loggedIn &&
                       <li className='nav-item dropdown w-100 w-lg-auto'>
-                          <a className='nav-link dropdown-item cursor-pointer text-dark' href='/sso'>Dashboard</a>
+                          <Link className='nav-link dropdown-item cursor-pointer text-dark' href='/sso'>Dashboard</Link>
                       </li>
                     }
                   </ul>
@@ -128,8 +129,8 @@ export function PublicHeader() {
           </>)
             :
             <div className='d-flex align-items-center gap-3 pe-3'>
-              <a className='text-dark cursor-pointer' href='/login'>Sign In</a>
-              <a className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</a>
+              <Link className='text-dark cursor-pointer' href='/login'>Sign In</Link>
+              <Link className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</Link>
             </div>
           }
             

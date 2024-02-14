@@ -3,9 +3,11 @@
 import { Authenticator } from '@aws-amplify/ui-react';
 import { Spinner } from '@wtx/shared/ui';
 import { Auth } from 'aws-amplify';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function LoginControl() {
+  const router = useRouter()
   const [spinner, showSpinner] = useState(true)
 
   useEffect(() => {
@@ -27,25 +29,27 @@ export default function LoginControl() {
     },
     Footer() {
       <div className='text-muted text-center fs-6'>
-        Don't have an account yet? <span onClick={() => window.location.href = '/register'} className='text-blue cursor-pointer fs-6' >Create Account</span>
+        Don't have an account yet? <span onClick={() => router.push('/register')} className='text-blue cursor-pointer fs-6' >Create Account</span>
       </div>
     }
   };
 
   return (
-    <section className='row'>
-      <div className='col-12 col-md-6 col-xl-4 my-5 offset-md-3 offset-xl-4'>
-        <Spinner show={spinner}>
-          <Authenticator initialState='signIn' className='login' components={components}>
-            {
-              ({ user }) => {
-                if (user) window.location.href = '/sso';
-                return <></>
+    <div className='container-fluid'>
+      <section className='row justify-content-center'>
+        <div className='col-12 col-md-6 col-xl-4 my-5'>
+          <Spinner show={spinner}>
+            <Authenticator initialState='signIn' className='login' components={components}>
+              {
+                ({ user }) => {
+                  if (user) window.location.href = '/sso';
+                  return <></>
+                }
               }
-            }
-          </Authenticator>
-        </Spinner>
-      </div>
-    </section>
+            </Authenticator>
+          </Spinner>
+        </div>
+      </section>
+    </div>
   );
 }

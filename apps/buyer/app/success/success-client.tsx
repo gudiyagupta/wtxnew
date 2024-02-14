@@ -1,6 +1,7 @@
 "use client"
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
+import Link from 'next/link';
 import React, { useEffect, useState } from 'react'
 
 const paymentsByPaymentIntentId = /* GraphQL */ `query PaymentsByPaymentIntentId(
@@ -111,7 +112,7 @@ const SuccessClient = () => {
                                   />
                                 </div>
                                 <div className="col-5 col-md-4">
-                                  <a href={`/app/orders/${orderItem?.id}`}> <h6 className="mb-0">{item?.name}</h6></a>
+                                  <Link href={`/app/orders/${orderItem?.id}`}> <h6 className="mb-0">{item?.name}</h6></Link>
                                   <span>
                                     <small className="text-muted">${item?.unitPrice} / {item?.unit}</small>
                                   </span>
@@ -123,7 +124,7 @@ const SuccessClient = () => {
                                   <span className="fw-bold">${item?.price}</span>
                                 </div>
                                 <div className="col-lg-2">
-                                <a href={`/app/orders/${orderItem?.id}`} className='btn btn-dark'>View</a>
+                                <Link href={`/app/orders/${orderItem?.id}`} className='btn btn-dark'>View</Link>
                                 </div>
                               </div>
                             </li>

@@ -369,11 +369,10 @@ const Logistics = () => {
                             },
                           }}
                     >
-                    {listOrders?.map((listOrder: any) => {
+                    {listOrders?.map((listOrder: any, i:number) => {
                         return (
-                            <>
-                                <SwiperSlide>
-                                <div className="w-100" key={listOrder?.id}>
+                                <SwiperSlide key={i}>
+                                <div className="w-100" >
                                     <div className="logistics_scene scene--card">
                                         <div className={`${flipCard.find((card: any) => card?.id === listOrder.id)?.isFlip ? 'is-flipped' : ''} card h-100`}
                                         style={{border: 'none'}}
@@ -434,7 +433,6 @@ const Logistics = () => {
                                     </div>
                                 </div>
                                 </SwiperSlide>
-                            </>
                         )
                     })}
                     </Swiper>

@@ -5,13 +5,14 @@ import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import moment from 'moment';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import toast from 'react-hot-toast';
 import StarRatings from 'react-star-ratings';
 
 const ProductList = () => {
+  const router = useRouter()
   const [products, setProducts] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
@@ -175,13 +176,29 @@ const ProductList = () => {
                                 </div>
                               </td>
                               <td align='center' onClick={(e) => e.stopPropagation()}>
-                                <Menu trigger={
+                              <div className='dropdown'>
+                              <a className='ps-5 nav-link' role='button' data-bs-toggle='dropdown' aria-haspopup='true' aria-expanded='true'>
+                              <i className="bi bi-three-dots-vertical"></i>
+                              </a>
+                              
+                              <div className='dropdown-menu'>
+                              <div className="nav-link" >
+                                <button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active, updateProduct, products, setProducts)}>Make {item?.active ? "Inactive" : "Active"}</button>
+                                </div>
+                                <div className="nav-link"> 
+                                <button className="dropdown-item" onClick={() => router.push(`/app/products/view/${item?.id}`)}>View Product</button>
+                                </div>
+
+                              </div>
+                            </div>
+
+                                {/* <Menu trigger={
                                   <MenuButton variation="link" size="small" width="40%">
                                     <i className="feather-icon icon-more-vertical fs-5"></i>
                                   </MenuButton>}>
                                 <MenuItem backgroundColor={"#fbfbfb"}><button className="dropdown-item" onClick={() => toggleStatus(item?.id, item?.active, updateProduct, products, setProducts)}>Make {item?.active ? "Inactive" : "Active"}</button></MenuItem>
-                                <MenuItem backgroundColor={"#fbfbfb"}> <button className="dropdown-item" onClick={() => window.location.href = `/app/products/view/${item?.id}`}>View Product</button></MenuItem>
-                              </Menu>
+                                <MenuItem backgroundColor={"#fbfbfb"}> <button className="dropdown-item" onClick={() => router.push(`/app/products/view/${item?.id}`)}>View Product</button></MenuItem>
+                              </Menu> */}
                               </td>
                             </>
                           )}

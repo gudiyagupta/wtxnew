@@ -9,6 +9,7 @@ interface LocationSearchProps {
     disabled?: boolean;
     deliveryAddress?: any;
     setDeliveryAddress?: any
+    clearError?:any
 }
 
 function LocationSearch(props: LocationSearchProps) {    
@@ -48,7 +49,10 @@ function LocationSearch(props: LocationSearchProps) {
                         if (address.types.includes('country')) addressResult.country = address?.long_name;
                         if (address.types.includes('country')) addressResult.country_code = address.short_name;
                     });
-                if (props?.setDeliveryAddress) { props?.setDeliveryAddress(addressResult) }
+                if (props?.setDeliveryAddress) { 
+                    props?.setDeliveryAddress(addressResult) 
+                    props.clearError()
+                }
                 else { props.onChange("address", addressResult) }
             })
 
@@ -63,10 +67,10 @@ function LocationSearch(props: LocationSearchProps) {
                     <div className='search-input-container col-12 p-0'>
                         <input {...getInputProps({ placeholder: 'Search Location', className: 'form-control business-form', disabled: isDisabled, })} autoComplete="off" />
                         <div className='autocomplete-container bg-light'>
-                            {suggestions.map((suggestion) => {
+                            {suggestions.map((suggestion, i) => {
                                 const className = 'suggestion-item';
                                 return (
-                                    <div  {...getSuggestionItemProps(suggestion, { className, })} className='border-bottom border-dark-subtle p-2'>
+                                    <div  {...getSuggestionItemProps(suggestion, { className, })} key={i} className='border-bottom border-dark-subtle p-2'>
                                         <span>{suggestion.description}</span>
                                     </div>
                                 );

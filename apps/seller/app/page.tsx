@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
 import SliderData from '../data/sliderData.json';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -23,7 +24,7 @@ export default async function Index() {
                   <p className='fs-3 m-0 mb-3'>Sell on WorldTradeX</p>
                   <h1 className='display-6 text-light'>Reach millions of B2B buyers globally</h1>
                   <div className='d-flex gap-5 pt-9'>
-                    <a href='/register'><button className='btn btn-light btn-radius'>Start Selling</button></a>
+                    <Link href='/register'><button className='btn btn-light btn-radius'>Start Selling</button></Link>
                     <a href="https://buy.worldtradex.com/" target='_blank'><button className='btn btn-outline-light btn-radius btn-padding'>Find buyers now</button></a>
                   </div>
                 </div>
@@ -94,7 +95,7 @@ export default async function Index() {
           <ImageSlider slides={SliderData} />
         </div>
         <div className='text-center pt-8 pb-10'>
-          <a href="/success-stories"><button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button></a>
+          <Link href="/success-stories"><button type='button' className='btn btn-outline-dark btn-radius btn-padding px-8'>More Stories</button></Link>
         </div>
       </div>
 
@@ -137,7 +138,7 @@ export default async function Index() {
             <span className='fs-1 text-white'>Ready to Grow Your Business?</span>
             <div className='d-flex align-items-center gap-3 pt-4'>
               <button type='button' className='btn btn-outline-white btn-radius btn-padding py-2'><span className='fs-5'>Chat with consultant</span></button>
-              <a href='/register'><button className='btn btn-white btn-radius text-black px-7 py-2' type='submit'><span className='fs-5'>Start Selling</span></button></a>
+              <Link href='/register'><button className='btn btn-white btn-radius text-black px-7 py-2' type='submit'><span className='fs-5'>Start Selling</span></button></Link>
             </div>
           </div>
         </div>

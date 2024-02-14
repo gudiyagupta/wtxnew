@@ -6,12 +6,15 @@ import { useEffect } from 'react';
 
 export default function LogoutControl() {
   useEffect(() => {
-    Auth.currentAuthenticatedUser().then((user: any) => {
-      Auth.signOut();
-    }).finally(() => {
-      window.localStorage.clear();
-      window.location.href = '/';
-    })
+    const pageLoad = () => {
+      Auth.currentAuthenticatedUser().then((user: any) => {
+        Auth.signOut();
+      }).finally(() => {
+        window.localStorage.clear();
+        window.location.href = '/';
+      })
+    }
+    pageLoad()
   }, [])
 
   return (

@@ -36,7 +36,11 @@ const ReviewList = () => {
 
     useEffect(() => {
         if (currentSeller) {
-            fetchReviews()
+            const timer = setTimeout(()=>{
+                fetchReviews()
+            },250)
+      
+            return () => clearTimeout(timer)            
         }
     }, [from, selectFilter, searchParam, currentSeller])
 
@@ -181,9 +185,11 @@ const ReviewList = () => {
                                                                     </h3>
                                                                 </td>
                                                             </tr> :
-                                                        <td colSpan={9}>
-                                                            <VerifySeller />
-                                                        </td>
+                                                            <tr>
+                                                                <td colSpan={9}>
+                                                                    <VerifySeller />
+                                                                </td>
+                                                            </tr>
                                                     }
                                                 </tbody>
                                             </table>

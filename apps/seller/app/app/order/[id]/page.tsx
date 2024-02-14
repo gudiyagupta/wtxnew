@@ -6,7 +6,7 @@ import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
 import shipment from '../../../../data/shipment.json';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -114,6 +114,7 @@ const updateOrder = /* GraphQL */ `mutation UpdateOrder(
 export default function OrderDetails({ params }: any) {
   const orderStatusData = require('../../../../data/order_status.json')
   const { id } = useParams()
+  const router = useRouter()
   const [orderItems, setOrderItems] = useState([])
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
@@ -188,7 +189,7 @@ export default function OrderDetails({ params }: any) {
       <div>
         <Toaster />
         <div className='text-end py-5'>
-          <button className='btn btn-dark' onClick={() => window.location.href = '/app/order'}>Back</button>
+          <button className='btn btn-dark' onClick={() => router.push('/app/order')}>Back</button>
         </div>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">

@@ -1,6 +1,7 @@
 'use client';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const SellerController = () => {
@@ -122,9 +123,9 @@ const SellerController = () => {
                                 }
                                 <ul className="list-unstyled py-3">
                                     <li>
-                                        <a className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
+                                        <Link className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
                                             Profile
-                                        </a>
+                                        </Link>
                                     </li>
                                     <li >
                                         <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>

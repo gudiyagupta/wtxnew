@@ -2,11 +2,12 @@
 
 import { checkAuth, handleUploadFile } from "apps/admin/components/utils/utils"
 import { API } from "aws-amplify"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 
 export default function CreateCategory() {
+  const router = useRouter()
     const {id}:any = useParams()
 
     const [name,setName] = useState("")
@@ -41,7 +42,8 @@ export default function CreateCategory() {
 
             await API.graphql({query : id ? updateProductCategory: createProductCategory ,variables:{input }})
             toast.success(`Category ${id ? "updated" : "created"} successfully.`)
-            window.location.href = "/app/categories"
+            router.push("/app/categories")
+            // window.location.href = "/app/categories"
         } catch (error) {
            console.log(error) 
            toast.error("Something went wrong!")
@@ -83,7 +85,7 @@ export default function CreateCategory() {
                         {img &&  <img src={img} height={100} width={160} className="rounded mt-2" style={{objectFit:"cover"}} alt="categoryimg" />}
                       </div>
                       <div className="d-flex gap-2">
-                      <button type="button" className="btn btn-light ms-auto" onClick={()=>window.location.href = "/app/categories"}>Go back</button>
+                      <button type="button" className="btn btn-light ms-auto" onClick={()=>router.push("/app/categories")}>Go back</button>
                       <button type="submit" className="btn btn-primary" disabled={submitting}>Save</button>
                       </div>
                 </form>

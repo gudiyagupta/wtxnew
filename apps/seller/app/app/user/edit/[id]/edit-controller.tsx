@@ -2,7 +2,7 @@
 import { GraphQLQuery } from '@aws-amplify/api';
 import { AdminPageHeader, Spinner } from "@wtx/shared/ui";
 import { API } from 'aws-amplify';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from "react";
 import toast from 'react-hot-toast';
 
@@ -14,6 +14,7 @@ interface sellerProps {
 }
 
 function Page() {
+    const router = useRouter()
     const params = useParams()
     const [spinner, showSpinner] = useState(true)
     const [buttonSpinner, showButtonSpinner] = useState<boolean>(false)
@@ -71,7 +72,8 @@ function Page() {
                 if (seller) {
                     toast.success("User updated successfully")
                     setTimeout(() => {
-                        window.location.href = '/app/user'
+                        router.push('/app/user')
+                        // window.location.href = '/app/user'
                         showButtonSpinner(false)
                     }, 2000)
                 }
@@ -131,7 +133,7 @@ function Page() {
                                 onChange={handleChange}
                                 value={formData?.role}
                             >
-                                <option selected disabled>
+                                <option disabled>
                                     Select Role
                                 </option>
                                 <option value={'OWNER'}>Owner</option>

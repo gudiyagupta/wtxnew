@@ -2,12 +2,13 @@
 
 import { checkAuth, handleSearchCategories, handleUploadFile, selectColor } from "apps/admin/components/utils/utils"
 import { API } from "aws-amplify"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import AsyncSelect from 'react-select/async';
 
 export default function CreateSubCategory() {
+  const router = useRouter()
     const {id}:any = useParams()
     const [submitting,setSubmitting] = useState(false)
     const [subcategory,setSubCategory] = useState<any>({
@@ -46,7 +47,8 @@ export default function CreateSubCategory() {
 
             await API.graphql({query : id ? updateProductSubCategory: createProductSubCategory ,variables:{input }})
             toast.success(`Subcategory ${id ? "updated" : "created"} successfully.`)
-            window.location.href = "/app/subcategories"
+            router.push("/app/subcategories")
+            // window.location.href = "/app/subcategories"
         } catch (error) {
            console.log(error) 
            toast.error("Something went wrong!")
@@ -94,7 +96,7 @@ export default function CreateSubCategory() {
                         {subcategory?.img &&  <img src={subcategory?.img } height={100} width={160} className="rounded mt-2" style={{objectFit:"cover"}} alt="categoryimg" />}
                       </div>
                       <div className="d-flex gap-2">
-                      <button type="button" className="btn btn-light ms-auto" onClick={()=>window.location.href = "/app/subcategories"}>Go Back</button>
+                      <button type="button" className="btn btn-light ms-auto" onClick={()=>router.push("/app/subcategories")}>Go Back</button>
                       <button type="submit" className="btn btn-primary" disabled={submitting}>Save</button>
                       </div>
                 </form>

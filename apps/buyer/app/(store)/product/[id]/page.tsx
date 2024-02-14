@@ -9,6 +9,7 @@ import MoreProducts from "./MoreProducts";
 import moment from "moment";
 import SellerChat from "./[sellerId]/sellerChat";
 import RequestForQuote from "apps/buyer/components/request-for-quote/request-for-quote";
+import Link from "next/link";
 
 const getProduct = /* GraphQL */ `query GetProduct($id: ID!) {
   getProduct(id: $id) {
@@ -329,7 +330,7 @@ export default async function Id({ params }: Props) {
             <div className="my-4">
               <p className="mb-0">{product?.seller?.profile} </p>
               <div>
-                <a href={`/product/${id}/${product?.sellerId}`} className="btn btn-dark my-4">View Seller Profile</a>
+                <Link href={`/product/${id}/${product?.sellerId}`} className="btn btn-dark my-4">View Seller Profile</Link>
               </div>
             </div>
             <table className="table table-striped">

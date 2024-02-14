@@ -6,6 +6,7 @@ import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
 import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import moment from 'moment';
+import Link from 'next/link';
 
 const DashboardControl = () => {
     const [currentSeller, setCurrentSeller] = useState<any>()
@@ -161,7 +162,7 @@ const DashboardControl = () => {
                 <div className='card-body p-lg-12'>
                     <h1>Welcome back!</h1>
                     <p>The Leading E-commerce Platform for Trade</p>
-                    <a href="/app/product/create" className="btn btn-primary mb-2">Create Product</a>
+                    <Link href="/app/product/create" className="btn btn-primary mb-2">Create Product</Link>
                 </div>
             </div>
             <div className=''>

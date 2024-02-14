@@ -3,6 +3,7 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui';
 import Star from 'apps/admin/components/star/star';
 import { API } from 'aws-amplify';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 
@@ -62,6 +63,7 @@ export type GetSellerQuery = {
 };
 
 const SellerProfileLayout = () => {
+    const router = useRouter()
     const [currentSeller, setCurrentSeller] = useState()
     const [seller, setSeller] = useState<Seller>()
     const [sellerAddress, setSellerAddress] = useState<DeliveryAddress>()
@@ -125,7 +127,7 @@ const SellerProfileLayout = () => {
                                 <h2 className='p-0 m-0'>Seller Details</h2>
                             </div>
                             <div className="col-auto">
-                                <button className="btn btn-primary" onClick={() => window.location.href = "/app/seller-profile/edit"}>Edit</button>
+                                <button className="btn btn-primary" onClick={() => router.push("/app/seller-profile/edit")}>Edit</button>
                             </div>
                         </div>
                     </div>
@@ -246,8 +248,8 @@ const SellerProfileLayout = () => {
                         </div>
                         <h4 className='p-3'>Company Awards and Achievements</h4>
                         <div className='row ms-2'>
-                            {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate) =>
-                                <div className="col-lg-3 mb-2">
+                            {(seller?.images && JSON.parse(seller?.images || '')?.certificates.length > 0) ? JSON.parse(seller?.images || '')?.certificates?.map((certificate: Certificate, i:number) =>
+                                <div className="col-lg-3 mb-2" key={i}>
                                     <div key={certificate.url} className="card p-1">
                                         {certificate?.type === 'image' && certificate?.url && (
                                             <img className="d-block w-100 cursor-pointer" width="200px" height="200px" src={certificate.url} onClick={() => { setImage(certificate); showModal(true) }} alt="Certificate" key={certificate?.url} />
@@ -275,8 +277,8 @@ const SellerProfileLayout = () => {
                         <h4 className='p-3 mt-4'>Registration Certificates</h4>
                         <div className='row ms-2'>
                             {
-                                (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any) =>
-                                    <div className='col-lg-3'>
+                                (seller?.documents && JSON.parse(seller?.documents || '').length > 0) ? JSON.parse(seller?.documents)?.map((document: any, i:number) =>
+                                    <div className='col-lg-3' key={i}>
                                         {
                                             document?.medias?.length > 0 && document?.medias?.map((item: any, index: number) => (
                                                 <div key={item.url} className="card p-4">

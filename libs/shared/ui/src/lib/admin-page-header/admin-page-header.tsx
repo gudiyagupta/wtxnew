@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 export interface AdminPageHeaderProps {
   name?: string
@@ -16,7 +17,7 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
           </div>
           {
             props.buttonName && <div>
-              <a href={props?.link} className="btn btn-dark">{props.buttonName}</a>
+              <Link href={(props?.link as string)} className="btn btn-dark">{props.buttonName}</Link>
             </div>
           }
         </div>

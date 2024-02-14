@@ -123,7 +123,7 @@ const RfqBuyer = () => {
             toast.error("Out of stock!!");
         }
     }
-
+    
     return (
         <>
             {/* javascript behaviour */}
@@ -181,6 +181,7 @@ const RfqBuyer = () => {
                         <div className="row mt-4">
                             {quotes.length > 0 ? (
                                 quotes.map((quote:any) => {
+                                    const details = JSON.stringify(quote.details)
                                     const formattedDate = moment(quote.createdAt).format('ddd, MM/DD/YYYY');
                                     return (
                                         <div className="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" key={quote.id}>
@@ -196,7 +197,7 @@ const RfqBuyer = () => {
                                                         </div>
                                                         <div className="col-md-8 col-12 flex-grow-1">
                                                             <h2 className="fs-6">
-                                                                {quote.product.name}
+                                                                {quote.product.name.length > 35 ? `${quote.product.name.substring(0,35)}...` : quote.product.name}
                                                             </h2>
                                                             <div className="text-small mb-1">
                                                                 <small>Quantity: {quote.quantity}</small>
@@ -204,8 +205,8 @@ const RfqBuyer = () => {
                                                             <div className="text-small mb-1">
                                                                 <small>Date: {formattedDate}</small>
                                                             </div>
-                                                            <div className="text-small mb-1">
-                                                                <b>Details: {JSON.stringify(quote.details) || ""}</b>
+                                                            <div className="text-small mb-1" title={JSON.stringify(quote.details)}>
+                                                                <b>Details: {details.length > 35 ? `${details.substring(0,35)}...` || "" : details}</b>
                                                             </div>
                                                         </div>
                                                     </div>
