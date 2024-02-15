@@ -513,7 +513,7 @@ const Onboarding = () => {
 
                                         <div>
                                             <label className='text-dark'>Company Logo</label>
-                                            <input name='image' className='form-control' accept='image/*' width={100} type='file' id='profile' onChange={(e) => handleChangeProfile(e)} />
+                                            <input name='image' className='form-control' accept=".png, .jpg, .jpeg" width={100} type='file' id='profile' onChange={(e) => handleChangeProfile(e)} />
                                             <i className="bi bi-info-circle" /><span className='text-muted fs-6 ps-2'>300 x 300px recommended. JPGs, JPEGs, and PNGs supported.</span>
                                             {
                                                 profileImg &&
@@ -714,10 +714,10 @@ const Onboarding = () => {
                                         </div>
                                     </div>
                                     {!edit &&
-                                        <div className='mt-4'>
-                                            <input type="checkbox" required /> I Verify that I am an authorized representative of this organization and I have the right to act on its behalf in the
+                                        <div className='mt-4 d-flex align-items-start'>
+                                            <input type="checkbox" required /><span style={{ marginTop: "-4px", marginLeft: "10px"}}> I Verify that I am an authorized representative of this organization and I have the right to act on its behalf in the
                                             creation and management of this page. The organizationand I agree to the additional terms for pages
-                                            <u className='cursor-pointer ps-2'><strong>Read The WTX Pages Terms & Conditions</strong></u>
+                                            <u className='cursor-pointer ps-2'><strong>Read The WTX Pages Terms & Conditions</strong></u></span>
                                         </div>
                                     }
                                     <div className='mt-3'>

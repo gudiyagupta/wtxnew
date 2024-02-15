@@ -1,6 +1,7 @@
 "use client"
 
-import { Auth } from 'aws-amplify';
+import { Auth, API } from 'aws-amplify';
+import { GraphQLQuery } from '@aws-amplify/api';
 import headerData from '../../data/header.json';
 import {useEffect,useState} from "react"
 import Link from 'next/link';
@@ -8,11 +9,41 @@ import Link from 'next/link';
 
 export function PublicHeader() {
   const [loggedIn,setLoggedIn] = useState(false)
+  const [show,setShow] = useState(false)
   const [cognitoData,setCognitoData] = useState<any>({})
+
+  useEffect(() => {
+    Auth.currentAuthenticatedUser().then(async (user: any) => {
+        const sellers: any = await API.graphql<GraphQLQuery<any>>({
+            query: sellerUsersByUserId,
+            variables: {
+                userId: user.attributes.sub
+            }
+        })
+        if (sellers.data?.sellerUsersByUserId?.items?.length > 0) {
+            localStorage.setItem('sellers', JSON.stringify(sellers.data?.sellerUsersByUserId?.items))
+            localStorage.setItem('seller', JSON.stringify(sellers?.data?.sellerUsersByUserId?.items[0]))
+          if (sellers.data?.sellerUsersByUserId?.items.some((data: any) => data?.seller?.verified && data?.seller?.active)){
+            // window.location.href = '/app/dashboard';
+            setShow(true)
+          }else{
+            // window.location.href = '/account-pending'
+            setShow(false)
+          }
+        } else {
+            localStorage.setItem('sellers', JSON.stringify([]))
+            localStorage.setItem('seller', JSON.stringify({}))
+            setShow(false)
+            // window.location.href = '/onboarding';
+        }
+    }).catch((error: any) => {
+        console.error('error', error)
+    })
+}, [])
 
   async function checkAuth() {
     try {
-      let res = await Auth.currentAuthenticatedUser()
+      let res = await Auth.currentAuthenticatedUser()      
       setCognitoData(res?.attributes)
       setLoggedIn(true)
     } catch (error) {
@@ -111,7 +142,7 @@ export function PublicHeader() {
                       ))
                     }
                     {
-                      loggedIn &&
+                      loggedIn && show &&
                       <li className='nav-item dropdown w-100 w-lg-auto'>
                           <Link className='nav-link dropdown-item cursor-pointer text-dark' href='/sso'>Dashboard</Link>
                       </li>
@@ -142,3 +173,55 @@ export function PublicHeader() {
 }
 
 export default PublicHeader;
+
+const sellerUsersByUserId = /* GraphQL */ `
+  query SellerUsersByUserId(
+    $userId: ID!
+    $sortDirection: ModelSortDirection
+    $filter: ModelSellerUserFilterInput
+    $limit: Int
+    $nextToken: String
+  ) {
+    sellerUsersByUserId(
+      userId: $userId
+      sortDirection: $sortDirection
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        sellerId
+        userId
+        role
+        seller {
+          age
+          address
+          email
+          image
+          documents
+          name
+          phone
+          profile
+          rating
+          active
+          verified
+        }
+        user {
+          email
+          id
+          deleted
+          phone
+          photo
+          role
+          name
+        }
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`;
