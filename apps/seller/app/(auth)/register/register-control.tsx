@@ -10,12 +10,20 @@ export default function RegisterControl() {
     const router = useRouter()
     const [spinner, showSpinner] = useState<boolean>(true)
 
+    async function checkAuth() {
+        try {
+          let res = await Auth.currentAuthenticatedUser()
+          showSpinner(false);
+        window.location.href = "/"
+        } catch (error) {
+          console.log(error)
+          showSpinner(false);
+        }
+      }
+      
     useEffect(() => {
-        Auth.currentAuthenticatedUser().then((user: any) => {
-            Auth.signOut();
-            window.localStorage.clear();
-        })
-        showSpinner(false);
+       checkAuth()
+        // checkAuth();
     }, [])
 
 
