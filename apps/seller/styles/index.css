@@ -1,0 +1,26 @@
+.PhoneInputInput{
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-clip: padding-box;
+    background-color: #fff;
+    border: 1px solid #dfe2e1;
+    border-radius: .5rem;
+    color: #21313c;
+    display: block;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.6;
+    padding: .55rem 1rem;
+    transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    width: 100%;
+}
+
+.form-control:focus{
+    border: 2px solid black !important;
+    box-shadow: none !important;
+}
+
+.a:focus {
+    box-shadow: none;
+  }
