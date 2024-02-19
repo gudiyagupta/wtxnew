@@ -89,19 +89,31 @@ function OrderList(props: OrdersProps) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [count, setCount] = useState<number | null>(null);
-
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
 
   useEffect(() => {
     if (currentSeller) {
       const timer = setTimeout(()=>{
-          fetchOrders()
+          fetchOrders(null, null)
       },250)
 
       return () => clearTimeout(timer)
     }
   }, [from, searchParam, selectFilter, currentSeller]);
 
-  const fetchOrders = async () => {
+  const sortTable = (keyName: string) => {
+    const params = {
+        direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+        field: keyName
+    }
+    setSortingParam(params);
+    fetchOrders(params, null)
+}
+
+  const fetchOrders = async (params:any, pageCount: any) => {
     setIsLoading(true);
     let filter = {}
     if (selectFilter) {
@@ -120,7 +132,7 @@ function OrderList(props: OrdersProps) {
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
+        variables: { limit, from, filter: filter, sort: params ? params : sortingParam, }
       })      
       res.data?.searchOrders?.items.forEach((item) => {
         if (item?.orderDate) {
@@ -195,9 +207,14 @@ function OrderList(props: OrdersProps) {
                   <thead className="bg-light">
                     <tr>
                       {orderStatusData?.data[orderStatusData?.data?.length - 1].tableColumn?.map((column) => (
-                        <th key={column}>
-                          {column}
-                        </th>))}
+                       <th key={column?.name}>
+                       <span>
+                       {column?.name}
+                       </span>
+                       <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                           <i className="fa fa-fw fa-sort"></i>
+                       </span>
+                   </th>))}
                     </tr>
                   </thead>
                   <>

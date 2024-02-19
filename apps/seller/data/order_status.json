@@ -67,11 +67,31 @@
     },
     {
       "tableColumn": [
-        "Order Number",
-        "Buyer Name",
-        "Status",
-        "Amount",
-        "Created At"
+        { 
+          "name": "Order Number",
+          "key": "code",
+          "status": true
+        },
+        { 
+          "name": "Buyer Name",
+          "key": "name",
+          "status": false
+        },
+        { 
+          "name": "Status",
+          "key": "orderStatus",
+          "status": false
+        },
+        { 
+          "name": "Amount",
+          "key": "total",
+          "status": true
+        },
+        { 
+          "name": "Created At",
+          "key": "orderDate",
+          "status": true
+        }
       ]
     }
   ],
