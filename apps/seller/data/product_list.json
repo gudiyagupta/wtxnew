@@ -19,15 +19,51 @@
       },
       {
         "tableColumn": [
-          "Image", 
-          "Name",
-          "Product Category",
-          "Unit Price", 
-          "Unit Type",
-          "Stock", 
-          "Status", 
-          "Created At",
-          "Action"
+          { 
+            "name": "Image",
+            "key": "image",
+            "status": true
+          },
+          { 
+            "name": "Name",
+            "key": "name",
+            "status": true
+          },
+          { 
+            "name": "Product Category",
+            "key": "productCategoryId",
+            "status": true
+          },
+          { 
+            "name": "Unit Price",
+            "key": "unitPrice",
+            "status": true
+          },
+          { 
+            "name": "Unit Type",
+            "key": "unitType",
+            "status": false
+          },
+          { 
+            "name": "Stock",
+            "key": "stock",
+            "status": true
+          },
+          { 
+            "name": "Status",
+            "key": "status",
+            "status": false
+          },
+          { 
+            "name": "Created At",
+            "key": "createdAt",
+            "status": true
+          }, 
+          { 
+            "name": "Action",
+            "key": "",
+            "status": false
+          }
         ]
       }
     ]

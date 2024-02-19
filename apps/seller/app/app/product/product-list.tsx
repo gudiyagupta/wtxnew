@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/product_list.json';
 import moment from 'moment';
 import { TableHeader } from '@wtx/shared/ui';
-import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
+import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from "@wtx/shared/ui";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -81,10 +81,14 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
 const ProductList = () => {
     const router = useRouter()
     const [currentSeller, setcurrentSeller] = useState<any>(null)
+    const [sortingParam, setSortingParam] = useState<any>({
+        direction: "desc",
+        field: "createdAt"
+    })
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
-            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
             setcurrentSeller(currentSeller)
         } else {
             console.log("not avaialable");
@@ -106,14 +110,23 @@ const ProductList = () => {
     useEffect(() => {
         if (currentSeller) {
             const timer = setTimeout(()=>{
-                fetchListProducts()
+                fetchListProducts(null)
             },250)
 
             return () => clearTimeout(timer)
         }
     }, [from, searchParam, currentSeller, selectFilter])
 
-    const fetchListProducts = async () => {
+    const sortTable = (keyName: string) => {
+        const params = {
+            direction: sortingParam?.direction === "asc" ? "desc" : "asc",
+            field: keyName
+        }
+        setSortingParam(params);
+        fetchListProducts(params)
+    }
+
+    const fetchListProducts = async (params:any) => {
         setIsLoading(true)
         let filter: any = { sellerId: { eq: currentSeller?.sellerId } };
 
@@ -121,8 +134,8 @@ const ProductList = () => {
             filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSeller?.sellerId } }
         }
         if (selectFilter) {
-            let status: any = productListData?.data.filter((data: any) => {
-                let returnData = data?.search_value === selectFilter && data
+            const status: any = productListData?.data.filter((data: any) => {
+                const returnData = data?.search_value === selectFilter && data
                 return returnData
             })
             if (searchParam) {
@@ -139,7 +152,7 @@ const ProductList = () => {
         try {
             const response = await API.graphql<any>({
                 query: searchProducts,
-                variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
+                variables: { limit, from, filter: filter, sort: params ? params : sortingParam, }
             });
             response.data?.searchProducts?.items.forEach((item: any) => {
                 if (item?.createdAt) {
@@ -210,12 +223,17 @@ const ProductList = () => {
                             (
                                 <div className="card-body p-0">
                                     <div className="table-responsive">
-                                        <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                                            <thead className="bg-light">
+                                        <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                                            <thead className="bg-primary-subtle">
                                                 <tr>
-                                                    {productListData?.data[productListData?.data?.length - 1].tableColumn?.map((column) => (
-                                                        <th key={column}>
-                                                            {column}
+                                                    {productListData?.data[productListData?.data?.length - 1].tableColumn?.map((column:any) => (
+                                                        <th key={column?.name}>
+                                                            <span>
+                                                            {column?.name}
+                                                            </span>
+                                                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                                                <i className="fa fa-fw fa-sort"></i>
+                                                            </span>
                                                         </th>))}
                                                 </tr>
                                             </thead>
@@ -226,7 +244,7 @@ const ProductList = () => {
                                                             return (
                                                                 <tr key={product?.id} /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className='cursor-pointer'>
                                                                     <td><Link href={`/app/product/${product?.id}`}>
-                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px' }} className="img-fluid" /></Link>
+                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px', height: "50px" }} className="img-fluid" /></Link>
                                                                     </td>
                                                                     <td><Link href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</Link></td>
                                                                     <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>
