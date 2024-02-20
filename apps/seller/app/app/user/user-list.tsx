@@ -9,14 +9,20 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 
 const UserList = () => {
-
+  const [page, setPage] = useState(1);
+  const [totalUsers, setTotalUsers] = useState<number>(0)
+  const [limit, setLimit] = useState(10);
   const [currentSeller, setcurrentSeller] = useState<any>(null)
   const [usersList, setUsersList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.localStorage) {
-      let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+      const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
       setcurrentSeller(currentSeller)
     } else {
       console.log("not avaialable");
@@ -25,18 +31,33 @@ const UserList = () => {
 
   useEffect(() => {
     if (currentSeller?.sellerId) {
-      fetchListUsers()
+      fetchListUsers(null, null)
     }
   }, [currentSeller])
 
-  const fetchListUsers = async () => {
+  const sortTable = (keyName: string) => {
+    const params = {
+        direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+        field: keyName
+    }
+    setSortingParam(params);
+    fetchListUsers(params, null)
+}
+
+const gotoNextPage = (index:number) => {
+  setPage(index);
+  fetchListUsers(null, index);
+}
+
+  const fetchListUsers = async (params:any, pageCount: any) => {
     setIsLoading(true)
     try {
       const response = await API.graphql<any>({
         query: searchSellerUsers,
         variables: {
           filter: { sellerId: { eq: currentSeller?.sellerId } },
-          sort: { direction: 'desc', field: 'createdAt' },
+          sort:  params ? params : sortingParam,
+          limit, from: (pageCount ? pageCount-1 : page-1)*limit,
         }
       });
       response.data?.searchSellerUsers?.items.forEach((item: any) => {
@@ -45,6 +66,8 @@ const UserList = () => {
         }
       })
       setUsersList(response?.data?.searchSellerUsers?.items)
+      setTotalUsers(response.data?.searchSellerUsers?.total ?? 0)
+
       setIsLoading(false)
     } catch (error) {
       console.log(error);
@@ -69,7 +92,7 @@ const UserList = () => {
               }
             }
           })
-          let temp = [...usersList]
+          const temp = [...usersList]
           temp.splice(index, 1)
           setUsersList(temp)
           toast.success('User removed successfully')
@@ -104,13 +127,18 @@ const UserList = () => {
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-light">
+                  <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                    <thead className="bg-primary-subtle">
                       <tr>
                         {usersListData?.data[usersListData?.data?.length - 1].tableColumn?.map((column: any) => (
-                          <th key={column}>
-                            {column}
-                          </th>))}
+                           <th key={column?.name}>
+                           <span>
+                           {column?.name}
+                           </span>
+                           <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                               <i className="fa fa-fw fa-sort"></i>
+                           </span>
+                       </th>))}
                       </tr>
                     </thead>
                     <tbody>
@@ -162,15 +190,17 @@ const UserList = () => {
               </div>)
           }
 
-          {/* <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-          <span>Showing {from + 1} to {from + limit} of {count} entries</span>
-          <nav className="mt-2 mt-md-0">
-            <ul className="pagination mb-0 ">
-              <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-              <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-            </ul>
-          </nav>
-        </div> */}
+          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+                { totalUsers > limit && <nav aria-label="Page navigation example">
+                <ul className="pagination">
+                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+                {Array(Math.ceil(totalUsers / limit))?.fill(0).map((item: any, i:number) => {
+                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+              })}
+                <li onClick={() => page !== Math.ceil(totalUsers / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalUsers / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+                </ul> 
+                </nav> }
+        </div>
         </div>
       </div>
     </div>

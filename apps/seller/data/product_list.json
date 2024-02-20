@@ -22,7 +22,7 @@
           { 
             "name": "Image",
             "key": "image",
-            "status": true
+            "status": false
           },
           { 
             "name": "Name",

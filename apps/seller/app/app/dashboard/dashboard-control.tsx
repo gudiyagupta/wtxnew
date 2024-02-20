@@ -273,8 +273,8 @@ const DashboardControl = () => {
                                 <div className="card-body p-0">
                                     {/* table */}
                                     <div className="table-responsive">
-                                        <table className="table table-centered table-borderless text-nowrap table-hover">
-                                            <thead className="bg-light">
+                                        <table className="table table-centered table-striped table-borderless text-nowrap table-hover">
+                                            <thead className="bg-primary-subtle">
                                                 <tr>
                                                     <th scope="col">Order Number</th>
                                                     <th scope="col">Buyer Name</th>

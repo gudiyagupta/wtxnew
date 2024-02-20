@@ -209,8 +209,8 @@ const gotoNextPage = (index:number) => {
             ) :
             (<div className="card-body p-0">
               <div className="table-responsive">
-                <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                  <thead className="bg-light">
+                <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                  <thead className="bg-primary-subtle">
                     <tr>
                       {orderStatusData?.data[orderStatusData?.data?.length - 1].tableColumn?.map((column) => (
                        <th key={column?.name}>

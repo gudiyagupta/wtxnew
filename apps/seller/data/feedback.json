@@ -16,6 +16,35 @@
                 "Active",
                 "Inactive"
             ]
+        },
+        {
+            "tableColumn": [
+                { 
+            "name": "Image",
+            "key": "image",
+            "status": false
+          },
+          { 
+            "name": "Product Name",
+            "key": "name",
+            "status": true
+          },
+          { 
+            "name": "Status",
+            "key": "active",
+            "status": true
+          },
+          { 
+            "name": "Rating",
+            "key": "rating",
+            "status": true
+          },
+          { 
+            "name": "View",
+            "key": "view",
+            "status": false
+          }
+            ]
         }
     ]
 }

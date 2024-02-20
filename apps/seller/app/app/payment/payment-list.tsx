@@ -4,27 +4,31 @@ import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react'
 import paymentJson from '../../../data/paymentList.json'
 import { Spinner, TableHeader } from '@wtx/shared/ui';
-import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
+import VerifySeller from '../../../components/verify-seller/verify-seller';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>()
   const [listPayments, setListPayments] = useState<any>();
   const [from, setFrom] = useState(0);
   const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(1);
   const [totalPayments, setTotalPayments] = useState<any>()
   const [spinner, showSpinner] = useState<boolean>(false)
   const [count, setCount] = useState<number | null>(null);
   const [selectFilter, setSelectFilter] = useState<any>('all');
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
 
   useEffect(() => {
     getData(null)
-    let temp = (JSON.parse(localStorage?.getItem('seller') || ''))
+    const temp = (JSON.parse(localStorage?.getItem('seller') || ''))
     setCurrentSeller(temp)
   }, [])
 
   useEffect(() => {
-    showSpinner(true)
-    fetchPayments()
+    fetchPayments(null, null)
   }, [from, selectFilter])
 
   const getData = async (nextToken: string | null = null) => {
@@ -45,12 +49,28 @@ const PaymentList = () => {
     return { count: res?.data?.searchPayments?.items?.length, nextToken: res?.data?.searchPayments?.nextToken };
   }
 
-  const fetchPayments = async () => {
+  const sortTable = (keyName: string) => {
+    const params = {
+      direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+      field: keyName
+    }
+    setSortingParam(params);
+    fetchPayments(params, null)
+}
+
+  const gotoNextPage = (index:number) => {
+    setPage(index);
+    fetchPayments(null, index);
+  }
+
+
+  const fetchPayments = async (params:any, pageCount: any) => {
+    showSpinner(true);
     let filter: any = {}
     try {
       if (selectFilter) {
-        let status: any = paymentJson?.data.filter((data: any) => {
-          let returnData = data?.search_value === selectFilter && data?.search_value
+        const status: any = paymentJson?.data.filter((data: any) => {
+          const returnData = data?.search_value === selectFilter && data?.search_value
           return returnData
         })
         if (selectFilter !== 'All') {
@@ -59,7 +79,7 @@ const PaymentList = () => {
       }
       const paymentList = await API.graphql<GraphQLQuery<any>>({
         query: searchPayments,
-        variables: { limit, from, filter }
+        variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit,  filter, sort: params ? params : sortingParam, }
       })
       setListPayments(paymentList?.data?.searchPayments?.items)
       setTotalPayments(paymentList.data?.searchPayments?.total ?? 0)
@@ -91,13 +111,18 @@ const PaymentList = () => {
           <TableHeader statusOptions={paymentJson?.data[paymentJson?.data?.length - 2].options || []} handleChange={(e: any) => setSelectFilter(e.target.value)} />
           <div className="card-body p-0">
             <div className="table-responsive">
-              <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+              <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                 <Spinner show={spinner}>
-                  <thead className="bg-light">
+                  <thead className="bg-primary-subtle">
                     <tr>
                       {paymentJson?.data[paymentJson?.data.length - 1]?.tableColumn?.map((column) => (
-                        <th key={column} className={`${column !== 'Buyer Name' && 'text-center'}`} >
-                          {column}
+                        <th key={column?.name} className={`${column.name !== 'Buyer Name' && 'text-center'}`}>
+                        <span>
+                        {column?.name}
+                        </span>
+                        <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                            <i className="fa fa-fw fa-sort"></i>
+                        </span>
                         </th>))}
                     </tr>
                   </thead>
@@ -136,14 +161,17 @@ const PaymentList = () => {
             </div>
           </div>
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {count !== 0 && currentSeller?.seller?.verified && currentSeller?.seller?.active && <>
-              <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
-              <nav className="mt-2 mt-md-0">
-                <ul className="pagination mb-0 ">
-                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalPayments ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                </ul>
-              </nav>
+          {count !== 0 && !spinner && <>
+                <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
+                { totalPayments > limit && <nav aria-label="Page navigation example">
+                <ul className="pagination pagination-sm" total-items="10">
+                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+                {Array(Math.ceil(totalPayments / limit))?.fill(0).map((item: any, i:number) => {
+                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+              })}
+                <li onClick={() => page !== Math.ceil(totalPayments / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalPayments / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+                </ul> 
+                </nav> }
             </>
             }
           </div>

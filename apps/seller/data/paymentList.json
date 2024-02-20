@@ -49,12 +49,36 @@
         },
         {
             "tableColumn": [
-                "Buyer Name",
-                "Order Number",
-                "Amount",
-                "Currency",
-                "Payment Status",
-                "Created On"
+                { 
+            "name": "Buyer Name",
+            "key": "name",
+            "status": false
+          },
+          { 
+            "name": "Order Number",
+            "key": "orderNumber",
+            "status": false
+          },
+          { 
+            "name": "Amount",
+            "key": "amount",
+            "status": true
+          },
+          { 
+            "name": "Currency",
+            "key": "currency",
+            "status": true
+          },
+          { 
+            "name": "Payment Status",
+            "key": "status",
+            "status": false
+          },
+          { 
+            "name": "Created On",
+            "key": "createdAt",
+            "status": true
+          }
             ]
         }
     ]
