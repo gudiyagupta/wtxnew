@@ -6,6 +6,7 @@ import awsExports from 'src/aws-exports';
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
+import '../styles/index.css'
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang='en'>
       <head>
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" rel="stylesheet" />
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/theme.min.css' />
         <link rel='stylesheet' href='https://cdn.worldtradex.com/css/custom.css' />
         <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css' />

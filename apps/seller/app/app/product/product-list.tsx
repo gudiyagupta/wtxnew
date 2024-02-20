@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/product_list.json';
 import moment from 'moment';
 import { TableHeader } from '@wtx/shared/ui';
-import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
+import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from "@wtx/shared/ui";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -81,10 +81,14 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
 const ProductList = () => {
     const router = useRouter()
     const [currentSeller, setcurrentSeller] = useState<any>(null)
+    const [sortingParam, setSortingParam] = useState<any>({
+        direction: "desc",
+        field: "createdAt"
+    })
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
-            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
             setcurrentSeller(currentSeller)
         } else {
             console.log("not avaialable");
@@ -96,6 +100,7 @@ const ProductList = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [totalOrders, setTotalOrders] = useState<number>(0)
     const [limit, setLimit] = useState(10);
+    const [page, setPage] = useState(1);
     const [from, setFrom] = useState(0);
     const [searchParam, setSearchParam] = useState<string>("");
     const [count, setCount] = useState<number | null>(null);
@@ -106,14 +111,28 @@ const ProductList = () => {
     useEffect(() => {
         if (currentSeller) {
             const timer = setTimeout(()=>{
-                fetchListProducts()
+                fetchListProducts(null, null)
             },250)
 
             return () => clearTimeout(timer)
         }
     }, [from, searchParam, currentSeller, selectFilter])
 
-    const fetchListProducts = async () => {
+    const sortTable = (keyName: string) => {
+        const params = {
+            direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+            field: keyName
+        }
+        setSortingParam(params);
+        fetchListProducts(params, null)
+    }
+
+    const gotoNextPage = (index:number) => {
+        setPage(index);
+        fetchListProducts(null, index);
+    }
+
+    const fetchListProducts = async (params:any, pageCount: any) => {
         setIsLoading(true)
         let filter: any = { sellerId: { eq: currentSeller?.sellerId } };
 
@@ -121,8 +140,8 @@ const ProductList = () => {
             filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSeller?.sellerId } }
         }
         if (selectFilter) {
-            let status: any = productListData?.data.filter((data: any) => {
-                let returnData = data?.search_value === selectFilter && data
+            const status: any = productListData?.data.filter((data: any) => {
+                const returnData = data?.search_value === selectFilter && data
                 return returnData
             })
             if (searchParam) {
@@ -139,7 +158,7 @@ const ProductList = () => {
         try {
             const response = await API.graphql<any>({
                 query: searchProducts,
-                variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
+                variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, sort: params ? params : sortingParam, }
             });
             response.data?.searchProducts?.items.forEach((item: any) => {
                 if (item?.createdAt) {
@@ -149,11 +168,12 @@ const ProductList = () => {
             })
             setProductList(response?.data?.searchProducts?.items)
             setTotalOrders(response.data?.searchProducts?.total ?? 0)
+            // setPage(Math)
             setIsLoading(false)
         } catch (error) {
             console.log(error);
         }
-    }
+    }    
 
     useEffect(() => {
         if (currentSeller) {
@@ -210,12 +230,17 @@ const ProductList = () => {
                             (
                                 <div className="card-body p-0">
                                     <div className="table-responsive">
-                                        <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                                            <thead className="bg-light">
+                                        <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                                            <thead className="bg-primary-subtle">
                                                 <tr>
-                                                    {productListData?.data[productListData?.data?.length - 1].tableColumn?.map((column) => (
-                                                        <th key={column}>
-                                                            {column}
+                                                    {productListData?.data[productListData?.data?.length - 1].tableColumn?.map((column:any) => (
+                                                        <th key={column?.name}>
+                                                            <span>
+                                                            {column?.name}
+                                                            </span>
+                                                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                                                <i className="fa fa-fw fa-sort"></i>
+                                                            </span>
                                                         </th>))}
                                                 </tr>
                                             </thead>
@@ -226,7 +251,7 @@ const ProductList = () => {
                                                             return (
                                                                 <tr key={product?.id} /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className='cursor-pointer'>
                                                                     <td><Link href={`/app/product/${product?.id}`}>
-                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px' }} className="img-fluid" /></Link>
+                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px', height: "50px" }} className="img-fluid" /></Link>
                                                                     </td>
                                                                     <td><Link href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</Link></td>
                                                                     <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>
@@ -261,14 +286,17 @@ const ProductList = () => {
                                 </div>)
                         }
                         <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                            {count !== 0 && <>
+                            {count !== 0 && !isLoading && <>
                                 <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
-                                <nav className="mt-2 mt-md-0">
-                                    <ul className="pagination mb-0 ">
-                                        <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                                        <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                                    </ul>
-                                </nav>
+                                { totalOrders > limit && <nav aria-label="Page navigation example">
+                                <ul className="pagination">
+                                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+                                {Array(Math.ceil(totalOrders / limit))?.fill(0).map((item: any, i:number) => {
+                                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+                              })}
+                                <li onClick={() => page !== Math.ceil(totalOrders / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalOrders / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+                                </ul> 
+                                </nav> }
                             </>
                             }
                         </div>

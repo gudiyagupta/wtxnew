@@ -81,6 +81,7 @@ function OrderList(props: OrdersProps) {
     }
   }, []);
 
+  const [page, setPage] = useState(1);
   const [orders, setOrders] = useState<Array<Orders>>()
   const [totalOrders, setTotalOrders] = useState<number>(0)
   const [limit, setLimit] = useState(10);
@@ -89,19 +90,36 @@ function OrderList(props: OrdersProps) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [count, setCount] = useState<number | null>(null);
-
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
 
   useEffect(() => {
     if (currentSeller) {
       const timer = setTimeout(()=>{
-          fetchOrders()
+          fetchOrders(null, null)
       },250)
 
       return () => clearTimeout(timer)
     }
   }, [from, searchParam, selectFilter, currentSeller]);
 
-  const fetchOrders = async () => {
+  const sortTable = (keyName: string) => {
+    const params = {
+        direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+        field: keyName
+    }
+    setSortingParam(params);
+    fetchOrders(params, null)
+}
+
+const gotoNextPage = (index:number) => {
+  setPage(index);
+  fetchOrders(null, index);
+}
+
+  const fetchOrders = async (params:any, pageCount: any) => {
     setIsLoading(true);
     let filter = {}
     if (selectFilter) {
@@ -120,7 +138,7 @@ function OrderList(props: OrdersProps) {
     try {
       const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
         query: searchOrders,
-        variables: { limit, from, filter: filter, sort: { direction: 'desc', field: 'createdAt' }, }
+        variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, sort: params ? params : sortingParam, }
       })      
       res.data?.searchOrders?.items.forEach((item) => {
         if (item?.orderDate) {
@@ -195,9 +213,14 @@ function OrderList(props: OrdersProps) {
                   <thead className="bg-light">
                     <tr>
                       {orderStatusData?.data[orderStatusData?.data?.length - 1].tableColumn?.map((column) => (
-                        <th key={column}>
-                          {column}
-                        </th>))}
+                       <th key={column?.name}>
+                       <span>
+                       {column?.name}
+                       </span>
+                       <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                           <i className="fa fa-fw fa-sort"></i>
+                       </span>
+                   </th>))}
                     </tr>
                   </thead>
                   <>
@@ -237,14 +260,17 @@ function OrderList(props: OrdersProps) {
             </div>)
           }
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {count !== 0 && <>
-              <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
-              <nav className="mt-2 mt-md-0">
-                <ul className="pagination mb-0 ">
-                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalOrders ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                </ul>
-              </nav>
+            {count !== 0 && !isLoading && <>
+                <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
+                { totalOrders > limit && <nav aria-label="Page navigation example">
+                <ul className="pagination">
+                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+                {Array(Math.ceil(totalOrders / limit))?.fill(0).map((item: any, i:number) => {
+                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+              })}
+                <li onClick={() => page !== Math.ceil(totalOrders / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalOrders / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+                </ul> 
+                </nav> }
             </>
             }
 
