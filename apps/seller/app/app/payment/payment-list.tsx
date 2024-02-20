@@ -11,6 +11,7 @@ const PaymentList = () => {
   const [listPayments, setListPayments] = useState<any>();
   const [from, setFrom] = useState(0);
   const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(1);
   const [totalPayments, setTotalPayments] = useState<any>()
   const [spinner, showSpinner] = useState<boolean>(false)
   const [count, setCount] = useState<number | null>(null);
@@ -27,8 +28,7 @@ const PaymentList = () => {
   }, [])
 
   useEffect(() => {
-    showSpinner(true)
-    fetchPayments(null)
+    fetchPayments(null, null)
   }, [from, selectFilter])
 
   const getData = async (nextToken: string | null = null) => {
@@ -55,10 +55,17 @@ const PaymentList = () => {
       field: keyName
     }
     setSortingParam(params);
-    fetchPayments(params)
+    fetchPayments(params, null)
 }
 
-  const fetchPayments = async (params:any) => {
+  const gotoNextPage = (index:number) => {
+    setPage(index);
+    fetchPayments(null, index);
+  }
+
+
+  const fetchPayments = async (params:any, pageCount: any) => {
+    showSpinner(true);
     let filter: any = {}
     try {
       if (selectFilter) {
@@ -72,7 +79,7 @@ const PaymentList = () => {
       }
       const paymentList = await API.graphql<GraphQLQuery<any>>({
         query: searchPayments,
-        variables: { limit, from, filter, sort: params ? params : sortingParam,  }
+        variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit,  filter, sort: params ? params : sortingParam, }
       })
       setListPayments(paymentList?.data?.searchPayments?.items)
       setTotalPayments(paymentList.data?.searchPayments?.total ?? 0)
@@ -154,14 +161,17 @@ const PaymentList = () => {
             </div>
           </div>
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {count !== 0 && currentSeller?.seller?.verified && currentSeller?.seller?.active && <>
-              <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
-              <nav className="mt-2 mt-md-0">
-                <ul className="pagination mb-0 ">
-                  <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                  <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalPayments ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                </ul>
-              </nav>
+          {count !== 0 && !spinner && <>
+                <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
+                { totalPayments > limit && <nav aria-label="Page navigation example">
+                <ul className="pagination pagination-sm" total-items="10">
+                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+                {Array(Math.ceil(totalPayments / limit))?.fill(0).map((item: any, i:number) => {
+                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+              })}
+                <li onClick={() => page !== Math.ceil(totalPayments / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalPayments / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+                </ul> 
+                </nav> }
             </>
             }
           </div>
