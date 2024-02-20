@@ -12,7 +12,7 @@ export function Star(props: StarProps) {
   const stars = Array.from({ length: props.maxRating }, (_, index) => (
     <span key={index}>
       <i
-        className={`bi bi-star-fill ${index < roundedRating ? 'text-warning' : 'text-light'} m-1`}
+        className={`bi bi-star-fill m-1`} style={{ color: index < roundedRating ? "#E4A11B" : "#79797969"}}
       />
     </span>
   ));
