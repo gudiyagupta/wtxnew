@@ -116,7 +116,7 @@ const PaymentList = () => {
                   <thead className="bg-primary-subtle">
                     <tr>
                       {paymentJson?.data[paymentJson?.data.length - 1]?.tableColumn?.map((column) => (
-                        <th key={column?.name}>
+                        <th key={column?.name} className={`${column.name !== 'Buyer Name' && 'text-center'}`}>
                         <span>
                         {column?.name}
                         </span>

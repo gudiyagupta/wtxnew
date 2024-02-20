@@ -9,7 +9,7 @@ import moment from "moment";
 import { Spinner, TableHeader } from "@wtx/shared/ui";
 import Star from "apps/admin/components/star/star";
 import feesbackStatus from "../../../data/feedback.json"
-import VerifySeller from "apps/seller/components/verify-seller/verify-seller";
+import VerifySeller from "../../../components/verify-seller/verify-seller";
 
 const ReviewList = () => {
     const [currentSeller, setcurrentSeller] = useState<any>(null)
@@ -24,10 +24,14 @@ const ReviewList = () => {
     const [spinner, showSpinner] = useState<boolean>(false)
     const [limit, setLimit] = useState(10);
     const [selectFilter, setSelectFilter] = useState<any>('all');
+    const [sortingParam, setSortingParam] = useState<any>({
+        direction: "desc",
+        field: "createdAt"
+    })
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
-            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
             setcurrentSeller(currentSeller)
         } else {
             console.log("not avaialable");
@@ -37,7 +41,7 @@ const ReviewList = () => {
     useEffect(() => {
         if (currentSeller) {
             const timer = setTimeout(()=>{
-                fetchReviews()
+                fetchReviews(null)
             },250)
       
             return () => clearTimeout(timer)            
@@ -69,14 +73,23 @@ const ReviewList = () => {
         })
         return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
     }
+        
+    const sortTable = (keyName: string) => {
+        const params = {
+            direction: sortingParam?.direction === "asc" ? "desc" : "asc",
+            field: keyName
+        }
+        setSortingParam(params);
+        fetchReviews(params)
+    }
 
-    const fetchReviews = async () => {
+    const fetchReviews = async (params:any) => {
         if (currentSeller) {
             showSpinner(true);
             let filter: any = { sellerId: { eq: currentSeller?.sellerId } }
             if (selectFilter) {
-                let status: any = feesbackStatus?.data.filter((data: any) => {
-                    let returnData = data?.search_value === selectFilter && data
+                const status: any = feesbackStatus?.data.filter((data: any) => {
+                    const returnData = data?.search_value === selectFilter && data
                     return returnData
                 })
                 if (searchParam) {
@@ -92,7 +105,7 @@ const ReviewList = () => {
             try {
                 const res = await API.graphql<GraphQLQuery<any>>({
                     query: customSearchProducts,
-                    variables: { limit, from, filter: filter }
+                    variables: { limit, from, filter: filter, sort: params ? params : sortingParam }
                 })
                 res?.data?.searchProducts?.items.forEach((item: any) => {
                     if (item?.orderDate) {
@@ -139,19 +152,23 @@ const ReviewList = () => {
                 <div className="row ">
                     <div className="col-xl-12 col-12 mb-5">
                         <div className="card h-100 card-lg">
-                            <TableHeader statusOptions={feesbackStatus?.data[feesbackStatus?.data?.length - 1]?.options || []} onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} searchPlaceholder='Search product' />
+                            <TableHeader statusOptions={feesbackStatus?.data[feesbackStatus?.data?.length - 2]?.options || []} onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} searchPlaceholder='Search product' />
                             <div className="px-6 py-6 ">
                                 <div className="card-body p-0">
                                         <Spinner show={spinner}>
                                     <div className="table-responsive">
-                                            <table className="table table-centered table-hover text-nowrap table-borderless mb-0">
-                                                <thead className="bg-light">
+                                            <table className="table table-centered table-striped text-nowrap table-borderless mb-0">
+                                                <thead className="bg-primary-subtle">
                                                     <tr>
-                                                        <th>Image</th>
-                                                        <th>Product Name</th>
-                                                        <th className='text-center'>Status</th>
-                                                        <th className='text-center'>Rating</th>
-                                                        <th className='text-center'>View</th>
+                                                    {feesbackStatus?.data[feesbackStatus?.data?.length - 1]?.tableColumn?.map((column) => (
+                                                        <th key={column?.name} className={`${(column.name !== 'Image' && column.name !== 'Product Name') && 'text-center'}`}>
+                                                        <span>
+                                                        {column?.name}
+                                                        </span>
+                                                        <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                                            <i className="fa fa-fw fa-sort"></i>
+                                                        </span>
+                                                        </th>))}
                                                     </tr>
                                                 </thead>
                                                 <tbody>
