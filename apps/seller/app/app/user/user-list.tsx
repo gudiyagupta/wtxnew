@@ -13,10 +13,14 @@ const UserList = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null)
   const [usersList, setUsersList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.localStorage) {
-      let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+      const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
       setcurrentSeller(currentSeller)
     } else {
       console.log("not avaialable");
@@ -25,18 +29,27 @@ const UserList = () => {
 
   useEffect(() => {
     if (currentSeller?.sellerId) {
-      fetchListUsers()
+      fetchListUsers(null, null)
     }
   }, [currentSeller])
 
-  const fetchListUsers = async () => {
+  const sortTable = (keyName: string) => {
+    const params = {
+        direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+        field: keyName
+    }
+    setSortingParam(params);
+    fetchListUsers(params, null)
+}
+
+  const fetchListUsers = async (params:any, pageCount: any) => {
     setIsLoading(true)
     try {
       const response = await API.graphql<any>({
         query: searchSellerUsers,
         variables: {
           filter: { sellerId: { eq: currentSeller?.sellerId } },
-          sort: { direction: 'desc', field: 'createdAt' },
+          sort:  params ? params : sortingParam,
         }
       });
       response.data?.searchSellerUsers?.items.forEach((item: any) => {
@@ -69,7 +82,7 @@ const UserList = () => {
               }
             }
           })
-          let temp = [...usersList]
+          const temp = [...usersList]
           temp.splice(index, 1)
           setUsersList(temp)
           toast.success('User removed successfully')
@@ -104,13 +117,18 @@ const UserList = () => {
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-light">
+                  <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                    <thead className="bg-primary-subtle">
                       <tr>
                         {usersListData?.data[usersListData?.data?.length - 1].tableColumn?.map((column: any) => (
-                          <th key={column}>
-                            {column}
-                          </th>))}
+                           <th key={column?.name}>
+                           <span>
+                           {column?.name}
+                           </span>
+                           <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                               <i className="fa fa-fw fa-sort"></i>
+                           </span>
+                       </th>))}
                       </tr>
                     </thead>
                     <tbody>

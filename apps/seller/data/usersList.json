@@ -7,13 +7,41 @@
       },
       {
         "tableColumn": [
-            "Image", 
-            "Name",
-            "Email Address",
-            "Phone", 
-            "Role", 
-            "Created On",
-            "Actions"
+          { 
+            "name": "Image",
+            "key": "image",
+            "status": false
+          },
+          { 
+            "name": "Name",
+            "key": "name",
+            "status": false
+          },
+          { 
+            "name": "Email Address",
+            "key": "email",
+            "status": false
+          },
+          { 
+            "name": "Phone",
+            "key": "phone",
+            "status": false
+          },
+          { 
+            "name": "Role",
+            "key": "role",
+            "status": false
+          },
+          { 
+            "name": "Created On",
+            "key": "createdAt",
+            "status": true
+          },
+          { 
+            "name": "Actions",
+            "key": "",
+            "status": false
+          }
         ]
       }
     ]
