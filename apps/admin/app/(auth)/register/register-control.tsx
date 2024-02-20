@@ -3,11 +3,11 @@
 import { Authenticator } from '@aws-amplify/ui-react';
 import { Spinner } from '@wtx/shared/ui';
 import { Auth } from 'aws-amplify';
-import { useRouter } from 'next/router';
+// import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
 export default function RegisterControl() {
-    const router = useRouter()
+    // const router = useRouter()
     const [spinner, showSpinner] = useState<boolean>(true)
 
     useEffect(() => {
@@ -28,7 +28,7 @@ export default function RegisterControl() {
         },
         Footer() {
             <div className='text-muted text-center fs-6'>
-                Already have an account yet? <span onClick={() =>router.push('/login')} className='text-blue cursor-pointer fs-6' >Sign In</span>
+                Already have an account yet? <span onClick={() => window.location.href = '/login'} className='text-blue cursor-pointer fs-6' >Sign In</span>
             </div>
         }
     };
