@@ -4,7 +4,7 @@ import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react'
 import paymentJson from '../../../data/paymentList.json'
 import { Spinner, TableHeader } from '@wtx/shared/ui';
-import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
+import VerifySeller from '../../../components/verify-seller/verify-seller';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>()
@@ -15,16 +15,20 @@ const PaymentList = () => {
   const [spinner, showSpinner] = useState<boolean>(false)
   const [count, setCount] = useState<number | null>(null);
   const [selectFilter, setSelectFilter] = useState<any>('all');
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
 
   useEffect(() => {
     getData(null)
-    let temp = (JSON.parse(localStorage?.getItem('seller') || ''))
+    const temp = (JSON.parse(localStorage?.getItem('seller') || ''))
     setCurrentSeller(temp)
   }, [])
 
   useEffect(() => {
     showSpinner(true)
-    fetchPayments()
+    fetchPayments(null)
   }, [from, selectFilter])
 
   const getData = async (nextToken: string | null = null) => {
@@ -45,12 +49,21 @@ const PaymentList = () => {
     return { count: res?.data?.searchPayments?.items?.length, nextToken: res?.data?.searchPayments?.nextToken };
   }
 
-  const fetchPayments = async () => {
+  const sortTable = (keyName: string) => {
+    const params = {
+      direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+      field: keyName
+    }
+    setSortingParam(params);
+    fetchPayments(params)
+}
+
+  const fetchPayments = async (params:any) => {
     let filter: any = {}
     try {
       if (selectFilter) {
-        let status: any = paymentJson?.data.filter((data: any) => {
-          let returnData = data?.search_value === selectFilter && data?.search_value
+        const status: any = paymentJson?.data.filter((data: any) => {
+          const returnData = data?.search_value === selectFilter && data?.search_value
           return returnData
         })
         if (selectFilter !== 'All') {
@@ -59,7 +72,7 @@ const PaymentList = () => {
       }
       const paymentList = await API.graphql<GraphQLQuery<any>>({
         query: searchPayments,
-        variables: { limit, from, filter }
+        variables: { limit, from, filter, sort: params ? params : sortingParam,  }
       })
       setListPayments(paymentList?.data?.searchPayments?.items)
       setTotalPayments(paymentList.data?.searchPayments?.total ?? 0)
@@ -91,13 +104,18 @@ const PaymentList = () => {
           <TableHeader statusOptions={paymentJson?.data[paymentJson?.data?.length - 2].options || []} handleChange={(e: any) => setSelectFilter(e.target.value)} />
           <div className="card-body p-0">
             <div className="table-responsive">
-              <table className="table table-centered table-hover text-nowrap table-borderless mb-0 table-with-checkbox">
+              <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                 <Spinner show={spinner}>
-                  <thead className="bg-light">
+                  <thead className="bg-primary-subtle">
                     <tr>
                       {paymentJson?.data[paymentJson?.data.length - 1]?.tableColumn?.map((column) => (
-                        <th key={column} className={`${column !== 'Buyer Name' && 'text-center'}`} >
-                          {column}
+                        <th key={column?.name}>
+                        <span>
+                        {column?.name}
+                        </span>
+                        <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                            <i className="fa fa-fw fa-sort"></i>
+                        </span>
                         </th>))}
                     </tr>
                   </thead>
