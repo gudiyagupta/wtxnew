@@ -12,6 +12,7 @@ import feesbackStatus from "../../../data/feedback.json"
 import VerifySeller from "../../../components/verify-seller/verify-seller";
 
 const ReviewList = () => {
+    const [page, setPage] = useState(1);
     const [currentSeller, setcurrentSeller] = useState<any>(null)
     const [modal, showModal] = useState<boolean>(false)
     const [totalReviews, setTotalReviews] = useState<number>(0)
@@ -41,7 +42,7 @@ const ReviewList = () => {
     useEffect(() => {
         if (currentSeller) {
             const timer = setTimeout(()=>{
-                fetchReviews(null)
+                fetchReviews(null, null)
             },250)
       
             return () => clearTimeout(timer)            
@@ -80,10 +81,15 @@ const ReviewList = () => {
             field: keyName
         }
         setSortingParam(params);
-        fetchReviews(params)
+        fetchReviews(params, null)
     }
 
-    const fetchReviews = async (params:any) => {
+    const gotoNextPage = (index:number) => {
+        setPage(index);
+        fetchReviews(null, index);
+      }
+
+    const fetchReviews = async (params:any,  pageCount: any) => {
         if (currentSeller) {
             showSpinner(true);
             let filter: any = { sellerId: { eq: currentSeller?.sellerId } }
@@ -105,7 +111,7 @@ const ReviewList = () => {
             try {
                 const res = await API.graphql<GraphQLQuery<any>>({
                     query: customSearchProducts,
-                    variables: { limit, from, filter: filter, sort: params ? params : sortingParam }
+                    variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, sort: params ? params : sortingParam }
                 })
                 res?.data?.searchProducts?.items.forEach((item: any) => {
                     if (item?.orderDate) {
@@ -214,13 +220,18 @@ const ReviewList = () => {
                                         </Spinner>
                                 </div>
                                 <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                                    <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} reviews</span>
-                                    <nav className="mt-2 mt-md-0">
-                                        <ul className="pagination mb-0 ">
-                                            <li onClick={prevPage} className={`btn btn-primary ${from - limit < 0 ? "disabled" : ""}`}><a className="text-light">Previous</a></li>
-                                            <li onClick={nextPage} className={`btn btn-primary ms-2 ${from + limit > totalReviews ? "disabled" : ""}`}><a className="text-light">Next</a></li>
-                                        </ul>
-                                    </nav>
+                                {count !== 0 && !spinner && <>
+                                    <span>Showing {from + 1} to {(count && from + limit <= count ? from + limit : count)} of {count} entries</span>
+                                    { totalReviews > limit && <nav aria-label="Page navigation example">
+                                    <ul className="pagination">
+                                    <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+                                    {Array(Math.ceil(totalReviews / limit))?.fill(0).map((item: any, i:number) => {
+                                    return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+                                })}
+                                    <li onClick={() => page !== Math.ceil(totalReviews / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalReviews / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+                                    </ul> 
+                                    </nav> }
+                                    </>}
                                 </div>
                             </div>
                         </div>

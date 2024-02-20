@@ -31,7 +31,7 @@
           },
           { 
             "name": "Status",
-            "key": "status",
+            "key": "active",
             "status": true
           },
           { 
