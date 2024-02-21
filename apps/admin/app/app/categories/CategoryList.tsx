@@ -248,9 +248,11 @@ const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
     $filter: SearchableProductCategoryFilterInput
     $sort: [SearchableProductCategorySortInput]
     $limit: Int
+    $from: Int
     $nextToken: String
   ) {
     searchProductCategories(
+      from: $from
       filter: $filter
       sort: $sort
       limit: $limit
