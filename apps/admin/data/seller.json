@@ -1,0 +1,38 @@
+{
+    "data": [
+      {
+        "tableColumn": [
+          { 
+            "name": "Name",
+            "key": "name",
+            "status": true
+          },
+          { 
+            "name": "Email",
+            "key": "email",
+            "status": true
+          },
+          { 
+            "name": "Rating",
+            "key": "rating",
+            "status": true
+          },
+          { 
+            "name": "Current Status",
+            "key": "active",
+            "status": true
+          },
+          { 
+            "name": "Verified",
+            "key": "verified",
+            "status": true
+          },
+          { 
+            "name": "Action",
+            "key": "",
+            "status": false
+          }
+        ]
+      }
+    ]
+  }
