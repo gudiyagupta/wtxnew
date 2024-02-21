@@ -1,6 +1,6 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import { LIMIT, handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
+import { handleNext, handlePrev, selectColor } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
@@ -20,6 +20,12 @@ const OrderList = () => {
   const [nextToken, setNextToken] = useState(null);
   const [total, setTotal] = useState(0)
   const [updating,setUpdating] = useState(false)
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
+const [page, setPage] = useState(1);
+const LIMIT = 10;
 
   const status = ["OPEN",
 	"READY_FOR_PICKUP",
@@ -35,8 +41,23 @@ const OrderList = () => {
 	"CLOSED",
 	"CANCELLED"]
 
+  const sortTable = (keyName: string) => {
+    const params = {
+        direction: sortingParam?.direction === "asc" ? "desc" : "asc",
+        field: keyName
+    }
+    setSortingParam(params);
+    fetchOrders(params, null)
+  }
+  
+  const gotoNextPage = (index:number) => {
+    setPage(index);
+    fetchOrders(null, index);
+  }
+  
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (params:any,  pageCount: any) => {
+    setIsLoading(true)
     let filter: any = {}
     if (search) {
       filter = { code: { matchPhrasePrefix: `${search}` } }
@@ -51,7 +72,7 @@ const OrderList = () => {
     try {
       const res = await API.graphql<any>({
         query: searchOrders,
-        variables: { limit: LIMIT, filter: filter, nextToken, sort: { direction: "desc", field: "createdAt" } },
+        variables: { limit: LIMIT, from: (pageCount ? pageCount-1 : page-1)*LIMIT, filter: filter, nextToken, sort: params ? params : sortingParam },
       });
       setTotal(res.data.searchOrders.total)
       setToken(res.data.searchOrders.nextToken);
@@ -66,10 +87,9 @@ const OrderList = () => {
 
 
   useEffect(() => {
-    setIsLoading(true)
     setToken(null)
     let timer = setTimeout(() => {
-      fetchOrders();
+      fetchOrders(null, null);
     }, 600)
 
     return () => clearTimeout(timer)
@@ -111,14 +131,18 @@ const OrderList = () => {
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered  table-hover text-nowrap table-borderless ">
-                    <thead className="bg-light">
+                <table className="table table-striped  table-hover text-nowrap table-borderless ">
+                    <thead className="bg-primary-subtle">
                       <tr>
-                      <th>Order ID</th>
-                        <th>Date (MM-DD-YYYY)</th>
-                        <th className='text-center'>Status</th>
-                        <th className='text-center'>Amount</th>
-                        <th>Seller</th>
+                      {orderStatusData?.data[orderStatusData?.data?.length - 1].tableColumn?.map((column:any) => (
+                        <th key={column?.name} className={`${column.name !== 'Order ID' && column.name !== 'Date (MM-DD-YYYY)' &&  column.name !== 'Seller' && 'text-center'}`}>
+                            <span>
+                            {column?.name}
+                            </span>
+                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                <i className="fa fa-fw fa-sort"></i>
+                            </span>
+                        </th>))}
                       </tr>
                     </thead>
                     <tbody>
@@ -149,14 +173,20 @@ const OrderList = () => {
                 </div>
               </div>)
           }
-          {total > LIMIT && (
-            <Pagination
-              handleNext={() => handleNext(setNextToken, setToken, token)}
-              handlePrev={() => handlePrev(setNextToken, setTokens, tokens)}
-              length={tokens.length}
-              token={token}
-            />
-          )}
+        <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+          {total !== 0 && !isLoading && <>
+            <span>Showing {((page-1) *LIMIT) + 1} to {(page === (Math.ceil(total / LIMIT)) ? total : page*LIMIT)} of {total} entries</span>
+              { total > LIMIT && <nav aria-label="Page navigation example">
+              <ul className="pagination pagination-sm">
+              <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+              {Array(Math.ceil(total / LIMIT))?.fill(0).map((item: any, i:number) => {
+              return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+          })}
+              <li onClick={() => page !== Math.ceil(total / LIMIT) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(total / LIMIT) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+              </ul> 
+              </nav> }
+              </>}
+          </div>
         </div>
       </div>
     </div>
@@ -170,11 +200,13 @@ export default OrderList;
     $sort: [SearchableOrderSortInput]
     $limit: Int
     $nextToken: String
+    $from: Int
   ) {
     searchOrders(
       filter: $filter
       sort: $sort
       limit: $limit
+      from: $from
       nextToken: $nextToken
     ) {
       items {
