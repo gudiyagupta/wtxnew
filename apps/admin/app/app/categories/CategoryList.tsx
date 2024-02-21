@@ -11,6 +11,8 @@ import toast from 'react-hot-toast';
 
 
 const CategoryList = () => {
+  const [page, setPage] = useState(1)
+  const [limit, setLimit] = useState(10)
   const [categories, setcategories] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
@@ -31,11 +33,16 @@ const sortTable = (keyName: string) => {
     field: keyName
   }
   setSortingParam(params);
-  fetchCategories(params)
+  fetchCategories(params, null)
+}
+
+const gotoNextPage = (index:number) => {
+  setPage(index);
+  fetchCategories(null, index);
 }
 
 
-  const fetchCategories = async (params:any) => {
+  const fetchCategories = async (params:any,  pageCount: any) => {
     setIsLoading(true)
     let filter: any = {}
     if (search) {
@@ -51,7 +58,7 @@ const sortTable = (keyName: string) => {
     try {
       const res = await API.graphql<any>({
         query: searchProductCategories,
-        variables: { limit: LIMIT, filter: filter, nextToken,  sort: params ? params : sortingParam,},
+        variables: { limit,from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, nextToken,  sort: params ? params : sortingParam,},
       });
       setTotal(res.data.searchProductCategories.total)
       setToken(res.data.searchProductCategories.nextToken);
@@ -85,6 +92,7 @@ const sortTable = (keyName: string) => {
       setUpdating(false)
       toast.dismiss(loading)}
   }
+  
 
   const handleDelete = async (id: any, products:any, subcategories:any ) => {
     if(!checkAuthStatus()) return toast.error("User doesn't have access !")
@@ -110,7 +118,7 @@ const sortTable = (keyName: string) => {
   useEffect(() => {
     setToken(null)
     const timer = setTimeout(() => {
-      fetchCategories(null);
+      fetchCategories(null, null);
     }, 600)
 
     return () => clearTimeout(timer)
@@ -211,13 +219,22 @@ const sortTable = (keyName: string) => {
                 </div>
               </div>)
           }
-          {total > LIMIT && (
-            <Pagination
-              handleNext={() => handleNext(setNextToken, setToken, token)}
-              handlePrev={() => handlePrev(setNextToken, setTokens, tokens)}
-              length={tokens.length}
-              token={token}
-            />
+          {total > limit && (
+            <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+            {total !== 0 && !isLoading && <>
+                <span>Showing {((page-1) *limit) + 1} to {(page === (Math.ceil(total / limit)) ? total : page*limit)} of {total} entries</span>
+                { total > limit && <nav aria-label="Page navigation example">
+                <ul className="pagination">
+                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+                {Array(Math.ceil(total / limit))?.fill(0).map((item: any, i:number) => {
+                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+              })}
+                <li onClick={() => page !== Math.ceil(total / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(total / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+                </ul> 
+                </nav> }
+            </>
+            }
+        </div>
           )}
         </div>
       </div>
