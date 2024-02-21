@@ -1,9 +1,10 @@
 "use client"
-import { Menu, MenuButton, MenuItem } from '@aws-amplify/ui-react';
+
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
 import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
+import Categories from "../../../data/category.json"
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -19,9 +20,23 @@ const CategoryList = () => {
   const [nextToken, setNextToken] = useState(null);
   const [total, setTotal] = useState(0)
   const [updating,setUpdating] = useState(false)
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
+
+const sortTable = (keyName: string) => {
+  const params = {
+    direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+    field: keyName
+  }
+  setSortingParam(params);
+  fetchCategories(params)
+}
 
 
-  const fetchCategories = async () => {
+  const fetchCategories = async (params:any) => {
+    setIsLoading(true)
     let filter: any = {}
     if (search) {
       filter = { name: { matchPhrasePrefix: `${search}` } }
@@ -36,7 +51,7 @@ const CategoryList = () => {
     try {
       const res = await API.graphql<any>({
         query: searchProductCategories,
-        variables: { limit: LIMIT, filter: filter, nextToken, sort: { direction: "desc", field: "createdAt" } },
+        variables: { limit: LIMIT, filter: filter, nextToken,  sort: params ? params : sortingParam,},
       });
       setTotal(res.data.searchProductCategories.total)
       setToken(res.data.searchProductCategories.nextToken);
@@ -55,10 +70,10 @@ const CategoryList = () => {
     const loading = toast.loading("Loading...")
     try {
       await API.graphql({ query: updateProductCategory, variables: { input: { id, active: !status } } })
-      for(let item of subcategories){
+      for(const item of subcategories){
         await API.graphql({query: updateProductSubCategory, variables: { input: { id:item?.id, active: !status } } })
       }
-      let temp = structuredClone(categories)
+      const temp = structuredClone(categories)
       const idx = temp.findIndex((item: any) => item.id === id)
       temp[idx].active = !status
       setcategories(temp)
@@ -80,7 +95,7 @@ const CategoryList = () => {
     try {
       await API.graphql({ query: deleteProductCategory, variables: { input: { id }} })
 
-      for(let item of subcategories){
+      for(const item of subcategories){
         await API.graphql({query: deleteProductSubCategory, variables: { input: { id:item?.id} } })
       }
 
@@ -93,10 +108,9 @@ const CategoryList = () => {
   }
 
   useEffect(() => {
-    setIsLoading(true)
     setToken(null)
-    let timer = setTimeout(() => {
-      fetchCategories();
+    const timer = setTimeout(() => {
+      fetchCategories(null);
     }, 600)
 
     return () => clearTimeout(timer)
@@ -121,14 +135,18 @@ const CategoryList = () => {
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered  table-hover text-nowrap table-borderless ">
-                    <thead className="bg-light">
+                  <table className="table table-striped  table-hover text-nowrap table-borderless ">
+                    <thead className="bg-primary-subtle">
                       <tr>
-                        <th>Name</th>
-                        <th className='text-center'>Subcategories</th>
-                        <th className='text-center'>Products</th>
-                        <th className='text-center'>Current Status</th>
-                        <th className='text-center'>Action</th>
+                      {Categories?.data[Categories?.data?.length - 1].tableColumn?.map((column:any) => (
+                        <th key={column?.name}>
+                            <span>
+                            {column?.name}
+                            </span>
+                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                <i className="fa fa-fw fa-sort"></i>
+                            </span>
+                        </th>))}
                       </tr>
                     </thead>
                     <tbody>
