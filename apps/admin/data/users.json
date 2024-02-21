@@ -1,0 +1,28 @@
+{
+    "data": [
+      {
+        "tableColumn": [
+          { 
+            "name": "Name",
+            "key": "name",
+            "status": true
+          },
+          { 
+            "name": "Email",
+            "key": "email",
+            "status": true
+          },
+          { 
+            "name": "Phone",
+            "key": "phone",
+            "status": true
+          },
+          { 
+            "name": "Role",
+            "key": "role",
+            "status": false
+          }
+        ]
+      }
+    ]
+  }
