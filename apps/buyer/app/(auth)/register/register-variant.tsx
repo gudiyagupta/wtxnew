@@ -4,6 +4,7 @@ import { Formik } from 'formik';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
 import { useState } from 'react';
+import OtpPage from '../../../components/modal/otp';
 
 export default function RegisterControl() {
   const [showVerification, setShowVerification] = useState(false);
@@ -18,6 +19,10 @@ export default function RegisterControl() {
     isMobileVerified: false,
     mobileNumber: '',
   })
+
+  const backToSignup = () => {
+    setShowVerification(false)
+  }
 
 
   return (
@@ -51,7 +56,8 @@ export default function RegisterControl() {
                 handleSubmit,
                 isSubmitting,
                 setFieldValue,
-                isValid
+                isValid,
+                dirty
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
@@ -164,7 +170,7 @@ export default function RegisterControl() {
                   </div>
 
                   <div className="mb-3 col-lg-12 d-flex custom-pinput">
-                    <div className="col-lg-10">
+                    <div className="col-sm-10 col-md-10 col-lg-10">
                       <label className="form-label">Phone number</label>
                       <PhoneInput
                         name="mobileNumber"
@@ -172,14 +178,14 @@ export default function RegisterControl() {
                         value={values.mobileNumber}
                         onChange={(e) => setFieldValue("mobileNumber", e)}
                       />
-                      {errors.mobileNumber && touched.mobileNumber && errors.mobileNumber && (
+                      {errors.mobileNumber && touched.mobileNumber && errors.mobileNumber && !(!isValid || !dirty) && (
                       <p className="text-danger">{errors?.mobileNumber}</p>
                     )}
-                    {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
+                    {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
-                    )}
+                    )} */}
                     </div>
-                    <div className="col-lg-2">
+                    <div className="col-sm-2 col-md-2 col-lg-2">
                       <button
                         disabled={!(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13)}
                         onClick={(e) => {
@@ -261,15 +267,7 @@ export default function RegisterControl() {
             </Formik>
           </div>
         ) : (
-          <div className="col-lg-11 mx-auto bac position-relative">
-            <div className="d-flex align-items-center mt-3 cursor-pointer" onClick={() => setShowVerification(false)}>
-                <i className="fa fa-angle-left back-arrow" style={{ fontSize: "25px", marginRight: "5px"}} aria-hidden="true"></i>
-                <h5 className='back-button m-0'>Back</h5>
-            </div>
-            <div className="d-flex justify-content-center mb-4 mt-6">
-            <h2 className="text-center fs-1 header-main">Validate OTP </h2>
-            </div>
-          </div>
+          <OtpPage backButton={backToSignup}/>
         )}
       </div>
     </div>
