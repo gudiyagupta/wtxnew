@@ -1,0 +1,23 @@
+{
+    "data": [
+      {
+        "tableColumn": [
+          { 
+            "name": "Name",
+            "key": "name",
+            "status": true
+          },
+          { 
+            "name": "Rating",
+            "key": "ratings",
+            "status": true
+          },
+          { 
+            "name": "Reviews",
+            "key": "review",
+            "status": false
+          }
+        ]
+      }
+    ]
+  }

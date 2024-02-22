@@ -2,7 +2,7 @@
 import { Menu, MenuButton, MenuItem } from '@aws-amplify/ui-react';
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
-import { LIMIT, checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
+import { checkAuthStatus, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -10,8 +10,11 @@ import { useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import toast from 'react-hot-toast';
 import StarRatings from 'react-star-ratings';
+import Categories from "../../../data/products.json"
+import ProductReviews from "../../../data/product_review.json"
 
 const ProductList = () => {
+  const LIMIT = 10;
   const router = useRouter()
   const [products, setProducts] = useState<any>([])
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -24,12 +27,31 @@ const ProductList = () => {
   const searchParams: any = useSearchParams()
   const [modal,setShowModal] = useState<boolean>(false)
   const [prodDetails,setProdDetails] = useState<any>({})
+  const [page, setPage] = useState(1)
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
 
   const path = usePathname()
   const reviewPage = path.includes("product-reviews")
 
+  const sortTable = (keyName: string) => {
+    const params = {
+      direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
+      field: keyName
+    }
+    setSortingParam(params);
+    fetchProducts(params, null)
+  }
+  
+  const gotoNextPage = (index:number) => {
+    setPage(index);
+    fetchProducts(null, index);
+  }
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (params:any,  pageCount: any) => {
+    setIsLoading(true)
     let filter: any = {}
     
     if (search) filter = { name: { matchPhrasePrefix: search}}        
@@ -62,7 +84,7 @@ const ProductList = () => {
     try {
       const res = await API.graphql<any>({
         query: searchProducts,
-        variables: { limit: LIMIT, filter: filter, nextToken, sort: { direction: "desc", field: "createdAt" } },
+        variables: { limit: LIMIT, from: (pageCount ? pageCount-1 : page-1)*LIMIT, filter: filter, nextToken, sort: params ? params : sortingParam },
       });
       setTotal(res.data.searchProducts.total)
       setToken(res.data.searchProducts.nextToken);
@@ -106,10 +128,9 @@ const ProductList = () => {
   }
 
   useEffect(() => {
-    setIsLoading(true)
     setToken(null)
     let timer = setTimeout(() => {
-      fetchProducts();
+      fetchProducts(null, null);
     }, 600)
 
     return () => clearTimeout(timer)
@@ -134,24 +155,27 @@ const ProductList = () => {
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered  table-hover text-nowrap table-borderless ">
-                    <thead className="bg-light">
+                  <table className="table table-centered  table-striped text-nowrap table-borderless ">
+                    <thead className="bg-primary-subtle">
                       <tr>
-                        <th>Name</th>
-                        {!reviewPage && (
-                          <>
-                            <th>Category</th>
-                            <th>Subcategory</th>
-                        <th className='text-center'>Current Status</th>
-                        <th className='text-center'>Action</th>
-                        </>
-                        )}
-                        {reviewPage && (
-                          <>
-                          <th>Rating</th>
-                          <th>Reviews</th>
-                          </>
-                        )}
+                      {!reviewPage  && Categories?.data[Categories?.data?.length - 1].tableColumn?.map((column:any) => (
+                        <th key={column?.name}>
+                            <span>
+                            {column?.name}
+                            </span>
+                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                <i className="fa fa-fw fa-sort"></i>
+                            </span>
+                        </th>))}
+                        {reviewPage  && ProductReviews?.data[ProductReviews?.data?.length - 1].tableColumn?.map((column:any) => (
+                        <th key={column?.name}>
+                            <span>
+                            {column?.name}
+                            </span>
+                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                <i className="fa fa-fw fa-sort"></i>
+                            </span>
+                        </th>))}
                       </tr>
                     </thead>
                     <tbody>
@@ -227,14 +251,20 @@ const ProductList = () => {
                 </div>
               </div>)
           }
-          {total > LIMIT && (
-            <Pagination
-              handleNext={() => handleNext(setNextToken, setToken, token)}
-              handlePrev={() => handlePrev(setNextToken, setTokens, tokens)}
-              length={tokens.length}
-              token={token}
-            />
-          )}
+          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+          {total !== 0 && !isLoading && <>
+            <span>Showing {((page-1) *LIMIT) + 1} to {(page === (Math.ceil(total / LIMIT)) ? total : page*LIMIT)} of {total} entries</span>
+              { total > LIMIT && <nav aria-label="Page navigation example">
+              <ul className="pagination">
+              <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+              {Array(Math.ceil(total / LIMIT))?.fill(0).map((item: any, i:number) => {
+              return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+          })}
+              <li onClick={() => page !== Math.ceil(total / LIMIT) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(total / LIMIT) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+              </ul> 
+              </nav> }
+              </>}
+          </div>
         </div>
       </div>
       <Modal size='xl' show={modal}>
@@ -295,11 +325,13 @@ const searchProducts = /* GraphQL */ `query SearchProducts(
   $filter: SearchableProductFilterInput
   $sort: [SearchableProductSortInput]
   $limit: Int
+  $from: Int
   $nextToken: String
 ) {
   searchProducts(
     filter: $filter
     sort: $sort
+    from: $from
     limit: $limit
     nextToken: $nextToken
   ) {

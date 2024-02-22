@@ -1,0 +1,33 @@
+{
+    "data": [
+      {
+        "tableColumn": [
+          { 
+            "name": "ID",
+            "key": "paymentIntentId",
+            "status": true
+          },
+          { 
+            "name": "Buyer Name",
+            "key": "name",
+            "status": false
+          },
+          { 
+            "name": "Amount",
+            "key": "amount",
+            "status": true
+          },
+          { 
+            "name": "Date",
+            "key": "createdAt",
+            "status": true
+          },
+          { 
+            "name": "Status",
+            "key": "status",
+            "status": false
+          }
+        ]
+      }
+    ]
+  }

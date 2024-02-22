@@ -2,26 +2,50 @@
 import { Menu, MenuButton, MenuItem } from '@aws-amplify/ui-react';
 import Pagination from 'apps/admin/components/pagination';
 import TableHeader from 'apps/admin/components/table-header/TableHeader';
-import { LIMIT, checkAuthStatus, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
+import { checkAuthStatus, handleNext, handlePrev, toggleStatus } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import StarRatings from 'react-star-ratings';
+import Categories from "../../../data/seller.json"
 
 
 const SellerList = () => {
   const router = useRouter()
   const [sellers, setSellers] = useState<any>([])
+  const [total, setTotal] = useState(0)
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
   const [selectFilter, setSelectFilter] = useState<any>(null);
   const [token, setToken] = useState(null);
   const [tokens, setTokens] = useState<[]>([]);
   const [nextToken, setNextToken] = useState(null);
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
+const [page, setPage] = useState(1);
+const LIMIT = 10;
+
+const sortTable = (keyName: string) => {
+  const params = {
+      direction: sortingParam?.direction === "asc" ? "desc" : "asc",
+      field: keyName
+  }
+  setSortingParam(params);
+  fetchSellers(params, null)
+}
+
+const gotoNextPage = (index:number) => {
+  setPage(index);
+  fetchSellers(null, index);
+}
 
 
-  const fetchSellers = async () => {
+
+  const fetchSellers = async (params:any,  pageCount: any) => {
+    setIsLoading(true)
     let filter: any = {}
     if (search) {
       filter = { name: { matchPhrasePrefix: `${search}` } }
@@ -38,13 +62,13 @@ const SellerList = () => {
     try {
       const res = await API.graphql<any>({
         query: searchSellers,
-        variables: { limit: LIMIT, filter: filter, nextToken, sort: { direction: "desc", field: "createdAt" } },
+        variables: { limit: LIMIT,  from: (pageCount ? pageCount-1 : page-1)*LIMIT, filter: filter, nextToken, sort: params ? params : sortingParam },
       });
 
       setToken(res.data.searchSellers.nextToken);
       setTokens((prev): any => [...prev!, res.data.searchSellers.nextToken]);
-
       setSellers(res?.data?.searchSellers?.items)
+      setTotal(res.data.searchSellers.total)
       setIsLoading(false)
     } catch (error) {
       console.log(error);
@@ -68,10 +92,9 @@ const SellerList = () => {
   }
 
   useEffect(() => {
-    setIsLoading(true)
     setToken(null)
     let timer = setTimeout(() => {
-      fetchSellers();
+      fetchSellers(null, null);
     }, 600)
 
     return () => clearTimeout(timer)
@@ -93,15 +116,18 @@ const SellerList = () => {
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered  table-hover text-nowrap table-borderless">
-                    <thead className="bg-light">
+                <table className="table table-striped  table-hover text-nowrap table-borderless ">
+                    <thead className="bg-primary-subtle">
                       <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Rating</th>
-                        <th className='text-center'>Current Status</th>
-                        <th className='text-center'>Verified</th>
-                        <th className='text-center'>Action</th>
+                      {Categories?.data[Categories?.data?.length - 1].tableColumn?.map((column:any) => (
+                        <th key={column?.name}>
+                            <span>
+                            {column?.name}
+                            </span>
+                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                <i className="fa fa-fw fa-sort"></i>
+                            </span>
+                        </th>))}
                       </tr>
                     </thead>
                     <tbody>
@@ -159,12 +185,20 @@ const SellerList = () => {
                 </div>
               </div>)
           }
-          <Pagination
-            handleNext={() => handleNext(setNextToken, setToken, token)}
-            handlePrev={() => handlePrev(setNextToken, setTokens, tokens)}
-            length={tokens.length}
-            token={token}
-          />
+          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+          {total !== 0 && !isLoading && <>
+            <span>Showing {((page-1) *LIMIT) + 1} to {(page === (Math.ceil(total / LIMIT)) ? total : page*LIMIT)} of {total} entries</span>
+              { total > LIMIT && <nav aria-label="Page navigation example">
+              <ul className="pagination pagination-sm">
+              <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+              {Array(Math.ceil(total / LIMIT))?.fill(0).map((item: any, i:number) => {
+              return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+          })}
+              <li onClick={() => page !== Math.ceil(total / LIMIT) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(total / LIMIT) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+              </ul> 
+              </nav> }
+              </>}
+          </div>
         </div>
       </div>
     </div>

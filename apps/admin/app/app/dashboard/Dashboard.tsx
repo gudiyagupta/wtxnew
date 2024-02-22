@@ -252,8 +252,8 @@ function Dashboard(props: DashboardProps) {
         </div>
         <div className="card-body p-0">
           <div className="table-responsive">
-            <table className="table table-centered table-borderless text-nowrap table-hover">
-              <thead className="bg-light">
+            <table className="table table-centered table-borderless text-nowrap table-striped">
+              <thead className="bg-primary-subtle">
                 <tr>
                   <th>Order Number</th>
                   <th>Buyer Name</th>

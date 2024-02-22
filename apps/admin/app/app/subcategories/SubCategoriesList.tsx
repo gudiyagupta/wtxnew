@@ -212,7 +212,7 @@ const gotoNextPage = (index:number) => {
           }
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
           {total !== 0 && !isLoading && <>
-              {/* <span>Showing {from + 1} to {(total && from + LIMIT <= total ? from + limit : total)} of {total} entries</span> */}
+            <span>Showing {((page-1) *LIMIT) + 1} to {(page === (Math.ceil(total / LIMIT)) ? total : page*LIMIT)} of {total} entries</span>
               { total > LIMIT && <nav aria-label="Page navigation example">
               <ul className="pagination">
               <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
@@ -236,10 +236,12 @@ const searchProductSubCategories = /* GraphQL */ `query SearchProductSubCategori
   $filter: SearchableProductSubCategoryFilterInput
   $sort: [SearchableProductSubCategorySortInput]
   $limit: Int
+  $from: Int
   $nextToken: String
 ) {
   searchProductSubCategories(
     filter: $filter
+    from: $from
     sort: $sort
     limit: $limit
     nextToken: $nextToken

@@ -1,0 +1,33 @@
+{
+    "data": [
+      {
+        "tableColumn": [
+          { 
+            "name": "Name",
+            "key": "name",
+            "status": true
+          },
+          { 
+            "name": "Category",
+            "key": "category",
+            "status": false
+          },
+          { 
+            "name": "Subcategory",
+            "key": "subCategory",
+            "status": false
+          },
+          { 
+            "name": "Current Status",
+            "key": "active",
+            "status": true
+          },
+          { 
+            "name": "Action",
+            "key": "",
+            "status": false
+          }
+        ]
+      }
+    ]
+  }

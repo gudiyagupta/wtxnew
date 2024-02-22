@@ -1,9 +1,11 @@
 "use client"
 import Pagination from 'apps/admin/components/pagination';
-import { LIMIT, handleNext, handlePrev } from 'apps/admin/components/utils/utils';
+import { handleNext, handlePrev } from 'apps/admin/components/utils/utils';
 import { API } from 'aws-amplify';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import Categories from "../../../data/transactions.json"
+
 
 
 const Transactions = () => {
@@ -14,9 +16,32 @@ const Transactions = () => {
   const [token, setToken] = useState(null);
   const [tokens, setTokens] = useState<[]>([]);
   const [nextToken, setNextToken] = useState(null);
+  const [total, setTotal] = useState(0)
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: "desc",
+    field: "createdAt"
+})
+const [page, setPage] = useState(1);
+const LIMIT = 10;
+
+const sortTable = (keyName: string) => {
+  const params = {
+      direction: sortingParam?.direction === "asc" ? "desc" : "asc",
+      field: keyName
+  }
+  setSortingParam(params);
+  fetchTransactions(params, null)
+}
+
+const gotoNextPage = (index:number) => {
+  setPage(index);
+  fetchTransactions(null, index);
+}
 
 
-  const fetchTransactions = async () => {
+
+  const fetchTransactions = async (params:any,  pageCount: any) => {
+    setIsLoading(true)
     let filter: any = {}
     if (search) {
       filter = { paymentIntentId: { matchPhrasePrefix: `${search}` } }
@@ -25,12 +50,13 @@ const Transactions = () => {
     try {
       const res = await API.graphql<any>({
         query: searchPayments,
-        variables: { limit: LIMIT ,filter:filter,nextToken,sort:{direction:"desc",field :"createdAt"}},
+        variables: { limit: LIMIT ,from: (pageCount ? pageCount-1 : page-1)*LIMIT, filter: filter, nextToken, sort: params ? params : sortingParam },
       });
 
       setToken(res.data.searchPayments.nextToken);
       setTokens((prev):any => [...prev!, res.data.searchPayments.nextToken]);
       setTransactions(res?.data?.searchPayments?.items)
+      setTotal(res.data.searchPayments.total)
       setIsLoading(false)
     } catch (error) {
       console.log(error);
@@ -39,10 +65,9 @@ const Transactions = () => {
 
 
   useEffect(() => {
-    setIsLoading(true)
     setToken(null)
     let timer = setTimeout(()=>{
-      fetchTransactions();
+      fetchTransactions(null, null);
     },600)
 
     return ()=>clearTimeout(timer)
@@ -69,14 +94,18 @@ return (
             (
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-centered  table-hover text-nowrap table-borderless">
-                    <thead className="bg-light">
+                <table className="table table-striped  table-hover text-nowrap table-borderless ">
+                    <thead className="bg-primary-subtle">
                       <tr>
-                        <th>ID</th>
-                        <th>Buyer Name</th>
-                        <th>Amount</th>
-                        <th>Date</th>
-                        <th className='text-center'>Status</th>
+                      {Categories?.data[Categories?.data?.length - 1].tableColumn?.map((column:any) => (
+                        <th key={column?.name}>
+                            <span>
+                            {column?.name}
+                            </span>
+                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
+                                <i className="fa fa-fw fa-sort"></i>
+                            </span>
+                        </th>))}
                       </tr>
                     </thead>
                     <tbody>
@@ -105,12 +134,20 @@ return (
                 </div>
               </div>)
           }
-           <Pagination
-            handleNext={()=> handleNext(setNextToken,setToken,token)}
-            handlePrev={()=> handlePrev(setNextToken,setTokens,tokens)}
-            length={tokens.length}
-            token={token}
-          />
+         <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+          {total !== 0 && !isLoading && <>
+            <span>Showing {((page-1) *LIMIT) + 1} to {(page === (Math.ceil(total / LIMIT)) ? total : page*LIMIT)} of {total} entries</span>
+              { total > LIMIT && <nav aria-label="Page navigation example">
+              <ul className="pagination pagination-sm">
+              <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
+              {Array(Math.ceil(total / LIMIT))?.fill(0).map((item: any, i:number) => {
+              return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
+          })}
+              <li onClick={() => page !== Math.ceil(total / LIMIT) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(total / LIMIT) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
+              </ul> 
+              </nav> }
+              </>}
+          </div>
         </div>
       </div>
     </div>
