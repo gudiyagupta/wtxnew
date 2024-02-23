@@ -84,7 +84,7 @@ export default function RegisterControl() {
                       name="email"
                       //   disabled={user?.email ? true : false}
                       onChange={handleChange}
-                      onBlur={handleBlur}
+                      // onBlur={handleBlur}
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (

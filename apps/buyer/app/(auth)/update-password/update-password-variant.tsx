@@ -89,7 +89,7 @@ export default function RegisterControl() {
                             // placeholder="email@example.com"
                             name="password"
                             onChange={handleChange}
-                            onBlur={handleBlur}
+                            // onBlur={handleBlur}
                             value={values.password}
                         />
                         <span onClick={(e) => {
@@ -119,7 +119,7 @@ export default function RegisterControl() {
                             // placeholder="email@example.com"
                             name="confirm_password"
                             onChange={handleChange}
-                            onBlur={handleBlur}
+                            // onBlur={handleBlur}
                             value={values.confirm_password}
                         />
                         <span onClick={(e) => {

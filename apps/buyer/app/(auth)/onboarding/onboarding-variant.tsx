@@ -80,7 +80,7 @@ export default function RegisterControl() {
                         className="form-control custom-input"
                         name="name"
                         onChange={handleChange}
-                        onBlur={handleBlur}
+                        // onBlur={handleBlur}
                         value={values.name} />
                       {errors.name && touched.name && errors.name && (
                         <p className="text-danger">{errors?.name}</p>
@@ -99,7 +99,7 @@ export default function RegisterControl() {
                         // placeholder="email@example.com"
                         name="description"
                         onChange={handleChange}
-                        onBlur={handleBlur}
+                        // onBlur={handleBlur}
                         value={values.description} />
                       {errors.description && touched.description && errors.description && (
                         <p className="text-danger">{errors?.description}</p>
@@ -115,7 +115,7 @@ export default function RegisterControl() {
                         className="form-control"
                         name="business_type"
                         onChange={handleChange}
-                        onBlur={handleBlur}
+                        // onBlur={handleBlur}
                         value={values.business_type}
                       >
                         <option value="">Select</option>

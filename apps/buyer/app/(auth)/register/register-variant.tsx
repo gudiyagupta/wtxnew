@@ -80,7 +80,7 @@ export default function RegisterControl() {
                       className="form-control"
                       name="country"
                       onChange={handleChange}
-                      onBlur={handleBlur}
+                      // onBlur={handleBlur}
                       value={values.country}
                       required
                     >
@@ -105,7 +105,7 @@ export default function RegisterControl() {
                       name="email"
                       //   disabled={user?.email ? true : false}
                       onChange={handleChange}
-                      onBlur={handleBlur}
+                      // onBlur={handleBlur}
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
@@ -126,7 +126,7 @@ export default function RegisterControl() {
                             // placeholder="email@example.com"
                             name="password"
                             onChange={handleChange}
-                            onBlur={handleBlur}
+                            // onBlur={handleBlur}
                             value={values.password}
                         />
                         <span onClick={(e) => {
@@ -156,7 +156,7 @@ export default function RegisterControl() {
                             // placeholder="email@example.com"
                             name="confirm_password"
                             onChange={handleChange}
-                            onBlur={handleBlur}
+                            // onBlur={handleBlur}
                             value={values.confirm_password}
                         />
                         <span onClick={(e) => {
@@ -187,7 +187,7 @@ export default function RegisterControl() {
                       // placeholder="email@example.com"
                       name="name"
                       onChange={handleChange}
-                      onBlur={handleBlur}
+                      // onBlur={handleBlur}
                       value={values.name}
                     />
                     {errors.name && touched.name && errors.name && (
@@ -247,7 +247,7 @@ export default function RegisterControl() {
                       name="tc"
                       checked={values.tc}
                       onChange={handleChange}
-                      onBlur={handleBlur}
+                      // onBlur={handleBlur}
                     />
                     <label
                       className="form-check-label"

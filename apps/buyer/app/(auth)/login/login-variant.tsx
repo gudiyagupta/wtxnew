@@ -78,7 +78,7 @@ export default function RegisterControl() {
                       name="email"
                       //   disabled={user?.email ? true : false}
                       onChange={handleChange}
-                      onBlur={handleBlur}
+                      // onBlur={handleBlur}
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
@@ -99,7 +99,7 @@ export default function RegisterControl() {
                             // placeholder="email@example.com"
                             name="password"
                             onChange={handleChange}
-                            onBlur={handleBlur}
+                            // onBlur={handleBlur}
                             value={values.password}
                         />
                         <span onClick={(e) => {
