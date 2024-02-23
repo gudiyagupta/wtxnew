@@ -1,6 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import OnboardingControl from './onboarding-control';
+import OnboardingControl from './onboarding-variant';
 
 export const metadata: Metadata = {
     title: `Buyer Onboarding - ${PAGE_TITLE}`,
