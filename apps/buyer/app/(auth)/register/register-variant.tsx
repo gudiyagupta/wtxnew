@@ -1,12 +1,14 @@
 'use client';
 
 import { Formik } from 'formik';
+import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
 import { useState } from 'react';
 import OtpPage from '../../../components/modal/otp';
 
 export default function RegisterControl() {
+  const router = useRouter();
   const [showVerification, setShowVerification] = useState(false);
   const [initialValues, setInitialValues] = useState({
     country: '',
@@ -18,17 +20,21 @@ export default function RegisterControl() {
     tc: false,
     isMobileVerified: false,
     mobileNumber: '',
-  })
+  });
 
   const backToSignup = () => {
-    setShowVerification(false)
-  }
+    setShowVerification(false);
+  };
 
+  const successHandler = () => {
+    setShowVerification(false);
+    setInitialValues({ ...initialValues, isMobileVerified: true });
+  };
 
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-    //   style={{ height: 'auto' }}
+      //   style={{ height: 'auto' }}
     >
       <div
         className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -45,6 +51,7 @@ export default function RegisterControl() {
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 console.log('values', values);
+                router.push('/onboarding');
               }}
             >
               {({
@@ -57,7 +64,7 @@ export default function RegisterControl() {
                 isSubmitting,
                 setFieldValue,
                 isValid,
-                dirty
+                dirty,
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
@@ -176,23 +183,35 @@ export default function RegisterControl() {
                         name="mobileNumber"
                         placeholder="Enter phone number"
                         value={values.mobileNumber}
-                        onChange={(e) => setFieldValue("mobileNumber", e)}
+                        onChange={(e) => setFieldValue('mobileNumber', e)}
                       />
-                      {errors.mobileNumber && touched.mobileNumber && errors.mobileNumber && !(!isValid || !dirty) && (
-                      <p className="text-danger">{errors?.mobileNumber}</p>
-                    )}
-                    {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
+                      {errors.mobileNumber &&
+                        touched.mobileNumber &&
+                        errors.mobileNumber &&
+                        !(!isValid || !dirty) && (
+                          <p className="text-danger">{errors?.mobileNumber}</p>
+                        )}
+                      {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
                     </div>
                     <div className="col-sm-2 col-md-2 col-lg-2">
                       <button
-                        disabled={!(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13)}
+                        disabled={
+                          !(
+                            values?.mobileNumber?.length >= 8 &&
+                            values?.mobileNumber?.length <= 13
+                          )
+                        }
                         onClick={(e) => {
-                            e.preventDefault()
-                            setShowVerification(true)
-                            setInitialValues(values)
+                          e.preventDefault();
+                          setShowVerification(true);
+                          setInitialValues(values);
                         }}
+                        // onClick={(e) => {
+                        //   e.preventDefault()
+                        //   router.push('/onboarding')
+                        // }}
                         className="btn-custom-verify mb-4 mt-7"
                       >
                         Verify
@@ -231,7 +250,7 @@ export default function RegisterControl() {
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
-                      // disabled={loading}
+                      disabled={!(isValid && dirty)}
                       className="btn-custom mb-4 mt-6"
                     >
                       Register
@@ -267,7 +286,7 @@ export default function RegisterControl() {
             </Formik>
           </div>
         ) : (
-          <OtpPage backButton={backToSignup}/>
+          <OtpPage backButton={backToSignup} successHandler={successHandler} />
         )}
       </div>
     </div>

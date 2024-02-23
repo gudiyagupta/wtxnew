@@ -4,13 +4,20 @@ import OTPInput from "otp-input-react"
 
 interface IProps {
     backButton: any
+    successHandler: any
   }
   
 
-const OtpPage = ({ backButton } : IProps) => {
+const OtpPage = ({ backButton, successHandler } : IProps) => {
     const [otp, setOtp] = useState("");
+    const [error, setError] = useState(false);
     const [timer, setTimer] = useState(30);
     const [isTimerActive, setIsTimerActive] = useState(false);
+
+    const submitOtp = () => {
+        setError(true);
+        successHandler()
+    }
   
     useEffect(() => {
         let interval:any;
@@ -36,7 +43,7 @@ const OtpPage = ({ backButton } : IProps) => {
       const generateOTP = () => {
         // Logic to generate a new OTP
         const newOTP = Math.floor(1000 + Math.random() * 9000);
-        setOtp(newOTP.toString());
+        // setOtp(newOTP.toString());
         startTimer();
       };
     
@@ -69,7 +76,7 @@ const OtpPage = ({ backButton } : IProps) => {
         <div className="mb-4 mt-6">
             <h2 className="text-center fs-1 header-main">Validate OTP </h2>
             <h3 className="text-center header-main-1 mt-6">Please enter the 6 digit OTP sent to your email ID</h3>
-            <div className='d-flex align-items-center justify-content-center mt-10 mb-5'>
+            <div className='d-flex align-items-center justify-content-center mt-10 mb-3 flex-column'>
                 <OTPInput
                     value={otp}
                     onChange={handleChange}
@@ -89,11 +96,19 @@ const OtpPage = ({ backButton } : IProps) => {
                         maxWidth: 360,
                     }}
                 />
+                <div>
+            {(otp.length < 6 )&& error && (
+                        <p className="text-danger mt-5 mb-0 pb-0">
+                          {"Please enter your 6 digit OTP"}
+                        </p>
+                      )}
+            </div>
             </div>
             <div className="d-grid gap-2">
                 <button
                     type="submit"
-                    // disabled={loading}
+                    onClick={submitOtp}
+                    disabled={otp.length < 6}
                     className="btn-custom mb-4 mt-6"
                 >
                     Validate
