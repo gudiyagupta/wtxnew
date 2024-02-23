@@ -10,6 +10,10 @@ import OtpPage from '../../../components/modal/otp';
 export default function RegisterControl() {
   const router = useRouter();
   const [showVerification, setShowVerification] = useState(false);
+  const [show, setShow] = useState({
+    old: false,
+    new: false
+})
   const [initialValues, setInitialValues] = useState({
     country: '',
     email: '',
@@ -115,16 +119,24 @@ export default function RegisterControl() {
                       <span className="form-label-custom">Login Password</span>
                       <span className="form-label-required">*</span>
                     </label>
-                    <input
-                      type="password"
-                      id="password"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="password"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.password}
-                    />
+                    <div className="input-group flex-nowrap">
+                        <input
+                            type={`${!show?.new ? 'password' : 'text'}`}
+                            id="password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="password"
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            value={values.password}
+                        />
+                        <span onClick={(e) => {
+                            e.preventDefault()
+                            setShow({...show, new:!show.new})
+                            }} className="input-group-text cursor-pointer" id="addon-wrapping">
+                        <i className={`feather-icon icon-${!show?.new ? 'eye' : 'eye-off'} me-2`}></i>
+                        </span>
+                     </div>
                     {errors.password && touched.password && errors.password && (
                       <p className="text-danger">{errors?.password}</p>
                     )}
@@ -137,16 +149,24 @@ export default function RegisterControl() {
                       </span>
                       <span className="form-label-required">*</span>
                     </label>
-                    <input
-                      type="password"
-                      id="confirm_password"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="confirm_password"
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      value={values.confirm_password}
-                    />
+                    <div className="input-group flex-nowrap">
+                        <input
+                            type={`${!show?.old ? 'password' : 'text'}`}
+                            id="confirm_password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="confirm_password"
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            value={values.confirm_password}
+                        />
+                        <span onClick={(e) => {
+                            e.preventDefault()
+                            setShow({...show, old:!show.old})
+                            }} className="input-group-text cursor-pointer" id="addon-wrapping">
+                        <i className={`feather-icon icon-${!show?.old ? 'eye' : 'eye-off'} me-2`}></i>
+                        </span>
+                     </div>
                     {errors.confirm_password &&
                       touched.confirm_password &&
                       errors.confirm_password && (
