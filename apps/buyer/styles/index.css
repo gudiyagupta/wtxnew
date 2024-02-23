@@ -130,20 +130,20 @@
 
 .header-main{
     color: #000000;
-    font-size: 32px;
+    font-size: 32px !important;
     font-weight: 600;
     line-height: 48px;
 }
 
 .header-main-1{
     color: #000000;
-    font-size: 14px;
+    font-size: 14px !important;
     font-weight: 400;
 }
 
 .header-main-2{
     color: #000000;
-    font-size: 24px;
+    font-size: 24px !important;
     font-weight: 600;
     line-height: 48px;
 }
@@ -242,4 +242,9 @@
     border: 1px solid #6a6767;
     background-color: #6a6767;
     color: white;
+}
+
+.success-tick{
+    height: 82px;
+    width: 82px;
 }

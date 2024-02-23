@@ -20,7 +20,6 @@ export default function RegisterControl() {
     password: '',
     confirm_password: '',
     name: '',
-    phone: '',
     tc: false,
     isMobileVerified: false,
     mobileNumber: '',
@@ -28,7 +27,7 @@ export default function RegisterControl() {
 
   const backToSignup = () => {
     setShowVerification(false);
-  };
+  };  
 
   const successHandler = () => {
     setShowVerification(false);
@@ -306,7 +305,7 @@ export default function RegisterControl() {
             </Formik>
           </div>
         ) : (
-          <OtpPage backButton={backToSignup} successHandler={successHandler} />
+          <OtpPage title="Validate OTP" backButton={backToSignup} successHandler={successHandler} />
         )}
       </div>
     </div>

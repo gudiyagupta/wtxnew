@@ -1,6 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 'use client';
 
+import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import validationSchema from '../../../validations/loginValidation';
@@ -47,6 +48,7 @@ export default function RegisterControl() {
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 console.log('values', values);
+                toast.success("Login Successfully!")
                 // router.push('/onboarding');
               }}
             >
@@ -112,7 +114,7 @@ export default function RegisterControl() {
                     )}
                   </div>
                   <div className='d-flex justify-content-end'>
-                    <p className='checkbox-label'>Forgot password?</p>
+                    <p className='checkbox-label' onClick={() =>  router.push('/forgot-password')}>Forgot password?</p>
                   </div>
 
                   <div className="d-grid gap-2">
@@ -170,7 +172,7 @@ export default function RegisterControl() {
             </Formik>
           </div>
         ) : (
-          <OtpPage backButton={backToSignup} successHandler={successHandler} />
+          <OtpPage title="Validate OTP" backButton={backToSignup} successHandler={successHandler} />
         )}
       </div>
     </div>

@@ -5,10 +5,11 @@ import OTPInput from "otp-input-react"
 interface IProps {
     backButton: any
     successHandler: any
+    title: any
   }
   
 
-const OtpPage = ({ backButton, successHandler } : IProps) => {
+const OtpPage = ({ backButton, successHandler, title } : IProps) => {
     const [otp, setOtp] = useState("");
     const [error, setError] = useState(false);
     const [timer, setTimer] = useState(30);
@@ -74,7 +75,7 @@ const OtpPage = ({ backButton, successHandler } : IProps) => {
             <h5 className="back-button m-0">Back</h5>
         </div>
         <div className="mb-4 mt-6">
-            <h2 className="text-center fs-1 header-main">Validate OTP </h2>
+            <h2 className="text-center fs-1 header-main">{title}</h2>
             <h3 className="text-center header-main-1 mt-6">Please enter the 6 digit OTP sent to your email ID</h3>
             <div className='d-flex align-items-center justify-content-center mt-10 mb-3 flex-column'>
                 <OTPInput
