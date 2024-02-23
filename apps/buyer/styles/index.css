@@ -115,7 +115,7 @@
     height: 48px;
     cursor: pointer;
     border-radius: 4px;
-    width: 50%;
+    width: 49%;
     border: 1px solid #E0E0E0;
     font-size: 14px;
     font-weight: 500;
@@ -248,3 +248,22 @@
     height: 82px;
     width: 82px;
 }
+
+.pad-container{
+    padding: "0px 40px"
+}
+
+
+@media only screen and (max-width: 600px) {
+    .btn-custom1 {
+      width: 100%;
+    }
+
+    .pad-container{
+        padding: "0px 0px"
+    }   
+    
+    form{
+        padding: 0px !important;
+    }
+  } 

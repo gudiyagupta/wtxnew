@@ -278,10 +278,10 @@ export default function RegisterControl() {
                   <div className="d-flex align-items-center justify-content-center">
                     <h2 className="fs-5 fw-normal">or</h2>
                   </div>
-                  <div className="d-flex gap-2">
+                  <div className="d-lg-flex gap-2">
                     <button
                       // disabled={loading}
-                      className="btn-custom1 mb-10 mt-4"
+                      className="btn-custom1 mb-lg-10 mt-4"
                     >
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"

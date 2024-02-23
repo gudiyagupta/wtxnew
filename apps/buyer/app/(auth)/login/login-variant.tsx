@@ -129,7 +129,7 @@ export default function RegisterControl() {
                   <div className="d-flex align-items-center justify-content-center">
                     <h2 className="fs-5 fw-normal">or</h2>
                   </div>
-                  <div className="d-flex gap-2">
+                  <div className="d-lg-flex gap-2">
                     <button
                       // disabled={loading}
                       className="btn-custom1 mb-2 mt-4"

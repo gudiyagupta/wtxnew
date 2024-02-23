@@ -47,7 +47,7 @@ export default function RegisterControl() {
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
           style={{ margin: '20px 20px' }}
         >
-          <div className="col-lg-12 mx-auto bac" style={{ padding: "0px 40px" }}>
+          <div className="col-lg-12 mx-auto bac pad-container">
             <div className="mb-10 mt-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
               <h2 className="fs-1 header-main-2">Buyer Onboarding</h2>
             </div>
