@@ -277,6 +277,9 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             )}
         </div>
         )}
+        {errors.additional_certificate_document && touched.additional_certificate_document && errors.additional_certificate_document && (
+            <p className="text-danger">{errors?.additional_certificate_document}</p>
+            )}
         <div className="mb-3">
             <label className="form-label-custom" htmlFor="name">
             <span className="form-label-custom">Certificate Number</span>

@@ -133,6 +133,9 @@ const PersonalInfo = (props:any) => {
                 </div>
             }
         </div>
+        {errors.id_document && touched.id_document && errors.id_document && (
+            <p className="text-danger">{errors?.id_document}</p>
+            )}
         <div className="mb-3">
             <label className="form-label-custom" htmlFor="name">
             <span className="form-label-custom">Identity Document Number</span>

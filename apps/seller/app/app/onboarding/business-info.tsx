@@ -282,6 +282,9 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             )}
         </div>
         )}
+        {errors.reg_certificate && touched.reg_certificate && errors.reg_certificate && (
+            <p className="text-danger">{errors?.reg_certificate}</p>
+            )}
         </div>
         <div className="mb-3">
             <label className="form-label-custom" htmlFor="name">
