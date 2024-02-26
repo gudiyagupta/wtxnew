@@ -1,0 +1,157 @@
+import React, { useState } from 'react'
+import { toast } from 'react-hot-toast'
+import { Storage } from 'aws-amplify'
+
+const PersonalInfo = (props:any) => {
+  const { handleChange, values, touched, errors, setFieldValue} = props;
+  const [profileImg, setProfileImg] = useState<any>("")
+
+  const handleChangeProfile = async (e: any) => {
+    const toastId = toast.loading('Uploading...');
+    try {
+        e.preventDefault()
+        if (e.target.files) {
+            const file = e.target.files[0]
+            const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+            const url = await Storage.get(result.key, { level: 'public' })
+            const imgUrl = url.split('?')[0]
+
+            setProfileImg(imgUrl)
+            setFieldValue("id_document", imgUrl)
+            toast.success("Uploaded")
+        }
+    } catch (error) {
+        toast.error("Failed to Uploaded.Try Again !")
+    } finally { toast.dismiss(toastId) }
+
+}
+
+  return (
+    <div>
+        <h3 className='info-title'>Personal Information</h3>
+        <div className="mb-3">
+            <label className="form-label-custom" htmlFor="name">
+            <span className="form-label-custom">Are you the company representative who can legally act on company behalf?</span>
+            <span className="form-label-required">*</span>
+            </label>
+            <h5 className='title-disclaimer mb-0'>A company representative refers to an individual who is legally authorized pursuant to the applicable laws and regulations to manage and operate a business entity. He or she must be a person with one of the following job titles or its equivalent:</h5>
+            <h5 className='title-disclaimer1'>a) for a sole proprietorship, its sole proprietor and/or owner;</h5>
+            <h5 className='title-disclaimer1'>b) for a partnership, its partner;</h5>
+        </div>
+        <div className='mb-4'>
+            <div className="form-check form-check-inline">
+            <input className="form-check-input" type="radio" name="representative_yes" checked={values?.representative_yes === "True"} id="inlineRadio1" value="Yes" onChange={(e) => {
+                setFieldValue('representative_yes', "True");
+                setFieldValue('representative_no', "False")
+            }} />
+            <label className="form-check-label" htmlFor="inlineRadio1">Yes</label>
+            </div>
+            <div className="form-check form-check-inline">
+            <input className="form-check-input" type="radio" name="representative_no" id="inlineRadio2" checked={values?.representative_no === "True"} value="No" onChange={(e) => {
+                setFieldValue('representative_no', "True");
+                setFieldValue('representative_yes', "False")
+            }} />
+            <label className="form-check-label" htmlFor="inlineRadio2">No</label>
+            </div>
+        </div>
+        <h3 className='info-title'>Company representative information</h3>      
+        <div className="mb-3">
+            <label className="form-label-custom" htmlFor="name">
+            <span className="form-label-custom">Full Name</span>
+            <span className="form-label-required">*</span>
+            </label>
+            <input
+            type="text"
+            id="full_name"
+            className="form-control custom-input"
+            name="full_name"
+            onChange={handleChange}
+            value={values.full_name} 
+            />
+            {errors.full_name && touched.full_name && errors.full_name && (
+            <p className="text-danger">{errors?.full_name}</p>
+            )}
+        </div>
+        <div className="mb-3">
+            <label className="form-label-custom" htmlFor="email">
+            <span className="form-label-custom">Position</span>
+            <span className="form-label-required">*</span>
+            </label>
+            <select
+            className="form-control"
+            name="position"
+            onChange={handleChange}
+            // onBlur={handleBlur}
+            value={values.position}
+            >
+            <option value="">Select</option>
+            <option value="C2">Position 1</option>
+            <option value="C3">Position 2</option>
+            </select>
+            {errors.position && touched.position && errors.position && (
+            <p className="text-danger">{errors?.position}</p>
+            )}
+        </div>
+        <div className="mb-3">
+            <label className="form-label-custom" htmlFor="name">
+            <span className="form-label-custom">Email Address</span>
+            <span className="form-label-required">*</span>
+            </label>
+            <input
+            type="email"
+            id="email_address"
+            className="form-control custom-input"
+            name="email_address"
+            onChange={handleChange}
+            value={values.email_address} 
+            />
+            {errors.email_address && touched.email_address && errors.email_address && (
+            <p className="text-danger">{errors?.email_address}</p>
+            )}
+        </div>
+        <div className="mb-3">
+            <label className="form-label-custom" htmlFor="name">
+            <span className="form-label-custom">Identity Document</span>
+            <span className="form-label-required">*</span>
+            </label>
+            <h5 className='title-disclaimer'>Please upload one of the following documents Passport, Driving License or Social Security Card</h5>
+        </div>
+        <div>
+            <input name='image'
+                style={{ display: 'none' }}
+                className='form-control' accept=".png, .jpg, .jpeg" width={100} type='file' id='profile1' onChange={(e) => handleChangeProfile(e)} 
+            />
+                <label htmlFor="profile1" style={{ height: 60, width: 60, borderRadius: "50%", boxShadow: "0px 4px 4px 0px #00000012", border: "1px solid #00000012", cursor: "pointer" }} className='bg-white d-flex justify-content-center align-items-center'>
+                    <strong ><i className="fs-5 pe-1 bi bi-upload" /> </strong>
+                </label>
+                <label htmlFor="profile1" style={{cursor: "pointer" }} className='bg-white d-block w-100'>
+                    <p className='upload-text'>Upload</p>
+                </label>            {
+                profileImg &&
+                <div className='pb-2'>
+                    <img src={profileImg} width={'500'} alt="" className='preview' />
+                </div>
+            }
+        </div>
+        <div className="mb-3">
+            <label className="form-label-custom" htmlFor="name">
+            <span className="form-label-custom">Identity Document Number</span>
+            <span className="form-label-required">*</span>
+            </label>
+            <input
+            type="text"
+            id="id_document_number"
+            className="form-control custom-input"
+            name="id_document_number"
+            onChange={handleChange}
+            value={values.id_document_number} 
+            />
+            {errors.id_document_number && touched.id_document_number && errors.id_document_number && (
+            <p className="text-danger">{errors?.id_document_number}</p>
+            )}
+        </div>
+    </div>
+  )
+}
+
+export default PersonalInfo
