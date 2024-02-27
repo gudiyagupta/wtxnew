@@ -310,8 +310,62 @@
     form{
         padding: 0px !important;
     }
+    .display-lg-screen{
+        display: none !important;
+    }
+    .p-mobile{
+        padding: 10px 0px !important;
+    }
+    .m-btn{
+        background-color: #26404b;
+        color: white;
+        padding: 4px 10px;
+        font-size: 12px;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        &:hover {
+            color: white !important;
+        }
+    }
+    .m-btn1{
+        color: #26404b !important;
+        background-color: white !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        border: 1px solid #26404b;
+        &:hover {
+            color: #26404b !important;
+        }
+    }
+    .stepper-container{
+        display: flex;
+    }
+    .stepper-grey{
+        width: 32%;
+        margin-right: 5px;
+        height: 8px;
+        border-radius: 11px;
+        background-color: #E0E0E0;
+    }
+
+    .stepper-active{
+        background-color: #00D07F;
+    }
   }
   
 .form-check-input:focus {
     border: none !important;
 }
+
+
+
+.step-label{
+    color: #000000;
+    font-size: 12px !important;
+    font-weight: 500;
+    line-height: 16px;
+}
+
+

@@ -71,17 +71,18 @@ export function PublicHeader() {
         <div className='pb-3'>
           <div className='row w-100 align-items-center gx-lg-2 gx-0'>
             <div className='col-xxl-2 col-lg-3'>
-              <div className='d-flex justify-content-between w-100 d-lg-none'>
+              <div className='d-flex justify-content-between w-100 d-lg-none align-items-center p-mobile'>
                 <Link className='navbar-brand' href='/'>
                   <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={200} />
                 </Link>
                 <div className='d-flex align-items-center lh-1 gap-2'>
                   <div className='d-flex align-items-center gap-3'>
-                    <Link className='cursor-pointer' href='/login'>Sign In</Link>
-                    <button type='button' className='btn btn-outline-dark btn-radius btn-padding'>Upgrade</button>
-                    <Link className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</Link>
+                    <Link className='cursor-pointer m-btn' href='/login'>Sign In</Link>
+                    <button type='button' className='btn btn-outline-dark btn-radius btn-padding display-lg-screen'>Upgrade</button>
+                    <Link className='btn btn-dark btn-radius display-lg-screen' type='submit' href='/register'>Start Selling</Link>
+                    <Link className='d-lg-none d-md-none d-sm-none m-btn1' type='submit' href='/register'>Signup</Link>
                   </div>
-                  <button className='navbar-toggler collapsed' type='button' data-bs-toggle='offcanvas' data-bs-target='#navbar-default' aria-controls='navbar-default' aria-label='Toggle navigation'>
+                  <button className='navbar-toggler collapsed display-lg-screen' type='button' data-bs-toggle='offcanvas' data-bs-target='#navbar-default' aria-controls='navbar-default' aria-label='Toggle navigation'>
                     <svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='currentColor' className='bi bi-text-indent-left text-dark' viewBox='0 0 16 16'>
                       <path d='M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm.646 2.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L4.293 8 2.646 6.354a.5.5 0 0 1 0-.708zM7 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm-5 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z'></path>
                     </svg>
@@ -91,7 +92,7 @@ export function PublicHeader() {
             </div>
           </div>
         </div>
-        <div className='d-flex justify-content-between align-items-center'>
+        <div className='d-sm-flex justify-content-between align-items-center display-lg-screen'>
           <nav className='navbar navbar-expand-lg navbar-light navbar-default py-3' aria-label='Offcanvas navbar large'>
             <div className='offcanvas offcanvas-start' tabIndex={-1} id='navbar-default' aria-labelledby='navbar-defaultLabel'>
               <div className='offcanvas-header pb-1'>
