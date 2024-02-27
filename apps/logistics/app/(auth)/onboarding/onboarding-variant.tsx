@@ -1,41 +1,57 @@
+/* eslint-disable react/no-unescaped-entities */
 'use client';
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import validationSchema from '../../../validations/onboardingValidation';
-import { useState } from 'react';
+import step1validation from '../../../validations/step1validation';
+import step2validation from '../../../validations/step2validation';
+import { useState, useEffect } from 'react';
+import BusinessInfo from '../../app/onboarding/business-info';
+import PersonalInfo from '../../app/onboarding/freight-info';
 
 export default function RegisterControl() {
-  const categories = ["Chemicals", "Metal & Alloys", "Rubber", "Plastics", "Fabric & Textile", "Agriculture"]
-  const markets = ["North America", "South America", "Western Europe", "Eastern Europe", "Asia", "Southeast Asia", "Pacific Asia", "Middle East", "Africa"]
+  const [isMobile, setIsMobile] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [step, setStep] = useState(1);
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [initialValues, setInitialValues] = useState({
-    business_type: '',
-    description: '',
-    name: '',
-    categories: [],
-    markets: [],
+    // Registration Information
+    business_name: '',
+    address_line: '',
+    state: '',
+    city: '',
+    zipcode: '',
+    reg_certificate: '',
+    reg_number: '',
+    // Additional Business Information
+    business_email: 'aa@aa.com',
+    business_phone: '',
+    company_website: '',
+    company_description: '',
+    company_logo: '',
+    // Freight Information
+  
   })
 
-  const handleSelectCategories = (categoryName:any) =>{
-    const isCategorySelected = selectedCategories.includes(categoryName)
-    if(isCategorySelected){
-       const updatedCategories = selectedCategories.filter((category:any) => category != categoryName)
-       setSelectedCategories(updatedCategories);
-    } else {
-       setSelectedCategories([...selectedCategories, categoryName]);
-    }
-   }
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 600); // Adjust the threshold based on your design
+    };
 
-  const handleSelectMarkets = (marketName:any) =>{
-    const isMarketSelected = selectedMarkets.includes(marketName)
-    if(isMarketSelected){
-        const updatedMarkets = selectedMarkets.filter((market:any) => market != marketName)
-        setSelectedMarkets(updatedMarkets);
-    } else {
-      setSelectedMarkets([...selectedMarkets, marketName]);
-    }
-   }
+    // Initial check on component mount
+    handleResize();
+
+    // Listen for window resize events
+    window.addEventListener('resize', handleResize);
+
+    // Clean up the event listener when the component unmounts
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  // console.log("isMobile", isMobile);
+  
 
 
   return (
@@ -47,9 +63,30 @@ export default function RegisterControl() {
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
           style={{ margin: '20px 20px' }}
         >
+          { step > 1 && <div
+                onClick={()=> {
+                  setStep(step-1)
+                  console.log("cliked");
+                  
+                }}
+                className="d-sm-none align-items-center mt-3 cursor-pointer"
+            >
+                <i
+                  onClick={()=> setStep(step-1)}
+                  className="fa fa-angle-left back-arrow"
+                  style={{ fontSize: '25px', marginRight: '5px' }}
+                  aria-hidden="true"
+                    ></i>
+                  {/* <h5 className="back-button m-0">Back</h5> */}
+          </div> }
           <div className="col-lg-12 mx-auto bac pad-container">
-            <div className="mb-10 mt-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
-              <h2 className="fs-1 header-main-2">Buyer Onboarding</h2>
+            <div className="mb-4 mb-sm-10 mt-2 mt-sm-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
+              <h2 className="fs-1 header-main-2">Logistics Onboarding</h2>
+            </div>
+            <h5 className='step-label d-sm-none'>Step {step} of 2</h5>
+            <div className='stepper-container d-sm-none'>
+                <div className={`stepper-grey ${step >=1 && "stepper-active"}`}></div>
+                <div className={`stepper-grey ${step >=2 && "stepper-active"}`}></div>
             </div>
             <div
               className="row col-12 col-md-10 col-xl-6 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -58,10 +95,16 @@ export default function RegisterControl() {
               <Formik
                 initialValues={initialValues}
                 enableReinitialize
-                validationSchema={validationSchema}
+                validationSchema={
+                  !isMobile ? validationSchema : step === 1 ? step1validation :step2validation
+                }
                 onSubmit={(values, { setSubmitting }) => {
                   console.log('values', values);
-                  toast.success("Profile Created Successfully!")
+                  if(isMobile){
+                    step < 2 && setStep(step+1)
+                    window.scrollTo(20,20) 
+                  }
+                  ((step === 2 && isMobile) || !isMobile)  && toast.success("Profile Created Successfully!")
                 } }
               >
                 {({
@@ -69,117 +112,26 @@ export default function RegisterControl() {
                   /* and other goodies */
                 }) => (
                   <form onSubmit={handleSubmit}>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Business Name</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        className="form-control custom-input"
-                        name="name"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.name} />
-                      {errors.name && touched.name && errors.name && (
-                        <p className="text-danger">{errors?.name}</p>
-                      )}
+                    <div className='display-lg-screen'>
+                      <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                      <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
                     </div>
-
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Business Description</span>
-                        {/* <span className="form-label-required">*</span> */}
-                      </label>
-                      <input
-                        type="text"
-                        id="description"
-                        className="form-control custom-input"
-                        // placeholder="email@example.com"
-                        name="description"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.description} />
-                      {errors.description && touched.description && errors.description && (
-                        <p className="text-danger">{errors?.description}</p>
-                      )}
-                    </div>
-
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Business Type</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <select
-                        className="form-control"
-                        name="business_type"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.business_type}
-                      >
-                        <option value="">Select</option>
-                        <option value="C2">Type 1</option>
-                        <option value="C3">Type 2</option>
-                      </select>
-                      {errors.business_type && touched.business_type && errors.business_type && (
-                        <p className="text-danger">{errors?.business_type}</p>
-                      )}
-                    </div>
-
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">
-                          Categories of Interest
-                        </span>
-                        {/* <span className="form-label-required">*</span> */}
-                      </label>
-                      <div className="d-flex flex-wrap justify-content-start">
-                        {categories?.map((category: any, index: any) => {
-                          return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedCategories.includes(category) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
-                              e.preventDefault();
-                              handleSelectCategories(category);
-                              setFieldValue("categories", [...values.categories, category]);
-                            } }>{category}</button>;
-                        })}
+                    { isMobile && <div className='d-sm-none'>
+                      { step === 1 && <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                      { step === 2 && <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                    </div> }
+                    <div className="d-sm-none gap-2 w-100">
+                        <button
+                          type="submit"
+                          className="btn-custom mb-10 mt-6 w-100"
+                        >
+                          { step !== 2 ? 'Continue' : 'Agree & Submit'}
+                        </button>
                       </div>
-                      {errors.categories &&
-                        touched.categories &&
-                        errors.categories && (
-                          <p className="text-danger">
-                            {errors?.categories}
-                          </p>
-                        )}
-                    </div>
-
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">
-                          Main Market
-                        </span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="d-flex flex-wrap justify-content-start">
-                        {markets?.map((market: any, index: any) => {
-                          return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedMarkets.includes(market) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
-                              e.preventDefault();
-                              handleSelectMarkets(market);
-                              setFieldValue("markets", [...values.markets, market]);
-                            } }>{market}</button>;
-                        })}
-                      </div>
-                      {errors.markets &&
-                        touched.markets &&
-                        errors.markets && (
-                          <p className="text-danger">
-                            {errors?.markets}
-                          </p>
-                        )}
-                    </div>
-                    <div className="d-grid gap-2">
+                    <div className="d-sm-grid gap-2 display-lg-screen">
                       <button
                         type="submit"
-                        disabled={!(isValid && dirty)}
+                        // disabled={!(isValid && dirty)}
                         className="btn-custom mb-10 mt-6"
                       >
                         Submit

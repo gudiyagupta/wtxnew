@@ -135,6 +135,31 @@
     line-height: 48px;
 }
 
+.info-title{
+    color: #000000;
+    font-size: 18px !important;
+    font-weight: 600;
+    line-height: 28px;
+    margin-bottom: 10px;
+}
+
+.title-disclaimer{
+    color: #616161;
+    font-size: 12px !important;
+    font-weight: 400;
+    line-height: 16px;
+    margin-bottom: 10px;
+}
+
+
+.title-disclaimer1{
+    color: #616161;
+    font-size: 12px !important;
+    font-weight: 400;
+    line-height: 16px;
+    margin: 0px !important; 
+}
+
 .header-main-1{
     color: #000000;
     font-size: 14px !important;
@@ -162,6 +187,25 @@
     cursor: pointer;
 }
 
+.upload-text{
+    color: #1A96F0 !important;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    cursor: pointer;
+    margin-left: 7px;
+}
+
+.upload-text1{
+    color: #1A96F0 !important;
+    font-size: 12px;
+    margin-top: 5px;
+    font-weight: 500;
+    line-height: 16px;
+    cursor: pointer;
+}
+
 .checkbox-label {
     margin-top: 5px;
     color: #000000;
@@ -183,8 +227,8 @@
 }
 
 .custom-check .form-check-input:checked{
-    color: #1A96F0 !important;
-    background-color: #1A96F0 !important;
+    /* color: #1A96F0 !important;
+    background-color: #1A96F0 !important; */
 }
 
 .custom-pinput .PhoneInputInput{
@@ -204,8 +248,6 @@
         border: 1px solid #9E9E9E
       }
 }
-
-
 
 
 /* Onboarding Css */
@@ -241,9 +283,12 @@
 }
 
 .chip-btn-selected{
-    border: 1px solid #6a6767;
-    background-color: #6a6767;
-    color: white;
+    border: 1px solid #E0E0E0;
+    background-color: #ECF7FF;
+    color: black;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 8px 10px !important;
 }
 
 .success-tick{
@@ -268,9 +313,86 @@
     form{
         padding: 0px !important;
     }
-
-    .otp-input-box input{
-        height: 30px !important;
-        width: 30px !important;
+    .display-lg-screen{
+        display: none !important;
     }
-  } 
+    .p-mobile{
+        padding: 10px 0px !important;
+    }
+    .m-btn{
+        background-color: #26404b;
+        color: white;
+        padding: 4px 10px;
+        font-size: 12px;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        &:hover {
+            color: white !important;
+        }
+    }
+    .m-btn1{
+        color: #26404b !important;
+        background-color: white !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        border: 1px solid #26404b;
+        &:hover {
+            color: #26404b !important;
+        }
+    }
+    .stepper-container{
+        display: flex;
+    }
+    .stepper-grey{
+        width: 32%;
+        margin-right: 5px;
+        height: 8px;
+        border-radius: 11px;
+        background-color: #E0E0E0;
+    }
+
+    .stepper-active{
+        background-color: #00D07F;
+    }
+  }
+  
+.form-check-input:focus {
+    border: none !important;
+}
+
+
+
+.step-label{
+    color: #000000;
+    font-size: 12px !important;
+    font-weight: 500;
+    line-height: 16px;
+}
+
+.freight-check-label{
+    color: #000000;
+    font-size: 14px !important;
+    font-weight: 600;
+    line-height: 20px;
+    margin-left: 5px;
+    margin-top: 5px;
+}
+
+.freight-check-label1{
+    color: #000000;
+    font-size: 14px !important;
+    font-weight: 400;
+    line-height: 20px;
+    margin-left: 5px;
+    margin-top: 3px;
+}
+
+.freight-check input {
+    height: 20px;
+    width: 20px;
+    border-radius: 3px;
+}
+
+
