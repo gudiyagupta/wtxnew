@@ -84,7 +84,7 @@ export default function RegisterControl() {
                       value={values.country}
                       required
                     >
-                      <option value="USA">United States of America</option>
+                      <option value="">Select</option>
                       <option value="C2">Country 2</option>
                       <option value="C3">Country 3</option>
                     </select>
@@ -220,7 +220,7 @@ export default function RegisterControl() {
                           !(
                             values?.mobileNumber?.length >= 8 &&
                             values?.mobileNumber?.length <= 13
-                          )
+                          ) || values.isMobileVerified
                         }
                         onClick={(e) => {
                           e.preventDefault();
@@ -233,7 +233,7 @@ export default function RegisterControl() {
                         // }}
                         className="btn-custom-verify mb-4 mt-7"
                       >
-                        Verify
+                       {values.isMobileVerified ? "Verified" : "Verify"} 
                       </button>
                     </div>
                   </div>
@@ -282,6 +282,7 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       className="btn-custom1 mb-lg-10 mt-4"
+                      onClick={(e) => e.preventDefault()}
                     >
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
@@ -291,6 +292,7 @@ export default function RegisterControl() {
                     </button>
                     <button
                       // disabled={loading}
+                      onClick={(e) => e.preventDefault()}
                       className="btn-custom1 mb-10 mt-4"
                     >
                       <img
