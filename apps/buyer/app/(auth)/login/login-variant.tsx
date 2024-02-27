@@ -132,6 +132,7 @@ export default function RegisterControl() {
                   <div className="d-lg-flex gap-2">
                     <button
                       // disabled={loading}
+                      onClick={(e) => e.preventDefault()}
                       className="btn-custom1 mb-2 mt-4"
                     >
                       <img
@@ -142,6 +143,7 @@ export default function RegisterControl() {
                     </button>
                     <button
                       // disabled={loading}
+                      onClick={(e) => e.preventDefault()}
                       className="btn-custom1 mb-2 mt-4"
                     >
                       <img

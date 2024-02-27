@@ -1,6 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import RegisterControl from './register-control';
+import RegisterControl from './register-variant';
 
 export const metadata: Metadata = {
     title: `Create Account - ${PAGE_TITLE}`,
