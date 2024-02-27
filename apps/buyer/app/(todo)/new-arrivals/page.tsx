@@ -93,7 +93,7 @@ interface NewArrivalProductsProps {
   limit?: number
 }
 
-export default async function NewArrivalProducts(props: NewArrivalProductsProps)  {
+export default async function NewArrivalProducts(props: any)  {
   const listTopRankings = await getData()
   
   return (

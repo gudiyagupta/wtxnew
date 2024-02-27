@@ -93,7 +93,7 @@ interface SavingspotLightProductsProps {
   limit?: number
 }
 
-export default async function SavingspotLightProducts(props: SavingspotLightProductsProps)  {
+export default async function SavingspotLightProducts(props: any)  {
   
     const listTopRankings = await getData()
 

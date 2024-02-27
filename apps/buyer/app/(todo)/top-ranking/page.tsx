@@ -96,7 +96,7 @@ interface TopRankingProps {
   limit?:number
 }
 
-export default async function TopRanking(props: TopRankingProps) {
+export default async function TopRanking(props: any) {
     
   const listTopRankings = await getData()
 

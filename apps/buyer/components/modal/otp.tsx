@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
+"use client";
 import React, { useState, useEffect } from 'react';
-import OTPInput from "otp-input-react"
+import OtpInput from 'react-otp-input';
 
 interface IProps {
     backButton: any
@@ -11,14 +12,23 @@ interface IProps {
 
 const OtpPage = ({ backButton, successHandler, title } : IProps) => {
     const [otp, setOtp] = useState("");
+    const [show, setShow] = useState(false);
     const [error, setError] = useState(false);
     const [timer, setTimer] = useState(30);
     const [isTimerActive, setIsTimerActive] = useState(false);
 
     const submitOtp = () => {
+      // console.log("otp", otp);
+      
         setError(true);
         successHandler()
     }
+
+    useEffect(() => {
+      if(global?.window && !show){
+        // setShow(true)
+      }
+    },[])
   
     useEffect(() => {
         let interval:any;
@@ -78,7 +88,7 @@ const OtpPage = ({ backButton, successHandler, title } : IProps) => {
             <h2 className="text-center fs-1 header-main">{title}</h2>
             <h3 className="text-center header-main-1 mt-6">Please enter the 6 digit OTP sent to your email ID</h3>
             <div className='d-flex align-items-center justify-content-center mt-10 mb-3 flex-column'>
-                <OTPInput
+                {/* { show && <OTPInput
                     value={otp}
                     onChange={handleChange}
                     autoFocus
@@ -96,8 +106,29 @@ const OtpPage = ({ backButton, successHandler, title } : IProps) => {
                         width: "100%",
                         maxWidth: 360,
                     }}
-                />
-                <div>
+                /> } */}
+                <div className='otp-input-box'> 
+                 <OtpInput
+                    numInputs={6}
+                    shouldAutoFocus
+                    value={otp}
+                    onChange={handleChange}
+                    renderSeparator={<span>{" "}</span>}
+                    renderInput={(props) => <input {...props} />}
+                    inputStyle={{
+                      padding: 10,
+                      width: 48,
+                      height: 48,
+                      border: "none",
+                      borderBottom: "2px solid #9E9E9E"
+                  }}
+                  containerStyle={{
+                      justifyContent: "space-around",
+                      width: "100%",
+                      marginRight: "50px",
+                      maxWidth: 360,
+                  }}
+                  />
             {(otp.length < 6 )&& error && (
                         <p className="text-danger mt-5 mb-0 pb-0">
                           {"Please enter your 6 digit OTP"}

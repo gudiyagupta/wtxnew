@@ -206,6 +206,8 @@
 }
 
 
+
+
 /* Onboarding Css */
 
 .onboarding_container {
@@ -265,5 +267,10 @@
     
     form{
         padding: 0px !important;
+    }
+
+    .otp-input-box input{
+        height: 30px !important;
+        width: 30px !important;
     }
   } 
