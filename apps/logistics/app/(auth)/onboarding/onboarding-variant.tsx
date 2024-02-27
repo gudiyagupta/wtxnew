@@ -1,0 +1,198 @@
+'use client';
+import { Toaster, toast } from 'react-hot-toast';
+import { Formik } from 'formik';
+import validationSchema from '../../../validations/onboardingValidation';
+import { useState } from 'react';
+
+export default function RegisterControl() {
+  const categories = ["Chemicals", "Metal & Alloys", "Rubber", "Plastics", "Fabric & Textile", "Agriculture"]
+  const markets = ["North America", "South America", "Western Europe", "Eastern Europe", "Asia", "Southeast Asia", "Pacific Asia", "Middle East", "Africa"]
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
+  const [initialValues, setInitialValues] = useState({
+    business_type: '',
+    description: '',
+    name: '',
+    categories: [],
+    markets: [],
+  })
+
+  const handleSelectCategories = (categoryName:any) =>{
+    const isCategorySelected = selectedCategories.includes(categoryName)
+    if(isCategorySelected){
+       const updatedCategories = selectedCategories.filter((category:any) => category != categoryName)
+       setSelectedCategories(updatedCategories);
+    } else {
+       setSelectedCategories([...selectedCategories, categoryName]);
+    }
+   }
+
+  const handleSelectMarkets = (marketName:any) =>{
+    const isMarketSelected = selectedMarkets.includes(marketName)
+    if(isMarketSelected){
+        const updatedMarkets = selectedMarkets.filter((market:any) => market != marketName)
+        setSelectedMarkets(updatedMarkets);
+    } else {
+      setSelectedMarkets([...selectedMarkets, marketName]);
+    }
+   }
+
+
+  return (
+    <>
+      <div
+        className="col-12 col-md-12 col-xl-12 onboarding_container p-4"
+      >
+        <div
+          className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
+          style={{ margin: '20px 20px' }}
+        >
+          <div className="col-lg-12 mx-auto bac pad-container">
+            <div className="mb-10 mt-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
+              <h2 className="fs-1 header-main-2">Buyer Onboarding</h2>
+            </div>
+            <div
+              className="row col-12 col-md-10 col-xl-6 z-index-100 d-flex align-items-center justify-content-center rounded"
+              style={{ margin: '20px auto' }}
+            >
+              <Formik
+                initialValues={initialValues}
+                enableReinitialize
+                validationSchema={validationSchema}
+                onSubmit={(values, { setSubmitting }) => {
+                  console.log('values', values);
+                  toast.success("Profile Created Successfully!")
+                } }
+              >
+                {({
+                  values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting, setFieldValue, isValid, dirty
+                  /* and other goodies */
+                }) => (
+                  <form onSubmit={handleSubmit}>
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">Business Name</span>
+                        <span className="form-label-required">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="name"
+                        className="form-control custom-input"
+                        name="name"
+                        onChange={handleChange}
+                        // onBlur={handleBlur}
+                        value={values.name} />
+                      {errors.name && touched.name && errors.name && (
+                        <p className="text-danger">{errors?.name}</p>
+                      )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Business Description</span>
+                        {/* <span className="form-label-required">*</span> */}
+                      </label>
+                      <input
+                        type="text"
+                        id="description"
+                        className="form-control custom-input"
+                        // placeholder="email@example.com"
+                        name="description"
+                        onChange={handleChange}
+                        // onBlur={handleBlur}
+                        value={values.description} />
+                      {errors.description && touched.description && errors.description && (
+                        <p className="text-danger">{errors?.description}</p>
+                      )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Business Type</span>
+                        <span className="form-label-required">*</span>
+                      </label>
+                      <select
+                        className="form-control"
+                        name="business_type"
+                        onChange={handleChange}
+                        // onBlur={handleBlur}
+                        value={values.business_type}
+                      >
+                        <option value="">Select</option>
+                        <option value="C2">Type 1</option>
+                        <option value="C3">Type 2</option>
+                      </select>
+                      {errors.business_type && touched.business_type && errors.business_type && (
+                        <p className="text-danger">{errors?.business_type}</p>
+                      )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">
+                          Categories of Interest
+                        </span>
+                        {/* <span className="form-label-required">*</span> */}
+                      </label>
+                      <div className="d-flex flex-wrap justify-content-start">
+                        {categories?.map((category: any, index: any) => {
+                          return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedCategories.includes(category) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
+                              e.preventDefault();
+                              handleSelectCategories(category);
+                              setFieldValue("categories", [...values.categories, category]);
+                            } }>{category}</button>;
+                        })}
+                      </div>
+                      {errors.categories &&
+                        touched.categories &&
+                        errors.categories && (
+                          <p className="text-danger">
+                            {errors?.categories}
+                          </p>
+                        )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">
+                          Main Market
+                        </span>
+                        <span className="form-label-required">*</span>
+                      </label>
+                      <div className="d-flex flex-wrap justify-content-start">
+                        {markets?.map((market: any, index: any) => {
+                          return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedMarkets.includes(market) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
+                              e.preventDefault();
+                              handleSelectMarkets(market);
+                              setFieldValue("markets", [...values.markets, market]);
+                            } }>{market}</button>;
+                        })}
+                      </div>
+                      {errors.markets &&
+                        touched.markets &&
+                        errors.markets && (
+                          <p className="text-danger">
+                            {errors?.markets}
+                          </p>
+                        )}
+                    </div>
+                    <div className="d-grid gap-2">
+                      <button
+                        type="submit"
+                        disabled={!(isValid && dirty)}
+                        className="btn-custom mb-10 mt-6"
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </Formik>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Toaster />
+    </>
+  );
+}

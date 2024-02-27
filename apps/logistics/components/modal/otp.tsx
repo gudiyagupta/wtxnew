@@ -1,0 +1,157 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
+"use client";
+import React, { useState, useEffect } from 'react';
+import OtpInput from 'react-otp-input';
+
+interface IProps {
+    backButton: any
+    successHandler: any
+    title: any
+  }
+  
+
+const OtpPage = ({ backButton, successHandler, title } : IProps) => {
+    const [otp, setOtp] = useState("");
+    const [show, setShow] = useState(false);
+    const [error, setError] = useState(false);
+    const [timer, setTimer] = useState(30);
+    const [isTimerActive, setIsTimerActive] = useState(false);
+
+    const submitOtp = () => {
+      // console.log("otp", otp);
+      
+        setError(true);
+        successHandler()
+    }
+
+    useEffect(() => {
+      if(global?.window && !show){
+        // setShow(true)
+      }
+    },[])
+  
+    useEffect(() => {
+        let interval:any;
+
+    if (isTimerActive && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prevTimer:number) => {
+            if(prevTimer === 1){
+                setIsTimerActive(false);
+                return 0;
+            }
+            else
+            return prevTimer - 1
+        })
+      }, 1000);
+    } else {
+      setIsTimerActive(false);
+      setTimer(30);
+    }
+
+    return () => clearInterval(interval);
+      }, [isTimerActive]);
+      const generateOTP = () => {
+        // Logic to generate a new OTP
+        const newOTP = Math.floor(1000 + Math.random() * 9000);
+        // setOtp(newOTP.toString());
+        startTimer();
+      };
+    
+      const startTimer = () => {
+        setIsTimerActive(true);
+        setTimer(30);
+      };
+    
+      const handleResend = () => {
+        generateOTP();
+      };
+
+    const handleChange = (event:any) => {
+    // id should be equal to state name inorder to index correctly
+    setOtp(event);
+    };
+    return (
+        <div className="col-lg-11 mx-auto bac position-relative">
+        <div
+            className="d-flex align-items-center mt-3 cursor-pointer"
+            onClick={backButton}
+        >
+            <i
+            className="fa fa-angle-left back-arrow"
+            style={{ fontSize: '25px', marginRight: '5px' }}
+            aria-hidden="true"
+            ></i>
+            <h5 className="back-button m-0">Back</h5>
+        </div>
+        <div className="mb-4 mt-6">
+            <h2 className="text-center fs-1 header-main">{title}</h2>
+            <h3 className="text-center header-main-1 mt-6">Please enter the 6 digit OTP sent to your email ID</h3>
+            <div className='d-flex align-items-center justify-content-center mt-10 mb-3 flex-column'>
+                {/* { show && <OTPInput
+                    value={otp}
+                    onChange={handleChange}
+                    autoFocus
+                    OTPLength={6}
+                    otpType="number"
+                    disabled={false}
+                    inputClassName="otp-box"
+                    inputStyle={{
+                        padding: 10,
+                        width: 48,
+                        height: 48,
+                    }}
+                    containerStyle={{
+                        justifyContent: "space-around",
+                        width: "100%",
+                        maxWidth: 360,
+                    }}
+                /> } */}
+                <div className='otp-input-box'> 
+                 <OtpInput
+                    numInputs={6}
+                    shouldAutoFocus
+                    value={otp}
+                    onChange={handleChange}
+                    renderSeparator={<span>{" "}</span>}
+                    renderInput={(props) => <input {...props} />}
+                    inputStyle={{
+                      padding: 10,
+                      width: 48,
+                      height: 48,
+                      border: "none",
+                      borderBottom: "2px solid #9E9E9E"
+                  }}
+                  containerStyle={{
+                      justifyContent: "space-around",
+                      width: "100%",
+                      marginRight: "50px",
+                      maxWidth: 360,
+                  }}
+                  />
+            {(otp.length < 6 )&& error && (
+                        <p className="text-danger mt-5 mb-0 pb-0">
+                          {"Please enter your 6 digit OTP"}
+                        </p>
+                      )}
+            </div>
+            </div>
+            <div className="d-grid gap-2">
+                <button
+                    type="submit"
+                    onClick={submitOtp}
+                    disabled={otp.length < 6}
+                    className="btn-custom mb-4 mt-6"
+                >
+                    Validate
+                </button>
+            </div>
+            <p className="checkbox-label text-center mb-5" onClick={!isTimerActive ? handleResend : () => {}}>
+                Resend OTP {isTimerActive && `(${timer}s)`}
+            </p>
+        </div>
+        </div>
+    );
+};
+
+export default OtpPage;
