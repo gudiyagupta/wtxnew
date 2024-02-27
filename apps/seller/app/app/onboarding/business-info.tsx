@@ -321,7 +321,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <input className="form-check-input" onChange={(e) => {
                 setFieldValue('gst_no', "True");
                 setFieldValue('gst_yes', "False")
-            }} type="radio" checked={values?.gst_no === "True"} name="gst" id="customRadio"  value="True" />
+            }} type="radio" checked={values?.gst_no === "True"} name="gst_no" id="customRadio"  value="True" />
             <label className="form-check-label" htmlFor="customRadio">No</label>
             </div>
         </div>

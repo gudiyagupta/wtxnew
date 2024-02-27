@@ -3,15 +3,18 @@
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import validationSchema from '../../../validations/onboardingValidation';
-import { useState } from 'react';
+import step1validation from '../../../validations/step1validation';
+import step2validation from '../../../validations/step2validation';
+import step3validation from '../../../validations/step3validation';
+import { useState, useEffect } from 'react';
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
 
 export default function RegisterControl() {
-  const categories = ["Chemicals", "Metal & Alloys", "Rubber", "Plastics", "Fabric & Textile", "Agriculture"]
-  const markets = ["North America", "South America", "Western Europe", "Eastern Europe", "Asia", "Southeast Asia", "Pacific Asia", "Middle East", "Africa"]
+  const [isMobile, setIsMobile] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [step, setStep] = useState(1);
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [initialValues, setInitialValues] = useState({
     // Business Information
@@ -54,28 +57,25 @@ export default function RegisterControl() {
     id_document_number: '',
   })
 
-  // console.log("aa", initialValues);
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 600); // Adjust the threshold based on your design
+    };
+
+    // Initial check on component mount
+    handleResize();
+
+    // Listen for window resize events
+    window.addEventListener('resize', handleResize);
+
+    // Clean up the event listener when the component unmounts
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  // console.log("isMobile", isMobile);
   
-
-  const handleSelectCategories = (categoryName:any) =>{
-    const isCategorySelected = selectedCategories.includes(categoryName)
-    if(isCategorySelected){
-       const updatedCategories = selectedCategories.filter((category:any) => category != categoryName)
-       setSelectedCategories(updatedCategories);
-    } else {
-       setSelectedCategories([...selectedCategories, categoryName]);
-    }
-   }
-
-  const handleSelectMarkets = (marketName:any) =>{
-    const isMarketSelected = selectedMarkets.includes(marketName)
-    if(isMarketSelected){
-        const updatedMarkets = selectedMarkets.filter((market:any) => market != marketName)
-        setSelectedMarkets(updatedMarkets);
-    } else {
-      setSelectedMarkets([...selectedMarkets, marketName]);
-    }
-   }
 
 
   return (
@@ -87,9 +87,31 @@ export default function RegisterControl() {
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
           style={{ margin: '20px 20px' }}
         >
+          { step > 1 && <div
+                onClick={()=> {
+                  setStep(step-1)
+                  console.log("cliked");
+                  
+                }}
+                className="d-sm-none align-items-center mt-3 cursor-pointer"
+            >
+                <i
+                  onClick={()=> setStep(step-1)}
+                  className="fa fa-angle-left back-arrow"
+                  style={{ fontSize: '25px', marginRight: '5px' }}
+                  aria-hidden="true"
+                    ></i>
+                  {/* <h5 className="back-button m-0">Back</h5> */}
+          </div> }
           <div className="col-lg-12 mx-auto bac pad-container">
-            <div className="mb-10 mt-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
+            <div className="mb-4 mb-sm-10 mt-2 mt-sm-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
               <h2 className="fs-1 header-main-2">Seller Onboarding</h2>
+            </div>
+            <h5 className='step-label d-sm-none'>Step {step} of 3</h5>
+            <div className='stepper-container d-sm-none'>
+                <div className={`stepper-grey ${step >=1 && "stepper-active"}`}></div>
+                <div className={`stepper-grey ${step >=2 && "stepper-active"}`}></div>
+                <div className={`stepper-grey ${step >=3 && "stepper-active"}`}></div>
             </div>
             <div
               className="row col-12 col-md-10 col-xl-6 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -98,10 +120,16 @@ export default function RegisterControl() {
               <Formik
                 initialValues={initialValues}
                 enableReinitialize
-                validationSchema={validationSchema}
+                validationSchema={
+                  !isMobile ? validationSchema : step === 1 ? step1validation : step === 2 ? step2validation : step3validation 
+                }
                 onSubmit={(values, { setSubmitting }) => {
                   console.log('values', values);
-                  toast.success("Profile Created Successfully!")
+                  if(isMobile){
+                    step < 3 && setStep(step+1)
+                    window.scrollTo(20,20) 
+                  }
+                  ((step === 3 && isMobile) || !isMobile)  && toast.success("Profile Created Successfully!")
                 } }
               >
                 {({
@@ -109,10 +137,31 @@ export default function RegisterControl() {
                   /* and other goodies */
                 }) => (
                   <form onSubmit={handleSubmit}>
-                    <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
-                    <AdditionalBusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
-                    <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
-                    <div className="d-grid gap-2">
+                    <div className='display-lg-screen'>
+                      <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                      <AdditionalBusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                      <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                    </div>
+                    { isMobile && <div className='d-sm-none'>
+                      { step === 1 && <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                      { step === 2 && <AdditionalBusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                      { step === 3 && <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                    </div> }
+                    <div className="d-sm-none gap-2 w-100">
+                        <button
+                          type="submit"
+                          // onClick={(e) => {
+                          //   // e.preventDefault();
+                          //   step < 3 && setStep(step+1)
+                          //   window.scrollTo(20,20)
+                          // } }
+                          // disabled={!(isValid && dirty)}
+                          className="btn-custom mb-10 mt-6 w-100"
+                        >
+                          { step !== 3 ? 'Continue' : 'Agree & Submit'}
+                        </button>
+                      </div>
+                    <div className="d-sm-grid gap-2 display-lg-screen">
                       <button
                         type="submit"
                         // disabled={!(isValid && dirty)}
