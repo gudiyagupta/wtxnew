@@ -15,16 +15,16 @@ export default function RegisterControl() {
   const navigateToRegister = () => {
     switch(selected){
       case 'Buyer':
-        window.open(BUYER_URL, '_blank').focus();
+        window.location.href = BUYER_URL || ""
         break;
       case 'Seller':
-        window.open(SELLER_URL, '_blank').focus();
+        window.location.href = SELLER_URL || ""
         break;
       case 'PPD':
         router.push('/register')
         break;
       case 'Log':
-        window.open(LOGISTICS_URL, '_blank').focus();
+        window.location.href = LOGISTICS_URL || ""
         break;
       default:
         break;
