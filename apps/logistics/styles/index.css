@@ -146,6 +146,10 @@
     &:hover{
         border: 1px solid black;
     }
+
+    &:disabled{
+        background-color: #183b59a2 !important;
+    }
 }
 
 .header-main{
@@ -425,6 +429,7 @@
     justify-content: center;
     align-items: center;
     flex-direction: column;
+    cursor: pointer;
 }
 
 .img-reg{
@@ -442,5 +447,10 @@
     margin-top: 10px;
     width: 70%;
 }
+
+.reg-selected{
+    border: 1px solid #183B59;
+}
+
 
 
