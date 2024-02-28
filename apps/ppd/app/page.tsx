@@ -2,55 +2,85 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { BUYER_URL, SELLER_URL, LOGISTICS_URL } from '../constants/env';
 
 export default function RegisterControl() {
   const router = useRouter();
+  const [selected, setSelected] = useState("");
+
+  console.log("aaa", process.env.NEXT_PUBLIC_BASE_URL_SELLER);
+  
+
+  const navigateToRegister = () => {
+    switch(selected){
+      case 'Buyer':
+        window.open(BUYER_URL, '_blank').focus();
+        break;
+      case 'Seller':
+        window.open(SELLER_URL, '_blank').focus();
+        break;
+      case 'PPD':
+        router.push('/register')
+        break;
+      case 'Log':
+        window.open(LOGISTICS_URL, '_blank').focus();
+        break;
+      default:
+        break;
+    }
+  }
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
       //   style={{ height: 'auto' }}
     >
       <div
-        className="row bg-white col-12 col-md-6 col-xl-6 z-index-100 d-flex align-items-center justify-content-center rounded"
+        className="row bg-white col-12 col-md-6 col-xl-8 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
               <h2 className="text-center fs-1 header-main">Sign Up </h2>
             </div>
-            <div className="d-lg-flex gap-2">
-                <button
-                  // disabled={loading}
-                  onClick={(e) => e.preventDefault()}
-                  className="btn-custom2 mb-2 mt-4"
-                >
-                  Sign Up as Buyer
-                </button>
-                <button
-                  // disabled={loading}
-                  onClick={(e) => e.preventDefault()}
-                  className="btn-custom2 mb-2 mt-4"
-                >
-                  Sign Up as Packers, Processors & Distributors
-                </button>
+            <div className="d-flex justify-content-center gap-2 mb-2">
+                <div className={`reg-container ${selected === "Buyer" && 'reg-selected'}`} onClick={() => {
+                  setSelected("Buyer")
+                }}>
+                  <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-0h5d1aa3zl2m.png" width="500" alt="" className="img-reg" />
+                  <p className='reg-title'>Buyer</p>
+                </div>
+                <div className={`reg-container ${selected === "Seller" && 'reg-selected'}`} onClick={() => {
+                  setSelected("Seller")
+                }}>
+                  <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zbewh2yk9zd.png" width="500" alt="" className="img-reg" />
+                  <p className='reg-title'>Seller</p>
+                </div>
             </div>
-            <div className="d-lg-flex gap-2 mb-10">
-                <button
-                  // disabled={loading}
-                  onClick={(e) => e.preventDefault()}
-                  className="btn-custom2 mb-2 mt-4"
-                >
-                  Sign Up as Seller
-                </button>
-                <button
-                  // disabled={loading}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    router.push('/register')
-                  }}
-                  className="btn-custom2 mb-2 mt-4"
-                >
-                  Sign Up as Logistics
+            <div className="d-flex justify-content-center gap-2 mb-5">
+            <div className={`reg-container ${selected === "PPD" && 'reg-selected'}`} onClick={() => {
+                  setSelected("PPD")
+                }}>
+                  <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-bsmq4yxhfbr.png" width="500" alt="" className="img-reg" />
+                  <p className='reg-title'>Packers, Processors & Distributors Signup</p>
+                </div>
+                <div className={`reg-container ${selected === "Log" && 'reg-selected'}`} onClick={() => {
+                  setSelected("Log")
+                }}>
+                  <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7v5jf0t8o2g.png" width="500" alt="" className="img-reg" />
+                  <p className='reg-title'>Logistics</p>
+                </div>
+            </div>
+            <div className='d-flex justify-content-center align-items-center mb-10'>
+              <button
+                    disabled={selected.length === 0}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      navigateToRegister()
+                    }}
+                    className="btn-custom2 mb-2 mt-4"
+                  >
+                  Register
                 </button>
             </div>
           </div>
