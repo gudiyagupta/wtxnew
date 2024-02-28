@@ -1,3 +1,5 @@
+"use client";
+
 import { ClientHeader } from '@wtx/shared/ui';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
@@ -5,6 +7,8 @@ import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import Menu from '../components/menu/menu';
 import { Toaster } from 'react-hot-toast';
+import { Provider } from "react-redux";
+import store from "../store";
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -35,14 +39,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js" integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh" crossOrigin="anonymous"></script>
       </head>
       <body>
-        <Header />
-        <ClientHeader />
-        <Menu />
-        <main>
-          {children}
-        </main>
-        <Toaster />
-        <Footer />
+        <Provider store={store}>
+          <Header />
+          <ClientHeader />
+          <Menu />
+          <main>
+            {children}
+          </main>
+          <Toaster />
+          <Footer />
+        </Provider>
       </body>
     </html>
   );

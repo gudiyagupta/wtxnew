@@ -2,6 +2,7 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
+import { useDispatch, useSelector } from "react-redux";
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
 import { useState } from 'react';
@@ -9,6 +10,10 @@ import OtpPage from '../../../components/modal/otp';
 
 export default function RegisterControl() {
   const router = useRouter();
+  // const userState = useSelector((state:any) => state);
+
+  // console.log("state", userState);
+  
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
