@@ -1,0 +1,82 @@
+.banner_section {
+  position: relative;
+}
+.banner_section img {
+  width: 100%;
+  height: 800px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.banner_content {
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 3;
+}
+.search_bar {
+  position: relative;
+}
+.search_bar .form-control {
+  padding-right: 40px;
+  transition-duration: 0.3s;
+  border: none !important;
+}
+.search_bar .form-control:focus {
+  outline: none !important;
+  box-shadow: 0px 0px 0px 4px rgb(255 255 255/0.3) !important;
+}
+.search_bar .search_icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+.search_dropdown {
+  max-height: 150px;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: 0px 7px 25px rgb(0 0 0/0.3);
+  position: absolute;
+  width: 100%;
+  top: 100%;
+  left: 0;
+  margin-top: 5px;
+}
+.search_dropdown .item {
+  color: #000;
+  padding: 5px 10px;
+  transition-duration: 0.3s;
+  cursor: pointer;
+}
+.search_dropdown .item:hover {
+  background: rgb(0 0 0/0.1);
+}
+.search_dropdown::-webkit-scrollbar {
+  width: 5px;
+}
+.search_dropdown::-webkit-scrollbar-thumb {
+  background: #ddd;
+}
+.error{
+  margin-top: 5px;
+  font-size: 12px;
+  color: #dc3545;
+}
+@media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+  .banner_section img {
+    height: 375px;
+  }
+}
+@media only screen and (min-device-width: 320px) and (max-device-width: 480px) {
+  .banner_section img {
+    height: 375px;
+  }
+  .auth_button .btn {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+}

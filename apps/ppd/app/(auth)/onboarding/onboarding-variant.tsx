@@ -1,0 +1,150 @@
+/* eslint-disable react/no-unescaped-entities */
+'use client';
+import { Toaster, toast } from 'react-hot-toast';
+import { Formik } from 'formik';
+import validationSchema from '../../../validations/onboardingValidation';
+import step1validation from '../../../validations/step1validation';
+import step2validation from '../../../validations/step2validation';
+import { useState, useEffect } from 'react';
+import BusinessInfo from '../../app/onboarding/business-info';
+import PersonalInfo from '../../app/onboarding/freight-info';
+
+export default function RegisterControl() {
+  const [isMobile, setIsMobile] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [step, setStep] = useState(1);
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
+  const [initialValues, setInitialValues] = useState({
+    // Registration Information
+    business_name: '',
+    address_line: '',
+    state: '',
+    city: '',
+    zipcode: '',
+    reg_certificate: '',
+    reg_number: '',
+    // Additional Business Information
+    business_email: 'aa@aa.com',
+    business_phone: '',
+    company_website: '',
+    company_description: '',
+    company_logo: '',
+    // Freight Information
+  
+  })
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 600); // Adjust the threshold based on your design
+    };
+
+    // Initial check on component mount
+    handleResize();
+
+    // Listen for window resize events
+    window.addEventListener('resize', handleResize);
+
+    // Clean up the event listener when the component unmounts
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  // console.log("isMobile", isMobile);
+  
+
+
+  return (
+    <>
+      <div
+        className="col-12 col-md-12 col-xl-12 onboarding_container p-4"
+      >
+        <div
+          className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
+          style={{ margin: '20px 20px' }}
+        >
+          { step > 1 && <div
+                onClick={()=> {
+                  setStep(step-1)
+                  console.log("cliked");
+                  
+                }}
+                className="d-sm-none align-items-center mt-3 cursor-pointer"
+            >
+                <i
+                  onClick={()=> setStep(step-1)}
+                  className="fa fa-angle-left back-arrow"
+                  style={{ fontSize: '25px', marginRight: '5px' }}
+                  aria-hidden="true"
+                    ></i>
+                  {/* <h5 className="back-button m-0">Back</h5> */}
+          </div> }
+          <div className="col-lg-12 mx-auto bac pad-container">
+            <div className="mb-4 mb-sm-10 mt-2 mt-sm-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
+              <h2 className="fs-1 header-main-2">Logistics Onboarding</h2>
+            </div>
+            <h5 className='step-label d-sm-none'>Step {step} of 2</h5>
+            <div className='stepper-container d-sm-none'>
+                <div className={`stepper-grey ${step >=1 && "stepper-active"}`}></div>
+                <div className={`stepper-grey ${step >=2 && "stepper-active"}`}></div>
+            </div>
+            <div
+              className="row col-12 col-md-10 col-xl-6 z-index-100 d-flex align-items-center justify-content-center rounded"
+              style={{ margin: '20px auto' }}
+            >
+              <Formik
+                initialValues={initialValues}
+                enableReinitialize
+                validationSchema={
+                  !isMobile ? validationSchema : step === 1 ? step1validation :step2validation
+                }
+                onSubmit={(values, { setSubmitting }) => {
+                  console.log('values', values);
+                  if(isMobile){
+                    step < 2 && setStep(step+1)
+                    window.scrollTo(20,20) 
+                  }
+                  ((step === 2 && isMobile) || !isMobile)  && toast.success("Profile Created Successfully!")
+                } }
+              >
+                {({
+                  values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting, setFieldValue, isValid, dirty
+                  /* and other goodies */
+                }) => (
+                  <form onSubmit={handleSubmit}>
+                    <div className='display-lg-screen'>
+                      <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                      <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                    </div>
+                    { isMobile && <div className='d-sm-none'>
+                      { step === 1 && <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                      { step === 2 && <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                    </div> }
+                    <div className="d-sm-none gap-2 w-100">
+                        <button
+                          type="submit"
+                          className="btn-custom mb-10 mt-6 w-100"
+                        >
+                          { step !== 2 ? 'Continue' : 'Agree & Submit'}
+                        </button>
+                      </div>
+                    <div className="d-sm-grid gap-2 display-lg-screen">
+                      <button
+                        type="submit"
+                        // disabled={!(isValid && dirty)}
+                        className="btn-custom mb-10 mt-6"
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </Formik>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Toaster />
+    </>
+  );
+}
