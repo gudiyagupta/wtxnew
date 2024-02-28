@@ -1,0 +1,317 @@
+'use client';
+
+import { Formik } from 'formik';
+import { useRouter } from 'next/navigation';
+import PhoneInput from 'react-phone-number-input';
+import toast from 'react-hot-toast';
+import validationSchema from '../../../validations/registerValidation';
+import { useState } from 'react';
+import OtpPage from '../../../components/modal/otp';
+
+export default function RegisterControl() {
+  const router = useRouter();
+  const [showVerification, setShowVerification] = useState(false);
+  const [show, setShow] = useState({
+    old: false,
+    new: false
+})
+  const [initialValues, setInitialValues] = useState({
+    country: '',
+    email: '',
+    password: '',
+    confirm_password: '',
+    name: '',
+    tc: false,
+    isMobileVerified: false,
+    mobileNumber: '',
+  });
+
+  const backToSignup = () => {
+    setShowVerification(false);
+  };  
+
+  const successHandler = () => {
+    setShowVerification(false);
+    setInitialValues({ ...initialValues, isMobileVerified: true });
+  };
+
+  return (
+    <div
+      className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
+      //   style={{ height: 'auto' }}
+    >
+      <div
+        className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
+        style={{ margin: '40px 20px' }}
+      >
+        {!showVerification ? (
+          <div className="col-lg-11 mx-auto bac">
+            <div className="d-flex justify-content-center mb-4 mt-6">
+              <h2 className="text-center fs-1 header-main">Sign Up </h2>
+            </div>
+            <Formik
+              initialValues={initialValues}
+              enableReinitialize
+              validationSchema={validationSchema}
+              onSubmit={(values, { setSubmitting }) => {
+                console.log('values', values);
+                toast.success("User registered Successfully!")
+                // router.push('/onboarding');
+              }}
+            >
+              {({
+                values,
+                errors,
+                touched,
+                handleChange,
+                handleBlur,
+                handleSubmit,
+                isSubmitting,
+                setFieldValue,
+                isValid,
+                dirty,
+                /* and other goodies */
+              }) => (
+                <form onSubmit={handleSubmit}>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Country</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <select
+                      className="form-control"
+                      name="country"
+                      onChange={handleChange}
+                      // onBlur={handleBlur}
+                      value={values.country}
+                      required
+                    >
+                      <option value="">Select</option>
+                      <option value="C2">Country 2</option>
+                      <option value="C3">Country 3</option>
+                    </select>
+                    {errors.country && touched.country && errors.country && (
+                      <p className="text-danger">{errors?.country}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Email Address</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      className="form-control custom-input"
+                      name="email"
+                      //   disabled={user?.email ? true : false}
+                      onChange={handleChange}
+                      // onBlur={handleBlur}
+                      value={values.email}
+                    />
+                    {errors.email && touched.email && errors.email && (
+                      <p className="text-danger">{errors?.email}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Login Password</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <div className="input-group flex-nowrap">
+                        <input
+                            type={`${!show?.new ? 'password' : 'text'}`}
+                            id="password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.password}
+                        />
+                        <span onClick={(e) => {
+                            e.preventDefault()
+                            setShow({...show, new:!show.new})
+                            }} className="input-group-text cursor-pointer" id="addon-wrapping">
+                        <i className={`feather-icon icon-${!show?.new ? 'eye' : 'eye-off'} me-2`}></i>
+                        </span>
+                     </div>
+                    {errors.password && touched.password && errors.password && (
+                      <p className="text-danger">{errors?.password}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">
+                        Confirm Password
+                      </span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <div className="input-group flex-nowrap">
+                        <input
+                            type={`${!show?.old ? 'password' : 'text'}`}
+                            id="confirm_password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="confirm_password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.confirm_password}
+                        />
+                        <span onClick={(e) => {
+                            e.preventDefault()
+                            setShow({...show, old:!show.old})
+                            }} className="input-group-text cursor-pointer" id="addon-wrapping">
+                        <i className={`feather-icon icon-${!show?.old ? 'eye' : 'eye-off'} me-2`}></i>
+                        </span>
+                     </div>
+                    {errors.confirm_password &&
+                      touched.confirm_password &&
+                      errors.confirm_password && (
+                        <p className="text-danger">
+                          {errors?.confirm_password}
+                        </p>
+                      )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Full Name</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      className="form-control custom-input"
+                      // placeholder="email@example.com"
+                      name="name"
+                      onChange={handleChange}
+                      // onBlur={handleBlur}
+                      value={values.name}
+                    />
+                    {errors.name && touched.name && errors.name && (
+                      <p className="text-danger">{errors?.name}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3 col-lg-12 d-flex custom-pinput">
+                    <div className="col-sm-10 col-md-10 col-lg-10">
+                      <label className="form-label">Phone number</label>
+                      <PhoneInput
+                        name="mobileNumber"
+                        placeholder="Enter phone number"
+                        value={values.mobileNumber}
+                        onChange={(e) => setFieldValue('mobileNumber', e)}
+                      />
+                      {errors.mobileNumber &&
+                        touched.mobileNumber &&
+                        errors.mobileNumber &&
+                        !(!isValid || !dirty) && (
+                          <p className="text-danger">{errors?.mobileNumber}</p>
+                        )}
+                      {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
+                      <p className="text-danger">Mobile Number not verified!</p>
+                    )} */}
+                    </div>
+                    <div className="col-sm-2 col-md-2 col-lg-2">
+                      <button
+                        disabled={
+                          !(
+                            values?.mobileNumber?.length >= 8 &&
+                            values?.mobileNumber?.length <= 13
+                          ) || values.isMobileVerified
+                        }
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setShowVerification(true);
+                          setInitialValues(values);
+                        }}
+                        // onClick={(e) => {
+                        //   e.preventDefault()
+                        //   router.push('/onboarding')
+                        // }}
+                        className="btn-custom-verify mb-4 mt-7"
+                      >
+                       {values.isMobileVerified ? "Verified" : "Verify"} 
+                      </button>
+                    </div>
+                  </div>
+                  <div className="form-check custom-check">
+                    <input
+                      className={`form-check-input ${
+                        errors.tc && touched.tc && errors.tc && 'error-border'
+                      }`}
+                      type="checkbox"
+                      id="flexCheckDefault"
+                      name="tc"
+                      checked={values.tc}
+                      onChange={handleChange}
+                      // onBlur={handleBlur}
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor="flexCheckDefault"
+                    >
+                      <p className="checkbox-label1">
+                        {' '}
+                        I Agree With{' '}
+                        <a href="#" className="checkbox-label">
+                          Terms & Services{' '}
+                        </a>
+                        and{' '}
+                        <a href="#" className="checkbox-label">
+                          Privacy Policy{' '}
+                        </a>{' '}
+                      </p>
+                    </label>
+                  </div>
+                  <div className="d-grid gap-2">
+                    <button
+                      type="submit"
+                      disabled={!(isValid && dirty)}
+                      className="btn-custom mb-4 mt-6"
+                    >
+                      Register
+                    </button>
+                  </div>
+                  <div className="d-flex align-items-center justify-content-center">
+                    <h2 className="fs-5 fw-normal">or</h2>
+                  </div>
+                  <div className="d-lg-flex gap-2">
+                    <button
+                      // disabled={loading}
+                      className="btn-custom1 mb-lg-10 mt-4"
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      <img
+                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
+                        alt="Google"
+                      />
+                      Sign Up with Google
+                    </button>
+                    <button
+                      // disabled={loading}
+                      onClick={(e) => e.preventDefault()}
+                      className="btn-custom1 mb-10 mt-4"
+                    >
+                      <img
+                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
+                        alt="Google"
+                      />
+                      Sign Up with Apple
+                    </button>
+                  </div>
+                </form>
+              )}
+            </Formik>
+          </div>
+        ) : (
+          <OtpPage title="Validate OTP" backButton={backToSignup} successHandler={successHandler} />
+        )}
+      </div>
+    </div>
+  );
+}
