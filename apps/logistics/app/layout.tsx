@@ -1,9 +1,7 @@
-import { ClientHeader } from '@wtx/shared/ui';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
-import Menu from '../components/menu/menu';
 import { Toaster } from 'react-hot-toast';
 
 import '@aws-amplify/ui-react/styles.css';
@@ -36,8 +34,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Header />
-        <ClientHeader />
-        <Menu />
         <main>
           {children}
         </main>
