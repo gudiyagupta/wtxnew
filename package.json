@@ -8,6 +8,7 @@
   "private": true,
   "dependencies": {
     "@algolia/autocomplete-js": "^1.12.1",
+    "@apollo/client": "^3.9.5",
     "@aws-amplify/ui-react": "^5.3.1",
     "@nx/next": "16.5.5",
     "@react-google-maps/api": "^2.19.2",

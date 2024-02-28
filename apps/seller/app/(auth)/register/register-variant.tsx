@@ -1,13 +1,17 @@
 'use client';
 
 import { Formik } from 'formik';
+import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
 import { useState } from 'react';
 import OtpPage from '../../../components/modal/otp';
+import { SIGNUP_USER } from '../../../graphql/mutation/auth';
+import toast from 'react-hot-toast';
 
 export default function RegisterControl() {
+  const [signupUser] = useMutation(SIGNUP_USER);
   const router = useRouter();
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
@@ -21,7 +25,7 @@ export default function RegisterControl() {
     confirm_password: '',
     name: '',
     tc: false,
-    isMobileVerified: false,
+    isMobileVerified: true,
     mobileNumber: '',
   });
 
@@ -34,6 +38,37 @@ console.log("ii", initialValues);
     setShowVerification(false);
     setInitialValues({ ...initialValues, isMobileVerified: true });
   };
+
+  const submitForm = async(values:any) => {
+  try{
+    const { name, email, password, country, mobileNumber } = values;
+    const body = {
+      fullName: name,
+      phoneNo: mobileNumber,
+      businessName: "abc",
+      email,
+      password,
+      country
+    }
+    const { data } = await signupUser({
+      variables: {
+        input: body,
+      },
+    });
+
+    if(!data?.sellerSignup?.success)
+    toast.error(data?.sellerSignup?.message)
+
+    else{
+      toast.success(data?.sellerSignup?.message);
+      router.push('/onboarding');
+    }
+  }catch(err:any){
+    console.log("data api error", err);
+    toast.error(err?.message)
+  }
+    
+  }
 
   return (
     <div
@@ -54,8 +89,9 @@ console.log("ii", initialValues);
               enableReinitialize
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
+                submitForm(values)
                 console.log('values', values);
-                router.push('/onboarding');
+                // router.push('/onboarding');
               }}
             >
               {({

@@ -2,20 +2,23 @@
 'use client';
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
+import { useMutation } from '@apollo/client';
+import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/onboardingValidation';
 import step1validation from '../../../validations/step1validation';
 import step2validation from '../../../validations/step2validation';
 import step3validation from '../../../validations/step3validation';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
 
 export default function RegisterControl() {
+  const [onBoardUser] = useMutation(ONBOARDING_USER);
   const [isMobile, setIsMobile] = useState(false);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const router = useRouter();
   const [step, setStep] = useState(1);
-  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [initialValues, setInitialValues] = useState({
     // Business Information
     farm_number: '123456',
@@ -74,7 +77,76 @@ export default function RegisterControl() {
     };
   }, []);
 
-  // console.log("isMobile", isMobile);
+  const submitForm = async(values:any) => {
+    try{
+    const { farm_number,full_name,representative_yes,email_address,id_document_number, business_type,industry_type,business_email,business_phone, company_website, company_description,additional_certificate, certificate_number, 
+      gst_yes, position, gst_number,company_logo, business_name,address_line,zipcode,reg_number,state, city, country } = values;
+      const body = {
+        usdaNumber: farm_number,
+        images: {
+          url: company_logo,
+          desc: "This is a image"
+        },
+        documents: {
+          url: company_logo,
+          desc: "This is a image"
+        },
+        registrationInformation:{
+          businessName: business_name,
+          country,
+          state,
+          city,
+          street: address_line,
+          zipcode: zipcode.toString(),
+          businessRegistrationNo:reg_number,
+        },
+        taxInformation: {
+          vatGstApplicable: gst_yes === "True" ? "YES" : "NO",
+          vatGstRegistrationNo: gst_number
+        },
+        additionalBusinessInformation:{
+          typeOfBusiness: business_type,
+          typeOfIndustry: industry_type,
+          businessEmailId: business_email,
+          businessPhone: business_phone.toString(),
+          companyWebsite: company_website,
+          aboutCompany: company_description,
+          additionalCertificate: additional_certificate,
+          certificateNo: certificate_number,
+        },
+        legalRepresentation: representative_yes === "True" ? "YES" : "NO",
+        representativeInformation: {
+          fullName: full_name,
+          position,
+          email: email_address,
+          identityDocumentNo: id_document_number,
+        },
+        aboutYouInformation:{
+          fullName: full_name,
+          position,
+          email: email_address,
+          identityDocumentNo: id_document_number,
+        },
+      }
+      const { data } = await onBoardUser({
+        variables: {
+          input: body,
+        },
+      });
+  
+      if(!data?.sellerOnboarding?.success)
+      toast.error(data?.sellerOnboarding?.message)
+  
+      else{
+        toast.success(data?.sellerOnboarding?.message);
+        // router.push('/dashboard');
+      }
+    }catch(err:any){
+      console.log("data api error", err);
+      toast.error(err?.message)
+    }
+      
+    }
   
 
 
@@ -120,16 +192,16 @@ export default function RegisterControl() {
               <Formik
                 initialValues={initialValues}
                 enableReinitialize
-                validationSchema={
-                  !isMobile ? validationSchema : step === 1 ? step1validation : step === 2 ? step2validation : step3validation 
-                }
+                // validationSchema={
+                //   !isMobile ? validationSchema : step === 1 ? step1validation : step === 2 ? step2validation : step3validation 
+                // }
                 onSubmit={(values, { setSubmitting }) => {
                   console.log('values', values);
                   if(isMobile){
                     step < 3 && setStep(step+1)
                     window.scrollTo(20,20) 
                   }
-                  ((step === 3 && isMobile) || !isMobile)  && toast.success("Profile Created Successfully!")
+                  ((step === 3 && isMobile) || !isMobile)  && submitForm(values)
                 } }
               >
                 {({
