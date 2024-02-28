@@ -7,10 +7,7 @@ import {
 
 import rootReducer from "./store/reducer";
 
-let composeEnhancers = compose;
-if (typeof window !== 'undefined') {
-  composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
-}
+const composeEnhancers = compose;
 
 // const composeEnhancers =
 //   (NODE_ENV === "development" ? typeof window !== 'undefined' && window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ : null) ||

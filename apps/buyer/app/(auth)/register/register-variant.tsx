@@ -10,9 +10,9 @@ import OtpPage from '../../../components/modal/otp';
 
 export default function RegisterControl() {
   const router = useRouter();
-  const userState = useSelector((state:any) => state);
+  // const userState = useSelector((state:any) => state);
 
-  console.log("state", userState);
+  // console.log("state", userState);
   
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
