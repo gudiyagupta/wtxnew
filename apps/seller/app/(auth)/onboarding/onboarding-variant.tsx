@@ -15,7 +15,8 @@ import AdditionalBusinessInfo from '../../app/onboarding/additional_business_inf
 import PersonalInfo from '../../app/onboarding/personal_info';
 
 export default function RegisterControl() {
-  const [onBoardUser, { loading}] = useMutation(ONBOARDING_USER);
+  const [onBoardUser] = useMutation(ONBOARDING_USER);
+  const [loading, setLoading] = useState(false)
   const [isMobile, setIsMobile] = useState(false);
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -79,6 +80,7 @@ export default function RegisterControl() {
 
   const submitForm = async(values:any) => {
     try{
+      setLoading(true);
     const { farm_number,full_name,representative_yes,email_address,id_document_number, business_type,industry_type,business_email,business_phone, company_website, company_description,additional_certificate, certificate_number, 
       gst_yes, position, reg_certificate,gst_certificate,id_document, awards_recognition,company_images_videos,additional_certificate_document, gst_number,company_logo, business_name,address_line,zipcode,reg_number,state, city, country } = values;
 
@@ -174,11 +176,14 @@ export default function RegisterControl() {
   
       else{
         toast.success(data?.sellerOnboarding?.message);
-        router.push('/login');
+        localStorage.setItem('accessToken', "temp-value")
+        router.push('/app/dashboard');
       }
+      setLoading(false);
     }catch(err:any){
       console.log("data api error", err);
       toast.error(err?.message)
+      setLoading(false);
     }
     }
 
@@ -255,6 +260,7 @@ export default function RegisterControl() {
                     <div className="d-sm-none gap-2 w-100">
                         <button
                           type="submit"
+                          disabled={loading}
                           className="btn-custom mb-10 mt-6 w-100"
                         >
                           { step !== 3 ? 'Continue' : 'Agree & Submit'}
@@ -263,10 +269,13 @@ export default function RegisterControl() {
                     <div className="d-sm-grid gap-2 display-lg-screen">
                       <button
                         type="submit"
-                        // disabled={loading}
+                        disabled={loading}
                         className="btn-custom mb-10 mt-6"
                       >
-                        Agree & Submit
+                      {!loading ? 'Agree & Submit' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                       </button>
                     </div>
                   </form>

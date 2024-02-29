@@ -24,7 +24,7 @@ const registerValidationSchema = yup.object({
   reg_number: yup.string(),
   gst_yes: yup.string(),
   gst_no: yup.string(),
-  gst_number: yup.string().required("VAT/GST Number is required"),
+  gst_number: yup.string(),
   gst_certificate: yup.array(),
   business_type: yup.string().required("Business Type is required"),
   industry_type: yup.string().required("Industry Type is required"),
