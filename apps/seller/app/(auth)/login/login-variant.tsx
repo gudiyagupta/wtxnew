@@ -37,12 +37,15 @@ export default function RegisterControl() {
           },
         },
       });
-      if (data?.sellerSignin?.accessToken){
+      if (data?.sellerSignin?.success){
         toast.success("Login Success!");
         localStorage.setItem("accessToken", data?.sellerSignin?.accessToken )
         localStorage.setItem("idToken", data?.sellerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.sellerSignin?.refreshToken)
         router.push('/app/dashboard');
+      }
+      else{
+        toast.error(data?.sellerSignin?.message)
       }
       setLoading(false);
     }

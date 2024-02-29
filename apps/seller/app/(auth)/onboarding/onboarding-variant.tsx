@@ -5,9 +5,11 @@ import { Formik } from 'formik';
 import { useMutation } from '@apollo/client';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/onboardingValidation';
+import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
 import step1validation from '../../../validations/step1validation';
 import step2validation from '../../../validations/step2validation';
 import step3validation from '../../../validations/step3validation';
+import step3validationVariant from '../../../validations/step3WithoutPersonalValidation';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BusinessInfo from '../../app/onboarding/business-info';
@@ -17,6 +19,7 @@ import PersonalInfo from '../../app/onboarding/personal_info';
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER);
   const [loading, setLoading] = useState(false)
+  const [personal, setPersonal] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -228,7 +231,7 @@ export default function RegisterControl() {
                 initialValues={initialValues}
                 enableReinitialize
                 validationSchema={
-                  !isMobile ? validationSchema : step === 1 ? step1validation : step === 2 ? step2validation : step3validation 
+                  !isMobile ? (personal ? validationSchema : validationSchema1) : step === 1 ? step1validation : step === 2 ? step2validation : (personal ? step3validation : step3validationVariant) 
                 }
                 onSubmit={(values, { setSubmitting }) => {
                   console.log('values', values);
@@ -250,12 +253,12 @@ export default function RegisterControl() {
                     <div className='display-lg-screen'>
                       <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
                       <AdditionalBusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
-                      <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                      <PersonalInfo setPersonal={setPersonal} setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
                     </div>
                     { isMobile && <div className='d-sm-none'>
                       { step === 1 && <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
                       { step === 2 && <AdditionalBusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
-                      { step === 3 && <PersonalInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
+                      { step === 3 && <PersonalInfo setPersonal={setPersonal} setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} /> }
                     </div> }
                     <div className="d-sm-none gap-2 w-100">
                         <button
