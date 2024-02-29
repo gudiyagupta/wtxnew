@@ -51,6 +51,8 @@ export const LOGIN_USER = gql`
       accessToken
       refreshToken
       idToken
+      success
+      message
     }
   }
 `
