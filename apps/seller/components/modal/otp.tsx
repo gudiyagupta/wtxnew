@@ -15,9 +15,9 @@ interface IProps {
   
 
 const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
-  const [verifyOtp, { loading}] = useMutation(VERIFY_OTP);
-  const [sendOtp] = useMutation(SEND_OTP);
-
+    const [verifyOtp] = useMutation(VERIFY_OTP);
+    const [sendOtp] = useMutation(SEND_OTP);
+    const [loading, setLoading] = useState(false)
     const [otp, setOtp] = useState("");
     const [show, setShow] = useState(false);
     const [error, setError] = useState(false);
@@ -40,22 +40,30 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
     }
 
     const submitOtp = async() => {
-      // console.log("otp", otp);
-      const { data } = await verifyOtp({
-        variables: {
-          input: {
-            email,
-            otp
+      try{
+        setLoading(true);
+        // console.log("otp", otp);
+        const { data } = await verifyOtp({
+          variables: {
+            input: {
+              email,
+              otp
+            },
           },
-        },
-      });
-      if (!data?.signupOtpVerify?.success){
-          toast.error(data?.signupOtpVerify?.message);
-      }
-        else {
-          toast.success("Otp verified succesfully!");
-          successHandler()
+        });
+        if (!data?.signupOtpVerify?.success){
+            toast.error(data?.signupOtpVerify?.message);
         }
+          else {
+            toast.success("Otp verified succesfully!");
+            successHandler()
+          }
+        setLoading(false);
+      }catch(err:any){
+        console.log(err);
+        toast.error(err.message);
+        setLoading(false);
+      }
     }
 
     useEffect(() => {
@@ -175,10 +183,13 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
                 <button
                     type="submit"
                     onClick={submitOtp}
-                    disabled={otp.length < 6 }
+                    disabled={otp.length < 6 || loading }
                     className="btn-custom mb-4 mt-6"
                 >
-                    Validate
+                    {!loading ? 'Validate' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                 </button>
             </div>
             <p className="checkbox-label text-center mb-5" onClick={!isTimerActive ? handleResend : () => {}}>

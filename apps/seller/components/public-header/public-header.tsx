@@ -65,22 +65,23 @@ export function PublicHeader() {
 
   async function handleLogout() {
     try{
-      const token = localStorage.getItem('accessToken')
-      console.log("token", token);
+      // Todo ::: Add logout api
+      // const token = localStorage.getItem('accessToken')
+      // console.log("token", token);
       
-      const { data } = await logoutUser({
-        variables: {
-          token
-        },
-      });
-      if (!data?.sellerLogout?.success){
-        toast.error(data?.sellerLogout?.message);
-      }
-      else{
+      // const { data } = await logoutUser({
+      //   variables: {
+      //     token
+      //   },
+      // });
+      // if (!data?.sellerLogout?.success){
+      //   // toast.error(data?.sellerLogout?.message);
+      // }
+      // else{
         toast.success("Logout Success!");
         localStorage.clear()
         window.location.href = "/login"
-      }
+      // }
     }
     catch(err:any){
       console.log(err);

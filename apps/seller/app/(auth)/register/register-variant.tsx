@@ -14,8 +14,9 @@ import ReactSliderVerify from 'react-slider-verify';
 import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
-  const [signupUser, { loading}] = useMutation(SIGNUP_USER);
-  const [sendOtp, {loading: isLoading}] = useMutation(SEND_OTP);
+  const [signupUser] = useMutation(SIGNUP_USER);
+  const [sendOtp] = useMutation(SEND_OTP);
+  const [loading, setLoading] = useState(false)
   const router = useRouter();
   const ref = useRef({} as any);
   const [verifiedEmail, setVerifiedEmail] = useState('');
@@ -62,10 +63,12 @@ export default function RegisterControl() {
         setShowVerification(true);
         setInitialValues(values);
       }
+      setLoading(false);
   }
 
   const submitForm = async (values: any) => {
     try {
+      setLoading(true);
       const { name, email, password, country, mobileNumber, business_name } =
         values;
       const body = {
@@ -82,8 +85,10 @@ export default function RegisterControl() {
         },
       });
 
-      if (!data?.sellerSignup?.success)
+      if (!data?.sellerSignup?.success){
         toast.error(data?.sellerSignup?.message);
+        setLoading(false);
+      }
       else {
         // toast.success(data?.sellerSignup?.message);
         showOtpModal(values)
@@ -91,6 +96,7 @@ export default function RegisterControl() {
     } catch (err: any) {
       console.log('data api error', err);
       toast.error(err?.message);
+      setLoading(false);
     }
   };
 
@@ -366,10 +372,13 @@ export default function RegisterControl() {
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
-                      // disabled={!(isValid && dirty)}
+                      disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                      Register
+                      {!loading ? 'Register' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                     </button>
                   </div>
                   <div className="d-flex align-items-center justify-content-center">

@@ -13,7 +13,8 @@ import validationSchema from '../../../validations/loginValidation';
 
 export default function RegisterControl() {
   const router = useRouter();
-  const [loginUser, { loading }] = useMutation(LOGIN_USER);
+  const [loginUser] = useMutation(LOGIN_USER);
+  const [loading, setLoading] = useState(false)
   const [show, setShow] = useState({
     old: false,
     new: false
@@ -25,6 +26,7 @@ export default function RegisterControl() {
 
   // Login user
   const handleLoginSubmit = async(values:any) => {
+    setLoading(true);
     const { email, password } = values;
     try{
       const { data } = await loginUser({
@@ -42,11 +44,12 @@ export default function RegisterControl() {
         localStorage.setItem("refreshToken", data?.sellerSignin?.refreshToken)
         router.push('/app/dashboard');
       }
+      setLoading(false);
     }
     catch(err:any){
       console.log(err);
       toast.error(err.message)
-      
+      setLoading(false);
     }
   }
 
@@ -132,10 +135,13 @@ export default function RegisterControl() {
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
-                      // disabled={!(isValid && dirty)}
+                      disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                      Sign In
+                    {!loading ? 'Sign In' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                     </button>
                   </div>
                   <div className="d-flex align-items-center justify-content-center">
