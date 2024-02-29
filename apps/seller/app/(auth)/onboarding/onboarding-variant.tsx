@@ -2,26 +2,29 @@
 'use client';
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
+import { useMutation } from '@apollo/client';
+import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/onboardingValidation';
 import step1validation from '../../../validations/step1validation';
 import step2validation from '../../../validations/step2validation';
 import step3validation from '../../../validations/step3validation';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
 
 export default function RegisterControl() {
+  const [onBoardUser, { loading}] = useMutation(ONBOARDING_USER);
   const [isMobile, setIsMobile] = useState(false);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const router = useRouter();
   const [step, setStep] = useState(1);
-  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [initialValues, setInitialValues] = useState({
     // Business Information
     farm_number: '123456',
     // Registration Information
     business_name: '',
-    country: '',
+    country: 'US',
     address_line: '',
     state: '',
     city: '',
@@ -29,8 +32,8 @@ export default function RegisterControl() {
     reg_certificate: '',
     reg_number: '',
     // Tax Information
-    gst_yes: "True",
-    gst_no: "False",
+    gst_yes: "False",
+    gst_no: "True",
     gst_number: '',
     gst_certificate: '',
     // Additional Business Information
@@ -74,9 +77,110 @@ export default function RegisterControl() {
     };
   }, []);
 
-  // console.log("isMobile", isMobile);
-  
+  const submitForm = async(values:any) => {
+    try{
+    const { farm_number,full_name,representative_yes,email_address,id_document_number, business_type,industry_type,business_email,business_phone, company_website, company_description,additional_certificate, certificate_number, 
+      gst_yes, position, reg_certificate,gst_certificate,id_document, awards_recognition,company_images_videos,additional_certificate_document, gst_number,company_logo, business_name,address_line,zipcode,reg_number,state, city, country } = values;
 
+      const regCertificates = await reg_certificate[0]?.medias?.map((cert:any) => {
+        return {
+          desc: "reg_certificate",
+          url: cert.name
+        }
+      })
+      const copmanyImageDocuments = company_images_videos ? await company_images_videos.map((item:any) => {
+        return{
+          desc: "company_images_videos",
+          url:item.name
+        }
+      }) : []
+      const copmanyAwardsDocuments = awards_recognition ? await awards_recognition.map((item:any) => {
+        return{
+          desc: "awards_recognition",
+          url:item.name
+        }
+      }) : []
+      const company_logos = company_logo ? [{
+        url: company_logo,
+        desc: "comapany_logo"
+      }] : []
+      const gst_certificates = gst_certificate ? [{
+        desc: "gst_certificate",
+        url: gst_certificate[0].medias[0].name
+      }] : []
+      const body = {
+        usdaNumber: farm_number,
+        images: [
+          ...company_logos,
+          ...regCertificates,
+          ...copmanyImageDocuments,
+          ...copmanyAwardsDocuments,
+          {
+            url: id_document,
+            desc: "id_document"
+          },
+      ],
+        documents: [
+          ...gst_certificates,
+          {
+            desc: "additional_certificate_document",
+            url: additional_certificate_document[0].medias[0].name
+          }],
+        registrationInformation:{
+          businessName: business_name,
+          country,
+          state,
+          city,
+          street: address_line,
+          zipcode: zipcode.toString(),
+          businessRegistrationNo:reg_number,
+        },
+        taxInformation: {
+          vatGstApplicable: gst_yes === "True" ? "YES" : "NO",
+          vatGstRegistrationNo: gst_number
+        },
+        additionalBusinessInformation:{
+          typeOfBusiness: business_type,
+          typeOfIndustry: industry_type,
+          businessEmailId: business_email,
+          businessPhone: business_phone.toString(),
+          companyWebsite: company_website,
+          aboutCompany: company_description,
+          additionalCertificate: additional_certificate,
+          certificateNo: certificate_number,
+        },
+        legalRepresentation: representative_yes === "True" ? "YES" : "NO",
+        representativeInformation: {
+          fullName: full_name,
+          position,
+          email: email_address,
+          identityDocumentNo: id_document_number,
+        },
+        aboutYouInformation:{
+          fullName: full_name,
+          position,
+          email: email_address,
+          identityDocumentNo: id_document_number,
+        },
+      }
+      const { data } = await onBoardUser({
+        variables: {
+          input: body,
+        },
+      });
+  
+      if(!data?.sellerOnboarding?.success)
+      toast.error(data?.sellerOnboarding?.message)
+  
+      else{
+        toast.success(data?.sellerOnboarding?.message);
+        router.push('/login');
+      }
+    }catch(err:any){
+      console.log("data api error", err);
+      toast.error(err?.message)
+    }
+    }
 
   return (
     <>
@@ -89,9 +193,7 @@ export default function RegisterControl() {
         >
           { step > 1 && <div
                 onClick={()=> {
-                  setStep(step-1)
-                  console.log("cliked");
-                  
+                  setStep(step-1)                  
                 }}
                 className="d-sm-none align-items-center mt-3 cursor-pointer"
             >
@@ -129,7 +231,10 @@ export default function RegisterControl() {
                     step < 3 && setStep(step+1)
                     window.scrollTo(20,20) 
                   }
-                  ((step === 3 && isMobile) || !isMobile)  && toast.success("Profile Created Successfully!")
+                  ((step === 3 && isMobile) || !isMobile)  && submitForm(values)
+                  // ((step === 3 && isMobile) || !isMobile)  && console.log("val", values);
+                  // 
+                  
                 } }
               >
                 {({
@@ -150,12 +255,6 @@ export default function RegisterControl() {
                     <div className="d-sm-none gap-2 w-100">
                         <button
                           type="submit"
-                          // onClick={(e) => {
-                          //   // e.preventDefault();
-                          //   step < 3 && setStep(step+1)
-                          //   window.scrollTo(20,20)
-                          // } }
-                          // disabled={!(isValid && dirty)}
                           className="btn-custom mb-10 mt-6 w-100"
                         >
                           { step !== 3 ? 'Continue' : 'Agree & Submit'}
@@ -164,7 +263,7 @@ export default function RegisterControl() {
                     <div className="d-sm-grid gap-2 display-lg-screen">
                       <button
                         type="submit"
-                        // disabled={!(isValid && dirty)}
+                        // disabled={loading}
                         className="btn-custom mb-10 mt-6"
                       >
                         Agree & Submit

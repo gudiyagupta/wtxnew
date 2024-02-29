@@ -1,7 +1,37 @@
+"use client";
+
 import { ClientHeader } from '@wtx/shared/ui';
 import { Amplify } from 'aws-amplify';
 import { Toaster } from 'react-hot-toast';
 import awsExports from 'src/aws-exports';
+
+import {
+  ApolloClient,
+  InMemoryCache,
+  ApolloProvider,
+  HttpLink,
+} from '@apollo/client';
+import { setContext } from '@apollo/client/link/context';
+
+const authLink = setContext((_, { headers }) => {
+  const token = localStorage.getItem("auth-token");
+  return {
+    headers: {
+      ...headers,
+      Authorization: token ? `Bearer ${token}` : '',
+    },
+  };
+});
+const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
+
+const client = new ApolloClient({
+  link: authLink.concat(link),
+  cache: new InMemoryCache({
+    addTypename: false,
+  }),
+});
+
+
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -12,6 +42,7 @@ awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
 awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
 Amplify.configure(awsExports);
+
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,9 +59,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js" integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh" crossOrigin="anonymous"></script>
       </head>
       <body>
+        <ApolloProvider client={client}>
           <ClientHeader />
           {children}
           <Toaster />
+        </ApolloProvider>
       </body>
     </html>
   );

@@ -17,6 +17,7 @@ import {
 } from "../constants/error_constants";
 
 const registerValidationSchema = yup.object({
+  business_name: yup.string().max(256, USERNAME_LENGTH).trim().required("Business Name is required"),
   name: yup.string().max(256, USERNAME_LENGTH).trim().required(NAME_REQUIRED),
   email: yup.string().email(EMAIL_VALID).required(EMAIL_REQUIRED),
   mobileNumber: yup.string().min(8, PHONE_VALID).max(13, PHONE_VALID).required(PHONE_REQUIRED),

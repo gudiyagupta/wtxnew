@@ -1,38 +1,97 @@
 'use client';
 
 import { Formik } from 'formik';
+import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import OtpPage from '../../../components/modal/otp';
+import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import countriesList from '../../../data/countries.json';
+import toast from 'react-hot-toast';
+import ReactSliderVerify from 'react-slider-verify';
+import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
+  const [signupUser, { loading}] = useMutation(SIGNUP_USER);
+  const [sendOtp, {loading: isLoading}] = useMutation(SEND_OTP);
   const router = useRouter();
+  const ref = useRef({} as any);
+  const [verifiedEmail, setVerifiedEmail] = useState('');
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
-    new: false
-})
+    new: false,
+  });
   const [initialValues, setInitialValues] = useState({
-    country: '',
+    business_name: '',
+    country: 'US',
     email: '',
     password: '',
     confirm_password: '',
     name: '',
     tc: false,
-    isMobileVerified: false,
+    isMobileVerified: true,
     mobileNumber: '',
   });
 
   const backToSignup = () => {
     setShowVerification(false);
-  };  
-console.log("ii", initialValues);
+  };
+  // console.log('ii', initialValues);
 
   const successHandler = () => {
-    setShowVerification(false);
-    setInitialValues({ ...initialValues, isMobileVerified: true });
+    // setShowVerification(false);
+    // setInitialValues({ ...initialValues, isMobileVerified: true });
+    router.push('/onboarding');
+  };
+
+  const showOtpModal = async(values:any) => {
+    const { data } = await sendOtp({
+      variables: {
+        input: {
+          email: values.email
+        },
+      },
+    });
+    if (!data?.resendOtp?.success)
+        toast.error(data?.resendOtp?.message);
+      else {
+        toast.success("Otp sent succesfully!");
+        setShowVerification(true);
+        setInitialValues(values);
+      }
+  }
+
+  const submitForm = async (values: any) => {
+    try {
+      const { name, email, password, country, mobileNumber, business_name } =
+        values;
+      const body = {
+        fullName: name,
+        phoneNo: mobileNumber,
+        businessName: business_name,
+        email,
+        password,
+        country,
+      };
+      const { data } = await signupUser({
+        variables: {
+          input: body,
+        },
+      });
+
+      if (!data?.sellerSignup?.success)
+        toast.error(data?.sellerSignup?.message);
+      else {
+        // toast.success(data?.sellerSignup?.message);
+        showOtpModal(values)
+      }
+    } catch (err: any) {
+      console.log('data api error', err);
+      toast.error(err?.message);
+    }
   };
 
   return (
@@ -54,8 +113,9 @@ console.log("ii", initialValues);
               enableReinitialize
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
+                submitForm(values);
                 console.log('values', values);
-                router.push('/onboarding');
+                // router.push('/onboarding');
               }}
             >
               {({
@@ -85,9 +145,12 @@ console.log("ii", initialValues);
                       value={values.country}
                       required
                     >
-                      <option value="">Select</option>
-                      <option value="C2">Country 2</option>
-                      <option value="C3">Country 3</option>
+                      <option disabled>Select</option>
+                      {countriesList?.map((country) => (
+                        <option key={country.code} value={country.code}>
+                          {country.name}
+                        </option>
+                      ))}
                     </select>
                     {errors.country && touched.country && errors.country && (
                       <p className="text-danger">{errors?.country}</p>
@@ -120,23 +183,31 @@ console.log("ii", initialValues);
                       <span className="form-label-required">*</span>
                     </label>
                     <div className="input-group flex-nowrap">
-                        <input
-                            type={`${!show?.new ? 'password' : 'text'}`}
-                            id="password"
-                            className="form-control custom-input"
-                            // placeholder="email@example.com"
-                            name="password"
-                            onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.password}
-                        />
-                        <span onClick={(e) => {
-                            e.preventDefault()
-                            setShow({...show, new:!show.new})
-                            }} className="input-group-text cursor-pointer" id="addon-wrapping">
-                        <i className={`feather-icon icon-${!show?.new ? 'eye' : 'eye-off'} me-2`}></i>
-                        </span>
-                     </div>
+                      <input
+                        type={`${!show?.new ? 'password' : 'text'}`}
+                        id="password"
+                        className="form-control custom-input"
+                        // placeholder="email@example.com"
+                        name="password"
+                        onChange={handleChange}
+                        // onBlur={handleBlur}
+                        value={values.password}
+                      />
+                      <span
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setShow({ ...show, new: !show.new });
+                        }}
+                        className="input-group-text cursor-pointer"
+                        id="addon-wrapping"
+                      >
+                        <i
+                          className={`feather-icon icon-${
+                            !show?.new ? 'eye' : 'eye-off'
+                          } me-2`}
+                        ></i>
+                      </span>
+                    </div>
                     {errors.password && touched.password && errors.password && (
                       <p className="text-danger">{errors?.password}</p>
                     )}
@@ -150,29 +221,61 @@ console.log("ii", initialValues);
                       <span className="form-label-required">*</span>
                     </label>
                     <div className="input-group flex-nowrap">
-                        <input
-                            type={`${!show?.old ? 'password' : 'text'}`}
-                            id="confirm_password"
-                            className="form-control custom-input"
-                            // placeholder="email@example.com"
-                            name="confirm_password"
-                            onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.confirm_password}
-                        />
-                        <span onClick={(e) => {
-                            e.preventDefault()
-                            setShow({...show, old:!show.old})
-                            }} className="input-group-text cursor-pointer" id="addon-wrapping">
-                        <i className={`feather-icon icon-${!show?.old ? 'eye' : 'eye-off'} me-2`}></i>
-                        </span>
-                     </div>
+                      <input
+                        type={`${!show?.old ? 'password' : 'text'}`}
+                        id="confirm_password"
+                        className="form-control custom-input"
+                        // placeholder="email@example.com"
+                        name="confirm_password"
+                        onChange={handleChange}
+                        // onBlur={handleBlur}
+                        value={values.confirm_password}
+                      />
+                      <span
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setShow({ ...show, old: !show.old });
+                        }}
+                        className="input-group-text cursor-pointer"
+                        id="addon-wrapping"
+                      >
+                        <i
+                          className={`feather-icon icon-${
+                            !show?.old ? 'eye' : 'eye-off'
+                          } me-2`}
+                        ></i>
+                      </span>
+                    </div>
                     {errors.confirm_password &&
                       touched.confirm_password &&
                       errors.confirm_password && (
                         <p className="text-danger">
                           {errors?.confirm_password}
                         </p>
+                      )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">
+                        Registered Business Name
+                      </span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="business_name"
+                      className="form-control custom-input"
+                      // placeholder="email@example.com"
+                      name="business_name"
+                      onChange={handleChange}
+                      // onBlur={handleBlur}
+                      value={values.business_name}
+                    />
+                    {errors.business_name &&
+                      touched.business_name &&
+                      errors.business_name && (
+                        <p className="text-danger">{errors?.business_name}</p>
                       )}
                   </div>
 
@@ -196,8 +299,8 @@ console.log("ii", initialValues);
                     )}
                   </div>
 
-                  <div className="mb-3 col-lg-12 d-flex custom-pinput">
-                    <div className="col-sm-10 col-md-10 col-lg-10">
+                  <div className="mb-4 col-lg-12 d-flex custom-pinput">
+                    <div className='w-100'>
                       <label className="form-label">Phone number</label>
                       <PhoneInput
                         name="mobileNumber"
@@ -215,29 +318,22 @@ console.log("ii", initialValues);
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
                     </div>
-                    <div className="col-sm-2 col-md-2 col-lg-2">
-                      <button
-                        disabled={
-                          !(
-                            values?.mobileNumber?.length >= 8 &&
-                            values?.mobileNumber?.length <= 13
-                          ) || values.isMobileVerified
-                        }
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShowVerification(true);
-                          setInitialValues(values);
-                        }}
-                        // onClick={(e) => {
-                        //   e.preventDefault()
-                        //   router.push('/onboarding')
-                        // }}
-                        className="btn-custom-verify mb-4 mt-7"
-                      >
-                       {values.isMobileVerified ? "Verified" : "Verify"} 
-                      </button>
-                    </div>
                   </div>
+                  {values.email && !(values.isMobileVerified) && (
+                    <div className="w-100 mb-4">
+                      {/* <ReactSliderVerify
+                        ref={ref}
+                        successTips="Email Verified"
+                        tips="Please slide to verify"
+                        onSuccess={() => {
+                          setShowVerification(true)
+                          console.log("aa", values);
+                          
+                          setInitialValues(values)
+                        }}
+                      /> */}
+                    </div>
+                  )}
                   <div className="form-check custom-check">
                     <input
                       className={`form-check-input ${
@@ -270,7 +366,7 @@ console.log("ii", initialValues);
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
-                      disabled={!(isValid && dirty)}
+                      // disabled={!(isValid && dirty)}
                       className="btn-custom mb-4 mt-6"
                     >
                       Register
@@ -308,7 +404,12 @@ console.log("ii", initialValues);
             </Formik>
           </div>
         ) : (
-          <OtpPage title="Validate OTP" backButton={backToSignup} successHandler={successHandler} />
+          <OtpPage
+            title="Validate OTP"
+            backButton={backToSignup}
+            email={initialValues?.email}
+            successHandler={successHandler}
+          />
         )}
       </div>
     </div>

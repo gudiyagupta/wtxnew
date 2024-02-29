@@ -2,50 +2,58 @@
 
 import { Auth, API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
+import { useMutation } from '@apollo/client';
 import headerData from '../../data/header.json';
 import {useEffect,useState} from "react"
 import Link from 'next/link';
+import { LOGOUT_USER } from '../../graphql/mutation/auth';
+import toast from 'react-hot-toast';
 
 
 export function PublicHeader() {
   const [loggedIn,setLoggedIn] = useState(false)
+  const [logoutUser] = useMutation(LOGOUT_USER)
   const [show,setShow] = useState(false)
   const [cognitoData,setCognitoData] = useState<any>({})
 
-  useEffect(() => {
-    Auth.currentAuthenticatedUser().then(async (user: any) => {
-        const sellers: any = await API.graphql<GraphQLQuery<any>>({
-            query: sellerUsersByUserId,
-            variables: {
-                userId: user.attributes.sub
-            }
-        })
-        if (sellers.data?.sellerUsersByUserId?.items?.length > 0) {
-            localStorage.setItem('sellers', JSON.stringify(sellers.data?.sellerUsersByUserId?.items))
-            localStorage.setItem('seller', JSON.stringify(sellers?.data?.sellerUsersByUserId?.items[0]))
-          if (sellers.data?.sellerUsersByUserId?.items.some((data: any) => data?.seller?.verified && data?.seller?.active)){
-            // window.location.href = '/app/dashboard';
-            setShow(true)
-          }else{
-            // window.location.href = '/account-pending'
-            setShow(false)
-          }
-        } else {
-            localStorage.setItem('sellers', JSON.stringify([]))
-            localStorage.setItem('seller', JSON.stringify({}))
-            setShow(false)
-            // window.location.href = '/onboarding';
-        }
-    }).catch((error: any) => {
-        console.error('error', error)
-    })
-}, [])
+//   useEffect(() => {
+//     Auth.currentAuthenticatedUser().then(async (user: any) => {
+//         const sellers: any = await API.graphql<GraphQLQuery<any>>({
+//             query: sellerUsersByUserId,
+//             variables: {
+//                 userId: user.attributes.sub
+//             }
+//         })
+//         if (sellers.data?.sellerUsersByUserId?.items?.length > 0) {
+//             localStorage.setItem('sellers', JSON.stringify(sellers.data?.sellerUsersByUserId?.items))
+//             localStorage.setItem('seller', JSON.stringify(sellers?.data?.sellerUsersByUserId?.items[0]))
+//           if (sellers.data?.sellerUsersByUserId?.items.some((data: any) => data?.seller?.verified && data?.seller?.active)){
+//             // window.location.href = '/app/dashboard';
+//             setShow(true)
+//           }else{
+//             // window.location.href = '/account-pending'
+//             setShow(false)
+//           }
+//         } else {
+//             localStorage.setItem('sellers', JSON.stringify([]))
+//             localStorage.setItem('seller', JSON.stringify({}))
+//             setShow(false)
+//             // window.location.href = '/onboarding';
+//         }
+//     }).catch((error: any) => {
+//         console.error('error', error)
+//     })
+// }, [])
 
   async function checkAuth() {
     try {
-      let res = await Auth.currentAuthenticatedUser()      
-      setCognitoData(res?.attributes)
+      const token = localStorage.getItem("accessToken")
+      if(token)
       setLoggedIn(true)
+
+      // else{
+      //   window.location.href = "/login"
+      // }
     } catch (error) {
       console.log(error)
     }
@@ -56,13 +64,28 @@ export function PublicHeader() {
   }, [])
 
   async function handleLogout() {
-    try {
-      Auth.signOut()
-      window.localStorage.clear()
-      window.location.href = "/"
-      setLoggedIn(false)
-    } catch (error) {
-      console.log(error)
+    try{
+      const token = localStorage.getItem('accessToken')
+      console.log("token", token);
+      
+      const { data } = await logoutUser({
+        variables: {
+          token
+        },
+      });
+      if (!data?.sellerLogout?.success){
+        toast.error(data?.sellerLogout?.message);
+      }
+      else{
+        toast.success("Logout Success!");
+        localStorage.clear()
+        window.location.href = "/login"
+      }
+    }
+    catch(err:any){
+      console.log(err);
+      toast.error(err.message)
+      
     }
   }
   return (

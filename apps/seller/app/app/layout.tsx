@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
+import PublicHeader from '../../components/public-header/public-header';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <>
-            <div>
+            {/* <div>
                 <nav className='navbar navbar-expand-lg navbar-glass'>
                     <div className='container-fluid'>
                         <div className='d-flex justify-content-between align-items-center w-100'>
@@ -91,7 +92,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         </section>
                     </main>
                 </div>
-            </div>
+            </div> */}
+            <PublicHeader />
+            {children}
 
         </>
     );

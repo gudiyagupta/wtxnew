@@ -2,18 +2,37 @@
 'use client';
 
 import { Formik } from 'formik';
+import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { FORGOT_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/emailValidation';
 import { useState } from 'react';
 import OtpPage from '../../../components/modal/otp';
 
 export default function RegisterControl() {
   const router = useRouter();
+  const [sendOtp, { loading}] = useMutation(FORGOT_PASSWORD)
   const [showVerification, setShowVerification] = useState(false);
   const [initialValues, setInitialValues] = useState({
     email: '',
-    password: '',
   });
+
+  const resendOtp = async(email:string) => {
+    const { data } = await sendOtp({
+      variables: {
+        email
+      },
+    });
+    if (!data?.forgotPassword?.success)
+        toast.error(data?.forgotPassword?.message);
+      else {
+        toast.success(data?.forgotPassword?.message);
+        setInitialValues({ email})
+        setShowVerification(true);
+      }
+  }
+
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -54,8 +73,7 @@ export default function RegisterControl() {
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 console.log('values', values);
-                setShowVerification(true);
-                // router.push('/onboarding');
+                resendOtp(values.email)
               }}
             >
               {({
@@ -95,7 +113,7 @@ export default function RegisterControl() {
                   <div className="d-grid gap-2 mb-6">
                     <button
                       type="submit"
-                      disabled={!(isValid && dirty)}
+                      // disabled={!(isValid && dirty)}
                       className="btn-custom mb-4 mt-6"
                     >
                       Proceed
@@ -106,7 +124,7 @@ export default function RegisterControl() {
             </Formik>
           </div>
         ) : (
-          <OtpPage title="Forgot Password?" backButton={backToSignup} successHandler={successHandler} />
+          <OtpPage email={initialValues?.email} title="Forgot Password?" backButton={backToSignup} successHandler={successHandler} />
         )}
       </div>
     </div>

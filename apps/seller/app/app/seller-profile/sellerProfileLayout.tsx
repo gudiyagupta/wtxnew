@@ -1,7 +1,7 @@
 'use client'
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui';
-import Star from 'apps/admin/components/star/star';
+import Star from '../../../components/star/star';
 import { API } from 'aws-amplify';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
