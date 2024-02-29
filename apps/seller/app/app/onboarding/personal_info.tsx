@@ -119,7 +119,7 @@ const PersonalInfo = (props:any) => {
         <div>
             <input name='image'
                 style={{ display: 'none' }}
-                className='form-control' accept=".png, .jpg, .jpeg" width={100} type='file' id='profile1' onChange={(e) => handleChangeProfile(e)} 
+                className='form-control' accept="image/*" width={100} type='file' id='profile1' onChange={(e) => handleChangeProfile(e)} 
             />
                 <label htmlFor="profile1" style={{ height: 60, width: 60, borderRadius: "50%", boxShadow: "0px 4px 4px 0px #00000012", border: "1px solid #00000012", cursor: "pointer" }} className='bg-white d-flex justify-content-center align-items-center'>
                     <strong ><i className="fs-5 pe-1 bi bi-upload" /> </strong>

@@ -70,7 +70,7 @@ const SellerController = () => {
 
     return (
         <div>
-            <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+            {/* <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
                 <p className='mt-3'>Welcome, {user?.name}</p>
                 <li className="dropdown ms-4">
                     <a
@@ -132,13 +132,12 @@ const SellerController = () => {
                                             Logout
                                         </button>
                                     </li>
-                                    {/* <LogoutPage /> */}
                                 </ul>
                             </div>
                         </div>
                     </div>
                 </li>
-            </ul>
+            </ul> */}
         </div>
     );
 };

@@ -2,6 +2,7 @@
 import React, {useState } from 'react';
 import { Storage } from 'aws-amplify'
 import { toast } from 'react-hot-toast'
+import countriesList from '../../../data/countries.json';
 
 const BusinessInfo = (props:any) => {
   const { handleChange, values, touched, errors, setFieldValue} = props;
@@ -40,7 +41,7 @@ const [vat_documents, setVatDocuments] = useState<any>([
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
             temp.url = ImageUrl
-
+            newState[idx].medias.pop()
             newState[idx].medias.push(temp)
             setDocuments(newState)
             toast.success("Uploaded")
@@ -71,7 +72,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
             temp.url = ImageUrl
-
+            newState1[idx].medias.pop()
             newState1[idx].medias.push(temp)
             setVatDocuments(newState1)
             toast.success("Uploaded")
@@ -138,15 +139,18 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <span className="form-label-required">*</span>
             </label>
             <select
-            className="form-control"
-            name="country"
-            onChange={handleChange}
-            // onBlur={handleBlur}
-            value={values.country}
+                className="form-control"
+                name="country"
+                onChange={handleChange}
+                // onBlur={handleBlur}
+                value={values.country}
             >
-            <option value="">Select</option>
-            <option value="C2">Country 1</option>
-            <option value="C3">Country 2</option>
+                <option disabled>Select</option>
+                      {countriesList?.map((country) => (
+                        <option key={country.code} value={country.code}>
+                          {country.name}
+                        </option>
+                      ))}
             </select>
             {errors.country && touched.country && errors.country && (
             <p className="text-danger">{errors?.country}</p>
@@ -235,7 +239,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
                 type='file'
                 disabled={isLoading}
                 style={{ display: 'none' }}
-                accept='image/*,.pdf'
+                accept='.png, .jpeg,.pdf'
                 onChange={(e) =>
                     handleUploadDocx(e, index)
                 }
@@ -325,81 +329,85 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <label className="form-check-label" htmlFor="customRadio">No</label>
             </div>
         </div>
-        <div className="mb-3">
-            <label className="form-label-custom" htmlFor="name">
-            <span className="form-label-custom">VAT/GST Registration Number</span>
-            </label>
-            <input
-            type="text"
-            id="gst_number"
-            className="form-control custom-input"
-            name="gst_number"
-            onChange={handleChange}
-            value={values.gst_number} 
-            />
-            {errors.gst_number && touched.gst_number && errors.gst_number && (
-            <p className="text-danger">{errors?.gst_number}</p>
-            )}
-        </div>
-        <div className="mb-3">
-            <label className="form-label-custom" htmlFor="name">
-            <span className="form-label-custom">VAT/GST Certificate</span>
-            </label>
-            { vat_documents?.map((item: any, index: any)  => 
-                <div key={index} className='d-flex gap-2 cursor-pointer flex-wrap'>
-                    <input
-                        id={index + "idxd"}
-                        type='file'
-                        disabled={isLoading}
-                        style={{ display: 'none' }}
-                        accept='image/*,.pdf'
-                        onChange={(e) =>
-                            handleUploadVatDocx(e, index)
-                        }
-                    />
-                    {  item?.medias?.length < 3 &&  <label htmlFor={index + "idxd"} style={{ height: 60, width: 60, borderRadius: "50%", boxShadow: "0px 4px 4px 0px #00000012", border: "1px solid #00000012", cursor: "pointer" }} className='bg-white d-flex justify-content-center align-items-center'>
-                        <strong ><i className="fs-5 pe-1 bi bi-upload" /> </strong>
-                    </label> }
-                    {  item?.medias?.length < 3 && <label htmlFor={index + "idxd"} style={{cursor: "pointer" }} className='bg-white d-block w-100'>
-                        <p className='upload-text'>Upload</p>
-                    </label> }
-                    {item?.medias?.map((media: any, i: any) => ( 
-                        <div  key={i} className='mb-6'>
-                            {media?.type === "image" ?
-                                <div className='position-relative '>
-                                    <a href={media?.url} target='_blank'>
-                                        <img alt='docx' src={media?.url} height={100} width={100} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
-                                    </a>
-                                    <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                        const temp = structuredClone(vat_documents)
-                                        temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
-                                        setVatDocuments(temp)
-                                    }}></i>
-
-                                </div> :
-                                <div className='position-relative '>
-                                    <a href={media?.url} target='_blank'>
-                                        <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
-                                    </a>
-                                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                        const temp = structuredClone(vat_documents)
-                                        temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
-                                        setVatDocuments(temp)
-                                    }}></i>
-
-                                </div>}
-                        </div>
-                            ))}
-                    {index !== 0 && (
-                        <i className="bi bi-trash-fill ms-auto text-danger cursor-pointer" onClick={() => {
-                            let temp = structuredClone(vat_documents)
-                            temp = temp.filter((x: any) => x.id !== item.id)
-                            setVatDocuments(temp)
-                        }}></i>
-                    )}
-                </div>
+        { values?.gst_yes === "True" &&
+        <>
+            <div className="mb-3">
+                <label className="form-label-custom" htmlFor="name">
+                <span className="form-label-custom">VAT/GST Registration Number</span>
+                </label>
+                <input
+                type="text"
+                id="gst_number"
+                className="form-control custom-input"
+                name="gst_number"
+                onChange={handleChange}
+                value={values.gst_number} 
+                />
+                {errors.gst_number && touched.gst_number && errors.gst_number && (
+                <p className="text-danger">{errors?.gst_number}</p>
                 )}
-        </div>
+            </div>
+            <div className="mb-3">
+                <label className="form-label-custom" htmlFor="name">
+                <span className="form-label-custom">VAT/GST Certificate</span>
+                </label>
+                { vat_documents?.map((item: any, index: any)  => 
+                    <div key={index} className='d-flex gap-2 cursor-pointer flex-wrap'>
+                        <input
+                            id={index + "idxd"}
+                            type='file'
+                            disabled={isLoading}
+                            style={{ display: 'none' }}
+                            accept="application/pdf,application/vnd.ms-excel"
+                            onChange={(e) =>
+                                handleUploadVatDocx(e, index)
+                            }
+                        />
+                        {  item?.medias?.length < 3 &&  <label htmlFor={index + "idxd"} style={{ height: 60, width: 60, borderRadius: "50%", boxShadow: "0px 4px 4px 0px #00000012", border: "1px solid #00000012", cursor: "pointer" }} className='bg-white d-flex justify-content-center align-items-center'>
+                            <strong ><i className="fs-5 pe-1 bi bi-upload" /> </strong>
+                        </label> }
+                        {  item?.medias?.length < 3 && <label htmlFor={index + "idxd"} style={{cursor: "pointer" }} className='bg-white d-block w-100'>
+                            <p className='upload-text'>Upload</p>
+                        </label> }
+                        {item?.medias?.map((media: any, i: any) => ( 
+                            <div  key={i} className='mb-6'>
+                                {media?.type === "image" ?
+                                    <div className='position-relative '>
+                                        <a href={media?.url} target='_blank'>
+                                            <img alt='docx' src={media?.url} height={100} width={100} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                                        </a>
+                                        <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer" onClick={() => {
+                                            const temp = structuredClone(vat_documents)
+                                            temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
+                                            setVatDocuments(temp)
+                                        }}></i>
+
+                                    </div> :
+                                    <div className='position-relative '>
+                                        <a href={media?.url} target='_blank'>
+                                            <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
+                                        </a>
+                                        <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
+                                            const temp = structuredClone(vat_documents)
+                                            temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
+                                            setVatDocuments(temp)
+                                        }}></i>
+
+                                    </div>}
+                            </div>
+                                ))}
+                        {index !== 0 && (
+                            <i className="bi bi-trash-fill ms-auto text-danger cursor-pointer" onClick={() => {
+                                let temp = structuredClone(vat_documents)
+                                temp = temp.filter((x: any) => x.id !== item.id)
+                                setVatDocuments(temp)
+                            }}></i>
+                        )}
+                    </div>
+                    )}
+            </div>
+        </> 
+        }
     </div>
   )
 }

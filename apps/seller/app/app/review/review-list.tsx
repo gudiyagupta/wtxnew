@@ -7,7 +7,7 @@ import { API } from 'aws-amplify';
 import { GraphQLQuery } from '@aws-amplify/api';
 import moment from "moment";
 import { Spinner, TableHeader } from "@wtx/shared/ui";
-import Star from "apps/admin/components/star/star";
+import Star from "../../../components/star/star";
 import feesbackStatus from "../../../data/feedback.json"
 import VerifySeller from "../../../components/verify-seller/verify-seller";
 

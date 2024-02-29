@@ -15,7 +15,7 @@ import AdditionalBusinessInfo from '../../app/onboarding/additional_business_inf
 import PersonalInfo from '../../app/onboarding/personal_info';
 
 export default function RegisterControl() {
-  const [onBoardUser] = useMutation(ONBOARDING_USER);
+  const [onBoardUser, { loading}] = useMutation(ONBOARDING_USER);
   const [isMobile, setIsMobile] = useState(false);
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -24,7 +24,7 @@ export default function RegisterControl() {
     farm_number: '123456',
     // Registration Information
     business_name: '',
-    country: '',
+    country: 'US',
     address_line: '',
     state: '',
     city: '',
@@ -32,8 +32,8 @@ export default function RegisterControl() {
     reg_certificate: '',
     reg_number: '',
     // Tax Information
-    gst_yes: "True",
-    gst_no: "False",
+    gst_yes: "False",
+    gst_no: "True",
     gst_number: '',
     gst_certificate: '',
     // Additional Business Information
@@ -80,17 +80,52 @@ export default function RegisterControl() {
   const submitForm = async(values:any) => {
     try{
     const { farm_number,full_name,representative_yes,email_address,id_document_number, business_type,industry_type,business_email,business_phone, company_website, company_description,additional_certificate, certificate_number, 
-      gst_yes, position, gst_number,company_logo, business_name,address_line,zipcode,reg_number,state, city, country } = values;
+      gst_yes, position, reg_certificate,gst_certificate,id_document, awards_recognition,company_images_videos,additional_certificate_document, gst_number,company_logo, business_name,address_line,zipcode,reg_number,state, city, country } = values;
+
+      const regCertificates = await reg_certificate[0]?.medias?.map((cert:any) => {
+        return {
+          desc: "reg_certificate",
+          url: cert.name
+        }
+      })
+      const copmanyImageDocuments = company_images_videos ? await company_images_videos.map((item:any) => {
+        return{
+          desc: "company_images_videos",
+          url:item.name
+        }
+      }) : []
+      const copmanyAwardsDocuments = awards_recognition ? await awards_recognition.map((item:any) => {
+        return{
+          desc: "awards_recognition",
+          url:item.name
+        }
+      }) : []
+      const company_logos = company_logo ? [{
+        url: company_logo,
+        desc: "comapany_logo"
+      }] : []
+      const gst_certificates = gst_certificate ? [{
+        desc: "gst_certificate",
+        url: gst_certificate[0].medias[0].name
+      }] : []
       const body = {
         usdaNumber: farm_number,
-        images: {
-          url: company_logo,
-          desc: "This is a image"
-        },
-        documents: {
-          url: company_logo,
-          desc: "This is a image"
-        },
+        images: [
+          ...company_logos,
+          ...regCertificates,
+          ...copmanyImageDocuments,
+          ...copmanyAwardsDocuments,
+          {
+            url: id_document,
+            desc: "id_document"
+          },
+      ],
+        documents: [
+          ...gst_certificates,
+          {
+            desc: "additional_certificate_document",
+            url: additional_certificate_document[0].medias[0].name
+          }],
         registrationInformation:{
           businessName: business_name,
           country,
@@ -139,16 +174,13 @@ export default function RegisterControl() {
   
       else{
         toast.success(data?.sellerOnboarding?.message);
-        // router.push('/dashboard');
+        router.push('/login');
       }
     }catch(err:any){
       console.log("data api error", err);
       toast.error(err?.message)
     }
-      
     }
-  
-
 
   return (
     <>
@@ -161,9 +193,7 @@ export default function RegisterControl() {
         >
           { step > 1 && <div
                 onClick={()=> {
-                  setStep(step-1)
-                  console.log("cliked");
-                  
+                  setStep(step-1)                  
                 }}
                 className="d-sm-none align-items-center mt-3 cursor-pointer"
             >
@@ -192,9 +222,9 @@ export default function RegisterControl() {
               <Formik
                 initialValues={initialValues}
                 enableReinitialize
-                // validationSchema={
-                //   !isMobile ? validationSchema : step === 1 ? step1validation : step === 2 ? step2validation : step3validation 
-                // }
+                validationSchema={
+                  !isMobile ? validationSchema : step === 1 ? step1validation : step === 2 ? step2validation : step3validation 
+                }
                 onSubmit={(values, { setSubmitting }) => {
                   console.log('values', values);
                   if(isMobile){
@@ -202,6 +232,9 @@ export default function RegisterControl() {
                     window.scrollTo(20,20) 
                   }
                   ((step === 3 && isMobile) || !isMobile)  && submitForm(values)
+                  // ((step === 3 && isMobile) || !isMobile)  && console.log("val", values);
+                  // 
+                  
                 } }
               >
                 {({
@@ -222,12 +255,6 @@ export default function RegisterControl() {
                     <div className="d-sm-none gap-2 w-100">
                         <button
                           type="submit"
-                          // onClick={(e) => {
-                          //   // e.preventDefault();
-                          //   step < 3 && setStep(step+1)
-                          //   window.scrollTo(20,20)
-                          // } }
-                          // disabled={!(isValid && dirty)}
                           className="btn-custom mb-10 mt-6 w-100"
                         >
                           { step !== 3 ? 'Continue' : 'Agree & Submit'}
@@ -236,7 +263,7 @@ export default function RegisterControl() {
                     <div className="d-sm-grid gap-2 display-lg-screen">
                       <button
                         type="submit"
-                        // disabled={!(isValid && dirty)}
+                        // disabled={loading}
                         className="btn-custom mb-10 mt-6"
                       >
                         Agree & Submit

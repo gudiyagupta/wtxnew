@@ -33,7 +33,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
             temp.url = ImageUrl
-
+            newState[idx].medias.pop()
             newState[idx].medias.push(temp)
             setDocuments(newState)
             toast.success("Uploaded")
@@ -230,7 +230,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
                 type='file'
                 // disabled={isLoading}
                 style={{ display: 'none' }}
-                accept='image/*,.pdf'
+                accept='application/pdf,application/vnd.ms-excel'
                 onChange={(e) =>
                     handleUploadDocx(e, index)
                 }
@@ -298,7 +298,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             )}
         </div>
         <h5 className='title-disclaimer mb-0'>Adding at least one additional certificate is required.</h5>
-        <p className='upload-text1'>Add more certificate</p>
+        {/* <p className='upload-text1'>Add more certificate</p> */}
         <div>
             <label className="form-label-custom" htmlFor="name">
                 <span className="form-label-custom">Company Logo</span>
