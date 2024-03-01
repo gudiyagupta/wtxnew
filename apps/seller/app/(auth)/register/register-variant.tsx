@@ -112,7 +112,7 @@ export default function RegisterControl() {
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
-              <h2 className="text-center fs-1 header-main">Sign Up </h2>
+              <h2 className="text-center header-main">Start Selling </h2>
             </div>
             <Formik
               initialValues={initialValues}
@@ -264,7 +264,7 @@ export default function RegisterControl() {
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">
-                        Registered Business Name
+                        Business Name
                       </span>
                       <span className="form-label-required">*</span>
                     </label>
@@ -307,10 +307,13 @@ export default function RegisterControl() {
 
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
                     <div className='w-100'>
-                      <label className="form-label">Phone number</label>
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Phone Number</span>
+                      <span className="form-label-required">*</span>
+                    </label>
                       <PhoneInput
                         name="mobileNumber"
-                        placeholder="Enter phone number"
+                        placeholder="Eg. 9999065439"
                         value={values.mobileNumber}
                         onChange={(e) => setFieldValue('mobileNumber', e)}
                       />
@@ -342,9 +345,7 @@ export default function RegisterControl() {
                   )}
                   <div className="form-check custom-check">
                     <input
-                      className={`form-check-input ${
-                        errors.tc && touched.tc && errors.tc && 'error-border'
-                      }`}
+                      className="form-check-input"
                       type="checkbox"
                       id="flexCheckDefault"
                       name="tc"
@@ -358,7 +359,7 @@ export default function RegisterControl() {
                     >
                       <p className="checkbox-label1">
                         {' '}
-                        I Agree With{' '}
+                        I agree to{' '}
                         <a href="#" className="checkbox-label">
                           Terms & Services{' '}
                         </a>
@@ -369,6 +370,9 @@ export default function RegisterControl() {
                       </p>
                     </label>
                   </div>
+                  {(errors.tc && touched.tc && errors.tc) && (
+                      <p className="text-danger">Please agree to the above terms and conditions</p>
+                    )}
                   <div className="d-grid gap-2">
                     <button
                       type="submit"

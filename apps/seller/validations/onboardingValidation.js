@@ -36,7 +36,7 @@ const registerValidationSchema = yup.object({
       'Enter correct url'
   ),
   company_description: yup.string().required("Company Description is required"),
-  additional_certificate: yup.string().required("Additional Certificate is required"),
+  additional_certificate: yup.string().required("Please select any certificate"),
   additional_certificate_document: yup.array().min(1, "Please select at least 1").required("Additional Certificate Document is required"),
   certificate_number: yup.string().required("Certificate Number is required"),
   company_logo: yup.string(),
