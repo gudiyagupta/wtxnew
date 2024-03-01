@@ -1,13 +1,19 @@
 'use client';
 import { Toaster, toast } from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import validationSchema from '../../../validations/onboardingValidation';
 import { useState } from 'react';
+import { useMutation } from '@apollo/client';
+import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 
 export default function RegisterControl() {
   const categories = ["Chemicals", "Metal & Alloys", "Rubber", "Plastics", "Fabric & Textile", "Agriculture"]
   const markets = ["North America", "South America", "Western Europe", "Eastern Europe", "Asia", "Southeast Asia", "Pacific Asia", "Middle East", "Africa"]
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [onboardingUser] = useMutation(ONBOARDING_USER);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [initialValues, setInitialValues] = useState({
     business_type: '',
@@ -37,6 +43,38 @@ export default function RegisterControl() {
     }
    }
 
+   const submitForm = async(values:any) => {
+    try{
+      const {  business_type, description, name, categories, markets} = values;
+      setLoading(true);
+      const { data } = await onboardingUser({
+        variables: {
+          input :{
+            businessName: name,
+            businessDescription: description,
+            businessType: business_type,
+            mainMarket: markets[0],
+            mainProduct: categories.length ? categories[0] : "",
+            }
+          },
+      });
+      if (!data?.BuyerOnboarding?.success){
+          toast.error(data?.BuyerOnboarding?.message);
+          setLoading(false);
+      }
+        else {
+          toast.success(data?.BuyerOnboarding?.message);
+          localStorage.setItem("accessToken", "temp-value");
+          window.location.href =  '/app/dashboard'
+        }
+    }
+    catch(err:any){
+      console.log(err);
+      toast.error(err.message)
+      setLoading(false);
+    }
+   }
+
 
   return (
     <>
@@ -61,7 +99,8 @@ export default function RegisterControl() {
                 validationSchema={validationSchema}
                 onSubmit={(values, { setSubmitting }) => {
                   console.log('values', values);
-                  toast.success("Profile Created Successfully!")
+                  submitForm(values);
+                  // toast.success("Profile Created Successfully!")
                 } }
               >
                 {({
@@ -179,10 +218,13 @@ export default function RegisterControl() {
                     <div className="d-grid gap-2">
                       <button
                         type="submit"
-                        disabled={!(isValid && dirty)}
+                        disabled={loading}
                         className="btn-custom mb-10 mt-6"
                       >
-                        Submit
+                        {!loading ? 'Submit' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                       </button>
                     </div>
                   </form>
