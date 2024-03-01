@@ -25,7 +25,7 @@ export default function RegisterControl() {
   const [step, setStep] = useState(1);
   const [initialValues, setInitialValues] = useState({
     // Business Information
-    farm_number: '123456',
+    farm_number: '',
     // Registration Information
     business_name: '',
     country: 'US',
@@ -43,7 +43,7 @@ export default function RegisterControl() {
     // Additional Business Information
     business_type: '',
     industry_type: '',
-    business_email: 'aa@aa.com',
+    business_email: '',
     business_phone: '',
     company_website: '',
     company_description: '',
