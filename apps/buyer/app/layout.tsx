@@ -10,6 +10,35 @@ import { Toaster } from 'react-hot-toast';
 import { Provider } from "react-redux";
 import store from "../store";
 
+import {
+  ApolloClient,
+  InMemoryCache,
+  ApolloProvider,
+  HttpLink,
+} from '@apollo/client';
+import { setContext } from '@apollo/client/link/context';
+
+const authLink = setContext((_, { headers }) => {
+  const token = localStorage.getItem("auth-token");
+  return {
+    headers: {
+      ...headers,
+      Authorization: token ? `Bearer ${token}` : '',
+    },
+  };
+});
+const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
+
+const client = new ApolloClient({
+  link: authLink.concat(link),
+  cache: new InMemoryCache({
+    addTypename: false,
+  }),
+});
+
+
+
+
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
@@ -40,14 +69,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Provider store={store}>
+        <ApolloProvider client={client}>
           <Header />
-          <ClientHeader />
-          <Menu />
+          {/* <ClientHeader /> */}
+          {/* <Menu /> */}
           <main>
             {children}
           </main>
           <Toaster />
           <Footer />
+          </ApolloProvider>
         </Provider>
       </body>
     </html>

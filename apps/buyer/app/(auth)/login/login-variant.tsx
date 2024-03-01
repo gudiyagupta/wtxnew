@@ -3,41 +3,68 @@
 
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
-import validationSchema from '../../../validations/loginValidation';
 import { useState } from 'react';
-import OtpPage from '../../../components/modal/otp';
+import { useRouter } from 'next/navigation';
+import { useMutation } from '@apollo/client';
+
+// Static imports
+import { LOGIN_USER } from '../../../graphql/mutation/auth';
+import validationSchema from '../../../validations/loginValidation';
 
 export default function RegisterControl() {
   const router = useRouter();
+  const [loginUser] = useMutation(LOGIN_USER);
+  const [loading, setLoading] = useState(false)
   const [show, setShow] = useState({
     old: false,
     new: false
 })
-  const [showVerification, setShowVerification] = useState(false);
   const [initialValues, setInitialValues] = useState({
     email: '',
     password: '',
   });
 
-  const backToSignup = () => {
-    setShowVerification(false);
-  };
-
-  const successHandler = () => {
-    setShowVerification(false);
-  };
+  // Login user
+  const handleLoginSubmit = async(values:any) => {
+    setLoading(true);
+    const { email, password } = values;
+    try{
+      const { data } = await loginUser({
+        variables: {
+          input: {
+            email,
+            password
+          },
+        },
+      });
+      if (data?.buyerSignin?.success){
+        toast.success("Login Success!");
+        localStorage.setItem("accessToken", data?.buyerSignin?.accessToken )
+        localStorage.setItem("idToken", data?.buyerSignin?.idToken)
+        localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
+        // router.push('/app/dashboard');
+        window.location.href = "/app/dashboard"
+      }
+      else{
+        toast.error(data?.buyerSignin?.message)
+      }
+      setLoading(false);
+    }
+    catch(err:any){
+      console.log(err);
+      toast.error(err.message)
+      setLoading(false);
+    }
+  }
 
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-      //   style={{ height: 'auto' }}
     >
       <div
         className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
-        {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
               <h2 className="text-center fs-1 header-main">Sign In </h2>
@@ -46,10 +73,9 @@ export default function RegisterControl() {
               initialValues={initialValues}
               enableReinitialize
               validationSchema={validationSchema}
-              onSubmit={(values, { setSubmitting }) => {
+              onSubmit={(values) => {
                 console.log('values', values);
-                toast.success("Login Successfully!")
-                // router.push('/onboarding');
+                handleLoginSubmit(values)
               }}
             >
               {({
@@ -57,10 +83,7 @@ export default function RegisterControl() {
                 errors,
                 touched,
                 handleChange,
-                handleBlur,
                 handleSubmit,
-                isSubmitting,
-                setFieldValue,
                 isValid,
                 dirty,
                 /* and other goodies */
@@ -76,9 +99,7 @@ export default function RegisterControl() {
                       id="email"
                       className="form-control custom-input"
                       name="email"
-                      //   disabled={user?.email ? true : false}
                       onChange={handleChange}
-                      // onBlur={handleBlur}
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
@@ -96,10 +117,8 @@ export default function RegisterControl() {
                             type={`${!show?.new ? 'password' : 'text'}`}
                             id="password"
                             className="form-control custom-input"
-                            // placeholder="email@example.com"
                             name="password"
                             onChange={handleChange}
-                            // onBlur={handleBlur}
                             value={values.password}
                         />
                         <span onClick={(e) => {
@@ -120,10 +139,13 @@ export default function RegisterControl() {
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
-                      disabled={!(isValid && dirty)}
+                      disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                      Sign In
+                    {!loading ? 'Sign In' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                     </button>
                   </div>
                   <div className="d-flex align-items-center justify-content-center">
@@ -138,6 +160,7 @@ export default function RegisterControl() {
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
                         alt="Google"
+                        className='social-icons'
                       />
                       Sign In with Google
                     </button>
@@ -149,6 +172,7 @@ export default function RegisterControl() {
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
                         alt="Google"
+                        className='social-icons'
                       />
                       Sign In with Apple
                     </button>
@@ -173,9 +197,6 @@ export default function RegisterControl() {
               )}
             </Formik>
           </div>
-        ) : (
-          <OtpPage title="Validate OTP" backButton={backToSignup} successHandler={successHandler} />
-        )}
       </div>
     </div>
   );
