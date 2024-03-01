@@ -3,21 +3,26 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
+import { useMutation } from '@apollo/client';
+import { CONFIRM_NEW_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/passwordValidation';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import OtpPage from '../../../components/modal/success-modal';
 
 export default function RegisterControl() {
+  const [updatePassword] = useMutation(CONFIRM_NEW_PASSWORD)
   const router = useRouter();
-  // const [verified, setVerif]
+  const [loading, setLoading] = useState(false);
   const [show, setShow] = useState({
     old: false,
-    new: false
+    new: false,
 })
   const [showVerification, setShowVerification] = useState(false);
   const [initialValues, setInitialValues] = useState({
     confirm_password: '',
     password: '',
+    code: "",
   });
 
   const backToSignup = () => {
@@ -27,6 +32,36 @@ export default function RegisterControl() {
   const successHandler = () => {
     router.push('/login')
   };
+
+  const verifyOtp = async(values:any) => {
+    try{
+      const { password, code } = values;
+      setLoading(true);
+      const email = localStorage.getItem('email');
+      const { data } = await updatePassword({
+        variables: {
+          input :{
+            email,
+            verificationCode: code,
+            newPassword: password,
+            }
+          },
+      });
+      if (!data?.confirmNewPassword?.success){
+          toast.error(data?.confirmNewPassword?.message);
+          setLoading(false);
+      }
+        else {
+          toast.success(data?.confirmNewPassword?.message);
+          setShowVerification(true);
+        }
+    }
+    catch(err:any){
+      console.log(err);
+      toast.error(err.message)
+      setLoading(false);
+    }
+  }
 
   return (
     <div
@@ -59,7 +94,7 @@ export default function RegisterControl() {
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 console.log('values', values);
-                setShowVerification(true);
+                verifyOtp(values)
               }}
             >
               {({
@@ -76,6 +111,28 @@ export default function RegisterControl() {
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Verification Code</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <div className="input-group flex-nowrap">
+                        <input
+                            type='text'
+                            id="code"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="code"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.code}
+                        />
+                     </div>
+                    {errors.code && touched.code && errors.code && (
+                      <p className="text-danger">{errors?.code}</p>
+                    )}
+                  </div>
+
                  <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">New Password</span>
@@ -141,10 +198,13 @@ export default function RegisterControl() {
                   <div className="d-grid gap-2 mb-6">
                     <button
                       type="submit"
-                      disabled={!(isValid && dirty)}
+                      disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                      Proceed
+                    {!loading ? 'Proceed' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                     </button>
                   </div>
                 </form>

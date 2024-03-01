@@ -65,3 +65,12 @@ export const LOGOUT_USER = gql`
     }
   }
 `
+
+export const CONFIRM_NEW_PASSWORD = gql`
+  mutation confirmNewPassword($input: ConfirmPasswordInputs!) {
+    confirmNewPassword(input: $input) {
+      success
+      message
+    }
+  }
+`
