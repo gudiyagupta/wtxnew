@@ -97,7 +97,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <span className="form-label-required">*</span>
             </label>
             <input
-            type="number"
+            type="text"
             id="farm_number"
             className="form-control custom-input"
             name="farm_number"
@@ -213,7 +213,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <span className="form-label-required">*</span>
             </label>
             <input
-            type="number"
+            type="text"
             id="zipcode"
             className="form-control custom-input"
             name="zipcode"

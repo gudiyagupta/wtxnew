@@ -160,7 +160,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             <span className="form-label-required">*</span>
             </label>
             <input
-            type="number"
+            type="string"
             id="business_phone"
             className="form-control custom-input"
             name="business_phone"
