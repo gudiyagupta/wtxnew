@@ -59,9 +59,7 @@ export default function RegisterControl() {
     if (!data?.resendOtp?.success)
         toast.error(data?.resendOtp?.message);
       else {
-        toast.success("Otp sent succesfully!");
-        setShowVerification(true);
-        setInitialValues(values);
+        //
       }
       setLoading(false);
   }
@@ -91,7 +89,10 @@ export default function RegisterControl() {
       }
       else {
         // toast.success(data?.sellerSignup?.message);
-        showOtpModal(values)
+        // showOtpModal(values)
+        toast.success("Otp sent succesfully!");
+        setShowVerification(true);
+        setInitialValues(values);
       }
     } catch (err: any) {
       console.log('data api error', err);
