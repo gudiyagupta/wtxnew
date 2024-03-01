@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast'
 const AdditionalBusinessInfo = (props:any) => {
 
   const { handleChange, values, touched, errors, setFieldValue} = props;
+  const certificateNames = ["Trade Certificate", "FSSAI Certificate", "Agriculture Certificate"]
   const [profileImg, setProfileImg] = useState<any>("")
   const [gallery, setGallery] = useState([])
   const [certificates, setCertificates] = useState<any>([])
@@ -215,9 +216,10 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             // onBlur={handleBlur}
             value={values.additional_certificate}
             >
-            <option value="">Select</option>
-            <option value="C2">Certificate 1</option>
-            <option value="C3">Certificate 2</option>
+            <option value="" disabled>Select</option>
+            {certificateNames?.map((cert) => (
+                <option key={cert} value={cert}>{cert}</option>
+            ))}
             </select>
             {errors.additional_certificate && touched.additional_certificate && errors.additional_certificate && (
             <p className="text-danger">{errors?.additional_certificate}</p>
