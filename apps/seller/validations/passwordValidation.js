@@ -8,6 +8,7 @@ import {
 } from "../constants/error_constants";
 
 const registerValidationSchema = yup.object({
+  code: yup.string().required("Verification Code is required"),
   password: yup
     .string()
     .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/, PASSWORD_VALIDATION)
