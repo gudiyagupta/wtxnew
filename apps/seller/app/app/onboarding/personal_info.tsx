@@ -4,26 +4,53 @@ import { Storage } from 'aws-amplify'
 
 const PersonalInfo = (props:any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal} = props;
-  const [profileImg, setProfileImg] = useState<any>("")
+  const [profileImg, setProfileImg] = useState<any>([])
+  const [profileImg1, setProfileImg1] = useState<any>([])
 
   const handleChangeProfile = async (e: any) => {
-    const toastId = toast.loading('Uploading...');
-    try {
-        e.preventDefault()
-        if (e.target.files) {
+        if (e.target.files && e.target.files[0]) {
+            const toastId = toast.loading('Uploading...');
+            try {
+                e.preventDefault()
             const file = e.target.files[0]
             const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(result.key, { level: 'public' })
             const imgUrl = url.split('?')[0]
 
-            setProfileImg(imgUrl)
-            setFieldValue("id_document", imgUrl)
+            setProfileImg([...profileImg, imgUrl])
+            setFieldValue("id_document", [...profileImg, imgUrl])
             toast.success("Uploaded")
         }
-    } catch (error) {
+        catch (error) {
+            toast.error("Failed to Uploaded.Try Again !")
+        } finally { toast.dismiss(toastId) }
+    }
+
+}
+
+const handleChangeProfile1 = async (e: any) => {
+    if (e.target.files && e.target.files[0]) {
+        const toastId = toast.loading('Uploading...');
+        try {
+            e.preventDefault()
+        const file = e.target.files[0]
+        const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+        const url = await Storage.get(result.key, { level: 'public' })
+        const imgUrl = url.split('?')[0]
+
+        setProfileImg1([...profileImg1, imgUrl])
+        setFieldValue("applicant_id_document", [...profileImg1, imgUrl])
+        toast.success("Uploaded")
+    }
+    catch (error) {
         toast.error("Failed to Uploaded.Try Again !")
     } finally { toast.dismiss(toastId) }
+}
 
+}
+
+const handleRemoveImage = (url: any, setState: any) => {
+    setState((prev: any) => prev.filter((item: any) => item !== url))
 }
 
   return (
@@ -56,7 +83,118 @@ const PersonalInfo = (props:any) => {
             <label className="form-check-label" htmlFor="inlineRadio2">No</label>
             </div>
         </div>
-        { values.representative_yes === "True" && <>
+        { values.representative_no === "True" && <>
+        <h3 className='info-title'>Applicant Information | About You</h3>      
+            <div className="mb-3">
+                <label className="form-label-custom" htmlFor="name">
+                <span className="form-label-custom">Full Name</span>
+                <span className="form-label-required">*</span>
+                </label>
+                <input
+                type="text"
+                id="applicant_full_name"
+                className="form-control custom-input"
+                name="applicant_full_name"
+                onChange={handleChange}
+                value={values.applicant_full_name} 
+                />
+                {errors.applicant_full_name && touched.applicant_full_name && errors.applicant_full_name && (
+                <p className="text-danger">{errors?.applicant_full_name}</p>
+                )}
+            </div>
+            <div className="mb-3">
+                <label className="form-label-custom" htmlFor="name">
+                <span className="form-label-custom">Identity Document</span>
+                <span className="form-label-required">*</span>
+                </label>
+                <h5 className='title-disclaimer'>Please upload one of the following documents Passport, Driving License or Social Security Card</h5>
+            </div>
+            <div>
+                <input name='image'
+                    style={{ display: 'none' }}
+                    className='form-control' accept="image/*" width={100} type='file' id='profile12' onChange={(e) => handleChangeProfile1(e)} 
+                />
+                    <label htmlFor="profile12" style={{ height: 60, width: 60, borderRadius: "50%", boxShadow: "0px 4px 4px 0px #00000012", border: "1px solid #00000012", cursor: "pointer" }} className='bg-white d-flex justify-content-center align-items-center'>
+                        <strong ><i className="fs-5 pe-1 bi bi-upload" /> </strong>
+                    </label>
+                    <label htmlFor="profile1" style={{cursor: "pointer" }} className='bg-white d-block w-100'>
+                        <p className='upload-text'>Upload</p>
+                    </label>             
+                    <div className='d-flex gap-2' >            
+                        { profileImg1?.map((img:any, ind:any) => (
+                            <div key={img} className='mx-2 position-relative mb-3'>
+                                <div className='d-flex gap-2' >
+                                    <a href={img} target='_blank'>
+                                        <img alt='product_image' src={img} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                                    </a>
+                                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={ind} 
+                                    onClick={() => handleRemoveImage(img, setProfileImg1)}
+                                    ></i>
+                                </div>
+                            </div>
+                    ))
+                        }
+                    </div>
+            </div>
+            {errors.applicant_id_document && touched.applicant_id_document && errors.applicant_id_document && (
+                <p className="text-danger">{errors?.applicant_id_document}</p>
+                )}
+            <div className="mb-3">
+                <label className="form-label-custom" htmlFor="name">
+                <span className="form-label-custom">Identity Document Number</span>
+                <span className="form-label-required">*</span>
+                </label>
+                <input
+                type="text"
+                id="applicant_id_document_number"
+                className="form-control custom-input"
+                name="applicant_id_document_number"
+                onChange={handleChange}
+                value={values.applicant_id_document_number} 
+                />
+                {errors.applicant_id_document_number && touched.applicant_id_document_number && errors.applicant_id_document_number && (
+                <p className="text-danger">{errors?.applicant_id_document_number}</p>
+                )}
+            </div>
+            <div className="mb-3">
+                <label className="form-label-custom" htmlFor="email">
+                <span className="form-label-custom">Position</span>
+                <span className="form-label-required">*</span>
+                </label>
+                <select
+                className="form-control"
+                name="applicant_position"
+                onChange={handleChange}
+                // onBlur={handleBlur}
+                value={values.applicant_position}
+                >
+                <option value="">Select</option>
+                <option value="C2">Position 1</option>
+                <option value="C3">Position 2</option>
+                </select>
+                {errors.applicant_position && touched.applicant_position && errors.applicant_position && (
+                <p className="text-danger">{errors?.applicant_position}</p>
+                )}
+            </div>
+            <div className="mb-3">
+                <label className="form-label-custom" htmlFor="name">
+                <span className="form-label-custom">Email Address</span>
+                <span className="form-label-required">*</span>
+                </label>
+                <input
+                type="email"
+                id="applicant_email_address"
+                className="form-control custom-input"
+                name="applicant_email_address"
+                onChange={handleChange}
+                value={values.applicant_email_address} 
+                />
+                {errors.applicant_email_address && touched.applicant_email_address && errors.applicant_email_address && (
+                <p className="text-danger">{errors?.applicant_email_address}</p>
+                )}
+            </div>
+        </>}
+        {/* { values.representative_yes === "True" && <> */}
             <h3 className='info-title'>Company representative information</h3>      
             <div className="mb-3">
                 <label className="form-label-custom" htmlFor="name">
@@ -97,7 +235,7 @@ const PersonalInfo = (props:any) => {
             </div>
             <div className="mb-3">
                 <label className="form-label-custom" htmlFor="name">
-                <span className="form-label-custom">Email Address</span>
+                <span className="form-label-custom">Business Email ID</span>
                 <span className="form-label-required">*</span>
                 </label>
                 <input
@@ -129,12 +267,22 @@ const PersonalInfo = (props:any) => {
                     </label>
                     <label htmlFor="profile1" style={{cursor: "pointer" }} className='bg-white d-block w-100'>
                         <p className='upload-text'>Upload</p>
-                    </label>            {
-                    profileImg &&
-                    <div className='pb-2'>
-                        <img src={profileImg} width={'500'} alt="" className='preview' />
+                    </label>
+                    <div className='d-flex gap-2' >            
+                        { profileImg?.map((img:any, ind:any) => (
+                            <div key={img} className='mx-2 position-relative mb-3'>
+                                <div className='d-flex gap-2' >
+                                    <a href={img} target='_blank'>
+                                        <img alt='product_image' src={img} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
+                                    </a>
+                                    <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={ind} 
+                                    onClick={() => handleRemoveImage(img, setProfileImg)}
+                                    ></i>
+                                </div>
+                            </div>
+                    ))
+                        }
                     </div>
-                }
             </div>
             {errors.id_document && touched.id_document && errors.id_document && (
                 <p className="text-danger">{errors?.id_document}</p>
@@ -156,7 +304,7 @@ const PersonalInfo = (props:any) => {
                 <p className="text-danger">{errors?.id_document_number}</p>
                 )}
             </div>
-        </>}
+        {/* </>} */}
     </div>
   )
 }

@@ -54,14 +54,21 @@ export default function RegisterControl() {
     company_images_videos: '',
     awards_recognition: '',
     // Personal Information
-    representative_yes: "False",
-    representative_no: "True",
+    representative_yes: "True",
+    representative_no: "False",
     // Company representative information
     full_name: '',
     position: '',
     email_address: '',
-    id_document: '',
+    id_document: [],
     id_document_number: '',
+
+    //About You
+    applicant_full_name: '',
+    applicant_position: '',
+    applicant_email_address: '',
+    applicant_id_document: [],
+    applicant_id_document_number: '',
   })
 
   useEffect(() => {
@@ -85,14 +92,25 @@ export default function RegisterControl() {
     try{
       setLoading(true);
     const { farm_number,full_name,representative_yes,email_address,id_document_number, business_type,industry_type,business_email,business_phone, company_website, company_description,additional_certificate, certificate_number, 
+      applicant_full_name,
+      applicant_position,
+      applicant_email_address,
+      applicant_id_document_number,
+      applicant_id_document,
       gst_yes, position, reg_certificate,gst_certificate,id_document, awards_recognition,company_images_videos,additional_certificate_document, gst_number,company_logo, business_name,address_line,zipcode,reg_number,state, city, country } = values;
 
-      const regCertificates = await reg_certificate[0]?.medias?.map((cert:any) => {
+      const regCertificates = reg_certificate ? await reg_certificate[0]?.medias?.map((cert:any) => {
         return {
           desc: "reg_certificate",
           url: cert.name
         }
-      })
+      }) : []
+      const additionalCerificates = additional_certificate_document ? await additional_certificate_document[0]?.medias?.map((cert:any) => {
+        return {
+          desc: "additional_certificate_document",
+          url: cert.name
+        }
+      }) : []
       const copmanyImageDocuments = company_images_videos ? await company_images_videos.map((item:any) => {
         return{
           desc: "company_images_videos",
@@ -105,32 +123,42 @@ export default function RegisterControl() {
           url:item.name
         }
       }) : []
-      const company_logos = company_logo ? [{
-        url: company_logo,
-        desc: "comapany_logo"
+      const companyLogos = company_logo ? [{
+        desc: "company_logo",
+        url: company_logo
       }] : []
-      const gst_certificates = gst_certificate ? [{
-        desc: "gst_certificate",
-        url: gst_certificate[0].medias[0].name
-      }] : []
+      const gstCerificates = gst_certificate ? await gst_certificate[0]?.medias?.map((cert:any) => {
+        return {
+          desc: "gst_certificate",
+          url: cert.name
+        }
+      }) : []
+      const idDocuments = id_document ? await id_document?.map((ids:any) => {
+        return {
+          desc: "id_document",
+          url: ids
+        }
+      }) : []
+      const appilicationIdDocuments = applicant_id_document ? await applicant_id_document?.map((ids:any) => {
+        return {
+          desc: "applicant_id_document",
+          url: ids
+        }
+      }) : []
       const body = {
         usdaNumber: farm_number,
         images: [
-          ...company_logos,
+          ...companyLogos,
           ...regCertificates,
           ...copmanyImageDocuments,
           ...copmanyAwardsDocuments,
-          {
-            url: id_document,
-            desc: "id_document"
-          },
+          ...idDocuments,
+          ...appilicationIdDocuments,
       ],
         documents: [
-          ...gst_certificates,
-          {
-            desc: "additional_certificate_document",
-            url: additional_certificate_document[0].medias[0].name
-          }],
+          ...gstCerificates,
+          ...additionalCerificates
+        ],
         registrationInformation:{
           businessName: business_name,
           country,
@@ -162,10 +190,10 @@ export default function RegisterControl() {
           identityDocumentNo: id_document_number,
         },
         aboutYouInformation:{
-          fullName: full_name,
-          position,
-          email: email_address,
-          identityDocumentNo: id_document_number,
+          fullName: applicant_full_name,
+          position:applicant_position,
+          email: applicant_email_address,
+          identityDocumentNo: applicant_id_document_number,
         },
       }
       const { data } = await onBoardUser({

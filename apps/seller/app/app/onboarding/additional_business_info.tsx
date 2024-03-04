@@ -19,8 +19,8 @@ const AdditionalBusinessInfo = (props:any) => {
 ])
 
 const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any) => {
-    const toastId = toast.loading('Uploading...');
-    if (e.target.files) {
+    if (e.target.files && e.target.files[0]) {
+        const toastId = toast.loading('Uploading...');
         try {
             // setIsLoading(true);
             const file = e.target.files[0]
@@ -34,7 +34,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
             temp.url = ImageUrl
-            newState[idx].medias.pop()
+            // newState[idx].medias.pop()
             newState[idx].medias.push(temp)
             setDocuments(newState)
             toast.success("Uploaded")
@@ -53,50 +53,52 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
     setState((prev: any) => prev.filter((item: any) => item?.url !== url))
 }
     const handleUploadImg = async (e: React.ChangeEvent<HTMLInputElement>, state: any, setState: any, type: string) => {
-    const toastId = toast.loading('Uploading...');
-    try {
-        e.preventDefault()
-        if (e.target.files) {
-            const file = e.target.files[0]
-            const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-            const url = await Storage.get(result.key, { level: 'public' })
-            const ImageUrl = url.split('?')[0]
 
-            const newState = [...state]
-            const temp: any = {};
-            temp.id = result.key;
-            temp.name = result.key;
-            temp.type = file?.type.substring(0, file?.type.indexOf("/"));
-            temp.url = ImageUrl
+        if (e.target.files && e.target.files[0]) {
+            const toastId = toast.loading('Uploading...');
+            try {
+                e.preventDefault()
+                const file = e.target.files[0]
+                const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+                const url = await Storage.get(result.key, { level: 'public' })
+                const ImageUrl = url.split('?')[0]
 
-            newState.push(temp)
-            setState(newState)
-            setFieldValue(type, newState )
-            toast.success("Uploaded")
+                const newState = [...state]
+                const temp: any = {};
+                temp.id = result.key;
+                temp.name = result.key;
+                temp.type = file?.type.substring(0, file?.type.indexOf("/"));
+                temp.url = ImageUrl
+
+                newState.push(temp)
+                setState(newState)
+                setFieldValue(type, newState )
+                toast.success("Uploaded")
         }
-    } catch (error) {
-        toast.error("Failed to Uploaded.Try Again !")
-    } finally { toast.dismiss(toastId) }
+        catch (error) {
+            toast.error("Failed to Uploaded.Try Again !")
+        } finally { toast.dismiss(toastId) }
+    } 
 
     }
 
   const handleChangeProfile = async (e: any) => {
-    const toastId = toast.loading('Uploading...');
-    try {
-        e.preventDefault()
-        if (e.target.files) {
-            const file = e.target.files[0]
-            const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-            const url = await Storage.get(result.key, { level: 'public' })
-            const imgUrl = url.split('?')[0]
+        if (e.target.files && e.target.files[0]) {
+            const toastId = toast.loading('Uploading...');
+            try {
+                e.preventDefault()
+                const file = e.target.files[0]
+                const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
+                const url = await Storage.get(result.key, { level: 'public' })
+                const imgUrl = url.split('?')[0]
 
-            setProfileImg(imgUrl)
-            setFieldValue("company_logo", imgUrl)
-            toast.success("Uploaded")
-        }
-    } catch (error) {
-        toast.error("Failed to Uploaded.Try Again !")
-    } finally { toast.dismiss(toastId) }
+                setProfileImg(imgUrl)
+                setFieldValue("company_logo", imgUrl)
+                toast.success("Uploaded")
+        }catch (error) {
+            toast.error("Failed to Uploaded.Try Again !")
+        } finally { toast.dismiss(toastId) }
+    }
 
 }
 
@@ -317,7 +319,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
                 </label>            {
                 profileImg &&
                 <div className='pb-2'>
-                    <img src={profileImg} width={'500'} alt="" className='preview' />
+                    <img src={profileImg} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} alt="" className='preview' />
                 </div>
             }
         </div>
@@ -330,7 +332,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
                     id='VideoUpload'
                     type='file'
                     style={{ display: 'none' }}
-                    multiple
+                    // multiple
                     accept='image/*,video/mp4'
                     onChange={(e) => handleUploadImg(e, gallery, setGallery, "company_images_videos")}
                 />
@@ -369,7 +371,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
                     id='fileUpload'
                     type='file'
                     style={{ display: 'none' }}
-                    multiple
+                    // multiple
                     accept='image/*,video/mp4'
                     onChange={(e) => handleUploadImg(e, certificates, setCertificates, "awards_recognition")}
                 />

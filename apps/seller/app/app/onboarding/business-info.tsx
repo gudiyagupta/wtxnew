@@ -26,8 +26,8 @@ const [vat_documents, setVatDocuments] = useState<any>([
 //   console.log("bb", values);
 
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any) => {
-    const toastId = toast.loading('Uploading...');
-    if (e.target.files) {
+    if (e.target.files && e.target.files[0]) {
+        const toastId = toast.loading('Uploading...');
         try {
             setIsLoading(true);
             const file = e.target.files[0]
@@ -41,7 +41,7 @@ const [vat_documents, setVatDocuments] = useState<any>([
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
             temp.url = ImageUrl
-            newState[idx].medias.pop()
+            // newState[idx].medias.pop()
             newState[idx].medias.push(temp)
             setDocuments(newState)
             toast.success("Uploaded")
@@ -57,8 +57,8 @@ const [vat_documents, setVatDocuments] = useState<any>([
 }
 
 const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any) => {
-    const toastId = toast.loading('Uploading...');
-    if (e.target.files) {
+    if (e.target.files && e.target.files[0]) {
+        const toastId = toast.loading('Uploading...');
         try {
             setIsLoading(true);
             const file = e.target.files[0]
@@ -72,7 +72,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
             temp.url = ImageUrl
-            newState1[idx].medias.pop()
+            // newState1[idx].medias.pop()
             newState1[idx].medias.push(temp)
             setVatDocuments(newState1)
             toast.success("Uploaded")
