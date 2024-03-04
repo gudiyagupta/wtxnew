@@ -43,11 +43,16 @@ const registerValidationSchema = yup.object({
   awards_recognition: yup.array(),
   representative_yes: yup.string(),
   representative_no: yup.string(),
-  full_name: yup.string(),
-  position: yup.string(),
-  email_address: yup.string().email(EMAIL_VALID),
-  id_document: yup.string(),
-  id_document_number: yup.string(),
+  full_name: yup.string().required("Full Name is required"),
+  position: yup.string().required("Position is required"),
+  email_address: yup.string().email(EMAIL_VALID).required("Email is required"),
+  id_document: yup.array().min(1, "Please upload at least 1 ID Document").required("ID Document is required"),
+  id_document_number: yup.string().required("ID Document Number is required"),
+  applicant_full_name: yup.string().required("Applicant Full Name is required"),
+  applicant_position: yup.string().required("Applicant Position is required"),
+  applicant_email_address: yup.string().email(EMAIL_VALID).required("Applicant email is required"),
+  applicant_id_document: yup.array().min(1, "Please upload at least 1 ID Document").required("Applicant ID Document is required"),
+  applicant_id_document_number: yup.string().required("Applicant ID Document Number is required"),
 });
 
 export default registerValidationSchema;
