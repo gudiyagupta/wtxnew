@@ -390,3 +390,10 @@
     margin-right: 3px;
 }
 
+.remove-image{
+    position: absolute;
+    right: 0;
+    font-size: 20px !important;
+    margin-bottom: 5px;
+}
+

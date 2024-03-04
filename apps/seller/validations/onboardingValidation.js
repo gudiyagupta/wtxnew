@@ -36,9 +36,9 @@ const registerValidationSchema = yup.object({
       'Enter correct url'
   ),
   company_description: yup.string().required("Company Description is required"),
-  additional_certificate: yup.string().required("Please select any certificate"),
-  additional_certificate_document: yup.array().min(1, "Please select at least 1").required("Additional Certificate Document is required"),
-  certificate_number: yup.string().required("Certificate Number is required"),
+  // additional_certificate: yup.string().required("Please select any certificate"),
+  // additional_certificate_document: yup.array().min(1, "Please select at least 1").required("Additional Certificate Document is required"),
+  // certificate_number: yup.string().required("Certificate Number is required"),
   company_logo: yup.string(),
   company_images_videos: yup.array(),
   awards_recognition: yup.array(),
@@ -52,7 +52,7 @@ const registerValidationSchema = yup.object({
   applicant_full_name: yup.string(),
   applicant_position: yup.string(),
   applicant_email_address: yup.string().email(EMAIL_VALID),
-  applicant_id_document: yup.string(),
+  applicant_id_document: yup.array(),
   applicant_id_document_number: yup.string(),
 });
 

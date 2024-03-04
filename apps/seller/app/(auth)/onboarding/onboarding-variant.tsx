@@ -18,9 +18,21 @@ import PersonalInfo from '../../app/onboarding/personal_info';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER);
-  const [loading, setLoading] = useState(false)
-  const [personal, setPersonal] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [validate, setValidate] = useState(false);
+  const [personal, setPersonal] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const [additionalDocuments, setAdditionalDocuments] = useState([])
+  const [additionalDetails, setAdditionalDetails] = useState([{
+    additional_certificate: "",
+    additional_certificate_document: [{
+      id: Math.random().toString(36),
+      documentName: "Additional Certificate",
+      documentNumber: "",
+      medias: []
+  }],
+    certificate_number: ""
+  }])
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [initialValues, setInitialValues] = useState({
@@ -105,12 +117,12 @@ export default function RegisterControl() {
           url: cert.name
         }
       }) : []
-      const additionalCerificates = additional_certificate_document ? await additional_certificate_document[0]?.medias?.map((cert:any) => {
-        return {
-          desc: "additional_certificate_document",
-          url: cert.name
-        }
-      }) : []
+      // const additionalCerificates = additional_certificate_document ? await additional_certificate_document[0]?.medias?.map((cert:any) => {
+      //   return {
+      //     desc: "additional_certificate_document",
+      //     url: cert.name
+      //   }
+      // }) : []
       const copmanyImageDocuments = company_images_videos ? await company_images_videos.map((item:any) => {
         return{
           desc: "company_images_videos",
@@ -145,6 +157,9 @@ export default function RegisterControl() {
           url: ids
         }
       }) : []
+      const additionalCertificates = additionalDetails?.map((cert:any) => cert.additional_certificate);
+      const additionalCertificateNumbers = additionalDetails?.map((cert:any) => cert.certificate_number)
+      // const additionalCertificateDocuments = additionalDetails?.map((cert:any) => cert.certificate_number)
       const body = {
         usdaNumber: farm_number,
         images: [
@@ -157,7 +172,7 @@ export default function RegisterControl() {
       ],
         documents: [
           ...gstCerificates,
-          ...additionalCerificates
+          ...additionalDocuments
         ],
         registrationInformation:{
           businessName: business_name,
@@ -179,8 +194,8 @@ export default function RegisterControl() {
           businessPhone: business_phone.toString(),
           companyWebsite: company_website,
           aboutCompany: company_description,
-          additionalCertificate: additional_certificate,
-          certificateNo: certificate_number,
+          additionalCertificate: additionalCertificates,
+          certificateNo: additionalCertificateNumbers,
         },
         legalRepresentation: representative_yes === "True" ? "YES" : "NO",
         representativeInformation: {
@@ -217,6 +232,22 @@ export default function RegisterControl() {
       setLoading(false);
     }
     }
+
+  const validateAdditionalCertificates = (values:any) => {
+      const validation = additionalDetails?.map((item:any) => {
+        if(item.additional_certificate.length && item.additional_certificate_document[0].medias.length && item.certificate_number.length)
+        return true
+
+        else
+        return false
+      })
+
+      if(!validation.includes(false)){
+        submitForm(values)
+      }
+      // console.log("aaa", validation );
+      
+  }
 
   return (
     <>
@@ -258,6 +289,7 @@ export default function RegisterControl() {
               <Formik
                 initialValues={initialValues}
                 enableReinitialize
+                // validateOnChange={false}
                 validationSchema={
                   !isMobile ? (personal ? validationSchema : validationSchema1) : step === 1 ? step1validation : step === 2 ? step2validation : (personal ? step3validation : step3validationVariant) 
                 }
@@ -267,20 +299,20 @@ export default function RegisterControl() {
                     step < 3 && setStep(step+1)
                     window.scrollTo(20,20) 
                   }
-                  ((step === 3 && isMobile) || !isMobile)  && submitForm(values)
+                  ((step === 3 && isMobile) || !isMobile)  && validateAdditionalCertificates(values)
                   // ((step === 3 && isMobile) || !isMobile)  && console.log("val", values);
                   // 
                   
                 } }
               >
                 {({
-                  values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting, setFieldValue, isValid, dirty
+                  values, errors, touched, handleChange, isValidating,validateForm, handleBlur, handleSubmit, isSubmitting, setFieldValue, isValid, dirty
                   /* and other goodies */
                 }) => (
                   <form onSubmit={handleSubmit}>
                     <div className='display-lg-screen'>
                       <BusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
-                      <AdditionalBusinessInfo setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
+                      <AdditionalBusinessInfo setAdditionalDocuments={setAdditionalDocuments} additionalDocuments={additionalDocuments} noError={isValid} isValid={validate} additionalDetails={additionalDetails} setAdditionalDetails={setAdditionalDetails} setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
                       <PersonalInfo setPersonal={setPersonal} setFieldValue={setFieldValue} handleChange={handleChange} values={values} touched={touched} errors={errors} />
                     </div>
                     { isMobile && <div className='d-sm-none'>
@@ -292,6 +324,7 @@ export default function RegisterControl() {
                         <button
                           type="submit"
                           disabled={loading}
+                          onClick ={() => alert("hello")}
                           className="btn-custom mb-10 mt-6 w-100"
                         >
                           { step !== 3 ? 'Continue' : 'Agree & Submit'}
@@ -301,6 +334,11 @@ export default function RegisterControl() {
                       <button
                         type="submit"
                         disabled={loading}
+                        onClick={() => validateForm().then(() => {
+                          setValidate(true);
+                          // console.log("ee", errors);
+                          
+                       })}
                         className="btn-custom mb-10 mt-6"
                       >
                       {!loading ? 'Agree & Submit' : <>
