@@ -346,7 +346,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             {gallery?.map((item: any, index: any) => (
                 (item?.type === 'video') ?
                     <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
-                        <video autoPlay muted loop className='d-block ' style={{ width: '160px', height: '100px' }}>
+                        <video autoPlay muted loop className='d-block '  height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }}>
                             <source src={item?.url} type='video/mp4' />
                         </video>
                         <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => handleRemoveImage(item?.url, setGallery)}></i>
@@ -385,7 +385,7 @@ const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any
             {certificates?.map((item: any, index: any) => (
                 (item?.type === 'video') ?
                     <a href={item?.url} target='_blank' className='d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark' key={index}>
-                        <video autoPlay muted loop className='d-block ' style={{ width: '100px', height: '100px' }}>
+                        <video autoPlay muted loop className='d-block ' height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }}>
                             <source src={item?.url} type='video/mp4' />
                         </video>
                         <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={item?.url} onClick={() => handleRemoveImage(item?.url, setCertificates)}></i>
