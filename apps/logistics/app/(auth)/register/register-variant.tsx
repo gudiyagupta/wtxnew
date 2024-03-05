@@ -113,7 +113,7 @@ export default function RegisterControl() {
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
-              <h2 className="text-center header-main">Start Selling </h2>
+              <h2 className="text-center header-main">Sign Up </h2>
             </div>
             <Formik
               initialValues={initialValues}
