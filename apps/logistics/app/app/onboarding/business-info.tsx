@@ -14,14 +14,6 @@ const BusinessInfo = (props:any) => {
         medias: []
     }
 ])
-const [vat_documents, setVatDocuments] = useState<any>([
-    {
-        id: Math.random().toString(36),
-        documentName: "VAT Certificate",
-        documentNumber: "",
-        medias: []
-    }
-])
 const [profileImg, setProfileImg] = useState<any>("")
 
 const handleChangeProfile = async (e: any) => {
@@ -77,38 +69,6 @@ const handleChangeProfile = async (e: any) => {
 
 }
 
-const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any) => {
-    const toastId = toast.loading('Uploading...');
-    if (e.target.files) {
-        try {
-            setIsLoading(true);
-            const file = e.target.files[0]
-            const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
-            const url = await Storage.get(result.key, { level: 'public' })
-            const ImageUrl = url.split('?')[0]
-
-            const newState1 = structuredClone(vat_documents)
-            const temp: any = {};
-            temp.id = result.key;
-            temp.name = result.key;
-            temp.type = file?.type.substring(0, file?.type.indexOf("/"));
-            temp.url = ImageUrl
-
-            newState1[idx].medias.push(temp)
-            setVatDocuments(newState1)
-            toast.success("Uploaded")
-            setFieldValue("gst_certificate", newState1)
-            setIsLoading(false);
-        } catch (error) {
-            console.log(error)
-            setIsLoading(false);
-            toast.error("Failed to upload ! Try again .")
-        } finally { toast.dismiss(toastId) }
-    }
-
-}
-
-
   return (
     <div>
         <h3 className='info-title'>Business Information</h3>
@@ -120,6 +80,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <input
             type="text"
             id="business_name"
+            // required
             className="form-control custom-input"
             name="business_name"
             onChange={handleChange}
@@ -143,6 +104,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <input
             type="text"
             id="address_line"
+            // required
             className="form-control custom-input"
             name="address_line"
             onChange={handleChange}
@@ -160,6 +122,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <input
             type="text"
             id="state"
+            // required
             className="form-control custom-input"
             name="state"
             onChange={handleChange}
@@ -177,6 +140,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <input
             type="text"
             id="city"
+            // required
             className="form-control custom-input"
             name="city"
             onChange={handleChange}
@@ -192,8 +156,9 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <span className="form-label-required">*</span>
             </label>
             <input
-            type="number"
+            type="string"
             id="zipcode"
+            // required
             className="form-control custom-input"
             name="zipcode"
             onChange={handleChange}
@@ -292,6 +257,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             </label>
             <input
             type="email"
+            // required
             id="business_email"
             className="form-control custom-input"
             name="business_email"
@@ -309,6 +275,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             </label>
             <input
             type="number"
+            // required
             id="business_phone"
             className="form-control custom-input"
             name="business_phone"
@@ -343,6 +310,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
             <input
             type="text"
             id="company_description"
+            // required
             className="form-control custom-input"
             name="company_description"
             onChange={handleChange}
@@ -368,7 +336,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
                 </label>            {
                 profileImg &&
                 <div className='pb-2'>
-                    <img src={profileImg} width={'500'} alt="" className='preview' />
+                    <img src={profileImg} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} alt="" className='preview' />
                 </div>
             }
         </div>
