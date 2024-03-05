@@ -10,8 +10,8 @@ export const SIGNUP_USER = gql`
 `
 
 export const ONBOARDING_USER = gql`
-  mutation sellerOnboarding($input: SellerOnboardingInputs!) {
-    sellerOnboarding(input: $input) {
+  mutation logisticsOnboarding($input: LogisticsOnboardingInputs!) {
+    logisticsOnboarding(input: $input) {
       success
       message
     }

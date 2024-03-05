@@ -2,6 +2,9 @@
 'use client';
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
+import { useRouter } from 'next/navigation';
+import { useMutation } from '@apollo/client';
+import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/onboardingValidation';
 import step1validation from '../../../validations/step1validation';
 import step2validation from '../../../validations/step2validation';
@@ -10,10 +13,11 @@ import BusinessInfo from '../../app/onboarding/business-info';
 import PersonalInfo from '../../app/onboarding/freight-info';
 
 export default function RegisterControl() {
+  const router = useRouter();
+  const [onBoardUser] = useMutation(ONBOARDING_USER);
   const [isMobile, setIsMobile] = useState(false);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [step, setStep] = useState(1);
-  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
   const [initialValues, setInitialValues] = useState({
     // Registration Information
     business_name: '',
@@ -24,12 +28,20 @@ export default function RegisterControl() {
     reg_certificate: '',
     reg_number: '',
     // Additional Business Information
-    business_email: 'aa@aa.com',
+    business_email: '',
     business_phone: '',
     company_website: '',
     company_description: '',
     company_logo: '',
     // Freight Information
+    air_freight: true,
+    air_freight_list : [],
+    truck_freight: false,
+    truck_freight_list : [],
+    sea_freight: false,
+    sea_freight_list : [],
+    rail_freight: false,
+    rail_freight_list : [],
   
   })
 
@@ -50,8 +62,65 @@ export default function RegisterControl() {
     };
   }, []);
 
-  // console.log("isMobile", isMobile);
-  
+const onFormSubmit = async(values:any) => {
+  try{
+    setLoading(true);
+    const { air_freight_list, truck_freight_list, sea_freight_list, rail_freight_list,  reg_certificate, company_logo, company_description, company_website, business_phone, business_email, reg_number, zipcode, address_line, city, business_name, state } = values;
+    const regCertificates = reg_certificate ? await reg_certificate[0]?.medias?.map((cert:any) => {
+      return {
+        desc: "reg_certificate",
+        url: cert.name
+      }
+    }) : []
+    const companyLogos = company_logo ? [{
+      desc: "company_logo",
+      url: company_logo
+    }] : []
+    const body = {
+      "images": [...companyLogos],
+      "documents": [...regCertificates],
+      "businessInformation": {
+        "businessName": business_name,
+        "country": "Country Name",
+        "state": state,
+        "city": city,
+        "street": address_line,
+        "zipcode": zipcode,
+        "businessRegistrationNo": reg_number,
+        "businessEmail": business_email,
+        "businessPhoneNo": business_phone.toString(),
+        "companyWebsite": company_website,
+        "aboutCompany": company_description
+      },
+      "frieghtInformation": {
+        "airFreight": air_freight_list,
+        "truckFreight": truck_freight_list,
+        "seaFreight": sea_freight_list,
+        "railFreight": rail_freight_list
+      }
+    }
+    const { data } = await onBoardUser({
+      variables: {
+        input: body,
+      },
+    });
+
+    if(!data?.logisticsOnboarding?.success)
+    toast.error(data?.logisticsOnboarding?.message)
+
+    else{
+      toast.success(data?.logisticsOnboarding?.message);
+      localStorage.setItem('accessToken', "temp-value")
+      // router.push('/app/dashboard');
+    }
+    setLoading(false);
+  }
+  catch(err:any){
+    console.log("data api error", err);
+    toast.error(err?.message)
+    setLoading(false);
+  }
+}  
 
 
   return (
@@ -66,7 +135,6 @@ export default function RegisterControl() {
           { step > 1 && <div
                 onClick={()=> {
                   setStep(step-1)
-                  console.log("cliked");
                   
                 }}
                 className="d-sm-none align-items-center mt-3 cursor-pointer"
@@ -77,7 +145,6 @@ export default function RegisterControl() {
                   style={{ fontSize: '25px', marginRight: '5px' }}
                   aria-hidden="true"
                     ></i>
-                  {/* <h5 className="back-button m-0">Back</h5> */}
           </div> }
           <div className="col-lg-12 mx-auto bac pad-container">
             <div className="mb-4 mb-sm-10 mt-2 mt-sm-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
@@ -104,7 +171,7 @@ export default function RegisterControl() {
                     step < 2 && setStep(step+1)
                     window.scrollTo(20,20) 
                   }
-                  ((step === 2 && isMobile) || !isMobile)  && console.log("val", values);
+                  ((step === 2 && isMobile) || !isMobile)  && onFormSubmit(values);
                   
                 } }
               >
@@ -132,10 +199,14 @@ export default function RegisterControl() {
                     <div className="d-sm-grid gap-2 display-lg-screen">
                       <button
                         type="submit"
+                        disabled={loading}
                         // disabled={!(isValid && dirty)}
                         className="btn-custom mb-10 mt-6"
                       >
-                        Submit
+                        {!loading ? 'Submit' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                       </button>
                     </div>
                   </form>

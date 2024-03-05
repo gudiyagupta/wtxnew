@@ -383,7 +383,7 @@
   }
   
 .form-check-input:focus {
-    border: none !important;
+    border: 1px solid #E0E0E0 !important;
 }
 
 
