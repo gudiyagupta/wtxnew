@@ -46,8 +46,8 @@ export const VERIFY_OTP = gql`
 `
 
 export const LOGIN_USER = gql`
-  mutation sellerSignin($input: SigninInputs!) {
-    sellerSignin(input: $input) {
+  mutation logisticsSignin($input: SigninInputs!) {
+    logisticsSignin(input: $input) {
       accessToken
       refreshToken
       idToken

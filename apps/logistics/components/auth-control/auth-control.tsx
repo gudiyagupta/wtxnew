@@ -1,25 +1,27 @@
 'use client';
 
-import { Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 function AuthControl() {
+  const [loggedIn,setLoggedIn] = useState(false)
   const [currentUser, setCurrentUser] = useState<any>()
   const username = currentUser?.email.split('@')[0];
 
 
   useEffect(() => {
-    getCurrentUser()
+    checkAuth()
   }, [])
 
-
-  const getCurrentUser = async () => {
+  async function checkAuth() {
     try {
-      const user = await Auth.currentAuthenticatedUser()
-      if (user?.attributes?.sub) {
-        setCurrentUser(user?.attributes)
-      }
+      const token = localStorage.getItem("accessToken")
+      if(token)
+      setLoggedIn(true)
+
+      // else{
+      //   window.location.href = "/login"
+      // }
     } catch (error) {
       console.log(error)
     }
@@ -27,19 +29,18 @@ function AuthControl() {
 
   const handleLogout = async () => {
     localStorage.clear();
-    await Auth.signOut();
-    window.location.href = "/";
+    window.location.href = "/login";
   }
   
 
   return (
     <div className='btn-hover-box auth_button'>
       {
-        currentUser?.sub ? <>
-          <button className='btn btn-dark'>
-            Hi, {currentUser?.name ? currentUser?.name : username }
+        loggedIn ? <>
+          <button onClick={() => handleLogout()} className='btn btn-dark'>
+            Logout
           </button>
-          <div className='btn-hover-box-dropdown p-5'>
+          {/* <div className='btn-hover-box-dropdown p-5'>
             <div>
               <Link href="/app/orders">
                 <p className="text-primary">My Orders</p>
@@ -54,7 +55,7 @@ function AuthControl() {
                 <p className="text-primary"> Logout</p>
               </a>
             </div>
-          </div>
+          </div> */}
         </> :
         <>
           <Link className="btn btn-dark me-3" href="/login">
