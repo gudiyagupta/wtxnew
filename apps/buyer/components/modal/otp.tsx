@@ -122,7 +122,7 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
         >
             <i
             className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px', marginRight: '5px' }}
+            style={{ fontSize: '25px', marginRight: '10px', color: "black"}}
             aria-hidden="true"
             ></i>
             <h5 className="back-button m-0">Back</h5>
@@ -192,9 +192,11 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
                       </> }
                 </button>
             </div>
-            <p className="checkbox-label text-center mb-5" onClick={!isTimerActive ? handleResend : () => {}}>
-                Resend OTP {isTimerActive && `(${timer}s)`}
-            </p>
+            <div className='d-flex align-items-center justify-content-center'>
+              <p className="checkbox-label d-inline mb-5" onClick={!isTimerActive ? handleResend : () => {}}>
+                  Resend OTP {isTimerActive && `(${timer}s)`}
+              </p>
+            </div>
         </div>
         </div>
     );
