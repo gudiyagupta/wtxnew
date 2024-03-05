@@ -51,7 +51,7 @@
 .sign_up_container{
     z-index: 500;
     content: "";
-    background-image: url('https://s3-alpha-sig.figma.com/img/5ea6/80f1/5c7ecf7d117e0002d0d7c6f554bd7022?Expires=1710720000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=XPfaiqEJl6qdI9JhGj2I~GDZqwmRJZWiwWuoWOJ0O9hWrJvLrat8Kg6dQS87yPYz13732f5gXb6g5qnmErz241pY~bv4R1A9vPZKJUEwUywGnYbTklacKVWpiJ-iqLNI14SOfXcH4ZKxlx2UgFvMqtQAC6XPJPYWm2gEpt-z11Ui1Hyn4fv2qvlzAUQ8ntzK6f2y-J7lKrbXphBa3OkQSz~3BoeeDcUzzAEAuGlVlQuhJETXQIKdtXXImCA-06BVdbZo2Oy9yfUlQ-T-Ev4GUmqzfgw6O37cPF8mO0MGIW8zU2DFYQlM9r2qyF14sPkcVVBJ49lrZBR5HC6CGHTXWg__');
+    background-image: url('../assets/background.jpeg');
     background-size: cover;
       top: 0px;
     right: 0px;
