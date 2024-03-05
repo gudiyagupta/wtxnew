@@ -23,23 +23,27 @@ export default function RegisterControl() {
     markets: [],
   })
 
-  const handleSelectCategories = (categoryName:any) =>{
+  const handleSelectCategories = (categoryName:any, setFieldValue:any) =>{
     const isCategorySelected = selectedCategories.includes(categoryName)
     if(isCategorySelected){
        const updatedCategories = selectedCategories.filter((category:any) => category != categoryName)
        setSelectedCategories(updatedCategories);
+       setFieldValue("categories", updatedCategories);
     } else {
        setSelectedCategories([...selectedCategories, categoryName]);
+       setFieldValue("categories", [...selectedCategories, categoryName]);
     }
    }
 
-  const handleSelectMarkets = (marketName:any) =>{
+  const handleSelectMarkets = (marketName:any, setFieldValue:any) =>{
     const isMarketSelected = selectedMarkets.includes(marketName)
     if(isMarketSelected){
         const updatedMarkets = selectedMarkets.filter((market:any) => market != marketName)
         setSelectedMarkets(updatedMarkets);
+        setFieldValue("markets", updatedMarkets);
     } else {
       setSelectedMarkets([...selectedMarkets, marketName]);
+      setFieldValue("markets", [...selectedMarkets, marketName]);
     }
    }
 
@@ -157,9 +161,11 @@ export default function RegisterControl() {
                         // onBlur={handleBlur}
                         value={values.business_type}
                       >
-                        <option value="">Select</option>
-                        <option value="C2">Type 1</option>
-                        <option value="C3">Type 2</option>
+                        <option value="" disabled>Select</option>
+                        <option value="Others">Others</option>
+                        <option value="Corporation">Corporation</option>
+                        <option value="Sole Proprietorship">Sole Proprietorship</option>
+                        <option value="LLC">LLC</option>
                       </select>
                       {errors.business_type && touched.business_type && errors.business_type && (
                         <p className="text-danger">{errors?.business_type}</p>
@@ -177,8 +183,7 @@ export default function RegisterControl() {
                         {categories?.map((category: any, index: any) => {
                           return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedCategories.includes(category) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
                               e.preventDefault();
-                              handleSelectCategories(category);
-                              setFieldValue("categories", [...values.categories, category]);
+                              handleSelectCategories(category, setFieldValue);
                             } }>{category}</button>;
                         })}
                       </div>
@@ -202,8 +207,7 @@ export default function RegisterControl() {
                         {markets?.map((market: any, index: any) => {
                           return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedMarkets.includes(market) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
                               e.preventDefault();
-                              handleSelectMarkets(market);
-                              setFieldValue("markets", [...values.markets, market]);
+                              handleSelectMarkets(market, setFieldValue);
                             } }>{market}</button>;
                         })}
                       </div>

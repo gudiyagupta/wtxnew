@@ -51,7 +51,7 @@ export default function RegisterControl() {
                 >
             <i
             className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px', marginRight: '5px' }}
+            style={{ fontSize: '25px',  marginRight: '10px', color: "black"}}
             aria-hidden="true"
             ></i>
             <h5 className="back-button m-0">Back</h5>
