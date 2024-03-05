@@ -81,7 +81,6 @@ const onFormSubmit = async(values:any) => {
       "documents": [...regCertificates],
       "businessInformation": {
         "businessName": business_name,
-        "country": "Country Name",
         "state": state,
         "city": city,
         "street": address_line,
@@ -93,10 +92,10 @@ const onFormSubmit = async(values:any) => {
         "aboutCompany": company_description
       },
       "frieghtInformation": {
-        "airFreight": air_freight_list,
-        "truckFreight": truck_freight_list,
-        "seaFreight": sea_freight_list,
-        "railFreight": rail_freight_list
+        "airFreight": air_freight_list.length ? air_freight_list : [""],
+        "truckFreight": truck_freight_list.length ? truck_freight_list : [""],
+        "seaFreight": sea_freight_list.length ? sea_freight_list : [""],
+        "railFreight": rail_freight_list.length ? rail_freight_list : [""]
       }
     }
     const { data } = await onBoardUser({
