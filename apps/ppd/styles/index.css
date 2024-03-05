@@ -51,7 +51,8 @@
 .sign_up_container{
     z-index: 500;
     content: "";
-    background-image: url('https://s3-alpha-sig.figma.com/img/5ea6/80f1/5c7ecf7d117e0002d0d7c6f554bd7022?Expires=1709510400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SLpdqtSkp8vK~d2RrN3sXT1Yir-ZS-bt5ctnq7KsfOapWlFr~6~u99tn3Kkao0CEjSP7ac0K7impXTb92gMY2ufJ1ldiA10RIejoBUQY8tEl7msyaYAmILAkkIsTXD908i0oEuz5gnspQwBjC6cF3BVd4Lk0ACjcz-RNbCr38gJzTgwqMZweSeD9geQSgZe9zly5ru3Q4m77otnx~x1j2pvTWHBKb0f6BKFHqKP9VG90cwLdywXSfNWBNYT1XvPWRhjrsuV3PLQNgwUPSY-n2ghLcvciqFR1JNzIYBYM4t4nkOeICCXLOPtnUPNXT~OvipeXHahc8j1Vq904zEE1jQ__');
+    background-image: url('../assets/background.jpeg');
+    /* background-image: url('https://s3-alpha-sig.figma.com/img/5ea6/80f1/5c7ecf7d117e0002d0d7c6f554bd7022?Expires=1709510400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SLpdqtSkp8vK~d2RrN3sXT1Yir-ZS-bt5ctnq7KsfOapWlFr~6~u99tn3Kkao0CEjSP7ac0K7impXTb92gMY2ufJ1ldiA10RIejoBUQY8tEl7msyaYAmILAkkIsTXD908i0oEuz5gnspQwBjC6cF3BVd4Lk0ACjcz-RNbCr38gJzTgwqMZweSeD9geQSgZe9zly5ru3Q4m77otnx~x1j2pvTWHBKb0f6BKFHqKP9VG90cwLdywXSfNWBNYT1XvPWRhjrsuV3PLQNgwUPSY-n2ghLcvciqFR1JNzIYBYM4t4nkOeICCXLOPtnUPNXT~OvipeXHahc8j1Vq904zEE1jQ__'); */
     background-size: cover;
       top: 0px;
     right: 0px;
