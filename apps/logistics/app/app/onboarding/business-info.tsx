@@ -368,7 +368,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
                 </label>            {
                 profileImg &&
                 <div className='pb-2'>
-                    <img src={profileImg} width={'500'} alt="" className='preview' />
+                    <img src={profileImg} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} alt="" className='preview' />
                 </div>
             }
         </div>

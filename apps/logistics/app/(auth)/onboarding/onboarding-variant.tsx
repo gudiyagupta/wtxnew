@@ -104,7 +104,8 @@ export default function RegisterControl() {
                     step < 2 && setStep(step+1)
                     window.scrollTo(20,20) 
                   }
-                  ((step === 2 && isMobile) || !isMobile)  && toast.success("Profile Created Successfully!")
+                  ((step === 2 && isMobile) || !isMobile)  && console.log("val", values);
+                  
                 } }
               >
                 {({

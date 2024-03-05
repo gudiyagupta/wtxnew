@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { Storage } from 'aws-amplify'
+import countriesList from '../../../data/countries.json';
 
 const PersonalInfo = (props:any) => {
   const { handleChange, values, touched, errors, setFieldValue} = props;
