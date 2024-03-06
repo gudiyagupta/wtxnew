@@ -75,7 +75,7 @@ function AuthControl() {
           <Link className="btn btn-dark me-3" href="/login">
             Sign In
           </Link>
-          <Link className="btn btn-outline-dark" href="/register">
+          <Link className="btn btn-outline-dark" href="/user-selection">
             Sign Up
           </Link>
         </>

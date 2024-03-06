@@ -186,7 +186,7 @@ export function PublicHeader() {
             :
             <div className='d-flex align-items-center gap-3 pe-3'>
               <Link className='text-dark cursor-pointer' href='/login'>Sign In</Link>
-              <Link className='btn btn-dark btn-radius' type='submit' href='/register'>Start Selling</Link>
+              <Link className='btn btn-dark btn-radius' type='submit' href='/user-selection'>Start Selling</Link>
             </div>
           }
             
