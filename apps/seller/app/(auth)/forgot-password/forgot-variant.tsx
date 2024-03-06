@@ -88,7 +88,7 @@ export default function RegisterControl() {
                     {/* <span className="form-label-required">*</span> */}
                   </label>
                   <input
-                    type="email"
+                    type="text"
                     id="email"
                     className="form-control custom-input"
                     name="email"

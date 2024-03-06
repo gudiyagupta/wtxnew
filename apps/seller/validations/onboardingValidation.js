@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 import * as yup from "yup";
 
 import {
@@ -28,7 +29,7 @@ const registerValidationSchema = yup.object({
   gst_certificate: yup.array(),
   business_type: yup.string().required("Business Type is required"),
   industry_type: yup.string().required("Industry Type is required"),
-  business_email: yup.string().email(EMAIL_VALID).required("Business Email is required"),
+  business_email: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID).required("Business Email is required"),
   business_phone: yup.string().min(8, PHONE_VALID).max(13, PHONE_VALID).required("Business Phone is required"),
   company_website: yup.string()
   .matches(
@@ -46,12 +47,12 @@ const registerValidationSchema = yup.object({
   representative_no: yup.string(),
   full_name: yup.string().required("Full Name is required"),
   position: yup.string().required("Position is required"),
-  email_address: yup.string().email(EMAIL_VALID).required(EMAIL_REQUIRED),
+  email_address: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID).required(EMAIL_REQUIRED),
   id_document:yup.array().min(1, "Please upload at least 1 ID Document").required("ID Document is required"),
   id_document_number: yup.string().required("ID Document Number is required"),
   applicant_full_name: yup.string(),
   applicant_position: yup.string(),
-  applicant_email_address: yup.string().email(EMAIL_VALID),
+  applicant_email_address: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID),
   applicant_id_document: yup.array(),
   applicant_id_document_number: yup.string(),
 });

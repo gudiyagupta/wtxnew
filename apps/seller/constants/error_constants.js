@@ -4,7 +4,7 @@ export const BUSINESS_TYPE_REQUIRED = "Business Type is required.";
 export const OLD_PASSWORD_REQUIRED = "Old Password is required.";
 export const NEW_PASSWORD_REQUIRED = "New Password is required.";
 export const PASSWORD_VALIDATION =
-  "Password must contain 10 characters with atleast 1 capital, 1 number and 1 special character.";
+  "Password must contain 8 characters with atleast 1 capital, 1 number and 1 special character.";
 export const CONFIRM_PASSWORD_REQUIRED = "Confirm password is required.";
 export const SET_PASSWORDS_NOT_MATCH = "Password and Confirm password doesn't match.";
 export const NAME_REQUIRED = "Name is required.";
