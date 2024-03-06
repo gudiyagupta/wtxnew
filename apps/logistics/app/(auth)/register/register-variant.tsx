@@ -93,6 +93,7 @@ export default function RegisterControl() {
         toast.success("Otp sent succesfully!");
         setShowVerification(true);
         setInitialValues(values);
+        setLoading(false);
       }
     } catch (err: any) {
       console.log('data api error', err);

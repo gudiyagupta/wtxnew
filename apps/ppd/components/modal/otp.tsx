@@ -1,27 +1,69 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 "use client";
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
+import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
+import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 
 interface IProps {
     backButton: any
     successHandler: any
     title: any
+    email: string
   }
   
 
-const OtpPage = ({ backButton, successHandler, title } : IProps) => {
+const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
+    const [verifyOtp] = useMutation(VERIFY_OTP);
+    const [sendOtp] = useMutation(SEND_OTP);
+    const [loading, setLoading] = useState(false)
     const [otp, setOtp] = useState("");
     const [show, setShow] = useState(false);
     const [error, setError] = useState(false);
     const [timer, setTimer] = useState(30);
     const [isTimerActive, setIsTimerActive] = useState(false);
 
-    const submitOtp = () => {
-      // console.log("otp", otp);
-      
-        setError(true);
-        successHandler()
+    const resendOtp = async() => {
+      const { data } = await sendOtp({
+        variables: {
+          input: {
+            email
+          },
+        },
+      });
+      if (!data?.resendOtp?.success)
+          toast.error(data?.resendOtp?.message);
+        else {
+          toast.success("Otp resent succesfully!");
+        }
+    }
+
+    const submitOtp = async() => {
+      try{
+        setLoading(true);
+        // console.log("otp", otp);
+        const { data } = await verifyOtp({
+          variables: {
+            input: {
+              email,
+              otp
+            },
+          },
+        });
+        if (!data?.signupOtpVerify?.success){
+            toast.error(data?.signupOtpVerify?.message);
+        }
+          else {
+            toast.success("Otp verified succesfully!");
+            successHandler()
+          }
+        setLoading(false);
+      }catch(err:any){
+        console.log(err);
+        toast.error(err.message);
+        setLoading(false);
+      }
     }
 
     useEffect(() => {
@@ -64,6 +106,7 @@ const OtpPage = ({ backButton, successHandler, title } : IProps) => {
       };
     
       const handleResend = () => {
+        resendOtp()
         generateOTP();
       };
 
@@ -79,7 +122,7 @@ const OtpPage = ({ backButton, successHandler, title } : IProps) => {
         >
             <i
             className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px', marginRight: '5px' }}
+            style={{ fontSize: '25px', marginRight: '10px', color: "black" }}
             aria-hidden="true"
             ></i>
             <h5 className="back-button m-0">Back</h5>
@@ -140,15 +183,20 @@ const OtpPage = ({ backButton, successHandler, title } : IProps) => {
                 <button
                     type="submit"
                     onClick={submitOtp}
-                    disabled={otp.length < 6}
+                    disabled={otp.length < 6 || loading }
                     className="btn-custom mb-4 mt-6"
                 >
-                    Validate
+                    {!loading ? 'Validate' : <>
+                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                      <span className="sr-only">     Loading...</span>
+                      </> }
                 </button>
             </div>
-            <p className="checkbox-label text-center mb-5" onClick={!isTimerActive ? handleResend : () => {}}>
-                Resend OTP {isTimerActive && `(${timer}s)`}
-            </p>
+            <div className='d-flex align-items-center justify-content-center'>
+              <p className="checkbox-label d-inline mb-5" onClick={!isTimerActive ? handleResend : () => {}}>
+                  Resend OTP {isTimerActive && `(${timer}s)`}
+              </p>
+            </div>
         </div>
         </div>
     );
