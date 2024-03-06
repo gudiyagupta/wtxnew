@@ -46,7 +46,7 @@ export default function RegisterControl() {
       >
         <div className="col-lg-11 mx-auto bac">
           <div
-            className="d-flex align-items-center mt-3 cursor-pointer"
+            className="d-flex align-items-center mt-3 cursor-pointer back-arrow-container"
             onClick={() => router.push("/login") }
                 >
             <i
@@ -56,7 +56,7 @@ export default function RegisterControl() {
             ></i>
             <h5 className="back-button m-0">Back</h5>
         </div>
-          <div className="d-flex justify-content-center mb-4 mt-2">
+          <div className="d-flex justify-content-center mb-4">
             <h2 className="text-center header-main">Forgot Password?</h2>
           </div>
           <Formik
