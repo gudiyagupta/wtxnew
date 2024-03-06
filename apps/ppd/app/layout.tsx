@@ -1,8 +1,37 @@
+"use client";
+
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import { Toaster } from 'react-hot-toast';
+
+import {
+  ApolloClient,
+  InMemoryCache,
+  ApolloProvider,
+  HttpLink,
+} from '@apollo/client';
+import { setContext } from '@apollo/client/link/context';
+
+const authLink = setContext((_, { headers }) => {
+  const token = localStorage.getItem("auth-token");
+  return {
+    headers: {
+      ...headers,
+      Authorization: token ? `Bearer ${token}` : '',
+    },
+  };
+});
+const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
+
+const client = new ApolloClient({
+  link: authLink.concat(link),
+  cache: new InMemoryCache({
+    addTypename: false,
+  }),
+});
+
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -33,12 +62,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js" integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh" crossOrigin="anonymous"></script>
       </head>
       <body>
+      <ApolloProvider client={client}>
         <Header />
         <main>
           {children}
         </main>
         <Toaster />
         <Footer />
+        </ApolloProvider>
       </body>
     </html>
   );
