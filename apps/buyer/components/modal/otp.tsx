@@ -117,7 +117,7 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
     return (
         <div className="col-lg-11 mx-auto bac position-relative">
         <div
-            className="d-flex align-items-center mt-3 cursor-pointer"
+            className="d-flex align-items-center mt-3 cursor-pointer back-arrow-container"
             onClick={backButton}
         >
             <i
@@ -127,7 +127,7 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
             ></i>
             <h5 className="back-button m-0">Back</h5>
         </div>
-        <div className="mb-4 mt-6">
+        <div className="mb-4">
             <h2 className="text-center fs-1 header-main">{title}</h2>
             <h3 className="text-center header-main-1 mt-6">Please enter the 6 digit OTP sent to your email ID</h3>
             <div className='d-flex align-items-center justify-content-center mt-10 mb-3 flex-column'>

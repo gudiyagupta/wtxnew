@@ -319,15 +319,15 @@ export default function RegisterControl() {
                         name="mobileNumber"
                         // placeholder="Enter phone number"
                         placeholder="Eg. 9999065439"
+                        defaultCountry="US"
                         value={values.mobileNumber}
                         onChange={(e) => setFieldValue('mobileNumber', e)}
                       />
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
                         errors.mobileNumber &&
-                        !(!isValid || !dirty) && (
                           <p className="text-danger">{errors?.mobileNumber}</p>
-                        )}
+                        }
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
