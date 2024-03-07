@@ -145,7 +145,7 @@ const handleUploadVatDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: 
                 // onBlur={handleBlur}
                 value={values.country}
             >
-                <option disabled>Select</option>
+                <option value="">Select</option>
                       {countriesList?.map((country) => (
                         <option key={country.code} value={country.code}>
                           {country.name}

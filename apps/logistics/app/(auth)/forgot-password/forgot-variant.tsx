@@ -24,8 +24,10 @@ export default function RegisterControl() {
         email
       },
     });
-    if (!data?.forgotPassword?.success)
+    if (!data?.forgotPassword?.success){
         toast.error(data?.forgotPassword?.message);
+        setLoading(false);
+    }
       else {
         toast.success(data?.forgotPassword?.message);
         setInitialValues({ email})

@@ -161,7 +161,7 @@ export default function RegisterControl() {
                         // onBlur={handleBlur}
                         value={values.business_type}
                       >
-                        <option value="" disabled>Select</option>
+                        <option value="">Select</option>
                         <option value="Others">Others</option>
                         <option value="Corporation">Corporation</option>
                         <option value="Sole Proprietorship">Sole Proprietorship</option>

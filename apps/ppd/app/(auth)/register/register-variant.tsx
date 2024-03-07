@@ -155,7 +155,7 @@ export default function RegisterControl() {
                       value={values.country}
                       required
                     >
-                      <option disabled>Select</option>
+                      <option value="">Select</option>
                       {countriesList?.map((country) => (
                         <option key={country.code} value={country.code}>
                           {country.name}

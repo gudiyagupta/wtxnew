@@ -30,7 +30,7 @@ const PersonalInfo = (props:any) => {
                 defaultValue="United States"
                 disabled={!values.air_freight}
                 >
-                    <option disabled>Select</option>
+                    <option value="">Select</option>
                       {countriesList?.map((country) => (
                         <option key={country.code} value={country.name}>
                           {country.name}
@@ -69,7 +69,7 @@ const PersonalInfo = (props:any) => {
                 }}
                 disabled={!values.truck_freight}
                 >
-                <option disabled>Select</option>
+                    <option value="">Select</option>
                     {countriesList?.map((country) => (
                     <option key={country.code} value={country.name}>
                         {country.name}
@@ -108,7 +108,7 @@ const PersonalInfo = (props:any) => {
                     !(values.sea_freight_list.includes(e.target.value)) && setFieldValue("sea_freight_list", [...values.sea_freight_list, e.target.value])
                 }}
                 >
-                <option disabled>Select</option>
+                    <option value="">Select</option>
                     {countriesList?.map((country) => (
                     <option key={country.code} value={country.name}>
                         {country.name}
@@ -147,7 +147,7 @@ const PersonalInfo = (props:any) => {
                     !(values.rail_freight_list.includes(e.target.value)) && setFieldValue("rail_freight_list", [...values.rail_freight_list, e.target.value])
                 }}
                 >
-                <option disabled>Select</option>
+                    <option value="">Select</option>
                     {countriesList?.map((country) => (
                     <option key={country.code} value={country.name}>
                         {country.name}
