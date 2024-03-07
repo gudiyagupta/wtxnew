@@ -70,7 +70,7 @@ const [showVerification, setShowVerification] = useState(false);
         },
       });
       if (data?.ppdSignin?.success){
-        toast.success("Login Success!");
+        toast.success("Logged in Successfully");
         localStorage.setItem("accessToken", data?.ppdSignin?.accessToken )
         localStorage.setItem("idToken", data?.ppdSignin?.idToken)
         localStorage.setItem("refreshToken", data?.ppdSignin?.refreshToken)
