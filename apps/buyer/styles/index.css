@@ -332,3 +332,27 @@
         width: 30px !important;
     }
   } 
+
+  .otp-input-box input:focus{
+    border:  none !important;
+     border-bottom: 2px solid #9E9E9E !important;
+
+}
+
+.back-arrow-container{
+    margin-bottom: -10px;
+}
+
+.header-main-success-1{
+    color: #000000;
+    font-size: 24px !important;
+    font-weight: 600;
+    line-height: 48px;
+}
+
+.header-main-success-2{
+    color: #000000;
+    font-size: 16px !important;
+    font-weight: 400;
+    line-height: 24px;
+}

@@ -181,7 +181,7 @@ export default function RegisterControl() {
                       </label>
                       <div className="d-flex flex-wrap justify-content-start">
                         {categories?.map((category: any, index: any) => {
-                          return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedCategories.includes(category) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
+                          return <button key={index} className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedCategories.includes(category) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
                               e.preventDefault();
                               handleSelectCategories(category, setFieldValue);
                             } }>{category}</button>;
@@ -205,7 +205,7 @@ export default function RegisterControl() {
                       </label>
                       <div className="d-flex flex-wrap justify-content-start">
                         {markets?.map((market: any, index: any) => {
-                          return <button key={index} className={`btn-outline-secondary mb-2 me-3 chip-btn ${selectedMarkets.includes(market) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
+                          return <button key={index} className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedMarkets.includes(market) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
                               e.preventDefault();
                               handleSelectMarkets(market, setFieldValue);
                             } }>{market}</button>;

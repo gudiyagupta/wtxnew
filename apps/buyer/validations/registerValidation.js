@@ -18,13 +18,15 @@ import {
 } from "../constants/error_constants";
 
 const registerValidationSchema = yup.object({
-  name: yup.string().max(256, USERNAME_LENGTH).trim().required(NAME_REQUIRED),
+  name: yup.string().max(256, "Must be of maximum 256 letters").trim().required(NAME_REQUIRED),
   email: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID).required(EMAIL_REQUIRED),
   mobileNumber: yup.string().min(8, PHONE_VALID).max(13, PHONE_VALID).required(PHONE_REQUIRED),
   password: yup
     .string()
-    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/, PASSWORD_VALIDATION)
+    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, PASSWORD_VALIDATION)
+    .max(30, 'Must be of maximum 30 letters')
     .required(PASSWORD_REQUIRED),
+  business_name: yup.string().max(256, "Must be of maximum 256 letters").trim().required("Business Name is required"),
   confirm_password: yup
     .string()
     .oneOf([yup.ref("password"), null], SET_PASSWORDS_NOT_MATCH)

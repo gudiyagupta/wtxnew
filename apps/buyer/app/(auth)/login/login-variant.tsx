@@ -38,7 +38,7 @@ export default function RegisterControl() {
         },
       });
       if (data?.buyerSignin?.success){
-        toast.success("Login Success!");
+        toast.success("Logged in Successfully");
         localStorage.setItem("accessToken", data?.buyerSignin?.accessToken )
         localStorage.setItem("idToken", data?.buyerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
