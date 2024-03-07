@@ -314,6 +314,7 @@ export default function RegisterControl() {
                       <span className="form-label-required">*</span>
                     </label>
                       <PhoneInput
+                        defaultCountry="US"
                         name="mobileNumber"
                         placeholder="Eg. 9999065439"
                         value={values.mobileNumber}
@@ -322,9 +323,8 @@ export default function RegisterControl() {
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
                         errors.mobileNumber &&
-                        !(!isValid || !dirty) && (
                           <p className="text-danger">{errors?.mobileNumber}</p>
-                        )}
+                        }
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
