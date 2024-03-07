@@ -6,7 +6,7 @@ import {
 } from "../constants/error_constants";
 
 const registerValidationSchema = yup.object({
-  name: yup.string.max(256, "Must be of maximum 256 letters").trim().required(NAME_REQUIRED),
+  name: yup.string().max(256, "Must be of maximum 256 letters").trim().required(NAME_REQUIRED),
   business_type: yup.string().required(BUSINESS_TYPE_REQUIRED),
   description: yup.string().max(256, "Must be of maximum 256 letters"),
   markets: yup.array().min(1, "Please select at least 1").required("required"),
