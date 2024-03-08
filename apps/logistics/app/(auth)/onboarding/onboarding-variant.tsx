@@ -109,8 +109,9 @@ const onFormSubmit = async(values:any) => {
 
     else{
       toast.success(data?.logisticsOnboarding?.message);
-      localStorage.setItem('accessToken', "temp-value")
-      window.location.href = "/app/dashboard"
+      // localStorage.setItem('accessToken', "temp-value")
+      // window.location.href = "/app/dashboard"
+      router.push('/login');
       // router.push('/app/dashboard');
     }
     setLoading(false);

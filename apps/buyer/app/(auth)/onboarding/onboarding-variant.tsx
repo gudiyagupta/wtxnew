@@ -68,8 +68,8 @@ export default function RegisterControl() {
       }
         else {
           toast.success(data?.BuyerOnboarding?.message);
-          localStorage.setItem("accessToken", "temp-value");
-          window.location.href =  '/app/dashboard'
+          // localStorage.setItem("accessToken", "temp-value");
+          router.push('/login');
         }
     }
     catch(err:any){
