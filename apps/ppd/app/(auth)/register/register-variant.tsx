@@ -56,8 +56,9 @@ export default function RegisterControl() {
     // setShowVerification(false);
     // setInitialValues({ ...initialValues, isMobileVerified: true });
     // Todo:::Will be replaced by auth token later
-    localStorage.setItem("accessToken", "temp-token" )
-    window.location.href = '/app/dashboard';
+    // localStorage.setItem("accessToken", "temp-token" )
+    // window.location.href = '/app/dashboard';
+    router.push('/login');
   };
 
   const showOtpModal = async(values:any) => {
