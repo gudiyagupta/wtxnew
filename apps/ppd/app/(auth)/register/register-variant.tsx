@@ -5,7 +5,7 @@ import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
@@ -37,7 +37,16 @@ export default function RegisterControl() {
     mobileNumber: '',
     website_url: '',
   });
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
 
+  useEffect(() => {
+    if(validateAuth()){
+      router.push("/app/dashboard")
+    }
+  }, [])
   const backToSignup = () => {
     setShowVerification(false);
   };
