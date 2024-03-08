@@ -8,13 +8,16 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@apollo/client';
 
 // Static imports
-import { LOGIN_USER } from '../../../graphql/mutation/auth';
+import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 
 export default function RegisterControl() {
   const router = useRouter();
   const [loginUser] = useMutation(LOGIN_USER);
   const [loading, setLoading] = useState(false)
+  const [sendOtp] = useMutation(SEND_OTP);
+  const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
     new: false
@@ -34,6 +37,33 @@ export default function RegisterControl() {
       router.push("/app/dashboard")
     }
   }, [])
+
+  const backToSignup = () => {
+    setShowVerification(false);
+  };
+
+  const successHandler = () => {
+    router.push('/onboarding');
+  };
+
+
+  const showOtpModal = async(values:any) => {
+    const { data } = await sendOtp({
+      variables: {
+        input: {
+          email: values.email
+        },
+      },
+    });
+    if (!data?.resendOtp?.success)
+        toast.error(data?.resendOtp?.message);
+      else {
+        toast.success("Otp sent succesfully!");
+        setShowVerification(true);
+        setInitialValues(values);
+      }
+      setLoading(false);
+  }
 
   // Login user
   const handleLoginSubmit = async(values:any) => {
@@ -55,11 +85,17 @@ export default function RegisterControl() {
         localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
         // router.push('/app/dashboard');
         window.location.href = "/app/dashboard"
+        setLoading(false);
       }
       else{
+        if(data?.buyerSignin?.message === "User is not confirmed."){
+          showOtpModal(values)
+        }
+        else{
         toast.error(data?.buyerSignin?.message)
+        setLoading(false);
+        }
       }
-      setLoading(false);
     }
     catch(err:any){
       console.log(err);
@@ -76,7 +112,7 @@ export default function RegisterControl() {
         className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
-          <div className="col-lg-11 mx-auto bac">
+          { !showVerification ? <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
               <h2 className="text-center fs-1 header-main">Sign In </h2>
             </div>
@@ -197,7 +233,7 @@ export default function RegisterControl() {
                         <p className="checkbox-label1">
                             {' '}
                             Don't have an account?{' '}
-                            <a onClick={() => router.push('/register')} className="checkbox-label">
+                            <a onClick={() => router.push('/user-selection')} className="checkbox-label">
                                 Sign Up{' '}
                             </a>
                         </p>
@@ -208,6 +244,14 @@ export default function RegisterControl() {
               )}
             </Formik>
           </div>
+          : (
+            <OtpPage
+              title="Validate OTP"
+              backButton={backToSignup}
+              email={initialValues?.email}
+              successHandler={successHandler}
+            />
+          )}
       </div>
     </div>
   );

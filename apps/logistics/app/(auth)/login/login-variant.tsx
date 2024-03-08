@@ -230,7 +230,7 @@ const [showVerification, setShowVerification] = useState(false);
                         <p className="checkbox-label1">
                             {' '}
                             Don't have an account?{' '}
-                            <a onClick={() => router.push('/register')} className="checkbox-label">
+                            <a onClick={() => router.push('/user-selection')} className="checkbox-label">
                                 Sign Up{' '}
                             </a>
                         </p>
