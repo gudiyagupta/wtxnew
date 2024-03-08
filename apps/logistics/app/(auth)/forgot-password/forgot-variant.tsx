@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { FORGOT_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/emailValidation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -16,6 +16,18 @@ export default function RegisterControl() {
   const [initialValues, setInitialValues] = useState({
     email: '',
   });
+
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
+
+  useEffect(() => {
+    if(validateAuth()){
+      router.push("/app/dashboard")
+    }
+  }, [])
+
 
   const resendOtp = async(email:string) => {
     setLoading(true);

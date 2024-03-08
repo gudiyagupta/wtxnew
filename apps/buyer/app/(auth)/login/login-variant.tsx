@@ -3,7 +3,7 @@
 
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@apollo/client';
 
@@ -23,6 +23,17 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
+
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
+
+  useEffect(() => {
+    if(validateAuth()){
+      router.push("/app/dashboard")
+    }
+  }, [])
 
   // Login user
   const handleLoginSubmit = async(values:any) => {

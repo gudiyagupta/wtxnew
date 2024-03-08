@@ -2,12 +2,23 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LOGISTICS_URL, BUYER_URL, PPD_URL } from '../../../constants/env';
 
 export default function RegisterControl() {
   const router = useRouter();
   const [selected, setSelected] = useState("");
+
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
+
+  useEffect(() => {
+    if(validateAuth()){
+      router.push("/app/dashboard")
+    }
+  }, [])
 
   // console.log("aaa", process.env.NEXT_PUBLIC_BASE_URL_SELLER);
   

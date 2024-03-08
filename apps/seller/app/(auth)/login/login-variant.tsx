@@ -3,7 +3,7 @@
 
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@apollo/client';
 
@@ -26,6 +26,17 @@ const [showVerification, setShowVerification] = useState(false);
     email: '',
     password: '',
   });
+
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
+
+  useEffect(() => {
+    if(validateAuth()){
+      router.push("/app/dashboard")
+    }
+  }, [])
 
   const backToSignup = () => {
     setShowVerification(false);

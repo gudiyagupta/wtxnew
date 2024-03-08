@@ -5,12 +5,11 @@ import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
 import toast from 'react-hot-toast';
-import Background from "../../../assets/Background.png"
 import ReactSliderVerify from 'react-slider-verify';
 import 'react-slider-verify/dist/index.css';
 
@@ -48,6 +47,17 @@ export default function RegisterControl() {
     // setInitialValues({ ...initialValues, isMobileVerified: true });
     router.push('/onboarding');
   };
+
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
+
+  useEffect(() => {
+    if(validateAuth()){
+      router.push("/app/dashboard")
+    }
+  }, [])
 
   const showOtpModal = async(values:any) => {
     const { data } = await sendOtp({
@@ -110,7 +120,6 @@ export default function RegisterControl() {
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4 position-relative"
       //   style={{ height: 'auto' }}
     >
-      <img src={Background.src} className='position-absolute' style={{ height: "200px" }} />
       <div
         className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}

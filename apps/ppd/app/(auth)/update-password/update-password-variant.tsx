@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@apollo/client';
 import { CONFIRM_NEW_PASSWORD } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/passwordValidation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import OtpPage from '../../../components/modal/success-modal';
 
@@ -24,6 +24,17 @@ export default function RegisterControl() {
     password: '',
     code: "",
   });
+
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
+
+  useEffect(() => {
+    if(validateAuth()){
+      router.push("/app/dashboard")
+    }
+  }, [])
 
   const backToSignup = () => {
     setShowVerification(false);
