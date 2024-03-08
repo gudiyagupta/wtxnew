@@ -24,7 +24,7 @@ const registerValidationSchema = yup.object({
   mobileNumber: yup.string().min(8, PHONE_VALID).max(13, PHONE_VALID).required(PHONE_REQUIRED),
   password: yup
     .string()
-    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/, PASSWORD_VALIDATION)
+    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, PASSWORD_VALIDATION)
     .max(30, 'Must be of maximum 30 letters')
     .required(PASSWORD_REQUIRED),
   confirm_password: yup
