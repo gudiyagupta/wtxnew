@@ -13,6 +13,11 @@
     "name": "Support & Disputes",
     "icon": "check",
     "href": "/app/support-and-disputes"
+  },
+  {
+    "name": "Return & Refund",
+    "icon": "activity",
+    "href": "/app/return-and-refund"
   }
 ]
 
