@@ -8,6 +8,11 @@
     "name": "Bulk Upload",
     "icon": "upload",
     "href": "/app/bulk-upload"
+  },
+  {
+    "name": "Support & Disputes",
+    "icon": "check",
+    "href": "/app/support-and-disputes"
   }
 ]
 

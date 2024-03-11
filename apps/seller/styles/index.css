@@ -556,4 +556,29 @@
     color: #183B59;
 }
 
+.table>tbody>tr:nth-child(odd)>td, 
+.table>tbody>tr:nth-child(odd)>th {
+   background-color: #FAFAFA !important;
+ }
 
+ .link_button{
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0em;
+    color: #1A96F0;
+ }
+
+ .react-datepicker__input-container{
+    display: flex;
+    align-items: center;
+    color: white;
+ }
+
+ .react-datepicker__view-calendar-icon input{
+    background-color: #183B59;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    height: 42px;
+ }
