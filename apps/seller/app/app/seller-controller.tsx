@@ -9,22 +9,22 @@ const SellerController = () => {
     const [sellers, setSellers] = useState<any>({})
     const [user,setUser] = useState<any>({})
 
-    useEffect(() => {
-        try {
-            if (typeof window !== 'undefined' && window.localStorage) {
-                let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-                let allSellers = JSON.parse(window.localStorage.getItem("sellers") || '');
-                setSeller(currentSellerId)
-                setSellers(allSellers)
-            } else {
-                console.log("not avaialable");
-            }
-            getUserInfo()
-        } catch (error) {
-            window.location.href = "/"
-          console.log(error)
-        }
-    }, [])
+    // useEffect(() => {
+    //     try {
+    //         if (typeof window !== 'undefined' && window.localStorage) {
+    //             let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
+    //             let allSellers = JSON.parse(window.localStorage.getItem("sellers") || '');
+    //             setSeller(currentSellerId)
+    //             setSellers(allSellers)
+    //         } else {
+    //             console.log("not avaialable");
+    //         }
+    //         getUserInfo()
+    //     } catch (error) {
+    //         window.location.href = "/"
+    //       console.log(error)
+    //     }
+    // }, [])
 
     async function getUserInfo() {
         try {
@@ -70,8 +70,8 @@ const SellerController = () => {
 
     return (
         <div>
-            {/* <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-                <p className='mt-3'>Welcome, {user?.name}</p>
+            <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+                {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
                 <li className="dropdown ms-4">
                     <a
                         href=""
@@ -122,11 +122,11 @@ const SellerController = () => {
                                     </>
                                 }
                                 <ul className="list-unstyled py-3">
-                                    <li>
+                                    {/* <li>
                                         <Link className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
                                             Profile
                                         </Link>
-                                    </li>
+                                    </li> */}
                                     <li >
                                         <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
                                             Logout
@@ -137,7 +137,7 @@ const SellerController = () => {
                         </div>
                     </div>
                 </li>
-            </ul> */}
+            </ul>
         </div>
     );
 };

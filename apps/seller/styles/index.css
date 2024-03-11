@@ -479,3 +479,81 @@
     font-weight: 400;
     line-height: 24px;
 }
+
+.menu-background{
+    background: #183B590D;
+}
+
+.table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
+    color: #616161 !important;
+    font-weight: 400 !important;
+    font-size: 16px !important;
+    border: none !important;
+
+    &:hover{
+        border: none !important;
+        cursor: pointer;
+    }
+}
+
+.table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active{
+    border: none;
+    border-bottom: 2px solid #183B59 !important;
+    color: #183B59 !important;
+    font-weight: 600 !important;
+    font-size: 16px !important;
+    &:hover{
+        border-bottom: 2px solid #183B59 !important;
+    }
+}
+
+.table-title{
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: 0em;
+    text-align: left;
+}
+
+.bulk-container{
+    height: 60vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.redirect-link1{
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 28px;
+    letter-spacing: 0em;
+}
+
+.btn-internal{
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    background-color: #183B59;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: white;
+    border: none;
+}
+.btn-internal-1{
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    background-color: white;
+    border: 1px solid #183B59 !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: #183B59;
+}
+
+
