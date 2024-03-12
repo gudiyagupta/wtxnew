@@ -39,7 +39,7 @@ export function TableHeader(props: TableHeaderProps) {
                 <div className="row justify-content-end">
                     {/* form */}
                     {props?.searchPlaceholder &&
-                        <div className="col-lg-3 col-md-6 col-12 mb-2 mb-lg-0">
+                        <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0">
                             <form className="d-flex" role="search" onSubmit={handleFormSubmit}>
                                 <input className="form-control" type="search" placeholder={props.searchPlaceholder} aria-label="Search" onChange={handleOnChange} />
                             </form>
@@ -55,7 +55,7 @@ export function TableHeader(props: TableHeaderProps) {
                             ))}
                         </select>
                     </div>
-                   {props?.isCalendar &&  <div className="col-lg-3 col-md-4 col-12">
+                   {props?.isCalendar &&  <div className="col-lg-3 col-md-4 col-12 mt-2 mt-sm-0">
                     <DatePicker
                         showIcon
                         icon={

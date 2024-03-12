@@ -298,64 +298,6 @@
 .pad-container{
     padding: "0px 40px"
 }
-
-
-@media only screen and (max-width: 600px) {
-    .btn-custom1 {
-      width: 100%;
-    }
-
-    .pad-container{
-        padding: "0px 0px"
-    }   
-    
-    form{
-        padding: 0px !important;
-    }
-    .display-lg-screen{
-        display: none !important;
-    }
-    .p-mobile{
-        padding: 10px 0px !important;
-    }
-    .m-btn{
-        background-color: #26404b;
-        color: white;
-        padding: 4px 10px;
-        font-size: 12px;
-        padding: 10px !important;
-        border-radius: 20px !important;
-        &:hover {
-            color: white !important;
-        }
-    }
-    .m-btn1{
-        color: #26404b !important;
-        background-color: white !important;
-        padding: 4px 10px !important;
-        font-size: 12px !important;
-        padding: 10px !important;
-        border-radius: 20px !important;
-        border: 1px solid #26404b;
-        &:hover {
-            color: #26404b !important;
-        }
-    }
-    .stepper-container{
-        display: flex;
-    }
-    .stepper-grey{
-        width: 32%;
-        margin-right: 5px;
-        height: 8px;
-        border-radius: 11px;
-        background-color: #E0E0E0;
-    }
-
-    .stepper-active{
-        background-color: #00D07F;
-    }
-  }
   
 .form-check-input:focus {
     border: none !important;
@@ -581,6 +523,11 @@
     color: white;
     border-radius: 5px;
     height: 42px;
+    width: 100%;
+ }
+
+ .react-datepicker-wrapper{
+    width: 100%;
  }
 
  .header-main-3{
@@ -596,5 +543,99 @@
 }
 
 .order-row{
-    margin-right: 20px;
+    margin-left: 20px;
 }
+.order-row1{
+    margin-left: 20px;
+}
+.order-row3{
+    margin-left: 20px;
+}
+
+@media only screen and (max-width: 600px) {
+    .btn-custom1 {
+      width: 100%;
+    }
+
+    .pad-container{
+        padding: "0px 0px"
+    }   
+    
+    form{
+        padding: 0px !important;
+    }
+    .display-lg-screen{
+        display: none !important;
+    }
+    .p-mobile{
+        padding: 10px 0px !important;
+    }
+    .m-btn{
+        background-color: #26404b;
+        color: white;
+        padding: 4px 10px;
+        font-size: 12px;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        &:hover {
+            color: white !important;
+        }
+    }
+    .m-btn1{
+        color: #26404b !important;
+        background-color: white !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        border: 1px solid #26404b;
+        &:hover {
+            color: #26404b !important;
+        }
+    }
+    .stepper-container{
+        display: flex;
+    }
+    .stepper-grey{
+        width: 32%;
+        margin-right: 5px;
+        height: 8px;
+        border-radius: 11px;
+        background-color: #E0E0E0;
+    }
+
+    .stepper-active{
+        background-color: #00D07F;
+    }
+
+/* 
+ .header-main-3{
+    color: #000000;
+    font-size: 18px !important;
+    font-weight: 600;
+    line-height: 48px;
+} */
+
+.header-main-2{
+    font-size: 22px !important;
+    line-height: 25px;
+    margin-bottom: 20px;
+}
+
+.header-main-3{
+    font-size: 17px !important;
+    line-height: 20px;
+}
+
+.order-image{
+    width: 100px;
+    height: 100px;
+}
+
+.order-row1{
+    margin-left: 40px;
+}
+.order-row3{
+    margin-left: 62px;
+}
+  }

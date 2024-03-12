@@ -285,7 +285,7 @@ const ProductList = () => {
                                                                     <td style={{ width: "20%"}}>{product?.orderNumber}</td>
                                                                     <td style={{ width: "35%"}}>{product?.name}</td>
                                                                     <td style={{ width: "35%"}}>{product?.returnStatus ? product?.returnStatus : 'n/a'}</td>
-                                                                    <td className='link_button'>View</td>
+                                                                    <td className='link_button' onClick={() => router.push('/show/view-order')}>View</td>
                                                                 </tr>
                                                             );
                                                         })
