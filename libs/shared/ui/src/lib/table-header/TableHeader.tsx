@@ -11,7 +11,8 @@ export interface TableHeaderProps {
     statusOptions: string[];
     handleChange?: (event: React.ChangeEvent<HTMLSelectElement>) => void;
     onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
-    isCalendar: boolean
+    isCalendar: boolean;
+    dropdown: boolean;
 }
 
 export function TableHeader(props: TableHeaderProps) {
@@ -46,7 +47,7 @@ export function TableHeader(props: TableHeaderProps) {
                         </div>
                     }
                     {/* select option */}
-                    <div className="col-lg-2 col-md-4 col-12">
+                    { props?.dropdown && <div className="col-lg-2 col-md-4 col-12">
                         <select className="form-select" onChange={(e: any) => handleFilterChange(e)}>
                             {props.statusOptions.map((option) => (
                                 <option key={option} value={option.toLowerCase()}>
@@ -54,7 +55,7 @@ export function TableHeader(props: TableHeaderProps) {
                                 </option>
                             ))}
                         </select>
-                    </div>
+                    </div>}
                    {props?.isCalendar &&  <div className="col-lg-3 col-md-4 col-12 mt-2 mt-sm-0">
                     <DatePicker
                         showIcon
