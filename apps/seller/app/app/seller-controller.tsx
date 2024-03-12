@@ -79,6 +79,62 @@ const SellerController = () => {
                         data-bs-toggle="dropdown"
                         aria-expanded="false"
                     >
+                        <img src='https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png' alt="bell" />
+                    </a>
+                    <div className="dropdown-menu dropdown-menu-end p-0 nots-menu" style={{ boxShadow: "0px 4px 4px 0px #0000001A",height: "410px", width: "562px" }}>
+                        <div className="border-top px-1 py-1">
+                            <div className='p-2 d-flex align-items-center justify-content-between'>
+                                <h2 className='header-main-2'>Notifications</h2>
+                                <div>
+                                    <span><img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png" alt="tick" /></span>
+                                    <span> Mark as all read</span>
+                                </div>
+                            </div>
+                            <div className='p-2 d-flex justify-content-between'>
+                            <span className='message-dot'></span>
+                                <h2 className='header-main-1-a'>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elementum tortor, vitae tris....</h2>
+                                <div>
+                                    <span>11:00 AM</span>
+                                </div>
+                            </div>
+                            <div className='p-2 d-flex justify-content-between'>
+                                <span className='message-dot'></span>
+                                <h2 className='header-main-1-a'>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elementum tortor, vitae tris....</h2>
+                                <div>
+                                    <span>11:00 AM</span>
+                                </div>
+                            </div>
+                            <div className='p-2 d-flex justify-content-between'>
+                                <h2 className='header-main-1-b'>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elementum tortor, vitae tris....</h2>
+                                <div>
+                                    <span>11:00 AM</span>
+                                </div>
+                            </div>
+                            <div className='p-2 d-flex justify-content-between'>
+                                <h2 className='header-main-1-b'>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elementum tortor, vitae tris....</h2>
+                                <div>
+                                    <span>11:00 AM</span>
+                                </div>
+                            </div>
+                            <div className='p-2 d-flex justify-content-between'>
+                                <h2 className='header-main-1-b'>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elementum tortor, vitae tris....</h2>
+                                <div>
+                                    <span>11:00 AM</span>
+                                </div>
+                            </div>
+                            <div>
+                                <p className='see-all'>See all</p>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li className="dropdown ms-4">
+                    <a
+                        href=""
+                        role="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
                         {seller?.seller?.image ? (
                             <img
                                 src={seller?.seller?.image}

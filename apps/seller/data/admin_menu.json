@@ -18,6 +18,11 @@
     "name": "Return & Refund",
     "icon": "activity",
     "href": "/app/return-and-refund"
+  },
+  {
+    "name": "KYC",
+    "icon": "archive",
+    "href": "/app/kyc"
   }
 ]
 

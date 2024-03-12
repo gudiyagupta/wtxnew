@@ -169,6 +169,37 @@
     font-weight: 400;
 }
 
+.header-main-1-a{
+    color: #0F283E;
+    font-size: 14px !important;
+    font-weight: 400;
+    width: 80%;
+}
+
+.header-main-1-b{
+    color: #4B5E6E;
+    font-size: 14px !important;
+    font-weight: 400;
+    width: 80%;
+}
+
+.message-dot{
+    height: 8px;
+    width: 8px; 
+    border-radius: 50%; 
+    background: #2D9CDB; 
+    margin-right: -18px;
+    margin-top: 3px;
+}
+
+.see-all{
+    color: #2D9CDB;
+    font-size: 14px !important;
+    font-weight: 400;
+    text-align: center;
+    cursor: pointer;
+}
+
 .header-main-2{
     color: #000000;
     font-size: 24px !important;
@@ -638,4 +669,18 @@
 .order-row3{
     margin-left: 62px;
 }
+.nots-menu{
+    width: 315px !important;
+    right: -80px !important;
+    height: auto !important;
+}
+.message-dot{
+    height: 8px;
+    width: 8px; 
+    border-radius: 50%; 
+    background: #2D9CDB; 
+    margin-right: 10px;
+    margin-top: 3px;
+}
   }
+  
