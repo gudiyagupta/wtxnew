@@ -53,6 +53,7 @@ export const LOGIN_USER = gql`
       idToken
       success
       message
+      onboardedStatus
     }
   }
 `

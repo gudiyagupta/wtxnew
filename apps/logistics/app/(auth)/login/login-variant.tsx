@@ -44,7 +44,8 @@ const [showVerification, setShowVerification] = useState(false);
   };
 
   const successHandler = () => {
-    router.push('/onboarding');
+    setShowVerification(false);
+    setInitialValues({ email: '', password: '', });
   };
 
   const showOtpModal = async(values:any) => {
@@ -83,7 +84,10 @@ const [showVerification, setShowVerification] = useState(false);
         localStorage.setItem("accessToken", data?.logisticsSignin?.accessToken )
         localStorage.setItem("idToken", data?.logisticsSignin?.idToken)
         localStorage.setItem("refreshToken", data?.logisticsSignin?.refreshToken)
-        window.location.href = '/app/dashboard';
+        if(data?.logisticsSignin?.onboardedStatus)
+          window.location.href = '/app/dashboard';
+        else
+          window.location.href = '/onboarding';
         setLoading(false);
       }
       else{

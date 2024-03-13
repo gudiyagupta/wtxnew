@@ -45,6 +45,18 @@ export default function RegisterControl() {
   
   })
 
+  const validateAuth = () => {
+    const loggedIn = localStorage.getItem("accessToken")
+    return loggedIn;
+  }
+
+  useEffect(() => {
+    if(!validateAuth()){
+      router.push("/login")
+    }
+  }, [])
+
+
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 600); // Adjust the threshold based on your design
@@ -111,7 +123,7 @@ const onFormSubmit = async(values:any) => {
       toast.success(data?.logisticsOnboarding?.message);
       // localStorage.setItem('accessToken', "temp-value")
       // window.location.href = "/app/dashboard"
-      router.push('/login');
+      router.push('/app/dashboard');
       // router.push('/app/dashboard');
     }
     setLoading(false);
