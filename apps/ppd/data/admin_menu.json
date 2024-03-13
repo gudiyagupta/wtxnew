@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Dashboard",
+    "icon": "house",
+    "href": "/app/dashboard"
+  },
+  {
+    "name": "RFQ Dashboard",
+    "icon": "shop",
+    "href": "/app/rfq"
+  }
+]
+

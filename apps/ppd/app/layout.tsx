@@ -2,8 +2,6 @@
 
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
-import Footer from '../components/footer/footer';
-import Header from '../components/header/header';
 import { Toaster } from 'react-hot-toast';
 
 import {
@@ -63,12 +61,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
       <ApolloProvider client={client}>
-        <Header />
         <main>
           {children}
         </main>
         <Toaster />
-        <Footer />
         </ApolloProvider>
       </body>
     </html>

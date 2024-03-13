@@ -197,6 +197,59 @@
     font-weight: 600;
     line-height: 48px;
 }
+.header-main-1-a{
+    color: #0F283E;
+    font-size: 14px !important;
+    font-weight: 400;
+    width: 80%;
+}
+
+.header-main-1-b{
+    color: #4B5E6E;
+    font-size: 14px !important;
+    font-weight: 400;
+    width: 80%;
+}
+
+.message-dot{
+    height: 8px;
+    width: 8px; 
+    border-radius: 50%; 
+    background: #2D9CDB; 
+    margin-right: -18px;
+    margin-top: 3px;
+}
+
+.see-all{
+    color: #2D9CDB;
+    font-size: 14px !important;
+    font-weight: 400;
+    text-align: center;
+    cursor: pointer;
+}
+
+table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
+    color: #616161 !important;
+    font-weight: 400 !important;
+    font-size: 16px !important;
+    border: none !important;
+
+    &:hover{
+        border: none !important;
+        cursor: pointer;
+    }
+}
+
+.table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active{
+    border: none;
+    border-bottom: 2px solid #183B59 !important;
+    color: #183B59 !important;
+    font-weight: 600 !important;
+    font-size: 16px !important;
+    &:hover{
+        border-bottom: 2px solid #183B59 !important;
+    }
+}
 
 .custom-input{
     padding: 10px !important;
@@ -325,6 +378,14 @@
     padding: "0px 40px"
 }
 
+.table-title{
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: 0em;
+    text-align: left;
+}
+
 
 @media only screen and (max-width: 600px) {
     .btn-custom1 {
@@ -380,6 +441,19 @@
 
     .stepper-active{
         background-color: #00D07F;
+    }
+    .nots-menu{
+        width: 315px !important;
+        right: -80px !important;
+        height: auto !important;
+    }
+    .message-dot{
+        height: 8px;
+        width: 8px; 
+        border-radius: 50%; 
+        background: #2D9CDB; 
+        margin-right: 10px;
+        margin-top: 3px;
     }
   }
   
@@ -475,6 +549,135 @@
     font-size: 16px !important;
     font-weight: 400;
     line-height: 24px;
+}
+
+.rfq-container{
+    height: 170px;
+    border-top: 1px solid #E0E0E0;
+    border-bottom: 1px solid #E0E0E0;
+    padding: 20px 10px;
+}
+
+.p-image{
+    height: 100%;
+}
+
+.prod-detail{
+    margin-left: 20px;
+    height: 100%;
+}
+
+.tit-1{
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0em;
+    color: #000000;
+}
+
+.tit-2{
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: 0em;
+    color: #000000;
+}
+.tit-3{
+    font-size: 18px;
+    font-weight: 600;
+    /* line-height: 28px; */
+    letter-spacing: 0em;
+    color: #000000;
+}
+
+.tit-4{
+    font-size: 14px;
+    margin-top: -15px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0em;
+    color: #000000;
+}
+
+.tit-5{
+    font-size: 12px;
+    font-weight: 400;
+    /* margin-top: -15px; */
+    /* line-height: 16px; */
+    letter-spacing: 0em;
+    color: #000000;
+    margin-bottom: 0px;
+}
+.tit-6{
+    font-size: 12px;
+    font-weight: 400;
+    /* margin-top: -15px; */
+    /* line-height: 16px; */
+    letter-spacing: 0em;
+    color: #616161;
+    margin-bottom: 0px;
+}
+.tit-7{
+    font-size: 14px;
+    font-weight: 500;
+    /* margin-top: -15px; */
+    /* line-height: 16px; */
+    letter-spacing: 0em;
+    color: #000000;
+    margin-bottom: 0px;
+}
+
+.info-box{
+    position: absolute;
+    display: flex;
+    justify-content: flex-end;
+    bottom: 0px;
+}
+.info-item:after {
+    content: '';
+    height: 40%; 
+    width: 1px;
+    position: absolute;
+    margin-top: auto;
+    margin-bottom: auto;
+    right: 0;
+    background-color:  #E0E0E0; 
+  }
+.info-item {
+    position: relative;
+    /* border-right: 1px solid #E0E0E0; */
+    padding: 0px 20px;
+}
+.right-grid1{
+    height: 170px;
+}
+
+.btn-internal-1{
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    background-color: white;
+    border: 1px solid #183B59 !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: #183B59;
+}
+
+.btn-internal-2{
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    border: none;
+    background-color: white;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: #1A96F0;
 }
 
 
