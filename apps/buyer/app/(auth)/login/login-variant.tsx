@@ -43,7 +43,8 @@ export default function RegisterControl() {
   };
 
   const successHandler = () => {
-    router.push('/onboarding');
+    setShowVerification(false);
+    setInitialValues({ email: '', password: '', });
   };
 
 
@@ -83,8 +84,10 @@ export default function RegisterControl() {
         localStorage.setItem("accessToken", data?.buyerSignin?.accessToken )
         localStorage.setItem("idToken", data?.buyerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
-        // router.push('/app/dashboard');
-        window.location.href = "/app/dashboard"
+        if(data?.buyerSignin?.onboardedStatus)
+          window.location.href = '/app/dashboard';
+        else
+          window.location.href = '/onboarding';
         setLoading(false);
       }
       else{
