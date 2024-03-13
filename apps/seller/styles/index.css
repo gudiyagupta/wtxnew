@@ -591,6 +591,35 @@
     margin-left: 20px;
 }
 
+.freight-check-label{
+    color: #000000;
+    font-size: 14px !important;
+    font-weight: 400;
+    line-height: 20px;
+    margin-left: 5px;
+    margin-top: 5px;
+}
+
+.freight-check-label1{
+    color: #000000;
+    font-size: 14px !important;
+    font-weight: 400;
+    line-height: 20px;
+    margin-left: 5px;
+    margin-top: 3px;
+}
+
+.freight-check input {
+    height: 20px;
+    width: 20px;
+    border-radius: 3px;
+    margin-right: 5px;
+}
+
+.form-check-input:focus{
+    border: 1px solid rgba(0, 0, 0, .25) !important;
+}
+
 @media only screen and (max-width: 600px) {
     .btn-custom1 {
       width: 100%;
