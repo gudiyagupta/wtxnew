@@ -99,7 +99,7 @@ export function PublicHeader() {
                 <Link className='navbar-brand' href='/'>
                   <img src='https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png' alt='' width={200} />
                 </Link>
-                <div className='d-flex align-items-center lh-1 gap-2'>
+                { !loggedIn ? <div className='d-flex align-items-center lh-1 gap-2'>
                   <div className='d-flex align-items-center gap-3'>
                     <Link className='cursor-pointer m-btn' href='/login'>Sign In</Link>
                     <button type='button' className='btn btn-outline-dark btn-radius btn-padding display-lg-screen'>Upgrade</button>
@@ -111,7 +111,9 @@ export function PublicHeader() {
                       <path d='M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm.646 2.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L4.293 8 2.646 6.354a.5.5 0 0 1 0-.708zM7 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm-5 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z'></path>
                     </svg>
                   </button>
-                </div>
+                  </div> : 
+                  <button className='btn btn-dark btn-radius' type='submit' onClick={handleLogout}>Logout</button>
+                }
               </div>
             </div>
           </div>

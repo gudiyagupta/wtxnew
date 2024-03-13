@@ -44,9 +44,8 @@ const [showVerification, setShowVerification] = useState(false);
   // console.log('ii', initialValues);
 
   const successHandler = () => {
-    // setShowVerification(false);
-    // setInitialValues({ ...initialValues, isMobileVerified: true });
-    router.push('/onboarding');
+    setShowVerification(false);
+    setInitialValues({ email: '', password: '', });
   };
 
   const showOtpModal = async(values:any) => {
@@ -85,7 +84,10 @@ const [showVerification, setShowVerification] = useState(false);
         localStorage.setItem("accessToken", data?.sellerSignin?.accessToken )
         localStorage.setItem("idToken", data?.sellerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.sellerSignin?.refreshToken)
-        router.push('/app/dashboard');
+        if(data?.sellerSignin?.onboardedStatus)
+          router.push('/app/dashboard');
+        else
+          window.location.href = '/onboarding';
         setLoading(false);
       }
       else{
