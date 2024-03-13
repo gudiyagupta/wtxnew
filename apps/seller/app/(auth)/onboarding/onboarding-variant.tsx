@@ -222,9 +222,7 @@ export default function RegisterControl() {
   
       else{
         toast.success(data?.sellerOnboarding?.message);
-        // localStorage.setItem('accessToken', "temp-value")
-        // router.push('/app/dashboard');
-        router.push('/login');
+        router.push('/app/dashboard');
       }
       setLoading(false);
     }catch(err:any){

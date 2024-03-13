@@ -3,7 +3,7 @@ import { Toaster, toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import validationSchema from '../../../validations/onboardingValidation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMutation } from '@apollo/client';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 
@@ -22,6 +22,17 @@ export default function RegisterControl() {
     categories: [],
     markets: [],
   })
+
+    const validateAuth = () => {
+      const loggedIn = localStorage.getItem("accessToken")
+      return loggedIn;
+    }
+
+    useEffect(() => {
+      if(!validateAuth()){
+        router.push("/login")
+      }
+    }, [])
 
   const handleSelectCategories = (categoryName:any, setFieldValue:any) =>{
     const isCategorySelected = selectedCategories.includes(categoryName)
@@ -69,7 +80,7 @@ export default function RegisterControl() {
         else {
           toast.success(data?.BuyerOnboarding?.message);
           // localStorage.setItem("accessToken", "temp-value");
-          router.push('/login');
+          router.push('/app/dashboard');
         }
     }
     catch(err:any){

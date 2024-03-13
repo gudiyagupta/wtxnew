@@ -14,11 +14,13 @@ import {
 import { setContext } from '@apollo/client/link/context';
 
 const authLink = setContext((_, { headers }) => {
-  const token = localStorage.getItem("auth-token");
+  const accessToken = localStorage.getItem("accessToken");
+  const idToken = localStorage.getItem("idToken");
   return {
     headers: {
       ...headers,
-      Authorization: token ? `Bearer ${token}` : '',
+      Authorization: accessToken ? accessToken : '', 
+      IdToken: idToken ? idToken : ''
     },
   };
 });

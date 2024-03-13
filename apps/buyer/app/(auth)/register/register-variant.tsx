@@ -45,7 +45,7 @@ export default function RegisterControl() {
   const successHandler = () => {
     // setShowVerification(false);
     // setInitialValues({ ...initialValues, isMobileVerified: true });
-    router.push('/onboarding');
+    router.push('/login');
   };
 
   const validateAuth = () => {
