@@ -14,7 +14,7 @@ export function AdminMenu() {
         {
           items && items.map((item: any, index: number) => {
             return (
-              <li className={`nav-item ${pathname === item?.href && 'bg-primary-subtle rounded'}`} key={index} >
+              <li className={`nav-item ${pathname === item?.href && 'menu-background rounded'}`} key={index} >
                 <Link className='nav-link' href={item.href}>
                   <div className='d-flex align-items-center'>
                     <span className='nav-link-icon'>
