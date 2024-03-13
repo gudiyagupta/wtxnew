@@ -46,7 +46,8 @@ const [showVerification, setShowVerification] = useState(false);
   const successHandler = () => {
     // setShowVerification(false);
     // setInitialValues({ ...initialValues, isMobileVerified: true });
-    router.push('/onboarding');
+    setShowVerification(false);
+    setInitialValues({ email: '', password: '', });
   };
 
   const showOtpModal = async(values:any) => {

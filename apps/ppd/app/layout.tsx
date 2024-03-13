@@ -15,12 +15,12 @@ import {
 import { setContext } from '@apollo/client/link/context';
 
 const authLink = setContext((_, { headers }) => {
-  const token = localStorage.getItem("auth-token");
-  return {
+  const accessToken = localStorage.getItem("accessToken");
+  const idToken = localStorage.getItem("idToken");  return {
     headers: {
       ...headers,
-      Authorization: token ? `Bearer ${token}` : '',
-    },
+      Authorization: accessToken ? accessToken : '', 
+      IdToken: idToken ? idToken : ''    },
   };
 });
 const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
