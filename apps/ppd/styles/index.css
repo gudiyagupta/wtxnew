@@ -634,6 +634,35 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     color: #183B59;
 }
 
+
+.btn-accept{
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    background: #00A162;
+    border: none;
+    color: white;
+}
+
+.btn-reject{
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    background: #FF2032;
+    border: none;
+    color: white;
+}
+
 .rfq-details1 .container{
     padding: 0 !important;
     margin: 0 !important;

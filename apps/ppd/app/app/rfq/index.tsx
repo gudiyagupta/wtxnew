@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 // Static imports
 import Tabs from '../../../components/tabs';
 import OpenRFQ from './open-rfq';
+import InvitedRFQ from './invited-rfq';
 
 const RFQ = () => {
   const [options, setOptions] = useState([
@@ -58,7 +59,11 @@ const RFQ = () => {
             <OpenRFQ />
           </>
         )}
-        {/* {options[1]?.status && <><PreviewAndEdit /></>} */}
+        {options[1]?.status && (
+          <>
+            <InvitedRFQ />
+          </>
+        )}
         {options[2]?.status && (
           <>
             <p className="header-main-1 mt-5">Import from Lorem Ipsum</p>

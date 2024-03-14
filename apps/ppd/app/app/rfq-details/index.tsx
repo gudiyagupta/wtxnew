@@ -1,7 +1,10 @@
 'use client';
+
+import { useRouter } from 'next/navigation';
 import React from 'react';
 
 const RFQDetails = () => {
+  const router = useRouter();
   return (
     <div className="table-tabs rounded rf-det-container">
       <div
@@ -9,7 +12,7 @@ const RFQDetails = () => {
       >
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
-          // onClick={backButton}
+          onClick={() => router.back()}
         >
           <i
             className="fa fa-angle-left back-arrow"
