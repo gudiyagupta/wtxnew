@@ -41,7 +41,7 @@ export default function RootLayout({
         </nav>
 
         <div className="main-wrapper">
-          <nav className="navbar-vertical-nav d-none d-xl-block ">
+          <nav className="navbar-vertical-nav d-none d-xxl-block ">
             <div className="navbar-vertical">
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
@@ -172,8 +172,8 @@ export default function RootLayout({
               </div>
             </div>
           </nav>
-          <main className="main-content-wrapper mt-14">
-            <section className="container-fluid">{children}</section>
+          <main className="w-100">
+            <section className="container-fluid back-content" style={{ paddingTop: "60px", paddingBottom: "30px"}}>{children}</section>
           </main>
         </div>
       </div>

@@ -228,6 +228,17 @@
     cursor: pointer;
 }
 
+.back-content{
+    background-color: #EEEEEE;
+
+}
+
+.table-tabs{
+    background-color: white;
+    padding: 10px;
+    margin: 30px 0px;
+}
+
 table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     color: #616161 !important;
     font-weight: 400 !important;
@@ -383,79 +394,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     font-weight: 700;
     line-height: 28px;
     letter-spacing: 0em;
-    text-align: left;
+    margin-left: 20px;
 }
-
-
-@media only screen and (max-width: 600px) {
-    .btn-custom1 {
-      width: 100%;
-    }
-
-    .pad-container{
-        padding: "0px 0px"
-    }   
-    
-    form{
-        padding: 0px !important;
-    }
-    .display-lg-screen{
-        display: none !important;
-    }
-    .p-mobile{
-        padding: 10px 0px !important;
-    }
-    .m-btn{
-        background-color: #26404b;
-        color: white;
-        padding: 4px 10px;
-        font-size: 12px;
-        padding: 10px !important;
-        border-radius: 20px !important;
-        &:hover {
-            color: white !important;
-        }
-    }
-    .m-btn1{
-        color: #26404b !important;
-        background-color: white !important;
-        padding: 4px 10px !important;
-        font-size: 12px !important;
-        padding: 10px !important;
-        border-radius: 20px !important;
-        border: 1px solid #26404b;
-        &:hover {
-            color: #26404b !important;
-        }
-    }
-    .stepper-container{
-        display: flex;
-    }
-    .stepper-grey{
-        width: 32%;
-        margin-right: 5px;
-        height: 8px;
-        border-radius: 11px;
-        background-color: #E0E0E0;
-    }
-
-    .stepper-active{
-        background-color: #00D07F;
-    }
-    .nots-menu{
-        width: 315px !important;
-        right: -80px !important;
-        height: auto !important;
-    }
-    .message-dot{
-        height: 8px;
-        width: 8px; 
-        border-radius: 50%; 
-        background: #2D9CDB; 
-        margin-right: 10px;
-        margin-top: 3px;
-    }
-  }
   
 .form-check-input:focus {
     border: none !important;
@@ -679,6 +619,193 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     letter-spacing: 0em;
     color: #1A96F0;
 }
+
+@media (min-width:600px) and (max-width:1000px) {
+    .p-image{
+        height: 100px;
+        width: 100px;
+    }
+    .rfq-container1  p{
+        margin-bottom: 0px !important;
+    }
+    .tit-1{
+        font-size: 13px;
+        margin-bottom: 0px;
+    }
+    
+    .tit-2{
+        font-size: 13px;
+        margin-bottom: 0px;
+    }
+    .tit-3{
+        margin-top: 0px;
+        font-size: 16px;
+    }
+    
+    .tit-4{
+        margin-top: 10px;
+        font-size: 12px;
+    }
+    
+    .tit-5{
+        margin-top: -4px !important;
+        font-size: 12px;
+    }
+    .tit-6{
+        font-size: 10px;
+    }
+    .tit-7{
+        font-size: 12px;
+    }
+
+    .row, .container{
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+
+@media only screen and (max-width: 600px) {
+    .btn-custom1 {
+      width: 100%;
+    }
+
+    .pad-container{
+        padding: "0px 0px"
+    }   
+    
+    form{
+        padding: 0px !important;
+    }
+    .display-lg-screen{
+        display: none !important;
+    }
+    .p-mobile{
+        padding: 10px 0px !important;
+    }
+    .m-btn{
+        background-color: #26404b;
+        color: white;
+        padding: 4px 10px;
+        font-size: 12px;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        &:hover {
+            color: white !important;
+        }
+    }
+    .m-btn1{
+        color: #26404b !important;
+        background-color: white !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        padding: 10px !important;
+        border-radius: 20px !important;
+        border: 1px solid #26404b;
+        &:hover {
+            color: #26404b !important;
+        }
+    }
+    .stepper-container{
+        display: flex;
+    }
+    .stepper-grey{
+        width: 32%;
+        margin-right: 5px;
+        height: 8px;
+        border-radius: 11px;
+        background-color: #E0E0E0;
+    }
+
+    .stepper-active{
+        background-color: #00D07F;
+    }
+    .nots-menu{
+        width: 315px !important;
+        right: -80px !important;
+        height: auto !important;
+    }
+    .message-dot{
+        height: 8px;
+        width: 8px; 
+        border-radius: 50%; 
+        background: #2D9CDB; 
+        margin-right: 10px;
+        margin-top: 3px;
+    }
+    .rfq-container1 p{
+        margin-bottom: 0px !important;
+    }
+    .p-image{
+        height: 100px;
+        width: 100px;
+    }
+    .tit-1{
+        font-size: 11px;
+        margin-bottom: 0px;
+    }
+    
+    .tit-2{
+        font-size: 11px;
+        margin-bottom: 0px;
+    }
+    .tit-3{
+        margin-top: 0px;
+        font-size: 14px;
+    }
+    
+    .tit-4{
+        margin-top: -5px;
+        font-size: 11px;
+    }
+    
+    .tit-5{
+        margin-top: -4px !important;
+        font-size: 11px;
+    }
+    .tit-6{
+        font-size: 10px;
+    }
+    .tit-7{
+        font-size: 11px;
+    }
+    .right-grid1{
+        height: auto;
+    }
+    /* section{
+        padding: 0 !important;
+    } */
+    .row, .container{
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    .info-item{
+        justify-content: space-between;
+        padding: 0;
+    }
+    .info-item:after {
+        content: '';
+        /* height: 40%;  */
+        width: 0px;
+        position: absolute;
+        margin-top: auto;
+        margin-bottom: auto;
+        right: 0;
+        background-color:  #E0E0E0; 
+      }
+
+      .btn-internal-2{
+        margin: 0;
+        padding: 0;
+      }
+      table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
+        font-size: 12px !important;
+    }
+    
+    .table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active{
+        font-size: 12px !important;
+    }
+  }
 
 
 
