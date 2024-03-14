@@ -702,6 +702,19 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     color: #1A96F0;
 }
 
+.btn-internal-3{
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    border: none;
+    background-color: white;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: #FF3344;
+}
 .detail-top-box{
     border-bottom: 1px solid #E0E0E0;
     padding-bottom: 10px;
@@ -899,6 +912,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
       }
 
       .btn-internal-2{
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .btn-internal-3{
         margin: 0 !important;
         padding: 0 !important;
       }

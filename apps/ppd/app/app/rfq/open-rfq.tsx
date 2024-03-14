@@ -9,7 +9,7 @@ const OpenRFQ = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard key={item} onView={() => router.push('/app/rfq-details')} />
+          <RFQCard key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
         ))}
       </div>
     </div>

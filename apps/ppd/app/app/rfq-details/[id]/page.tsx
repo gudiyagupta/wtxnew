@@ -3,13 +3,13 @@
 import { useRouter } from 'next/navigation';
 import React from 'react';
 
-const RFQDetails = () => {
+const RFQDetails = (props: any) => {
+  const { params } = props;
+
   const router = useRouter();
   return (
     <div className="table-tabs rounded rf-det-container">
-      <div
-        className="d-flex justify-content-between detail-top-box"
-      >
+      <div className="d-flex justify-content-between detail-top-box">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
@@ -215,6 +215,12 @@ const RFQDetails = () => {
               </div>
             </div>
           </div>
+          {params?.id === 'cancel' && (
+            <>
+              <h2 className="table-title1 mt-4">Cancellation Reason</h2>
+              <p className="tit-8">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit libero. Aliquam ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc at sem </p>
+            </>
+          )}
         </div>
       </div>
     </div>
