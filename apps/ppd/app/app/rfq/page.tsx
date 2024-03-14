@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import DashboardControl from './index';
 
 export const metadata: Metadata = {
-    title: `Bulk Upload - ${PAGE_TITLE}`,
+    title: `RFQ - ${PAGE_TITLE}`,
     description: '',
 };
 

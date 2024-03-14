@@ -395,6 +395,15 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     line-height: 28px;
     letter-spacing: 0em;
     margin-left: 20px;
+    margin-bottom: -50px;
+}
+
+.table-title1{
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: 0em;
+    /* margin-left: 20px; */
 }
   
 .form-check-input:focus {
@@ -501,6 +510,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
 .p-image{
     height: 100%;
 }
+.p-image1{
+    height: 177px;
+    width: 177px;
+    margin-right: 10px;
+}
 
 .prod-detail{
     margin-left: 20px;
@@ -567,6 +581,16 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     margin-bottom: 0px;
 }
 
+.tit-8{
+    font-size: 14px;
+    font-weight: 400;
+    /* margin-top: -15px; */
+    /* line-height: 16px; */
+    letter-spacing: 0em;
+    color: #616161;
+    margin-bottom: 0px;  
+}
+
 .info-box{
     position: absolute;
     display: flex;
@@ -588,6 +612,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     /* border-right: 1px solid #E0E0E0; */
     padding: 0px 20px;
 }
+.info-item1{
+    justify-content: space-between;
+    padding: 0;
+}
 .right-grid1{
     height: 170px;
 }
@@ -606,6 +634,31 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     color: #183B59;
 }
 
+.rfq-details1 .container{
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.rfq-details1 .row{
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.rfq-details1 .col-lg-4{
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.rf-det-container{
+    padding-left: 20px;
+    padding-bottom: 20px;
+}
+
+.image-container1{
+    overflow: auto;
+    width: 100%;
+}
+
 .btn-internal-2{
     height: 32px;
     padding: 8px 15px !important;
@@ -618,6 +671,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     line-height: 16px;
     letter-spacing: 0em;
     color: #1A96F0;
+}
+
+.detail-top-box{
+    border-bottom: 1px solid #E0E0E0;
+    padding-bottom: 10px;
 }
 
 @media (min-width:600px) and (max-width:1000px) {
@@ -657,14 +715,31 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     .tit-7{
         font-size: 12px;
     }
+    .tit-8{
+        font-size: 12px;
+    }
 
     .row, .container{
         padding-left: 0 !important;
         padding-right: 0 !important;
     }
+
+    .p-image1{
+        height: 150px;
+        width: 150px;
+    }
 }
 
 @media only screen and (max-width: 600px) {
+    .detail-top-box{
+        flex-direction: column;
+        justify-content: flex-start !important;
+    }
+
+    .detail-top-box1{
+        justify-content: space-between;
+    }
+
     .btn-custom1 {
       width: 100%;
     }
@@ -795,8 +870,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
       }
 
       .btn-internal-2{
-        margin: 0;
-        padding: 0;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
         font-size: 12px !important;
@@ -804,6 +879,17 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     
     .table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active{
         font-size: 12px !important;
+    }
+    .tit-8{
+        font-size: 12px;
+    }
+    .p-image1{
+        height: 100px;
+        width: 100px;
+    }
+    .table-title{
+        margin-left: 20px;
+        margin-bottom: -10px;
     }
   }
 
