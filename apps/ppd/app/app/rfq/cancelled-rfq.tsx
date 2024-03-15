@@ -9,7 +9,7 @@ const CancelledRFQ = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard key={item} cancel={true} onView={() => router.push(`/app/rfq-details/cancel`)} />
+          <RFQCard key={item} type="cancel" onView={() => router.push(`/app/rfq-details/cancel`)} />
         ))}
       </div>
     </div>

@@ -8,6 +8,7 @@ import Tabs from '../../../components/tabs';
 import OpenRFQ from './open-rfq';
 import InvitedRFQ from './invited-rfq';
 import CancelledRFQ from './cancelled-rfq';
+import AppliedRFQ from './applied-rfq';
 
 const RFQ = () => {
   const [options, setOptions] = useState([
@@ -66,6 +67,7 @@ const RFQ = () => {
           </>
         )}
         {options[2]?.status && <CancelledRFQ />}
+        {options[3]?.status && <AppliedRFQ />}
       </div>
     </div>
   );
