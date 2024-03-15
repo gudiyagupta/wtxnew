@@ -100,6 +100,23 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+         {type === 'posted' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+              View Received Quote
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
         <div className="h-50 info-box w-100">
           {data?.features?.map((item:any) => (
             <div key={item.key} className="d-flex flex-column justify-content-end align-items-center info-item">

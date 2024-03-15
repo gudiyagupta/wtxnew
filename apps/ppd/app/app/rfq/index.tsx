@@ -9,6 +9,7 @@ import OpenRFQ from './open-rfq';
 import InvitedRFQ from './invited-rfq';
 import CancelledRFQ from './cancelled-rfq';
 import AppliedRFQ from './applied-rfq';
+import PostedRFQ from './posted-rfq';
 
 const RFQ = () => {
   const [options, setOptions] = useState([
@@ -68,6 +69,7 @@ const RFQ = () => {
         )}
         {options[2]?.status && <CancelledRFQ />}
         {options[3]?.status && <AppliedRFQ />}
+        {options[4]?.status && <PostedRFQ />}
       </div>
     </div>
   );
