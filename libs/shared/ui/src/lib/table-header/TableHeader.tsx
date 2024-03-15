@@ -36,7 +36,7 @@ export function TableHeader(props: any) {
     return (
         <div>
             <div className="px-6 py-6 ">
-                <div className="row justify-content-end">
+                <div className="d-flex justify-content-end mobile-filters">
                     {/* form */}
                     {props?.searchPlaceholder &&
                         <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0">
@@ -46,7 +46,7 @@ export function TableHeader(props: any) {
                         </div>
                     }
                     {/* select option */}
-                    { props?.dropdown && <div className="col-lg-2 col-md-4 col-12">
+                    { props?.dropdown && <div className="col-lg-2 col-md-4 col-12 mar10">
                         <select className="form-select" onChange={(e: any) => handleFilterChange(e)}>
                             {props.statusOptions.map((option:any) => (
                                 <option key={option} value={option.toLowerCase()}>
@@ -85,6 +85,13 @@ export function TableHeader(props: any) {
                         onChange={(date:any) => setStartDate(date)}
                         />  
                     </div> }
+                    { props.add && <button
+                        className="btn-add"
+                        style={{ marginRight: '10px' }}
+                        onClick={props?.onAdd}
+                        >
+                        {props.add}
+                        </button>}
                 </div>
             </div>
         </div>

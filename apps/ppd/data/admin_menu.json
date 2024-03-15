@@ -8,6 +8,11 @@
     "name": "RFQ Dashboard",
     "icon": "shop",
     "href": "/app/rfq"
+  },
+  {
+    "name": "Vehicles",
+    "icon": "map",
+    "href": "/app/vehicles"
   }
 ]
 

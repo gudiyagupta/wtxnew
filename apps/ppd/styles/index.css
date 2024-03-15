@@ -562,7 +562,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     line-height: 14px;
     letter-spacing: 0em;
     color: #000000;
-    margin-bottom: 0px;
+    margin-bottom: 1px;
 }
 .tit-6{
     font-size: 12px;
@@ -653,6 +653,22 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     color: white;
 }
 
+.btn-add{
+    /* height: 32px; */
+    width: 122px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    margin-left: 10px;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    background: #183B59;
+    border: none;
+    color: white;
+}
+
 .btn-reject{
     height: 32px;
     padding: 8px 15px !important;
@@ -722,6 +738,30 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
 .detail-top-box{
     border-bottom: 1px solid #E0E0E0;
     padding-bottom: 10px;
+}
+
+.detail-top-box1{
+    border-bottom: 1px solid #E0E0E0;
+    padding-bottom: 20px;
+}
+.mar10{
+    margin-left: 10px;
+}
+
+.btn-absol{
+    position: absolute;
+    top: 5px;
+    right: 20px;
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    border: none;
+    color: white;
 }
 
 @media (min-width:600px) and (max-width:1000px) {
@@ -973,6 +1013,21 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     .table-title{
         margin-left: 20px;
         margin-bottom: -10px;
+    }
+    .btn-add{
+        width: 100%;
+        height: 42px;
+        margin-left: 0;
+        margin-top: 10px;
+    }
+    .mobile-filters{
+        flex-direction: column;
+    }
+    .mar10{
+        margin-left: 0;
+    }
+    .btn-absol{
+        top: 5px;
     }
   }
 

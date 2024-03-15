@@ -100,13 +100,30 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
-         {type === 'posted' && (
+        {type === 'posted' && (
           <div className="h-50 d-flex justify-content-end">
             <button className="btn-internal-2" style={{ marginRight: '10px' }}>
               View Received Quote
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
               Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'vehicle_list' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-2" style={{ marginRight: '10px', color: "#00A162" }}>
+              Available
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Discontinue
             </button>
             <button
               className="btn-internal-1"
