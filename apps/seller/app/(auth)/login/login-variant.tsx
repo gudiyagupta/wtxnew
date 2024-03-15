@@ -111,7 +111,7 @@ const [showVerification, setShowVerification] = useState(false);
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
     >
       <div
-        className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
+        className="row bg-white col-12 col-md-6 col-lg-5 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
           { !showVerification ? <div className="col-lg-11 mx-auto bac">
