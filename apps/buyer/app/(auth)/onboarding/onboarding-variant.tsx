@@ -2,9 +2,12 @@
 import { Toaster, toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
-import validationSchema from '../../../validations/onboardingValidation';
 import { useState, useEffect } from 'react';
 import { useMutation } from '@apollo/client';
+
+
+// Static imports
+import validationSchema from '../../../validations/onboardingValidation';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 
 export default function RegisterControl() {

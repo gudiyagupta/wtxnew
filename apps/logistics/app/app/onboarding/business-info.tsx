@@ -6,14 +6,6 @@ import { toast } from 'react-hot-toast'
 const BusinessInfo = (props:any) => {
   const { handleChange, values, touched, errors, setFieldValue} = props;
   const [isLoading, setIsLoading] = useState(false);
-  const [documents, setDocuments] = useState<any>([
-    {
-        id: Math.random().toString(36),
-        documentName: "Trade Certificate",
-        documentNumber: "",
-        medias: []
-    }
-])
 const [profileImg, setProfileImg] = useState<any>("")
 
 const handleChangeProfile = async (e: any) => {
@@ -38,7 +30,7 @@ const handleChangeProfile = async (e: any) => {
 
 //   console.log("bb", values);
 
-  const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>, idx: any) => {
+  const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const toastId = toast.loading('Uploading...');
     if (e.target.files) {
         try {
@@ -48,15 +40,14 @@ const handleChangeProfile = async (e: any) => {
             const url = await Storage.get(result.key, { level: 'public' })
             const ImageUrl = url.split('?')[0]
 
-            const newState = structuredClone(documents)
+            const newState = structuredClone(values.reg_certificate)
             const temp: any = {};
             temp.id = result.key;
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
             temp.url = ImageUrl
 
-            newState[idx].medias.push(temp)
-            setDocuments(newState)
+            newState.push(temp)
             toast.success("Uploaded")
             setFieldValue("reg_certificate", newState)
             setIsLoading(false);
@@ -176,25 +167,24 @@ const handleChangeProfile = async (e: any) => {
             <h5 className='title-disclaimer'>Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB</h5>
         </div>
         <div>
-        { documents?.map((item: any, index: any)  => 
-        <div key={index} className='d-flex gap-2 cursor-pointer flex-wrap'>
+        <div className='d-flex gap-2 cursor-pointer flex-wrap'>
             <input
-                id={index + "idx"}
+                id={"idx_reg"}
                 type='file'
                 disabled={isLoading}
                 style={{ display: 'none' }}
                 accept='image/*,.pdf'
                 onChange={(e) =>
-                    handleUploadDocx(e, index)
+                    handleUploadDocx(e)
                 }
             />
-            {  item?.medias?.length < 3 &&  <label htmlFor={index + "idx"} style={{ height: 60, width: 60, borderRadius: "50%", boxShadow: "0px 4px 4px 0px #00000012", border: "1px solid #00000012", cursor: "pointer" }} className='bg-white d-flex justify-content-center align-items-center'>
+            {  values?.reg_certificate?.length < 3 &&  <label htmlFor={"idx_reg"} style={{ height: 60, width: 60, borderRadius: "50%", boxShadow: "0px 4px 4px 0px #00000012", border: "1px solid #00000012", cursor: "pointer" }} className='bg-white d-flex justify-content-center align-items-center'>
                 <strong ><i className="fs-5 pe-1 bi bi-upload" /> </strong>
             </label> }
-            {  item?.medias?.length < 3 && <label htmlFor={index + "idx"} style={{cursor: "pointer" }} className='bg-white d-block w-100'>
+            {  values?.reg_certificate?.length < 3 && <label htmlFor={"idx_reg"} style={{cursor: "pointer" }} className='bg-white d-block w-100'>
                 <p className='upload-text'>Upload</p>
             </label> }
-            {item?.medias?.map((media: any, i: any) => ( 
+            {values?.reg_certificate?.map((media: any, i: any) => ( 
                 <div  key={i} className='mb-6'>
                     {media?.type === "image" ?
                         <div className='position-relative '>
@@ -202,9 +192,10 @@ const handleChangeProfile = async (e: any) => {
                                 <img alt='docx' src={media?.url} height={100} width={100} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                             </a>
                             <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                const temp = structuredClone(documents)
-                                temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
-                                setDocuments(temp)
+                              const updatedMedias = values?.reg_certificate?.filter(
+                                (item: any, ind: any) => ind !== i
+                              );
+                              setFieldValue('reg_certificate', updatedMedias);
                             }}></i>
 
                         </div> :
@@ -213,23 +204,16 @@ const handleChangeProfile = async (e: any) => {
                                 <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
                             </a>
                             <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                const temp = structuredClone(documents)
-                                temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
-                                setDocuments(temp)
+                               const updatedMedias = values?.reg_certificate?.filter(
+                                (item: any, ind: any) => ind !== i
+                              );
+                              setFieldValue('reg_certificate', updatedMedias);
                             }}></i>
 
                         </div>}
                 </div>
                     ))}
-            {index !== 0 && (
-                <i className="bi bi-trash-fill ms-auto text-danger cursor-pointer" onClick={() => {
-                    let temp = structuredClone(documents)
-                    temp = temp.filter((x: any) => x.id !== item.id)
-                    setDocuments(temp)
-                }}></i>
-            )}
         </div>
-        )}
         {errors.reg_certificate && touched.reg_certificate && errors.reg_certificate && (
             <p className="text-danger">{errors?.reg_certificate}</p>
             )}

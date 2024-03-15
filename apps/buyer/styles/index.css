@@ -315,6 +315,18 @@
 
 
 @media only screen and (max-width: 600px) {
+    .img-reg{
+        width: 50px;
+        height: 50px;
+    }
+    .reg-title{
+        font-size: 14px;
+        line-height: 18px;
+    }
+    .reg-container{
+        width: 340px;
+        height: 160px;
+    }
     .btn-custom1 {
       width: 100%;
     }

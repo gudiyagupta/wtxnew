@@ -18,7 +18,7 @@ const registerValidationSchema = yup.object({
   reg_number: yup.string(),
   business_email: yup.string().email(EMAIL_VALID).required("Business Email is required"),
   business_phone: yup.string().required("Business Phone is required"),
-  company_website: yup.string().required("Company Website is required"),
+  company_website: yup.string(),
   company_description: yup.string().required("Company Description is required"),
   company_logo: yup.string(),
 });
