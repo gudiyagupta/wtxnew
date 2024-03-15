@@ -1,12 +1,11 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { toast } from 'react-hot-toast'
 import { Storage } from 'aws-amplify'
 
 const PersonalInfo = (props:any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal} = props;
-  const [profileImg, setProfileImg] = useState<any>([])
-  const [profileImg1, setProfileImg1] = useState<any>([])
 
+  // Id document Upload
   const handleChangeProfile = async (e: any) => {
         if (e.target.files && e.target.files[0]) {
             const toastId = toast.loading('Uploading...');
@@ -16,9 +15,7 @@ const PersonalInfo = (props:any) => {
             const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(result.key, { level: 'public' })
             const imgUrl = url.split('?')[0]
-
-            setProfileImg([...profileImg, imgUrl])
-            setFieldValue("id_document", [...profileImg, imgUrl])
+            setFieldValue("id_document", [...values.id_document, imgUrl])
             toast.success("Uploaded")
         }
         catch (error) {
@@ -28,6 +25,7 @@ const PersonalInfo = (props:any) => {
 
 }
 
+// Applicant Id document upload
 const handleChangeProfile1 = async (e: any) => {
     if (e.target.files && e.target.files[0]) {
         const toastId = toast.loading('Uploading...');
@@ -37,9 +35,7 @@ const handleChangeProfile1 = async (e: any) => {
         const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
         const url = await Storage.get(result.key, { level: 'public' })
         const imgUrl = url.split('?')[0]
-
-        setProfileImg1([...profileImg1, imgUrl])
-        setFieldValue("applicant_id_document", [...profileImg1, imgUrl])
+        setFieldValue("applicant_id_document", [...values.applicant_id_document, imgUrl])
         toast.success("Uploaded")
     }
     catch (error) {
@@ -49,8 +45,10 @@ const handleChangeProfile1 = async (e: any) => {
 
 }
 
-const handleRemoveImage = (url: any, setState: any) => {
-    setState((prev: any) => prev.filter((item: any) => item !== url))
+// Id/Applicant Id document removal
+const handleRemoveImage = (url: any, type: any) => {
+    const updatedFiles = values[`${type}`].filter((item: any) => item !== url);
+    setFieldValue(type, updatedFiles)
 }
 
   return (
@@ -121,14 +119,14 @@ const handleRemoveImage = (url: any, setState: any) => {
                         <p className='upload-text'>Upload</p>
                     </label>             
                     <div className='d-flex gap-2' >            
-                        { profileImg1?.map((img:any, ind:any) => (
+                        { values?.applicant_id_document.map((img:any, ind:any) => (
                             <div key={img} className='mx-2 position-relative mb-3'>
                                 <div className='d-flex gap-2' >
                                     <a href={img} target='_blank'>
                                         <img alt='product_image' src={img} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                                     </a>
                                     <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={ind} 
-                                    onClick={() => handleRemoveImage(img, setProfileImg1)}
+                                    onClick={() => handleRemoveImage(img, "applicant_id_document")}
                                     ></i>
                                 </div>
                             </div>
@@ -269,14 +267,14 @@ const handleRemoveImage = (url: any, setState: any) => {
                         <p className='upload-text'>Upload</p>
                     </label>
                     <div className='d-flex gap-2' >            
-                        { profileImg?.map((img:any, ind:any) => (
+                        { values?.id_document?.map((img:any, ind:any) => (
                             <div key={img} className='mx-2 position-relative mb-3'>
                                 <div className='d-flex gap-2' >
                                     <a href={img} target='_blank'>
                                         <img alt='product_image' src={img} height={100} width={160} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                                     </a>
                                     <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" key={ind} 
-                                    onClick={() => handleRemoveImage(img, setProfileImg)}
+                                    onClick={() => handleRemoveImage(img, 'id_document')}
                                     ></i>
                                 </div>
                             </div>

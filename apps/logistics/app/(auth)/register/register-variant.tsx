@@ -120,7 +120,7 @@ export default function RegisterControl() {
       //   style={{ height: 'auto' }}
     >
       <div
-        className="row bg-white col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
+        className="row bg-white col-12 col-md-6 col-lg-5 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
         {!showVerification ? (
