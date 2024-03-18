@@ -101,7 +101,7 @@ const DiscontinueVehicle = (props: any) => {
                       </div>
                       <div className='w-100'>
                         <button
-                          type="sumbit"
+                          type="submit"
                           className="btn-custom mb-8 mt-6 w-100"
                           data-dismiss="modal"
                         >
