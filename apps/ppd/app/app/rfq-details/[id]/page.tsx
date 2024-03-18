@@ -37,7 +37,7 @@ const RFQDetails = (props: any) => {
           </div>
         </div>
       </div>
-      <div className="mt-5 rfq-details1">
+      <div className="mt-5 rfq-details2">
         <div className="">
           <div className="h-100 image-container1 d-flex">
             <img

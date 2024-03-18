@@ -688,7 +688,17 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     margin: 0 !important;
 }
 
-.rfq-details1 .row{
+.rfq-details2 .row{
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.rfq-details2 .container{
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.rfq-details2 .col-lg-4{
     padding: 0 !important;
     margin: 0 !important;
 }
@@ -740,12 +750,27 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     padding-bottom: 10px;
 }
 
-.detail-top-box1{
+.detail-top-box2{
     border-bottom: 1px solid #E0E0E0;
     padding-bottom: 20px;
 }
 .mar10{
     margin-left: 10px;
+}
+
+.modal-header{
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 36px;
+    letter-spacing: 0em;
+    text-align: center;
+    border-bottom: none !important;
+    color: black;
+    justify-content: center !important;
+}
+
+.modal-content{
+    border-radius: 4px !important;
 }
 
 .btn-absol{

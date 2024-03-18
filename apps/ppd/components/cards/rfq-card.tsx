@@ -51,6 +51,13 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+          {type === 'drivers' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-accept" style={{ marginRight: '10px', borderRadius: "38px" }}>
+              Available
+            </button>
+          </div>
+        )}
         {type === 'cancel' && (
           <div className="h-50 d-flex justify-content-end">
             <button className="btn-internal-3" style={{ marginRight: '10px' }}>
@@ -63,6 +70,21 @@ const RFQCard = (props: any) => {
               onClick={onView}
             >
               View Details
+            </button>
+          </div>
+        )}
+        {type === 'orders' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-3" style={{ marginRight: '10px', color: "#00A162" }}>
+              Available
+            </button>
+
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              Print Invoice
             </button>
           </div>
         )}

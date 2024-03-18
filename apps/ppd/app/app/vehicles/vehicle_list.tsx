@@ -30,7 +30,7 @@ const VehiclesList = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard data={data} type="vehicle_list" key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
+          <RFQCard data={data} type="vehicle_list" key={item} onView={() => router.push('/app/vehicle-details')} />
         ))}
       </div>
     </div>
