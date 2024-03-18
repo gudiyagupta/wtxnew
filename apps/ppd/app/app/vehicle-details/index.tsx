@@ -6,14 +6,17 @@ import React, { useState } from 'react';
 //Static imports
 import Tabs from '../../../components/tabs';
 import RFQCard from '../../../components/cards/rfq-card';
-import Orders from './orders';
 import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
+import AssignDriver from '../../../components/modal/assign-driver';
+import Orders from './orders';
+
 
 const VehicleDetails = (props: any) => {
   const { params } = props;
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(false);
   const [options, setOptions] = useState([
     {
       name: 'Details',
@@ -70,7 +73,7 @@ const VehicleDetails = (props: any) => {
         </div>
         <div className="h-50 d-flex mt-5 mt-sm-0 detail-top-box1">
           <div>
-            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-2" onClick={() => setAssignOpen(true)} style={{ marginRight: '10px' }}>
               Assign Driver
             </button>
           </div>
@@ -120,6 +123,7 @@ const VehicleDetails = (props: any) => {
               alt="product"
             />
           </div>
+          {assignOpen && <AssignDriver onClose={() => setAssignOpen(false)} />}
           {open && <DiscontinueVehicle onClose={() => setOpen(false)} />}
           <Tabs options={options} updateState={updateOptions} />
           {options[0]?.status && (
