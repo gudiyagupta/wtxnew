@@ -850,6 +850,19 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     right: 0px;
 }
 
+.menu-background{
+    background: #183B59;
+}
+
+.navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link:hover{
+    background-color: #183B59 !important;
+    color: white !important;
+}
+
+.menu-active{
+    color: white;
+}
+
 .add-vehicle input{
     height: 41px;
     border: 1px solid #dfe2e1;
