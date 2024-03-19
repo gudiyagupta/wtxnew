@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import Tabs from '../../../components/tabs';
 import Filters from '../../../components/modal/reviews-filters';
 import SellerReviews from './seller-reviews';
-import CarrierReviews from './seller-reviews';
+import CarrierReviews from './carrier-reviews';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
