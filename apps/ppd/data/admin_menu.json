@@ -13,6 +13,11 @@
     "name": "Vehicles",
     "icon": "map",
     "href": "/app/vehicles"
+  },
+  {
+    "name": "Drivers",
+    "icon": "trello",
+    "href": "/app/drivers"
   }
 ]
 

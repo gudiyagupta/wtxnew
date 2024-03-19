@@ -156,6 +156,20 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+         {type === 'drivers_list' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-2" style={{ marginRight: '10px', color: "#00A162" }}>
+              Available
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
         <div className="h-50 info-box w-100">
           {data?.features?.map((item:any) => (
             <div key={item.key} className="d-flex flex-column justify-content-end align-items-center info-item">
