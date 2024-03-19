@@ -836,6 +836,28 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     object-fit: cover;
 }
 
+.add-vehicle .react-datepicker-wrapper{
+    width: 100%;    
+}
+
+.add-vehicle .react-datepicker__input-container{
+    display: flex;
+    align-items: center;   
+}
+
+.add-vehicle .react-datepicker__input-container .react-datepicker__calendar-icon{
+    padding: 0.7rem;  
+    right: 0px;
+}
+
+.add-vehicle input{
+    height: 41px;
+    border: 1px solid #dfe2e1;
+    border-radius: .5rem;
+    padding-left: 15px !important;
+    width: 100%;
+}
+
 .btn-filter{
     width: 81px;
     height: 42px;
@@ -926,6 +948,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     }
     .tit-7{
         font-size: 12px;
+        text-align: left;
     }
     .tit-8{
         font-size: 12px;
@@ -1089,6 +1112,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     }
     .tit-7{
         font-size: 11px;
+        text-align: left;
     }
     .right-grid1{
         height: auto;
