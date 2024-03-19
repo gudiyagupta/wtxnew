@@ -18,6 +18,11 @@
     "name": "Drivers",
     "icon": "trello",
     "href": "/app/drivers"
+  },
+  {
+    "name": "Reviews",
+    "icon": "star",
+    "href": "/app/reviews"
   }
 ]
 

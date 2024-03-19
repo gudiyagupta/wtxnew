@@ -663,6 +663,13 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     object-fit: cover;
 }
 
+.review-time{
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #000000;
+}
+
 .btn-internal-5 {
     background-color: #183B59 !important;
     color: white;
