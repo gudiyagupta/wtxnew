@@ -3,7 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 
-const VehiclesList = () => {
+const VehiclesList = (props:any) => {
   const router = useRouter();
   const data = {
     title: "Vehicle Number",
@@ -30,7 +30,7 @@ const VehiclesList = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard data={data} type="vehicle_list" key={item} onView={() => router.push('/app/vehicle-details')} />
+          <RFQCard data={data} onDiscontinue={() => props.setOpen(true)} type="vehicle_list" key={item} onView={() => router.push('/app/vehicle-details')} />
         ))}
       </div>
     </div>

@@ -18,9 +18,9 @@ export function AdminMenu() {
                 <Link className='nav-link' href={item.href}>
                   <div className='d-flex align-items-center'>
                     <span className='nav-link-icon'>
-                      <i className={`bi bi-${item.icon}`} />
+                      <i className={`bi bi-${item.icon} ${pathname === item?.href && 'menu-active'}`} />
                     </span>
-                    <span className='nav-link-text'>{item.name}</span>
+                    <span className={`nav-link-text ${pathname === item?.href && 'menu-active'}`}>{item.name}</span>
                   </div>
                 </Link>
               </li>

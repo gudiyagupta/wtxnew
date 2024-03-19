@@ -10,7 +10,6 @@ import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
 import AssignDriver from '../../../components/modal/assign-driver';
 import Orders from './orders';
 
-
 const VehicleDetails = (props: any) => {
   const { params } = props;
   const router = useRouter();
@@ -59,7 +58,7 @@ const VehicleDetails = (props: any) => {
 
   return (
     <div className="table-tabs rounded rf-det-container">
-      <div className="d-flex justify-content-between detail-top-box1">
+      <div className="d-flex justify-content-between detail-top-box">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
@@ -73,22 +72,23 @@ const VehicleDetails = (props: any) => {
         </div>
         <div className="h-50 d-flex mt-5 mt-sm-0 detail-top-box1">
           <div>
-            <button className="btn-internal-2" onClick={() => setAssignOpen(true)} style={{ marginRight: '10px' }}>
+            <button
+              onClick={() => setAssignOpen(true)}
+              className="btn-internal-2"
+              style={{ marginRight: '10px' }}
+            >
               Assign Driver
             </button>
           </div>
           <div>
-            <button className="btn-internal-1" onClick={() => setOpen(true)} style={{ marginRight: '10px' }}>
+            <button
+              onClick={() => setOpen(true)}
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+            >
               Discontinue
             </button>
-            <button
-              className="btn-internal-1"
-              style={{
-                marginRight: '10px',
-                background: '#183B59',
-                color: 'white',
-              }}
-            >
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
               Edit
             </button>
           </div>
