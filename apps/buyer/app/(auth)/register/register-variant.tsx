@@ -11,6 +11,8 @@ import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
 import toast from 'react-hot-toast';
 import ReactSliderVerify from 'react-slider-verify';
+import { auth, provider} from '../../../firebase';
+import { signInWithPopup } from 'firebase/auth';
 import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
@@ -408,7 +410,12 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       className="btn-custom1 mb-lg-10 mt-4"
-                      onClick={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        signInWithPopup(auth, provider).then((data) =>{
+                          console.log("data from firebase", data);
+                        })
+                      }}
                     >
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
