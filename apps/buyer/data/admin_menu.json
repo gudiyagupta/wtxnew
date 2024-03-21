@@ -18,6 +18,11 @@
     "name": "NFT Details",
     "icon": "trello",
     "href": "/app/nft"
+  },
+  {
+    "name": "Track Orders",
+    "icon": "trello",
+    "href": "/app/order-tracking"
   }
 ]
 
