@@ -313,8 +313,80 @@
     padding: "0px 40px"
 }
 
+.menu-background{
+    background: #183B59;
+}
+
+.navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link:hover{
+    background: #183B59 !important;
+    color: white !important;
+}
+
+.menu-active{
+    color: white;
+}
+
+.navbar-glass{
+    background-color: white !important;
+}
+
+.table>tbody>tr:nth-child(odd)>td, 
+.table>tbody>tr:nth-child(odd)>th {
+   background-color: #FAFAFA !important;
+ }
+
+ .link_button{
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0em;
+    color: #1A96F0;
+ }
+
+ .react-datepicker__input-container{
+    display: flex !important;
+    align-items: center !important;
+    color: white;
+    margin-left: 10px;
+ }
+
+ .react-datepicker__view-calendar-icon input{
+    background-color: #183B59;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    height: 42px;
+ }
+
+ .mar10{
+    margin-left: 10px;
+ }
+
 
 @media only screen and (max-width: 600px) {
+
+ .react-datepicker__input-container{
+    width: 100%;
+    margin-left: 0px;
+ }
+
+ .mar10{
+    margin-left: 0px;
+ }
+
+
+ .react-datepicker__view-calendar-icon input{
+    width: 100%;
+ }
+
+ .mobile-filters{
+    flex-direction: column;
+ }
+ 
+ .react-datepicker-wrapper{
+    width: 100%;
+ }
+
     .img-reg{
         width: 50px;
         height: 50px;

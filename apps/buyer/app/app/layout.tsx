@@ -1,141 +1,182 @@
-'use client';
-
-import { Auth } from 'aws-amplify';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { AdminMenu } from '../../components/admin-menu/admin-menu';
+import SellerController from './seller-controller';
+// import PublicHeader from '../../components/public-header/public-header';
 
-// export async function getServerSideProps(context: any) {
-//   const { pathname } = context.req.url;
-//   return {
-//     props: {
-//       pathname,
-//     },
-//   };
-// }
-
-const AccountLayout = ({ children }: { children: React.ReactNode }) => {
-  const router = useRouter()
-  const pathname = usePathname();
-
-  // useEffect(()=>{
-  //   const getCurrentUser = async () => {
-  //     try {
-  //      await Auth.currentAuthenticatedUser()
-  //     } catch (error) {
-  //       router.push("/")
-  //       console.log("account layout",error)
-  //     }
-  //   }
-  //   getCurrentUser()
-  // },[])
-
-
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    // <div className='container-fluid'>
-    //   <div className='row mx-1'>
-    //     <aside className="col-lg-2 col-md-12 mb-6 mb-md-0 border-end">
-    //       <div className="d-flex flex-column gap-2 mt-8">
-    //         <ul className="nav flex-column nav-pills nav-pills-dark row gx-10">
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/personal-profile' ? 'active' : ''} cursor-pointer`} href='/app/personal-profile'>
-    //               <i className="feather-icon icon-settings me-2"></i>My Profile
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/profile' ? 'active' : ''} cursor-pointer`} href='/app/profile'>
-    //               <i className="feather-icon icon-shopping-bag me-2"></i> Business Details
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/orders' ? 'active' : ''} cursor-pointer`} href='/app/orders'>
-    //               <i className="feather-icon icon-book me-2"></i> My Orders
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/transactions' ? 'active' : ''} cursor-pointer`} href='/app/transactions'>
-    //               <i className="feather-icon icon-layers me-2"></i>Transactions
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/address' ? 'active' : ''} cursor-pointer`} href='/app/address'>
-    //               <i className="feather-icon icon-map-pin me-2"></i>Address
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/setting' ? 'active' : ''} cursor-pointer`} href='/app/setting'>
-    //               <i className="feather-icon icon-credit-card me-2"></i>Reset Password
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/notification' ? 'active' : ''} cursor-pointer`} href='/app/notification'>
-    //               <i className="feather-icon icon-bell me-2"></i>Notification
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/rfq' ? 'active' : ''} cursor-pointer`} href='/app/rfq'>
-    //               <i className="feather-icon icon-bell me-2"></i> Request for quotation
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <Link className={`nav-link ${pathname === '/app/messages' ? 'active' : ''} cursor-pointer`} href='/app/messages'>
-    //               <i className="feather-icon icon-bell me-2"></i>Messages
-    //             </Link>
-    //           </li>
-    //           <li className="nav-item">
-    //             <hr></hr>
-    //           </li>
-    //         </ul>
-    //       </div>
-    //   </aside>
-    //   <section className="col-lg-10 col-md-12">{children}</section>
-    //   </div>
-      
-    //   {/* Modal for Delete Account */}
-    //   <div>
-    //     <div
-    //       className="modal fade"
-    //       id="deleteAccount"
-    //       tabIndex={-1}
-    //       role="dialog"
-    //       aria-labelledby="deleteAccountTitle"
-    //       aria-hidden="true"
-    //     >
-    //       <div className="modal-dialog modal-dialog-centered" role="document">
-    //         <div className="modal-content">
-    //           <div className="modal-header">
-    //             <h5 className="modal-title" id="deleteAccountTitle">
-    //               Confirm to Delete Account
-    //             </h5>
-    //             <button
-    //               type="button"
-    //               className="btn-close"
-    //               data-bs-dismiss="modal"
-    //               aria-label="Close"
-    //             ></button>
-    //           </div>
-    //           <div className="modal-body">
-    //             Are you sure you want to delete this account?
-    //           </div>
-    //           <div className="modal-footer">
-    //             <button
-    //               type="button"
-    //               className="btn btn-success"
-    //               data-bs-dismiss="modal"
-    //             >
-    //               No
-    //             </button>
-    //             <button type="button" className="btn btn-danger">
-    //               Yes, Delete
-    //             </button>
-    //           </div>
-    //         </div>
-    //       </div>
-    //     </div>
-    //   </div>
-    // </div>
-    <div>{children}</div>
-  );
-};
+    <>
+      {/* <PublicHeader /> */}
+      <div>
+        <nav className="navbar navbar-expand-lg navbar-glass">
+          <div className="container-fluid">
+            <div className="d-flex justify-content-between align-items-center w-100">
+              <div className="d-flex align-items-center">
+                <a
+                  className="text-inherit d-block d-xl-none me-4"
+                  data-bs-toggle="offcanvas"
+                  href="#offcanvasExample"
+                  role="button"
+                  aria-controls="offcanvasExample"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="32"
+                    height="32"
+                    fill="currentColor"
+                    className="bi bi-text-indent-right"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm10.646 2.146a.5.5 0 0 1 .708.708L11.707 8l1.647 1.646a.5.5 0 0 1-.708.708l-2-2a.5.5 0 0 1 0-.708l2-2zM2 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"></path>
+                  </svg>
+                </a>
+              </div>
+              <SellerController />
+            </div>
+          </div>
+        </nav>
 
-export default AccountLayout;
+        <div className="main-wrapper">
+          <nav className="navbar-vertical-nav d-none d-xxl-block ">
+            <div className="navbar-vertical">
+              <div className="px-4 py-5">
+                <Link href="/" className="navbar-brand">
+                  <img
+                    src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
+                    width={200}
+                    alt=""
+                  />
+                </Link>
+              </div>
+              <div className="simplebar-wrapper" style={{ margin: '0px' }}>
+                <div className="simplebar-height-auto-observer-wrapper">
+                  <div className="simplebar-height-auto-observer"></div>
+                </div>
+                <div className="simplebar-mask">
+                  <div
+                    className="simplebar-offset"
+                    style={{ right: '0px', bottom: '0px' }}
+                  >
+                    <div
+                      className="simplebar-content-wrapper"
+                      tabIndex={0}
+                      role="region"
+                      aria-label="scrollable content"
+                    >
+                      <AdminMenu />
+                    </div>
+                  </div>
+                </div>
+                <div
+                  className="simplebar-placeholder"
+                  style={{ width: '279px', height: '1066px' }}
+                ></div>
+              </div>
+              <div
+                className="simplebar-track simplebar-horizontal"
+                style={{ visibility: 'hidden' }}
+              >
+                <div
+                  className="simplebar-scrollbar"
+                  style={{ width: '0px', display: 'none' }}
+                ></div>
+              </div>
+              <div
+                className="simplebar-track simplebar-vertical"
+                style={{ visibility: 'visible' }}
+              >
+                <div
+                  className="simplebar-scrollbar"
+                  style={{
+                    height: '744px',
+                    transform: 'translate3d(0px, 0px, 0px)',
+                    display: 'block',
+                  }}
+                ></div>
+              </div>
+            </div>
+          </nav>
+
+          <nav
+            className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
+            tabIndex={-1}
+            id="offcanvasExample"
+          >
+            <div className="navbar-vertical">
+              <div className="px-4 py-5 d-flex justify-content-between align-items-center">
+                <Link href="/" className="navbar-brand">
+                  <img src="../assets/images/logo/freshcart-logo.svg" alt="" />
+                </Link>
+                <button
+                  type="button"
+                  className="btn-close"
+                  data-bs-dismiss="offcanvas"
+                  aria-label="Close"
+                ></button>
+              </div>
+              <div
+                className="navbar-vertical-content flex-grow-1 simplebar-scrollable-y"
+                data-simplebar="init"
+              >
+                <div className="simplebar-wrapper" style={{ margin: '0px' }}>
+                  <div className="simplebar-height-auto-observer-wrapper">
+                    <div className="simplebar-height-auto-observer"></div>
+                  </div>
+                  <div className="simplebar-mask">
+                    <div
+                      className="simplebar-offset"
+                      style={{ right: '0px', bottom: '0px' }}
+                    >
+                      <div
+                        className="simplebar-content-wrapper"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="scrollable content"
+                        style={{ height: '100%', overflow: 'hidden scroll' }}
+                      >
+                        <AdminMenu />
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className="simplebar-placeholder"
+                    style={{ width: '279px', height: '1014px' }}
+                  ></div>
+                </div>
+                <div
+                  className="simplebar-track simplebar-horizontal"
+                  style={{ visibility: 'hidden' }}
+                >
+                  <div
+                    className="simplebar-scrollbar"
+                    style={{ width: '0px', display: 'none' }}
+                  ></div>
+                </div>
+                <div
+                  className="simplebar-track simplebar-vertical"
+                  style={{ visibility: 'visible' }}
+                >
+                  <div
+                    className="simplebar-scrollbar"
+                    style={{
+                      height: '782px',
+                      transform: 'translate3d(0px, 0px, 0px)',
+                      display: 'block',
+                    }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </nav>
+          <main className="w-100">
+            <section className="container-fluid back-content" style={{ paddingTop: "60px", paddingBottom: "30px"}}>{children}</section>
+          </main>
+        </div>
+      </div>
+    </>
+  );
+}

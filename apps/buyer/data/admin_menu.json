@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Dashboard",
+    "icon": "house",
+    "href": "/app/dashboard"
+  },
+  {
+    "name": "Payments",
+    "icon": "shop",
+    "href": "/app/payments"
+  },
+  {
+    "name": "Support & Disputes",
+    "icon": "map",
+    "href": "/app/support-and-disputes"
+  },
+  {
+    "name": "NFT Details",
+    "icon": "trello",
+    "href": "/app/nft"
+  }
+]
+
