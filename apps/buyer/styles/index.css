@@ -362,8 +362,37 @@
     margin-left: 10px;
  }
 
+ .header-main-3{
+    color: #000000;
+    font-size: 18px !important;
+    font-weight: 600;
+    line-height: 48px;
+}
+
+.order-image{
+    width: 140px;
+    height: 140px;
+}
+
+/* .order-row{
+    margin-right: 20px;
+} */
+
+.color-grey{
+    color: #616161 !important;
+}
+
 
 @media only screen and (max-width: 600px) {
+
+.order-image{
+    width: 100px;
+    height: 100px;
+}
+
+.header-main-3{
+    line-height: 22px;
+}
 
  .react-datepicker__input-container{
     width: 100%;

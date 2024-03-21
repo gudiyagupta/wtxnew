@@ -8,6 +8,7 @@ import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from '@wtx/shared/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import ViewOrder from '../../../components/modal/details-modal';
 
 const searchProducts = /* GraphQL */ `
   query SearchProducts(
@@ -81,20 +82,51 @@ const searchProducts = /* GraphQL */ `
 
 const PaymentList = () => {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'createdAt',
   });
 
-  // useEffect(() => {
-  //     if (typeof window !== 'undefined' && window.localStorage) {
-  //         const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-  //         setcurrentSeller(currentSeller)
-  //     } else {
-  //         console.log("not avaialable");
-  //     }
-  // }, []);
+  const orderListData = {
+    title: "Order Number !@#$3333",
+    top_title: "Product Name : Mango",
+    top_keys: [
+      {
+        key:"Quantity Ordered" ,
+        value: "1000Units",
+      },
+      {
+        key:"Amount" ,
+        value: "$500",
+      },
+      {
+        key:"Seller Details" ,
+        value: "1Alex Paine",
+      }
+    ],
+    items:[{
+      name: "Payment Details",
+      data: [
+        "Payment ID : M1243",
+        "Payment Date: 5/10/2002",
+        "Payment Methord: Credit Card",
+        "Card Number: 20XX-XXXX-XX45",
+        "Amount: $500",
+        "Payer: Seler Name",
+        "Batch: S09867DD",
+        "Payment Category: Standard"
+      ]
+    },{
+      name: "Payment Status",
+      type: "status",
+      data: [
+        "Send to admin for Approval"
+      ]
+    }
+  ]
+  }
 
   const [PaymentList, setPaymentList] = useState([
     {
@@ -360,9 +392,7 @@ const PaymentList = () => {
                                 </td>
                                 <td
                                   className="link_button"
-                                  onClick={() =>
-                                    router.push('/show/view-order')
-                                  }
+                                  onClick={() => setOpen(true)}
                                 >
                                   View
                                 </td>
@@ -440,6 +470,7 @@ const PaymentList = () => {
             </div>
           </div>
         </div>
+        {open && <ViewOrder data={orderListData} onClose={() => setOpen(false)} />}
       </div>
     </>
   );
