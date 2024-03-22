@@ -543,70 +543,6 @@
     background-color: #f5f5f5 !important;
 }
 
-
-@media only screen and (max-width: 600px) {
-
-.order-image{
-    width: 100px;
-    height: 100px;
-}
-
-.header-main-3{
-    line-height: 22px;
-}
-
- .react-datepicker__input-container{
-    width: 100%;
-    margin-left: 0px;
- }
-
- .mar10{
-    margin-left: 0px;
- }
-
-
- .react-datepicker__view-calendar-icon input{
-    width: 100%;
- }
-
- .mobile-filters{
-    flex-direction: column;
- }
- 
- .react-datepicker-wrapper{
-    width: 100%;
- }
-
-    .img-reg{
-        width: 50px;
-        height: 50px;
-    }
-    .reg-title{
-        font-size: 14px;
-        line-height: 18px;
-    }
-    .reg-container{
-        width: 340px;
-        height: 160px;
-    }
-    .btn-custom1 {
-      width: 100%;
-    }
-
-    .pad-container{
-        padding: "0px 0px"
-    }   
-    
-    form{
-        padding: 0px !important;
-    }
-
-    .otp-input-box input{
-        height: 30px !important;
-        width: 30px !important;
-    }
-  } 
-
   .otp-input-box input:focus{
     border:  none !important;
      border-bottom: 2px solid #9E9E9E !important;
@@ -630,3 +566,165 @@
     font-weight: 400;
     line-height: 24px;
 }
+
+.m-stepper .stepper {
+    .line {
+      width: 2px;
+      background-color:#00D07F !important;
+    }
+    .line-1 {
+        width: 2px;
+        margin-left: 7.2px;
+        background-color:#F5F5F5 !important;
+    }
+    .line-2 {
+        width: 2px;
+        background-color:#F5F5F5 !important;
+    }
+    .lead {
+      font-size: 1.1rem;
+    }
+}
+
+.step-block{
+    height: 17px;
+    width: 17px;
+    padding: 2px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: white !important;
+    border: 2px solid #00D07F;
+}
+
+.step-block-1{
+    height: 17px;
+    width: 17px;
+    padding: 2px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: white !important;
+    border: 2px solid #FFBF3A;
+}
+
+@media (min-width:700px) and (max-width:1024px) {
+    .track-wrapper{
+        max-width: 100% !important;
+    }
+    .order-top-container{
+        flex-direction: column;
+        height: auto;
+        padding: 20px 20px;
+        align-items: flex-start;
+    }
+    .ot-1{
+        text-align: left;
+        font-size: 12px !important;
+        margin-right: 10px;
+    }
+    .ot-2{
+        font-size: 14px !important;
+        text-align: left;
+    }
+    .ot-box{
+        display: flex;
+    }
+    .order-body-container{
+        padding-left: 20px;
+        padding-top: 30px;
+        height: auto;
+    }
+
+}
+@media only screen and (max-width: 600px) {
+
+    .order-image{
+        width: 100px;
+        height: 100px;
+    }
+
+    .n-marg{
+        margin-top: -8px;
+    }
+    
+    .header-main-3{
+        line-height: 22px;
+    }
+    
+     .react-datepicker__input-container{
+        width: 100%;
+        margin-left: 0px;
+     }
+    
+     .mar10{
+        margin-left: 0px;
+     }
+    
+    
+     .react-datepicker__view-calendar-icon input{
+        width: 100%;
+     }
+    
+     .mobile-filters{
+        flex-direction: column;
+     }
+     
+     .react-datepicker-wrapper{
+        width: 100%;
+     }
+    
+        .img-reg{
+            width: 50px;
+            height: 50px;
+        }
+        .reg-title{
+            font-size: 14px;
+            line-height: 18px;
+        }
+        .reg-container{
+            width: 340px;
+            height: 160px;
+        }
+        .btn-custom1 {
+          width: 100%;
+        }
+    
+        .pad-container{
+            padding: "0px 0px"
+        }   
+        
+        form{
+            padding: 0px !important;
+        }
+    
+        .otp-input-box input{
+            height: 30px !important;
+            width: 30px !important;
+        }
+    
+        .order-top-container{
+            flex-direction: column;
+            height: auto;
+            padding: 20px 20px;
+            align-items: flex-start;
+        }
+        .ot-1{
+            text-align: left;
+            font-size: 12px !important;
+            margin-right: 10px;
+        }
+        .ot-2{
+            font-size: 14px !important;
+            text-align: left;
+        }
+        .ot-box{
+            display: flex;
+        }
+        .order-body-container{
+            padding-left: 20px;
+            padding-top: 30px;
+            height: auto;
+        }
+      } 
+    
