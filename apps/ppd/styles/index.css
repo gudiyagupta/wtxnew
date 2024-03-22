@@ -1200,6 +1200,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     .btn-absol{
         top: 5px;
     }
+    .footer{
+        padding: 4rem 30px !important;
+    }
   }
 
 

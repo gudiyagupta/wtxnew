@@ -1,6 +1,7 @@
 "use client";
 
 import { ClientHeader } from '@wtx/shared/ui';
+import { usePathname } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import Footer from '../components/footer/footer';
@@ -53,6 +54,7 @@ awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'htt
 Amplify.configure(awsExports);
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
   return (
     <html lang='en'>
       <head>
@@ -78,7 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <Toaster />
-          <Footer />
+          { !pathname.includes("/app") && <Footer /> }
           </ApolloProvider>
         </Provider>
       </body>

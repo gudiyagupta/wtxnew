@@ -71,7 +71,7 @@ export function TableHeader(props: any) {
             </div>
           )}
           {props?.isCalendar && (
-            <div className="col-lg-3 col-md-4 col-12 mt-2 mt-sm-0">
+            <div className="col-lg-3 col-md-4 col-sm-12 mt-2 mt-sm-0">
               <DatePicker
                 showIcon
                 icon={
