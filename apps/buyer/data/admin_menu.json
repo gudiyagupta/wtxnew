@@ -23,6 +23,11 @@
     "name": "Track Orders",
     "icon": "trello",
     "href": "/app/order-tracking"
+  },
+  {
+    "name": "My Referrals",
+    "icon": "trello",
+    "href": "/app/referrals"
   }
 ]
 
