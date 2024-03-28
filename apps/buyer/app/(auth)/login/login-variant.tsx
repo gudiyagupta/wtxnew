@@ -5,9 +5,12 @@ import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
+import { signInWithPopup } from 'firebase/auth';
 
 // Static imports
+import { auth, provider, appleProvider} from '../../../firebase';
+import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
@@ -15,6 +18,12 @@ import validationSchema from '../../../validations/loginValidation';
 export default function RegisterControl() {
   const router = useRouter();
   const [loginUser] = useMutation(LOGIN_USER);
+  const [accessToken, setAccessToken] = useState("")
+  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+    variables: {
+      token: accessToken
+    },
+  });
   const [loading, setLoading] = useState(false)
   const [sendOtp] = useMutation(SEND_OTP);
   const [showVerification, setShowVerification] = useState(false);
@@ -31,6 +40,34 @@ export default function RegisterControl() {
     const loggedIn = localStorage.getItem("accessToken")
     return loggedIn;
   }
+
+  const verifySignInWithSocials = async() => {
+    try{
+      if (!data?.verifySocialLogin?.success){
+          toast.error(data?.verifySocialLogin?.message);
+      }
+        else {
+          toast.success("Logged in Successfully");
+          localStorage.setItem("accessToken", accessToken )
+          localStorage.setItem("idToken", accessToken)
+          localStorage.setItem("refreshToken", accessToken)
+          if(data?.verifySocialLogin?.onboardedStatus === "false")
+            window.location.href = '/onboarding';
+          else
+            window.location.href = '/app/dashboard';
+        }
+      setAccessToken("")
+    }catch(err){
+      console.log("err", err);
+      
+    }
+  }
+
+  useEffect(() => {
+    if(data?.verifySocialLogin?.success && accessToken.length){
+      verifySignInWithSocials()
+    }
+  }, [data])
 
   useEffect(() => {
     if(validateAuth()){
@@ -204,7 +241,20 @@ export default function RegisterControl() {
                   <div className="d-lg-flex gap-2">
                     <button
                       // disabled={loading}
-                      onClick={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, provider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                            // console.log("data from firebase", data);
+                            // verifySignInWithSocials(data);
+
+                          }).catch(err => console.log("err", err))
+                        }
+                        catch(err){
+                          console.log("err", err);
+                        }
+                      }}
                       className="btn-custom1 mb-2 mt-4"
                     >
                       <img
@@ -216,7 +266,19 @@ export default function RegisterControl() {
                     </button>
                     <button
                       // disabled={loading}
-                      onClick={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, appleProvider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                          }).catch(error => {
+                            console.log(error.message);
+                          });
+                      }
+                      catch(err){
+                        console.log("err", err);
+                      }
+                      }}
                       className="btn-custom1 mb-2 mt-4"
                     >
                       <img

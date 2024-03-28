@@ -1,7 +1,7 @@
 'use client';
 
 import { Formik } from 'formik';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
@@ -14,9 +14,16 @@ import ReactSliderVerify from 'react-slider-verify';
 import { auth, provider, appleProvider} from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import 'react-slider-verify/dist/index.css';
+import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 
 export default function RegisterControl() {
+  const [accessToken, setAccessToken] = useState("")
   const [signupUser] = useMutation(SIGNUP_USER);
+  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+    variables: {
+      token: accessToken
+    },
+  });
   const [sendOtp] = useMutation(SEND_OTP);
   const [loading, setLoading] = useState(false)
   const router = useRouter();
@@ -116,6 +123,37 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
+
+  console.log("api data", data);
+  
+
+  const verifySignInWithSocials = async() => {
+    try{
+      if (!data?.verifySocialLogin?.success){
+          toast.error(data?.verifySocialLogin?.message);
+      }
+        else {
+          toast.success("Logged in Successfully");
+          localStorage.setItem("accessToken", accessToken )
+          localStorage.setItem("idToken", accessToken)
+          localStorage.setItem("refreshToken", accessToken)
+          if(data?.verifySocialLogin?.onboardedStatus === "false")
+            window.location.href = '/onboarding';
+          else
+            window.location.href = '/app/dashboard';
+        }
+      setAccessToken("")
+    }catch(err){
+      console.log("err", err);
+      
+    }
+  }
+
+  useEffect(() => {
+    if(data?.verifySocialLogin?.success && accessToken.length){
+      verifySignInWithSocials()
+    }
+  }, [data])
 
   return (
     <div
@@ -411,10 +449,18 @@ export default function RegisterControl() {
                       // disabled={loading}
                       className="btn-custom1 mb-lg-10 mt-4"
                       onClick={(e) => {
-                        e.preventDefault();
-                        signInWithPopup(auth, provider).then((data) =>{
-                          console.log("data from firebase", data);
-                        })
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, provider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                            // console.log("data from firebase", data);
+                            // verifySignInWithSocials(data);
+
+                          }).catch(err => console.log("err", err))
+                        }
+                        catch(err){
+                          console.log("err", err);
+                        }
                       }}
                     >
                       <img
@@ -426,12 +472,17 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        e.preventDefault();
-                        signInWithPopup(auth, appleProvider).then((data) =>{
-                          console.log("data from firebase", data);
-                        }).catch(error => {
-                          console.log(error.message);
-                        });
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, appleProvider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                          }).catch(error => {
+                            console.log(error.message);
+                          });
+                      }
+                      catch(err){
+                        console.log("err", err);
+                      }
                       }}
                       className="btn-custom1 mb-10 mt-4"
                     >
