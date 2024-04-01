@@ -139,8 +139,8 @@ export default function RegisterControl() {
           localStorage.setItem("refreshToken", accessToken)
           if(data?.verifySocialLogin?.onboardedStatus === "false")
             window.location.href = '/onboarding';
-          // else
-          //   window.location.href = '/app/dashboard';
+          else
+            window.location.href = '/app/dashboard';
         }
       setAccessToken("")
     }catch(err){
