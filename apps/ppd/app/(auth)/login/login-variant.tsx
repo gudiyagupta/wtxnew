@@ -5,12 +5,15 @@ import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
 import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/loginValidation';
+import { auth, provider, appleProvider} from '../../../firebase';
+import { signInWithPopup } from 'firebase/auth';
+import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -26,6 +29,40 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
+  const [accessToken, setAccessToken] = useState("")
+  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+    variables: {
+      token: accessToken
+    },
+  });
+
+  const verifySignInWithSocials = async() => {
+    try{
+      if (!data?.verifySocialLogin?.success){
+          toast.error(data?.verifySocialLogin?.message);
+      }
+        else {
+          toast.success("Logged in Successfully");
+          localStorage.setItem("accessToken", accessToken )
+          localStorage.setItem("idToken", accessToken)
+          localStorage.setItem("refreshToken", accessToken)
+          if(data?.verifySocialLogin?.onboardedStatus === "false")
+            window.location.href = '/onboarding';
+          else
+            window.location.href = '/app/dashboard';
+        }
+      setAccessToken("")
+    }catch(err){
+      console.log("err", err);
+  
+    }
+  }
+  
+  useEffect(() => {
+    if(data?.verifySocialLogin?.success && accessToken.length){
+      verifySignInWithSocials()
+    }
+  }, [data])
 
   const validateAuth = () => {
     const loggedIn = localStorage.getItem('accessToken');
@@ -105,7 +142,7 @@ export default function RegisterControl() {
   return (
     <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
       <div
-        className="row bg-white col-12 col-md-6 col-lg-5 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
+        className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
         {!showVerification ? (
@@ -219,7 +256,20 @@ export default function RegisterControl() {
                   <div className="d-lg-flex gap-2">
                     <button
                       // disabled={loading}
-                      onClick={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, provider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                            // console.log("data from firebase", data);
+                            // verifySignInWithSocials(data);
+
+                          }).catch(err => console.log("err", err))
+                        }
+                        catch(err){
+                          console.log("err", err);
+                        }
+                      }}
                       className="btn-custom1 mb-2 mt-4"
                     >
                       <img
@@ -231,7 +281,19 @@ export default function RegisterControl() {
                     </button>
                     <button
                       // disabled={loading}
-                      onClick={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, appleProvider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                          }).catch(error => {
+                            console.log(error.message);
+                          });
+                        }
+                        catch(err){
+                          console.log("err", err);
+                        }
+                      }}
                       className="btn-custom1 mb-2 mt-4"
                     >
                       <img

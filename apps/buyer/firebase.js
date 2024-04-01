@@ -4,12 +4,12 @@ import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth'
 
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAH2au_p7ZmQVYpjhaQ_PjDD36HM7jeerk",
-  authDomain: "wtxapps-7ad7d.firebaseapp.com",
-  projectId: "wtxapps-7ad7d",
-  storageBucket: "wtxapps-7ad7d.appspot.com",
-  messagingSenderId: "608431094145",
-  appId: "1:608431094145:web:8d768f1e624de7aba11080"
+  apiKey: "AIzaSyCn4_C045E7LXy9ST4Z5Fw7kLh93lFHEC8",
+  authDomain: "wtx-buyer-6d3fe.firebaseapp.com",
+  projectId: "wtx-buyer-6d3fe",
+  storageBucket: "wtx-buyer-6d3fe.appspot.com",
+  messagingSenderId: "184370609123",
+  appId: "1:184370609123:web:49cf1fb65e17f13396bed6"
 };
 
 // Initialize Firebase
