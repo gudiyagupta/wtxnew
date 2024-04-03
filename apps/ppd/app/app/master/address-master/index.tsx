@@ -184,7 +184,7 @@ const AddressMaster = (props: any) => {
                         )}
                     </div>
                   </div>
-                  <div className="col-lg-6 border-between">
+                  <div className="col-lg-6 border-between" style={{ borderRight: "none"}}>
                     <div className="d-flex justify-content-between">
                       <h2 className="address_type_title">Billing Address</h2>
                       <div className="form-check freight-check d-flex align-items-center mb-3">

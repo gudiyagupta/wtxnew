@@ -1280,6 +1280,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     padding-left: 30px !important;
     padding-right: 100px !important;
     border: 1px solid #E0E0E0;
+    border-left: none;
+    border-bottom: none;
 }
 
 .h-100vh{

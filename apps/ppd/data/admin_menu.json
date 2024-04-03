@@ -28,6 +28,11 @@
     "name": "Master",
     "icon": "star",
     "href": "/app/master"
+  },
+  {
+    "name": "Transactions",
+    "icon": "star",
+    "href": "/app/transactions"
   }
 ]
 

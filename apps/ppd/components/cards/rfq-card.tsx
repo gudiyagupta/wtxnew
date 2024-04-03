@@ -1,7 +1,7 @@
 import React from 'react';
 
 const RFQCard = (props: any) => {
-  const { onView, data, type } = props;
+  const { onView, data, type, onSendReminder, onMakePayment } = props;
   return (
     <div className="row rfq-container">
       <div
@@ -135,6 +135,41 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {type === 'incoming-payment' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-2"
+              onClick={onSendReminder}
+              style={{ marginRight: '10px' }}
+            >
+              Send Reminder
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              // onClick={onView}
+            >
+              View Invoice
+            </button>
+          </div>
+        )}
+         {type === 'outgoing-payment' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onMakePayment}
+            >
+              Make Payment
+            </button>
+          </div>
+        )}
         {type === 'applied' && (
           <div className="h-50 d-flex justify-content-end">
             <button className="btn-internal-2" style={{ marginRight: '10px' }}>
@@ -258,6 +293,47 @@ const RFQCard = (props: any) => {
             <div>
               <button className="btn-internal-1" onClick={onView}>
                 View Details
+              </button>
+            </div>
+          </div>
+        )}
+        {type === 'incoming-payment' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button className="btn-internal-2" onClick={onSendReminder}>
+                Send Reminder
+              </button>
+            </div>
+            <div>
+              <button
+                className="btn-internal-1"
+                style={{ marginRight: '10px' }}
+              >
+                Message
+              </button>
+              <button className="btn-internal-1">
+                View Invoice
+              </button>
+            </div>
+          </div>
+        )}
+        {type === 'outgoing-payment' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button
+                className="btn-internal-1"
+                style={{ marginRight: '10px' }}
+              >
+                Message
+              </button>
+              <button className="btn-internal-1" onClick={onMakePayment}>
+                Make Payment
               </button>
             </div>
           </div>
