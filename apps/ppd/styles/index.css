@@ -592,6 +592,17 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     margin-bottom: 0px;
 }
 
+.tit-7-b{
+    font-size: 14px;
+    text-align: center;
+    font-weight: 500;
+    /* margin-top: -15px; */
+    /* line-height: 16px; */
+    letter-spacing: 0em;
+    color: #000000;
+    margin-bottom: 0px;
+}
+
 .tit-7-a{
     font-size: 14px;
     text-align: left;
