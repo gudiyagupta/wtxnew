@@ -11,7 +11,7 @@ const InvitedRFQ = () => {
     subtitle1: "Product Name",
     subtitle2: "Quantity Ordered:",
     subtitle2_value: "1000Units",
-    image: "https://s3-alpha-sig.figma.com/img/6394/06b7/de69fe37de10b775d378be5eeff4f527?Expires=1711324800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=iEGMVymXRIeF7TmqgfKwcNo3~oLXvvFLRehaQHk2p4Z72BPEWsavz9YooyOaDAD19EQhv6PMHSdtlAjwG9nsbqC5MjgbTLfZKoxoworbvB-Kvzi8BA0HzWLgGEGxSm1a~Poajf36Ac9YHA58zOQXAsI54tk43XO9Eo-jfI4FYMilc~qIoWNQTQR1RfiCA8~lL0RrIrtudcacqtp-CK5lWYN1JNptHLzPqxJ1Xs5HYrDFGlT1-z2rZ1Wl59uHreEJy0eE~mePDJaN-RcWeIqj9kQYsDdu9GHOAmUFNyyMCr2~uaVOmVX86dEFqS~vrg4xnsV8XG00j8tJ3VUtQg5adg__",
+    // image: "https://s3-alpha-sig.figma.com/img/6394/06b7/de69fe37de10b775d378be5eeff4f527?Expires=1711324800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=iEGMVymXRIeF7TmqgfKwcNo3~oLXvvFLRehaQHk2p4Z72BPEWsavz9YooyOaDAD19EQhv6PMHSdtlAjwG9nsbqC5MjgbTLfZKoxoworbvB-Kvzi8BA0HzWLgGEGxSm1a~Poajf36Ac9YHA58zOQXAsI54tk43XO9Eo-jfI4FYMilc~qIoWNQTQR1RfiCA8~lL0RrIrtudcacqtp-CK5lWYN1JNptHLzPqxJ1Xs5HYrDFGlT1-z2rZ1Wl59uHreEJy0eE~mePDJaN-RcWeIqj9kQYsDdu9GHOAmUFNyyMCr2~uaVOmVX86dEFqS~vrg4xnsV8XG00j8tJ3VUtQg5adg__",
     items:[{
       key: "Invited By: ",
       value: "User Name",

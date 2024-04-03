@@ -72,24 +72,54 @@ const RFQDetails = (props: any) => {
               <div className="col-lg-4">
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">RFQ ID</p>
-                    <p className="tit-7"># xxxxx</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">RFQ ID</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7"># xxxxx</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Product Name</p>
-                    <p className="tit-7">Name of the product</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Product Name</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Name of the product</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Category</p>
-                    <p className="tit-7">Plant Seed</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Category</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Plant Seed</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Sub-Category</p>
-                    <p className="tit-7">Flower Seeds</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Sub-Category</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Flower Seeds</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Packaging Material By</p>
-                    <p className="tit-7">Seller</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Packaging Material By</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Seller</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -97,20 +127,44 @@ const RFQDetails = (props: any) => {
               <div className="col-lg-4">
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Expected Packaging</p>
-                    <p className="tit-7">Plastic Containers</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Expected Packaging</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Plastic Containers</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Insurance By</p>
-                    <p className="tit-7">By PPD User</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Insurance By</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">By PPD User</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Payment Terms</p>
-                    <p className="tit-7">Installment Payment</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Payment Terms</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Installment Payment</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Payment Method</p>
-                    <p className="tit-7">Offline</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Payment Method</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Offline</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -118,7 +172,7 @@ const RFQDetails = (props: any) => {
             </div>
           </div>
           <p className="tit-8 mt-3">Description</p>
-          <p className="tit-7">
+          <p className="tit-7-a">
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at
             arcu dignissim, tempus nulla mollis, suscipit libero.
           </p>
@@ -128,24 +182,54 @@ const RFQDetails = (props: any) => {
               <div className="col-lg-4">
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Delivery Type</p>
-                    <p className="tit-7">City to City</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Delivery Type</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">City to City</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Pickup Location</p>
-                    <p className="tit-7">Pickup Location Address</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Pickup Location</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Pickup Location Address</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Drop Location</p>
-                    <p className="tit-7">Drop Location Address</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Drop Location</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Drop Location Address</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Expected Delivery Vehicle</p>
-                    <p className="tit-7">Flatbed Truck</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Expected Delivery Vehicle</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Flatbed Truck</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Expected Start Date</p>
-                    <p className="tit-7">10/01/24</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Expected Start Date</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">10/01/24</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -153,8 +237,14 @@ const RFQDetails = (props: any) => {
               <div className="col-lg-4">
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Order Quanity</p>
-                    <p className="tit-7">10000 Units</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Order Quanity</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">10000 Units</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -167,28 +257,64 @@ const RFQDetails = (props: any) => {
               <div className="col-lg-4">
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">User Name</p>
-                    <p className="tit-7">Century Agro Pvt. Ltd</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">User Name</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Century Agro Pvt. Ltd</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">User Address</p>
-                    <p className="tit-7">City Name, State</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">User Address</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">City Name, State</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Rating</p>
-                    <p className="tit-7">4.2/5</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Rating</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">4.2/5</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Present on platform since</p>
-                    <p className="tit-7">2 yrs</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Present on platform since</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">2 yrs</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Avg orders/year</p>
-                    <p className="tit-7">25</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Avg orders/year</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">25</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Business Category</p>
-                    <p className="tit-7">Raw Seeds</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Business Category</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Raw Seeds</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -200,16 +326,34 @@ const RFQDetails = (props: any) => {
               <div className="col-lg-4">
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Posted On</p>
-                    <p className="tit-7">26/02/2024</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Posted On</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">26/02/2024</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Quotation Send By</p>
-                    <p className="tit-7">02/03/2024</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Quotation Send By</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">02/03/2024</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
-                    <p className="tit-8">Expected Budget</p>
-                    <p className="tit-7">$12,000</p>
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Expected Budget</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">$12,000</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -218,7 +362,12 @@ const RFQDetails = (props: any) => {
           {params?.id === 'cancel' && (
             <>
               <h2 className="table-title1 mt-4">Cancellation Reason</h2>
-              <p className="tit-8">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit libero. Aliquam ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc at sem </p>
+              <p className="tit-8">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus
+                at arcu dignissim, tempus nulla mollis, suscipit libero. Aliquam
+                ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc
+                at sem{' '}
+              </p>
             </>
           )}
         </div>

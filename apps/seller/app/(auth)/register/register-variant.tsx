@@ -1,7 +1,7 @@
 'use client';
 
 import { Formik } from 'formik';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
@@ -9,13 +9,23 @@ import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
+import { auth, provider, appleProvider} from '../../../firebase';
+import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
 import ReactSliderVerify from 'react-slider-verify';
+import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER);
   const [sendOtp] = useMutation(SEND_OTP);
+  const [accessToken, setAccessToken] = useState("")
+  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+    variables: {
+      token: accessToken
+    },
+  });
+
   const [loading, setLoading] = useState(false)
   const router = useRouter();
   const ref = useRef({} as any);
@@ -36,6 +46,34 @@ export default function RegisterControl() {
     isMobileVerified: true,
     mobileNumber: '',
   });
+
+const verifySignInWithSocials = async() => {
+  try{
+    if (!data?.verifySocialLogin?.success){
+        toast.error(data?.verifySocialLogin?.message);
+    }
+      else {
+        toast.success("Logged in Successfully");
+        localStorage.setItem("accessToken", accessToken )
+        localStorage.setItem("idToken", accessToken)
+        localStorage.setItem("refreshToken", accessToken)
+        if(data?.verifySocialLogin?.onboardedStatus === "false")
+          window.location.href = '/onboarding';
+        else
+          window.location.href = '/app/dashboard';
+      }
+    setAccessToken("")
+  }catch(err){
+    console.log("err", err);
+
+  }
+}
+
+useEffect(() => {
+  if(data?.verifySocialLogin?.success && accessToken.length){
+    verifySignInWithSocials()
+  }
+}, [data])
 
   const validateAuth = () => {
     const loggedIn = localStorage.getItem("accessToken")
@@ -119,7 +157,7 @@ export default function RegisterControl() {
       //   style={{ height: 'auto' }}
     >
       <div
-        className="row bg-white col-12 col-md-6 col-lg-5 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
+        className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
         {!showVerification ? (
@@ -405,7 +443,20 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       className="btn-custom1 mb-lg-10 mt-4"
-                      onClick={(e) => e.preventDefault()}
+                      onClick={(e) =>{
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, provider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                            // console.log("data from firebase", data);
+                            // verifySignInWithSocials(data);
+
+                          }).catch(err => console.log("err", err))
+                        }
+                        catch(err){
+                          console.log("err", err);
+                        }
+                      }}
                     >
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
@@ -415,7 +466,19 @@ export default function RegisterControl() {
                     </button>
                     <button
                       // disabled={loading}
-                      onClick={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        try{
+                          e.preventDefault();
+                          signInWithPopup(auth, appleProvider).then((data:any) =>{
+                            setAccessToken(data.user.accessToken)
+                          }).catch(error => {
+                            console.log(error.message);
+                          });
+                      }
+                      catch(err){
+                        console.log("err", err);
+                      }
+                      }}
                       className="btn-custom1 mb-10 mt-4"
                     >
                       <img

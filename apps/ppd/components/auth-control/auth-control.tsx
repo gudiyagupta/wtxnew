@@ -5,15 +5,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 function AuthControl() {
-  const [loggedIn,setLoggedIn] = useState(false)
-  const [currentUser, setCurrentUser] = useState<any>()
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState<any>();
   const username = currentUser?.email.split('@')[0];
 
-
   useEffect(() => {
-    checkAuth()
-  }, [])
-
+    checkAuth();
+  }, []);
 
   // const getCurrentUser = async () => {
   //   try {
@@ -28,30 +26,30 @@ function AuthControl() {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem("accessToken")
-      if(token)
-      setLoggedIn(true)
+      const token = localStorage.getItem('accessToken');
+      if (token) setLoggedIn(true);
 
       // else{
       //   window.location.href = "/login"
       // }
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   }
 
-  
   const handleLogout = async () => {
     localStorage.clear();
-    window.location.href = "/login";
-  }
-  
+    window.location.href = '/login';
+  };
 
   return (
-    <div className='btn-hover-box auth_button'>
-      {
-        loggedIn ? <>
-          <button onClick={() => handleLogout()} className='btn btn-dark'>
+    <div className="btn-hover-box auth_button">
+      {loggedIn ? (
+        <>
+          <Link className="btn btn-outline-dark me-3" href="/app/dashboard">
+            Dashboard
+          </Link>
+          <button onClick={() => handleLogout()} className="btn btn-dark">
             Logout
           </button>
           {/* <div className='btn-hover-box-dropdown p-5'>
@@ -70,7 +68,8 @@ function AuthControl() {
               </a>
             </div>
           </div> */}
-        </> :
+        </>
+      ) : (
         <>
           <Link className="btn btn-dark me-3" href="/login">
             Sign In
@@ -79,7 +78,7 @@ function AuthControl() {
             Sign Up
           </Link>
         </>
-      }
+      )}
     </div>
   );
 }
