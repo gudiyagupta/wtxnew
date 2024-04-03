@@ -2,12 +2,14 @@
 
 import { TableHeader } from '@wtx/shared/ui';
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 // Static imports
 import Tabs from '../../../components/tabs';
 import Files from './files';
 
 const ProfileControl = () => {
+    const router = useRouter()
   const [options, setOptions] = useState([
     {
       name: 'Personal Details',
@@ -33,7 +35,18 @@ const ProfileControl = () => {
 
   return (
     <div className="table-tabs rounded">
-      <Tabs options={options} updateState={updateOptions} />
+      <div className="d-flex justify-content-between">
+        <Tabs options={options} updateState={updateOptions} />
+        {/* aditi add button */}
+        <button
+          onClick={() => router.push("/app/edit-profile")}
+          className=""
+          style={{ background: '#183B59' }}
+        >
+          Edit Profile
+        </button>
+      </div>
+
       {options[0]?.status && (
         <div className="mt-7">
           <div className="container table-list">
@@ -264,7 +277,9 @@ const ProfileControl = () => {
                         <p className="tit-8">Registered Business Address</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">3269 Evergreen Lane, South Gate, CA, USA 90280</p>
+                        <p className="tit-7">
+                          3269 Evergreen Lane, South Gate, CA, USA 90280
+                        </p>
                       </div>
                     </div>
                   </div>
