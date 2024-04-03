@@ -23,6 +23,11 @@
     "name": "Reviews",
     "icon": "star",
     "href": "/app/reviews"
+  },
+  {
+    "name": "Master",
+    "icon": "star",
+    "href": "/app/master"
   }
 ]
 
