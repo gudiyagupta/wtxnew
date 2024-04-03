@@ -217,7 +217,7 @@ const RFQCard = (props: any) => {
               className="d-flex flex-column justify-content-end align-items-center info-item"
             >
               <p className="tit-6">{item.key}</p>
-              <p className="tit-7">{item.value}</p>
+              <p className="tit-7-b">{item.value}</p>
             </div>
           ))}
         </div>
@@ -228,7 +228,7 @@ const RFQCard = (props: any) => {
           {data?.features?.map((item: any) => (
             <div key={item.key} className="d-flex align-items-center info-item">
               <p className="tit-6">{item.key}</p>
-              <p className="tit-7">{item.value}</p>
+              <p className="tit-7-b">{item.value}</p>
             </div>
           ))}
         </div>
