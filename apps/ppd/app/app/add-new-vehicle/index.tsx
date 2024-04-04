@@ -92,7 +92,7 @@ const AddNewVehicle = (props: any) => {
         validationSchema={addVehicleValidation}
         onSubmit={(values) => {
           console.log('values', values);
-          // handleLoginSubmit(values);
+          toast.success("Vehicle Added successfully!")
         }}
       >
         {({
@@ -176,7 +176,7 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-custom">
                           Vehicle Number
                         </span>
-                        {/* <span className="form-label-required">*</span> */}
+                        <span className="form-label-required">*</span>
                       </label>
                       <input
                         type="text"
@@ -220,6 +220,7 @@ const AddNewVehicle = (props: any) => {
                       <div>
                         <DatePicker
                           showIcon
+                          maxDate={moment().toDate()}
                           name='reg_date'
                           icon={
                             <svg
