@@ -1,13 +1,17 @@
+// @ts-nocheck
 'use client';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import messageIcon from '../../../ppd/assets/messageIcon.png'
+import Message from './message';
 
 const SellerController = () => {
     const [seller, setSeller] = useState<any>({})
     const [sellers, setSellers] = useState<any>({})
     const [user,setUser] = useState<any>({})
+
 
     // useEffect(() => {
     //     try {
@@ -81,6 +85,12 @@ const SellerController = () => {
                     >
                         <img src='https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png' alt="bell" />
                     </a>
+                    <Link
+                        href="/app/message"
+                        aria-expanded="false"
+                    >
+                        <img className='messageIcon' src={messageIcon.src} alt="message" />
+                    </Link>
                     <div className="dropdown-menu dropdown-menu-end p-0 nots-menu" style={{ boxShadow: "0px 4px 4px 0px #0000001A",height: "410px", width: "562px" }}>
                         <div className="border-top px-1 py-1">
                             <div className='p-2 d-flex align-items-center justify-content-between'>
