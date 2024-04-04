@@ -9,7 +9,7 @@ import Tabs from '../../../components/tabs';
 import Files from './files';
 
 const ProfileControl = () => {
-    const router = useRouter()
+  const router = useRouter();
   const [options, setOptions] = useState([
     {
       name: 'Personal Details',
@@ -34,117 +34,123 @@ const ProfileControl = () => {
   };
 
   return (
-    <div className="table-tabs rounded">
-      <div className="d-flex justify-content-between">
+    <div className="table-tabs rounded profile">
+      <div className="position-relative">
         <Tabs options={options} updateState={updateOptions} />
         {/* aditi add button */}
         <button
-          onClick={() => router.push("/app/edit-profile")}
-          className=""
-          style={{ background: '#183B59' }}
+          onClick={() => router.push('/app/edit-profile')}
+          className="btn-edit position-absolute edit-profile-btn d-none d-sm-block"
+          style={{ background: '#183B59', right: '20px', top: '0px' }}
         >
           Edit Profile
         </button>
       </div>
-
+      <button
+        onClick={() => router.push('/app/edit-profile')}
+        className="btn-edit edit-profile-btn d-sm-none d-block"
+        style={{ background: '#183B59', right: '20px', top: '0px' }}
+      >
+        Edit Profile
+      </button>
       {options[0]?.status && (
         <div className="mt-7">
           <div className="container table-list">
-            <div className="row">
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Full Name</p>
+            {/* <h2 className="table-title1 mt-2">Details</h2> */}
+            <div className="container">
+              <div className="row">
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 ">
+                        <div className="col-3">
+                          <p className="tit-8">Full Name</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">Lacey Wood</p>
+                        </div>
                       </div>
-                      <div className="col-8">
-                        <p className="tit-7">Lacey Wood</p>
+                    </div>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Email Address</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">lacey.w@gmail.com</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Phone Number</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">+1 760-899-8229</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Country</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">USA</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Password</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">*******</p>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Email Address</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">lacey.w@gmail.com</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Phone Number</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">+1 760-899-8229</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Country</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">USA</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Password</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">*******</p>
-                      </div>
-                    </div>
-                  </div>
-                  {/* <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Category</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">Raw Seeds</p>
-                      </div>
-                    </div>
-                  </div> */}
                 </div>
-                <h5 className="back-button m-0">
-                  Company Representative Information
-                </h5>
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Position</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">Sales Manager</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Email</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">lacey.g@harvestheaven.com</p>
+              </div>
+            </div>
+
+            <h2 className="table-title1 mt-4">
+              Company Representative Information
+            </h2>
+            <div className="container">
+              <div className="row">
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center  info-item1 ">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Position</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">Sales Manager</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Identity Document Number</p>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Business Email Address</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">lacey.g@harvestheaven.com</p>
+                        </div>
                       </div>
-                      <div className="col-8">
-                        <p className="tit-7">577-04-4578</p>
+                    </div>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Identity Document Number</p>
+                        </div>
+                        <div className="col-5">
+                          <p className="tit-7">577-04-4578</p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -157,176 +163,179 @@ const ProfileControl = () => {
       {options[1]?.status && (
         <div className="mt-7">
           <div className="container table-list">
-            <h5 className="back-button m-0">Business Information</h5>
-            <div className="row">
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">USDA (FSA) Farm Number</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">CSAD13131ADASD7653265</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Type of Business</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">Limited Liability Company</p>
+            <h2 className="table-title1 mt-2">Details</h2>
+            <div className="container">
+              <div className="row">
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">USDA (FSA) Farm Number</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">CSAD13131ADASD7653265</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Type of Industry</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">Forming Products</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Email ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">info@harvestheaven.com</p>
+                    <div className="d-flex align-items-center  info-item1 ">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Type of Business</p>
+                        </div>
+                        <div className="col-5">
+                          <p className="tit-7">Limited Liability Company</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Phone</p>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Type of Industry</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">Forming Products</p>
+                        </div>
                       </div>
-                      <div className="col-8">
-                        <p className="tit-7">+1 313-522-2499</p>
+                    </div>
+                    <div className="d-flex align-items-center  info-item1 ">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Business Email ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">info@harvestheaven.com</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Business Phone</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">+1 313-522-2499</p>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Company Website</p>
+                <div className="col-lg-1" />
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center  info-item1 ">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Company Website</p>
+                        </div>
+                        <div className="col-6">
+                          <p className="tit-7">https://www.harvesttheevn.com</p>
+                        </div>
                       </div>
-                      <div className="col-8">
-                        <p className="tit-7">https://www.harvesttheevn.com</p>
+                    </div>
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-3">
+                          <p className="tit-8">Additional Certificate</p>
+                        </div>
+                        <div className="col-6">
+                          <p className="tit-7">
+                            {' '}
+                            Trade Certificate (Certificate Number : 850702)
+                            Agriculture Certificate (Certificate Number :
+                            391311)
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Additional Certificate</p>
+                </div>
+                <div className="col-lg-3" />
+              </div>
+            </div>
+            <p className="tit-8 mt-3">About Company</p>
+            <p className="tit-7-a">
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus
+              at arcu dignissim, tempus nulla mollis, suscipit libero. Aliquam
+              ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc
+              at sem sit amet enim hendrerit mattis. Sed
+            </p>
+
+            <h2 className="table-title1 mt-4">Registration Information</h2>
+            <div className="container">
+              <div className="row">
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center   info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Registered Business Name</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">Harvest Heaven</p>
+                        </div>
                       </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          Trade Certificate (Certificate Number : 850702)
-                          Agriculture Certificate (Certificate Number : 391311)
-                        </p>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Registered Business Address</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            3269 Evergreen Lane, South Gate, CA, USA 90280
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Business Registration Number</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">C9876543</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Business Email ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">info@harvestheaven.com</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Business Phone</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">+1 313-522-2499</p>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="d-flex align-items-center info-item1">
-              <div className="row w-100">
-                <div className="col-12">
-                  <p className="tit-8">About</p>
-                </div>
-                <div className="col-12">
-                  <p className="tit-7">
-                    orem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-                    libero. Aliquam ipsum neque, vehicula id purus ut, vehicula
-                    porttitor eros. Nunc at sem sit amet enim hendrerit mattis.
-                    Sed
-                  </p>
-                </div>
-              </div>
-            </div>
-            <h5 className="back-button m-4">Registration Information</h5>
-            <div className="row">
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Registered Business Name</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">Harvest Heaven</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Registered Business Address</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          3269 Evergreen Lane, South Gate, CA, USA 90280
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Registration Number</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">C9876543</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Email ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">info@harvestheaven.com</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Business Phone</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">+1 313-522-2499</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <h5 className="back-button m-4">Tax Information</h5>
-            <div className="row">
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">VAT/GST Registration Number</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">**********</p>
+
+            <h2 className="table-title1 mt-4">Tax Information</h2>
+            <div className="container">
+              <div className="row">
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">VAT/GST Registration Number</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">**********</p>
+                        </div>
                       </div>
                     </div>
                   </div>
