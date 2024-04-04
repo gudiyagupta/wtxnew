@@ -22,10 +22,10 @@ const RFQCard = (props: any) => {
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
           <p>
-            <span className="tit-1">
+            <span className={`tit-1 ${data?.title ? 'visible' : "invisible"}`}>
               {data?.title ? data?.title : 'RFQ ID: '}{' '}
             </span>
-            <span className="tit-2">
+            <span className={`tit-2 ${data?.title ? 'visible' : "invisible"}`}>
               {' '}
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
@@ -35,10 +35,7 @@ const RFQCard = (props: any) => {
           </p>
           <p className="tit-4">
             {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-            <b>
-              {' '}
-              {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
-            </b>
+            {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
           </p>
           <div className="position-absolute bottom-0">
             {data?.items?.map((item: any) => (
@@ -56,7 +53,7 @@ const RFQCard = (props: any) => {
       <div
         className={`d-none d-lg-block col-md-12 ${
           type === 'cancel' ? 'col-lg-4' : 'col-lg-7'
-        } d-flex flex-column justify-space-between position-relative right-grid1`}
+        } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
         {type === 'invite' && (
           <div className="h-50 d-flex justify-content-end">
@@ -156,7 +153,7 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
-         {type === 'outgoing-payment' && (
+        {type === 'outgoing-payment' && (
           <div className="h-50 d-flex justify-content-end">
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
               Message
@@ -174,6 +171,23 @@ const RFQCard = (props: any) => {
           <div className="h-50 d-flex justify-content-end">
             <button className="btn-internal-2" style={{ marginRight: '10px' }}>
               View Quote
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'applied_2' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+              Send Quote
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
               Message
@@ -314,9 +328,7 @@ const RFQCard = (props: any) => {
               >
                 Message
               </button>
-              <button className="btn-internal-1">
-                View Invoice
-              </button>
+              <button className="btn-internal-1">View Invoice</button>
             </div>
           </div>
         )}
@@ -366,6 +378,27 @@ const RFQCard = (props: any) => {
           >
             <div>
               <button className="btn-internal-2">View Quote</button>
+            </div>
+            <div>
+              <button
+                className="btn-internal-1"
+                style={{ marginRight: '10px' }}
+              >
+                Message
+              </button>
+              <button className="btn-internal-1" onClick={onView}>
+                View Details
+              </button>
+            </div>
+          </div>
+        )}
+         {type === 'applied_2' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button className="btn-internal-2">Send Quote</button>
             </div>
             <div>
               <button

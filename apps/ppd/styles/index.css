@@ -642,6 +642,16 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
     right: 0;
     background-color:  #E0E0E0; 
   }
+  .info-item:last-child:after {
+    content: '';
+    height: 40%; 
+    width: 0px;
+    position: absolute;
+    margin-top: auto;
+    margin-bottom: auto;
+    right: 0;
+    background-color:  #E0E0E0; 
+  }
 .info-item {
     position: relative;
     /* border-right: 1px solid #E0E0E0; */

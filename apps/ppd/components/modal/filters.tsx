@@ -418,7 +418,7 @@ const Filters = (props: any) => {
                         </label>
                       </div>
                     </div>
-                    <div className="container">
+                    {/* <div className="container">
                       <div className="row" style={{ padding: '0 !important' }}>
                         <div className="col-md-6 col-lg-6 p-0">
                           <input
@@ -443,7 +443,7 @@ const Filters = (props: any) => {
                           />
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
