@@ -1249,6 +1249,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link{
 
 /* 04-03 - Himalay */
 
+.color-blue{
+    color: #1A96F0;
+}
+
 .btn-absol1{
     position: absolute;
     top: 10px;

@@ -153,6 +153,20 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {type === 'completed-payment' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              // onClick={onView}
+            >
+              View Invoice
+            </button>
+          </div>
+        )}
         {type === 'outgoing-payment' && (
           <div className="h-50 d-flex justify-content-end">
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
@@ -266,7 +280,7 @@ const RFQCard = (props: any) => {
               className="d-flex flex-column justify-content-end align-items-center info-item"
             >
               <p className="tit-6">{item.key}</p>
-              <p className="tit-7-b">{item.value}</p>
+              <p className={`tit-7-b ${item.key === "Payment Proof" ? "color-blue" : ""}`}>{item.value}</p>
             </div>
           ))}
         </div>
@@ -312,6 +326,27 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'incoming-payment' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button className="btn-internal-2" onClick={onSendReminder}>
+                Send Reminder
+              </button>
+            </div>
+            <div>
+              <button
+                className="btn-internal-1"
+                style={{ marginRight: '10px' }}
+              >
+                Message
+              </button>
+              <button className="btn-internal-1">View Invoice</button>
+            </div>
+          </div>
+        )}
+        {type === 'completed-payment' && (
           <div
             className="d-flex mt-5"
             style={{ justifyContent: 'space-between' }}
