@@ -135,60 +135,80 @@ const VehicleDetails = (props: any) => {
                       <div className="d-flex align-items-center info-item1">
                         <div className="row w-100">
                           <div className="col-4">
-                            <p className="tit-8">User Name</p>
+                            <p className="tit-8">Vehicle Number</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">Century Agro Pvt. Ltd</p>
+                            <p className="tit-7"># xxxxx</p>
                           </div>
                         </div>
                       </div>
                       <div className="d-flex align-items-center info-item1">
                         <div className="row w-100">
                           <div className="col-4">
-                            <p className="tit-8">User Address</p>
+                            <p className="tit-8">Vehicle Type</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">City Name, State</p>
+                            <p className="tit-7">Mini Truck</p>
                           </div>
                         </div>
                       </div>
                       <div className="d-flex align-items-center info-item1">
                         <div className="row w-100">
                           <div className="col-4">
-                            <p className="tit-8">Rating</p>
+                            <p className="tit-8">Fuel Type</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">4.2/5</p>
+                            <p className="tit-7">Electric</p>
                           </div>
                         </div>
                       </div>
                       <div className="d-flex align-items-center info-item1">
                         <div className="row w-100">
                           <div className="col-4">
-                            <p className="tit-8">Present on platform since</p>
+                            <p className="tit-8">Car Maker</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">2 yrs</p>
+                            <p className="tit-7">Mercedes-Benz</p>
                           </div>
                         </div>
                       </div>
                       <div className="d-flex align-items-center info-item1">
                         <div className="row w-100">
                           <div className="col-4">
-                            <p className="tit-8">Avg orders/year</p>
+                            <p className="tit-8">Vehicle Model Name</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">25</p>
+                            <p className="tit-7">Unimog U 4000</p>
                           </div>
                         </div>
                       </div>
                       <div className="d-flex align-items-center info-item1">
                         <div className="row w-100">
                           <div className="col-4">
-                            <p className="tit-8">Business Category</p>
+                            <p className="tit-8">Load Capacity</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">Raw Seeds</p>
+                            <p className="tit-7">0.5T</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Vehicle Year</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">2016</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Rate/KM</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">$10.57</p>
                           </div>
                         </div>
                       </div>

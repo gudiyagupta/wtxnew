@@ -9,7 +9,7 @@ const PostedRFQ = () => {
     title: 'RFQ ID:',
     title_value: '#xxxxxx',
     subtitle1: 'Product Name',
-    subtitle2: 'Quantity Ordered:',
+    subtitle2: 'Quantity Ordered: ',
     subtitle2_value: '1000Units',
     items: [
       {

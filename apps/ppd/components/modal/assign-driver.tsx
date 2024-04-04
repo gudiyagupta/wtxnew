@@ -53,7 +53,7 @@ const AssignDriver = (props: any) => {
                 </form>
               </div>
               <div className="pb-5">
-                {[...new Array(5)]?.map((item) => (
+                {[...new Array(5)]?.map((item, index) => (
                   <div
                     key={item}
                     className="mt-3 d-flex w-100"
@@ -70,6 +70,7 @@ const AssignDriver = (props: any) => {
                     <div className="form-check freight-check d-flex align-items-center mb-3">
                       <input
                         className="form-check-input"
+                        style={{ borderRadius: "50%"}}
                         type="checkbox"
                         // onChange={() =>
                         //   setFieldValue('truck_freight', !values.truck_freight)

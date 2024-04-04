@@ -10,8 +10,11 @@ import InvitedRFQ from './invited-rfq';
 import CancelledRFQ from './cancelled-rfq';
 import AppliedRFQ from './applied-rfq';
 import PostedRFQ from './posted-rfq';
+import Filters from '../../../components/modal/rfq-filter';
+
 
 const RFQ = () => {
+  const [open, setOpen] = useState(false);
   const [options, setOptions] = useState([
     {
       name: 'Open RFQ',
@@ -49,8 +52,11 @@ const RFQ = () => {
         <h2 className="table-title">List</h2>
         <TableHeader
           isCalendar={false}
-          dropdown
+          customFilter
           statusOptions={['Filter 1']}
+          onFilter={() => {
+            setOpen(!open);
+          }}
           searchPlaceholder="Search"
           // onChange={(e: any) => {
           //   setSearchParam(e.target.value);
@@ -70,6 +76,7 @@ const RFQ = () => {
         {options[2]?.status && <CancelledRFQ />}
         {options[3]?.status && <AppliedRFQ />}
         {options[4]?.status && <PostedRFQ />}
+        {open && <Filters onClose={() => setOpen(false)} />}
       </div>
     </div>
   );

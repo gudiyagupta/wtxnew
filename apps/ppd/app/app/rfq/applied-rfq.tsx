@@ -9,7 +9,7 @@ const AppliedRFQ = () => {
     title: "RFQ ID:",
     title_value: "#xxxxxx",
     subtitle1: "Product Name",
-    subtitle2: "Quantity Ordered:",
+    subtitle2: "Quantity Ordered: ",
     subtitle2_value: "1000Units",
     // image: "https://s3-alpha-sig.figma.com/img/5c8d/9437/d5d6944f4cbe3b5273c89918d6d778a2?Expires=1711324800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=mqSQKWyELblQFItsyGpmJUFUf2EVDjaEPAbwvVmcKpQfjXO4-YELYJga296MOb9BphF-3-kPJMqtZna-dF1A7T8gp4XNmF8QMSMXys3Pu1rn6PIzivV6nkSh1FQw38BqsUCd-PyMEaoXmLDg9FUJSsk1L~cyZmugWope8tpAaeuEUoWXD0aTZwtOQY2AdYlBifFWCrXchEwyCv31xtAnRcbAlJlJcTVktPr1YswxW29Fz7Si1qNvb12FRij2fFmJa0jQlG3X4nXoQ~Td9qUif4hSMRDWn2TNQAL1LJZXAY-3IusgPnOfgSTttgoe6oEkkHj~cCoS4xYPpe3N12QL5w__",
     items:[{
@@ -39,7 +39,7 @@ const AppliedRFQ = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard data={data} key={item} type="applied" cancel={true} onView={() => router.push(`/app/rfq-details/applied`)} />
+          <RFQCard data={data} key={item} type="applied" cancel={true} onView={() => router.push(`/app/rfq-details/cancel`)} />
         ))}
       </div>
     </div>
