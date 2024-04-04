@@ -390,23 +390,38 @@ const Message = () => {
                                       />
                                       {/* Dropdown menu */}
                                       <div className="shadow-sm">
-                                        <ul
-                                          className="dropdown-menu"
-                                          aria-labelledby="dropdownMenuButton1"
-                                        >
-                                          <li>
-                                            <a
-                                              className="dropdown-item"
-                                              href="#"
-                                            >
-                                              <p className="user-option-text">
-                                                Block User
-                                              </p>
-                                            </a>
-                                          </li>
-                                          {/* Other dropdown options */}
-                                        </ul>
-                                      </div>
+                                <ul
+                                  className="dropdown-menu"
+                                  aria-labelledby="dropdownMenuButton1"
+                                >
+                                  <li>
+                                    <a className="dropdown-item" href="#">
+                                      <p className="user-option-text">
+                                        Block User
+                                      </p>
+                                    </a>
+                                  </li>
+                                  <li>
+                                    <a className="dropdown-item" href="#">
+                                      <p className="user-option-text">
+                                        Clear Chat
+                                      </p>
+                                    </a>
+                                  </li>
+                                  <li>
+                                    <a className="dropdown-item" href="#">
+                                      <p className="user-option-text">
+                                        Mute User
+                                      </p>
+                                    </a>
+                                  </li>
+                                  <li>
+                                    <a className="dropdown-item" href="#">
+                                      <p className="delete-text">Delete Chat</p>
+                                    </a>
+                                  </li>
+                                </ul>
+                              </div>
                                     </button>
                                   </div>
                                 </div>
