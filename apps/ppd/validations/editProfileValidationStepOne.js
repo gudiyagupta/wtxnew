@@ -1,0 +1,50 @@
+/* eslint-disable no-useless-escape */
+import * as yup from 'yup';
+
+import {
+  COUNTRY_REQUIRED,
+  EMAIL_VALID,
+  EMAIL_REQUIRED,
+  PHONE_REQUIRED,
+  PHONE_VALID,
+  NAME_REQUIRED,
+} from '../constants/error_constants';
+
+const registerValidationSchema = yup.object({
+  country: yup.string().required(COUNTRY_REQUIRED),
+  name: yup
+    .string()
+    .max(256, 'Must be of maximum 256 letters')
+    .trim()
+    .required(NAME_REQUIRED),
+  email: yup
+    .string()
+    .matches(
+      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      EMAIL_VALID
+    )
+    .required(EMAIL_REQUIRED),
+  mobileNumber: yup
+    .string()
+    .min(8, PHONE_VALID)
+    .max(13, PHONE_VALID)
+    .required(PHONE_REQUIRED),
+  //   password: yup
+  //     .string()
+  //     .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, PASSWORD_VALIDATION)
+  //     .max(30, 'Must be of maximum 30 letters')
+  //     .required(PASSWORD_REQUIRED),
+  //   confirm_password: yup
+  //     .string()
+  //     .oneOf([yup.ref("password"), null], SET_PASSWORDS_NOT_MATCH)
+  //     .required(CONFIRM_PASSWORD_REQUIRED),
+});
+
+export default registerValidationSchema;
+
+// Other conditions for mobile numbers
+
+// mobileNumber: yup.string().matches(
+//       /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/,
+//       PHONE_VALID
+//     ).required(PHONE_REQUIRED)

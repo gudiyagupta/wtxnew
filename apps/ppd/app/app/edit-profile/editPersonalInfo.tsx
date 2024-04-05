@@ -308,11 +308,11 @@ const EditPersonalInfo = (props: any) => {
           className="form-control custom-input"
           name="full_name"
           onChange={handleChange}
-          //   value={values.full_name}
+            value={values.full_name}
         />
-        {/* {errors.full_name && touched.full_name && errors.full_name && (
+        {errors.full_name && touched.full_name && errors.full_name && (
           <p className="text-danger">{errors?.full_name}</p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="email">
@@ -324,15 +324,15 @@ const EditPersonalInfo = (props: any) => {
           name="position"
           onChange={handleChange}
           // onBlur={handleBlur}
-          //   value={values.position}
+            value={values.position}
         >
           <option value="">Select</option>
           <option value="C2">Position 1</option>
           <option value="C3">Position 2</option>
         </select>
-        {/* {errors.position && touched.position && errors.position && (
+        {errors.position && touched.position && errors.position && (
           <p className="text-danger">{errors?.position}</p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -345,13 +345,13 @@ const EditPersonalInfo = (props: any) => {
           className="form-control custom-input"
           name="email_address"
           onChange={handleChange}
-          //   value={values.email_address}
+            value={values.email_address}
         />
-        {/* {errors.email_address &&
+        {errors.email_address &&
           touched.email_address &&
           errors.email_address && (
             <p className="text-danger">{errors?.email_address}</p>
-          )} */}
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -424,9 +424,9 @@ const EditPersonalInfo = (props: any) => {
           ))}
         </div>
       </div>
-      {/* {errors.id_document && touched.id_document && errors.id_document && (
+      {errors.id_document && touched.id_document && errors.id_document && (
         <p className="text-danger">{errors?.id_document}</p>
-      )} */}
+      )}
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Identity Document Number</span>
@@ -438,13 +438,13 @@ const EditPersonalInfo = (props: any) => {
           className="form-control custom-input"
           name="id_document_number"
           onChange={handleChange}
-          //   value={values.id_document_number}
+            value={values.id_document_number}
         />
-        {/* {errors.id_document_number &&
+        {errors.id_document_number &&
           touched.id_document_number &&
           errors.id_document_number && (
             <p className="text-danger">{errors?.id_document_number}</p>
-          )} */}
+          )}
       </div>
       {/* </>} */}
     </div>

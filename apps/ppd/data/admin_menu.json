@@ -19,6 +19,7 @@
     "icon": "trello",
     "href": "/app/drivers"
   },
+ 
   {
     "name": "Reviews",
     "icon": "star",
@@ -28,7 +29,13 @@
     "name": "My Profile",
     "icon": "star",
     "href": "/app/profile"
-  },{
+  },
+  {
+    "name": "Purchase Orders",
+    "icon": "trello",
+    "href": "/app/purchase-order"
+  },
+  {
     "name": "Master",
     "icon": "star",
     "href": "/app/master"

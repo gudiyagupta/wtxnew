@@ -5,7 +5,7 @@ import { Formik } from 'formik';
 
 import { TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
-import validationSchema from '../../../validations/registerValidation';
+import validationSchema from '../../../validations/editProfileValidationStepOne';
 import { useMutation, useQuery } from '@apollo/client';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
@@ -29,16 +29,11 @@ const EditProfileControl = () => {
   });
   const [loading, setLoading] = useState(false);
   const [initialValues, setInitialValues] = useState({
-    business_name: '',
-    country: 'US',
+    country: '',
+    name:'',
     email: '',
-    password: '',
-    confirm_password: '',
-    name: '',
-    tc: false,
-    isMobileVerified: true,
     mobileNumber: '',
-    website_url: '',
+    password: '',
   });
   const [showVerification, setShowVerification] = useState(false);
   const [options, setOptions] = useState([
@@ -56,7 +51,6 @@ const EditProfileControl = () => {
     },
   ]);
 
-  console.log(page, 'page active show');
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
@@ -125,7 +119,7 @@ const EditProfileControl = () => {
           <h5 className="back-button m-0">Edit Profile</h5>
         </div>
 
-        <div className="h-50 d-flex justify-content-end">
+        {/* <div className="h-50 d-flex justify-content-end">
           {page === 1 ? (
             <button
               className="btn-internal-1"
@@ -142,7 +136,7 @@ const EditProfileControl = () => {
           <button className="btn-update" style={{ marginRight: '10px' }}>
             Update
           </button>
-        </div>
+        </div> */}
       </div>
 
       <>
@@ -212,9 +206,8 @@ const EditProfileControl = () => {
                     enableReinitialize
                     validationSchema={validationSchema}
                     onSubmit={(values, { setSubmitting }) => {
+                      setPage(2)
                       submitForm(values);
-                      console.log('values', values);
-                      // router.push('/onboarding');
                     }}
                   >
                     {({
@@ -257,7 +250,6 @@ const EditProfileControl = () => {
                               <p className="text-danger">{errors?.country}</p>
                             )}
                         </div>
-
                         <div className="mb-3">
                           <label className="form-label-custom" htmlFor="email">
                             <span className="form-label-custom">Full Name</span>
@@ -265,23 +257,23 @@ const EditProfileControl = () => {
                           </label>
                           <div className="input-group flex-nowrap">
                             <input
-                              type={`${!show?.new ? 'password' : 'text'}`}
-                              id="password"
+                              // type={`${!show?.new ? 'password' : 'text'}`}
+                              id="name"
                               className="form-control custom-input"
                               // placeholder="email@example.com"
-                              name="password"
+                              name="name"
                               onChange={handleChange}
                               // onBlur={handleBlur}
-                              value={values.password}
+                              value={values.name}
+                              required
                             />
                           </div>
-                          {errors.password &&
-                            touched.password &&
-                            errors.password && (
-                              <p className="text-danger">{errors?.password}</p>
+                          {errors.name &&
+                            touched.name &&
+                            errors.name && (
+                              <p className="text-danger">{errors?.name}</p>
                             )}
                         </div>
-
                         <div className="mb-3">
                           <label className="form-label-custom" htmlFor="email">
                             <span className="form-label-custom">Email ID</span>
@@ -296,6 +288,7 @@ const EditProfileControl = () => {
                             onChange={handleChange}
                             // onBlur={handleBlur}
                             value={values.email}
+                            required
                           />
                           {errors.email && touched.email && errors.email && (
                             <p className="text-danger">{errors?.email}</p>
@@ -336,22 +329,21 @@ const EditProfileControl = () => {
                   )} */}
                           </div>
                         </div>
-
                         <div className="mb-3">
                           <label className="form-label-custom" htmlFor="email">
                             <span className="form-label-custom">Password</span>
-                            <span className="form-label-required">*</span>
+                            {/* <span className="form-label-required">*</span> */}
                           </label>
                           <div className="input-group flex-nowrap">
                             <input
                               type={`${!show?.old ? 'password' : 'text'}`}
-                              id="confirm_password"
+                              id="password"
                               className="form-control custom-input  border-end-0"
                               // placeholder="email@example.com"
-                              name="confirm_password"
+                              name="password"
                               onChange={handleChange}
                               // onBlur={handleBlur}
-                              value={values.confirm_password}
+                              value={values.password}
                             />
                             <span
                               onClick={(e) => {
@@ -368,19 +360,14 @@ const EditProfileControl = () => {
                               ></i>
                             </span>
                           </div>
-                          {errors.confirm_password &&
-                            touched.confirm_password &&
-                            errors.confirm_password && (
+                          {errors.password &&
+                            touched.password &&
+                            errors.password && (
                               <p className="text-danger">
-                                {errors?.confirm_password}
+                                {errors?.password}
                               </p>
                             )}
                         </div>
-                        {values.email && !values.isMobileVerified && (
-                          <div className="w-100 mb-4"></div>
-                        )}
-
-                        {/* added css aditi mehta */}
                         <div className="text-right forgot-navigation">
                           <p
                             className="forgot-navigation"
@@ -394,6 +381,28 @@ const EditProfileControl = () => {
                               Forgot Password?{' '}
                             </a>{' '}
                           </p>
+                        </div>
+                        <div className="h-50 d-flex justify-content-end">
+                          {page === 1 ? (
+                            <button
+                              className="btn-internal-1 btn-absol1"
+                              style={{ marginRight: '10px' }}
+                              // onClick={() => {
+                              //   setPage(2);
+                              // }}
+                              type='submit'
+                            >
+                              Next
+                            </button>
+                          ) : (
+                            ''
+                          )}
+                          <button
+                            className="btn-update btn-absol2"
+                            style={{ marginRight: '10px' }}
+                          >
+                            Update
+                          </button>
                         </div>
                       </form>
                     )}
