@@ -63,7 +63,7 @@ const ProfileControl = () => {
                   <div className="w-100">
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 ">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Full Name</p>
                         </div>
                         <div className="col-8">
@@ -73,7 +73,7 @@ const ProfileControl = () => {
                     </div>
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Email Address</p>
                         </div>
                         <div className="col-8">
@@ -83,7 +83,7 @@ const ProfileControl = () => {
                     </div>
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Phone Number</p>
                         </div>
                         <div className="col-8">
@@ -93,7 +93,7 @@ const ProfileControl = () => {
                     </div>
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Country</p>
                         </div>
                         <div className="col-8">
@@ -103,7 +103,7 @@ const ProfileControl = () => {
                     </div>
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Password</p>
                         </div>
                         <div className="col-8">
@@ -125,7 +125,7 @@ const ProfileControl = () => {
                   <div className="w-100">
                     <div className="d-flex align-items-center  info-item1 ">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Position</p>
                         </div>
                         <div className="col-8">
@@ -135,7 +135,7 @@ const ProfileControl = () => {
                     </div>
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Business Email Address</p>
                         </div>
                         <div className="col-8">
@@ -145,7 +145,7 @@ const ProfileControl = () => {
                     </div>
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Identity Document Number</p>
                         </div>
                         <div className="col-5">
@@ -225,7 +225,7 @@ const ProfileControl = () => {
                   <div className="w-100">
                     <div className="d-flex align-items-center  info-item1 ">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Company Website</p>
                         </div>
                         <div className="col-6">
@@ -235,7 +235,7 @@ const ProfileControl = () => {
                     </div>
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100">
-                        <div className="col-3">
+                        <div className="col-4">
                           <p className="tit-8">Additional Certificate</p>
                         </div>
                         <div className="col-6">

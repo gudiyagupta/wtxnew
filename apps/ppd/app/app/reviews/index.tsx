@@ -34,18 +34,20 @@ const RFQ = () => {
       <Tabs options={options} updateState={updateOptions} />
       <div className="mt-5">
         <h2 className="table-title">Reviews</h2>
-        <TableHeader
-          isCalendar={false}
-          customFilter
-          statusOptions={['Filter 1']}
-          onFilter={() => {
-            setOpen(!open);
-          }}
-          // onChange={(e: any) => {
-          //   setSearchParam(e.target.value);
-          // }}
-          // handleChange={(e: any) => setSelectFilter(e.target.value)}
-        />
+        <div style={{ marginRight: "-10px"}}>
+          <TableHeader
+            isCalendar={false}
+            customFilter
+            statusOptions={['Filter 1']}
+            onFilter={() => {
+              setOpen(!open);
+            }}
+            // onChange={(e: any) => {
+            //   setSearchParam(e.target.value);
+            // }}
+            // handleChange={(e: any) => setSelectFilter(e.target.value)}
+          />
+        </div>
         {options[0]?.status && (
           <>
             <SellerReviews />

@@ -389,7 +389,7 @@ const EditProfileControl = () => {
                             <a
                               href="#"
                               className="label"
-                              style={{ color: '#1A96F0' }}
+                              // style={{ color: '#1A96F0' }}
                             >
                               Forgot Password?{' '}
                             </a>{' '}
