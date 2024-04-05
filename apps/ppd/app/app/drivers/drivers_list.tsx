@@ -39,7 +39,7 @@ const VehiclesList = () => {
             type="drivers_list"
             key={item}
             onView={() => {
-              //
+              router.push('/app/driver-details')
             }}
           />
         ))}
