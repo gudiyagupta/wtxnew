@@ -25,6 +25,10 @@
     "href": "/app/reviews"
   },
   {
+    "name": "My Profile",
+    "icon": "star",
+    "href": "/app/profile"
+  },{
     "name": "Master",
     "icon": "star",
     "href": "/app/master"
