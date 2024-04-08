@@ -39,32 +39,20 @@ const AcceptPoRequest = (props: any) => {
             >
               <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
                 <form
-                  //   className="d-flex"
                   role="search"
-                  //   onSubmit={handleFormSubmit}
                 >
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">
                         Request Approval Note
                       </span>
-                      {/* <span className="form-label-required">*</span> */}
                     </label>
                     <input
                       type="text"
                       id="company_description"
                       className="form-control custom-input modal-description"
                       name="company_description"
-                      //   onChange={handleChange}
-                      //   value={values.company_description}
                     />
-                    {/* {errors.company_description &&
-                      touched.company_description &&
-                      errors.company_description && (
-                        <p className="text-danger">
-                          {errors?.company_description}
-                        </p>
-                      )} */}
                   </div>
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
@@ -75,10 +63,8 @@ const AcceptPoRequest = (props: any) => {
                       <input
                         id={'idxd_vat'}
                         type="file"
-                        //   disabled={isLoading}
                         style={{ display: 'none' }}
                         accept="application/pdf,application/vnd.ms-excel"
-                        //   onChange={(e) => handleUploadVatDocx(e)}
                       />
                       <label
                         htmlFor={'idxd_vat'}
@@ -103,63 +89,6 @@ const AcceptPoRequest = (props: any) => {
                       >
                         <p className="upload-text">Upload</p>
                       </label>
-                      {/* {values?.gst_certificate?.map((media: any, i: any) => (
-              <div key={i} className="mb-6">
-                {media?.type === 'image' ? (
-                  <div className="position-relative ">
-                    <a href={media?.url} target="_blank">
-                      <img
-                        alt="docx"
-                        src={media?.url}
-                        height={100}
-                        width={100}
-                        style={{
-                          cursor: 'pointer',
-                          objectFit: 'cover',
-                          borderRadius: 7,
-                        }}
-                      />
-                    </a>
-                    <i
-                      className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
-                      onClick={() => {
-                        const updatedMedias = values?.gst_certificate?.filter(
-                          (item: any, ind: any) => ind !== i
-                        );
-                        setFieldValue('gst_certificate', updatedMedias);
-                      }}
-                    ></i>
-                  </div>
-                ) : (
-                  <div className="position-relative ">
-                    <a href={media?.url} target="_blank">
-                      <img
-                        alt="docx"
-                        src={
-                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                        }
-                        height={100}
-                        width={100}
-                        style={{
-                          cursor: 'pointer',
-                          objectFit: 'contain',
-                          borderRadius: 7,
-                        }}
-                      />
-                    </a>
-                    <i
-                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                      onClick={() => {
-                        const updatedMedias = values?.gst_certificate?.filter(
-                          (item: any, ind: any) => ind !== i
-                        );
-                        setFieldValue('gst_certificate', updatedMedias);
-                      }}
-                    ></i>
-                  </div>
-                )}
-              </div>
-            ))} */}
                     </div>
                     <div className="w-100">
                       <button

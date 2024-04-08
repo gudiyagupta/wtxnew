@@ -4,10 +4,6 @@ import { TableHeader } from '@wtx/shared/ui';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-// // Static imports
-// import Tabs from '../../../components/tabs';
-
-
 const PreviousVersionControl = () => {
   
   return (

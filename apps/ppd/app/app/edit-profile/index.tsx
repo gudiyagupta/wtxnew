@@ -5,7 +5,7 @@ import { Formik } from 'formik';
 
 import { TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
-import validationSchema from '../../../validations/editProfileValidationStepOne';
+import validationSchema from '../../../validations/editProfileValidationSchema';
 import { useMutation, useQuery } from '@apollo/client';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
@@ -118,31 +118,11 @@ const EditProfileControl = () => {
           ></i>
           <h5 className="back-button m-0">Edit Profile</h5>
         </div>
-
-        {/* <div className="h-50 d-flex justify-content-end">
-          {page === 1 ? (
-            <button
-              className="btn-internal-1"
-              style={{ marginRight: '10px' }}
-              onClick={() => {
-                setPage(2);
-              }}
-            >
-              Next
-            </button>
-          ) : (
-            ''
-          )}
-          <button className="btn-update" style={{ marginRight: '10px' }}>
-            Update
-          </button>
-        </div> */}
       </div>
 
       <>
         <div
           className="col-12 col-md-12 col-xl-12 edit_profile_container p-4"
-          //   style={{ height: 'auto' }}
         >
           <div
             className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"

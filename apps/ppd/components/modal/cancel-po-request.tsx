@@ -39,30 +39,18 @@ const CancelPoRequest = (props: any) => {
             >
               <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
                 <form
-                  //   className="d-flex"
                   role="search"
-                  //   onSubmit={handleFormSubmit}
                 >
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Cancel PO Note</span>
-                      {/* <span className="form-label-required">*</span> */}
                     </label>
                     <input
                       type="text"
                       id="company_description"
                       className="form-control custom-input modal-description"
                       name="company_description"
-                      //   onChange={handleChange}
-                      //   value={values.company_description}
                     />
-                    {/* {errors.company_description &&
-                      touched.company_description &&
-                      errors.company_description && (
-                        <p className="text-danger">
-                          {errors?.company_description}
-                        </p>
-                      )} */}
                   </div>
 
                   <div className="w-100">

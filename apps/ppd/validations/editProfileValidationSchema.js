@@ -29,22 +29,6 @@ const registerValidationSchema = yup.object({
     .min(8, PHONE_VALID)
     .max(13, PHONE_VALID)
     .required(PHONE_REQUIRED),
-  //   password: yup
-  //     .string()
-  //     .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, PASSWORD_VALIDATION)
-  //     .max(30, 'Must be of maximum 30 letters')
-  //     .required(PASSWORD_REQUIRED),
-  //   confirm_password: yup
-  //     .string()
-  //     .oneOf([yup.ref("password"), null], SET_PASSWORDS_NOT_MATCH)
-  //     .required(CONFIRM_PASSWORD_REQUIRED),
 });
 
 export default registerValidationSchema;
-
-// Other conditions for mobile numbers
-
-// mobileNumber: yup.string().matches(
-//       /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/,
-//       PHONE_VALID
-//     ).required(PHONE_REQUIRED)

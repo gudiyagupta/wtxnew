@@ -39,26 +39,19 @@ const ViewCancelReason = (props: any) => {
             >
               <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
                 <form
-                  //   className="d-flex"
                   role="search"
-                  //   onSubmit={handleFormSubmit}
                 >
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Title</span>
-                      {/* <span className="form-label-required">*</span> */}
                     </label>
                     <p className="text-danger-modal">
                       Lorem Epsom dolor a met sit, contestable
                     </p>
-                    {/* {errors.position && touched.position && errors.position && (
-                      <p className="text-danger">{errors?.position}</p>
-                    )} */}
                   </div>
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Description</span>
-                      {/* <span className="form-label-required">*</span> */}
                     </label>
                     <p className='cancel-reason-desc'>
                       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
