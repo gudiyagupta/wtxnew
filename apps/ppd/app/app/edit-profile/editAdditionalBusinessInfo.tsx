@@ -190,13 +190,13 @@ const EditAdditionalBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_type"
           onChange={handleChange}
-          // value={values.business_type}
+          value={values.business_type}
         />
-        {/* {errors.business_type &&
+        {errors.business_type &&
           touched.business_type &&
           errors.business_type && (
             <p className="text-danger">{errors?.business_type}</p>
-          )} */}
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -209,13 +209,13 @@ const EditAdditionalBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="industry_type"
           onChange={handleChange}
-          // value={values.industry_type}
+          value={values.industry_type}
         />
-        {/* {errors.industry_type &&
+        {errors.industry_type &&
           touched.industry_type &&
           errors.industry_type && (
             <p className="text-danger">{errors?.industry_type}</p>
-          )} */}
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -228,13 +228,13 @@ const EditAdditionalBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_email"
           onChange={handleChange}
-          // value={values.business_email}
+          value={values.business_email}
         />
-        {/* {errors.business_email &&
+         {errors.business_email &&
           touched.business_email &&
           errors.business_email && (
             <p className="text-danger">{errors?.business_email}</p>
-          )} */}
+          )} 
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -247,13 +247,13 @@ const EditAdditionalBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_phone"
           onChange={handleChange}
-          // value={values.business_phone}
+          value={values.business_phone}
         />
-        {/* {errors.business_phone &&
+        {errors.business_phone &&
           touched.business_phone &&
           errors.business_phone && (
             <p className="text-danger">{errors?.business_phone}</p>
-          )} */}
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -265,13 +265,13 @@ const EditAdditionalBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="company_website"
           onChange={handleChange}
-          // value={values.company_website}
+          value={values.company_website}
         />
-        {/* {errors.company_website &&
+        {errors.company_website &&
           touched.company_website &&
           errors.company_website && (
             <p className="text-danger">{errors?.company_website}</p>
-          )} */}
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -284,13 +284,13 @@ const EditAdditionalBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="company_description"
           onChange={handleChange}
-          // value={values.company_description}
+          value={values.company_description}
         />
-        {/* {errors.company_description &&
+        {errors.company_description &&
           touched.company_description &&
           errors.company_description && (
             <p className="text-danger">{errors?.company_description}</p>
-          )} */}
+          )}
       </div>
       {additionalDetails?.map((item: any, mainIndex: any) => (
         <>

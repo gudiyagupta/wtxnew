@@ -101,11 +101,11 @@ const EditBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="farm_number"
           onChange={handleChange}
-          // value={values.farm_number}
+          value={values.farm_number}
         />
-        {/* {errors.farm_number && touched.farm_number && errors.farm_number && (
+        {errors.farm_number && touched.farm_number && errors.farm_number && (
           <p className="text-danger">{errors?.farm_number}</p>
-        )} */}
+        )}
       </div>
 
       <h3 className="info-title">Registration Information</h3>
@@ -120,13 +120,13 @@ const EditBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_name"
           onChange={handleChange}
-          // value={values.business_name}
+          value={values.business_name}
         />
-        {/* {errors.business_name &&
+        {errors.business_name &&
           touched.business_name &&
           errors.business_name && (
             <p className="text-danger">{errors?.business_name}</p>
-          )} */}
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -148,7 +148,8 @@ const EditBusinessInfo = (props: any) => {
           name="country"
           onChange={handleChange}
           // onBlur={handleBlur}
-          // value={values.country}
+          value={values.country}
+          required
         >
           <option value="">Select</option>
           {countriesList?.map((country) => (
@@ -157,9 +158,9 @@ const EditBusinessInfo = (props: any) => {
             </option>
           ))}
         </select>
-        {/* {errors.country && touched.country && errors.country && (
+        {errors.country && touched.country && errors.country && (
           <p className="text-danger">{errors?.country}</p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -172,11 +173,11 @@ const EditBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="address_line"
           onChange={handleChange}
-          // value={values.address_line}
+          value={values.address_line}
         />
-        {/* {errors.address_line && touched.address_line && errors.address_line && (
+        {errors.address_line && touched.address_line && errors.address_line && (
           <p className="text-danger">{errors?.address_line}</p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -189,11 +190,11 @@ const EditBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="state"
           onChange={handleChange}
-          // value={values.state}
+          value={values.state}
         />
-        {/* {errors.state && touched.state && errors.state && (
+        {errors.state && touched.state && errors.state && (
           <p className="text-danger">{errors?.state}</p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -206,11 +207,11 @@ const EditBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="city"
           onChange={handleChange}
-          // value={values.city}
+          value={values.city}
         />
-        {/* {errors.city && touched.city && errors.city && (
+        {errors.city && touched.city && errors.city && (
           <p className="text-danger">{errors?.city}</p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -223,11 +224,11 @@ const EditBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="zipcode"
           onChange={handleChange}
-          // value={values.zipcode}
+          value={values.zipcode}
         />
-        {/* {errors.zipcode && touched.zipcode && errors.zipcode && (
+        {errors.zipcode && touched.zipcode && errors.zipcode && (
           <p className="text-danger">{errors?.zipcode}</p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -251,33 +252,33 @@ const EditBusinessInfo = (props: any) => {
             accept=".png, .jpeg,.pdf"
             onChange={(e) => handleUploadDocx(e)}
           />
-          {values?.reg_certificate?.length < 3 && (
-            <label
-              htmlFor={'idx_reg'}
-              style={{
-                height: 60,
-                width: 60,
-                borderRadius: '50%',
-                boxShadow: '0px 4px 4px 0px #00000012',
-                border: '1px solid #00000012',
-                cursor: 'pointer',
-              }}
-              className="bg-white d-flex justify-content-center align-items-center"
-            >
-              <strong>
-                <i className="fs-5 pe-1 bi bi-upload" />{' '}
-              </strong>
-            </label>
-          )}
-          {values?.reg_certificate?.length < 3 && (
-            <label
-              htmlFor={'idx_reg'}
-              style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
-            >
-              <p className="upload-text">Upload</p>
-            </label>
-          )}
+          {/* {values?.reg_certificate?.length < 3 && ( */}
+          <label
+            htmlFor={'idx_reg'}
+            style={{
+              height: 60,
+              width: 60,
+              borderRadius: '50%',
+              boxShadow: '0px 4px 4px 0px #00000012',
+              border: '1px solid #00000012',
+              cursor: 'pointer',
+            }}
+            className="bg-white d-flex justify-content-center align-items-center"
+          >
+            <strong>
+              <i className="fs-5 pe-1 bi bi-upload" />{' '}
+            </strong>
+          </label>
+          {/* )} */}
+          {/* {values?.reg_certificate?.length < 3 && ( */}
+          <label
+            htmlFor={'idx_reg'}
+            style={{ cursor: 'pointer' }}
+            className="bg-white d-block w-100"
+          >
+            <p className="upload-text">Upload</p>
+          </label>
+          {/* )} */}
           {values?.reg_certificate?.map((media: any, i: any) => (
             <div key={i} className="mb-6">
               {media?.type === 'image' ? (
@@ -336,11 +337,11 @@ const EditBusinessInfo = (props: any) => {
             </div>
           ))}
         </div>
-        {/* {errors.reg_certificate &&
+        {errors.reg_certificate &&
           touched.reg_certificate &&
           errors.reg_certificate && (
             <p className="text-danger">{errors?.reg_certificate}</p>
-          )} */}
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -354,11 +355,11 @@ const EditBusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="reg_number"
           onChange={handleChange}
-          // value={values.reg_number}
+          value={values.reg_number}
         />
-        {/* {errors.reg_number && touched.reg_number && errors.reg_number && (
+        {errors.reg_number && touched.reg_number && errors.reg_number && (
           <p className="text-danger">{errors?.reg_number}</p>
-        )} */}
+        )}
       </div>
       <h3 className="info-title">Tax Information</h3>
       <div className="mb-3">
@@ -413,121 +414,121 @@ const EditBusinessInfo = (props: any) => {
         </div>
       </div>
       {/* {values?.gst_yes === 'True' && ( */}
-        <>
-          <div className="mb-3">
-            <label className="form-label-custom" htmlFor="name">
-              <span className="form-label-custom">
-                VAT/GST Registration Number
-              </span>
-            </label>
+      <>
+        <div className="mb-3">
+          <label className="form-label-custom" htmlFor="name">
+            <span className="form-label-custom">
+              VAT/GST Registration Number
+            </span>
+          </label>
+          <input
+            type="text"
+            id="gst_number"
+            className="form-control custom-input"
+            name="gst_number"
+            onChange={handleChange}
+            // value={values.gst_number}
+          />
+          {errors.gst_number && touched.gst_number && errors.gst_number && (
+            <p className="text-danger">{errors?.gst_number}</p>
+          )}
+        </div>
+        <div className="mb-3">
+          <label className="form-label-custom" htmlFor="name">
+            <span className="form-label-custom">VAT/GST Certificate</span>
+          </label>
+          <div className="d-flex gap-2 cursor-pointer flex-wrap">
             <input
-              type="text"
-              id="gst_number"
-              className="form-control custom-input"
-              name="gst_number"
-              onChange={handleChange}
-              // value={values.gst_number}
+              id={'idxd_vat'}
+              type="file"
+              disabled={isLoading}
+              style={{ display: 'none' }}
+              accept="application/pdf,application/vnd.ms-excel"
+              onChange={(e) => handleUploadVatDocx(e)}
             />
-            {/* {errors.gst_number && touched.gst_number && errors.gst_number && (
-              <p className="text-danger">{errors?.gst_number}</p>
-            )} */}
-          </div>
-          <div className="mb-3">
-            <label className="form-label-custom" htmlFor="name">
-              <span className="form-label-custom">VAT/GST Certificate</span>
+            <label
+              htmlFor={'idxd_vat'}
+              style={{
+                height: 60,
+                width: 60,
+                borderRadius: '50%',
+                boxShadow: '0px 4px 4px 0px #00000012',
+                border: '1px solid #00000012',
+                cursor: 'pointer',
+              }}
+              className="bg-white d-flex justify-content-center align-items-center"
+            >
+              <strong>
+                <i className="fs-5 pe-1 bi bi-upload" />{' '}
+              </strong>
             </label>
-            <div className="d-flex gap-2 cursor-pointer flex-wrap">
-              <input
-                id={'idxd_vat'}
-                type="file"
-                disabled={isLoading}
-                style={{ display: 'none' }}
-                accept="application/pdf,application/vnd.ms-excel"
-                onChange={(e) => handleUploadVatDocx(e)}
-              />
-              <label
-                htmlFor={'idxd_vat'}
-                style={{
-                  height: 60,
-                  width: 60,
-                  borderRadius: '50%',
-                  boxShadow: '0px 4px 4px 0px #00000012',
-                  border: '1px solid #00000012',
-                  cursor: 'pointer',
-                }}
-                className="bg-white d-flex justify-content-center align-items-center"
-              >
-                <strong>
-                  <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                </strong>
-              </label>
-              <label
-                htmlFor={'idxd_vat'}
-                style={{ cursor: 'pointer' }}
-                className="bg-white d-block w-100"
-              >
-                <p className="upload-text">Upload</p>
-              </label>
-              {values?.gst_certificate?.map((media: any, i: any) => (
-                <div key={i} className="mb-6">
-                  {media?.type === 'image' ? (
-                    <div className="position-relative ">
-                      <a href={media?.url} target="_blank">
-                        <img
-                          alt="docx"
-                          src={media?.url}
-                          height={100}
-                          width={100}
-                          style={{
-                            cursor: 'pointer',
-                            objectFit: 'cover',
-                            borderRadius: 7,
-                          }}
-                        />
-                      </a>
-                      <i
-                        className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
-                        onClick={() => {
-                          const updatedMedias = values?.gst_certificate?.filter(
-                            (item: any, ind: any) => ind !== i
-                          );
-                          setFieldValue('gst_certificate', updatedMedias);
+            <label
+              htmlFor={'idxd_vat'}
+              style={{ cursor: 'pointer' }}
+              className="bg-white d-block w-100"
+            >
+              <p className="upload-text">Upload</p>
+            </label>
+            {values?.gst_certificate?.map((media: any, i: any) => (
+              <div key={i} className="mb-6">
+                {media?.type === 'image' ? (
+                  <div className="position-relative ">
+                    <a href={media?.url} target="_blank">
+                      <img
+                        alt="docx"
+                        src={media?.url}
+                        height={100}
+                        width={100}
+                        style={{
+                          cursor: 'pointer',
+                          objectFit: 'cover',
+                          borderRadius: 7,
                         }}
-                      ></i>
-                    </div>
-                  ) : (
-                    <div className="position-relative ">
-                      <a href={media?.url} target="_blank">
-                        <img
-                          alt="docx"
-                          src={
-                            'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                          }
-                          height={100}
-                          width={100}
-                          style={{
-                            cursor: 'pointer',
-                            objectFit: 'contain',
-                            borderRadius: 7,
-                          }}
-                        />
-                      </a>
-                      <i
-                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                        onClick={() => {
-                          const updatedMedias = values?.gst_certificate?.filter(
-                            (item: any, ind: any) => ind !== i
-                          );
-                          setFieldValue('gst_certificate', updatedMedias);
+                      />
+                    </a>
+                    <i
+                      className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                      onClick={() => {
+                        const updatedMedias = values?.gst_certificate?.filter(
+                          (item: any, ind: any) => ind !== i
+                        );
+                        setFieldValue('gst_certificate', updatedMedias);
+                      }}
+                    ></i>
+                  </div>
+                ) : (
+                  <div className="position-relative ">
+                    <a href={media?.url} target="_blank">
+                      <img
+                        alt="docx"
+                        src={
+                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                        }
+                        height={100}
+                        width={100}
+                        style={{
+                          cursor: 'pointer',
+                          objectFit: 'contain',
+                          borderRadius: 7,
                         }}
-                      ></i>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                      />
+                    </a>
+                    <i
+                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                      onClick={() => {
+                        const updatedMedias = values?.gst_certificate?.filter(
+                          (item: any, ind: any) => ind !== i
+                        );
+                        setFieldValue('gst_certificate', updatedMedias);
+                      }}
+                    ></i>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
-        </>
+        </div>
+      </>
       {/* )} */}
     </div>
   );
