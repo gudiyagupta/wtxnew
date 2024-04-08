@@ -7,42 +7,43 @@ import React, { useState } from 'react';
 import Tabs from '../../../components/tabs';
 import RFQCard from '../../../components/cards/rfq-card';
 import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
-import AssignDriver from '../../../components/modal/assign-driver';
-import Orders from './orders';
+import Documents from './documents';
 
 const DriverDetails = (props: any) => {
-  const { params } = props;
   const router = useRouter();
-
   const [open, setOpen] = useState(false);
-  const [assignOpen, setAssignOpen] = useState(false);
+  const [text, setText] = useState('');
   const [options, setOptions] = useState([
     {
       name: 'Details',
       status: true,
     },
     {
-      name: 'Drivers',
+      name: 'Vehicles',
       status: false,
     },
     {
-      name: 'Orders',
+      name: 'Documents',
       status: false,
     },
   ]);
 
   const data1 = {
-    // title: "RFQ ID:",
-    // title_value: "#xxxxxx",
-    subtitle1: 'Driver Name',
-    subtitle2: 'Phone Number: ',
-    subtitle2_value: '(316) 555-0127',
+    title: "none",
+    title_value: "none",
+    subtitle1: 'Vehicle Name',
+    subtitle2: 'Vehicle Number: ',
+    subtitle2_value: ' #xxxxxx',
     // image:
     //   'https://s3-alpha-sig.figma.com/img/d6a6/fffd/2100d987b5946aa1df33cf0f6c34a418?Expires=1711929600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=RtyVOrrQC72kiTtvOwvYwNbN6MUAbclcOE0FQVNBcFd3LfuEq8LRvCZrCCja5bYGKD868JOySiZe6kPKttwGtMa9H-0TSrCN3quu8qkm--ccm92du6Uqwq-t3BeyIXG95fNDM6KR2Us0N0G7jvGr-IQcSJD0yXclJlJVF0N1VunUN7YV7-pig8HUFumKrxsvkBO0i0-Hb54Bgw0ZPFi9-rP10XIMvN3DxQAhWGioIFM3G5Mmkd7zDLPhXHtWFgDo~IbCWBFoXUak57iv2DZOfQsMOlCJtYDzqK3DLVPeHh7gRl3npMTEHJuFTbcjYKCLvvR9qUfaW--fW9uN~Mtk2w__',
     items: [
       {
-        key: 'Email: ',
-        value: 'username@gmail.com',
+        key: 'Vehicle Type: ',
+        value: 'Flatbed Truck',
+      },
+      {
+        key: 'Capacity: ',
+        value: '100 TN',
       },
     ],
     features: [],
@@ -93,18 +94,26 @@ const DriverDetails = (props: any) => {
         <div className="h-50 d-flex mt-5 mt-sm-0 detail-top-box1 mobile-margin-left-auto">
           <div>
             <button
-              onClick={() => setOpen(true)}
+              onClick={() => {
+                setOpen(true);
+                setText('Disable Driver');
+              }}
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
             >
               Disable
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button
+              onClick={() => {
+                setOpen(true);
+                setText('Remove Driver');
+              }}
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+            >
               Remove
             </button>
-            <button className="btn-internal-dark">
-              Edit
-            </button>
+            <button className="btn-internal-dark">Edit</button>
           </div>
         </div>
       </div>
@@ -122,11 +131,9 @@ const DriverDetails = (props: any) => {
                   }
                   alt="product"
                 />
-                  <button
-                className="btn-accept-a position-absolute d-block d-sm-none"
-              >
-                Available
-              </button>
+                <button className="btn-accept-a position-absolute d-block d-sm-none">
+                  Available
+                </button>
               </div>
               <div className="d-flex flex-column prod-detail position-relative h-100">
                 <p>
@@ -170,9 +177,9 @@ const DriverDetails = (props: any) => {
               </button>
             </div>
           </div>
-          {assignOpen && <AssignDriver on
-          Close={() => setAssignOpen(false)} />}
-          {open && <DiscontinueVehicle onClose={() => setOpen(false)} />}
+          {open && (
+            <DiscontinueVehicle title={text} onClose={() => setOpen(false)} />
+          )}
           <Tabs options={options} updateState={updateOptions} />
           {options[0]?.status && (
             <div className="mt-7">
@@ -284,7 +291,7 @@ const DriverDetails = (props: any) => {
                     <RFQCard
                       data={data1}
                       key={item}
-                      type="drivers"
+                      type="vehicles"
                       cancel={true}
                       onView={() => router.push(`/app/rfq-details/applied`)}
                     />
@@ -293,7 +300,7 @@ const DriverDetails = (props: any) => {
               </div>
             </>
           )}
-          {options[2]?.status && <Orders />}
+          {options[2]?.status && <Documents />}
         </div>
       </div>
     </div>

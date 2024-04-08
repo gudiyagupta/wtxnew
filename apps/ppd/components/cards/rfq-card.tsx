@@ -22,10 +22,18 @@ const RFQCard = (props: any) => {
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
           <p>
-            <span className={`tit-1 ${data?.title ? 'visible' : "invisible"}`}>
+            <span
+              className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
+                data.title === 'none' ? 'd-none' : ''
+              }`}
+            >
               {data?.title ? data?.title : 'RFQ ID: '}{' '}
             </span>
-            <span className={`tit-2 ${data?.title ? 'visible' : "invisible"}`}>
+            <span
+              className={`tit-2 ${
+                data?.title_value ? 'visible' : 'invisible'
+              } ${data.title_value === 'none' ? 'd-none' : ''}`}
+            >
               {' '}
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
@@ -77,6 +85,16 @@ const RFQCard = (props: any) => {
             <button
               className="btn-accept"
               style={{ marginRight: '10px', borderRadius: '38px' }}
+            >
+              Available
+            </button>
+          </div>
+        )}
+        {type === 'vehicles' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-2"
+              style={{ marginRight: '10px', color: '#00A162' }}
             >
               Available
             </button>
@@ -280,7 +298,13 @@ const RFQCard = (props: any) => {
               className="d-flex flex-column justify-content-end align-items-center info-item"
             >
               <p className="tit-6">{item.key}</p>
-              <p className={`tit-7-b ${item.key === "Payment Proof" ? "color-blue" : ""}`}>{item.value}</p>
+              <p
+                className={`tit-7-b ${
+                  item.key === 'Payment Proof' ? 'color-blue' : ''
+                }`}
+              >
+                {item.value}
+              </p>
             </div>
           ))}
         </div>
@@ -427,7 +451,7 @@ const RFQCard = (props: any) => {
             </div>
           </div>
         )}
-         {type === 'applied_2' && (
+        {type === 'applied_2' && (
           <div
             className="d-flex mt-5"
             style={{ justifyContent: 'space-between' }}
@@ -474,6 +498,16 @@ const RFQCard = (props: any) => {
             <button
               className="btn-accept"
               style={{ marginRight: '10px', borderRadius: '38px' }}
+            >
+              Available
+            </button>
+          </div>
+        )}
+        {type === 'vehicles' && (
+          <div className="h-50 d-flex justify-content-start">
+            <button
+              className="btn-internal-2"
+              style={{ marginRight: '10px', color: '#00A162' }}
             >
               Available
             </button>
