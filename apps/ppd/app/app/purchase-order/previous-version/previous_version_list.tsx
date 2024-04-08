@@ -12,7 +12,7 @@ const PreviousVersionList = (props:any) => {
     subtitle2: "Version:",
     subtitle1: "PO ID:#XXXXXX",
     subtitle2_value: "1",
-    image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-xj0lnpef9i.png",
+    image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png",
     items:[{
       key: "Date:dd/mm/yyyy",
     //   value: "dd/mm/yyyy",

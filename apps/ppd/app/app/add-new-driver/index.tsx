@@ -11,23 +11,23 @@ import moment from 'moment';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
-import addVehicleValidation from '../../../validations/addVehicelValidation';
+import addDriverValidation from '../../../validations/addDriverValidation';
 
 const AddNewDriverControl = (props: any) => {
   const { params } = props;
   const [isLoading, setIsLoading] = useState(false);
+  const [license, setLicense] = useState<any>([]);
+  const [profilePhoto, setProfilePhoto] = useState<any>([]);
 
-  // Upload vehicle documents & images
-  const handleUploadDocx = async (
+  const handleUploadImg = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    values: any,
-    setFieldValue: any,
-    type: any
+    state: any,
+    setState: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
-      const toastId = toast.loading('Uploading...');
-      try {
-        setIsLoading(true);
+    const toastId = toast.loading('Uploading...');
+    try {
+      e.preventDefault();
+      if (e.target.files) {
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -39,26 +39,27 @@ const AddNewDriverControl = (props: any) => {
         const url = await Storage.get(result.key, { level: 'public' });
         const ImageUrl = url.split('?')[0];
 
-        const newState = structuredClone(values);
+        const newState = [...state];
         const temp: any = {};
         temp.id = result.key;
         temp.name = result.key;
         temp.type = file?.type.substring(0, file?.type.indexOf('/'));
         temp.url = ImageUrl;
+
         newState.push(temp);
+        setState(newState);
         toast.success('Uploaded');
-        console.log('upload', newState);
-        setFieldValue(type, newState);
-        setIsLoading(false);
-      } catch (error) {
-        console.log(error);
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
-      } finally {
-        toast.dismiss(toastId);
       }
+    } catch (error) {
+      toast.error('Failed to Uploaded.Try Again !');
+    } finally {
+      toast.dismiss(toastId);
     }
   };
+
+  const handleRemoveImage = (url: any, setState: any) => {
+    setState((prev: any) => prev.filter((item: any) => item?.url !== url))
+}
 
   const router = useRouter();
   return (
@@ -88,11 +89,11 @@ const AddNewDriverControl = (props: any) => {
           date_of_birth: '',
           experience: '',
           license_number: '',
-          license: [],
-          profile_photo: [],
+          license: license,
+          profile_photo: profilePhoto,
         }}
         enableReinitialize
-        validationSchema={addVehicleValidation}
+        validationSchema={addDriverValidation}
         onSubmit={(values) => {
           console.log('values', values);
           toast.success('Vehicle Added successfully!');
@@ -126,6 +127,7 @@ const AddNewDriverControl = (props: any) => {
                         name="full_name"
                         onChange={handleChange}
                         value={values.full_name}
+                        required
                       />
                       {errors.full_name &&
                         touched.full_name &&
@@ -193,12 +195,12 @@ const AddNewDriverControl = (props: any) => {
                               {errors?.mobile_number}
                             </p>
                           )}
-                        {values?.mobile_number?.length >= 8 &&
+                        {/* {values?.mobile_number?.length >= 8 &&
                           values?.mobile_number?.length <= 13 && (
                             <p className="text-danger">
                               Mobile Number not verified!
                             </p>
-                          )}
+                          )} */}
                       </div>
                     </div>
                     <div className="mb-3">
@@ -230,7 +232,6 @@ const AddNewDriverControl = (props: any) => {
                         name="state"
                         onChange={handleChange}
                         value={values.state}
-                        required
                       >
                         <option value="">Select</option>
                         <option value="V1">California</option>
@@ -249,7 +250,6 @@ const AddNewDriverControl = (props: any) => {
                         name="city"
                         onChange={handleChange}
                         value={values.city}
-                        required
                       >
                         <option value="">Select</option>
                         <option value="V1">X</option>
@@ -262,12 +262,13 @@ const AddNewDriverControl = (props: any) => {
                     <div className="mb-3 add-vehicle">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">Date of birth</span>
+                        <span className="form-label-required">*</span>
                       </label>
                       <div>
                         <DatePicker
                           showIcon
                           maxDate={moment().toDate()}
-                          name="start_date"
+                          name="date_of_birth"
                           icon={
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -305,7 +306,9 @@ const AddNewDriverControl = (props: any) => {
                               ? moment(values.date_of_birth).format('l')
                               : ''
                           }
-                          onChange={(e: any) => setFieldValue('date_of_birth', e)}
+                          onChange={(e: any) =>
+                            setFieldValue('date_of_birth', e)
+                          }
                         />
                       </div>
                       {errors.date_of_birth &&
@@ -346,6 +349,7 @@ const AddNewDriverControl = (props: any) => {
                         name="license_number"
                         onChange={handleChange}
                         value={values.license_number}
+                        required
                       />
                       {errors.license_number &&
                         touched.license_number &&
@@ -369,11 +373,11 @@ const AddNewDriverControl = (props: any) => {
                         accept="image/*"
                         width={100}
                         type="file"
-                        id="profile1"
-                        // onChange={(e) => handleChangeProfile(e)}
+                        id="license"
+                        onChange={(e) => handleUploadImg(e, license, setLicense)}
                       />
                       <label
-                        htmlFor="profile1"
+                        htmlFor="license"
                         style={{
                           height: 60,
                           width: 60,
@@ -389,23 +393,23 @@ const AddNewDriverControl = (props: any) => {
                         </strong>
                       </label>
                       <label
-                        htmlFor="profile1"
+                        htmlFor="license"
                         style={{ cursor: 'pointer' }}
                         className="bg-white d-block w-100"
                       >
                         <p className="upload-text">Upload</p>
                       </label>
                       <div className="d-flex gap-2">
-                        {values?.license?.map((img: any, ind: any) => (
+                        {license?.map((img: any, ind: any) => (
                           <div
                             key={img}
                             className="mx-2 position-relative mb-3"
                           >
                             <div className="d-flex gap-2">
-                              <a href={img} target="_blank">
+                              <a href={img?.url} target="_blank">
                                 <img
                                   alt="product_image"
-                                  src={img}
+                                  src={img?.url}
                                   height={100}
                                   width={160}
                                   style={{
@@ -418,18 +422,16 @@ const AddNewDriverControl = (props: any) => {
                               <i
                                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                 key={ind}
-                                // onClick={() =>
-                                //   handleRemoveImage(img, 'id_document')
-                                // }
+                                onClick={() => handleRemoveImage(img?.url, setLicense)}
                               ></i>
                             </div>
                           </div>
                         ))}
                       </div>
                     </div>
-                    {errors.license && touched.license && errors.license && (
-                      <p className="text-danger">{errors?.license}</p>
-                    )}
+                    {/* {errors.license && touched.license && errors.license && (
+                      <p className="text-danger">{license}</p>
+                    )} */}
 
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
@@ -439,17 +441,19 @@ const AddNewDriverControl = (props: any) => {
                     </div>
                     <div>
                       <input
-                        name="image"
+                        name="profile_photo"
                         style={{ display: 'none' }}
                         className="form-control"
                         accept="image/*"
                         width={100}
                         type="file"
-                        id="profile1"
-                        // onChange={(e) => handleChangeProfile(e)}
+                        id="profile_photo"
+                        onChange={(e) =>
+                          handleUploadImg(e, profilePhoto, setProfilePhoto)
+                        }
                       />
                       <label
-                        htmlFor="profile1"
+                        htmlFor="profile_photo"
                         style={{
                           height: 60,
                           width: 60,
@@ -465,23 +469,23 @@ const AddNewDriverControl = (props: any) => {
                         </strong>
                       </label>
                       <label
-                        htmlFor="profile1"
+                        htmlFor="profile_photo"
                         style={{ cursor: 'pointer' }}
                         className="bg-white d-block w-100"
                       >
                         <p className="upload-text">Upload</p>
                       </label>
                       <div className="d-flex gap-2">
-                        {values?.profile_photo?.map((img: any, ind: any) => (
+                        {profilePhoto?.map((img: any, ind: any) => (
                           <div
                             key={img}
                             className="mx-2 position-relative mb-3"
                           >
                             <div className="d-flex gap-2">
-                              <a href={img} target="_blank">
+                              <a href={img?.url} target="_blank">
                                 <img
                                   alt="product_image"
-                                  src={img}
+                                  src={img?.url}
                                   height={100}
                                   width={160}
                                   style={{
@@ -494,20 +498,18 @@ const AddNewDriverControl = (props: any) => {
                               <i
                                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                 key={ind}
-                                // onClick={() =>
-                                //   handleRemoveImage(img, 'id_document')
-                                // }
+                                onClick={() => handleRemoveImage(img?.url, setProfilePhoto)}
                               ></i>
                             </div>
                           </div>
                         ))}
                       </div>
                     </div>
-                    {errors.profile_photo &&
+                    {/* {errors.profile_photo &&
                       touched.profile_photo &&
                       errors.profile_photo && (
                         <p className="text-danger">{errors?.profile_photo}</p>
-                      )}
+                      )} */}
                   </div>
                 </div>
                 <button

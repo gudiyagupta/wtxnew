@@ -35,7 +35,7 @@ const RFQ = () => {
         />
         <VehiclesList setOpen={setDisContinueOpen} />
         {open && <Filters onClose={() => setOpen(false)} />}
-        {disContinueOpen && <DiscontinueVehicle onClose={() => setDisContinueOpen(false)} />}
+        {disContinueOpen && <DiscontinueVehicle title="Discontinue Vehicle" onClose={() => setDisContinueOpen(false)} />}
       </div>
     </div>
   );

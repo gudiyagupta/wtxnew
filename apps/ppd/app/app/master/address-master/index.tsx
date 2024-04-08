@@ -326,7 +326,10 @@ const AddressMaster = (props: any) => {
                     </div>
                   </div>
                 </div>
-                <button onClick={(e) => e.preventDefault()} className="btn-absol1">
+                <button onClick={(e) => {
+                  e.preventDefault();
+                  router.push('/app/master/saved-bank-details')
+                }} className="btn-absol1">
                   Next
                 </button>
                 <button

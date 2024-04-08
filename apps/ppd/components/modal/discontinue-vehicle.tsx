@@ -26,7 +26,7 @@ const DiscontinueVehicle = (props: any) => {
             </div>
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle">
-                Discontinue Vehicle
+                {props.title}
               </h5>
             </div>
             <div
