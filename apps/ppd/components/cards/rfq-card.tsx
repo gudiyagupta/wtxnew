@@ -52,29 +52,20 @@ const RFQCard = (props: any) => {
             </>
           )}
 
-          {type === 'previous_version_list' ? (
-            <div className="position-absolute bottom-0 mb-4">
-              {data?.items?.map((item: any) => (
-                <>
-                  <p className="tit-5">
-                    {item?.key}
-                    <b>{item.value}</b>
-                  </p>
-                </>
-              ))}
-            </div>
-          ) : (
-            <div className="position-absolute bottom-0">
-              {data?.items?.map((item: any) => (
-                <>
-                  <p className="tit-5">
-                    {item?.key}
-                    <b>{item.value}</b>
-                  </p>
-                </>
-              ))}
-            </div>
-          )}
+          <div
+            className={`${
+              type === 'previous_version_list' ? 'mb-4' : ''
+            } position-absolute bottom-0`}
+          >
+            {data?.items?.map((item: any) => (
+              <>
+                <p className="tit-5">
+                  {item?.key}
+                  <b>{item.value}</b>
+                </p>
+              </>
+            ))}
+          </div>
         </div>
       </div>
       {/* Desktop View */}

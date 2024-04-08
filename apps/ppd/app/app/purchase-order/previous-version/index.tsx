@@ -1,14 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import PreviousVersionList from './previous_version_list';
-
-// Static imports
-// import VehiclesList from './vehicle_list';
-// import Filters from '../../../components/modal/filters';
-// import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
 
 const PreviousVersionControl = () => {
   const router = useRouter();
@@ -28,10 +22,7 @@ const PreviousVersionControl = () => {
           ></i>
           <h5 className="back-button m-0">Previous Versions</h5>
         </div>
-
         <PreviousVersionList setOpen={setDisContinueOpen} />
-        {/* {open && <Filters onClose={() => setOpen(false)} />}
-        {disContinueOpen && <DiscontinueVehicle onClose={() => setDisContinueOpen(false)} />} */}
       </div>
     </div>
   );

@@ -46,7 +46,6 @@ const ChangeRequestControl = (props: any) => {
         temp.url = ImageUrl;
         newState.push(temp);
         toast.success('Uploaded');
-        console.log('upload', newState);
         setFieldValue(type, newState);
         setIsLoading(false);
       } catch (error) {
