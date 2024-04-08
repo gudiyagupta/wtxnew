@@ -10,7 +10,7 @@ import {
   NAME_REQUIRED,
 } from '../constants/error_constants';
 
-const registerValidationSchema = yup.object({
+const EditProfileValidationSchema = yup.object({
   country: yup.string().required(COUNTRY_REQUIRED),
   name: yup
     .string()
@@ -31,4 +31,4 @@ const registerValidationSchema = yup.object({
     .required(PHONE_REQUIRED),
 });
 
-export default registerValidationSchema;
+export default EditProfileValidationSchema;

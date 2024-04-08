@@ -22,31 +22,59 @@ const RFQCard = (props: any) => {
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
           <p>
-            <span className={`tit-1 ${data?.title ? 'visible' : "invisible"}`}>
+            <span className={`tit-1 ${data?.title ? 'visible' : 'invisible'}`}>
               {data?.title ? data?.title : 'RFQ ID: '}{' '}
             </span>
-            <span className={`tit-2 ${data?.title ? 'visible' : "invisible"}`}>
+            <span className={`tit-2 ${data?.title ? 'visible' : 'invisible'}`}>
               {' '}
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
           </p>
-          <p className="tit-3">
-            {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-          </p>
-          <p className="tit-4">
-            {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-            {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
-          </p>
-          <div className="position-absolute bottom-0">
-            {data?.items?.map((item: any) => (
-              <>
-                <p className="tit-5">
-                  {item?.key}
-                  <b>{item.value}</b>
-                </p>
-              </>
-            ))}
-          </div>
+          {type === 'previous_version_list' ? (
+            <>
+              <p className="tit-4 m-0">
+                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+              </p>
+              <p className="tit-3">
+                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="tit-3">
+                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+              </p>
+              <p className="tit-4">
+                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+              </p>
+            </>
+          )}
+
+          {type === 'previous_version_list' ? (
+            <div className="position-absolute bottom-0 mb-4">
+              {data?.items?.map((item: any) => (
+                <>
+                  <p className="tit-5">
+                    {item?.key}
+                    <b>{item.value}</b>
+                  </p>
+                </>
+              ))}
+            </div>
+          ) : (
+            <div className="position-absolute bottom-0">
+              {data?.items?.map((item: any) => (
+                <>
+                  <p className="tit-5">
+                    {item?.key}
+                    <b>{item.value}</b>
+                  </p>
+                </>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       {/* Desktop View */}
@@ -259,6 +287,20 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {type === 'previous_version_list' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Resend
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
         <div className="h-50 info-box w-100">
           {data?.features?.map((item: any) => (
             <div
@@ -392,7 +434,7 @@ const RFQCard = (props: any) => {
             </div>
           </div>
         )}
-         {type === 'applied_2' && (
+        {type === 'applied_2' && (
           <div
             className="d-flex mt-5"
             style={{ justifyContent: 'space-between' }}
@@ -507,6 +549,21 @@ const RFQCard = (props: any) => {
                 View Details
               </button>
             </div>
+          </div>
+        )}
+        {type === 'previous_version_list' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Resend
+            </button>
+
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
           </div>
         )}
       </div>
