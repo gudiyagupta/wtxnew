@@ -11,7 +11,7 @@ export const SIGNUP_USER = gql`
 
 export const ONBOARDING_USER = gql`
   mutation BuyerOnboarding($input: BuyerOnboardingInputs!) {
-    BuyerOnboarding(input: $input) {
+    buyerOnboarding(input: $input) {
       success
       message
     }
