@@ -76,12 +76,12 @@ export default function RegisterControl() {
             }
           },
       });
-      if (!data?.BuyerOnboarding?.success){
-          toast.error(data?.BuyerOnboarding?.message);
+      if (!data?.buyerOnboarding?.success){
+          toast.error(data?.buyerOnboarding?.message);
           setLoading(false);
       }
         else {
-          toast.success(data?.BuyerOnboarding?.message);
+          toast.success(data?.buyerOnboarding?.message);
           // localStorage.setItem("accessToken", "temp-value");
           router.push('/app/dashboard');
         }
