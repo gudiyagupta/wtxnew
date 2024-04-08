@@ -19,10 +19,21 @@
     "icon": "trello",
     "href": "/app/drivers"
   },
+ 
   {
     "name": "Reviews",
     "icon": "star",
     "href": "/app/reviews"
+  },
+  {
+    "name": "My Profile",
+    "icon": "star",
+    "href": "/app/profile"
+  },
+  {
+    "name": "Purchase Orders",
+    "icon": "trello",
+    "href": "/app/purchase-order"
   },
   {
     "name": "Master",

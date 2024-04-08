@@ -15,7 +15,7 @@ const IncomingPayments = () => {
     subtitle2_value: "$345.16",
     image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png",
     items:[{
-      key: "From: ",
+      key: "To: ",
       value: "User Name",
     },
     {
@@ -23,7 +23,19 @@ const IncomingPayments = () => {
       value: "#xxxxxxxx",
     }],
     features: [{
-      key: "Due Date",
+      key: "Payment Proof",
+      value: "Abc_file.jpeg"
+    },
+    {
+      key: "Transaction ID",
+      value: "BN54635413685463"
+    },
+    {
+      key: "Payment Mode",
+      value: "Offline"
+    },
+    {
+      key: "Payment Date",
       value: "10/01/24"
     }
   ]
@@ -32,7 +44,7 @@ const IncomingPayments = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard data={data} type="incoming-payment" onSendReminder={() => setOpen(true)} key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
+          <RFQCard data={data} type="completed-payment" onSendReminder={() => setOpen(true)} key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
         ))}
       </div>
       {open && <Filters onClose={() => setOpen(false)} />}
