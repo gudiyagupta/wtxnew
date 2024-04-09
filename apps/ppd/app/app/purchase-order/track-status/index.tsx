@@ -15,18 +15,10 @@ const TrackStatus = () => {
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
         >
-          <i
-            className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
-            aria-hidden="true"
-          ></i>
+          <i className="fa fa-angle-left back-arrow" aria-hidden="true"></i>
           <h5 className="back-button m-0">Track Status</h5>
         </div>
-        <button
-          type="submit"
-          className="btn-absol"
-          style={{ background: '#183B59' }}
-        >
+        <button type="submit" className="btn-absol btn-back-status">
           Cancel Order
         </button>
       </div>
@@ -40,11 +32,7 @@ const TrackStatus = () => {
                     <div className="d-flex">
                       <div className="d-flex flex-column pr-4 align-items-center">
                         <div className="rounded-circle step-block text-white">
-                          <Image
-                            src={Tick}
-                            alt="tick"
-                            style={{ height: '28px', width: '28px' }}
-                          />
+                          <Image src={Tick} alt="tick" className="tick-image" />
                         </div>
                         <div className="line h-100"></div>
                       </div>
@@ -58,11 +46,7 @@ const TrackStatus = () => {
                     <div className="d-flex">
                       <div className="d-flex flex-column pr-4 align-items-center">
                         <div className="rounded-circle step-block text-white">
-                          <Image
-                            src={Tick}
-                            alt="tick"
-                            style={{ height: '28px', width: '28px' }}
-                          />
+                          <Image src={Tick} alt="tick" className="tick-image" />
                         </div>
                         <div className="line h-100"></div>
                       </div>
@@ -76,11 +60,7 @@ const TrackStatus = () => {
                     <div className="d-flex">
                       <div className="d-flex flex-column pr-4 align-items-center">
                         <div className="rounded-circle step-block-1 text-white">
-                          <Image
-                            src={Tick}
-                            alt="tick"
-                            style={{ height: '28px', width: '28px' }}
-                          />
+                          <Image src={Tick} alt="tick" className="tick-image" />
                         </div>
                         <div className="line h-100"></div>
                       </div>
@@ -97,7 +77,7 @@ const TrackStatus = () => {
                           <Image
                             src={Pending}
                             alt="tick"
-                            style={{ height: '28px', width: '28px' }}
+                            className="tick-image"
                           />
                         </div>
                         <div className="line-1 h-100"></div>
@@ -112,11 +92,7 @@ const TrackStatus = () => {
                     <div className="d-flex">
                       <div className="d-flex flex-column pr-4 align-items-center">
                         <div className="rounded-circle step-block d-none text-white">
-                          <Image
-                            src={Tick}
-                            alt="tick"
-                            style={{ height: '28px', width: '28px' }}
-                          />
+                          <Image src={Tick} alt="tick" className="tick-image" />
                         </div>
                         <div className="line-1 h-100 d-none"></div>
                       </div>

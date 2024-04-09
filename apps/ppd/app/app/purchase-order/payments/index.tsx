@@ -35,17 +35,18 @@ const Payments = () => {
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
         >
-          <i
-            className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
-            aria-hidden="true"
-          ></i>
+          <i className="fa fa-angle-left back-arrow" aria-hidden="true"></i>
           <h5 className="back-button m-0">Payments</h5>
         </div>
       </div>
       <div className="container rfq-container1">
         {data.map((items: any, index: number) => (
-          <div className={`row payment-container${index === data.length - 1 ? ' border-0 ' : ''}`} key={index}>
+          <div
+            className={`row payment-container${
+              index === data.length - 1 ? ' border-0 ' : ''
+            }`}
+            key={index}
+          >
             <div
               className={`col-sm-12 col-md-5 
               col-lg-5
@@ -99,25 +100,9 @@ const Payments = () => {
              d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
             >
               <div className="h-50 d-flex justify-content-end">
-                <button
-                  className="btn-internal-2 me-3"
-                  style={{ marginRight: '10px' }}
-                >
-                  Print
-                </button>
-                <button
-                  className="btn-internal-1"
-                  style={{ marginRight: '10px' }}
-                >
-                  Download
-                </button>
-                <button
-                  className="btn-internal-1"
-                  style={{ marginRight: '10px' }}
-                  onClick={() => console.log('view-details')}
-                >
-                  View
-                </button>
+                <button className="btn-internal-2 me-4">Print</button>
+                <button className="btn-internal-1 me-3">Download</button>
+                <button className="btn-internal-1 me-3">View</button>
               </div>
             </div>
           </div>

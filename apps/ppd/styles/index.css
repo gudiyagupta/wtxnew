@@ -349,6 +349,21 @@ input[type='search']:focus {
   padding: 20px 10px;
 }
 
+.back-arrow{
+  font-size: 25px;
+  margin-right: 10px; 
+  color: #010101;
+}
+
+.btn-back-status{
+  background: #183B59;
+}
+
+.tick-image{
+  height: 28px;
+  width: 28px;
+}
+
 /* 09-04-2024 - Akshay CSS ENDS */
 
 .PhoneInputInput {
