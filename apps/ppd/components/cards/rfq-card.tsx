@@ -22,30 +22,41 @@ const RFQCard = (props: any) => {
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
           <p>
-            <span
-              className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
-                data.title === 'none' ? 'd-none' : ''
-              }`}
-            >
+            <span className={`tit-1 ${data?.title ? 'visible' : 'invisible'}`}>
               {data?.title ? data?.title : 'RFQ ID: '}{' '}
             </span>
-            <span
-              className={`tit-2 ${
-                data?.title_value ? 'visible' : 'invisible'
-              } ${data.title_value === 'none' ? 'd-none' : ''}`}
-            >
+            <span className={`tit-2 ${data?.title ? 'visible' : 'invisible'}`}>
               {' '}
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
           </p>
-          <p className="tit-3">
-            {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-          </p>
-          <p className="tit-4">
-            {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-            {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
-          </p>
-          <div className="position-absolute bottom-0">
+          {type === 'previous_version_list' ? (
+            <>
+              <p className="tit-4 m-0">
+                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+              </p>
+              <p className="tit-3">
+                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="tit-3">
+                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+              </p>
+              <p className="tit-4">
+                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+              </p>
+            </>
+          )}
+
+          <div
+            className={`${
+              type === 'previous_version_list' ? 'mb-4' : ''
+            } position-absolute bottom-0`}
+          >
             {data?.items?.map((item: any) => (
               <>
                 <p className="tit-5">
@@ -378,6 +389,20 @@ const RFQCard = (props: any) => {
               style={{ marginRight: '10px', color: '#00A162' }}
             >
               Available
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'previous_version_list' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Resend
             </button>
             <button
               className="btn-internal-1"
@@ -773,6 +798,21 @@ const RFQCard = (props: any) => {
                 View Details
               </button>
             </div>
+          </div>
+        )}
+        {type === 'previous_version_list' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Resend
+            </button>
+
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
           </div>
         )}
       </div>

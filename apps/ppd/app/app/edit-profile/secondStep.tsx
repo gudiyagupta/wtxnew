@@ -269,7 +269,6 @@ export default function SecondStep() {
       }
       setLoading(false);
     } catch (err: any) {
-      console.log('data api error', err);
       toast.error(err?.message);
       setLoading(false);
     }
@@ -340,7 +339,6 @@ export default function SecondStep() {
                 : step3validationVariant
             }
             onSubmit={(values, { setSubmitting }) => {
-              console.log('values', values);
               if (isMobile) {
                 step < 3 && setStep(step + 1);
                 window.scrollTo(20, 20);

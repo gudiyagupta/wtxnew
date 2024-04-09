@@ -51,7 +51,6 @@ const ForgotPassword = (props: any) => {
                 enableReinitialize
                 // validationSchema={addVehicleValidation}
                 onSubmit={(values) => {
-                  console.log('values', values);
                   toast.success('Success!');
                   props.onClose();
                   // handleLoginSubmit(values);

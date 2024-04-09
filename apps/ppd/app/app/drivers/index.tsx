@@ -25,7 +25,7 @@ const RFQ = () => {
           statusOptions={['Filter 1']}
           searchPlaceholder="Search"
           add="New User"
-          // onAdd={() => router.push('/app/add-new-vehicle')}
+          onAdd={() => router.push('/app/add-new-driver')}
           // onChange={(e: any) => {
           //   setSearchParam(e.target.value);
           // }}
