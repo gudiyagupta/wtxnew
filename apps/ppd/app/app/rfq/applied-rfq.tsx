@@ -39,7 +39,7 @@ const AppliedRFQ = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard data={data} key={item} type="applied" cancel={true} onView={() => router.push(`/app/rfq-details/cancel`)} />
+          <RFQCard data={data} key={item} type="applied" cancel={true} onViewQuote={() => router.push("/app/rfq/view-quote")} onView={() => router.push(`/app/rfq-details/cancel`)} />
         ))}
       </div>
     </div>
