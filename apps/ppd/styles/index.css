@@ -1598,6 +1598,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
     color: #1A96F0;
 }
 
+.color-red{
+  color: #FF3344;
+  font-weight: 500;
+}
+
 .btn-absol1{
     position: absolute;
     top: 10px;
