@@ -2,7 +2,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 
-import RFQCard from '../../../../components/cards/rfq-card';
+import QuotationCard from '../../../../components/cards/quotation-card';
 
 const ViewVersionList = (props: any) => {
   const router = useRouter();
@@ -15,7 +15,7 @@ const ViewVersionList = (props: any) => {
       'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png',
     items: [
       {
-        key: 'Send Date: dd/mm/yyyy',
+        key: 'Date: dd/mm/yyyy',
       },
     ],
   };
@@ -23,7 +23,7 @@ const ViewVersionList = (props: any) => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(3)]?.map((item) => (
-          <RFQCard
+          <QuotationCard
             data={data}
             onDiscontinue={() => props.setOpen(true)}
             type="view_version"

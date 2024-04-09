@@ -45,3 +45,6 @@ color: #000000;
     align-items: center;
     justify-content: end;
   }
+  .btn-send{
+    font-size: 11px !important;
+  }

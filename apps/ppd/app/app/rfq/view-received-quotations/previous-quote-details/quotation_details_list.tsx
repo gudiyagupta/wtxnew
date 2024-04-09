@@ -2,7 +2,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 
-import RFQCard from '../../../../../components/cards/rfq-card';
+import QuotationCard from '../../../../../components/cards/quotation-card';
 
 const QuotationDetailsList = (props: any) => {
   const router = useRouter();
@@ -23,7 +23,7 @@ const QuotationDetailsList = (props: any) => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(3)]?.map((item) => (
-          <RFQCard
+          <QuotationCard
             data={data}
             onDiscontinue={() => props.setOpen(true)}
             type="previous_quotation_details"

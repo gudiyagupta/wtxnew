@@ -3,15 +3,13 @@ import { Metadata } from 'next';
 import ReceivedQuotationControl from '.';
 
 export const metadata: Metadata = {
-  title: `Recieved Quotation - ${PAGE_TITLE}`,
+  title: `Received Quotation - ${PAGE_TITLE}`,
   description: '',
 };
 
 const ReceivedQuotation = () => {
   return (
     <>
-      {/* <AdminPageHeader /> */}
-      {/* <PurchaseOrderControl /> */}
       <ReceivedQuotationControl />
     </>
   );

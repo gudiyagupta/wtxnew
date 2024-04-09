@@ -536,7 +536,7 @@ const ChangeRequestControl = (props: any) => {
                   className="btn-absol"
                   style={{ background: '#183B59' }}
                 >
-                  Send Request
+                  Send 
                 </button>
               </div>
             </form>
