@@ -11,11 +11,9 @@ const ViewVersionList = (props: any) => {
     title_value: '1',
     subtitle1: 'Quote Id: ######',
     // subtitle1_value: '######',
-    image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png",
+    image:
+      'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png',
     items: [
-      {
-        key: 'Send by: Carrier User Name',
-      },
       {
         key: 'Send Date: dd/mm/yyyy',
       },

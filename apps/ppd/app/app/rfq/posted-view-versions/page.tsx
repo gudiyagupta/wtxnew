@@ -1,6 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import ViewVersionList from './view_version_list';
+import ViewVersionControl from '.';
 
 export const metadata: Metadata = {
   title: `View Version - ${PAGE_TITLE}`,
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const PostedViewVersion = () => {
   return (
     <>
-      <ViewVersionList />
+      <ViewVersionControl />
     </>
   );
 };

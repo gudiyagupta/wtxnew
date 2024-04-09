@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ViewVersionList from './view_version_list';
 
-const ReceivedQuotationControl = () => {
+const ViewVersionControl = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [disContinueOpen, setDisContinueOpen] = useState(false);
@@ -28,4 +28,4 @@ const ReceivedQuotationControl = () => {
   );
 };
 
-export default ReceivedQuotationControl;
+export default ViewVersionControl;

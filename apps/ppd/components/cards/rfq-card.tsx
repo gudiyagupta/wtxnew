@@ -226,7 +226,11 @@ const RFQCard = (props: any) => {
         )}
         {type === 'applied' && (
           <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-2" onClick={onViewQuote} style={{ marginRight: '10px' }}>
+            <button
+              className="btn-internal-2"
+              onClick={onViewQuote}
+              style={{ marginRight: '10px' }}
+            >
               View Quote
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
@@ -335,7 +339,7 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'posted_received_quotation' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50  postReceivedCon">
             <button className="btn-accept" style={{ marginRight: '10px' }}>
               Accept
             </button>
@@ -377,6 +381,24 @@ const RFQCard = (props: any) => {
               onClick={onView}
             >
               View Quote
+            </button>
+          </div>
+        )}
+        {type === 'view_version' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              Resend
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
             </button>
           </div>
         )}
@@ -525,7 +547,9 @@ const RFQCard = (props: any) => {
             style={{ justifyContent: 'space-between' }}
           >
             <div>
-              <button className="btn-internal-2" onClick={onViewQuote}>View Quote</button>
+              <button className="btn-internal-2" onClick={onViewQuote}>
+                View Quote
+              </button>
             </div>
             <div>
               <button
@@ -685,7 +709,7 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'posted_received_quotation' && (
-          <div className="h-50 d-flex justify-content-end">
+          <div className="h-50  postReceivedCon">
             <button className="btn-accept" style={{ marginRight: '10px' }}>
               Accept
             </button>
@@ -715,6 +739,24 @@ const RFQCard = (props: any) => {
               onClick={onView}
             >
               View Quote
+            </button>
+          </div>
+        )}
+        {type === 'view_version' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              Resend
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
             </button>
           </div>
         )}
