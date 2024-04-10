@@ -9,6 +9,7 @@ import { toast } from 'react-hot-toast';
 import 'react-datepicker/dist/react-datepicker.css';
 import countriesList from '../../../../data/countries.json';
 import addressMasterValidation from '../../../../validations/addressMaster';
+import dropdown from '../../../../assets/dropdown.png';
 
 const AddressMaster = (props: any) => {
   const [checked, setChecked] = useState(false);
@@ -72,24 +73,33 @@ const AddressMaster = (props: any) => {
                         <span className="form-label-custom">Country</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="country"
-                        onChange={(e) => {
-                          handleChange(e);
-                          checked && setFieldValue('country1', e.target.value);
-                        }}
-                        // onBlur={handleBlur}
-                        value={values.country}
-                        required
-                      >
-                        <option value="">Select</option>
-                        {countriesList?.map((country) => (
-                          <option key={country.code} value={country.code}>
-                            {country.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="country"
+                          onChange={(e) => {
+                            handleChange(e);
+                            checked &&
+                              setFieldValue('country1', e.target.value);
+                          }}
+                          // onBlur={handleBlur}
+                          value={values.country}
+                          required
+                        >
+                          <option value="">Select</option>
+                          {countriesList?.map((country) => (
+                            <option key={country.code} value={country.code}>
+                              {country.name}
+                            </option>
+                          ))}
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.country && touched.country && errors.country && (
                         <p className="text-danger">{errors?.country}</p>
                       )}
@@ -184,7 +194,10 @@ const AddressMaster = (props: any) => {
                         )}
                     </div>
                   </div>
-                  <div className="col-lg-6 border-between" style={{ borderRight: "none"}}>
+                  <div
+                    className="col-lg-6 border-between"
+                    style={{ borderRight: 'none' }}
+                  >
                     <div className="d-flex justify-content-between">
                       <h2 className="address_type_title">Billing Address</h2>
                       <div className="form-check freight-check d-flex align-items-center mb-3">
@@ -227,21 +240,29 @@ const AddressMaster = (props: any) => {
                         <span className="form-label-custom">Country</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="country1"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.country1}
-                        required
-                      >
-                        <option value="">Select</option>
-                        {countriesList?.map((country) => (
-                          <option key={country.code} value={country.code}>
-                            {country.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="country1"
+                          onChange={handleChange}
+                          // onBlur={handleBlur}
+                          value={values.country1}
+                          required
+                        >
+                          <option value="">Select</option>
+                          {countriesList?.map((country) => (
+                            <option key={country.code} value={country.code}>
+                              {country.name}
+                            </option>
+                          ))}
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.country1 &&
                         touched.country1 &&
                         errors.country1 && (
@@ -326,10 +347,13 @@ const AddressMaster = (props: any) => {
                     </div>
                   </div>
                 </div>
-                <button onClick={(e) => {
-                  e.preventDefault();
-                  router.push('/app/master/saved-bank-details')
-                }} className="btn-absol1">
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    router.push('/app/master/saved-bank-details');
+                  }}
+                  className="btn-absol1"
+                >
                   Next
                 </button>
                 <button

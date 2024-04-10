@@ -29,3 +29,37 @@ font-size: 12px;
 line-height: 14.52px;
 color: #000000;
 }
+.driverContainer .detail-top-box{
+padding:15px 20px;
+}
+.driverContainer.table-tabs{
+  padding:0;
+}
+.innerContainer{
+  padding:10px 20px;
+}
+.poContainer.table-tabs{
+  padding: 0px;
+  padding-top: 10px;
+}
+.custom-select-dropdown {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.custom-select-dropdown select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 20px; /* Adjust padding to make room for the image */
+}
+
+.dropdown-icon {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  width: 20px; /* Adjust width as needed */
+  height: 20px; /* Adjust height as needed */
+}

@@ -12,6 +12,7 @@ import moment from 'moment';
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import addDriverValidation from '../../../validations/addDriverValidation';
+import dropdown from '../../../assets/dropdown.png';
 
 const AddNewDriverControl = (props: any) => {
   const { params } = props;
@@ -58,8 +59,8 @@ const AddNewDriverControl = (props: any) => {
   };
 
   const handleRemoveImage = (url: any, setState: any) => {
-    setState((prev: any) => prev.filter((item: any) => item?.url !== url))
-}
+    setState((prev: any) => prev.filter((item: any) => item?.url !== url));
+  };
 
   const router = useRouter();
   return (
@@ -96,7 +97,8 @@ const AddNewDriverControl = (props: any) => {
         validationSchema={addDriverValidation}
         onSubmit={(values) => {
           console.log('values', values);
-          toast.success('Vehicle Added successfully!');
+          toast.success('Driver Added successfully!');
+          router.push('/app/drivers');
         }}
       >
         {({
@@ -177,7 +179,7 @@ const AddNewDriverControl = (props: any) => {
                       <div className="w-100">
                         <label className="form-label-custom" htmlFor="email">
                           <span className="form-label-custom">
-                            Phone Number
+                            Mobile Number
                           </span>
                           <span className="form-label-required">*</span>
                         </label>
@@ -208,17 +210,25 @@ const AddNewDriverControl = (props: any) => {
                         <span className="form-label-custom">Country</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="country"
-                        onChange={handleChange}
-                        value={values.country}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">USA</option>
-                        <option value="V2">India</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="country"
+                          onChange={handleChange}
+                          value={values.country}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">USA</option>
+                          <option value="V2">India</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.country && touched.country && errors.country && (
                         <p className="text-danger">{errors?.country}</p>
                       )}
@@ -227,16 +237,24 @@ const AddNewDriverControl = (props: any) => {
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">State</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="state"
-                        onChange={handleChange}
-                        value={values.state}
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">California</option>
-                        <option value="V2">Brampton</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="state"
+                          onChange={handleChange}
+                          value={values.state}
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">California</option>
+                          <option value="V2">Brampton</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.state && touched.state && errors.state && (
                         <p className="text-danger">{errors?.state}</p>
                       )}
@@ -245,16 +263,23 @@ const AddNewDriverControl = (props: any) => {
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">City</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="city"
-                        onChange={handleChange}
-                        value={values.city}
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">X</option>
-                        <option value="V2">Y</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="city"
+                          onChange={handleChange}
+                          value={values.city}
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">X</option>
+                          <option value="V2">Y</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
                       {errors.city && touched.city && errors.city && (
                         <p className="text-danger">{errors?.city}</p>
                       )}
@@ -374,7 +399,9 @@ const AddNewDriverControl = (props: any) => {
                         width={100}
                         type="file"
                         id="license"
-                        onChange={(e) => handleUploadImg(e, license, setLicense)}
+                        onChange={(e) =>
+                          handleUploadImg(e, license, setLicense)
+                        }
                       />
                       <label
                         htmlFor="license"
@@ -422,7 +449,9 @@ const AddNewDriverControl = (props: any) => {
                               <i
                                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                 key={ind}
-                                onClick={() => handleRemoveImage(img?.url, setLicense)}
+                                onClick={() =>
+                                  handleRemoveImage(img?.url, setLicense)
+                                }
                               ></i>
                             </div>
                           </div>
@@ -498,7 +527,9 @@ const AddNewDriverControl = (props: any) => {
                               <i
                                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                 key={ind}
-                                onClick={() => handleRemoveImage(img?.url, setProfilePhoto)}
+                                onClick={() =>
+                                  handleRemoveImage(img?.url, setProfilePhoto)
+                                }
                               ></i>
                             </div>
                           </div>

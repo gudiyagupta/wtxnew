@@ -1,4 +1,4 @@
-// @ts-nocheck
+//@ts-nocheck
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import searchIcon from '../../../assets/Search.png';
@@ -8,8 +8,9 @@ import sendIcon from '../../../assets/sendIcon.png';
 import micIcon from '../../../assets/micIcon.png';
 import backIcon from '../../../assets/Chevron-left.png';
 import { Mention } from 'primereact/mention';
-import RFDMessageModal from 'apps/ppd/components/modal/rfd-message';
-import OrderMessageModal from 'apps/ppd/components/modal/order-message';
+
+import RFDMessageModal from '../../../components/modal/rfd-message';
+import OrderMessageModal from '../../../components/modal/order-message';
 
 interface Users {
   id: string;
@@ -86,7 +87,7 @@ const Message = () => {
     setSuggestions(filteredUsers);
   };
 
-  const itemTemplate = (suggestion) => (
+  const itemTemplate = (suggestion: any) => (
     <div
       style={{
         display: 'flex',
