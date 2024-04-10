@@ -12,6 +12,9 @@ const RFQCard = (props: any) => {
     onAcceptPo,
     onRequestChange,
   } = props;
+
+  const isAvailable = parseInt('' + Math.random() * 100);
+
   return (
     <div className="row rfq-container">
       <div
@@ -391,12 +394,22 @@ const RFQCard = (props: any) => {
         )}
         {type === 'vehicle_list' && (
           <div className="h-50 d-flex justify-content-end">
-            <button
-              className="btn-internal-2"
-              style={{ marginRight: '10px', color: '#00A162' }}
-            >
-              Available
-            </button>
+            {isAvailable < 50 ? (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#00A162' }}
+              >
+                Available
+              </button>
+            ) : (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#FF3344' }}
+              >
+                Not Available
+              </button>
+            )}
+
             <button
               className="btn-internal-1"
               onClick={() => props.onDiscontinue()}
@@ -415,12 +428,21 @@ const RFQCard = (props: any) => {
         )}
         {type === 'drivers_list' && (
           <div className="h-50 d-flex justify-content-end">
-            <button
-              className="btn-internal-2"
-              style={{ marginRight: '10px', color: '#00A162' }}
-            >
-              Available
-            </button>
+            {isAvailable < 50 ? (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#00A162' }}
+              >
+                Available
+              </button>
+            ) : (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#FF3344' }}
+              >
+                Not Available
+              </button>
+            )}
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
