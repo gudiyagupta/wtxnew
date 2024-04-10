@@ -14,7 +14,7 @@ const SellerReviews = () => {
     <div>
       <div className="container rfq-container1">
         {[...new Array(10)]?.map((item) => (
-          <RFQCard data={data} type="cancel" key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
+          <RFQCard data={data} isSeller={true} type="cancel" key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
         ))}
       </div>
     </div>

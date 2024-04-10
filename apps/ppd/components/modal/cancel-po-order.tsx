@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
+import dropdown from '../../assets/dropdown.png';
 
 const CancelPoOrder = (props: any) => {
   return (
@@ -19,7 +20,7 @@ const CancelPoOrder = (props: any) => {
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
-              style={{ right: '20px', top: '10px' }}
+              style={{ right: '10px', top: '10px' }}
             >
               <img
                 src={CloseIcon.src}
@@ -45,6 +46,7 @@ const CancelPoOrder = (props: any) => {
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Reason</span>
                     </label>
+                    <div className='custom-select-dropdown'>
                     <select
                       className="form-control"
                       name="position"
@@ -53,6 +55,13 @@ const CancelPoOrder = (props: any) => {
                       <option value="C2">Position 1</option>
                       <option value="C3">Position 2</option>
                     </select>
+                    <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                    </div>
+                    
                   </div>
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">

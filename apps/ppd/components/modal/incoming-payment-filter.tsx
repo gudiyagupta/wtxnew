@@ -18,7 +18,7 @@ const Filters = (props: any) => {
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
-              style={{ right: '20px', top: '10px' }}
+              style={{ right: '10px', top: '10px' }}
             >
               <img
                 src={CloseIcon.src}
@@ -176,7 +176,7 @@ const Filters = (props: any) => {
                           // }}
                         />
                         <label
-                          className="form-check-label-1"
+                          className="form-check-label-1 fw-bold"
                           htmlFor="inlineRadio1"
                           style={{ marginTop: '2px' }}
                         >

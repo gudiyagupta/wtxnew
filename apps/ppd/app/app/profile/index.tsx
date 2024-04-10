@@ -163,7 +163,7 @@ const ProfileControl = () => {
       {options[1]?.status && (
         <div className="mt-7">
           <div className="container table-list">
-            <h2 className="table-title1 mt-2">Details</h2>
+            <h2 className="table-title1 mt-2">Business Information</h2>
             <div className="container">
               <div className="row">
                 <div className="col-lg-4">
@@ -298,7 +298,7 @@ const ProfileControl = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center info-item1">
+                    {/* <div className="d-flex align-items-center info-item1">
                       <div className="row w-100">
                         <div className="col-4">
                           <p className="tit-8">Business Email ID</p>
@@ -307,8 +307,8 @@ const ProfileControl = () => {
                           <p className="tit-7">info@harvestheaven.com</p>
                         </div>
                       </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
+                    </div> */}
+                    {/* <div className="d-flex align-items-center info-item1">
                       <div className="row w-100">
                         <div className="col-4">
                           <p className="tit-8">Business Phone</p>
@@ -317,7 +317,7 @@ const ProfileControl = () => {
                           <p className="tit-7">+1 313-522-2499</p>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

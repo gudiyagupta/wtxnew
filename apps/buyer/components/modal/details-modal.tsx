@@ -21,7 +21,7 @@ const DetailsModal = (props: any) => {
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
-              style={{ right: '20px', top: '10px', zIndex: 200 }}
+              style={{ right: '10px', top: '10px', zIndex: 200 }}
             >
               <Image
                 src={CloseIcon}

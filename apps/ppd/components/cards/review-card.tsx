@@ -2,7 +2,7 @@ import React from 'react';
 import Star from '../star/star';
 
 const RFQCard = (props: any) => {
-  const { onView, data, type } = props;
+  const { onView, data, type, isSeller } = props;
   return (
     <div className="row rfq-container">
       <div
@@ -23,7 +23,7 @@ const RFQCard = (props: any) => {
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
           <p className="tit-3 mb-1">
-            {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+            {isSeller ? 'Seller Name' : 'Carrier Name'}
           </p>
           <Star rating={4} maxRating={5} />
           <div className="mt-3">
