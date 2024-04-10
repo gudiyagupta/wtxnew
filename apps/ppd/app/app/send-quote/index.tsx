@@ -75,15 +75,15 @@ const SendQuoteControl = (props: any) => {
           <>
             <form onSubmit={handleSubmit}>
               <div className="mt-5">
-                <div className="">
+                <div className="ps-3">
                   <div className="mt-7">
                     <div className="container table-list">
                       <div className="row">
                         <div className="col-lg-7">
                           <div className="w-100">
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">RFQ ID</p>
                                 </div>
                                 <div className="col-6">
@@ -91,9 +91,9 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">Product Name</p>
                                 </div>
                                 <div className="col-6">
@@ -101,19 +101,19 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">Category</p>
                                 </div>
-                                <div className="col-3">
+                                <div className="col-6">
                                   <p className="tit-7">Fruits</p>
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">Sub Category</p>
                                 </div>
                                 <div className="col-6">
@@ -121,9 +121,9 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">HSN Code</p>
                                 </div>
                                 <div className="col-6">
@@ -131,20 +131,19 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Packing Material By
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <select
-                                    className="form-control"
+                                    className="form-control input-responsive"
                                     name="material_by"
                                     onChange={handleChange}
                                     value={values.material_by}
-                                    
                                   >
                                     <option value="">Seller</option>
                                     <option value="V1">1</option>
@@ -160,20 +159,19 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Expected Packaging
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <select
-                                    className="form-control"
+                                    className="form-control input-responsive"
                                     name="expected_packaging"
                                     onChange={handleChange}
                                     value={values.expected_packaging}
-                                    
                                   >
                                     <option value="">Plastic Containers</option>
                                     <option value="V1">1</option>
@@ -189,20 +187,19 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Insurance By
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <select
-                                    className="form-control"
+                                    className="form-control input-responsive"
                                     name="insurance_by"
                                     onChange={handleChange}
                                     value={values.insurance_by}
-                                    
                                   >
                                     <option value="">PPD User</option>
                                     <option value="V1">1</option>
@@ -218,20 +215,19 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
-                                  <span className="form-label-custom">
+                                <div className="col-lg-6 col-sm-12">
+                                  <span className="form-label-custom label-responsive">
                                     Expected Delivery Vehicle
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <select
-                                    className="form-control"
+                                    className="form-control input-responsive"
                                     name="expected_delivery_vehicle"
                                     onChange={handleChange}
                                     value={values.expected_delivery_vehicle}
-                                    
                                   >
                                     <option value="">PPD User</option>
                                     <option value="V1">1</option>
@@ -247,14 +243,14 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3 add-vehicle">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Expected Start Date
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <div>
                                     <DatePicker
                                       showIcon
@@ -307,14 +303,14 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3 add-vehicle">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Delivery Date
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <div>
                                     <DatePicker
                                       showIcon
@@ -368,30 +364,29 @@ const SendQuoteControl = (props: any) => {
                               </div>
                             </div>
 
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">Order Quanity</p>
                                 </div>
-                                <div className="col-3">
+                                <div className="col-6">
                                   <p className="tit-7">10000 Units</p>
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Payment Terms
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <select
-                                    className="form-control"
+                                    className="form-control input-responsive"
                                     name="payment_terms"
                                     onChange={handleChange}
                                     value={values.payment_terms}
-                                    
                                   >
                                     <option value="">
                                       Installment Payment
@@ -409,20 +404,19 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Payment Method
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <select
-                                    className="form-control"
+                                    className="form-control input-responsive"
                                     name="payment_method"
                                     onChange={handleChange}
                                     value={values.payment_method}
-                                    
                                   >
                                     <option value="">Online</option>
                                     <option value="V1">1</option>
@@ -438,42 +432,42 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">Pickup Location</p>
                                 </div>
-                                <div className="col-6">
+                                <div className="col-7">
                                   <p className="tit-7">
                                     3225 Condlelight Drive, Houston, TX 77063
                                   </p>
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-3">
+                                <div className="col-4">
                                   <p className="tit-8">Drop Location</p>
                                 </div>
-                                <div className="col-6">
+                                <div className="col-7">
                                   <p className="tit-7">
                                     3225 Condlelight Drive, Houston, TX 77063
                                   </p>
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
-                                  <span className="form-label-custom">
+                                <div className="col-lg-6 col-sm-12">
+                                  <span className="form-label-custom label-responsive">
                                     Packaging & Processing Charges($)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="packaging_processing_charges"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="packaging_processing_charges"
                                     onChange={handleChange}
                                     value={values.packaging_processing_charges}
@@ -488,18 +482,18 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
-                                  <span className="form-label-custom">
+                                <div className="col-lg-6 col-sm-12">
+                                  <span className="form-label-custom label-responsive">
                                     Distribution Charges($)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="distribution_charges"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="distribution_charges"
                                     onChange={handleChange}
                                     value={values.distribution_charges}
@@ -514,18 +508,18 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
-                                  <span className="form-label-custom">
+                                <div className="col-lg-6 col-sm-12">
+                                  <span className="form-label-custom label-responsive">
                                     Insurance Charges($)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="insurance_charges"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="insurance_charges"
                                     onChange={handleChange}
                                     value={values.insurance_charges}
@@ -540,18 +534,18 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     GST Charges($)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="gst_charges"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="gst_charges"
                                     onChange={handleChange}
                                     value={values.gst_charges}
@@ -566,18 +560,18 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Total Amount($)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="total_amount"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="total_amount"
                                     onChange={handleChange}
                                     value={values.total_amount}
@@ -592,27 +586,27 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
+                                <div className="col-lg-6 col-sm-12">
                                   <h2 className="details_title mt-2">
                                     Cancellation Charges
                                   </h2>
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
-                                  <span className="form-label-custom">
+                                <div className="col-lg-6 col-sm-12">
+                                  <span className="form-label-custom label-responsive">
                                     Before PO Acceptance(%)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="before_po_acceptance"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="before_po_acceptance"
                                     onChange={handleChange}
                                     value={values.before_po_acceptance}
@@ -627,18 +621,18 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
-                                  <span className="form-label-custom">
+                                <div className="col-lg-6 col-sm-12">
+                                  <span className="form-label-custom label-responsive">
                                     Before Packaging Starts(%)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="before_packaging_starts"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="before_packaging_starts"
                                     onChange={handleChange}
                                     value={values.before_packaging_starts}
@@ -653,18 +647,18 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Before Pickup(%)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="before_pickup"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="before_pickup"
                                     onChange={handleChange}
                                     value={values.before_pickup}
@@ -680,14 +674,14 @@ const SendQuoteControl = (props: any) => {
                               </div>
                             </div>
 
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-6">
-                                  <span className="form-label-custom">
+                                  <span className="form-label-custom label-responsive">
                                     Before Delivery(%)
                                   </span>
                                 </div>
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id=""
@@ -707,22 +701,22 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-6">
+                                <div className="col-lg-6 col-sm-12">
                                   <h2 className="details_title mt-2">
                                     Other Instructions
                                   </h2>
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
+                            <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
-                                <div className="col-8">
+                                <div className="col-lg-8 col-sm-12 col-md-8">
                                   <input
                                     type="text"
                                     id="other_instruction"
-                                    className="form-control custom-input"
+                                    className="form-control input-responsive"
                                     name="other_instruction"
                                     onChange={handleChange}
                                     value={values.other_instruction}
@@ -737,71 +731,59 @@ const SendQuoteControl = (props: any) => {
                                 </div>
                               </div>
                             </div>
-                            <div className="d-flex align-items-center info-item1">
-                              <div className="row w-100 mb-3">
-                                <div className="col-3">
+                            <div className="">
+                              <div className="row w-100 mb-3 d-flex justify-content-between">
+                                <div className="col-lg-4 col-sm-12">
                                   <h2 className="details_title mt-2">T&C</h2>
                                 </div>
-                                <div className="col-5">
-                                  <div className="mb-4">
-                                    <div className="row">
-                                      <div className="form-check form-check-inline">
-                                        <input
-                                          className="form-check-input"
-                                          onChange={(e) => {
-                                            setFieldValue(
-                                              'attach_from_master',
-                                              'True'
-                                            );
-                                            setFieldValue(
-                                              'attach_new',
-                                              'False'
-                                            );
-                                          }}
-                                          type="radio"
-                                          checked={
-                                            values?.attach_from_master ===
-                                            'True'
-                                          }
-                                          name="attach_from_master"
-                                          id="customRadio"
-                                          value="True"
-                                        />
-                                        <label
-                                          className="form-check-label"
-                                          htmlFor="customRadio"
-                                        >
-                                          Attach from Master
-                                        </label>
-                                      </div>
-                                    </div>
-                                    <div className="row">
-                                      <div className="form-check form-check-inline">
-                                        <input
-                                          className="form-check-input"
-                                          onChange={(e) => {
-                                            setFieldValue('attach_new', 'True');
-                                            setFieldValue(
-                                              'attach_from_master',
-                                              'False'
-                                            );
-                                          }}
-                                          type="radio"
-                                          checked={
-                                            values?.attach_new === 'True'
-                                          }
-                                          name="attach_new"
-                                          id="customRadio"
-                                          value="True"
-                                        />
-                                        <label
-                                          className="form-check-label"
-                                          htmlFor="customRadio"
-                                        >
-                                          Attach New
-                                        </label>
-                                      </div>
-                                    </div>
+                                <div className="col-lg-8 col-sm-12 d-flex flex-column">
+                                  <div className="form-check form-check-inline">
+                                    <input
+                                      className="form-check-input"
+                                      onChange={(e) => {
+                                        setFieldValue(
+                                          'attach_from_master',
+                                          'True'
+                                        );
+                                        setFieldValue('attach_new', 'False');
+                                      }}
+                                      type="radio"
+                                      checked={
+                                        values?.attach_from_master === 'True'
+                                      }
+                                      name="attach_from_master"
+                                      id="customRadio"
+                                      value="True"
+                                    />
+                                    <label
+                                      className="form-check-label"
+                                      htmlFor="customRadio"
+                                    >
+                                      Attach from Master
+                                    </label>
+                                  </div>
+                                  <div className="form-check form-check-inline">
+                                    <input
+                                      className="form-check-input"
+                                      onChange={(e) => {
+                                        setFieldValue('attach_new', 'True');
+                                        setFieldValue(
+                                          'attach_from_master',
+                                          'False'
+                                        );
+                                      }}
+                                      type="radio"
+                                      checked={values?.attach_new === 'True'}
+                                      name="attach_new"
+                                      id="customRadio"
+                                      value="True"
+                                    />
+                                    <label
+                                      className="form-check-label"
+                                      htmlFor="customRadio"
+                                    >
+                                      Attach New
+                                    </label>
                                   </div>
                                   <input
                                     id={'idxd_vat'}
