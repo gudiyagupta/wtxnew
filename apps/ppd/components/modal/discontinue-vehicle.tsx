@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
+import dropdown from '../../assets/dropdown.png';
 
 const DiscontinueVehicle = (props: any) => {
   return (
@@ -22,7 +23,12 @@ const DiscontinueVehicle = (props: any) => {
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}
             >
-              <img src={CloseIcon.src} alt="close" className='cursor-pointer' onClick={props.onClose} />
+              <img
+                src={CloseIcon.src}
+                alt="close"
+                className="cursor-pointer"
+                onClick={props.onClose}
+              />
             </div>
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle">
@@ -42,8 +48,8 @@ const DiscontinueVehicle = (props: any) => {
                 // validationSchema={addVehicleValidation}
                 onSubmit={(values) => {
                   console.log('values', values);
-                  toast.success("Success!")
-                  props.onClose()
+                  toast.success('Success!');
+                  props.onClose();
                   // handleLoginSubmit(values);
                 }}
               >
@@ -65,17 +71,25 @@ const DiscontinueVehicle = (props: any) => {
                           <span className="form-label-custom">Reason</span>
                           {/* <span className="form-label-required">*</span> */}
                         </label>
-                        <select
-                          className="form-control"
-                          name="reason"
-                          onChange={handleChange}
-                          value={values.reason}
-                          required
-                        >
-                          <option value="">Select</option>
-                          <option value="V1">Reason1</option>
-                          <option value="V2">Reason2</option>
-                        </select>
+                        <div className="custom-select-dropdown">
+                          <select
+                            className="form-control"
+                            name="reason"
+                            onChange={handleChange}
+                            value={values.reason}
+                            required
+                          >
+                            <option value="">Select</option>
+                            <option value="V1">Reason1</option>
+                            <option value="V2">Reason2</option>
+                          </select>
+                          <img
+                            src={dropdown.src}
+                            className="dropdown-icon"
+                            alt="dropdown"
+                          />
+                        </div>
+
                         {errors.reason && touched.reason && errors.reason && (
                           <p className="text-danger">{errors?.reason}</p>
                         )}
@@ -99,7 +113,7 @@ const DiscontinueVehicle = (props: any) => {
                             <p className="text-danger">{errors?.description}</p>
                           )}
                       </div>
-                      <div className='w-100'>
+                      <div className="w-100">
                         <button
                           type="submit"
                           className="btn-custom mb-8 mt-6 w-100"
