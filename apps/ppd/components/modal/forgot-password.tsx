@@ -24,7 +24,7 @@ const ForgotPassword = (props: any) => {
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
-              style={{ right: '20px', top: '10px' }}
+              style={{ right: '10px', top: '10px' }}
             >
               <img
                 src={CloseIcon.src}

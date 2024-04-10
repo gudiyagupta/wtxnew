@@ -6,7 +6,7 @@ import RFQCard from '../../../components/cards/rfq-card';
 const VehiclesList = (props:any) => {
   const router = useRouter();
   const data = {
-    title: "Vehicle Number",
+    title: "Vehicle Number: ",
     title_value: "#xxxxxx",
     subtitle1: "Vehicle Name",
     subtitle2: "Current Driver: ",
