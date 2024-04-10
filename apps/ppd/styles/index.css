@@ -278,6 +278,25 @@ input[type='search']:focus {
   object-fit: contain;
 }
 
+.remove-text {
+  color: #ff3344;
+  margin-top: 10px;
+}
+
+.modal-color {
+  background: #00000080;
+}
+
+.div-position-abs {
+  right: 20px;
+  top: 10px;
+}
+
+.modal-body-card {
+  margin-top: -20px;
+  padding: 0px 30px;
+}
+
 /* 03-04-2023 - Akshay  */
 
 .PhoneInputInput {
@@ -1043,7 +1062,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 
 .btn-accept-a {
   margin-right: 10px;
-  right: -5px; 
+  right: -5px;
   top: 2px;
   height: 16px;
   padding: 0px 5px !important;
@@ -1497,7 +1516,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .tit-4 {
     margin-top: -5px;
     font-size: 11px;
-    line-height: 14px;  }
+    line-height: 14px;
+  }
 
   .tit-5 {
     /* margin-top: -4px !important; */
@@ -1594,30 +1614,30 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 
 /* 04-03 - Himalay */
 
-.color-blue{
-    color: #1A96F0;
+.color-blue {
+  color: #1a96f0;
 }
 
-.color-red{
-  color: #FF3344;
+.color-red {
+  color: #ff3344;
   font-weight: 500;
 }
 
-.btn-absol1{
-    position: absolute;
-    top: 10px;
-    right: 110px;
-    height: 32px;
-    padding: 8px 15px !important;
-    border: 1px solid #183B59;
-    border-radius: 4px;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 16px;
-    letter-spacing: 0em;
-    background-color: white;
-    color: #183B59;
+.btn-absol1 {
+  position: absolute;
+  top: 10px;
+  right: 110px;
+  height: 32px;
+  padding: 8px 15px !important;
+  border: 1px solid #183b59;
+  border-radius: 4px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  background-color: white;
+  color: #183b59;
 }
 
 .address_type_title {
@@ -1692,7 +1712,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 @media (max-width: 600px) {
-  .mobile-margin-left-auto{
+  .mobile-margin-left-auto {
     margin-left: auto;
   }
   .border-between {
@@ -1868,12 +1888,12 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   background: transparent !important;
 }
 .md-stepper-horizontal.green .md-step.active .md-step-circle {
-	background-color:#00AE4D;
+  background-color: #00ae4d;
 }
 .md-stepper-horizontal .md-step.done .md-step-circle:before {
-	font-family:'FontAwesome';
-	font-weight:100;
-	content: "\f00c";
+  font-family: 'FontAwesome';
+  font-weight: 100;
+  content: '\f00c';
 }
 .md-stepper-horizontal .md-step.done .md-step-circle *,
 .md-stepper-horizontal .md-step.editable .md-step-circle * {
