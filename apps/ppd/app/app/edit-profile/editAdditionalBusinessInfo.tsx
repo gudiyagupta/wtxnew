@@ -30,7 +30,7 @@ const EditAdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     idx: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         // setIsLoading(true);
@@ -99,7 +99,7 @@ const EditAdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();

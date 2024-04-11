@@ -94,7 +94,7 @@ const Onboarding = () => {
     const toastId = toast.loading('Uploading...');
     try {
       e.preventDefault();
-      if (e.target.files) {
+      if (e.target.files  && e.target.files.length > 0) {
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -172,7 +172,7 @@ const Onboarding = () => {
     idx: any
   ) => {
     const toastId = toast.loading('Uploading...');
-    if (e.target.files) {
+    if (e.target.files  && e.target.files.length > 0) {
       try {
         const file = e.target.files[0];
         const result: any = await Storage.put(

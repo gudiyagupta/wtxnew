@@ -42,11 +42,12 @@ const AddressMaster = (props: any) => {
   }, []);
 
   return (
-    <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between">
+    <div className="table-tabs rounded rf-det-container position-relative p-0">
+      <div className="d-flex justify-content-between address_master" >
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
+          
         >
           <i
             className="fa fa-angle-left back-arrow"
@@ -56,7 +57,9 @@ const AddressMaster = (props: any) => {
           <h5 className="back-button">Address Master</h5>
         </div>
       </div>
-      <hr />
+      
+      
+
       <Formik
         initialValues={initialValues}
         enableReinitialize
@@ -80,7 +83,6 @@ const AddressMaster = (props: any) => {
         }) => (
           <>
             <form onSubmit={handleSubmit}>
-              <hr className='m-3'/>
               <div className="container mt-5">
                 <div className="row">
                  

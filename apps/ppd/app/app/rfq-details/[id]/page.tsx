@@ -239,7 +239,7 @@ const RFQDetails = (props: any) => {
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
                       <div className="col-4">
-                        <p className="tit-8">Order Quanity</p>
+                        <p className="tit-8">Order Quantity</p>
                       </div>
                       <div className="col-8">
                         <p className="tit-7">10000 Units</p>

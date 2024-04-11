@@ -13,6 +13,7 @@ import moment from 'moment';
 import 'react-datepicker/dist/react-datepicker.css';
 import addDriverValidation from '../../../validations/addDriverValidation';
 import dropdown from '../../../assets/dropdown.png';
+import datepickerImage from '../../../assets/datepicker.png';
 
 const AddNewDriverControl = (props: any) => {
   const { params } = props;
@@ -28,7 +29,7 @@ const AddNewDriverControl = (props: any) => {
     const toastId = toast.loading('Uploading...');
     try {
       e.preventDefault();
-      if (e.target.files) {
+      if (e.target.files && e.target.files.length > 0) {
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -289,41 +290,13 @@ const AddNewDriverControl = (props: any) => {
                         <span className="form-label-custom">Date of birth</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <div>
+                      <div className='cursor-pointer'>
                         <DatePicker
                           showIcon
                           maxDate={moment().toDate()}
                           name="date_of_birth"
                           icon={
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="1em"
-                              height="1em"
-                              viewBox="0 0 48 48"
-                            >
-                              <mask id="ipSApplication0">
-                                <g
-                                  fill="none"
-                                  stroke="#fff"
-                                  strokeLinejoin="round"
-                                  strokeWidth="4"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    d="M40.04 22v20h-32V22"
-                                  ></path>
-                                  <path
-                                    fill="#fff"
-                                    d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
-                                  ></path>
-                                </g>
-                              </mask>
-                              <path
-                                fill="currentColor"
-                                d="M0 0h48v48H0z"
-                                mask="url(#ipSApplication0)"
-                              ></path>
-                            </svg>
+                            <img src={datepickerImage.src} alt='datepicker' />
                           }
                           // selected={startDate}
                           value={
