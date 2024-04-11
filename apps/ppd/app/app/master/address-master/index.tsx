@@ -57,7 +57,6 @@ const AddressMaster = (props: any) => {
           <h5 className="back-button">Address Master</h5>
         </div>
       </div>
-      <hr/>
       <Formik
         initialValues={initialValues}
         enableReinitialize
