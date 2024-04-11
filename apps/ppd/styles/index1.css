@@ -38,9 +38,9 @@
 .innerContainer {
   padding: 10px 20px;
 }
-.poContainer.table-tabs {
-  padding: 0px;
-  padding-top: 10px;
+.poContainer.table-tabs{
+  /* padding: 0px; */
+  /* padding-top: 10px; */
 }
 .custom-select-dropdown {
   position: relative;

@@ -208,6 +208,7 @@ const Filters = (props: any) => {
                             showIcon
                             placeholderText='Min'
                             maxDate={moment().toDate()}
+                            onChange={(e)=> console.log(e)}
                             name="pickup_date"
                             icon={
                               <img src={datePickerImage.src} alt="datePciker" />
@@ -217,6 +218,7 @@ const Filters = (props: any) => {
                         <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
                           <DatePicker
                             showIcon
+                            onChange={(e)=> console.log(e)}
                             placeholderText='Max'
                             maxDate={moment().toDate()}
                             name="pickup_date"
