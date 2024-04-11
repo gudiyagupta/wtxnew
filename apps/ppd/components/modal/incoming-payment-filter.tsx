@@ -1,7 +1,14 @@
+
+'use client';
 import React from 'react';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
+import datePickerImage from '../../assets/datepicker.png';
+import moment from 'moment';
+
+import 'react-datepicker/dist/react-datepicker.css';
+import DatePicker from 'react-datepicker';
 
 const Filters = (props: any) => {
   return (
@@ -186,26 +193,26 @@ const Filters = (props: any) => {
                     </div>
                     <div className="container">
                       <div className="row" style={{ padding: '0 !important' }}>
-                        <div className="col-md-6 col-lg-6 p-0">
-                          <input
-                            type="text"
-                            id="applicant_email_address"
-                            className="form-control custom-input"
-                            name="applicant_email_address"
-                            placeholder="Min"
-                            // onChange={handleChange}
-                            // value={values.applicant_email_address}
+                        <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                          <DatePicker
+                            showIcon
+                            placeholderText='Min'
+                            maxDate={moment().toDate()}
+                            name="pickup_date"
+                            icon={
+                              <img src={datePickerImage.src} alt="datePciker" />
+                            }
                           />
                         </div>
-                        <div className="col-md-6 col-lg-6 p-0 p-md-1 pt-1 pt-lg-0 pt-md-0">
-                          <input
-                            type="text"
-                            placeholder="Max"
-                            id="applicant_email_address"
-                            className="form-control custom-input w-100"
-                            name="applicant_email_address"
-                            // onChange={handleChange}
-                            // value={values.applicant_email_address}
+                        <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                          <DatePicker
+                            showIcon
+                            placeholderText='Max'
+                            maxDate={moment().toDate()}
+                            name="pickup_date"
+                            icon={
+                              <img src={datePickerImage.src} alt="datePciker" />
+                            }
                           />
                         </div>
                       </div>

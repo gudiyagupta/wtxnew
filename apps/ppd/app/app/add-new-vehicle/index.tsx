@@ -382,33 +382,31 @@ const AddNewVehicle = (props: any) => {
                             )
                           }
                         />
-                        {values?.documents?.length < 3 && (
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{
-                              height: 60,
-                              width: 60,
-                              borderRadius: '50%',
-                              boxShadow: '0px 4px 4px 0px #00000012',
-                              border: '1px solid #00000012',
-                              cursor: 'pointer',
-                            }}
-                            className="bg-white d-flex justify-content-center align-items-center"
-                          >
-                            <strong>
-                              <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                            </strong>
-                          </label>
-                        )}
-                        {values?.documents?.length < 3 && (
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{ cursor: 'pointer' }}
-                            className="bg-white d-block w-100"
-                          >
-                            <p className="upload-text">Upload</p>
-                          </label>
-                        )}
+
+                        <label
+                          htmlFor={'idx_reg'}
+                          style={{
+                            height: 60,
+                            width: 60,
+                            borderRadius: '50%',
+                            boxShadow: '0px 4px 4px 0px #00000012',
+                            border: '1px solid #00000012',
+                            cursor: 'pointer',
+                          }}
+                          className="bg-white d-flex justify-content-center align-items-center"
+                        >
+                          <strong>
+                            <i className="fs-5 pe-1 bi bi-upload" />{' '}
+                          </strong>
+                        </label>
+
+                        <label
+                          htmlFor={'idx_reg'}
+                          style={{ cursor: 'pointer' }}
+                          className="bg-white d-block w-100"
+                        >
+                          <p className="upload-text">Upload</p>
+                        </label>
                         {values?.documents?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">
                             {media?.type === 'image' ? (
@@ -498,33 +496,31 @@ const AddNewVehicle = (props: any) => {
                             )
                           }
                         />
-                        {values?.images?.length < 3 && (
-                          <label
-                            htmlFor={'idx_image'}
-                            style={{
-                              height: 60,
-                              width: 60,
-                              borderRadius: '50%',
-                              boxShadow: '0px 4px 4px 0px #00000012',
-                              border: '1px solid #00000012',
-                              cursor: 'pointer',
-                            }}
-                            className="bg-white d-flex justify-content-center align-items-center"
-                          >
-                            <strong>
-                              <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                            </strong>
-                          </label>
-                        )}
-                        {values?.images?.length < 3 && (
-                          <label
-                            htmlFor={'idx_image'}
-                            style={{ cursor: 'pointer' }}
-                            className="bg-white d-block w-100"
-                          >
-                            <p className="upload-text">Upload</p>
-                          </label>
-                        )}
+
+                        <label
+                          htmlFor={'idx_image'}
+                          style={{
+                            height: 60,
+                            width: 60,
+                            borderRadius: '50%',
+                            boxShadow: '0px 4px 4px 0px #00000012',
+                            border: '1px solid #00000012',
+                            cursor: 'pointer',
+                          }}
+                          className="bg-white d-flex justify-content-center align-items-center"
+                        >
+                          <strong>
+                            <i className="fs-5 pe-1 bi bi-upload" />{' '}
+                          </strong>
+                        </label>
+
+                        <label
+                          htmlFor={'idx_image'}
+                          style={{ cursor: 'pointer' }}
+                          className="bg-white d-block w-100"
+                        >
+                          <p className="upload-text">Upload</p>
+                        </label>
 
                         {values?.images?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">

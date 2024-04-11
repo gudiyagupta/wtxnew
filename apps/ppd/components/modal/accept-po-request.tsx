@@ -38,9 +38,7 @@ const AcceptPoRequest = (props: any) => {
               style={{ marginTop: '-20px', padding: '0px 30px' }}
             >
               <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
-                <form
-                  role="search"
-                >
+                <form role="search">
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">
@@ -90,15 +88,19 @@ const AcceptPoRequest = (props: any) => {
                         <p className="upload-text">Upload</p>
                       </label>
                     </div>
-                    <div className="w-100">
-                      <button
-                        type="submit"
-                        className="btn-custom mb-8 mt-6 w-100"
-                        data-dismiss="modal"
-                      >
-                        Update
-                      </button>
-                    </div>
+                    <p className='text-danger-modal'>
+                      Upload clear image of your signature with clear white
+                      background
+                    </p>
+                  </div>
+                  <div className="w-100">
+                    <button
+                      type="submit"
+                      className="btn-custom mb-8 mt-6 w-100"
+                      data-dismiss="modal"
+                    >
+                      Update
+                    </button>
                   </div>
                 </form>
               </div>
