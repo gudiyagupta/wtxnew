@@ -11,7 +11,7 @@ const BusinessInfo = (props: any) => {
 
   // Upload Registration certificate documents
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -52,7 +52,7 @@ const BusinessInfo = (props: any) => {
   const handleUploadVatDocx = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);

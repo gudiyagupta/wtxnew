@@ -25,7 +25,7 @@ const AddNewVehicle = (props: any) => {
     setFieldValue: any,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);

@@ -42,11 +42,12 @@ const AddressMaster = (props: any) => {
   }, []);
 
   return (
-    <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between">
+    <div className="table-tabs rounded rf-det-container position-relative p-0">
+      <div className="d-flex justify-content-between address_master" >
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
+          
         >
           <i
             className="fa fa-angle-left back-arrow"
