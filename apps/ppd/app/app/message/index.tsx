@@ -1,7 +1,7 @@
 //@ts-nocheck
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import searchIcon from '../../../assets/Search.png';
+import searchIcon from '../../../assets/searchIcon.png';
 import moreIcon from '../../../assets/moreIcon.png';
 import addIcon from '../../../assets/addIcon.png';
 import sendIcon from '../../../assets/sendIcon.png';
@@ -129,9 +129,6 @@ const Message = () => {
     setIsChatOpen(false);
   };
 
-
-
-
   return (
     <div className="container">
       <div className="row">
@@ -232,9 +229,10 @@ const Message = () => {
                                   <img
                                     src={searchIcon.src}
                                     alt=""
-                                    className="me-2"
-                                    width={24}
-                                    height={24}
+                                    className=""
+                                    width={26}
+                                    height={26}
+                                    className="object-fit-contain me-1"
                                   />
                                 </button>
                               ) : (
@@ -262,12 +260,13 @@ const Message = () => {
                               <img
                                 src={moreIcon.src}
                                 alt=""
-                                width={24}
-                                height={24}
+                                width={28}
+                                height={28}
+                                className="object-fit-contain"
                               />
                               <div className="shadow-sm">
                                 <ul
-                                  className="dropdown-menu"
+                                  className="dropdown-menu message-dropdown-menu"
                                   aria-labelledby="dropdownMenuButton1"
                                 >
                                   <li>
@@ -320,18 +319,17 @@ const Message = () => {
                         {/* Dummy messages end */}
                       </div>
                       {/* Type something section */}
+
                       <div>
                         <div className="input-group chat-box mb-3">
-                          <button
-                            className="input-group-buttons"
-                          >
+                          <button className="input-group-buttons">
                             <img
                               src={addIcon.src}
                               alt="add"
                               className="add-icon"
                             />
                           </button>
-{/* {console.log("suggestion", suggestions)} */}
+
                           <Mention
                             className=" card flex justify-content-center form-control chat-textbox mention_class"
                             value={value}
@@ -354,7 +352,7 @@ const Message = () => {
                             />
                           </button>
                           <button
-                            className="input-group-buttons"
+                            className="input-group-buttons object-fit-contain"
                             onClick={() => setOpenMessageOrder(true)}
                           >
                             <img
@@ -480,8 +478,9 @@ const Message = () => {
                                               src={searchIcon.src}
                                               alt=""
                                               className="me-2"
-                                              width={24}
-                                              height={24}
+                                              width={26}
+                                              height={26}
+                                              className="object-fit-contain"
                                             />
                                           </button>
                                         ) : (
@@ -508,8 +507,9 @@ const Message = () => {
                                         <img
                                           src={moreIcon.src}
                                           alt=""
-                                          width={24}
-                                          height={24}
+                                          width={28}
+                                          height={28}
+                                          className="object-fit-contain"
                                         />
                                         <div className="shadow-sm">
                                           <ul
@@ -518,7 +518,7 @@ const Message = () => {
                                           >
                                             <li>
                                               <a
-                                                className="dropdown-item"
+                                                className="dropdown-item mb-2"
                                                 href="#"
                                               >
                                                 <p className="user-option-text">
@@ -528,7 +528,7 @@ const Message = () => {
                                             </li>
                                             <li>
                                               <a
-                                                className="dropdown-item"
+                                                className="dropdown-item  mb-2"
                                                 href="#"
                                               >
                                                 <p className="user-option-text">
@@ -538,7 +538,7 @@ const Message = () => {
                                             </li>
                                             <li>
                                               <a
-                                                className="dropdown-item"
+                                                className="dropdown-item  mb-2"
                                                 href="#"
                                               >
                                                 <p className="user-option-text">
@@ -548,7 +548,7 @@ const Message = () => {
                                             </li>
                                             <li>
                                               <a
-                                                className="dropdown-item"
+                                                className="dropdown-item "
                                                 href="#"
                                               >
                                                 <p className="delete-text">
@@ -584,7 +584,7 @@ const Message = () => {
                                         role="search"
                                       >
                                         <input
-                                          className="form-control"
+                                          className="form-control .form-control__input"
                                           placeholder="Search your message here"
                                           aria-label="Search"
                                           type="search"
