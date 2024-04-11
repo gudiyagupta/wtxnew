@@ -422,7 +422,7 @@ const AddNewDriverControl = (props: any) => {
                       <label
                         htmlFor="license"
                         style={{ cursor: 'pointer' }}
-                        className="bg-white d-block w-100"
+                        className="bg-white d-block w-100 upload-cursor"
                       >
                         <p className="upload-text">Upload</p>
                       </label>
@@ -491,7 +491,7 @@ const AddNewDriverControl = (props: any) => {
                           border: '1px solid #00000012',
                           cursor: 'pointer',
                         }}
-                        className="bg-white d-flex justify-content-center align-items-center"
+                        className="bg-white d-flex justify-content-center align-items-center upload_img"
                       >
                         <strong>
                           <i className="fs-5 pe-1 bi bi-upload" />{' '}
@@ -499,8 +499,7 @@ const AddNewDriverControl = (props: any) => {
                       </label>
                       <label
                         htmlFor="profile_photo"
-                        style={{ cursor: 'pointer' }}
-                        className="bg-white d-block w-100"
+                        className="bg-white d-block w-100 upload_cursor"
                       >
                         <p className="upload-text">Upload</p>
                       </label>
@@ -517,11 +516,7 @@ const AddNewDriverControl = (props: any) => {
                                   src={img?.url}
                                   height={100}
                                   width={160}
-                                  style={{
-                                    cursor: 'pointer',
-                                    objectFit: 'cover',
-                                    borderRadius: 7,
-                                  }}
+                                  className='displayed_img'
                                 />
                               </a>
                               <i
@@ -545,8 +540,7 @@ const AddNewDriverControl = (props: any) => {
                 </div>
                 <button
                   type="submit"
-                  className="btn-absol"
-                  style={{ background: '#183B59' }}
+                  className="btn-absol btn-save"
                 >
                   Save
                 </button>

@@ -25,6 +25,7 @@ export default function RegisterControl() {
   const ref = useRef({} as any);
   const [verifiedEmail, setVerifiedEmail] = useState('');
   const [showVerification, setShowVerification] = useState(false);
+  const [termsToggler, setTermsToggler] = useState(false);
   const [show, setShow] = useState({
     old: false,
     new: false,
@@ -426,22 +427,23 @@ export default function RegisterControl() {
                       /> */}
                     </div>
                   )}
+
                   <div className="form-check custom-check w-auto">
                     <input
                       className="form-check-input"
                       type="checkbox"
-                      id="flexCheckDefault"
+                      id="tc"
                       name="tc"
                       checked={values.tc}
-                      onChange={handleChange}
+                      onChange={(e) => {
+                        console.log(e,'handleChange called');
+                        handleChange(e);
+                      }}
                       // onBlur={handleBlur}
                     />
-                    <label
-                      className="form-check-label"
-                      htmlFor="flexCheckDefault"
-                    >
+                    <label className="form-check-label  ps-3" htmlFor="tc">
                       <div className="row">
-                        <p className="checkbox-label1">
+                        <p className="checkbox-label1 m-0">
                           {' '}
                           I agree to{' '}
                           <a href="#" className="checkbox-label">
