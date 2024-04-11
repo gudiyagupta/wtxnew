@@ -93,7 +93,7 @@ const AppliedRFQ = () => {
             key={item}
             type="applied"
             cancel={true}
-            onView={() => router.push(`/app/rfq-details/cancel`)}
+            onView={() => router.push(`/app/rfq-details/applied`)}
           />
         ))}
       </div>

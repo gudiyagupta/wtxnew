@@ -2,7 +2,7 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
 // Static imports
@@ -26,9 +26,24 @@ const AddressMaster = (props: any) => {
     zip_code1: '',
   });
   const router = useRouter();
+  const [screenWidth, setScreenWidth] = useState<number>(0);
+
+  useEffect(() => {
+    setScreenWidth(window.innerWidth);
+    const handleResize = () => {
+      setScreenWidth(window.innerWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between detail-top-box3">
+      <div className="d-flex justify-content-between">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
@@ -38,9 +53,10 @@ const AddressMaster = (props: any) => {
             style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
             aria-hidden="true"
           ></i>
-          <h5 className="back-button m-0">Address Master</h5>
+          <h5 className="back-button">Address Master</h5>
         </div>
       </div>
+      <hr />
       <Formik
         initialValues={initialValues}
         enableReinitialize
@@ -66,7 +82,8 @@ const AddressMaster = (props: any) => {
             <form onSubmit={handleSubmit}>
               <div className="container mt-5">
                 <div className="row">
-                  <div className="col-lg-6 border-between">
+                 
+                  <div className={`${screenWidth > 998 ? `col-lg-6 border-in-between` : `col-lg-6` }`}>
                     <h2 className="address_type_title">Shipping Address</h2>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
@@ -194,8 +211,9 @@ const AddressMaster = (props: any) => {
                         )}
                     </div>
                   </div>
+
                   <div
-                    className="col-lg-6 border-between"
+                    className="col-lg-6 border-in-between"
                     style={{ borderRight: 'none' }}
                   >
                     <div className="d-flex justify-content-between">
