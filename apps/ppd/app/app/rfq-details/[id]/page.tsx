@@ -359,6 +359,20 @@ const RFQDetails = (props: any) => {
               </div>
             </div>
           </div>
+
+          {params?.id !== 'applied' ? (
+            <div className="mb-3">
+              <h2 className="table-title1 mt-4">Cancellation Reason</h2>
+              <p className="tit-8">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus
+                at arcu dignissim, tempus nulla mollis, suscipit libero. Aliquam
+                ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc
+                at sem{' '}
+              </p>
+            </div>
+          ) : (
+            ''
+          )}
         </div>
       </div>
     </div>

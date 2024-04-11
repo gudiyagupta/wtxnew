@@ -191,6 +191,15 @@
   height: 86vh;
 }
 
+.border-in-between {
+  padding: 20px;
+  padding-left: 30px;
+  padding-right: 100px;
+  border-right: 1px solid #e0e0e0;
+  border-left: none;
+  border-bottom: none;
+}
+
 /* 03-04-2023 - Akshay  */
 .PhoneInputInput {
   -webkit-appearance: none;
@@ -697,7 +706,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .rfq-container {
   height: auto !important;
   border-top: 1px solid #e0e0e0;
-  border-bottom: 1px solid #e0e0e0;
+  /* border-bottom: 1px solid #e0e0e0; */
   padding: 20px 10px;
 }
 
