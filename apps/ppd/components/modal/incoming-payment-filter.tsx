@@ -202,6 +202,7 @@ const Filters = (props: any) => {
                             icon={
                               <img src={datePickerImage.src} alt="datePciker" />
                             }
+                            onChange={(e) => console.log(e)}
                           />
                         </div>
                         <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
@@ -213,6 +214,7 @@ const Filters = (props: any) => {
                             icon={
                               <img src={datePickerImage.src} alt="datePciker" />
                             }
+                            onChange={(e) => console.log(e)}
                           />
                         </div>
                       </div>

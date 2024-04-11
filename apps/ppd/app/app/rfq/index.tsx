@@ -1,7 +1,7 @@
 'use client';
 
 import { TableHeader } from '@wtx/shared/ui';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 // Static imports
 import Tabs from '../../../components/tabs';
@@ -15,8 +15,8 @@ import Filters from '../../../components/modal/rfq-filter';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
-  const selctedTabIndex = localStorage.getItem("rfqTabIndex") || "0";
-
+  const [selctedTabIndex, setSelctedTabIndex] = useState("0")
+  // const selctedTabIndex = localStorage.getItem("rfqTabIndex") || "0";
 
   const [options, setOptions] = useState([
     {
@@ -46,9 +46,15 @@ const RFQ = () => {
       if (index === index1) return { ...opt, status: true };
       else return { ...opt, status: false };
     });
-    localStorage.setItem("rfqTabIndex", index.toString())
+    window.localStorage.setItem("rfqTabIndex", index.toString())
     setOptions(updatedStatus);
   };
+
+  useEffect(() => {
+    const getTabIndex = window.localStorage.getItem("rfqTabIndex") || "";
+    console.log(getTabIndex, "getTabIndex");
+    setSelctedTabIndex(getTabIndex)
+  },[options])
 
   return (
     <div className="table-tabs rounded">
