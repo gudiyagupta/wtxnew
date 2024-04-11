@@ -56,7 +56,7 @@ const DriverDetails = (props: any) => {
     subtitle2: 'Phone Number: ',
     subtitle2_value: '(316) 555-0127',
     image:
-      'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png',
+      'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
     items: [
       {
         key: 'Email: ',

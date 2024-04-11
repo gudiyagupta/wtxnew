@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Formik } from 'formik';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
 
 const Filters = (props: any) => {
+  const [paymentMethod, setPaymentMethod] = useState('Offline');
+
   return (
     <div>
       <div
@@ -38,9 +40,7 @@ const Filters = (props: any) => {
               style={{ marginTop: '-20px', padding: '0px 30px' }}
             >
               <div className="container">
-                <div
-                  className="row"
-                >
+                <div className="row">
                   <div className="col-md-6 col-lg-6 p-0">
                     <div className="mb-2">
                       <h2 className="sort-title">Payment Method</h2>
@@ -49,15 +49,12 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Debit/Credit Card"
+                            checked={paymentMethod === 'Debit/Credit Card'}
+                            onChange={() =>
+                              setPaymentMethod('Debit/Credit Card')
+                            }
                           />
                           <label
                             className="form-check-label-1"
@@ -70,19 +67,14 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Net Banking"
+                            checked={paymentMethod === 'Net Banking'}
+                            onChange={() => setPaymentMethod('Net Banking')}
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio2"
                           >
                             Net Banking
                           </label>
@@ -91,19 +83,14 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Wallets"
+                            checked={paymentMethod === 'Wallets'}
+                            onChange={() => setPaymentMethod('Wallets')}
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio3"
                           >
                             Wallets
                           </label>
@@ -112,19 +99,14 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Offline"
+                            checked={paymentMethod === 'Offline'}
+                            onChange={() => setPaymentMethod('Offline')}
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio4"
                           >
                             Offline
                           </label>
@@ -134,102 +116,40 @@ const Filters = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className=''>
-                <Formik
-                  initialValues={{
-                    reason: '',
-                    description: '',
-                    password: '',
-                  }}
-                  enableReinitialize
-                  // validationSchema={addVehicleValidation}
-                  onSubmit={(values) => {
-                    console.log('values', values);
-                    // toast.success('Success!');
-                    props.onClose();
-                    // handleLoginSubmit(values);
-                  }}
-                >
-                  {({
-                    values,
-                    errors,
-                    touched,
-                    handleChange,
-                    setFieldValue,
-                    handleSubmit,
-                    isValid,
-                    dirty,
-                    /* and other goodies */
-                  }) => (
-                    <>
-                      <form onSubmit={handleSubmit}>
-                        <div>
-                          <label
-                            className="form-label-custom mt-2"
-                            htmlFor="email"
-                          >
-                            <span className="form-label-custom">
-                              Bank Name
-                            </span>
-                          </label>
-                          <div className="input-group flex-nowrap">
-                            <input
-                              type="text"
-                              id="password"
-                              className="form-control custom-input"
-                              // placeholder="email@example.com"
-                              name="password"
-                              onChange={handleChange}
-                              // onBlur={handleBlur}
-                              value={values.password}
-                            />
-                          </div>
-                          {errors.password &&
-                            touched.password &&
-                            errors.password && (
-                              <p className="text-danger">{errors?.password}</p>
-                            )}
-                        </div>
-                        <div>
-                          <label
-                            className="form-label-custom mt-2"
-                            htmlFor="email"
-                          >
-                            <span className="form-label-custom">
-                              Transaction ID
-                            </span>
-                          </label>
-                          <div className="input-group flex-nowrap">
-                            <input
-                              type="text"
-                              id="password"
-                              className="form-control custom-input"
-                              // placeholder="email@example.com"
-                              name="password"
-                              onChange={handleChange}
-                              // onBlur={handleBlur}
-                              value={values.password}
-                            />
-                          </div>
-                          {errors.password &&
-                            touched.password &&
-                            errors.password && (
-                              <p className="text-danger">{errors?.password}</p>
-                            )}
-                        </div>
-                        <div className="w-100">
-                          <button
-                            type="submit"
-                            className="btn-custom mb-8 mt-6 w-100"
-                            data-dismiss="modal"
-                          >
-                            Next
-                          </button>
-                        </div>
-                      </form>
-                    </>
-                  )}
-                </Formik>
+              <div
+                className={paymentMethod === 'Offline' ? 'd-block' : 'd-none'}
+              >
+                <div>
+                  <label className="form-label-custom mt-2" htmlFor="bankName">
+                    <span className="form-label-custom">Bank Name</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="bankName"
+                    className="form-control custom-input"
+                    name="bankName"
+                  />
+                </div>
+                <div>
+                  <label
+                    className="form-label-custom mt-2"
+                    htmlFor="transactionID"
+                  >
+                    <span className="form-label-custom">Transaction ID</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="transactionID"
+                    className="form-control custom-input"
+                    name="transactionID"
+                  />
+                </div>
+              </div>
+
+              <div className="w-100">
+                <button type="submit" className="btn-custom mb-8 mt-6 w-100">
+                  Next
+                </button>
               </div>
             </div>
           </div>
