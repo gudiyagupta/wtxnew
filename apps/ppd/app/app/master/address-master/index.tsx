@@ -56,7 +56,7 @@ const AddressMaster = (props: any) => {
           <h5 className="back-button">Address Master</h5>
         </div>
       </div>
-      <hr />
+      <hr/>
       <Formik
         initialValues={initialValues}
         enableReinitialize
@@ -80,7 +80,7 @@ const AddressMaster = (props: any) => {
         }) => (
           <>
             <form onSubmit={handleSubmit}>
-              <hr className='m-3'/>
+              
               <div className="container mt-5">
                 <div className="row">
                  
