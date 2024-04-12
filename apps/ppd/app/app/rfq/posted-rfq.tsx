@@ -46,7 +46,7 @@ const PostedRFQ = () => {
   };
   return (
     <div>
-      <div className="container rfq-container1">
+      <div className="container rfq-container1 p-0 m-0">
         {[...new Array(10)]?.map((item) => (
           <RFQCard
             data={data}

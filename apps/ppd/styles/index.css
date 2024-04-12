@@ -876,7 +876,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   height: auto !important;
   border-top: 1px solid #e0e0e0;
   /* border-bottom: 1px solid #e0e0e0; */
-  padding: 20px 10px;
+  padding: 20px 0px;
+  margin: 0px 20px !important;
+  width: 100%;
 }
 
 .p-image {
@@ -1044,6 +1046,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .right-grid1 {
   /* height: 170px; */
+  padding: 0 !important;
 }
 
 .btn-internal-1 {
@@ -1368,6 +1371,12 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   letter-spacing: 0em;
   border: none;
   color: white;
+}
+
+/* aditi css */
+
+.rfq-container1{
+  max-width: none !important;
 }
 
 @media (min-width: 600px) and (max-width: 1000px) {
@@ -1808,6 +1817,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   float: left;
 }
 
+
 @media (max-width: 600px) {
   .mobile-margin-left-auto {
     margin-left: auto;
@@ -1821,6 +1831,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   }
   .address_type_label {
     font-size: 12px;
+  }
+  .rfq-container{
+    width: 95% !important;
   }
 }
 
@@ -1854,6 +1867,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .col-lg-15 {
     width: 33% !important;
     float: left;
+  }
+  .rfq-container {
+   
+    width: 95%;
   }
 }
 @media (min-width: 1024px) {

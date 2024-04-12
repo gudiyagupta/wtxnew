@@ -12,7 +12,7 @@ const CarrierReviews = () => {
   }
   return (
     <div>
-      <div className="container rfq-container1 p-0">
+      <div className="container rfq-container1 p-0 m-0">
         {[...new Array(10)]?.map((item) => (
           <RFQCard data={data} type="cancel" key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
         ))}

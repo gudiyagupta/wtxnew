@@ -41,7 +41,7 @@ export default function RootLayout({
         </nav>
 
         <div className="main-wrapper">
-          <nav className="navbar-vertical-nav d-none d-xxl-block ">
+          <nav className="navbar-vertical-nav d-none d-xl-block ">
             <div className="navbar-vertical">
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
