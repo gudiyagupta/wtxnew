@@ -239,7 +239,7 @@ const RFQDetails = (props: any) => {
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
                       <div className="col-4">
-                        <p className="tit-8">Order Quanity</p>
+                        <p className="tit-8">Order Quantity</p>
                       </div>
                       <div className="col-8">
                         <p className="tit-7">10000 Units</p>
@@ -359,8 +359,9 @@ const RFQDetails = (props: any) => {
               </div>
             </div>
           </div>
-          {params?.id === 'cancel' && (
-            <>
+
+          {params?.id !== 'applied' ? (
+            <div className="mb-3">
               <h2 className="table-title1 mt-4">Cancellation Reason</h2>
               <p className="tit-8">
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus
@@ -368,7 +369,9 @@ const RFQDetails = (props: any) => {
                 ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc
                 at sem{' '}
               </p>
-            </>
+            </div>
+          ) : (
+            ''
           )}
         </div>
       </div>

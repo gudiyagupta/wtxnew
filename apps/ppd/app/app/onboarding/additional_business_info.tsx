@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
+import dropdown from '../../../assets/dropdown.png';
 
 const AdditionalBusinessInfo = (props: any) => {
   const {
@@ -27,7 +28,7 @@ const AdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     idx: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         // setIsLoading(true);
@@ -96,7 +97,7 @@ const AdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -309,34 +310,42 @@ const AdditionalBusinessInfo = (props: any) => {
                 ></i>
               )}
             </label>
-            <select
-              className="form-control"
-              name="additional_certificate"
-              onChange={(e: any) => {
-                const updatedDetails = additionalDetails.map(
-                  (d: any, i: any) => {
-                    if (i === mainIndex) {
-                      return {
-                        ...d,
-                        additional_certificate: e.target.value,
-                      };
-                    } else return d;
-                  }
-                );
-                setAdditionalDetails(updatedDetails);
-              }}
-              // onBlur={handleBlur}
-              value={item.additional_certificate}
-            >
-              <option value="" disabled>
-                Select
-              </option>
-              {certificateNames?.map((cert) => (
-                <option key={cert} value={cert}>
-                  {cert}
+            <div className="custom-select-dropdown">
+              <select
+                className="form-control"
+                name="additional_certificate"
+                onChange={(e: any) => {
+                  const updatedDetails = additionalDetails.map(
+                    (d: any, i: any) => {
+                      if (i === mainIndex) {
+                        return {
+                          ...d,
+                          additional_certificate: e.target.value,
+                        };
+                      } else return d;
+                    }
+                  );
+                  setAdditionalDetails(updatedDetails);
+                }}
+                // onBlur={handleBlur}
+                value={item.additional_certificate}
+              >
+                <option value="" disabled>
+                  Select
                 </option>
-              ))}
-            </select>
+                {certificateNames?.map((cert) => (
+                  <option key={cert} value={cert}>
+                    {cert}
+                  </option>
+                ))}
+              </select>
+              <img
+                src={dropdown.src}
+                className="dropdown-icon"
+                alt="dropdown"
+              />
+            </div>
+
             {!item.additional_certificate && isValid && (
               <p className="text-danger">Please select any certificate</p>
             )}

@@ -20,7 +20,7 @@ const Orders = () => {
       },
       {
         key: 'Tracking ID: ',
-        value: '#xxxxxx',
+        value: 'xxxxxx',
       },
     ],
     features: [

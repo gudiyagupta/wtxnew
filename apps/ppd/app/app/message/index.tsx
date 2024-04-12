@@ -1,15 +1,19 @@
+//@ts-nocheck
 'use client';
-import React, { useEffect, useLayoutEffect, useState } from 'react';
-import searchIcon from '../../../assets/Search.png';
+import React, { useEffect, useRef, useState } from 'react';
+import searchIcon from '../../../assets/searchIcon.png';
 import moreIcon from '../../../assets/moreIcon.png';
 import addIcon from '../../../assets/addIcon.png';
 import sendIcon from '../../../assets/sendIcon.png';
 import micIcon from '../../../assets/micIcon.png';
 import backIcon from '../../../assets/Chevron-left.png';
-import Filters from '../../../components/modal/filters';
+import { Mention } from 'primereact/mention';
+
+import RFDMessageModal from '../../../components/modal/rfd-message';
+import OrderMessageModal from '../../../components/modal/order-message';
 
 interface Users {
-  id: number;
+  id: string;
   name: string;
   picture: string;
   status: string;
@@ -19,15 +23,41 @@ interface Users {
 const Message = () => {
   const [users, setUsers] = useState<Users[]>([]);
   const [selectedUser, setSelectedUser] = useState<Users | null>(null);
+  const [hoveredUser, setHoveredUser] = useState<Users | null>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [isMediumScreen, setIsMediumScreen] = useState<boolean>(false);
-  const [isLargeScreen, setIsLargeScreen] = useState<boolean>(false);
-  const [open, setOpen] = useState<boolean>(false);
+  const [openRFD, setOpenRFD] = useState<boolean>(false);
+  const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
+  const [value, setValue] = useState<string>('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [isChatHeaderHidden, setIsChatHeaderHidden] = useState(false);
+  const searchRef = useRef(null);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+
+  const handleButtonClick = () => {
+    setIsSearchOpen(true);
+    setIsChatHeaderHidden(true);
+  };
+
+  const handleSearchOutsideClick = (e: any) => {
+    if (!searchRef?.current?.contains(e.target)) {
+      setIsSearchOpen(false);
+      setIsChatHeaderHidden(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('mousedown', handleSearchOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleSearchOutsideClick);
+    };
+  }, []);
 
   useEffect(() => {
     // Generate 10 random user names
     const randomUsers: Users[] = Array.from({ length: 10 }, (_, index) => ({
-      id: index + 1,
+      id: `user_${index + 1}`,
       name: `User ${index + 1}`,
       picture:
         'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7c8vkaqoz27.png',
@@ -41,6 +71,43 @@ const Message = () => {
       setSelectedUser(randomUsers[0]);
     }
   }, []);
+
+  const onSearch = (event) => {
+    const query = event.query;
+    let filteredUsers = [];
+
+    if (!query.trim().length) {
+      filteredUsers = users;
+    } else {
+      filteredUsers = users.filter((user) => {
+        return user.username.toLowerCase().includes(query.toLowerCase());
+      });
+    }
+
+    setSuggestions(filteredUsers);
+  };
+
+  const itemTemplate = (suggestion: any) => (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '.5rem',
+        marginTop: '.5rem',
+      }}
+    >
+      <img alt={suggestion.name} src={suggestion.picture} width="32" />
+      <span className="flex flex-column ">
+        <text className="fw-bold">{suggestion.name}</text>
+        <small
+          className="ms-2"
+          style={{ fontSize: '.75rem', color: 'var(--text-color-secondary)' }}
+        >
+          @{suggestion.username}
+        </small>
+      </span>
+    </div>
+  );
 
   useEffect(() => {
     const handleResize = () => {
@@ -96,8 +163,14 @@ const Message = () => {
                           <li
                             key={user.id}
                             className={`list-group-item d-flex align-items-center ${
-                              user.id === selectedUser?.id ? 'active' : ''
+                              user.id === selectedUser?.id
+                                ? 'active selected-user'
+                                : ''
+                            } ${
+                              user.id === hoveredUser?.id ? 'selected-user' : ''
                             }`}
+                            onMouseEnter={() => setHoveredUser(user)}
+                            onMouseLeave={() => setHoveredUser(null)}
                             onClick={() => handleUserClick(user)}
                             style={{
                               cursor: 'pointer',
@@ -145,14 +218,37 @@ const Message = () => {
                             <h3 className="fs-5">{selectedUser?.name}</h3>
                             <p className="username">{selectedUser?.username}</p>
                           </div>
-                          <div className="d-flex">
-                            <img
-                              src={searchIcon.src}
-                              alt=""
-                              className="me-2"
-                              width={24}
-                              height={24}
-                            />
+                          <div className="d-flex align-items-center">
+                            <div className="search-container" ref={searchRef}>
+                              {!isSearchOpen ? (
+                                <button
+                                  className="input-group-buttons"
+                                  type="button"
+                                  onClick={handleButtonClick}
+                                >
+                                  <img
+                                    src={searchIcon.src}
+                                    alt=""
+                                    className=""
+                                    width={26}
+                                    height={26}
+                                    className="object-fit-contain me-1"
+                                  />
+                                </button>
+                              ) : (
+                                <form
+                                  className="d-flex align-items-center"
+                                  role="search"
+                                >
+                                  <input
+                                    className="form-control"
+                                    placeholder="Search your message here"
+                                    aria-label="Search"
+                                    type="search"
+                                  />
+                                </form>
+                              )}
+                            </div>
 
                             <button
                               className="input-group-buttons dropdown-toggle"
@@ -164,12 +260,13 @@ const Message = () => {
                               <img
                                 src={moreIcon.src}
                                 alt=""
-                                width={24}
-                                height={24}
+                                width={28}
+                                height={28}
+                                className="object-fit-contain"
                               />
                               <div className="shadow-sm">
                                 <ul
-                                  className="dropdown-menu"
+                                  className="dropdown-menu message-dropdown-menu"
                                   aria-labelledby="dropdownMenuButton1"
                                 >
                                   <li>
@@ -222,26 +319,31 @@ const Message = () => {
                         {/* Dummy messages end */}
                       </div>
                       {/* Type something section */}
+
                       <div>
                         <div className="input-group chat-box mb-3">
-                          <button
-                            className="input-group-buttons"
-                            onClick={() => setOpen(true)}
-                          >
+                          <button className="input-group-buttons">
                             <img
                               src={addIcon.src}
                               alt="add"
                               className="add-icon"
                             />
                           </button>
-                          <input
-                            type="text"
-                            className="form-control chat-textbox"
+
+                          <Mention
+                            className=" card flex justify-content-center form-control chat-textbox mention_class"
+                            value={value}
+                            onChange={(e) => setValue(e.target.value)}
                             placeholder="Write a message..."
+                            suggestions={suggestions} // Pass the suggestions array
+                            itemTemplate={itemTemplate} // Specify the template for suggestions
+                            onSearch={onSearch}
+                            field="username"
                           />
+
                           <button
                             className="mic-button"
-                            onClick={() => console.log('mic working!')}
+                            onClick={() => setOpenRFD(true)}
                           >
                             <img
                               className="micIcon"
@@ -250,8 +352,8 @@ const Message = () => {
                             />
                           </button>
                           <button
-                            className="input-group-buttons"
-                            onClick={() => console.log('send message')}
+                            className="input-group-buttons object-fit-contain"
+                            onClick={() => setOpenMessageOrder(true)}
                           >
                             <img
                               className="send-button"
@@ -329,173 +431,249 @@ const Message = () => {
                                   : 'card-body'
                               }
                             >
-                              {/* Chat header */}
-                              <div className="chat-header d-flex align-items-center">
-                                {/* Avatar */}
-                                <div className="avatar-container d-flex align-items-center">
-                                  {/* Avatar image */}
-                                  <button
-                                    className="input-group-buttons"
-                                    onClick={handleBackClick}
-                                  >
-                                    <img
-                                      src={backIcon.src}
-                                      alt="backBtn"
-                                      width={28}
-                                      height={28}
-                                    />
-                                  </button>
-                                  <img
-                                    className="avatar rounded-circle me-2"
-                                    src={selectedUser?.picture}
-                                    alt="userImage"
-                                  />
-                                  {/* Online status */}
-                                  {selectedUser?.status === 'online' && (
-                                    <div className="online header-online"></div>
-                                  )}
-                                </div>
-                                {/* User details and more options */}
-                                <div className="chat-usersection d-flex justify-content-between align-items-center flex-grow-1">
-                                  <div>
-                                    <h3 className="fs-5">
-                                      {selectedUser?.name}
-                                    </h3>
-                                    <p className="username">
-                                      {selectedUser?.username}
-                                    </p>
-                                  </div>
-                                  <div className="d-flex">
-                                    {/* Search icon */}
-                                    <img
-                                      src={searchIcon.src}
-                                      alt=""
-                                      className="me-2"
-                                      width={24}
-                                      height={24}
-                                    />
-                                    {/* More options dropdown */}
+                              {!isChatHeaderHidden && (
+                                <div className="chat-header d-flex align-items-center">
+                                  <div className="avatar-container d-flex align-items-center">
                                     <button
-                                      className="input-group-buttons dropdown-toggle"
-                                      type="button"
-                                      id="dropdownMenuButton1"
-                                      data-bs-toggle="dropdown"
-                                      aria-expanded="false"
+                                      className="input-group-buttons"
+                                      onClick={handleBackClick}
                                     >
                                       <img
-                                        src={moreIcon.src}
-                                        alt=""
-                                        width={24}
-                                        height={24}
+                                        src={backIcon.src}
+                                        alt="backBtn"
+                                        width={28}
+                                        height={28}
                                       />
-                                      {/* Dropdown menu */}
-                                      <div className="shadow-sm">
-                                <ul
-                                  className="dropdown-menu"
-                                  aria-labelledby="dropdownMenuButton1"
-                                >
-                                  <li>
-                                    <a className="dropdown-item" href="#">
-                                      <p className="user-option-text">
-                                        Block User
-                                      </p>
-                                    </a>
-                                  </li>
-                                  <li>
-                                    <a className="dropdown-item" href="#">
-                                      <p className="user-option-text">
-                                        Clear Chat
-                                      </p>
-                                    </a>
-                                  </li>
-                                  <li>
-                                    <a className="dropdown-item" href="#">
-                                      <p className="user-option-text">
-                                        Mute User
-                                      </p>
-                                    </a>
-                                  </li>
-                                  <li>
-                                    <a className="dropdown-item" href="#">
-                                      <p className="delete-text">Delete Chat</p>
-                                    </a>
-                                  </li>
-                                </ul>
-                              </div>
                                     </button>
+                                    <img
+                                      className="avatar rounded-circle me-2"
+                                      src={selectedUser?.picture}
+                                      alt="userImage"
+                                    />
+                                    {selectedUser?.status === 'online' && (
+                                      <div className="online header-online"></div>
+                                    )}
+                                  </div>
+                                  <div className="chat-usersection d-flex justify-content-between align-items-center flex-grow-1">
+                                    <div>
+                                      <h3 className="fs-5">
+                                        {selectedUser?.name}
+                                      </h3>
+                                      <p className="username">
+                                        {selectedUser?.username}
+                                      </p>
+                                    </div>
+                                    <div className="d-flex align-items-center">
+                                      <div
+                                        className="search-container"
+                                        ref={searchRef}
+                                      >
+                                        {!isSearchOpen ? (
+                                          <button
+                                            className="input-group-buttons"
+                                            type="button"
+                                            onClick={handleButtonClick}
+                                          >
+                                            <img
+                                              src={searchIcon.src}
+                                              alt=""
+                                              className="me-2"
+                                              width={26}
+                                              height={26}
+                                              className="object-fit-contain"
+                                            />
+                                          </button>
+                                        ) : (
+                                          <form
+                                            className="d-flex align-items-center"
+                                            role="search"
+                                          >
+                                            <input
+                                              className="form-control"
+                                              placeholder="Search message here"
+                                              aria-label="Search"
+                                              type="search"
+                                            />
+                                          </form>
+                                        )}
+                                      </div>
+                                      <button
+                                        className="input-group-buttons dropdown-toggle"
+                                        type="button"
+                                        id="dropdownMenuButton1"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                      >
+                                        <img
+                                          src={moreIcon.src}
+                                          alt=""
+                                          width={28}
+                                          height={28}
+                                          className="object-fit-contain"
+                                        />
+                                        <div className="shadow-sm">
+                                          <ul
+                                            className="dropdown-menu"
+                                            aria-labelledby="dropdownMenuButton1"
+                                          >
+                                            <li>
+                                              <a
+                                                className="dropdown-item mb-2"
+                                                href="#"
+                                              >
+                                                <p className="user-option-text">
+                                                  Block User
+                                                </p>
+                                              </a>
+                                            </li>
+                                            <li>
+                                              <a
+                                                className="dropdown-item  mb-2"
+                                                href="#"
+                                              >
+                                                <p className="user-option-text">
+                                                  Clear Chat
+                                                </p>
+                                              </a>
+                                            </li>
+                                            <li>
+                                              <a
+                                                className="dropdown-item  mb-2"
+                                                href="#"
+                                              >
+                                                <p className="user-option-text">
+                                                  Mute User
+                                                </p>
+                                              </a>
+                                            </li>
+                                            <li>
+                                              <a
+                                                className="dropdown-item "
+                                                href="#"
+                                              >
+                                                <p className="delete-text">
+                                                  Delete Chat
+                                                </p>
+                                              </a>
+                                            </li>
+                                          </ul>
+                                        </div>
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              <div className="search-container" ref={searchRef}>
+                                {isSearchOpen && (
+                                  <div className="chat-header d-flex align-items-center">
+                                    <div className="avatar-container d-flex align-items-center">
+                                      <button
+                                        className="input-group-buttons"
+                                        onClick={handleBackClick}
+                                      >
+                                        <img
+                                          src={backIcon.src}
+                                          alt="backBtn"
+                                          width={28}
+                                          height={28}
+                                        />
+                                      </button>
+                                      <form
+                                        className="d-flex align-items-center"
+                                        role="search"
+                                      >
+                                        <input
+                                          className="form-control .form-control__input"
+                                          placeholder="Search your message here"
+                                          aria-label="Search"
+                                          type="search"
+                                          autoFocus
+                                        />
+                                      </form>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Chat messages */}
+                                <div className="mobile-chat-container">
+                                  {/* Dummy messages */}
+                                  <small className="text-center d-block pt-3">
+                                    12:10 AM
+                                  </small>
+
+                                  <div className="chat-bubble me-2">
+                                    <p className="mb-0">
+                                      Congratulation for new car! 🥳🎉
+                                    </p>
+                                  </div>
+                                  <div className="chat-bubble me-2">
+                                    <p className="mb-0">What car is that?</p>
                                   </div>
                                 </div>
                               </div>
 
-                              {/* Chat messages */}
-                              <div className="mobile-chat-container">
-                                {/* Dummy messages */}
-                                <small className="text-center d-block pt-3">
-                                  12:10 AM
-                                </small>
+                              {/* Type something section */}
+                              <div className="input-group chat-box">
+                                <button
+                                  className="input-group-buttons"
+                                  onClick={() => console.log('add message')}
+                                >
+                                  <img
+                                    src={addIcon.src}
+                                    alt="add"
+                                    className="add-icon"
+                                  />
+                                </button>
 
-                                <div className="chat-bubble me-2">
-                                  <p className="mb-0">
-                                    Congratulation for new car! 🥳🎉
-                                  </p>
-                                </div>
-                                <div className="chat-bubble me-2">
-                                  <p className="mb-0">What car is that?</p>
-                                </div>
+                                <Mention
+                                  className=" card flex justify-content-center form-control chat-textbox mention_class"
+                                  value={value}
+                                  onChange={(e) => setValue(e.target.value)}
+                                  placeholder="Write a message..."
+                                  suggestions={suggestions} // Pass the suggestions array
+                                  itemTemplate={itemTemplate} // Specify the template for suggestions
+                                  onSearch={onSearch}
+                                  field="username"
+                                />
+
+                                <button
+                                  className="mic-button"
+                                  onClick={() => console.log('mic working!')}
+                                >
+                                  <img
+                                    className="micIcon"
+                                    src={micIcon.src}
+                                    alt="mic"
+                                  />
+                                </button>
+                                <button
+                                  className="input-group-buttons"
+                                  onClick={() => console.log('send message')}
+                                >
+                                  <img
+                                    className="send-button"
+                                    src={sendIcon.src}
+                                    alt="sendIcon"
+                                  />
+                                </button>
                               </div>
-                            </div>
-
-                            {/* Type something section */}
-                            {/* <div className="card-footer"> */}
-                            <div className="input-group chat-box">
-                              <button
-                                className="input-group-buttons"
-                                onClick={() => console.log('add message')}
-                              >
-                                <img
-                                  src={addIcon.src}
-                                  alt="add"
-                                  className="add-icon"
-                                />
-                              </button>
-                              <input
-                                type="text"
-                                className="form-control chat-textbox"
-                                placeholder="Write a message..."
-                              />
-                              <button
-                                className="mic-button"
-                                onClick={() => console.log('mic working!')}
-                              >
-                                <img
-                                  className="micIcon"
-                                  src={micIcon.src}
-                                  alt="mic"
-                                />
-                              </button>
-                              <button
-                                className="input-group-buttons"
-                                onClick={() => console.log('send message')}
-                              >
-                                <img
-                                  className="send-button"
-                                  src={sendIcon.src}
-                                  alt="sendIcon"
-                                />
-                              </button>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    // </div>
                   )}
                 </div>
               )}
             </div>
           </div>
         </div>
-        {open && <Filters onClose={() => setOpen(false)} />}
+
+        {openRFD && <RFDMessageModal onClose={() => setOpenRFD(false)} />}
+        {openMessageOrder && (
+          <OrderMessageModal onClose={() => setOpenMessageOrder(false)} />
+        )}
       </div>
     </div>
   );

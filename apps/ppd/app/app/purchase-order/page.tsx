@@ -1,6 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import PurchaseOrderControl from '.';
+import PurchaseOrderControl from './index';
 
 
 export const metadata: Metadata = {

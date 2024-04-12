@@ -7,6 +7,9 @@ import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
+// import datePicker from '../../../assets/datePicker.png';
+import datePickerImage from '../../../../assets/datepicker.png';
+import dropdown from '../../../../assets/dropdown.png';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
@@ -82,15 +85,17 @@ const ChangeRequestControl = (props: any) => {
           quantity: '',
           quantity_type: '',
           payment_terms: '',
+          payment_method: '',
           advancePayment: '',
           pickup_date: '',
           delivery_date: '',
-          start_date:'',
-          unit_price:'',
-          packaging_processing_charges:'',
-          distribution_charges:'',
-          pickup_address:'',
-          delivery_address:'',
+          start_date: '',
+          processing_start_date: '',
+          unit_price: '',
+          packaging_processing_charges: '',
+          distribution_charges: '',
+          pickup_address: '',
+          delivery_address: '',
         }}
         enableReinitialize
         validationSchema={changeRequestValidation}
@@ -162,9 +167,11 @@ const ChangeRequestControl = (props: any) => {
                         onChange={handleChange}
                         value={values.hsn_code}
                       />
-                      {errors.hsn_code && touched.hsn_code && errors.hsn_code && (
-                        <p className="text-danger">{errors?.hsn_code}</p>
-                      )}
+                      {errors.hsn_code &&
+                        touched.hsn_code &&
+                        errors.hsn_code && (
+                          <p className="text-danger">{errors?.hsn_code}</p>
+                        )}
                     </div>
                     <div className="row">
                       <div className="col-8">
@@ -189,17 +196,24 @@ const ChangeRequestControl = (props: any) => {
                       </div>
                       <div className="col-4 m-auto">
                         <div className="mt-3">
-                          <select
-                            className="form-control"
-                            name="quantity_type"
-                            onChange={handleChange}
-                            value={values.quantity_type}
-                            required
-                          >
-                            <option value="">Boxes</option>
-                            <option value="V1">1</option>
-                            <option value="V2">2</option>
-                          </select>
+                          <div className="custom-select-dropdown">
+                            <select
+                              className="form-control"
+                              name="quantity_type"
+                              onChange={handleChange}
+                              value={values.quantity_type}
+                              required
+                            >
+                              <option value="">Boxes</option>
+                              <option value="V1">1</option>
+                              <option value="V2">2</option>
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
                           {errors.quantity_type &&
                             touched.quantity_type &&
                             errors.quantity_type && (
@@ -214,17 +228,24 @@ const ChangeRequestControl = (props: any) => {
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">Payment Terms</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="payment_terms"
-                        onChange={handleChange}
-                        value={values.payment_terms}
-                        required
-                      >
-                        <option value="">Payment in Installment</option>
-                        <option value="V1">1</option>
-                        <option value="V2">2</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="payment_terms"
+                          onChange={handleChange}
+                          value={values.payment_terms}
+                          required
+                        >
+                          <option value="">Payment in Installment</option>
+                          <option value="V1">1</option>
+                          <option value="V2">2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
                       {errors.payment_terms &&
                         touched.payment_terms &&
                         errors.payment_terms && (
@@ -253,6 +274,37 @@ const ChangeRequestControl = (props: any) => {
                           </p>
                         )}
                     </div>
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">
+                          Payment Method
+                        </span>
+                      </label>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="payment_method"
+                          onChange={handleChange}
+                          value={values.payment_terms}
+                          required
+                        >
+                          <option value="">Online</option>
+                          <option value="V1">1</option>
+                          <option value="V2">2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
+                      {errors.payment_method &&
+                        touched.payment_terms &&
+                        errors.payment_terms && (
+                          <p className="text-danger">{errors?.payment_terms}</p>
+                        )}
+                    </div>
                     <div className="mb-3 add-vehicle">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">Pickup Date</span>
@@ -263,35 +315,7 @@ const ChangeRequestControl = (props: any) => {
                           maxDate={moment().toDate()}
                           name="pickup_date"
                           icon={
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="1em"
-                              height="1em"
-                              viewBox="0 0 48 48"
-                            >
-                              <mask id="ipSApplication0">
-                                <g
-                                  fill="none"
-                                  stroke="#fff"
-                                  strokeLinejoin="round"
-                                  strokeWidth="4"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    d="M40.04 22v20h-32V22"
-                                  ></path>
-                                  <path
-                                    fill="#fff"
-                                    d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
-                                  ></path>
-                                </g>
-                              </mask>
-                              <path
-                                fill="currentColor"
-                                d="M0 0h48v48H0z"
-                                mask="url(#ipSApplication0)"
-                              ></path>
-                            </svg>
+                            <img src={datePickerImage.src} alt="datePciker" />
                           }
                           // selected={startDate}
                           value={
@@ -316,92 +340,9 @@ const ChangeRequestControl = (props: any) => {
                         <DatePicker
                           showIcon
                           maxDate={moment().toDate()}
-                          name="delivery_date"
-                          icon={
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="1em"
-                              height="1em"
-                              viewBox="0 0 48 48"
-                            >
-                              <mask id="ipSApplication0">
-                                <g
-                                  fill="none"
-                                  stroke="#fff"
-                                  strokeLinejoin="round"
-                                  strokeWidth="4"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    d="M40.04 22v20h-32V22"
-                                  ></path>
-                                  <path
-                                    fill="#fff"
-                                    d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
-                                  ></path>
-                                </g>
-                              </mask>
-                              <path
-                                fill="currentColor"
-                                d="M0 0h48v48H0z"
-                                mask="url(#ipSApplication0)"
-                              ></path>
-                            </svg>
-                          }
-                          // selected={startDate}
-                          value={
-                            values.delivery_date
-                              ? moment(values.delivery_date).format('l')
-                              : ''
-                          }
-                          onChange={(e: any) => setFieldValue('delivery_date', e)}
-                        />
-                      </div>
-                      {errors.delivery_date &&
-                        touched.delivery_date &&
-                        errors.delivery_date && (
-                          <p className="text-danger">{errors?.delivery_date}</p>
-                        )}
-                    </div>
-                    <div className="mb-3 add-vehicle">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Delivery Date</span>
-                      </label>
-                      <div>
-                        <DatePicker
-                          showIcon
-                          maxDate={moment().toDate()}
                           name="start_date"
                           icon={
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="1em"
-                              height="1em"
-                              viewBox="0 0 48 48"
-                            >
-                              <mask id="ipSApplication0">
-                                <g
-                                  fill="none"
-                                  stroke="#fff"
-                                  strokeLinejoin="round"
-                                  strokeWidth="4"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    d="M40.04 22v20h-32V22"
-                                  ></path>
-                                  <path
-                                    fill="#fff"
-                                    d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
-                                  ></path>
-                                </g>
-                              </mask>
-                              <path
-                                fill="currentColor"
-                                d="M0 0h48v48H0z"
-                                mask="url(#ipSApplication0)"
-                              ></path>
-                            </svg>
+                            <img src={datePickerImage.src} alt="datePciker" />
                           }
                           // selected={startDate}
                           value={
@@ -418,11 +359,42 @@ const ChangeRequestControl = (props: any) => {
                           <p className="text-danger">{errors?.start_date}</p>
                         )}
                     </div>
-                    <div className="mb-3">
+                    <div className="mb-3 add-vehicle">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">
-                          Unit Price($)
+                          Processing Start Date
                         </span>
+                      </label>
+                      <div>
+                        <DatePicker
+                          showIcon
+                          maxDate={moment().toDate()}
+                          name="processing_start_date"
+                          icon={
+                            <img src={datePickerImage.src} alt="datePciker" />
+                          }
+                          // selected={startDate}
+                          value={
+                            values.processing_start_date
+                              ? moment(values.processing_start_date).format('l')
+                              : ''
+                          }
+                          onChange={(e: any) =>
+                            setFieldValue('processing_start_date', e)
+                          }
+                        />
+                      </div>
+                      {errors.processing_start_date &&
+                        touched.processing_start_date &&
+                        errors.processing_start_date && (
+                          <p className="text-danger">
+                            {errors?.processing_start_date}
+                          </p>
+                        )}
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Unit Price($)</span>
                       </label>
                       <input
                         type="text"
@@ -435,9 +407,7 @@ const ChangeRequestControl = (props: any) => {
                       {errors.unit_price &&
                         touched.unit_price &&
                         errors.unit_price && (
-                          <p className="text-danger">
-                            {errors?.unit_price}
-                          </p>
+                          <p className="text-danger">{errors?.unit_price}</p>
                         )}
                     </div>
                     <div className="mb-3">
@@ -465,7 +435,7 @@ const ChangeRequestControl = (props: any) => {
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">
-                         Distribution Charges($)
+                          Distribution Charges($)
                         </span>
                       </label>
                       <input

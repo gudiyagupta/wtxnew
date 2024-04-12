@@ -10,28 +10,30 @@ import OtpPage from '../../../components/modal/otp';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
 import toast from 'react-hot-toast';
-import { auth, provider, appleProvider} from '../../../firebase';
+import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import ReactSliderVerify from 'react-slider-verify';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
+import dropdown from '../../../assets/dropdown.png';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER);
   const [sendOtp] = useMutation(SEND_OTP);
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
   const ref = useRef({} as any);
   const [verifiedEmail, setVerifiedEmail] = useState('');
   const [showVerification, setShowVerification] = useState(false);
+  const [termsToggler, setTermsToggler] = useState(false);
   const [show, setShow] = useState({
     old: false,
     new: false,
   });
-  const [accessToken, setAccessToken] = useState("")
-  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+  const [accessToken, setAccessToken] = useState('');
+  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
-      token: accessToken
+      token: accessToken,
     },
   });
   const [initialValues, setInitialValues] = useState({
@@ -47,44 +49,40 @@ export default function RegisterControl() {
     website_url: '',
   });
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = localStorage.getItem('accessToken');
     return loggedIn;
-  }
+  };
 
-  const verifySignInWithSocials = async() => {
-    try{
-      if (!data?.verifySocialLogin?.success){
-          toast.error(data?.verifySocialLogin?.message);
+  const verifySignInWithSocials = async () => {
+    try {
+      if (!data?.verifySocialLogin?.success) {
+        toast.error(data?.verifySocialLogin?.message);
+      } else {
+        toast.success('Logged in Successfully');
+        localStorage.setItem('accessToken', accessToken);
+        localStorage.setItem('idToken', accessToken);
+        localStorage.setItem('refreshToken', accessToken);
+        if (data?.verifySocialLogin?.onboardedStatus === 'false')
+          window.location.href = '/onboarding';
+        else window.location.href = '/app/dashboard';
       }
-        else {
-          toast.success("Logged in Successfully");
-          localStorage.setItem("accessToken", accessToken )
-          localStorage.setItem("idToken", accessToken)
-          localStorage.setItem("refreshToken", accessToken)
-          if(data?.verifySocialLogin?.onboardedStatus === "false")
-            window.location.href = '/onboarding';
-          else
-            window.location.href = '/app/dashboard';
-        }
-      setAccessToken("")
-    }catch(err){
-      console.log("err", err);
-  
+      setAccessToken('');
+    } catch (err) {
+      console.log('err', err);
     }
-  }
-  
-  useEffect(() => {
-    if(data?.verifySocialLogin?.success && accessToken.length){
-      verifySignInWithSocials()
-    }
-  }, [data])
-  
+  };
 
   useEffect(() => {
-    if(validateAuth()){
-      router.push("/app/dashboard")
+    if (data?.verifySocialLogin?.success && accessToken.length) {
+      verifySignInWithSocials();
     }
-  }, [])
+  }, [data]);
+
+  useEffect(() => {
+    if (validateAuth()) {
+      router.push('/app/dashboard');
+    }
+  }, []);
   const backToSignup = () => {
     setShowVerification(false);
   };
@@ -99,27 +97,33 @@ export default function RegisterControl() {
     router.push('/login');
   };
 
-  const showOtpModal = async(values:any) => {
+  const showOtpModal = async (values: any) => {
     const { data } = await sendOtp({
       variables: {
         input: {
-          email: values.email
+          email: values.email,
         },
       },
     });
-    if (!data?.resendOtp?.success)
-        toast.error(data?.resendOtp?.message);
-      else {
-        //
-      }
-      setLoading(false);
-  }
+    if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
+    else {
+      //
+    }
+    setLoading(false);
+  };
 
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
-      const { name, email, password, country, mobileNumber, business_name, website_url } =
-        values;
+      const {
+        name,
+        email,
+        password,
+        country,
+        mobileNumber,
+        business_name,
+        website_url,
+      } = values;
       const body = {
         fullName: name,
         phoneNo: mobileNumber,
@@ -127,7 +131,7 @@ export default function RegisterControl() {
         email,
         password,
         country,
-        companywebsite: website_url
+        companywebsite: website_url,
       };
       const { data } = await signupUser({
         variables: {
@@ -135,14 +139,13 @@ export default function RegisterControl() {
         },
       });
 
-      if (!data?.ppdSignup?.success){
+      if (!data?.ppdSignup?.success) {
         toast.error(data?.ppdSignup?.message);
         setLoading(false);
-      }
-      else {
+      } else {
         // toast.success(data?.ppdSignup?.message);
         // showOtpModal(values)
-        toast.success("Otp sent succesfully!");
+        toast.success('Otp sent succesfully!');
         setLoading(false);
         setShowVerification(true);
         setInitialValues(values);
@@ -197,21 +200,29 @@ export default function RegisterControl() {
                       <span className="form-label-custom">Country</span>
                       <span className="form-label-required">*</span>
                     </label>
-                    <select
-                      className="form-control"
-                      name="country"
-                      onChange={handleChange}
-                      // onBlur={handleBlur}
-                      value={values.country}
-                      required
-                    >
-                      <option value="">Select</option>
-                      {countriesList?.map((country) => (
-                        <option key={country.code} value={country.code}>
-                          {country.name}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="custom-select-dropdown">
+                      <select
+                        className="form-control"
+                        name="country"
+                        onChange={handleChange}
+                        // onBlur={handleBlur}
+                        value={values.country}
+                        required
+                      >
+                        <option value="">Select</option>
+                        {countriesList?.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {country.name}
+                          </option>
+                        ))}
+                      </select>
+                      <img
+                        src={dropdown.src}
+                        className="dropdown-icon"
+                        alt="dropdown"
+                      />
+                    </div>
+
                     {errors.country && touched.country && errors.country && (
                       <p className="text-danger">{errors?.country}</p>
                     )}
@@ -317,9 +328,7 @@ export default function RegisterControl() {
 
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">
-                        Business Name
-                      </span>
+                      <span className="form-label-custom">Business Name</span>
                       <span className="form-label-required">*</span>
                     </label>
                     <input
@@ -360,11 +369,11 @@ export default function RegisterControl() {
                   </div>
 
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                    <div className='w-100'>
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Phone Number</span>
-                      <span className="form-label-required">*</span>
-                    </label>
+                    <div className="w-100">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Phone Number</span>
+                        <span className="form-label-required">*</span>
+                      </label>
                       <PhoneInput
                         name="mobileNumber"
                         defaultCountry="US"
@@ -374,9 +383,9 @@ export default function RegisterControl() {
                       />
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
-                        errors.mobileNumber &&
+                        errors.mobileNumber && (
                           <p className="text-danger">{errors?.mobileNumber}</p>
-                        }
+                        )}
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
@@ -385,9 +394,7 @@ export default function RegisterControl() {
 
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">
-                        Website URL
-                      </span>
+                      <span className="form-label-custom">Website URL</span>
                     </label>
                     <input
                       type="text"
@@ -405,7 +412,7 @@ export default function RegisterControl() {
                         <p className="text-danger">{errors?.website_url}</p>
                       )}
                   </div>
-                  {values.email && !(values.isMobileVerified) && (
+                  {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
                       {/* <ReactSliderVerify
                         ref={ref}
@@ -420,46 +427,59 @@ export default function RegisterControl() {
                       /> */}
                     </div>
                   )}
-                  <div className="form-check custom-check">
+
+                  <div className="form-check custom-check w-auto">
                     <input
                       className="form-check-input"
                       type="checkbox"
-                      id="flexCheckDefault"
+                      id="tc"
                       name="tc"
                       checked={values.tc}
-                      onChange={handleChange}
+                      onChange={(e) => {
+                        console.log(e,'handleChange called');
+                        handleChange(e);
+                      }}
                       // onBlur={handleBlur}
                     />
-                    <label
-                      className="form-check-label"
-                      htmlFor="flexCheckDefault"
-                    >
-                      <p className="checkbox-label1">
-                        {' '}
-                        I agree to{' '}
-                        <a href="#" className="checkbox-label">
-                          Terms & Services{' '}
-                        </a>
-                        and{' '}
-                        <a href="#" className="checkbox-label">
-                          Privacy Policy{' '}
-                        </a>{' '}
-                      </p>
+                    <label className="form-check-label  ps-3" htmlFor="tc">
+                      <div className="row">
+                        <p className="checkbox-label1 m-0">
+                          {' '}
+                          I agree to{' '}
+                          <a href="#" className="checkbox-label">
+                            Terms & Services{' '}
+                          </a>
+                          and{' '}
+                          <a href="#" className="checkbox-label">
+                            Privacy Policy{' '}
+                          </a>{' '}
+                        </p>
+                      </div>
                     </label>
                   </div>
-                  {(errors.tc && touched.tc && errors.tc) && (
-                      <p className="text-danger">Please agree to the above terms and conditions</p>
-                    )}
+                  {errors.tc && touched.tc && errors.tc && (
+                    <p className="text-danger">
+                      Please agree to the above terms and conditions
+                    </p>
+                  )}
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
                       disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                      {!loading ? 'Register' : <>
-                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
-                      <span className="sr-only">     Loading...</span>
-                      </> }
+                      {!loading ? (
+                        'Register'
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                   </div>
                   <div className="d-flex align-items-center justify-content-center">
@@ -470,17 +490,17 @@ export default function RegisterControl() {
                       // disabled={loading}
                       className="btn-custom1 mb-lg-10 mt-4"
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, provider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
-                          }).catch(err => console.log("err", err))
-                        }
-                        catch(err){
-                          console.log("err", err);
+                          signInWithPopup(auth, provider)
+                            .then((data: any) => {
+                              setAccessToken(data.user.accessToken);
+                              // console.log("data from firebase", data);
+                              // verifySignInWithSocials(data);
+                            })
+                            .catch((err) => console.log('err', err));
+                        } catch (err) {
+                          console.log('err', err);
                         }
                       }}
                     >
@@ -493,16 +513,17 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, appleProvider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                          }).catch(error => {
-                            console.log(error.message);
-                          });
-                        }
-                        catch(err){
-                          console.log("err", err);
+                          signInWithPopup(auth, appleProvider)
+                            .then((data: any) => {
+                              setAccessToken(data.user.accessToken);
+                            })
+                            .catch((error) => {
+                              console.log(error.message);
+                            });
+                        } catch (err) {
+                          console.log('err', err);
                         }
                       }}
                       className="btn-custom1 mb-10 mt-4"

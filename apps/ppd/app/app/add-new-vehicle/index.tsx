@@ -6,7 +6,9 @@ import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import DatePicker from 'react-datepicker';
-import moment from "moment"
+import moment from 'moment';
+import dropdown from '../../../assets/dropdown.png'
+import datepickerImage from '../../../assets/datepicker.png';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
@@ -23,7 +25,7 @@ const AddNewVehicle = (props: any) => {
     setFieldValue: any,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -92,7 +94,7 @@ const AddNewVehicle = (props: any) => {
         validationSchema={addVehicleValidation}
         onSubmit={(values) => {
           console.log('values', values);
-          toast.success("Vehicle Added successfully!")
+          toast.success('Vehicle Added successfully!');
         }}
       >
         {({
@@ -116,17 +118,25 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-custom">Vehicle Type</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="type"
-                        onChange={handleChange}
-                        value={values.type}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">Vehicle1</option>
-                        <option value="V2">Vehicle2</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="type"
+                          onChange={handleChange}
+                          value={values.type}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">Vehicle1</option>
+                          <option value="V2">Vehicle2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.type && touched.type && errors.type && (
                         <p className="text-danger">{errors?.type}</p>
                       )}
@@ -136,17 +146,24 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-custom">Vehicle Maker</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="maker"
-                        onChange={handleChange}
-                        value={values.maker}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">Vehicle1</option>
-                        <option value="V2">Vehicle2</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="maker"
+                          onChange={handleChange}
+                          value={values.maker}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">Vehicle1</option>
+                          <option value="V2">Vehicle2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
                       {errors.maker && touched.maker && errors.maker && (
                         <p className="text-danger">{errors?.maker}</p>
                       )}
@@ -156,17 +173,24 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-custom">Vehicle Model</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="model"
-                        onChange={handleChange}
-                        value={values.model}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">Vehicle1</option>
-                        <option value="V2">Vehicle2</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="model"
+                          onChange={handleChange}
+                          value={values.model}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">Vehicle1</option>
+                          <option value="V2">Vehicle2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
                       {errors.model && touched.model && errors.model && (
                         <p className="text-danger">{errors?.model}</p>
                       )}
@@ -195,17 +219,24 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-custom">Fuel Type</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="fuel_type"
-                        onChange={handleChange}
-                        value={values.fuel_type}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">Vehicle1</option>
-                        <option value="V2">Vehicle2</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="fuel_type"
+                          onChange={handleChange}
+                          value={values.fuel_type}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">Vehicle1</option>
+                          <option value="V2">Vehicle2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
                       {errors.fuel_type &&
                         touched.fuel_type &&
                         errors.fuel_type && (
@@ -214,48 +245,25 @@ const AddNewVehicle = (props: any) => {
                     </div>
                     <div className="mb-3 add-vehicle">
                       <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Registration Date</span>
+                        <span className="form-label-custom">
+                          Registration Date
+                        </span>
                         <span className="form-label-required">*</span>
                       </label>
                       <div>
                         <DatePicker
                           showIcon
                           maxDate={moment().toDate()}
-                          name='reg_date'
+                          name="reg_date"
                           icon={
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="1em"
-                              height="1em"
-                              viewBox="0 0 48 48"
-                            >
-                              <mask id="ipSApplication0">
-                                <g
-                                  fill="none"
-                                  stroke="#fff"
-                                  strokeLinejoin="round"
-                                  strokeWidth="4"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    d="M40.04 22v20h-32V22"
-                                  ></path>
-                                  <path
-                                    fill="#fff"
-                                    d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
-                                  ></path>
-                                </g>
-                              </mask>
-                              <path
-                                fill="currentColor"
-                                d="M0 0h48v48H0z"
-                                mask="url(#ipSApplication0)"
-                              ></path>
-                            </svg>
+                            <img src={datepickerImage.src} alt='datepicker' />
                           }
-                          // selected={startDate}
-                          value={values.reg_date ? moment(values.reg_date).format('l') : ''}
-                          onChange={(e:any) => setFieldValue("reg_date", e)}
+                          value={
+                            values.reg_date
+                              ? moment(values.reg_date).format('l')
+                              : ''
+                          }
+                          onChange={(e: any) => setFieldValue('reg_date', e)}
                         />
                       </div>
                       {errors.reg_date &&
@@ -269,17 +277,25 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-custom">Capacity</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="capacity"
-                        onChange={handleChange}
-                        value={values.capacity}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">Vehicle1</option>
-                        <option value="V2">Vehicle2</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="capacity"
+                          onChange={handleChange}
+                          value={values.capacity}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">Vehicle1</option>
+                          <option value="V2">Vehicle2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.capacity &&
                         touched.capacity &&
                         errors.capacity && (
@@ -290,17 +306,25 @@ const AddNewVehicle = (props: any) => {
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">Rate/KM</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="rate"
-                        onChange={handleChange}
-                        value={values.rate}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">Vehicle1</option>
-                        <option value="V2">Vehicle2</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="rate"
+                          onChange={handleChange}
+                          value={values.rate}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">Vehicle1</option>
+                          <option value="V2">Vehicle2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.rate && touched.rate && errors.rate && (
                         <p className="text-danger">{errors?.rate}</p>
                       )}
@@ -328,33 +352,31 @@ const AddNewVehicle = (props: any) => {
                             )
                           }
                         />
-                        {values?.documents?.length < 3 && (
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{
-                              height: 60,
-                              width: 60,
-                              borderRadius: '50%',
-                              boxShadow: '0px 4px 4px 0px #00000012',
-                              border: '1px solid #00000012',
-                              cursor: 'pointer',
-                            }}
-                            className="bg-white d-flex justify-content-center align-items-center"
-                          >
-                            <strong>
-                              <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                            </strong>
-                          </label>
-                        )}
-                        {values?.documents?.length < 3 && (
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{ cursor: 'pointer' }}
-                            className="bg-white d-block w-100"
-                          >
-                            <p className="upload-text">Upload</p>
-                          </label>
-                        )}
+
+                        <label
+                          htmlFor={'idx_reg'}
+                          style={{
+                            height: 60,
+                            width: 60,
+                            borderRadius: '50%',
+                            boxShadow: '0px 4px 4px 0px #00000012',
+                            border: '1px solid #00000012',
+                            cursor: 'pointer',
+                          }}
+                          className="bg-white d-flex justify-content-center align-items-center"
+                        >
+                          <strong>
+                            <i className="fs-5 pe-1 bi bi-upload" />{' '}
+                          </strong>
+                        </label>
+
+                        <label
+                          htmlFor={'idx_reg'}
+                          style={{ cursor: 'pointer' }}
+                          className="bg-white d-block w-100"
+                        >
+                          <p className="upload-text">Upload</p>
+                        </label>
                         {values?.documents?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">
                             {media?.type === 'image' ? (
@@ -444,6 +466,7 @@ const AddNewVehicle = (props: any) => {
                             )
                           }
                         />
+
                         <label
                           htmlFor={'idx_image'}
                           style={{
@@ -460,6 +483,7 @@ const AddNewVehicle = (props: any) => {
                             <i className="fs-5 pe-1 bi bi-upload" />{' '}
                           </strong>
                         </label>
+
                         <label
                           htmlFor={'idx_image'}
                           style={{ cursor: 'pointer' }}
@@ -467,6 +491,7 @@ const AddNewVehicle = (props: any) => {
                         >
                           <p className="upload-text">Upload</p>
                         </label>
+
                         {values?.images?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">
                             {media?.type === 'image' ? (
