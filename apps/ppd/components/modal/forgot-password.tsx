@@ -24,7 +24,7 @@ const ForgotPassword = (props: any) => {
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
-              style={{ right: '20px', top: '10px' }}
+              style={{ right: '10px', top: '8px' }}
             >
               <img
                 src={CloseIcon.src}
@@ -149,7 +149,7 @@ const ForgotPassword = (props: any) => {
                       <div>
                         <label className="form-label-custom mt-2" htmlFor="email">
                           <span className="form-label-custom">
-                            Confirm Password
+                            Confirm New Password
                           </span>
                         </label>
                         <div className="input-group flex-nowrap">

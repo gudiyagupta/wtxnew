@@ -1,9 +1,17 @@
-import React from 'react';
+'use client';
+import React, { useState } from 'react';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
+import datePickerImage from '../../assets/datepicker.png';
+import moment from 'moment';
+
+import 'react-datepicker/dist/react-datepicker.css';
+import DatePicker from 'react-datepicker';
 
 const Filters = (props: any) => {
+  const [paymentMode, setPaymentMode] = useState('Custom');
+  const [paymentMethod, setPaymentMethod] = useState('Offline');
   return (
     <div>
       <div
@@ -18,7 +26,7 @@ const Filters = (props: any) => {
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
-              style={{ right: '20px', top: '10px' }}
+              style={{ right: '10px', top: '10px' }}
             >
               <img
                 src={CloseIcon.src}
@@ -52,15 +60,12 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Debit/Credit Card"
+                            checked={paymentMethod === 'Debit/Credit Card'}
+                            onChange={() =>
+                              setPaymentMethod('Debit/Credit Card')
+                            }
                           />
                           <label
                             className="form-check-label-1"
@@ -73,15 +78,10 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Net Banking"
+                            checked={paymentMethod === 'Net Banking'}
+                            onChange={() => setPaymentMethod('Net Banking')}
                           />
                           <label
                             className="form-check-label-1"
@@ -94,15 +94,10 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Wallets"
+                            checked={paymentMethod === 'Wallets'}
+                            onChange={() => setPaymentMethod('Wallets')}
                           />
                           <label
                             className="form-check-label-1"
@@ -115,15 +110,10 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
-                            checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            name="payment_method"
+                            value="Offline"
+                            checked={paymentMethod === 'Offline'}
+                            onChange={() => setPaymentMethod('Offline')}
                           />
                           <label
                             className="form-check-label-1"
@@ -142,15 +132,11 @@ const Filters = (props: any) => {
                         <input
                           className="form-check-input"
                           type="radio"
-                          name="representative_yes"
-                          checked
+                          name="payment_mode"
+                          checked={paymentMode === 'This Week'}
                           id="inlineRadio1"
-                          value="Yes"
-                          // onChange={(e) => {
-                          //   setFieldValue('representative_yes', 'True');
-                          //   setFieldValue('representative_no', 'False');
-                          //   setPersonal(true);
-                          // }}
+                          value="This Week"
+                          onChange={() => setPaymentMode('This Week')}
                         />
                         <label
                           className="form-check-label-1"
@@ -164,15 +150,11 @@ const Filters = (props: any) => {
                         <input
                           className="form-check-input"
                           type="radio"
-                          name="representative_yes"
-                          checked
+                          name="payment_mode"
+                          checked={paymentMode === 'Next Week'}
                           id="inlineRadio1"
-                          value="Yes"
-                          // onChange={(e) => {
-                          //   setFieldValue('representative_yes', 'True');
-                          //   setFieldValue('representative_no', 'False');
-                          //   setPersonal(true);
-                          // }}
+                          value="Next Week"
+                          onChange={() => setPaymentMode('Next Week')}
                         />
                         <label
                           className="form-check-label-1"
@@ -186,15 +168,11 @@ const Filters = (props: any) => {
                         <input
                           className="form-check-input"
                           type="radio"
-                          name="representative_yes"
-                          checked
+                          name="payment_mode"
+                          checked={paymentMode === 'This Month'}
                           id="inlineRadio1"
-                          value="Yes"
-                          // onChange={(e) => {
-                          //   setFieldValue('representative_yes', 'True');
-                          //   setFieldValue('representative_no', 'False');
-                          //   setPersonal(true);
-                          // }}
+                          value="This Month"
+                          onChange={() => setPaymentMode('This Month')}
                         />
                         <label
                           className="form-check-label-1"
@@ -208,18 +186,14 @@ const Filters = (props: any) => {
                         <input
                           className="form-check-input"
                           type="radio"
-                          name="representative_yes"
-                          checked
+                          checked={paymentMode === 'Custom'}
                           id="inlineRadio1"
-                          value="Yes"
-                          // onChange={(e) => {
-                          //   setFieldValue('representative_yes', 'True');
-                          //   setFieldValue('representative_no', 'False');
-                          //   setPersonal(true);
-                          // }}
+                          value="Custom"
+                          name='payment_mode'
+                          onChange={() => setPaymentMode('Custom')}
                         />
                         <label
-                          className="form-check-label-1"
+                          className="form-check-label-1 fw-bold"
                           htmlFor="inlineRadio1"
                           style={{ marginTop: '2px' }}
                         >
@@ -229,26 +203,28 @@ const Filters = (props: any) => {
                     </div>
                     <div className="container">
                       <div className="row" style={{ padding: '0 !important' }}>
-                        <div className="col-md-6 col-lg-6 p-0">
-                          <input
-                            type="text"
-                            id="applicant_email_address"
-                            className="form-control custom-input"
-                            name="applicant_email_address"
-                            placeholder="Min"
-                            // onChange={handleChange}
-                            // value={values.applicant_email_address}
+                        <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                          <DatePicker
+                            showIcon
+                            placeholderText='Min'
+                            maxDate={moment().toDate()}
+                            onChange={(e)=> console.log(e)}
+                            name="pickup_date"
+                            icon={
+                              <img src={datePickerImage.src} alt="datePciker" />
+                            }
                           />
                         </div>
-                        <div className="col-md-6 col-lg-6 p-0 p-md-1 pt-1 pt-lg-0 pt-md-0">
-                          <input
-                            type="text"
-                            placeholder="Max"
-                            id="applicant_email_address"
-                            className="form-control custom-input w-100"
-                            name="applicant_email_address"
-                            // onChange={handleChange}
-                            // value={values.applicant_email_address}
+                        <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                          <DatePicker
+                            showIcon
+                            onChange={(e)=> console.log(e)}
+                            placeholderText='Max'
+                            maxDate={moment().toDate()}
+                            name="pickup_date"
+                            icon={
+                              <img src={datePickerImage.src} alt="datePciker" />
+                            }
                           />
                         </div>
                       </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
+import dropdown from '../../../assets/dropdown.png';
 
 const EditAdditionalBusinessInfo = (props: any) => {
   const {
@@ -29,7 +30,7 @@ const EditAdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     idx: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         // setIsLoading(true);
@@ -98,7 +99,7 @@ const EditAdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -230,11 +231,11 @@ const EditAdditionalBusinessInfo = (props: any) => {
           onChange={handleChange}
           value={values.business_email}
         />
-         {errors.business_email &&
+        {errors.business_email &&
           touched.business_email &&
           errors.business_email && (
             <p className="text-danger">{errors?.business_email}</p>
-          )} 
+          )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -311,35 +312,43 @@ const EditAdditionalBusinessInfo = (props: any) => {
                 ></i>
               )}
             </label>
-            <select
-              className="form-control"
-              name="additional_certificate"
-              // onChange={(e: any) => {
-              //   const updatedDetails = additionalDetails.map(
-              //     (d: any, i: any) => {
-              //       if (i === mainIndex) {
-              //         return {
-              //           ...d,
-              //           additional_certificate: e.target.value,
-              //         };
-              //       } else return d;
-              //     }
-              //   );
-              //   setAdditionalDetails(updatedDetails);
-              // }}
-              // onBlur={handleBlur}
-              value={item.additional_certificate}
-            >
-              <option value="" disabled>
-                Select
-              </option>
-              {certificateNames?.map((cert) => (
-                <option key={cert} value={cert}>
-                  {cert}
+            <div className="custom-select-dropdown">
+              <select
+                className="form-control"
+                name="additional_certificate"
+                // onChange={(e: any) => {
+                //   const updatedDetails = additionalDetails.map(
+                //     (d: any, i: any) => {
+                //       if (i === mainIndex) {
+                //         return {
+                //           ...d,
+                //           additional_certificate: e.target.value,
+                //         };
+                //       } else return d;
+                //     }
+                //   );
+                //   setAdditionalDetails(updatedDetails);
+                // }}
+                // onBlur={handleBlur}
+                value={item.additional_certificate}
+              >
+                <option value="" disabled>
+                  Select
                 </option>
-              ))}
-            </select>
-            <div className='mt-1'>
+                {certificateNames?.map((cert) => (
+                  <option key={cert} value={cert}>
+                    {cert}
+                  </option>
+                ))}
+              </select>
+              <img
+                src={dropdown.src}
+                className="dropdown-icon"
+                alt="dropdown"
+              />
+            </div>
+
+            <div className="mt-1">
               {/* <label className="form-label-custom" htmlFor="name">
                 <span className="form-label-custom">Company Logo</span>
               </label> */}

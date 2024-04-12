@@ -15,6 +15,7 @@ import Tabs from '../../../components/tabs';
 import PhoneInput from 'react-phone-number-input/input';
 import ForgotPassword from '../../../components/modal/forgot-password';
 import SecondStep from './secondStep';
+import dropdown from '../../../assets/dropdown.png';
 // import OtpPage from 'apps/ppd/components/modal/otp';
 
 const EditProfileControl = () => {
@@ -187,7 +188,7 @@ const EditProfileControl = () => {
                     validationSchema={validationSchema}
                     onSubmit={(values, { setSubmitting }) => {
                       setPage(2)
-                      submitForm(values);
+                      // submitForm(values);
                     }}
                   >
                     {({
@@ -209,6 +210,7 @@ const EditProfileControl = () => {
                             <span className="form-label-custom">Country</span>
                             <span className="form-label-required">*</span>
                           </label>
+                          <div className='custom-select-dropdown'>
                           <select
                             className="form-control"
                             name="country"
@@ -224,6 +226,12 @@ const EditProfileControl = () => {
                               </option>
                             ))}
                           </select>
+                          <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                          </div>
                           {errors.country &&
                             touched.country &&
                             errors.country && (
@@ -367,9 +375,6 @@ const EditProfileControl = () => {
                             <button
                               className="btn-internal-1 btn-absol1"
                               style={{ marginRight: '10px' }}
-                              // onClick={() => {
-                              //   setPage(2);
-                              // }}
                               type='submit'
                             >
                               Next

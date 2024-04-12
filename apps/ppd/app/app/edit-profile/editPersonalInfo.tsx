@@ -1,6 +1,7 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
+import dropdown from '../../../assets/dropdown.png';
 
 const EditPersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
@@ -152,6 +153,7 @@ const EditPersonalInfo = (props: any) => {
           <span className="form-label-custom">Position</span>
           <span className="form-label-required">*</span>
         </label>
+        <div className=' custom-select-dropdown'>
         <select
           className="form-control"
           name="position"
@@ -163,6 +165,12 @@ const EditPersonalInfo = (props: any) => {
           <option value="C2">Position 1</option>
           <option value="C3">Position 2</option>
         </select>
+        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+        </div>
         {errors.position && touched.position && errors.position && (
           <p className="text-danger">{errors?.position}</p>
         )}

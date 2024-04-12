@@ -1,7 +1,7 @@
 'use client';
 
 import { TableHeader } from '@wtx/shared/ui';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 // Static imports
 import Tabs from '../../../components/tabs';
@@ -15,10 +15,13 @@ import Filters from '../../../components/modal/rfq-filter';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
+  const [selctedTabIndex, setSelctedTabIndex] = useState("0")
+  // const selctedTabIndex = localStorage.getItem("rfqTabIndex") || "0";
+
   const [options, setOptions] = useState([
     {
       name: 'Open RFQ',
-      status: true,
+      status: false,
     },
     {
       name: 'Invited RFQ',
@@ -43,11 +46,19 @@ const RFQ = () => {
       if (index === index1) return { ...opt, status: true };
       else return { ...opt, status: false };
     });
+    window.localStorage.setItem("rfqTabIndex", index.toString())
     setOptions(updatedStatus);
   };
+
+  useEffect(() => {
+    const getTabIndex = window.localStorage.getItem("rfqTabIndex") || "0";
+    console.log(getTabIndex, "getTabIndex");
+    setSelctedTabIndex(getTabIndex)
+  },[options])
+
   return (
     <div className="table-tabs rounded">
-      <Tabs options={options} updateState={updateOptions} />
+      <Tabs options={options} updateState={updateOptions} selectedTab={selctedTabIndex}/>
       <div className="mt-5">
         <h2 className="table-title">List</h2>
         <TableHeader
@@ -63,19 +74,19 @@ const RFQ = () => {
           // }}
           // handleChange={(e: any) => setSelectFilter(e.target.value)}
         />
-        {options[0]?.status && (
+        {(options[0]?.status || selctedTabIndex === "0") && (
           <>
             <OpenRFQ />
           </>
         )}
-        {options[1]?.status && (
+        {(options[1]?.status || selctedTabIndex === "1") && (
           <>
-            <InvitedRFQ />
+            <InvitedRFQ  />
           </>
         )}
-        {options[2]?.status && <CancelledRFQ />}
-        {options[3]?.status && <AppliedRFQ />}
-        {options[4]?.status && <PostedRFQ />}
+        {(options[2]?.status  || selctedTabIndex === "2") && <CancelledRFQ />}
+        {(options[3]?.status  || selctedTabIndex === "3") && <AppliedRFQ />}
+        {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />}
         {open && <Filters onClose={() => setOpen(false)} />}
       </div>
     </div>
