@@ -28,7 +28,7 @@ const VehiclesList = (props:any) => {
   }
   return (
     <div>
-      <div className="container rfq-container1">
+      <div className="container rfq-container1 p-0 m-0">
         {[...new Array(10)]?.map((item) => (
           <RFQCard data={data} onDiscontinue={() => props.setOpen(true)} type="vehicle_list" key={item} onView={() => router.push('/app/vehicle-details')} />
         ))}

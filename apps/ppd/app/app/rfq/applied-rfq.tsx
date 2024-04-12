@@ -86,7 +86,7 @@ const AppliedRFQ = () => {
 
   return (
     <div>
-      <div className="container rfq-container1">
+      <div className="container rfq-container1 p-0 m-0">
         {dataItems.map((item) => (
           <RFQCard
             data={item}

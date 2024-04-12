@@ -876,7 +876,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   height: auto !important;
   border-top: 1px solid #e0e0e0;
   /* border-bottom: 1px solid #e0e0e0; */
-  padding: 20px 10px;
+  padding: 20px 0px;
+  margin: 0px 20px !important;
+  width: 100%;
 }
 
 .p-image {
@@ -1044,6 +1046,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .right-grid1 {
   /* height: 170px; */
+  padding: 0 !important;
 }
 
 .btn-internal-1 {
@@ -1370,6 +1373,12 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   color: white;
 }
 
+/* aditi css */
+
+.rfq-container1{
+  max-width: none !important;
+}
+
 @media (min-width: 600px) and (max-width: 1000px) {
   .tit-3-a {
     font-size: 18px;
@@ -1487,12 +1496,19 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .input-responsive.form-control{
     padding: .35rem 1rem;
   }
+  /* .rfq-container1{
+    padding: 25px !important;
+  } */
   .form-check-inline {
    margin-top: 9px !important;
 }
   .cancel-reason-desc {
     font-size: 9px !important;
     line-height: 11.52px !important;
+  }
+  .rfq-container{
+    padding-left: 5px !important;
+    padding-right: 5px !important;
   }
   /* .send_quote_item{
     padding-bottom: 0px !important;
@@ -1634,11 +1650,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   /* section{
       padding: 0 !important;
   } */
-  .row,
+  /* .row,
   .container {
     padding-left: 0 !important;
     padding-right: 0 !important;
-  }
+  } */
 
   .info-item {
     justify-content: space-between;
@@ -1801,6 +1817,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   float: left;
 }
 
+
 @media (max-width: 600px) {
   .mobile-margin-left-auto {
     margin-left: auto;
@@ -1814,6 +1831,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   }
   .address_type_label {
     font-size: 12px;
+  }
+  .rfq-container{
+    width: 95% !important;
   }
 }
 
@@ -1847,6 +1867,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .col-lg-15 {
     width: 33% !important;
     float: left;
+  }
+  .rfq-container {
+   
+    width: 95%;
   }
 }
 @media (min-width: 1024px) {

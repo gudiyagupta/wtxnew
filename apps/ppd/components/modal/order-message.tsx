@@ -81,7 +81,7 @@ const OrderMessageModal = (props: any) => {
 
           <form className="p-5" role="search">
             <input
-              className="form-control pe-5 ps-5"
+              className="form-control pe-5 ps-5 rfd_message_input"
               placeholder="Search"
               aria-label="Search"
               type="search"

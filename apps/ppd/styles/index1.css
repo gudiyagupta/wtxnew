@@ -111,3 +111,6 @@
   border-bottom: 1px solid #E0E0E0;
   padding: 12px 30px;
 }
+.rfd_message_input.form-control{
+  width: 97%;
+} 

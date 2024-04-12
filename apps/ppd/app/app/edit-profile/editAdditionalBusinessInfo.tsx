@@ -30,10 +30,11 @@ const EditAdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     idx: any
   ) => {
-    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
-      const toastId = toast.loading('Uploading...');
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
+      let toastId;
       try {
         // setIsLoading(true);
+        toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -99,9 +100,10 @@ const EditAdditionalBusinessInfo = (props: any) => {
     e: React.ChangeEvent<HTMLInputElement>,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
+        const toastId = toast.loading('Uploading...');
         e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(

@@ -27,7 +27,7 @@ const RFQCard = (props: any) => {
           type === 'cancel' ? 'col-lg-8' : 'col-lg-5'
         } right-grid1 d-flex`}
       >
-        <div className="h-100">
+        <div className="h-100 p-0">
           <img
             className="p-image"
             src={
@@ -132,7 +132,7 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -167,7 +167,7 @@ const RFQCard = (props: any) => {
 
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -178,7 +178,6 @@ const RFQCard = (props: any) => {
           <div className="h-50 d-flex justify-content-end">
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -213,7 +212,7 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -240,7 +239,6 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -270,7 +268,6 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -293,7 +290,7 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -313,7 +310,6 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -334,8 +330,6 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
-              // onClick={onView}
             >
               View Invoice
             </button>
@@ -348,8 +342,6 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
-              // onClick={onView}
             >
               View Invoice
             </button>
@@ -362,7 +354,6 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
               onClick={onMakePayment}
             >
               Make Payment
@@ -383,7 +374,7 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -400,7 +391,7 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -421,7 +412,7 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -455,7 +446,7 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -481,7 +472,7 @@ const RFQCard = (props: any) => {
             )}
             <button
               className="btn-internal-1"
-              style={{ marginRight: '10px' }}
+              // style={{ marginRight: '10px' }}
               onClick={onView}
             >
               View Details
@@ -911,7 +902,7 @@ const RFQCard = (props: any) => {
               >
                 Discontinue
               </button>
-              <button className="btn-internal-1" onClick={onView}>
+              <button className="btn-internal-1" onClick={onView} >
                 View Details
               </button>
             </div>

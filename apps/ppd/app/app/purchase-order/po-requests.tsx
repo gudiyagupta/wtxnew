@@ -18,7 +18,7 @@ const PoRequests = () => {
       'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-suh3tn4usq.jpg',
     items: [
       {
-        key: 'PO Posted By: ',
+        key: 'PO Raised By: ',
         value: 'User Name',
       },
       {
@@ -51,7 +51,7 @@ const PoRequests = () => {
   };
   return (
     <div>
-      <div className="container rfq-container1">
+      <div className="container rfq-container1 p-0 m-0">
         {[...new Array(10)]?.map((item) => (
           <RFQCard
             data={data}

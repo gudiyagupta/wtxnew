@@ -1,4 +1,3 @@
-
 'use client';
 import React from 'react';
 
@@ -194,52 +193,64 @@ const Filters = (props: any) => {
                     <div className="container">
                       <div className="row" style={{ padding: '0 !important' }}>
                         <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                          <DatePicker
-                            showIcon
-                            placeholderText='Min'
-                            maxDate={moment().toDate()}
-                            name="pickup_date"
-                            icon={
-                              <img src={datePickerImage.src} alt="datePciker" />
-                            }
-                            onChange={(e) => console.log(e)}
-                          />
+                          <label  className="w-100">
+                            <DatePicker
+                              showIcon
+                              placeholderText="Min"
+                              maxDate={moment().toDate()}
+                              name="pickup_date"
+                              icon={
+                                <img
+                                  src={datePickerImage.src}
+                                  alt="datePciker"
+                                  className="cursor-pointer"
+                                />
+                              }
+                              onChange={(e) => console.log(e)}
+                            />
+                          </label>
                         </div>
                         <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                          <DatePicker
-                            showIcon
-                            placeholderText='Max'
-                            maxDate={moment().toDate()}
-                            name="pickup_date"
-                            icon={
-                              <img src={datePickerImage.src} alt="datePciker" />
-                            }
-                            onChange={(e) => console.log(e)}
-                          />
+                          <label  className="w-100">
+                            <DatePicker
+                              showIcon
+                              placeholderText="Max"
+                              maxDate={moment().toDate()}
+                              name="pickup_date"
+                              icon={
+                                <img
+                                  src={datePickerImage.src}
+                                  alt="datePciker"
+                                  className="cursor-pointer"
+                                />
+                              }
+                              onChange={(e) => console.log(e)}
+                            />
+                          </label>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div
-                    className="w-100 d-flex"
-                    style={{ justifyContent: 'space-between' }}
+                  className="w-100 d-flex"
+                  style={{ justifyContent: 'space-between' }}
+                >
+                  <button
+                    type="submit"
+                    className="btn-internal-4 mb-8"
+                    data-dismiss="modal"
                   >
-                    <button
-                      type="submit"
-                      className="btn-internal-4 mb-8"
-                      data-dismiss="modal"
-                    >
-                      Reset
-                    </button>
-                    <button
-                      type="submit"
-                      className="btn-internal-5 mb-8"
-                      data-dismiss="modal"
-                    >
-                      Apply
-                    </button>
-                  </div>
+                    Reset
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn-internal-5 mb-8"
+                    data-dismiss="modal"
+                  >
+                    Apply
+                  </button>
+                </div>
               </div>
             </div>
           </div>
