@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import countriesList from '../../../data/countries.json';
+import dropdown from '../../../assets/dropdown.png';
 
 const BusinessInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue } = props;
@@ -10,7 +11,7 @@ const BusinessInfo = (props: any) => {
 
   // Upload Registration certificate documents
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -51,7 +52,7 @@ const BusinessInfo = (props: any) => {
   const handleUploadVatDocx = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -143,20 +144,24 @@ const BusinessInfo = (props: any) => {
           <span className="form-label-custom">Country</span>
           <span className="form-label-required">*</span>
         </label>
-        <select
-          className="form-control"
-          name="country"
-          onChange={handleChange}
-          // onBlur={handleBlur}
-          value={values.country}
-        >
-          <option value="">Select</option>
-          {countriesList?.map((country) => (
-            <option key={country.code} value={country.code}>
-              {country.name}
-            </option>
-          ))}
-        </select>
+        <div className="custom-select-dropdown">
+          <select
+            className="form-control"
+            name="country"
+            onChange={handleChange}
+            // onBlur={handleBlur}
+            value={values.country}
+          >
+            <option value="">Select</option>
+            {countriesList?.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.name}
+              </option>
+            ))}
+          </select>
+          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
+        </div>
+
         {errors.country && touched.country && errors.country && (
           <p className="text-danger">{errors?.country}</p>
         )}

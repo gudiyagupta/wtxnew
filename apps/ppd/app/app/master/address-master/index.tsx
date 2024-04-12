@@ -2,13 +2,14 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import countriesList from '../../../../data/countries.json';
 import addressMasterValidation from '../../../../validations/addressMaster';
+import dropdown from '../../../../assets/dropdown.png';
 
 const AddressMaster = (props: any) => {
   const [checked, setChecked] = useState(false);
@@ -25,19 +26,35 @@ const AddressMaster = (props: any) => {
     zip_code1: '',
   });
   const router = useRouter();
+  const [screenWidth, setScreenWidth] = useState<number>(0);
+
+  useEffect(() => {
+    setScreenWidth(window.innerWidth);
+    const handleResize = () => {
+      setScreenWidth(window.innerWidth);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
   return (
-    <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between detail-top-box3">
+    <div className="table-tabs rounded rf-det-container position-relative p-0">
+      <div className="d-flex justify-content-between address_master" >
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
+          
         >
           <i
             className="fa fa-angle-left back-arrow"
             style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
             aria-hidden="true"
           ></i>
-          <h5 className="back-button m-0">Address Master</h5>
+          <h5 className="back-button">Address Master</h5>
         </div>
       </div>
       <Formik
@@ -63,33 +80,44 @@ const AddressMaster = (props: any) => {
         }) => (
           <>
             <form onSubmit={handleSubmit}>
+              
               <div className="container mt-5">
                 <div className="row">
-                  <div className="col-lg-6 border-between">
+                 
+                  <div className={`${screenWidth > 998 ? `col-lg-6 border-in-between` : `col-lg-6` }`}>
                     <h2 className="address_type_title">Shipping Address</h2>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">Country</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="country"
-                        onChange={(e) => {
-                          handleChange(e);
-                          checked && setFieldValue('country1', e.target.value);
-                        }}
-                        // onBlur={handleBlur}
-                        value={values.country}
-                        required
-                      >
-                        <option value="">Select</option>
-                        {countriesList?.map((country) => (
-                          <option key={country.code} value={country.code}>
-                            {country.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="country"
+                          onChange={(e) => {
+                            handleChange(e);
+                            checked &&
+                              setFieldValue('country1', e.target.value);
+                          }}
+                          // onBlur={handleBlur}
+                          value={values.country}
+                          required
+                        >
+                          <option value="">Select</option>
+                          {countriesList?.map((country) => (
+                            <option key={country.code} value={country.code}>
+                              {country.name}
+                            </option>
+                          ))}
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.country && touched.country && errors.country && (
                         <p className="text-danger">{errors?.country}</p>
                       )}
@@ -184,7 +212,11 @@ const AddressMaster = (props: any) => {
                         )}
                     </div>
                   </div>
-                  <div className="col-lg-6 border-between" style={{ borderRight: "none"}}>
+
+                  <div
+                    className="col-lg-6 border-in-between"
+                    style={{ borderRight: 'none' }}
+                  >
                     <div className="d-flex justify-content-between">
                       <h2 className="address_type_title">Billing Address</h2>
                       <div className="form-check freight-check d-flex align-items-center mb-3">
@@ -227,21 +259,29 @@ const AddressMaster = (props: any) => {
                         <span className="form-label-custom">Country</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="country1"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.country1}
-                        required
-                      >
-                        <option value="">Select</option>
-                        {countriesList?.map((country) => (
-                          <option key={country.code} value={country.code}>
-                            {country.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="country1"
+                          onChange={handleChange}
+                          // onBlur={handleBlur}
+                          value={values.country1}
+                          required
+                        >
+                          <option value="">Select</option>
+                          {countriesList?.map((country) => (
+                            <option key={country.code} value={country.code}>
+                              {country.name}
+                            </option>
+                          ))}
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.country1 &&
                         touched.country1 &&
                         errors.country1 && (
@@ -326,10 +366,13 @@ const AddressMaster = (props: any) => {
                     </div>
                   </div>
                 </div>
-                <button onClick={(e) => {
-                  e.preventDefault();
-                  router.push('/app/master/saved-bank-details')
-                }} className="btn-absol1">
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    router.push('/app/master/saved-bank-details');
+                  }}
+                  className="btn-absol1"
+                >
                   Next
                 </button>
                 <button

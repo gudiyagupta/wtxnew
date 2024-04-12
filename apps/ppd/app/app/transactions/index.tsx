@@ -37,7 +37,7 @@ const RFQ = () => {
     setOptions(updatedStatus);
   };
   return (
-    <div className="table-tabs rounded">
+    <div className="table-tabs rounded poContainer">
       <Tabs options={options} updateState={updateOptions} />
       <div className="mt-5">
         <h2 className="table-title">List</h2>

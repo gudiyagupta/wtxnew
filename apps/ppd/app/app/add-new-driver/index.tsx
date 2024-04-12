@@ -12,6 +12,8 @@ import moment from 'moment';
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import addDriverValidation from '../../../validations/addDriverValidation';
+import dropdown from '../../../assets/dropdown.png';
+import datepickerImage from '../../../assets/datepicker.png';
 
 const AddNewDriverControl = (props: any) => {
   const { params } = props;
@@ -27,7 +29,7 @@ const AddNewDriverControl = (props: any) => {
     const toastId = toast.loading('Uploading...');
     try {
       e.preventDefault();
-      if (e.target.files) {
+      if (e.target.files && e.target.files.length > 0) {
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -58,8 +60,8 @@ const AddNewDriverControl = (props: any) => {
   };
 
   const handleRemoveImage = (url: any, setState: any) => {
-    setState((prev: any) => prev.filter((item: any) => item?.url !== url))
-}
+    setState((prev: any) => prev.filter((item: any) => item?.url !== url));
+  };
 
   const router = useRouter();
   return (
@@ -96,7 +98,8 @@ const AddNewDriverControl = (props: any) => {
         validationSchema={addDriverValidation}
         onSubmit={(values) => {
           console.log('values', values);
-          toast.success('Vehicle Added successfully!');
+          toast.success('Driver Added successfully!');
+          router.push('/app/drivers');
         }}
       >
         {({
@@ -177,7 +180,7 @@ const AddNewDriverControl = (props: any) => {
                       <div className="w-100">
                         <label className="form-label-custom" htmlFor="email">
                           <span className="form-label-custom">
-                            Phone Number
+                            Mobile Number
                           </span>
                           <span className="form-label-required">*</span>
                         </label>
@@ -208,17 +211,25 @@ const AddNewDriverControl = (props: any) => {
                         <span className="form-label-custom">Country</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="country"
-                        onChange={handleChange}
-                        value={values.country}
-                        required
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">USA</option>
-                        <option value="V2">India</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="country"
+                          onChange={handleChange}
+                          value={values.country}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">USA</option>
+                          <option value="V2">India</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.country && touched.country && errors.country && (
                         <p className="text-danger">{errors?.country}</p>
                       )}
@@ -227,16 +238,24 @@ const AddNewDriverControl = (props: any) => {
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">State</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="state"
-                        onChange={handleChange}
-                        value={values.state}
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">California</option>
-                        <option value="V2">Brampton</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="state"
+                          onChange={handleChange}
+                          value={values.state}
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">California</option>
+                          <option value="V2">Brampton</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+
                       {errors.state && touched.state && errors.state && (
                         <p className="text-danger">{errors?.state}</p>
                       )}
@@ -245,16 +264,23 @@ const AddNewDriverControl = (props: any) => {
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">City</span>
                       </label>
-                      <select
-                        className="form-control"
-                        name="city"
-                        onChange={handleChange}
-                        value={values.city}
-                      >
-                        <option value="">Select</option>
-                        <option value="V1">X</option>
-                        <option value="V2">Y</option>
-                      </select>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="city"
+                          onChange={handleChange}
+                          value={values.city}
+                        >
+                          <option value="">Select</option>
+                          <option value="V1">X</option>
+                          <option value="V2">Y</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
                       {errors.city && touched.city && errors.city && (
                         <p className="text-danger">{errors?.city}</p>
                       )}
@@ -264,41 +290,13 @@ const AddNewDriverControl = (props: any) => {
                         <span className="form-label-custom">Date of birth</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <div>
+                      <div className='cursor-pointer'>
                         <DatePicker
                           showIcon
                           maxDate={moment().toDate()}
                           name="date_of_birth"
                           icon={
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="1em"
-                              height="1em"
-                              viewBox="0 0 48 48"
-                            >
-                              <mask id="ipSApplication0">
-                                <g
-                                  fill="none"
-                                  stroke="#fff"
-                                  strokeLinejoin="round"
-                                  strokeWidth="4"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    d="M40.04 22v20h-32V22"
-                                  ></path>
-                                  <path
-                                    fill="#fff"
-                                    d="M5.842 13.777C4.312 17.737 7.263 22 11.51 22c3.314 0 6.019-2.686 6.019-6a6 6 0 0 0 6 6h1.018a6 6 0 0 0 6-6c0 3.314 2.706 6 6.02 6c4.248 0 7.201-4.265 5.67-8.228L39.234 6H8.845l-3.003 7.777Z"
-                                  ></path>
-                                </g>
-                              </mask>
-                              <path
-                                fill="currentColor"
-                                d="M0 0h48v48H0z"
-                                mask="url(#ipSApplication0)"
-                              ></path>
-                            </svg>
+                            <img src={datepickerImage.src} alt='datepicker' />
                           }
                           // selected={startDate}
                           value={
@@ -374,7 +372,9 @@ const AddNewDriverControl = (props: any) => {
                         width={100}
                         type="file"
                         id="license"
-                        onChange={(e) => handleUploadImg(e, license, setLicense)}
+                        onChange={(e) =>
+                          handleUploadImg(e, license, setLicense)
+                        }
                       />
                       <label
                         htmlFor="license"
@@ -395,7 +395,7 @@ const AddNewDriverControl = (props: any) => {
                       <label
                         htmlFor="license"
                         style={{ cursor: 'pointer' }}
-                        className="bg-white d-block w-100"
+                        className="bg-white d-block w-100 upload-cursor"
                       >
                         <p className="upload-text">Upload</p>
                       </label>
@@ -422,7 +422,9 @@ const AddNewDriverControl = (props: any) => {
                               <i
                                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                 key={ind}
-                                onClick={() => handleRemoveImage(img?.url, setLicense)}
+                                onClick={() =>
+                                  handleRemoveImage(img?.url, setLicense)
+                                }
                               ></i>
                             </div>
                           </div>
@@ -462,7 +464,7 @@ const AddNewDriverControl = (props: any) => {
                           border: '1px solid #00000012',
                           cursor: 'pointer',
                         }}
-                        className="bg-white d-flex justify-content-center align-items-center"
+                        className="bg-white d-flex justify-content-center align-items-center upload_img"
                       >
                         <strong>
                           <i className="fs-5 pe-1 bi bi-upload" />{' '}
@@ -470,8 +472,7 @@ const AddNewDriverControl = (props: any) => {
                       </label>
                       <label
                         htmlFor="profile_photo"
-                        style={{ cursor: 'pointer' }}
-                        className="bg-white d-block w-100"
+                        className="bg-white d-block w-100 upload_cursor"
                       >
                         <p className="upload-text">Upload</p>
                       </label>
@@ -488,17 +489,15 @@ const AddNewDriverControl = (props: any) => {
                                   src={img?.url}
                                   height={100}
                                   width={160}
-                                  style={{
-                                    cursor: 'pointer',
-                                    objectFit: 'cover',
-                                    borderRadius: 7,
-                                  }}
+                                  className='displayed_img'
                                 />
                               </a>
                               <i
                                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                 key={ind}
-                                onClick={() => handleRemoveImage(img?.url, setProfilePhoto)}
+                                onClick={() =>
+                                  handleRemoveImage(img?.url, setProfilePhoto)
+                                }
                               ></i>
                             </div>
                           </div>
@@ -514,8 +513,7 @@ const AddNewDriverControl = (props: any) => {
                 </div>
                 <button
                   type="submit"
-                  className="btn-absol"
-                  style={{ background: '#183B59' }}
+                  className="btn-absol btn-save"
                 >
                   Save
                 </button>

@@ -1,7 +1,21 @@
+'use client';
 import React from 'react';
 
 const RFQCard = (props: any) => {
-  const { onView, data, type, onSendReminder, onMakePayment } = props;
+  const {
+    onView,
+    data,
+    type,
+    onSendReminder,
+    onMakePayment,
+    onCancel,
+    onCancelPORequest,
+    onAcceptPo,
+    onRequestChange,
+  } = props;
+
+  const isAvailable = parseInt('' + Math.random() * 100);
+
   return (
     <div className="row rfq-container">
       <div
@@ -22,46 +36,53 @@ const RFQCard = (props: any) => {
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
           <p>
-            <span className={`tit-1 ${data?.title ? 'visible' : 'invisible'}`}>
+            <span
+              className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
+                data.title === 'none' ? 'd-none' : ''
+              }`}
+            >
               {data?.title ? data?.title : 'RFQ ID: '}{' '}
             </span>
-            <span className={`tit-2 ${data?.title ? 'visible' : 'invisible'}`}>
+            <span
+              className={`tit-2 ${
+                data?.title_value ? 'visible' : 'invisible'
+              } ${data.title_value === 'none' ? 'd-none' : ''}`}
+            >
               {' '}
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
           </p>
-          {type === 'previous_version_list' ? (
-            <>
-              <p className="tit-4 m-0">
-                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
-              </p>
-              <p className="tit-3">
-                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="tit-3">
-                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-              </p>
-              <p className="tit-4">
-                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
-              </p>
-            </>
-          )}
-
-          <div
-            className={`${
-              type === 'previous_version_list' ? 'mb-4' : ''
-            } position-absolute bottom-0`}
-          >
+          <p className="tit-3">
+            {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+          </p>
+          <p className="tit-4">
+            {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+            {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+          </p>
+          <div className="position-absolute bottom-0">
             {data?.items?.map((item: any) => (
               <>
                 <p className="tit-5">
                   {item?.key}
-                  <b>{item.value}</b>
+                  <b
+                    className={`${
+                      item.key === 'Reason to Cancel: ' ? 'color-red' : ''
+                    }`}
+                  >
+                    {item.key === 'Reason to Cancel: ' ? (
+                      <span>
+                        {item.value.slice(0, 20)} ...{' '}
+                        <span
+                          onClick={() => onCancel()}
+                          className="color-blue text-decoration-underline cursor-pointer"
+                        >
+                          View More
+                        </span>
+                      </span>
+                    ) : (
+                      item.value
+                    )}
+                  </b>
                 </p>
               </>
             ))}
@@ -126,6 +147,17 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {type === 'cancelled-po' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
         {type === 'orders' && (
           <div className="h-50 d-flex justify-content-end">
             <button
@@ -148,6 +180,106 @@ const RFQCard = (props: any) => {
           <div className="h-50 d-flex justify-content-end">
             <button className="btn-internal-2" style={{ marginRight: '10px' }}>
               Send Quote
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'cancel-po' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-2"
+              style={{ marginRight: '10px', color: '#00A162' }}
+            >
+              Available
+            </button>
+            <button
+              onClick={() => onCancelPORequest()}
+              className="btn-accept"
+              style={{ marginRight: '10px' }}
+            >
+              Accept
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'po_requests' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              onClick={() => {
+                onAcceptPo();
+              }}
+              className="btn-accept"
+              style={{ marginRight: '10px' }}
+            >
+              Accept
+            </button>
+            <button
+              onClick={() => onRequestChange()}
+              className="btn-reject"
+              style={{ marginRight: '10px' }}
+            >
+              Request Change
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'accepted-po' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-2"
+              style={{ marginRight: '10px', color: '#00A162' }}
+            >
+              Available
+            </button>
+            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+              Track Status
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'completed-po' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-2"
+              style={{ marginRight: '10px', color: '#00A162' }}
+            >
+              Available
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
               Message
@@ -263,12 +395,22 @@ const RFQCard = (props: any) => {
         )}
         {type === 'vehicle_list' && (
           <div className="h-50 d-flex justify-content-end">
-            <button
-              className="btn-internal-2"
-              style={{ marginRight: '10px', color: '#00A162' }}
-            >
-              Available
-            </button>
+            {isAvailable < 50 ? (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#00A162' }}
+              >
+                Available
+              </button>
+            ) : (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#FF3344' }}
+              >
+                Not Available
+              </button>
+            )}
+
             <button
               className="btn-internal-1"
               onClick={() => props.onDiscontinue()}
@@ -287,26 +429,21 @@ const RFQCard = (props: any) => {
         )}
         {type === 'drivers_list' && (
           <div className="h-50 d-flex justify-content-end">
-            <button
-              className="btn-internal-2"
-              style={{ marginRight: '10px', color: '#00A162' }}
-            >
-              Available
-            </button>
-            <button
-              className="btn-internal-1"
-              style={{ marginRight: '10px' }}
-              onClick={onView}
-            >
-              View Details
-            </button>
-          </div>
-        )}
-        {type === 'previous_version_list' && (
-          <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
-              Resend
-            </button>
+            {isAvailable < 50 ? (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#00A162' }}
+              >
+                Available
+              </button>
+            ) : (
+              <button
+                className="btn-internal-2"
+                style={{ marginRight: '10px', color: '#FF3344' }}
+              >
+                Not Available
+              </button>
+            )}
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -367,6 +504,18 @@ const RFQCard = (props: any) => {
             <div>
               <button className="btn-internal-3">Cancelled</button>
             </div>
+            <div>
+              <button className="btn-internal-1" onClick={onView}>
+                View Details
+              </button>
+            </div>
+          </div>
+        )}
+        {type === 'cancelled-po' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
             <div>
               <button className="btn-internal-1" onClick={onView}>
                 View Details
@@ -447,6 +596,105 @@ const RFQCard = (props: any) => {
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
               >
+                Message
+              </button>
+              <button className="btn-internal-1" onClick={onView}>
+                View Details
+              </button>
+            </div>
+          </div>
+        )}
+        {type === 'cancel-po' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button className="btn-internal-2" style={{ color: '#00A162' }}>
+                Available
+              </button>
+              <button
+                onClick={() => onCancelPORequest()}
+                className="btn-accept ms-2"
+                style={{ marginRight: '10px' }}
+              >
+                Accept
+              </button>
+              <button
+                className="btn-internal-1"
+                style={{ marginRight: '10px' }}
+              >
+                Message
+              </button>
+              <button className="btn-internal-1" onClick={onView}>
+                View Details
+              </button>
+            </div>
+          </div>
+        )}
+        {type === 'po_requests' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button
+                onClick={() => {
+                  onAcceptPo();
+                }}
+                className="btn-accept"
+                style={{ marginRight: '10px' }}
+              >
+                Accept
+              </button>
+              <button
+                onClick={() => onRequestChange()}
+                className="btn-reject"
+                style={{ marginRight: '10px' }}
+              >
+                Request Change
+              </button>
+              <button
+                className="btn-internal-1"
+                style={{ marginRight: '10px' }}
+              >
+                Message
+              </button>
+              <button className="btn-internal-1 mt-2" onClick={onView}>
+                View Details
+              </button>
+            </div>
+          </div>
+        )}
+        {type === 'accepted-po' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button className="btn-internal-2" style={{ color: '#00A162' }}>
+                Available
+              </button>
+              <button className="btn-internal-2 ms-2">Track Status</button>
+              <button className="btn-internal-1" style={{ margin: '0px 10px' }}>
+                Message
+              </button>
+              <button className="btn-internal-1" onClick={onView}>
+                View Details
+              </button>
+            </div>
+          </div>
+        )}
+        {type === 'completed-po' && (
+          <div
+            className="d-flex mt-5"
+            style={{ justifyContent: 'space-between' }}
+          >
+            <div>
+              <button className="btn-internal-2" style={{ color: '#00A162' }}>
+                Available
+              </button>
+              <button className="btn-internal-1" style={{ margin: '0px 10px' }}>
                 Message
               </button>
               <button className="btn-internal-1" onClick={onView}>
@@ -601,21 +849,6 @@ const RFQCard = (props: any) => {
                 View Details
               </button>
             </div>
-          </div>
-        )}
-        {type === 'previous_version_list' && (
-          <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
-              Resend
-            </button>
-
-            <button
-              className="btn-internal-1"
-              style={{ marginRight: '10px' }}
-              onClick={onView}
-            >
-              View Details
-            </button>
           </div>
         )}
       </div>

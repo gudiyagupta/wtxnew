@@ -56,7 +56,7 @@ const DriverDetails = (props: any) => {
     subtitle2: 'Phone Number: ',
     subtitle2_value: '(316) 555-0127',
     image:
-      'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png',
+      'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
     items: [
       {
         key: 'Email: ',
@@ -78,7 +78,7 @@ const DriverDetails = (props: any) => {
   };
 
   return (
-    <div className="table-tabs rounded rf-det-container">
+    <div className="table-tabs rounded rf-det-container driverContainer">
       <div className="d-flex justify-content-between detail-top-box">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
@@ -117,7 +117,7 @@ const DriverDetails = (props: any) => {
           </div>
         </div>
       </div>
-      <div className="mt-5">
+      <div className="mt-5 innerContainer">
         <div className="">
           <div className="h-100 mb-7 image-container1 d-flex rfq-details2 w-100">
             <div className={`col-sm-12 col-md-10 col-lg-11 right-grid1 d-flex`}>
