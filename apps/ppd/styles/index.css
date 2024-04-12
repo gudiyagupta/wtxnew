@@ -1402,6 +1402,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .input-responsive.form-control {
     padding: 0.35rem 1rem;
   }
+  .rfq-container1{
+    padding: 25px !important;
+  }
   .form-check-inline {
     margin-top: 9px;
   }
