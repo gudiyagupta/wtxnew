@@ -5,7 +5,8 @@ import React, { useState, useEffect } from 'react';
 
 // Static imports
 import Tabs from '../../../components/tabs';
-import Filters from '../../../components/modal/rfq-filter';
+import Filters from '../../../components/modal/po-request-filter';
+import CancelPOFilters from '../../../components/modal/cancel-po-request-filter';
 import PoRequests from './po-requests';
 import AcceptedPO from './accepted-po';
 import CancelPo from './cancel-po';
@@ -85,7 +86,7 @@ const RFQ = () => {
         {(options[2]?.status  || selctedTabIndex === "2") && <CancelPo />}
         {(options[3]?.status  || selctedTabIndex === "3") && <CancelledPO />}
         {(options[4]?.status  || selctedTabIndex === "4")  && <CompletedPO />}
-        {open && <Filters onClose={() => setOpen(false)} />}
+        {((open && options[3].status) || (open && options[4].status)) ? <CancelPOFilters cancelledStatus={options[3]?.status ? true : false } onClose={() => setOpen(false)} /> : open && <Filters orderStatus={options[0]?.status ? false : true } onClose={() => setOpen(false)} />}
       </div>
     </div>
   );
