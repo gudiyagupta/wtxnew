@@ -29,6 +29,25 @@
   line-height: 14.52px;
   color: #000000;
 }
+.details_title{
+  font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: 0em;
+  }
+  .view_quote_img img{
+    height: 100px;
+    width: 100px;
+    margin-left: 32px;
+  }
+  .postReceivedCon{
+    display: flex;
+    align-items: center;
+    justify-content: end;
+  }
+  .btn-send{
+    font-size: 11px !important;
+  }
 .driverContainer .detail-top-box {
   padding: 15px 20px;
 }

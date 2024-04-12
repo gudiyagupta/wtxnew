@@ -92,6 +92,7 @@ const AppliedRFQ = () => {
             data={item}
             key={item}
             type="applied"
+            onViewQuote={() => router.push("/app/rfq/view-quote")}
             cancel={true}
             onView={() => router.push(`/app/rfq-details/applied`)}
           />

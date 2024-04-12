@@ -1481,19 +1481,22 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .postReceivedCon button {
     margin-bottom: 10px;
   }
-  .label-responsive.form-label-custom {
+  .label-responsive.form-label-custom{
     font-size: 12px !important;
   }
-  .input-responsive.form-control {
-    padding: 0.35rem 1rem;
+  .input-responsive.form-control{
+    padding: .35rem 1rem;
   }
   .form-check-inline {
-    margin-top: 9px;
-  }
+   margin-top: 9px !important;
+}
   .cancel-reason-desc {
     font-size: 9px !important;
     line-height: 11.52px !important;
   }
+  /* .send_quote_item{
+    padding-bottom: 0px !important;
+  } */
   .img-reg {
     width: 50px;
     height: 50px;
