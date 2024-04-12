@@ -4,6 +4,7 @@ import React from 'react';
 const RFQCard = (props: any) => {
   const {
     onView,
+    onReject,
     data,
     type,
     onSendReminder,
@@ -12,6 +13,9 @@ const RFQCard = (props: any) => {
     onCancelPORequest,
     onAcceptPo,
     onRequestChange,
+    onViewQuote,
+    onViewReceivedQuote,
+    onViewPreviousQuote,
   } = props;
 
   const isAvailable = parseInt('' + Math.random() * 100);
@@ -52,14 +56,33 @@ const RFQCard = (props: any) => {
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
           </p>
-          <p className="tit-3">
-            {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-          </p>
-          <p className="tit-4">
-            {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-            {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
-          </p>
-          <div className="position-absolute bottom-0">
+          {type === 'previous_version_list' ? (
+            <>
+              <p className="tit-4 m-0">
+                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+              </p>
+              <p className="tit-3">
+                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="tit-3">
+                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+              </p>
+              <p className="tit-4">
+                {data?.subtitle2 ? data?.subtitle2 : ''}
+                {data?.subtitle2_value ? data?.subtitle2_value : ''}
+              </p>
+            </>
+          )}
+
+          <div
+            className={`${
+              type === 'previous_version_list' ? 'mb-4' : ''
+            } position-absolute bottom-0`}
+          >
             {data?.items?.map((item: any) => (
               <>
                 <p className="tit-5">
@@ -100,7 +123,11 @@ const RFQCard = (props: any) => {
             <button className="btn-accept" style={{ marginRight: '10px' }}>
               Accept
             </button>
-            <button className="btn-reject" style={{ marginRight: '10px' }}>
+            <button
+              className="btn-reject"
+              style={{ marginRight: '10px' }}
+              onClick={onReject}
+            >
               Reject
             </button>
             <button
@@ -344,7 +371,11 @@ const RFQCard = (props: any) => {
         )}
         {type === 'applied' && (
           <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+            <button
+              className="btn-internal-2"
+              onClick={onViewQuote}
+              style={{ marginRight: '10px' }}
+            >
               View Quote
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
@@ -378,7 +409,11 @@ const RFQCard = (props: any) => {
         )}
         {type === 'posted' && (
           <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+            <button
+              className="btn-internal-2"
+              style={{ marginRight: '10px' }}
+              onClick={onViewReceivedQuote}
+            >
               View Received Quote
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
@@ -453,6 +488,53 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
+        {type === 'posted_received_quotation' && (
+          <div className="h-50  postReceivedCon">
+            <button className="btn-accept" style={{ marginRight: '10px' }}>
+              Accept
+            </button>
+            <button
+              className="btn-reject"
+              style={{ marginRight: '10px' }}
+              onClick={onReject}
+            >
+              Reject
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onViewPreviousQuote}
+            >
+              Previous Quotes
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              // onClick={onView}
+            >
+              Message
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              // onClick={onView}
+            >
+              View Quote
+            </button>
+          </div>
+        )}
+        {type === 'previous_quotation_details' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Quote
+            </button>
+          </div>
+        )}
+       
         <div className="h-50 info-box w-100">
           {data?.features?.map((item: any) => (
             <div
@@ -709,7 +791,9 @@ const RFQCard = (props: any) => {
             style={{ justifyContent: 'space-between' }}
           >
             <div>
-              <button className="btn-internal-2">View Quote</button>
+              <button className="btn-internal-2" onClick={onViewQuote}>
+                View Quote
+              </button>
             </div>
             <div>
               <button
@@ -751,7 +835,9 @@ const RFQCard = (props: any) => {
             style={{ justifyContent: 'space-between' }}
           >
             <div>
-              <button className="btn-internal-2">View Received Quote</button>
+              <button className="btn-internal-2" onClick={onViewReceivedQuote}>
+                View Received Quote
+              </button>
             </div>
             <div>
               <button
@@ -851,6 +937,56 @@ const RFQCard = (props: any) => {
             </div>
           </div>
         )}
+        {type === 'previous_version_list' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Resend
+            </button>
+
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Details
+            </button>
+          </div>
+        )}
+        {type === 'posted_received_quotation' && (
+          <div className="h-50  postReceivedCon">
+            <button className="btn-accept" style={{ marginRight: '10px' }}>
+              Accept
+            </button>
+            <button className="btn-reject" style={{ marginRight: '10px' }}>
+              Reject
+            </button>
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onViewPreviousQuote}
+            >
+              Previous Quotes
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              Message
+            </button>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+              View Quote
+            </button>
+          </div>
+        )}
+        {type === 'previous_quotation_details' && (
+          <div className="h-50 d-flex justify-content-end">
+            <button
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+              onClick={onView}
+            >
+              View Quote
+            </button>
+          </div>
+        )}
+        
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ import React from 'react';
 const RFQDetails = (props: any) => {
   const { params } = props;
 
+  console.log(params, "params")
+
   const router = useRouter();
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -28,7 +30,7 @@ const RFQDetails = (props: any) => {
             </button>
           </div>
           <div>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={() => router.push("/app/send-quote")}>
               Send Quote
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
@@ -360,7 +362,7 @@ const RFQDetails = (props: any) => {
             </div>
           </div>
 
-          {params?.id !== 'applied' ? (
+          {params?.id === 'cancel' ? (
             <div className="mb-3">
               <h2 className="table-title1 mt-4">Cancellation Reason</h2>
               <p className="tit-8">

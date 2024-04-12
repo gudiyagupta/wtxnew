@@ -57,10 +57,10 @@ const RFQ = () => {
   },[options])
 
   return (
-    <div className="table-tabs rounded">
+    <div className="table-tabs rounded poContainer">
       <Tabs options={options} updateState={updateOptions} selectedTab={selctedTabIndex}/>
       <div className="mt-5">
-        <h2 className="table-title">List</h2>
+        <h2 className="table-title ">List</h2>
         <TableHeader
           isCalendar={false}
           customFilter

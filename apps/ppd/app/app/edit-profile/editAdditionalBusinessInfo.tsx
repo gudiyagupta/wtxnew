@@ -103,6 +103,7 @@ const EditAdditionalBusinessInfo = (props: any) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
+        const toastId = toast.loading('Uploading...');
         e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(

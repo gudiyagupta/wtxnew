@@ -13,7 +13,7 @@ const AcceptedPO = () => {
     subtitle2_value: "1000Units",
     image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-suh3tn4usq.jpg",
     items:[{
-      key: "PO Posted By: ",
+      key: "PO Raised By: ",
       value: "User Name",
     },
     {
