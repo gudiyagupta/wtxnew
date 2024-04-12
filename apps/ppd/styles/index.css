@@ -1,5 +1,4 @@
-/* 03-04-2023 - Akshay  */
-
+/* 09-04-2023 - Akshay CSS STARTS */
 .messageIcon {
   padding: 0 0 8px 16px;
 }
@@ -283,7 +282,93 @@
   object-fit: contain;
 }
 
-/* 03-04-2023 - Akshay  */
+.back-arrow-container {
+  margin-bottom: -10px;
+}
+
+.header-main-success-1 {
+  color: #000000;
+  font-size: 24px !important;
+  font-weight: 600;
+  line-height: 48px;
+}
+
+.header-main-success-2 {
+  color: #000000;
+  font-size: 16px !important;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.m-stepper .stepper {
+  .line {
+    width: 2px;
+    background-color: #00d07f !important;
+    margin-top: 5px;
+  }
+  .line-1 {
+    width: 2px;
+    background-color: #f5f5f5 !important;
+    margin-top: 5px;
+  }
+  .line-2 {
+    width: 2px;
+    background-color: #f5f5f5 !important;
+    margin-top: 5px;
+  }
+  .lead {
+    font-size: 1.1rem;
+  }
+}
+
+.step-block {
+  height: 17px;
+  width: 17px;
+  padding: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: white !important;
+  border: 2px solid #00d07f;
+}
+
+.step-block-1 {
+  height: 17px;
+  width: 17px;
+  padding: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: white !important;
+  border: 2px solid #ffbf3a;
+}
+
+.ot-1 {
+  margin-top: -5px;
+}
+
+.payment-container {
+  height: auto !important;
+  border-bottom: 2px solid #e0e0e0;
+  padding: 20px 10px;
+}
+
+.back-arrow{
+  font-size: 25px;
+  margin-right: 10px; 
+  color: #010101;
+}
+
+.btn-back-status{
+  background: #183B59;
+}
+
+.tick-image{
+  height: 28px;
+  width: 28px;
+}
+
+/* 09-04-2024 - Akshay CSS ENDS */
 
 .PhoneInputInput {
   -webkit-appearance: none;
