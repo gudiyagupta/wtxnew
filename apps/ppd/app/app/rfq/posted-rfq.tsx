@@ -54,6 +54,9 @@ const PostedRFQ = () => {
             type="posted"
             cancel={true}
             onView={() => router.push(`/app/rfq-details/posted`)}
+            onViewReceivedQuote={() =>
+              router.push('app/rfq/view-received-quotations')
+            }
           />
         ))}
       </div>

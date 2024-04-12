@@ -28,7 +28,7 @@ const RFQDetails = (props: any) => {
             </button>
           </div>
           <div>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={() => router.push("/app/send-quote")}>
               Send Quote
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
