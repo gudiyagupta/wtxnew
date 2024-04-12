@@ -310,21 +310,29 @@ const ChangeRequestControl = (props: any) => {
                         <span className="form-label-custom">Pickup Date</span>
                       </label>
                       <div>
-                        <DatePicker
-                          showIcon
-                          maxDate={moment().toDate()}
-                          name="pickup_date"
-                          icon={
-                            <img src={datePickerImage.src} alt="datePciker" />
-                          }
-                          // selected={startDate}
-                          value={
-                            values.pickup_date
-                              ? moment(values.pickup_date).format('l')
-                              : ''
-                          }
-                          onChange={(e: any) => setFieldValue('pickup_date', e)}
-                        />
+                        <label className="w-100">
+                          <DatePicker
+                            showIcon
+                            maxDate={moment().toDate()}
+                            name="pickup_date"
+                            icon={
+                              <img
+                                src={datePickerImage.src}
+                                alt="datePciker"
+                                className="cursor-pointer"
+                              />
+                            }
+                            // selected={startDate}
+                            value={
+                              values.pickup_date
+                                ? moment(values.pickup_date).format('l')
+                                : ''
+                            }
+                            onChange={(e: any) =>
+                              setFieldValue('pickup_date', e)
+                            }
+                          />
+                        </label>
                       </div>
                       {errors.pickup_date &&
                         touched.pickup_date &&
@@ -337,21 +345,29 @@ const ChangeRequestControl = (props: any) => {
                         <span className="form-label-custom">Delivery Date</span>
                       </label>
                       <div>
-                        <DatePicker
-                          showIcon
-                          maxDate={moment().toDate()}
-                          name="start_date"
-                          icon={
-                            <img src={datePickerImage.src} alt="datePciker" />
-                          }
-                          // selected={startDate}
-                          value={
-                            values.start_date
-                              ? moment(values.start_date).format('l')
-                              : ''
-                          }
-                          onChange={(e: any) => setFieldValue('start_date', e)}
-                        />
+                        <label  className="w-100">
+                          <DatePicker
+                            showIcon
+                            maxDate={moment().toDate()}
+                            name="start_date"
+                            icon={
+                              <img
+                                src={datePickerImage.src}
+                                alt="datePciker"
+                                className="cursor-pointer"
+                              />
+                            }
+                            // selected={startDate}
+                            value={
+                              values.start_date
+                                ? moment(values.start_date).format('l')
+                                : ''
+                            }
+                            onChange={(e: any) =>
+                              setFieldValue('start_date', e)
+                            }
+                          />
+                        </label>
                       </div>
                       {errors.start_date &&
                         touched.start_date &&
@@ -366,23 +382,31 @@ const ChangeRequestControl = (props: any) => {
                         </span>
                       </label>
                       <div>
-                        <DatePicker
-                          showIcon
-                          maxDate={moment().toDate()}
-                          name="processing_start_date"
-                          icon={
-                            <img src={datePickerImage.src} alt="datePciker" />
-                          }
-                          // selected={startDate}
-                          value={
-                            values.processing_start_date
-                              ? moment(values.processing_start_date).format('l')
-                              : ''
-                          }
-                          onChange={(e: any) =>
-                            setFieldValue('processing_start_date', e)
-                          }
-                        />
+                        <label  className="w-100">
+                          <DatePicker
+                            showIcon
+                            maxDate={moment().toDate()}
+                            name="processing_start_date"
+                            icon={
+                              <img
+                                src={datePickerImage.src}
+                                alt="datePciker"
+                                className="cursor-pointer"
+                              />
+                            }
+                            // selected={startDate}
+                            value={
+                              values.processing_start_date
+                                ? moment(values.processing_start_date).format(
+                                    'l'
+                                  )
+                                : ''
+                            }
+                            onChange={(e: any) =>
+                              setFieldValue('processing_start_date', e)
+                            }
+                          />
+                        </label>
                       </div>
                       {errors.processing_start_date &&
                         touched.processing_start_date &&

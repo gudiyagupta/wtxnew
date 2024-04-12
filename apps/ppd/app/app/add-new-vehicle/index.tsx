@@ -26,8 +26,9 @@ const AddNewVehicle = (props: any) => {
     type: any
   ) => {
     if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
-      const toastId = toast.loading('Uploading...');
+      let toastId;
       try {
+        toastId = toast.loading('Uploading...');
         setIsLoading(true);
         const file = e.target.files[0];
         const result: any = await Storage.put(
@@ -251,12 +252,15 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-required">*</span>
                       </label>
                       <div>
+                        <label className='w-100'>
+
+                       
                         <DatePicker
                           showIcon
                           maxDate={moment().toDate()}
                           name="reg_date"
                           icon={
-                            <img src={datepickerImage.src} alt='datepicker' />
+                            <img src={datepickerImage.src} alt='datepicker' className='cursor-pointer'/>
                           }
                           value={
                             values.reg_date
@@ -265,6 +269,7 @@ const AddNewVehicle = (props: any) => {
                           }
                           onChange={(e: any) => setFieldValue('reg_date', e)}
                         />
+                         </label>
                       </div>
                       {errors.reg_date &&
                         touched.reg_date &&

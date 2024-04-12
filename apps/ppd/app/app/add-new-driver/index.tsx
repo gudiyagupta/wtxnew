@@ -26,10 +26,12 @@ const AddNewDriverControl = (props: any) => {
     state: any,
     setState: any
   ) => {
-    const toastId = toast.loading('Uploading...');
+    let toastId;
     try {
       e.preventDefault();
       if (e.target.files && e.target.files.length > 0) {
+        toastId = toast.loading('Uploading...');
+
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -290,24 +292,30 @@ const AddNewDriverControl = (props: any) => {
                         <span className="form-label-custom">Date of birth</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <div className='cursor-pointer'>
-                        <DatePicker
-                          showIcon
-                          maxDate={moment().toDate()}
-                          name="date_of_birth"
-                          icon={
-                            <img src={datepickerImage.src} alt='datepicker' />
-                          }
-                          // selected={startDate}
-                          value={
-                            values.date_of_birth
-                              ? moment(values.date_of_birth).format('l')
-                              : ''
-                          }
-                          onChange={(e: any) =>
-                            setFieldValue('date_of_birth', e)
-                          }
-                        />
+                      <div className="cursor-pointer">
+                        <label className="w-100">
+                          <DatePicker
+                            showIcon
+                            maxDate={moment().toDate()}
+                            name="date_of_birth"
+                            icon={
+                              <img
+                                src={datepickerImage.src}
+                                alt="datepicker"
+                                className="cursor-pointer"
+                              />
+                            }
+                            // selected={startDate}
+                            value={
+                              values.date_of_birth
+                                ? moment(values.date_of_birth).format('l')
+                                : ''
+                            }
+                            onChange={(e: any) =>
+                              setFieldValue('date_of_birth', e)
+                            }
+                          />
+                        </label>
                       </div>
                       {errors.date_of_birth &&
                         touched.date_of_birth &&
@@ -489,7 +497,7 @@ const AddNewDriverControl = (props: any) => {
                                   src={img?.url}
                                   height={100}
                                   width={160}
-                                  className='displayed_img'
+                                  className="displayed_img"
                                 />
                               </a>
                               <i
@@ -511,10 +519,7 @@ const AddNewDriverControl = (props: any) => {
                       )} */}
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  className="btn-absol btn-save"
-                >
+                <button type="submit" className="btn-absol btn-save">
                   Save
                 </button>
               </div>

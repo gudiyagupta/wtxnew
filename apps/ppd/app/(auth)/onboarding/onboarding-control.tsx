@@ -91,10 +91,11 @@ const Onboarding = () => {
     state: any,
     setState: any
   ) => {
-    const toastId = toast.loading('Uploading...');
+    let toastId;
     try {
       e.preventDefault();
       if (e.target.files  && e.target.files.length > 0) {
+        toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -171,9 +172,10 @@ const Onboarding = () => {
     e: React.ChangeEvent<HTMLInputElement>,
     idx: any
   ) => {
-    const toastId = toast.loading('Uploading...');
+   let toastId;
     if (e.target.files  && e.target.files.length > 0) {
       try {
+       toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${

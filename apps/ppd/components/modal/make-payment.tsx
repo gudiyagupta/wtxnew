@@ -247,15 +247,21 @@ const Filters = (props: any) => {
                               Date of Payment
                             </span>
                           </label>
-                          <DatePicker
-                            showIcon
-                            maxDate={moment().toDate()}
-                            name="reg_date"
-                            icon={
-                              <img src={datepickerImage.src} alt="datepicker" />
-                            }
-                            onChange={(e) => console.log(e)}
-                          />
+                          <label  className="w-100">
+                            <DatePicker
+                              showIcon
+                              maxDate={moment().toDate()}
+                              name="reg_date"
+                              icon={
+                                <img
+                                  src={datepickerImage.src}
+                                  alt="datepicker"
+                                  className="cursor-pointer"
+                                />
+                              }
+                              onChange={(e) => console.log(e)}
+                            />
+                          </label>
                         </div>
                         <div className="mb-3">
                           <label
@@ -308,64 +314,64 @@ const Filters = (props: any) => {
                               <p className="upload-text">Upload</p>
                             </label>
                             {values?.images?.map((media: any, i: any) => (
-                          <div key={i} className="mb-6">
-                            {media?.type === 'image' ? (
-                              <div className="position-relative ">
-                                <a href={media?.url} target="_blank">
-                                  <img
-                                    alt="docx"
-                                    src={media?.url}
-                                    height={100}
-                                    width={100}
-                                    style={{
-                                      cursor: 'pointer',
-                                      objectFit: 'cover',
-                                      borderRadius: 7,
-                                    }}
-                                  />
-                                </a>
-                                <i
-                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
-                                  onClick={() => {
-                                    const updatedMedias =
-                                      values?.images?.filter(
-                                        (item: any, ind: any) => ind !== i
-                                      );
-                                    setFieldValue('images', updatedMedias);
-                                  }}
-                                ></i>
+                              <div key={i} className="mb-6">
+                                {media?.type === 'image' ? (
+                                  <div className="position-relative ">
+                                    <a href={media?.url} target="_blank">
+                                      <img
+                                        alt="docx"
+                                        src={media?.url}
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'cover',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    </a>
+                                    <i
+                                      className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                      onClick={() => {
+                                        const updatedMedias =
+                                          values?.images?.filter(
+                                            (item: any, ind: any) => ind !== i
+                                          );
+                                        setFieldValue('images', updatedMedias);
+                                      }}
+                                    ></i>
+                                  </div>
+                                ) : (
+                                  <div className="position-relative ">
+                                    <a href={media?.url} target="_blank">
+                                      <img
+                                        alt="docx"
+                                        src={
+                                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                        }
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'contain',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    </a>
+                                    <i
+                                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                      onClick={() => {
+                                        const updatedMedias =
+                                          values?.images?.filter(
+                                            (item: any, ind: any) => ind !== i
+                                          );
+                                        setFieldValue('images', updatedMedias);
+                                      }}
+                                    ></i>
+                                  </div>
+                                )}
                               </div>
-                            ) : (
-                              <div className="position-relative ">
-                                <a href={media?.url} target="_blank">
-                                  <img
-                                    alt="docx"
-                                    src={
-                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                    }
-                                    height={100}
-                                    width={100}
-                                    style={{
-                                      cursor: 'pointer',
-                                      objectFit: 'contain',
-                                      borderRadius: 7,
-                                    }}
-                                  />
-                                </a>
-                                <i
-                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                  onClick={() => {
-                                    const updatedMedias =
-                                      values?.images?.filter(
-                                        (item: any, ind: any) => ind !== i
-                                      );
-                                    setFieldValue('images', updatedMedias);
-                                  }}
-                                ></i>
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                            ))}
                           </div>
                         </div>
                       </div>
