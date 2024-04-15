@@ -10,3 +10,21 @@ export const VERIFY_SOCIAL_LOGIN = gql`
         }
     }
 `
+
+export const SEARCH_PRODUCTS = gql`
+    query SearchProducts($sort: SortInput) {
+        searchProducts(sort: $sort) {
+        items {
+            id
+            image
+            listPrice
+            name
+            unitType
+            createdAt
+            rating
+        }
+        message
+        success
+        }
+    }
+`
