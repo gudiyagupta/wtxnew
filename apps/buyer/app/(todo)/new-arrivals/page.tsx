@@ -4,8 +4,8 @@ import { useQuery } from '@apollo/client';
 import Link from 'next/link';
 import { SEARCH_PRODUCTS } from '../../../graphql/queries';
 
-
 export default  function NewArrivalProducts(props: any)  {
+
   const { data } = useQuery(SEARCH_PRODUCTS, {
     variables: {
       sort: { direction: 'asc', field: 'createdAt' },

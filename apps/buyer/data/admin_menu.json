@@ -10,6 +10,11 @@
     "href": "/app/payments"
   },
   {
+    "name": "Profile",
+    "icon": "shop",
+    "href": "/app/personal-profile"
+  },
+  {
     "name": "Support & Disputes",
     "icon": "map",
     "href": "/app/support-and-disputes"
