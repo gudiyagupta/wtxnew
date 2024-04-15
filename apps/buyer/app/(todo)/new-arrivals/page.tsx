@@ -6,10 +6,9 @@ import { SEARCH_PRODUCTS } from '../../../graphql/queries';
 
 
 export default  function NewArrivalProducts(props: any)  {
-  
   const { data } = useQuery(SEARCH_PRODUCTS, {
     variables: {
-      sort: { direction: 'asc', field: 'rating' },
+      sort: { direction: 'asc', field: 'createdAt' },
     },
   });
 

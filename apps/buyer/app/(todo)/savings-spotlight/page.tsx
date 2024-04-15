@@ -7,7 +7,7 @@ export default  function SavingspotLightProducts(props: any) {
 
   const { data } = useQuery(SEARCH_PRODUCTS, {
     variables: {
-      sort: { direction: 'asc', field: 'rating' },
+      sort: { direction: 'desc', field: 'createdAt' },
     },
   });
 
