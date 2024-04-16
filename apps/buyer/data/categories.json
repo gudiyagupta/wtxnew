@@ -129,7 +129,7 @@
   },
   {
     "id": "beans",
-    "name": "Beans",
+    "name": "BEANS",
     "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/2hn37xa68v6.webp",
     "items": [
       {
@@ -198,57 +198,73 @@
   },
   {
     "id": "ornamental-plants",
-    "name": "Ornamental Plants",
-    "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/27501hgq86.webp",
+    "name": "Oil & Gas",
+    "image": "https://www.greendna.in/cdn/shop/products/oliveoil2_732x.jpg?v=1627216046",
     "items": [
       {
         "id": "ae0b015d-9841-4ccf-819c-925b8b68613a",
-        "name": "Dried flowers",
+        "name": "Plant-based oils",
         "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/g325hy672xt.jpeg"
       },
       {
         "id": "003ae75d-641d-46a4-ac1c-51e8ff0ec48b",
-        "name": "Fresh cut flowers",
+        "name": "Animal-based oils",
         "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/tsuygmtft6c.jpeg"
       }
     ]
   },
   {
     "id": "mushrooms",
-    "name": "Mushrooms",
+    "name": "Timber",
     "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/emhz1cofgs6.webp",
     "items": [
       {
         "id": "87b297ee-8b52-43cb-b0be-5f0e21ada7d6",
-        "name": "White Mushrooms",
+        "name": "Green timber",
         "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/aulan399c2.webp"
       },
       {
         "id": "ba8cb9ae-2a4c-4a11-932a-bb56c1c67aa7",
-        "name": "Morel",
+        "name": "Cedar",
         "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/mllnndbl3sk.jpeg"
       },
       {
         "id": "c9e3b6ae-322f-46e5-acd4-261fe5ab73b1",
-        "name": "Truffles",
+        "name": "Sapele wood",
         "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/qiuhvfndyn.jpeg"
-      },
-      {
-        "id": "430b723f-b44b-4b2d-a3f4-d5808c65590a",
-        "name": "White Truffles",
-        "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/ee3d4fcfdz.jpeg"
-      },
-      {
-        "id": "00eca398-06d6-4866-b4db-a0b254ed029a",
-        "name": "Shiitake Mushrooms",
-        "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/m8icjfbp3h.avif"
       }
     ]
   },
   {
     "id": "other-agriculture-products",
-    "name": "Other Agriculture Products",
-    "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/g6rf9d8m0uv.webp",
-    "items": []
+    "name": "Sugar",
+    "image": "https://img.freepik.com/free-photo/world-diabetes-day-sugar-wooden-bowl-dark-surface_1150-26666.jpg",
+    "items": [
+      {
+        "id": "ba8cb9ae-2a4c-4a11-932a-bb56c1c67aa7",
+        "name": "Cane sugar",
+        "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/mllnndbl3sk.jpeg"
+      },
+      {
+        "id": "c9e3b6ae-322f-46e5-acd4-261fe5ab73b1",
+        "name": "White sugar",
+        "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/qiuhvfndyn.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "other-agriculture-products",
+    "name": "More",
+    "image": "https://5.imimg.com/data5/SELLER/Default/2020/9/XP/HK/UQ/113167197/grocery-items-500x500.jpg",
+    "items": [{
+      "id": "ba8cb9ae-2a4c-4a11-932a-bb56c1c67aa7",
+      "name": "Lithium",
+      "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/mllnndbl3sk.jpeg"
+    },
+    {
+      "id": "c9e3b6ae-322f-46e5-acd4-261fe5ab73b1",
+      "name": "Emerald",
+      "image": "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/qiuhvfndyn.jpeg"
+    }]
   }
 ]
