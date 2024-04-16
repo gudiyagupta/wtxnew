@@ -52,6 +52,9 @@ function AuthControl() {
     <div className='btn-hover-box auth_button'>
       {
         loggedIn ? <>
+         <Link className="btn btn-outline-dark me-2" href="/app/dashboard">
+            Dashboard
+          </Link>
           <button className='btn btn-dark' onClick={handleLogout}>
             {/* Hi, {currentUser?.name ? currentUser?.name : username } */}
             Logout

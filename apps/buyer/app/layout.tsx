@@ -1,12 +1,12 @@
+/* eslint-disable @next/next/no-sync-scripts */
 "use client";
 
-import { ClientHeader } from '@wtx/shared/ui';
 import { usePathname } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
-import Menu from '../components/menu/menu';
+import Menu from '../components/menu/menu-variant';
 import { Toaster } from 'react-hot-toast';
 import { Provider } from "react-redux";
 import store from "../store";
@@ -75,8 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Provider store={store}>
         <ApolloProvider client={client}>
           <Header />
-          {/* <ClientHeader /> */}
-          {/* <Menu /> */}
+          <Menu />
           <main>
             {children}
           </main>
