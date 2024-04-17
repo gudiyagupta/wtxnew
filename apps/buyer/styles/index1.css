@@ -1,0 +1,10 @@
+.seller_back_btn img{
+    height: 15px;
+}
+.seller_status{
+    border: 1px solid black;
+    border-radius: 61%;
+    font-size: 16px;
+    color: black;
+    margin-left: 14px;
+}

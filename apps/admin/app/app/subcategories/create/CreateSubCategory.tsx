@@ -96,7 +96,7 @@ export default function CreateSubCategory() {
                         {subcategory?.img &&  <img src={subcategory?.img } height={100} width={160} className="rounded mt-2" style={{objectFit:"cover"}} alt="categoryimg" />}
                       </div>
                       <div className="d-flex gap-2">
-                      <button type="button" className="btn btn-light ms-auto" onClick={()=>router.push("/app/subcategories")}>Go Back</button>
+                      <button type="button" className="btn btn-light ms-auto" onClick={() => router.push("/app/subcategories")}>Go Back</button>
                       <button type="submit" className="btn btn-primary" disabled={submitting}>Save</button>
                       </div>
                 </form>
