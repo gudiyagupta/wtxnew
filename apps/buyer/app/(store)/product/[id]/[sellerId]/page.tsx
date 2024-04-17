@@ -3,6 +3,8 @@ import { useQuery } from '@apollo/client';
 import { GET_SELLER } from '../../../../../graphql/queries/index';
 import { useRouter } from 'next/navigation';
 import backImage from '../../../../../assets/backButton.png';
+import { useEffect, useState } from 'react';
+import { Spinner } from '@wtx/shared/ui';
 // import SellerChat from "./sellerChat";
 
 interface Props {
@@ -11,23 +13,35 @@ interface Props {
 }
 
 export default function Id(props: Props) {
-  
   const sellerId = props?.params?.sellerId;
   const router = useRouter();
+  const [spinner, setSpinner] = useState(false);
 
-  const { data } = useQuery(GET_SELLER, {
+  const { data, loading } = useQuery(GET_SELLER, {
     variables: { getSellerId: sellerId },
   });
 
   const product = data?.getSeller?.data;
 
+  console.log(loading, "laodig state check")
+
+  useEffect(() => {
+    if(loading){
+      setSpinner(true)
+    }
+    else{
+      setSpinner(false)
+    }
+  },[loading])
+
   return (
+    <Spinner show={spinner}>
     <div className="container-fluid">
       <div key={product?.id}>
         <div className="row mx-auto mb-14 mt-10">
           <div className="col-lg-8 mx-auto">
             <div className="seller_back_btn">
-              <img src={backImage.src} alt="back-btn"/>
+              <img src={backImage.src} alt="back-btn" />
               <button
                 type="button"
                 className="btn ms-auto"
@@ -39,9 +53,10 @@ export default function Id(props: Props) {
             <div className="row">
               <div className="col-md-8">
                 <div className="mb-8 mb-md-0 text-center text-md-start">
-                  <div className='d-flex align-items-center'>
-                  <h1 className="mb-6">{product?.name}</h1>
-                  <p className='seller_status p-2'>Verified</p>
+                  <div className="d-flex align-items-center">
+                    <h1 className="mb-6">{product?.name}</h1>
+                    {/* static data */}
+                    <p className="seller_status p-2">Verified</p>
                   </div>
                   <p className="mb-0 lead">
                     {' '}
@@ -339,5 +354,6 @@ export default function Id(props: Props) {
         </div>
       </div>
     </div>
+    </Spinner>
   );
 }
