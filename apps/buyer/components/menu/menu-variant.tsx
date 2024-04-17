@@ -68,8 +68,7 @@ export function Menu() {
                       <div className='col-lg-9 col-md-9'>
                         <div className='row'>
                           <a className='col-lg-4 col-md-4' 
-                          // href='/top-ranking'
-                          href='#top-ranking'
+                          href='/top-ranking'
                           >
                             <div className='card text-center py-8 gap-3'>
                               <div>
@@ -83,8 +82,7 @@ export function Menu() {
                             </div>
                           </a>
                           <a className='col-lg-4 col-md-4'
-                          //  href='/new-arrivals'
-                          href='#new-arrivals'
+                           href='/new-arrivals'
                            >
                             <div className='card text-center py-8 gap-3'>
                               <div>
@@ -98,8 +96,7 @@ export function Menu() {
                             </div>
                           </a>
                           <a className='col-lg-4 col-md-4'
-                          //  href='/savings-spotlight'
-                          href='#saving-spotlight'
+                           href='/savings-spotlight'
                            >
                             <div className='card text-center py-8 gap-3'>
                               <div>

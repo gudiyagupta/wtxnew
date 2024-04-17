@@ -6,7 +6,7 @@ export default function Loader()  {
             <div className="container-fluid my-5">
             <div className="row g-5 mt-5">
                 {
-                    [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map((item:any) =>{                  
+                    [1,2,3,4,5,6].map((item:any) =>{                  
                         return (
                             <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 " >
                                 <div className="card-product skelton" style={{height: '200px'}}>
