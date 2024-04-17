@@ -37,8 +37,8 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
     useEffect(() => {
         try {
             if (typeof window !== 'undefined' && window.localStorage) {
-                let currentBuyerId = JSON.parse(window.localStorage.getItem("buyer") || '');
-                setBuyerId(currentBuyerId?.buyerId)
+                // let currentBuyerId = JSON.parse(window.localStorage.getItem("buyer") || '');
+                // setBuyerId(currentBuyerId?.buyerId)
             } else {
                 console.log("not avaialable");
             }
@@ -113,7 +113,7 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
                         </div>
                         <div className="col-lg-8">
                             <h6>{product?.name}</h6>
-                            <p>{`${product?.description.substring(0, 200)}...`}</p>
+                            <p>{`${product?.description?.substring(0, 200)}...`}</p>
                             <div className="mb-3">
                                 <label className="form-label" htmlFor="textInput">Quantity</label>
                                 <input type="number" id="quantity" name="quantity" className='form-control w-25' placeholder='Quantity' value={values.quantity} onChange={handleChange} />
