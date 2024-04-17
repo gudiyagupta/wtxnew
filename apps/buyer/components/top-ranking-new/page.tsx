@@ -1,25 +1,20 @@
 'use client';
 
 import { useQuery } from '@apollo/client';
-import { SEARCH_PRODUCTS } from '../../graphql/queries/index';
+import { TopRankings } from '../../graphql/queries/index';
 import Loader from '../../components/Loader';
 import { useState } from 'react';
 import ProductCard2 from '../cards/product-card-2';
 
 export default function TopRanking(props: any) {
-  const [show, setShow] = useState<any>([]);
-  const { data: listTopRankings, loading } = useQuery(SEARCH_PRODUCTS, {
-    variables: {
-      sort: { direction: 'desc', field: 'rating' },
-    },
-  });
+  const { data: listTopRankings, loading } = useQuery(TopRankings);
 
   return (
     <>
       {loading ? (
         <Loader />
       ) : (
-        listTopRankings?.searchProducts?.items && (
+        listTopRankings?.topRankingProducts?.items && (
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Top Ranking</h2>
@@ -32,10 +27,8 @@ export default function TopRanking(props: any) {
                 <h3 className="mb-4 text-start">Top Rankings</h3>
               )}
               <div className="row">
-                {listTopRankings?.searchProducts?.items
-                  ?.filter((item1: any) => item1.rating)
-                  .slice(0, !props?.limit ? 18 : props?.limit)
-                  .map((item: any, index: any) => {
+                {listTopRankings?.topRankingProducts?.items.map(
+                  (item: any, index: any) => {
                     return (
                       <div
                         key={item.id}
@@ -45,19 +38,20 @@ export default function TopRanking(props: any) {
                           <div className="card-body py-3">
                             <div className="card-2-header">
                               <p className="text-truncate card-1-label1">
-                                {item?.name}
+                                {item?.subcategoryName}
                               </p>
                             </div>
                             <div>
-                              {[1, 2, 3].map(() => (
-                                <ProductCard2 key={index} item={item} />
+                              {item?.products?.map((item1) => (
+                                <ProductCard2 key={index} item={item1} />
                               ))}
                             </div>
                           </div>
                         </div>
                       </div>
                     );
-                  })}
+                  }
+                )}
               </div>
             </div>
           </>

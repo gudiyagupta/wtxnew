@@ -28,6 +28,22 @@ export const SEARCH_PRODUCTS = gql`
   }
 `;
 
+export const TopRankings = gql`
+  query Products($categoryId: String) {
+    topRankingProducts(categoryId: $categoryId) {
+      items {
+        products {
+          id
+          image
+          rating
+        }
+        subcategoryId
+        subcategoryName
+      }
+    }
+  }
+`;
+
 // AKSHAY QUERIES STARTS HERE
 export const GET_PRODUCT_CATEGORY = gql`
   query getProduct($getProductId: String!) {
@@ -419,7 +435,7 @@ query ProductsBySellerId($input: ProductBySellerIdInput!) {
   }
 }`
 
-export const PAYMENTS_BY_PAYMENT_INTENT_ID=gql`
+export const PAYMENTS_BY_PAYMENT_INTENT_ID = gql`
 query PaymentsByPaymentIntentId($input: PaymentsByPaymentIntentInput!) {
   paymentsByPaymentIntentId(input: $input) {
     success
@@ -473,7 +489,7 @@ query SearchChats($input: SearchChatInput!) {
   }
 }`
 
-export const SEARCH_MESSAGES=gql`
+export const SEARCH_MESSAGES = gql`
 query ExampleQuery($input: SearchMessageInput!) {
   searchMessages(input: $input) {
     items {

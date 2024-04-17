@@ -5,7 +5,7 @@ export const ProductCard1 = (props: any) => {
   return (
       <div
         key={item.id}
-        className={`${limit === 5 ? 'col-xl-2-3' : 'col-xl-2'} col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1`}
+        className={`${limit === 5 ? 'col-xl-2-3' : 'col-xl-2'} col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
       >
         <a
           href={`/product/${item?.id}`}
@@ -22,7 +22,7 @@ export const ProductCard1 = (props: any) => {
                 <p className="text-truncate card-1-label1 w-100">
                   {item?.name || 'N/A'}
                 </p>
-                <p className="card-1-label">$350.00 - $400.00</p>
+                <p className="card-1-label">{ item.listPrice ? `Price: $${item.listPrice}` : 'N/A'}</p>
                 <p className="" style={{ fontSize: '14px' }}>
                   Min Order : 10 tons
                 </p>

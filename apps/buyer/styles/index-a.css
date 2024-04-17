@@ -52,6 +52,7 @@
 }
 .card-2-label{
     font-size: 14px;
+    line-height: 18px;
 }
 
 .main-banner-title{
@@ -63,6 +64,10 @@
 .search-container1{
     margin-top: 80px;
     margin-bottom: 80px;
+}
+
+.card-product:hover{
+    border: 1px solid #183B59 !important;
 }
 
 
