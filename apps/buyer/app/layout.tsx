@@ -46,6 +46,7 @@ import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
 import '../styles/index.css';
 import '../styles/index-a.css';
+import '../styles/index1.css';
 
 
 import '../assets/custom.css'
