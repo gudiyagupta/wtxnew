@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Provider store={store}>
         <ApolloProvider client={client}>
           <Header />
-          <Menu />
+          {!pathname.includes("/app") && <Menu />}
           <main>
             {children}
           </main>
