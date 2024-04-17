@@ -1,57 +1,39 @@
-import { GraphQLQuery } from '@aws-amplify/api';
-// import Layout from 'apps/buyer/components/layout/layout';
+'use client';
 import { ProductCard } from 'apps/buyer/components/product-card/product-card';
-import { API } from 'aws-amplify';
-import { Metadata } from 'next';
 import Link from 'next/link';
-import { getProductSubCategory, listProductCategories, searchProducts } from 'src/graphql/queries';
+import {GET_PRODUCT_SUBCATEGORY, LIST_PRODUCT_CATEGORIES, SEARCH_PRODUCTS} from '../../../../graphql/queries/index';
+import { useQuery } from '@apollo/client';
 
-async function getSubCategory(productSubCategoryId: string) {
-  const response: any = await API.graphql<GraphQLQuery<any>>({
-    query: getProductSubCategory,
-    variables: { id: productSubCategoryId }
-  })
-  return response.data.getProductSubCategory;
-}
-
-async function getCategories() {
-  const response: any = await API.graphql<GraphQLQuery<any>>({
-    query: listProductCategories,
-    variables: {}
-  });
-  return response.data.listProductCategories.items;
-}
-
-async function getProducts(productSubCategoryId: string) {
-  const response: any = await API.graphql<GraphQLQuery<any>>({
-    query: searchProducts,
-    variables: {
-      filter: {
-        productSubCategoryId: { eq: productSubCategoryId }
-      }
-    }
-  })
-
-  return response.data.searchProducts.items;
-}
-
-type Props = {
+interface Props{
   params: { id: string }
   searchParams: { [key: string]: string | string[] | undefined }
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const id = params.id
-  const category = await getSubCategory(id)
+export default function Id(props: Props) {
+  const id = props?.params?.id;
 
-  return {
-    title: `${category.name} - ${category.productCategory.name} - WorldTradeX`,
-  }
-}
+  const { data: categoryData } = useQuery(GET_PRODUCT_SUBCATEGORY, {
+    variables: { getProductSubCategoryId: id }
+  });
 
-export default async function Id({ params }: Props) {
-  const id = params.id
-  const [categories, subCategory, products] = await Promise.all([getCategories(), getSubCategory(id), getProducts(id)]);
+  const categories = categoryData?.getProductSubCategory;
+
+  const { data: productsData } = useQuery(LIST_PRODUCT_CATEGORIES, {
+    variables: {
+      input: {
+        limit: 10
+      }
+    },
+  });
+  const subCategory = productsData?.searchProducts?.items;
+
+  const { data: subCategoriesData } = useQuery(SEARCH_PRODUCTS, {
+    variables: {productSubCategoryId: { eq: id }},
+  });
+  const products = subCategoriesData?.searchProducts?.items;
+
+
+  // const [categories, subCategory, products] = await Promise.all([getCategories(), getSubCategory(id), getProducts(id)]);
 
   return (
     <>
@@ -106,7 +88,7 @@ export default async function Id({ params }: Props) {
 
               <div className="row g-4 row-cols-xl-5 row-cols-md-3 row-cols-2 mt-2">
                 {
-                  products.map((product: any) => <ProductCard product={product} />)
+                  products?.map((product: any) => <ProductCard product={product} />)
                 }
               </div>
             </section>

@@ -1,0 +1,122 @@
+export const CREATE_MESSAGE = gql`
+mutation CreateMessage($input: CreateMessageInput!) {
+  createMessage(input: $input) {
+    message
+    success
+    data {
+       id
+      chatId
+      chat {
+        id
+        buyerId
+        sellerId
+        createdAt
+        updatedAt
+        chatMessageId
+        __typename
+      }
+      sellerId
+      seller {
+        id
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images {
+          name
+          url
+          __typename
+        }
+        documents
+        rating
+        bank
+        age
+        gender
+        createdAt
+        updatedAt
+        __typename
+      }
+      buyerId
+      buyer {
+        id
+        buyerType
+        name
+        profile
+        image
+        taxId
+        active
+        verified
+        phone
+        email
+        website
+        address
+        attributes
+        images {
+          name
+          url
+          __typename
+        }
+        documents
+        categories
+        rating
+        age
+        gender
+        createdAt
+        updatedAt
+        buyerCartId
+        __typename
+      }
+      parentMessage {
+        id
+        chatId
+        sellerId
+        buyerId
+        senderReceiver
+        content
+        media {
+          name
+          url
+          __typename
+        }
+        readBy
+        createdAt
+        updatedAt
+        messageParentMessageId
+        messageSenderId
+        __typename
+      }
+      sender {
+        id
+        name
+        photo
+        phone
+        email
+        role
+        deleted
+        createdAt
+        updatedAt
+        __typename
+      }
+      senderReceiver
+      content
+      media {
+        name
+        url
+        __typename
+      }
+      readBy
+      createdAt
+      updatedAt
+      messageParentMessageId
+      messageSenderId
+      __typename
+    }
+  }
+}`
