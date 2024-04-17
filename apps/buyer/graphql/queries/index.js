@@ -75,17 +75,72 @@ export const GET_BUYER_BY_USERID = gql`
   }
 `;
 
-export const UPDATE_USER = gql`
+export const UPDATE_BUYER = gql`
   mutation UpdateBuyer($input: BuyerUpdateInput!) {
     updateBuyer(input: $input) {
-      success
-      message
       data {
-        phone
-        name
+        updatedAt
+        id
         email
         image
+        name
+        phone
       }
+      message
+      success
     }
   }
 `;
+
+export const SEARCH_ORDER = gql`
+query SearchOrders($input: OrdersListInput!) {
+  searchOrders(input: $input) {
+    success
+    message
+    items {
+      total
+      orderStatus
+      buyerId
+      id
+      createdAt
+      items
+    }
+  }
+}`
+
+export const GET_ORDER = gql`
+query GetOrder($getOrderId: String!) {
+  getOrder(id: $getOrderId) {
+    success
+    message
+    data {
+      userId
+      total
+      subTotal
+      sellerId
+      id
+      orderStatus
+      deliveryAddress
+      createdAt
+      billingAddress
+      taxTotal
+      items
+    }
+  }
+}`
+
+export const GET_TRANSACTION = gql`
+query PaymentsByBuyerId($input: PaymentByBuyerIdInput!) {
+  paymentsByBuyerId(input: $input) {
+    success
+    message
+    items {
+      currency
+      amount
+      status
+      createdAt
+      userId
+      id
+    }
+  }
+}`

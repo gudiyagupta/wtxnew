@@ -6,46 +6,21 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from '@wtx/shared/ui';
-import PhoneInput from 'react-phone-number-input';
-import { GET_BUYER_BY_USERID, GET_USER } from '../../../graphql/queries';
-import { useQuery } from '@apollo/client';
+import PhoneInput, { PhoneNumber } from 'react-phone-number-input';
+import {
+  GET_BUYER_BY_USERID,
+  GET_USER,
+  UPDATE_BUYER,
+} from '../../../graphql/queries';
+import { useMutation, useQuery } from '@apollo/client';
 import { jwtDecode } from 'jwt-decode';
-
-export interface ProfileProps {}
-
-interface getBuyerByUserProps {
-  buyerUsersByUserId: {
-    userId: string;
-    items: any;
-  };
-}
-interface getUserProps {
-  getUser: {
-    id: string;
-    name: string;
-    phone: string;
-    email: string;
-    role: string;
-    photo: string;
-  };
-}
-
-interface updateBuyerProps {
-  getBuyer: {
-    id: string;
-    name: string;
-    phone: string;
-    email: string;
-    role: string;
-    image: string;
-  };
-}
 
 const MyProfile = () => {
   const [spinner, setSpinner] = useState(true);
   const [disabled, setDisabled] = useState(true);
   const [phone, setphone] = useState<any>();
   const [userData, setuserData] = useState<any>();
+  const [updateUser] = useMutation(UPDATE_BUYER)
   const [formData, setFormData] = useState<any>({
     name: '',
     email: '',
@@ -60,16 +35,15 @@ const MyProfile = () => {
     // Decode the JWT token when the component mounts
     var getToken = window.localStorage.getItem('accessToken');
     if (getToken) {
+
       const decoded = jwtDecode(getToken);
       setUserDetails(decoded);
     }
   }, []);
 
-  console.log(userDetails, 'userDetailsuserDetails');
-
   const { data } = useQuery(GET_USER, {
     variables: {
-      getBuyerId: userDetails?.userId,
+      getBuyerId: userDetails?.userId ? userDetails?.userId : userDetails?.user_id,
     },
   });
   const getUserData = data;
@@ -81,7 +55,7 @@ const MyProfile = () => {
         name: getUserData.getBuyer?.data?.name,
         email: getUserData.getBuyer?.data?.email,
         role: getUserData.getBuyer?.data?.role,
-        image: getUserData.getBuyer?.data?.photo,
+        image: getUserData.getBuyer?.data?.image,
       };
       if (getUserData.getBuyer?.data?.phone) {
         setphone(getUserData.getBuyer?.data?.phone);
@@ -137,30 +111,22 @@ const MyProfile = () => {
     }
   };
 
-
-
   const onSubmit = async (e: any) => {
     e.preventDefault();
+    if(phone.length > 11){
+      toast.error("Please enter valid phone number")
+      return;
+    }
     setSpinner(true);
     try {
-      // const { data } = await UPDATE_USER({
-      //   variables: {
-      //     id: userData?.id,
-      //     name: formData?.name,
-      //     phone: phone,
-      //     role: formData?.role,
-      //     photo: formData?.image,
-      //   },
-      // });
-      await API.graphql<GraphQLQuery<updateBuyerProps>>({
-        query: updateUser,
+      const { data } = await updateUser({
         variables: {
           input: {
             id: userData?.id,
             name: formData?.name,
             phone: phone,
             role: formData?.role,
-            photo: formData?.image,
+            image: formData?.image,
           },
         },
       });
@@ -169,15 +135,13 @@ const MyProfile = () => {
       setDisabled(true);
     } catch (error: any) {
       console.log(error);
-      toast.error(error);
+      toast.error(error.message); // Assuming error has a 'message' property
       setSpinner(false);
     }
   };
 
-  console.log(formData, 'form data checked');
-
   return (
-    // <Spinner show={spinner}>
+    <Spinner show={spinner}>
     <div className="container">
       <div className="row mt-5">
         <div className="col-lg-12 col-12">
@@ -258,7 +222,7 @@ const MyProfile = () => {
                     onChange={handlePhoneChange}
                   />
                 </div>
-                <div className="mb-3 col-lg-12">
+                {/* <div className="mb-3 col-lg-12">
                   <label className="form-label">Role</label>
                   <select
                     className="form-control"
@@ -271,7 +235,7 @@ const MyProfile = () => {
                     <option value="EDITOR">Editor</option>
                     <option value="VIEWER">Viewer</option>
                   </select>
-                </div>
+                </div> */}
                 <div></div>
                 {/* input */}
                 <div className="col-lg-12  mt-3">
@@ -288,66 +252,9 @@ const MyProfile = () => {
         </div>
       </div>
     </div>
-    // </Spinner>
+     </Spinner>
   );
 };
 
 export default MyProfile;
 
-const getUser = /* GraphQL */ `
-  query GetUser($id: ID!) {
-    getUser(id: $id) {
-      id
-      name
-      photo
-      phone
-      email
-      role
-      deleted
-      buyers {
-        nextToken
-      }
-      sellers {
-        nextToken
-      }
-      devices {
-        nextToken
-      }
-      notifications {
-        nextToken
-      }
-      createdAt
-      updatedAt
-    }
-  }
-`;
-const updateUser = /* GraphQL */ `
-  mutation UpdateUser(
-    $input: UpdateUserInput!
-    $condition: ModelUserConditionInput
-  ) {
-    updateUser(input: $input, condition: $condition) {
-      id
-      name
-      photo
-      phone
-      email
-      role
-      deleted
-      buyers {
-        nextToken
-      }
-      sellers {
-        nextToken
-      }
-      devices {
-        nextToken
-      }
-      notifications {
-        nextToken
-      }
-      createdAt
-      updatedAt
-    }
-  }
-`;

@@ -15,6 +15,21 @@
     "href": "/app/personal-profile"
   },
   {
+    "name": "Orders",
+    "icon": "shop",
+    "href": "/app/orders"
+  },
+  {
+    "name": "Transactions",
+    "icon": "shop",
+    "href": "/app/transactions"
+  },
+  {
+    "name": "Business Details",
+    "icon": "shop",
+    "href": "/app/profile"
+  },
+  {
     "name": "Support & Disputes",
     "icon": "map",
     "href": "/app/support-and-disputes"
