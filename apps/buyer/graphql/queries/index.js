@@ -150,38 +150,6 @@ export const GET_SELLER = gql`
   }
 `;
 
-// export const GET_PRODUCT_SUBCATEGORY = gql`
-//   query GetProductSubCategory($id: ID!) {
-//     getProductSubCategory(id: $id) {
-//       id
-//       name
-//       image
-//       active
-//       sort
-//       productCategoryId
-//       productCategory {
-//         id
-//         productType
-//         name
-//         image
-//         active
-//         sort
-//         createdAt
-//         updatedAt
-//         __typename
-//       }
-//       products {
-//         nextToken
-//         __typename
-//       }
-//       createdAt
-//       updatedAt
-//       __typename
-//     }
-//   }
-// `;
-
-
 export const GET_PRODUCT_SUBCATEGORY = gql`
   query GetProductSubCategory($getProductSubCategoryId: String!) {
     getProductSubCategory(id: $getProductSubCategoryId) {
@@ -347,6 +315,70 @@ export const GET_PRODUCTS = gql`
   }
 `;
 
+export const GET_USER = gql`
+  query GetBuyer($getBuyerId: String!) {
+    getBuyer(id: $getBuyerId) {
+      success
+      message
+      data {
+        id
+        name
+        profile
+        image
+        active
+        phone
+        email
+        gender
+        createdAt
+        updatedAt
+        images {
+          url
+          name
+        }
+        address
+        age
+      }
+    }
+  }
+`;
+
+export const GET_BUYER_BY_USERID = gql`
+  query BuyerUsersByUserId($userId: String!) {
+    buyerUsersByUserId(userId: $userId) {
+      success
+      message
+      items {
+        user {
+          role
+          photo
+          phone
+          name
+          id
+          email
+          deleted
+        }
+      }
+    }
+  }
+`;
+
+export const UPDATE_BUYER = gql`
+  mutation UpdateBuyer($input: BuyerUpdateInput!) {
+    updateBuyer(input: $input) {
+      data {
+        updatedAt
+        id
+        email
+        image
+        name
+        phone
+      }
+      message
+      success
+    }
+  }
+`;
+
 export const PRODUCTS_BY_SELLER_ID = gql`
 query ProductsBySellerId($input: ProductBySellerIdInput!) {
   productsBySellerId(input: $input) {
@@ -385,8 +417,7 @@ query ProductsBySellerId($input: ProductBySellerIdInput!) {
     success
     message
   }
-}
-`
+}`
 
 export const PAYMENTS_BY_PAYMENT_INTENT_ID=gql`
 query PaymentsByPaymentIntentId($input: PaymentsByPaymentIntentInput!) {
@@ -402,6 +433,22 @@ query PaymentsByPaymentIntentId($input: PaymentsByPaymentIntentInput!) {
     }
   }
 }`
+
+export const SEARCH_ORDER = gql`
+query SearchOrders($input: OrdersListInput!) {
+  searchOrders(input: $input) {
+    success
+    message
+    items {
+      total
+      orderStatus
+      buyerId
+      id
+      createdAt
+      items
+    }
+  }
+}`;
 
 
 export const SEARCH_CHATS = gql`
@@ -455,3 +502,41 @@ query ExampleQuery($input: SearchMessageInput!) {
 `
 
 // AKSHAY QUERIES ENDS HERE
+
+
+export const GET_ORDER = gql`
+query GetOrder($getOrderId: String!) {
+  getOrder(id: $getOrderId) {
+    success
+    message
+    data {
+      userId
+      total
+      subTotal
+      sellerId
+      id
+      orderStatus
+      deliveryAddress
+      createdAt
+      billingAddress
+      taxTotal
+      items
+    }
+  }
+}`
+
+export const GET_TRANSACTION = gql`
+query PaymentsByBuyerId($input: PaymentByBuyerIdInput!) {
+  paymentsByBuyerId(input: $input) {
+    success
+    message
+    items {
+      currency
+      amount
+      status
+      createdAt
+      userId
+      id
+    }
+  }
+}`

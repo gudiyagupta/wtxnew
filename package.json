@@ -19,6 +19,7 @@
     "aws-amplify": "^5.3.11",
     "firebase": "^10.9.0",
     "formik": "^2.4.5",
+    "jwt-decode": "^4.0.0",
     "moment": "^2.29.4",
     "next": "13.4.1",
     "primereact": "^10.6.3",

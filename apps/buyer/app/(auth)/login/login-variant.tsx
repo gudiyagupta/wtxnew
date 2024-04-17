@@ -52,9 +52,13 @@ export default function RegisterControl() {
           localStorage.setItem("idToken", accessToken)
           localStorage.setItem("refreshToken", accessToken)
           if(data?.verifySocialLogin?.onboardedStatus === "false")
-            window.location.href = '/onboarding';
+           {
+             window.location.href = '/onboarding';
+            }
           else
-            window.location.href = '/app/dashboard';
+            {
+              window.location.href = '/app/dashboard';
+            }
         }
       setAccessToken("")
     }catch(err){
@@ -122,7 +126,7 @@ export default function RegisterControl() {
         localStorage.setItem("idToken", data?.buyerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
         if(data?.buyerSignin?.onboardedStatus)
-          window.location.href = '/app/dashboard';
+          {window.location.href = '/app/dashboard';}
         else
           window.location.href = '/onboarding';
         setLoading(false);
