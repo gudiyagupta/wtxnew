@@ -28,6 +28,22 @@ export const SEARCH_PRODUCTS = gql`
   }
 `;
 
+export const TopRankings = gql`
+  query Products($categoryId: String) {
+    topRankingProducts(categoryId: $categoryId) {
+      items {
+        products {
+          id
+          image
+          rating
+        }
+        subcategoryId
+        subcategoryName
+      }
+    }
+  }
+`;
+
 // AKSHAY QUERIES STARTS HERE
 export const GET_PRODUCT_CATEGORY = gql`
   query getProduct($getProductId: String!) {

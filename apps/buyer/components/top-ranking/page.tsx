@@ -24,8 +24,7 @@ export default function TopRanking(props: any) {
               <h2 className="p-0 mb-5">Top Ranking</h2>
               <a
                 className="text-primary"
-                // href="/top-ranking"
-                href="/register"
+                href="/top-ranking"
               >
                 <u>View more</u>
               </a>
@@ -45,8 +44,7 @@ export default function TopRanking(props: any) {
                         className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1"
                       >
                         <a
-                          // href={`/product/${item?.id}`}
-                          href="/register"
+                          href={`/product/${item?.id}`}
                           className="text-decoration-none text-inherit"
                         >
                           <div className="card card-product">

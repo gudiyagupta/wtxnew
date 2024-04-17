@@ -4,6 +4,7 @@ import { useQuery } from '@apollo/client';
 import Loader from '../../components/Loader';
 import { SEARCH_PRODUCTS } from '../../graphql/queries/index';
 import { useState } from 'react';
+import { ProductCard1 } from '../cards/product-card-1';
 
 export default function NewArrivalProducts(props: any) {
   const [show, setShow] = useState<any>([]);
@@ -17,89 +18,32 @@ export default function NewArrivalProducts(props: any) {
     <>
       {loading ? (
         <Loader />
-      ) : listTopRankings?.searchProducts?.items && (
-        <>
-          <div className="d-flex mx-3 justify-content-between">
-            <h2 className="p-0 mb-5">New Arrivals</h2>
-            <a
-              className="text-primary"
-              // href="/new-arrivals"
-              href="/register"
-            >
-              <u>View more</u>
-            </a>
-          </div>
-          <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
-            {!props?.limit && <h3 className="mb-4">New Arrivals</h3>}
-            <div className="row">
-              {listTopRankings?.searchProducts?.items
-                ?.slice(0, !props?.limit ? 18 : props?.limit)
-                .map((item: any, index: any) => {
-                  return (
-                    <div
-                      key={item.id}
-                      className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 m-0 p-1"
-                    >
-                      <a
-                        // href={`/product/${item?.id}`}
-                        href="/register"
-                        className="text-decoration-none text-inherit"
-                      >
-                        <div className="card card-product">
-                          <div className="card-body text-center py-8 text-center">
-                            <img
-                              src={item?.image}
-                              alt="Grocery Ecommerce Template"
-                              className="mb-3 img-fluid"
-                              style={{ height: '200px', objectFit: 'cover' }}
-                            />
-                            <p
-                              className="text-truncate"
-                              style={{ fontSize: '16px' }}
-                            >
-                              {item?.name}
-                            </p>
-                            <div
-                              className="d-flex justify-content-center"
-                              style={{ height: '50px' }}
-                            >
-                              {!show.includes(index) ? (
-                                <a
-                                  style={{
-                                    cursor: 'pointer',
-                                    textAlign: 'left',
-                                    fontSize: '12px',
-                                    color: 'rgb(53,173,26)',
-                                  }}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    e.preventDefault();
-                                    setShow([...show, index]);
-                                  }}
-                                >
-                                  Click for current price
-                                </a>
-                              ) : (
-                                <p
-                                  className="text-truncate me-3"
-                                  style={{ fontSize: '14px' }}
-                                >
-                                  USD: <a>{item?.listPrice}</a>
-                                </p>
-                              )}
-                              <p className="" style={{ fontSize: '14px' }}>
-                                Unit: {item?.unitType}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </a>
-                    </div>
-                  );
-                })}
+      ) : (
+        listTopRankings?.searchProducts?.items && (
+          <>
+            <div className="d-flex mx-3 justify-content-between">
+              <h2 className="p-0 mb-5">New Arrivals</h2>
+              <a
+                className="text-primary"
+                href="/new-arrivals"
+              >
+                <u>View more</u>
+              </a>
             </div>
-          </div>
-        </>
+            <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
+              {!props?.limit && <h3 className="mb-4">New Arrivals</h3>}
+              <div className="row">
+                {listTopRankings?.searchProducts?.items
+                  ?.slice(0, !props?.limit ? 18 : props?.limit)
+                  .map((item: any, index: any) => {
+                    return (
+                      <ProductCard1 limit={5} key={item.id} item={item} />
+                    );
+                  })}
+              </div>
+            </div>
+          </>
+        )
       )}
     </>
   );

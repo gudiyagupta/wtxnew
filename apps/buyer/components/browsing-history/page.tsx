@@ -1,0 +1,48 @@
+'use client';
+
+import { useQuery } from '@apollo/client';
+import Loader from '../../components/Loader';
+import { SEARCH_PRODUCTS } from '../../graphql/queries/index';
+import { ProductCard1 } from '../cards/product-card-1';
+
+export default function ViewBrowsingHistory(props: any) {
+  const { data: listTopRankings, loading } = useQuery(SEARCH_PRODUCTS, {
+    variables: {
+      sort: { direction: 'desc', field: 'createdAt' },
+    },
+  });
+
+  return (
+    <>
+      {loading ? (
+        <Loader />
+      ) : (
+        listTopRankings?.searchProducts?.items && (
+          <>
+            <div className="d-flex mx-3 justify-content-between">
+              <h2 className="p-0 mb-5">Your browsing history</h2>
+              <a
+                className="text-primary"
+                href="/new-arrivals"
+              >
+                <u>View more</u>
+              </a>
+            </div>
+            <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
+              {!props?.limit && <h3 className="mb-4">Your browsing history</h3>}
+              <div className="row">
+                {listTopRankings?.searchProducts?.items
+                  ?.slice(0, !props?.limit ? 18 : props?.limit)
+                  .map((item: any, index: any) => {
+                    return (
+                      <ProductCard1 limit={6} key={item.id} item={item} />
+                    );
+                  })}
+              </div>
+            </div>
+          </>
+        )
+      )}
+    </>
+  );
+}
