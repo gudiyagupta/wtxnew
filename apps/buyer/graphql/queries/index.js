@@ -87,65 +87,27 @@ export const PRODUCT_SUBCATEGORIES_BY_PRODUCT_CATEGORY_ID = gql`
 `;
 
 export const GET_SELLER = gql`
-  query GetSeller($id: ID!) {
-    getSeller(id: $id) {
-      id
-      name
-      profile
-      image
-      taxId
-      active
-      verified
-      phone
-      email
-      website
-      address
-      attributes
-      images
-      documents
-      rating
-      bank
-      age
-      gender
-      details
-      productDetails
-      industryId
-      industry {
-        id
-        name
-        createdAt
+  query GetSeller($getSellerId: String!) {
+    getSeller(id: $getSellerId) {
+      success
+      message
+      data {
+        website
+        verified
         updatedAt
-        __typename
-      }
-      businessId
-      business {
-        id
+        taxId
+        rating
+        profile
+        phone
         name
-        createdAt
-        updatedAt
-        __typename
+        images
+        image
+        id
+        email
+        documents
+        address
+        bank
       }
-      products {
-        __typename
-      }
-      orders {
-        __typename
-      }
-      users {
-        __typename
-      }
-      chats {
-        __typename
-      }
-      messages {
-        __typename
-      }
-      quotes {
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
     }
   }
 `;
@@ -183,7 +145,6 @@ export const GET_PRODUCT_SUBCATEGORY = gql`
     }
   }
 `;
-
 
 export const LIST_PRODUCT_CATEGORIES = gql`
   query ListProductCategories($input: ProductCategoriesListInput!) {
@@ -380,15 +341,15 @@ export const UPDATE_BUYER = gql`
 `;
 
 export const PRODUCTS_BY_SELLER_ID = gql`
-query ProductsBySellerId($input: ProductBySellerIdInput!) {
-  productsBySellerId(input: $input) {
-    items {
-      id
+  query ProductsBySellerId($input: ProductBySellerIdInput!) {
+    productsBySellerId(input: $input) {
+      items {
+        id
         code
         name
         description
         image
-        images{
+        images {
           name
           url
         }
@@ -413,130 +374,134 @@ query ProductsBySellerId($input: ProductBySellerIdInput!) {
         createdAt
         updatedAt
         __typename
+      }
+      success
+      message
     }
-    success
-    message
   }
-}`
+`;
 
-export const PAYMENTS_BY_PAYMENT_INTENT_ID=gql`
-query PaymentsByPaymentIntentId($input: PaymentsByPaymentIntentInput!) {
-  paymentsByPaymentIntentId(input: $input) {
-    success
-    message
-    items {
-      id
-      orders {
+export const PAYMENTS_BY_PAYMENT_INTENT_ID = gql`
+  query PaymentsByPaymentIntentId($input: PaymentsByPaymentIntentInput!) {
+    paymentsByPaymentIntentId(input: $input) {
+      success
+      message
+      items {
         id
+        orders {
+          id
+          items
+        }
+      }
+    }
+  }
+`;
+
+export const SEARCH_ORDER = gql`
+  query SearchOrders($input: OrdersListInput!) {
+    searchOrders(input: $input) {
+      success
+      message
+      items {
+        total
+        orderStatus
+        buyerId
+        id
+        createdAt
         items
       }
     }
   }
-}`
-
-export const SEARCH_ORDER = gql`
-query SearchOrders($input: OrdersListInput!) {
-  searchOrders(input: $input) {
-    success
-    message
-    items {
-      total
-      orderStatus
-      buyerId
-      id
-      createdAt
-      items
-    }
-  }
-}`;
-
+`;
 
 export const SEARCH_CHATS = gql`
-query SearchChats($input: SearchChatInput!) {
-  searchChats(input: $input) {
-    items {
-      buyerId
-      chatMessageId
-      updatedAt
-      sellerId
-      seller {
+  query SearchChats($input: SearchChatInput!) {
+    searchChats(input: $input) {
+      items {
+        buyerId
+        chatMessageId
+        updatedAt
+        sellerId
+        seller {
+          id
+          image
+          name
+        }
         id
-        image
-        name
+        createdAt
       }
-      id
-      createdAt
+      message
+      success
+      total
     }
-    message
-    success
-    total
   }
-}`
+`;
 
-export const SEARCH_MESSAGES=gql`
-query ExampleQuery($input: SearchMessageInput!) {
-  searchMessages(input: $input) {
-    items {
-      id
-      chatId
-      sellerId
-      buyerId
-      senderReceiver
-      content
-      media {
-        name
-        url
-        __typename
+export const SEARCH_MESSAGES = gql`
+  query ExampleQuery($input: SearchMessageInput!) {
+    searchMessages(input: $input) {
+      items {
+        id
+        chatId
+        sellerId
+        buyerId
+        senderReceiver
+        content
+        media {
+          name
+          url
+          __typename
+        }
+        readBy
+        createdAt
+        updatedAt
+        messageParentMessageId
+        messageSenderId
       }
-      readBy
-      createdAt
-      updatedAt
-      messageParentMessageId
-      messageSenderId
+      message
+      success
+      total
     }
-    message
-    success
-    total
   }
-}
-`
+`;
 
 // AKSHAY QUERIES ENDS HERE
 
-
 export const GET_ORDER = gql`
-query GetOrder($getOrderId: String!) {
-  getOrder(id: $getOrderId) {
-    success
-    message
-    data {
-      userId
-      total
-      subTotal
-      sellerId
-      id
-      orderStatus
-      deliveryAddress
-      createdAt
-      billingAddress
-      taxTotal
-      items
+  query GetOrder($getOrderId: String!) {
+    getOrder(id: $getOrderId) {
+      success
+      message
+      data {
+        userId
+        total
+        subTotal
+        sellerId
+        id
+        orderStatus
+        deliveryAddress
+        createdAt
+        billingAddress
+        taxTotal
+        items
+      }
     }
   }
-}`
+`;
 
 export const GET_TRANSACTION = gql`
-query PaymentsByBuyerId($input: PaymentByBuyerIdInput!) {
-  paymentsByBuyerId(input: $input) {
-    success
-    message
-    items {
-      currency
-      amount
-      status
-      createdAt
-      userId
-      id
+  query PaymentsByBuyerId($input: PaymentByBuyerIdInput!) {
+    paymentsByBuyerId(input: $input) {
+      success
+      message
+      items {
+        currency
+        amount
+        status
+        createdAt
+        userId
+        id
+      }
     }
   }
-}`
+`;
