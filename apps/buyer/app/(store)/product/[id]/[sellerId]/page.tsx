@@ -54,7 +54,7 @@ export default function Id(props: Props) {
                     <div className="d-flex align-items-center">
                       <h1 className="mb-6">{product?.name}</h1>
                       {/* static data */}
-                      <img src={verifiedTag.src}  alt="verified-img" className='mb-4 ms-3'/>
+                      <img src={verifiedTag.src}  alt="verified-img" className='mb-5 ms-3'/>
                     </div>
                     <p className="mb-0 lead">
                       {' '}
