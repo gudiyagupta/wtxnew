@@ -1,4 +1,3 @@
-/* eslint-disable*/
 "use client"
 import { API } from 'aws-amplify'
 import React, { useEffect, useState } from 'react'
@@ -88,18 +87,8 @@ const ProductList = () => {
         field: "createdAt"
     })
 
-    // useEffect(() => {
-    //     if (typeof window !== 'undefined' && window.localStorage) {
-    //         const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-    //         setcurrentSeller(currentSeller)
-    //     } else {
-    //         console.log("not avaialable");
-    //     }
-    // }, []);
-
     useEffect(() => {
-        // Decode the JWT token when the component mounts
-        var getToken = window.localStorage.getItem('accessToken');
+        const getToken = window.localStorage.getItem('accessToken');
         if (getToken) {
           const decoded = jwtDecode(getToken);
           setcurrentSeller(decoded)

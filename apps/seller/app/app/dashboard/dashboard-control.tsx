@@ -44,7 +44,7 @@ const DashboardControl = () => {
 
     useEffect(() => {
         // Decode the JWT token when the component mounts
-        var getToken = window.localStorage.getItem('accessToken');
+        const getToken = window.localStorage.getItem('accessToken');
         if (getToken) {
 
           const decoded = jwtDecode(getToken);
@@ -74,7 +74,9 @@ const DashboardControl = () => {
         let count = 0;
         do {
             const result: any = await numberOfOrders(nextToken);
-            result.data.length > 0 && setOrdersData([...ordersData, ...result?.data]);
+            if(result && result.data.length > 0 ){
+                setOrdersData([...ordersData, ...result.data]);
+            }
             count += result?.total
             nextToken = result?.nextToken;
         } while (nextToken);
