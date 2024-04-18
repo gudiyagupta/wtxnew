@@ -1,3 +1,4 @@
+/* eslint-disable*/
 "use client"
 import { API } from 'aws-amplify'
 import React, { useEffect, useState } from 'react'
@@ -8,6 +9,7 @@ import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from "@wtx/shared/ui";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -86,14 +88,23 @@ const ProductList = () => {
         field: "createdAt"
     })
 
+    // useEffect(() => {
+    //     if (typeof window !== 'undefined' && window.localStorage) {
+    //         const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+    //         setcurrentSeller(currentSeller)
+    //     } else {
+    //         console.log("not avaialable");
+    //     }
+    // }, []);
+
     useEffect(() => {
-        if (typeof window !== 'undefined' && window.localStorage) {
-            const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-            setcurrentSeller(currentSeller)
-        } else {
-            console.log("not avaialable");
+        // Decode the JWT token when the component mounts
+        var getToken = window.localStorage.getItem('accessToken');
+        if (getToken) {
+          const decoded = jwtDecode(getToken);
+          setcurrentSeller(decoded)
         }
-    }, []);
+      }, []);
 
 
     const [productList, setProductList] = useState([])
@@ -213,6 +224,7 @@ const ProductList = () => {
             setFrom(from + limit)
         }
     }
+
     return (
         <>
             <AdminPageHeader name='Products' buttonName={(currentSeller?.seller?.verified && currentSeller?.seller?.active) ? 'Create Product' : ''} link="/app/product/create" />
@@ -246,7 +258,8 @@ const ProductList = () => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
+                                                {
+                                                // (currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                                                     productList.length !== 0 ? (
                                                         productList.map((product: any) => {
                                                             return (
@@ -274,12 +287,13 @@ const ProductList = () => {
                                                                 </h3>
                                                             </td>
                                                         </tr>
-                                                    ) :
-                                                    <tr>
-                                                        <td colSpan={9}>
-                                                            <VerifySeller />
-                                                        </td>
-                                                    </tr>
+                                                    ) 
+                                                    // :
+                                                    // <tr>
+                                                    //     <td colSpan={9}>
+                                                    //         <VerifySeller />
+                                                    //     </td>
+                                                    // </tr>
                                                 }
                                             </tbody>
                                         </table>

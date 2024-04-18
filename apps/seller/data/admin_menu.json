@@ -5,24 +5,9 @@
     "href": "/app/dashboard"
   },
   {
-    "name": "Bulk Upload",
-    "icon": "upload",
-    "href": "/app/bulk-upload"
-  },
-  {
-    "name": "Support & Disputes",
-    "icon": "check",
-    "href": "/app/support-and-disputes"
-  },
-  {
-    "name": "Return & Refund",
-    "icon": "activity",
-    "href": "/app/return-and-refund"
-  },
-  {
-    "name": "KYC",
-    "icon": "archive",
-    "href": "/app/kyc"
+    "name": "Products",
+    "icon": "house",
+    "href": "/app/product"
   }
 ]
 
