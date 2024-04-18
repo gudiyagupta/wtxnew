@@ -42,7 +42,7 @@ export default function TopRanking(props: any) {
                               </p>
                             </div>
                             <div>
-                              {item?.products?.map((item1) => (
+                              {item?.products?.map((item1: any) => (
                                 <ProductCard2 key={index} item={item1} />
                               ))}
                             </div>
