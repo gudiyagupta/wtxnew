@@ -169,9 +169,9 @@ export function PublicHeader() {
                       ))
                     }
                     {
-                      loggedIn && show &&
+                      loggedIn && 
                       <li className='nav-item dropdown w-100 w-lg-auto'>
-                          <Link className='nav-link dropdown-item cursor-pointer text-dark' href='/sso'>Dashboard</Link>
+                          <Link className='nav-link dropdown-item cursor-pointer text-dark' href='/app/dashboard'>Dashboard</Link>
                       </li>
                     }
                   </ul>

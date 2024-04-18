@@ -1,3 +1,4 @@
+/* eslint-disable*/
 'use client'
 import { API, GraphQLQuery } from '@aws-amplify/api';
 import { useEffect, useState } from 'react'
@@ -7,6 +8,7 @@ import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
 import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import moment from 'moment';
 import Link from 'next/link';
+import { jwtDecode } from 'jwt-decode';
 
 const DashboardControl = () => {
     const [currentSeller, setCurrentSeller] = useState<any>()
@@ -39,10 +41,17 @@ const DashboardControl = () => {
         ]
     })
 
+
     useEffect(() => {
-        let temp = (JSON.parse(localStorage?.getItem('seller') || ''))
-        setCurrentSeller(temp)
-    }, [])
+        // Decode the JWT token when the component mounts
+        const getToken = window.localStorage.getItem('accessToken');
+        if (getToken) {
+
+          const decoded = jwtDecode(getToken);
+          setCurrentSeller(decoded)
+        }
+      }, []);
+
 
     useEffect(() => {
         if (currentSeller?.sellerId) {
@@ -65,7 +74,9 @@ const DashboardControl = () => {
         let count = 0;
         do {
             const result: any = await numberOfOrders(nextToken);
-            result.data.length > 0 && setOrdersData([...ordersData, ...result?.data]);
+            if(result && result.data.length > 0 ){
+                setOrdersData([...ordersData, ...result.data]);
+            }
             count += result?.total
             nextToken = result?.nextToken;
         } while (nextToken);
@@ -166,7 +177,7 @@ const DashboardControl = () => {
                 </div>
             </div>
             <div className=''>
-                <Spinner show={spinner}>
+                {/* <Spinner show={spinner}> */}
                     {
                         (!currentSeller?.seller?.verified || !currentSeller?.seller?.active) &&
                         <VerifySeller />
@@ -174,11 +185,8 @@ const DashboardControl = () => {
                     <div className="table-responsive-xl mb-6 mb-lg-0 mt-5">
                         <div className="row flex-nowrap pb-3 pb-lg-0">
                             <div className="col-lg-4 col-12 mb-6">
-                                {/* card */}
                                 <div className="card h-100 card-lg">
-                                    {/* card body */}
                                     <div className="card-body p-6">
-                                        {/* heading */}
                                         <div className="d-flex justify-content-between align-items-center mb-6">
                                             <div>
                                                 <h4 className="mb-0 fs-5">Total Earnings</h4>
@@ -187,7 +195,6 @@ const DashboardControl = () => {
                                                 <i className="bi bi-currency-dollar fs-5" />
                                             </div>
                                         </div>
-                                        {/* project number */}
                                         <div className="lh-1">
                                             <h1 className="mb-2 fw-bold fs-2">${getOrderTotal()?.toFixed(2)}</h1>
                                             <span>Monthly revenue</span>
@@ -196,11 +203,8 @@ const DashboardControl = () => {
                                 </div>
                             </div>
                             <div className="col-lg-4 col-12 mb-6">
-                                {/* card */}
                                 <div className="card h-100 card-lg">
-                                    {/* card body */}
                                     <div className="card-body p-6">
-                                        {/* heading */}
                                         <div className="d-flex justify-content-between align-items-center mb-6">
                                             <div>
                                                 <h4 className="mb-0 fs-5">Total Orders</h4>
@@ -209,7 +213,6 @@ const DashboardControl = () => {
                                                 <i className="bi bi-cart fs-5" />
                                             </div>
                                         </div>
-                                        {/* project number */}
                                         <div className="lh-1">
                                             <h1 className="mb-2 fw-bold fs-2 ms-2"> <i className="bi bi-bag fs-5" /> {totalOrders > 0 ? ` ${totalOrders}` : '0'}</h1>
                                         </div>
@@ -217,11 +220,8 @@ const DashboardControl = () => {
                                 </div>
                             </div>
                             <div className="col-lg-4 col-12 mb-6">
-                                {/* card */}
                                 <div className="card h-100 card-lg">
-                                    {/* card body */}
                                     <div className="card-body p-6">
-                                        {/* heading */}
                                         <div className="d-flex justify-content-between align-items-center mb-6">
                                             <div>
                                                 <h4 className="mb-0 fs-5">Customer</h4>
@@ -230,7 +230,6 @@ const DashboardControl = () => {
                                                 <i className="bi bi-people fs-5" />
                                             </div>
                                         </div>
-                                        {/* project number */}
                                         <div className="lh-1">
                                             <h1 className="mb-2 fw-bold fs-2">{uniqueBuyerCount}</h1>
                                         </div>
@@ -308,7 +307,7 @@ const DashboardControl = () => {
                             </div>
                         </div>
                     </div>
-                </Spinner>
+                {/* </Spinner> */}
             </div>
         </section>
     );

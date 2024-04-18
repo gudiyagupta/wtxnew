@@ -8,6 +8,7 @@ import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from "@wtx/shared/ui";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
 
 const searchProducts = /* GraphQL */ `query SearchProducts(
     $filter: SearchableProductFilterInput
@@ -87,13 +88,12 @@ const ProductList = () => {
     })
 
     useEffect(() => {
-        if (typeof window !== 'undefined' && window.localStorage) {
-            const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-            setcurrentSeller(currentSeller)
-        } else {
-            console.log("not avaialable");
+        const getToken = window.localStorage.getItem('accessToken');
+        if (getToken) {
+          const decoded = jwtDecode(getToken);
+          setcurrentSeller(decoded)
         }
-    }, []);
+      }, []);
 
 
     const [productList, setProductList] = useState([])
@@ -213,6 +213,7 @@ const ProductList = () => {
             setFrom(from + limit)
         }
     }
+
     return (
         <>
             <AdminPageHeader name='Products' buttonName={(currentSeller?.seller?.verified && currentSeller?.seller?.active) ? 'Create Product' : ''} link="/app/product/create" />
@@ -246,7 +247,8 @@ const ProductList = () => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
+                                                {
+                                                // (currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                                                     productList.length !== 0 ? (
                                                         productList.map((product: any) => {
                                                             return (
@@ -274,12 +276,13 @@ const ProductList = () => {
                                                                 </h3>
                                                             </td>
                                                         </tr>
-                                                    ) :
-                                                    <tr>
-                                                        <td colSpan={9}>
-                                                            <VerifySeller />
-                                                        </td>
-                                                    </tr>
+                                                    ) 
+                                                    // :
+                                                    // <tr>
+                                                    //     <td colSpan={9}>
+                                                    //         <VerifySeller />
+                                                    //     </td>
+                                                    // </tr>
                                                 }
                                             </tbody>
                                         </table>
