@@ -7,6 +7,9 @@ import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
 import shipment from '../../../../data/shipment.json';
 import { useParams, useRouter } from 'next/navigation';
+import OrderDataListing from "../../../../data/order_status.json"
+import Link from 'next/link';
+
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
   getOrder(id: $id) {
@@ -112,7 +115,7 @@ const updateOrder = /* GraphQL */ `mutation UpdateOrder(
 `;
 
 export default function OrderDetails({ params }: any) {
-  const orderStatusData = require('../../../../data/order_status.json')
+  const orderStatusData = OrderDataListing
   const { id } = useParams()
   const router = useRouter()
   const [orderItems, setOrderItems] = useState([])
@@ -189,6 +192,7 @@ export default function OrderDetails({ params }: any) {
       <div>
         <Toaster />
         <div className='text-end py-5'>
+        <button className='btn btn-outline-secondary sub_button mx-4'>Track your order</button>
           <button className='btn btn-dark' onClick={() => router.push('/app/order')}>Back</button>
         </div>
         <div className="row ">
@@ -204,11 +208,16 @@ export default function OrderDetails({ params }: any) {
                   (<>
                     <div className="d-md-flex justify-content-between">
                       <div className="d-flex align-items-center mb-2 mb-md-0">
-                        <h2 className="mb-0">Order ID: {orderDetails.orderId}</h2>
-                        <span className={`${orderStatusData?.data?.find((data: any) => data?.orderStatus === orderDetails.orderStatus && data?.order_css)?.order_css} ms-2`}>
+                        <div className='d-block'>
+                          <h2 className="mb-0">Order ID: {orderDetails.orderId}</h2>
+                            {/* Static data */}
+                          <h6 className="m-auto mt-2">Ref. RFQ ID: ABCD1234</h6>
+                        </div>
+                        <span className={`${orderStatusData?.data?.find((data: any) => data?.orderStatus === orderDetails.orderStatus && data?.order_css)?.order_css} ms-2 mb-6`}>
                           {orderStatusData?.data?.find((data: any) => data?.orderStatus === orderDetails.orderStatus && data?.order_css)?.search_value}
                         </span>
                       </div>
+                    
                       {/* select option */}
                       <div className="mb-2 mb-md-0">
                         {orderDetails?.orderStatus !== "OPEN" && (
@@ -216,7 +225,7 @@ export default function OrderDetails({ params }: any) {
                             placeholder="Change Order Status"
                             options={orderStatusData?.filter ? orderStatusData?.filter : []}
                             defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
-                            onChange={(e) => updateOrderStatus(e?.value!)}
+                            onChange={(e) => updateOrderStatus(e?.value)}
                           />
                         )}
                         {orderDetails?.orderStatus === "OPEN" && (
@@ -240,19 +249,20 @@ export default function OrderDetails({ params }: any) {
                         <div className="col-lg-4 col-md-4 col-12">
                           <div className="mb-6">
                             <h6>Customer Details</h6>
-                            <p className="mb-1 lh-lg">{buyerDetails?.name!}<br />
+                            <p className="mb-1 lh-lg">{buyerDetails?.name}<br />
                               {buyerDetails?.email}<br />
                               {buyerDetails?.phone}</p>
                           </div>
                         </div>
                         {/* address */}
+                        {/* Static data */}
                         <div className="col-lg-4 col-md-4 col-12">
                           <div className="mb-6">
-                            <h6>Shipping Address</h6>
-                            <p className="mb-1 lh-lg">{deliveryAddress?.address_line1}<br />
-                              {deliveryAddress?.address_line2}<br />
-                              {deliveryAddress?.city}, {deliveryAddress?.state}<br />
-                              {deliveryAddress?.postal_code} {deliveryAddress?.country}</p>
+                            <h6>Pickup By & From</h6>
+                            <p className="mb-1 lh-lg">PPD - <span className="text-dark">Company Name</span><br />
+                            Driver - <span className="text-dark">+1 132 412 5234</span><br />
+                            Pick up Address - <span className="text-dark">A/1234 Manas<br/> Newyork, USA<br/>120412</span><br />
+                            Pickup date & time - <span className="text-dark">04/12/2024 15:00</span><br /></p>
                           </div>
                         </div>
                         {/* address */}
@@ -264,6 +274,13 @@ export default function OrderDetails({ params }: any) {
                               Order Total: <span className="text-dark">${orderDetails.orderTotal}</span></p>
                           </div>
                         </div>
+                      </div>
+                    </div>
+                    {/* Static data */}
+                    <div className='col-8 '>
+                      <div className='d-flex card_link'>
+                    <h6 className="">NFT Card - <Link href="">https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f</Link></h6>
+                    <h6 className="m-auto">Current Owner - PPD</h6>
                       </div>
                     </div>
                   </>)
@@ -309,6 +326,10 @@ export default function OrderDetails({ params }: any) {
                             </tr>
                           ))
                         }
+                       <tr>
+                        <td className='border-none'>show QR for pickup</td>
+                        <td className='border-none'>Use NFC to pickup</td>
+                       </tr>
                         <tr>
                           <td className="border-bottom-0 pb-0" />
                           <td className="border-bottom-0 pb-0" />
@@ -364,7 +385,7 @@ export default function OrderDetails({ params }: any) {
               </div>
             </div>
           </div>
-          d</div>
+          </div>
       </div>
       <Modal centered size='sm' show={show} onHide={() => setShow(false)}>
         <form onSubmit={(e) => {

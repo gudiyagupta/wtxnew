@@ -6,7 +6,6 @@ import CloseIcon from '../../assets/Close.png';
 import searchICon from '../../assets/searchICon.png';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 
-const libraries = ['places'];
 const mapContainerStyle = {
   width: '467px',
   height: '300px',
@@ -21,7 +20,6 @@ const AddFarm = (props: any) => {
 
     const { isLoaded, loadError } = useLoadScript({
         googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
-        libraries,
       });
     
       if (loadError) {
