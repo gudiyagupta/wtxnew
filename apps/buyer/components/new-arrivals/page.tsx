@@ -10,7 +10,9 @@ export default function NewArrivalProducts(props: any) {
   const [show, setShow] = useState<any>([]);
   const { data: listTopRankings, loading } = useQuery(SEARCH_PRODUCTS, {
     variables: {
-      sort: { direction: 'desc', field: 'createdAt' },
+      input: {
+        sort: { direction: 'desc', field: 'createdAt' },
+      },
     },
   });
 
@@ -23,10 +25,7 @@ export default function NewArrivalProducts(props: any) {
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">New Arrivals</h2>
-              <a
-                className="text-primary"
-                href="/new-arrivals"
-              >
+              <a className="text-primary" href="/new-arrivals">
                 <u>View more</u>
               </a>
             </div>
@@ -36,9 +35,7 @@ export default function NewArrivalProducts(props: any) {
                 {listTopRankings?.searchProducts?.items
                   ?.slice(0, !props?.limit ? 18 : props?.limit)
                   .map((item: any, index: any) => {
-                    return (
-                      <ProductCard1 limit={5} key={item.id} item={item} />
-                    );
+                    return <ProductCard1 limit={5} key={item.id} item={item} />;
                   })}
               </div>
             </div>
