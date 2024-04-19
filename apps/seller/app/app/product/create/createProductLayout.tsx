@@ -1,3 +1,4 @@
+/* eslint-disable*/
 'use client'
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Storage } from 'aws-amplify';
@@ -6,12 +7,15 @@ import { useEffect, useState } from "react";
 import toast from 'react-hot-toast';
 import AsyncSelect from 'react-select/async';
 import CreatableSelect from 'react-select/creatable';
+import { jwtDecode } from 'jwt-decode';
+import AddFarm from '../../../../components/modal/add-farm';
 
 const CreateProductLayout = () => {
   const { id } = useParams()
   const [loading, setLoading] = useState(id ? true : false)
   const [submit, setSubmit] = useState(false)
-  const [currentSellerId, setCurrentSellerId] = useState(null)
+  const [currentSellerId, setCurrentSellerId] =useState<any>(null)
+  const [showFarmModal, setShowFarmModal] = useState(false)
 
   const [formData, setFormData] = useState<any>({
     category: {},
@@ -46,7 +50,8 @@ const CreateProductLayout = () => {
     {
       name: "SKU",
       value: "",
-      placeholder: "e.g. ABCDE"
+      placeholder: "e.g. ABCDE",
+      type:"select"
     },
     {
       name: "Brand",
@@ -56,13 +61,13 @@ const CreateProductLayout = () => {
     {
       name: "Storage Type",
       value: "",
-      type: "select",
+      type: "storage_type",
       placeholder: "e.g. Cold Storage"
     },
     {
       name: "Shelf Life",
       value: "",
-      type: "select",
+      type: "shelf_life",
     },
     {
       name: "Place of Origin",
@@ -88,6 +93,11 @@ const CreateProductLayout = () => {
     },
     {
       name: "Packing",
+      value: "",
+      type: "select",
+    },
+    {
+      name: "HSN Code",
       value: "",
       type: "select",
     },
@@ -265,7 +275,6 @@ const CreateProductLayout = () => {
     } finally { setLoading(false) }
   }
 
-
   const filterCategories = async (inputValue: any) => {
     let filter: any;
     if (inputValue.length !== 0) {
@@ -325,9 +334,18 @@ const CreateProductLayout = () => {
       }, 1000);
     });
 
+  // useEffect(() => {
+  //   let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+  //   setCurrentSellerId(currentSeller.sellerId)
+  // }, []);
+
   useEffect(() => {
-    let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-    setCurrentSellerId(currentSeller.sellerId)
+    // Decode the JWT token when the component mounts
+    var getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setCurrentSellerId(decoded)
+    }
   }, []);
 
   useEffect(() => {
@@ -335,6 +353,43 @@ const CreateProductLayout = () => {
       getProductData()
     }
   }, [id])
+  const storageData = [
+    {
+      label: "Cold Storage",
+      value:"Cold Storage"
+    }
+  ]
+
+  const farmData = [
+    {
+      label: "Farm 1",
+      value:"Farm 1"
+    },
+    {
+      label: "Farm 2",
+      value:"Farm 2"
+    },
+    {
+      label: "+ Add new Farm",
+      value:"Add new Farm"
+    }
+  ]
+
+  const handleFarmCategories = async (inputValue: string) => {
+    return farmData.filter(option =>
+      option.label.toLowerCase().includes(inputValue.toLowerCase())
+    );
+  };
+
+  const handleStorageCategories = async (inputValue: string) => {
+    return storageData.filter(option =>
+      option.label.toLowerCase().includes(inputValue.toLowerCase())
+    );
+  };
+
+  const handleClose = () => {
+    setShowFarmModal(false);
+  }
 
   if (loading) return <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
     <div className="spinner-border primary" role="status">
@@ -342,6 +397,7 @@ const CreateProductLayout = () => {
   </div>
 
   return (
+    <>
     <div className="container-fluid">
       <div className='row'>
         <div className='col-md-12 mx-auto'>
@@ -388,12 +444,27 @@ const CreateProductLayout = () => {
                     </div>
                   </div>
 
-                  <div className="col-lg-12">
+                     <div className="row">
+                    <div className="col-lg-6">
+                      <div className="form-group pb-3">
+                        <label className="form-label">Farm Name<span className="text-danger">*</span></label>
+                        <AsyncSelect defaultValue={farmData} theme={selectColor} required placeholder="Select Category" loadOptions={handleFarmCategories} cacheOptions defaultOptions onChange={(e) => {
+                         if(e?.value === "Add new Farm"){
+                          setShowFarmModal(true)
+                         }else{
+                          setFormData((prev: any) => ({ ...prev, category: e }))
+                         }
+                        }} />
+                      </div>
+                    </div>
+                    
+                    <div className="col-lg-6">
                     <div className="form-group pb-3">
                       <label className="form-label">Product Description <span className="text-danger">*</span></label>
                       <textarea className="form-control " name="description" value={formData?.description} onChange={handleChange} required></textarea>
                     </div>
-                  </div>
+                    </div>
+                  </div>    
 
                   <div className="col-lg-12">
                     <div className="form-group pb-3">
@@ -449,12 +520,10 @@ const CreateProductLayout = () => {
                     <h4>Trade Information</h4>
                     <div className="col-lg-6">
                       <div className="form-group pb-3">
-                        <label className="form-label">Unit <span className="text-danger">*</span></label>
-                        <select className="form-control" name="unitType" value={formData?.unitType} onChange={handleChange} required placeholder='Unit Type'>
-                          <option value={""} disabled>Select Unit</option>
-                          <option value={'KG'}>KG</option>
-                          <option value={'PACK'}>Pack</option>
-                        </select>
+                        <label className="form-label">Unit<span className="text-danger">*</span></label>
+                        <AsyncSelect  theme={selectColor} required placeholder="Select Unit" cacheOptions defaultOptions onChange={(e) => {
+                          setFormData((prev: any) => ({ ...prev, category: e }))
+                        }} />
                       </div>
                     </div>
                     <div className="col-lg-6">
@@ -464,40 +533,12 @@ const CreateProductLayout = () => {
                       </div>
                     </div>
                     <div className="col-lg-6">
-                      <div className="form-group pb-3">
-                        <label className="form-label">Sale Type <span className="text-danger">*</span></label><br />
-                        <div className="form-check form-check-inline">
-                          <input className="form-check-input" type="radio" name="saleType" id="saleType1" value={'saleByQuantity'}
-                            checked={formData?.saleType === 'saleByQuantity' ? true : false} onChange={handleChange} />
-                          <label className="form-check-label" htmlFor="saleType1">
-                            Sale by quantity
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline">
-                          <input className="form-check-input" type="radio" name="saleType" id="saleType2" value={'saleByBulk'} checked={formData?.saleType === 'saleByBulk' ? true : false} onChange={handleChange} />
-                          <label className="form-check-label" htmlFor="saleType2">
-                            Sale by bulk
-                          </label>
-                        </div>
-                      </div>
+                     
                     </div>
                     <div className="col-lg-6">
-                      <div className="form-group pb-3">
-                        <label className="form-label m-0">Tax exempt <span className="text-danger">*</span></label>
-                        <p className="p-0 m-0" style={{ fontSize: '10px' }}>Determines whether this product is tax exempt (tax will not be applied to this product at checkout).</p>
-                        <div className="form-check form-check-inline mt-2">
-                          <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault1" value='yes' onChange={handleChange}
-                            checked={formData?.taxExempt === 'yes' ? true : false} />
-                          <label className="form-check-label" htmlFor="flexRadioDefault1">
-                            Yes
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline">
-                          <input className="form-check-input" type="radio" name="taxExempt" id="flexRadioDefault2" value='no' onChange={handleChange} checked={formData?.taxExempt === 'no' ? true : false} />
-                          <label className="form-check-label" htmlFor="flexRadioDefault2">
-                            No
-                          </label>
-                        </div>
+                    <div className="form-group pb-3">
+                        <label className="form-label">Minimum Quantity (In above selected Unit)</label>
+                        <input className="form-control" type="number" name="availableQuantity" onChange={handleChange} required />
                       </div>
                     </div>
                     {formData?.saleType === "saleByQuantity" ?
@@ -550,13 +591,13 @@ const CreateProductLayout = () => {
                                 setTierPrice(temp)
                               }} required />
                             </div>
-                            {idx !== 0 && (
+                            {/* {idx !== 0 && (
                               <div className='text-end text-danger cursor-pointer' onClick={() => {
                                 let temp = [...tierPrice]
                                 temp = temp.filter((x: any, index: number) => idx !== index)
                                 setTierPrice(temp)
                               }}><i className="bi bi-trash"></i></div>
-                            )}
+                            )} */}
                           </div>
                         ))}
                         <div className='text-end cursor-pointer mt-3' onClick={() => {
@@ -601,19 +642,23 @@ const CreateProductLayout = () => {
                     <h4>Logistics Information</h4>
                     <div className="col-lg-12">
                       <div className="form-group pb-3">
-                        <label className="form-label">Expected Dispatch time (Hrs) <span className="text-danger">*</span></label>
-                        <input placeholder='e.g. 0 to 2 Hours' className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
+                        <label className="form-label">Expected Pick up duration (Hours)</label>
+                        <div className='col-lg-3'>
+                        <div className="form-group pb-3">
+                          <div className='d-flex justify-content-center align-items-center'>
+                            <input placeholder='4' className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
+                            <p className='m-4'> To</p>
+                           <input placeholder='8' className="form-control" type="number" name="dispatchTime" value={formData?.dispatchTime} onChange={handleChange} required />
+                      </div>
+                    </div>
+                    </div>
                       </div>
                     </div>
                   </div>
                 </div>
-
-
-
-
               </div>
 
-              <div className="col-lg-5">
+              <div className="col-lg-4">
                 <div className="card p-5 mt-5">
                   <div className="col-lg-12">
                     <h4>Key Specification</h4>
@@ -622,27 +667,36 @@ const CreateProductLayout = () => {
                       {attributes?.map((item: any, index: any) => (
                         <div className="col-lg-6" key={index}>
                           <div className="form-group mt-5 pb-3">
-                            <label className="form-label">{item?.name}  {item?.type === "date" && <span className="text-danger">*</span>}  </label>
+                            <label className="form-label">{item?.name} {item?.name === "Shelf Life" ? "(days)" :" "} {item?.type === "date" && <span className="text-danger">*</span>}  </label>
                             {item?.type === "date" ? <input className="form-control" required type="date" value={item.value}
                               onChange={(e) => {
                                 let temp = [...attributes];
                                 temp[index].value = e.target.value;
                                 setAttributes(temp);
                               }}
-                            /> : <input placeholder={item.placeholder} className="form-control" type="text" value={item?.value}
+                            /> :
+                            // Static data
+                            item?.type === "storage_type" ? <AsyncSelect placeholder="Select Storage Type"  value={storageData} theme={selectColor} required cacheOptions defaultOptions loadOptions={handleStorageCategories}  onChange={(selectedOption) => {
+                              let temp = [...attributes];
+                              if (selectedOption && typeof selectedOption.value === 'string') {
+                                temp[index].value = selectedOption.value;
+                                setAttributes(temp);
+                              }
+                            }} /> :
+                            <input placeholder={item.placeholder} className="form-control" type="text" value={item?.value}
                               onChange={(e) => {
                                 let temp = [...attributes];
                                 temp[index].value = e.target.value;
                                 setAttributes(temp);
                               }}
                             />}
-                            {index > 10 && (
+                            {/* {index > 10 && (
                               <div className='text-end text-danger cursor-pointer' onClick={() => {
                                 let temp = [...attributes]
                                 temp = temp.filter((x: any, idx: number) => idx !== index)
                                 setAttributes(temp)
                               }}><i className="bi bi-trash"></i></div>
-                            )}
+                            )} */}
                           </div>
                         </div>
                       ))}
@@ -660,7 +714,7 @@ const CreateProductLayout = () => {
                           <input className="form-control" type="text" name="value" value={newAttr?.value} placeholder="e.g. Green" onChange={(e) => setNewAttr((prev) => ({ ...prev, value: e.target.value }))} />
                         </div>
                       </div>
-                      <div className="d-flex justify-content-center"><button className="btn btn-dark w-auto" type="button"
+                      {/* <div className="d-flex justify-content-center"><button className="btn btn-dark w-auto" type="button"
                         disabled={newAttr?.name === "" || newAttr?.value === ""}
                         onClick={() => {
                           setAttributes((prev: any) => ([...prev, newAttr]))
@@ -669,10 +723,10 @@ const CreateProductLayout = () => {
                             value: "",
                             notEditable: true,
                           })
-                        }}>Save</button></div>
+                        }}>Save</button></div> */}
                     </div>
                   </div>
-                  <div className="col-lg-12 pt-3">
+                  <div className="col-lg-12 pt-5 mt-9">
                     <div className="form-group pb-3">
                       <label className="form-label">Product Keywords <span className="text-danger">*</span></label>
                       <CreatableSelect required={true} isMulti theme={selectColor} defaultValue={keywords} onChange={(e: any) => setKeywords(e)} />
@@ -690,6 +744,8 @@ const CreateProductLayout = () => {
         </div>
       </div>
     </div>
+    {showFarmModal && <AddFarm  onClose={handleClose} />}
+    </>
 
   )
 }

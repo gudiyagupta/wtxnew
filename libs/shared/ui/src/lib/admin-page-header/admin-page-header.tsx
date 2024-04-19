@@ -5,6 +5,7 @@ export interface AdminPageHeaderProps {
   name?: string
   buttonName?: string
   link?: string
+  subButton?: string
 }
 
 export function AdminPageHeader(props: AdminPageHeaderProps) {
@@ -15,11 +16,18 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
           <div>
             <h2>{props.name}</h2>
           </div>
+          <div className='d-flex'>
+          {
+            props.subButton && <div className='mx-5'>
+              <button className="btn btn-outline-secondary sub_button">{props.subButton}</button>
+            </div>
+          }
           {
             props.buttonName && <div>
               <Link href={(props?.link as string)} className="btn btn-dark">{props.buttonName}</Link>
             </div>
           }
+          </div>
         </div>
       </div>
     </div>
