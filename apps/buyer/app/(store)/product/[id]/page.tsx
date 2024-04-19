@@ -1,6 +1,4 @@
 'use client';
-// import Layout from "apps/buyer/components/layout/layout";
-// import SwiperCarousel from 'libs/shared/ui/src/lib/swiperCarousel/swiperCarousel';
 import Counter from 'apps/buyer/components/cartCounter/cartCounter';
 import MoreProducts from './MoreProducts';
 import moment from 'moment';
@@ -18,7 +16,7 @@ import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
 import { Paginator, PaginatorPageChangeEvent } from 'primereact/paginator';
 import 'primeicons/primeicons.css';
-import 'primeflex/primeflex.css';  
+import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 
@@ -59,10 +57,6 @@ export default function Id(props: Props) {
   }, []);
 
   const product = data?.getProduct?.data;
-  // if (product?.tierPrice) product.tierPrice = JSON.parse(product.tierPrice);
-  // if (product?.images) product.images = JSON.parse(product.images);
-  // if (product?.documents) product.documents = JSON.parse(product.documents);
-  // if (product?.attributes) product.attributes = JSON.parse(product.attributes);
   if (product?.seller?.address)
     product.seller.address = JSON.parse(product.seller.address);
 
@@ -195,9 +189,6 @@ export default function Id(props: Props) {
                 <p className="mb-0 fw-bold">Verified</p>
               </span>
             </div>
-
-            {/* <ReactImageGallery thumbnailPosition={isMediumScreen ? 'left' : 'bottom'} showFullscreenButton={false} showPlayButton={false} items={images} /> */}
-            {/* <SwiperCarousel images={product?.images} /> */}
             {images == undefined ? (
               ''
             ) : (
@@ -233,23 +224,6 @@ export default function Id(props: Props) {
           </div>
           <div className="col-lg-4 col-md-6 col-sm-12">
             <div className="ps-lg-10 mt-6 mt-md-0">
-              {/* <div className="fs-4 d-flex gap-2">
-                {product?.tierPrice == null ? (
-                  <b>${product?.listPrice}</b>
-                ) : (
-                  <>
-                    {product?.tierPrice.map((data: any, index: any) => (
-                      <div className="btn btn-outline-secondary" key={index}>
-                        <div className="m0">{`$${data?.discountPrice}`}</div>
-                        <div>
-                          Qty {data?.minQty} to {data?.maxQty}
-                        </div>
-                      </div>
-                    ))}
-                  </>
-                )}
-              </div>
-              <hr className="my-6" /> */}
               <div className="card shadow-sm p-4">
                 <small>Minimum order quantity: 10 metric tons</small>
                 <h3 className="fw-bold">$350.00</h3>
@@ -257,7 +231,6 @@ export default function Id(props: Props) {
                 <h6 className="fw-bold">Quantity</h6>
                 <Counter ProductID={product?.id} />
                 <hr className="table my-3" />
-                {/* <div className="ps-lg-10 mt-6 mt-md-0"> */}
                 <table className=" mb-0">
                   <tbody>
                     <tr className="d-flex justify-content-between">
@@ -281,36 +254,7 @@ export default function Id(props: Props) {
                     <SellerChat sellerId={product?.sellerId} />
                   </div>
                 </div>
-
-                {/* </div> */}
               </div>
-
-              {/* <hr className="my-6" /> */}
-              {/* <table className="table table-borderless mb-0">
-                <tbody>
-                  <tr>
-                    <td>Product Code:</td>
-                    <td>{product?.code}</td>
-                  </tr>
-                  <tr>
-                    <td>Availability:</td>
-                    <td>{product?.stock > 0 ? 'In Stock' : 'Out of Stock'}</td>
-                  </tr>
-                  <tr>
-                    <td>Type:</td>
-                    <td>
-                      {product?.productCategory?.name} /{' '}
-                      {product?.productSubCategory?.name}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Shipping:</td>
-                    <td>
-                      <small>{product?.leadTime} day shipping</small>
-                    </td>
-                  </tr>
-                </tbody>
-              </table> */}
             </div>
           </div>
         </div>
@@ -318,7 +262,6 @@ export default function Id(props: Props) {
         <ul className="nav nav-pills nav-lb-tab mt-5" id="myTab" role="tablist">
           <li className="nav-item" role="presentation">
             <button
-              // className="nav-link active"
               id="product-tab"
               data-bs-toggle="tab"
               data-bs-target="#product-tab-pane"
@@ -338,7 +281,6 @@ export default function Id(props: Props) {
 
           <li className="nav-item" role="presentation">
             <button
-              // className="nav-link"
               id="seller-tab"
               data-bs-toggle="tab"
               data-bs-target="#seller-tab-pane"
@@ -358,7 +300,6 @@ export default function Id(props: Props) {
 
           <li className="nav-item" role="presentation">
             <button
-              // className="nav-link"
               id="reviews-tab"
               data-bs-toggle="tab"
               data-bs-target="#reviews-tab-pane"
@@ -375,17 +316,9 @@ export default function Id(props: Props) {
               <h5>Reviews</h5>
             </button>
           </li>
-
-          {/* <li className="nav-item mt-2">
-            <SellerChat sellerId={product?.sellerId} />
-          </li>
-          <li className="nav-item mt-2">
-            <RequestForQuote product={product} />
-          </li> */}
         </ul>
         <div className="tab-content" id="myTabContent">
           <div
-            // className="tab-pane fade active show"
             id="product-tab-pane"
             role="tabpanel"
             aria-labelledby="product-tab"
@@ -401,12 +334,6 @@ export default function Id(props: Props) {
 
             <table className="table table-striped">
               <tbody>
-                {/* {product?.attributes?.map((data: any, index: any) => (
-                  <tr key={index}>
-                    <td>{data?.name}</td>
-                    <td>{data?.value}</td>
-                  </tr>
-                ))} */}
                 {attributeArray?.map((data: any, index: number) => (
                   <tr key={index}>
                     <td>{data?.name}</td>
@@ -436,90 +363,6 @@ export default function Id(props: Props) {
           ) : (
             ''
           )}
-
-          {/* <div
-            id="reviews-tab-pane"
-            role="tabpanel"
-            aria-labelledby="reviews-tab"
-            tabIndex={0}
-            className={`tab-pane fade ${
-              activeTab === 'reviews-tab' ? 'active show' : ''
-            }`}
-          >
-            {product?.feedbacks?.length !== 0 ? (
-              <div className="my-8">
-                <div className="row">
-                  <div className="col-md-12">
-                    <div className="d-flex justify-content-between align-items-center mb-8">
-                      <div>
-                        <h4>Reviews</h4>
-                      </div>
-                    </div>
-                    {product?.feedbacks?.items?.map((item: any) => {
-                      const { createdAt, rating } = item;
-                      const itemCreatedAt = createdAt;
-                      const formattedDate =
-                        moment(itemCreatedAt).format('YYYY-MM-DD');
-                      const formattedTime =
-                        moment(itemCreatedAt).format('hh:mm:ss A');
-
-                      return (
-                        <div className="mb-10">
-                          <div className="d-flex border-bottom pb-6 mb-6">
-                            <img
-                              src={
-                                item?.buyerUser?.user?.photo
-                                  ? item?.buyerUser?.user?.photo
-                                  : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                              }
-                              className="rounded-circle avatar-lg"
-                            />
-                            <div className="ms-5">
-                              <h6 className="mb-1">
-                                {item?.buyerUser?.user?.name}
-                              </h6>
-
-                              <p className="small">
-                                {' '}
-                                <span className="text-muted">
-                                  {formattedDate} {formattedTime}
-                                </span>
-                              </p>
-
-                              <div className=" mb-2">
-                                Rating:
-                                <div className="star-rating">
-                                  {[...Array(rating).slice(0, 5)].map(
-                                    (star, index) => {
-                                      index += 1;
-                                      return (
-                                        <span className="star" key={index}>
-                                          {' '}
-                                          <i className="bi bi-star-fill text-warning" />{' '}
-                                        </span>
-                                      );
-                                    }
-                                  )}
-                                </div>
-                              </div>
-                              <p>{item?.comment}</p>
-                            </div>
-                          </div>
-                       
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="my-4">
-                <div className="col-md-4">
-                  <h2>No Reviews Found</h2>
-                </div>
-              </div>
-            )}
-          </div> */}
 
           <div
             id="reviews-tab-pane"
@@ -735,7 +578,7 @@ export default function Id(props: Props) {
               </div>
             </div>
 
-            <div className='text-start'>
+            <div className="text-start">
               <Paginator
                 first={first}
                 rows={rows}
@@ -756,17 +599,6 @@ export default function Id(props: Props) {
               activeTab === 'seller-tab' ? 'active show' : ''
             }`}
           >
-            {/* <div className="my-4">
-              <p className="mb-0">{product?.seller?.profile} </p>
-              <div>
-                <Link
-                  href={`/product/${id}/${product?.sellerId}`}
-                  className="btn btn-dark my-4"
-                >
-                  View Seller Profile
-                </Link>
-              </div>
-            </div> */}
             <table className="table no-border mt-3">
               <tbody>
                 <tr className="bg-white">
@@ -792,7 +624,6 @@ export default function Id(props: Props) {
                 </tr>
                 <tr>
                   <td colSpan={2}>Address</td>
-                  {/* <td>{`${product?.seller?.address?.address_line1}, ${product?.seller?.address?.city}, ${product?.seller?.address?.country}`}</td> */}
                   <td>
                     {product?.seller == null
                       ? 'Amber Farms, Shenzhou, China - 72224'

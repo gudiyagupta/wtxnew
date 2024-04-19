@@ -1,12 +1,11 @@
-"use client";
+'use client';
 import { useQuery } from '@apollo/client';
 import { GET_SELLER } from '../../../../../graphql/queries/index';
-// import SellerChat from "./sellerChat";
 
-interface Props{
+interface Props {
   params: { id: string; sellerId: string };
   searchParams: { [key: string]: string | string[] | undefined };
-};
+}
 
 export default async function Id(props: Props) {
   const sellerId = props?.params?.sellerId;

@@ -12,30 +12,6 @@ const SwiperCarousel = ({
   clickablePagination = true,
 }: any) => {
   return (
-    // <Swiper
-    //   pagination={{
-    //     clickable: true,
-    //   }}
-    //   autoplay={{
-    //     delay: 2500,
-    //     disableOnInteraction: false,
-    //   }}
-    //   navigation={true}
-    //   modules={[Pagination, Navigation]}
-    //   className="mySwiper"
-    // >
-    //   {
-    //     images?.map((data: any, index: any) => {
-    //         return (
-    //           <SwiperSlide key={index}>
-    //             <img src={data?.url} alt="Product Gallery" />
-    //           </SwiperSlide>
-    //         );
-    //       }
-    //     )}
-
-    // </Swiper>
-
     <Swiper
       cssMode={true}
       pagination={{
@@ -48,7 +24,6 @@ const SwiperCarousel = ({
       navigation={true}
       modules={[Pagination, Navigation]}
       className="mySwiper"
-      // slidesPerView={4}
       spaceBetween={5}
       breakpoints={{
         576: {
