@@ -381,6 +381,12 @@ const CreateProductLayout = () => {
     );
   };
 
+  const handleStorageCategories = async (inputValue: string) => {
+    return storageData.filter(option =>
+      option.label.toLowerCase().includes(inputValue.toLowerCase())
+    );
+  };
+
   const handleClose = () => {
     setShowFarmModal(false);
   }
@@ -670,10 +676,12 @@ const CreateProductLayout = () => {
                               }}
                             /> :
                             // Static data
-                            item?.type === "storage_type" ? <AsyncSelect placeholder="Select Storage Type"  value={storageData} theme={selectColor} required cacheOptions defaultOptions  onChange={(e) => {
+                            item?.type === "storage_type" ? <AsyncSelect placeholder="Select Storage Type"  value={storageData} theme={selectColor} required cacheOptions defaultOptions loadOptions={handleStorageCategories}  onChange={(selectedOption) => {
                               let temp = [...attributes];
-                              temp[index].value = e.target.value;
-                              setAttributes(temp);
+                              if (selectedOption && typeof selectedOption.value === 'string') {
+                                temp[index].value = selectedOption.value;
+                                setAttributes(temp);
+                              }
                             }} /> :
                             <input placeholder={item.placeholder} className="form-control" type="text" value={item?.value}
                               onChange={(e) => {

@@ -22,8 +22,7 @@
 .search-container .form-control{
   padding-left: 32px;
 }
-.sub_button .btn{
-  border-radius: 1px !important;
+.sub_button.btn{
   color: #000 !important;
 }
 .review_container {
@@ -31,4 +30,7 @@
   overflow-y: auto;
   overflow-x: hidden; 
   padding-right: 15px;
+}
+.card_link a{
+  color: #1cd8f5;
 }
