@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
-import searchICon from '../../assets/searchICon.png';
+import searchIcon from "../../assets/searchIcon.png"
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 
 const mapContainerStyle = {
@@ -72,7 +72,7 @@ const AddFarm = (props: any) => {
                         placeholder="Map Search"
                       />
                       <button className="search-button position-absolute">
-                        <img src={searchICon.src} alt="search-icon" />
+                        <img src={searchIcon.src} alt="search-icon" />
                       </button>
                     </div>
                   </div>
