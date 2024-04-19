@@ -12,7 +12,7 @@ import { GET_PRODUCTS } from 'apps/buyer/graphql/queries';
 import 'react-image-gallery/styles/css/image-gallery.css';
 import ReactImageGallery from 'react-image-gallery';
 import { useEffect, useState } from 'react';
-import Star from '../../../../../seller/components/star/star';
+import Star from '../../../../../buyer/components/star/star';
 import YokidImage from '../../../../assets/yokid.png';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
