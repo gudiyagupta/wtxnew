@@ -146,7 +146,8 @@ const RequestForQuote: React.FC<RequestForQuoteProps> = ({ product }) => {
                 </Modal.Body>
             </Modal>
 
-            <button className="btn bg-dark text-white" onClick={handleShow}>Request For Quotation (RFQ)</button>
+            {/* <button className="btn bg-dark text-white" onClick={handleShow}>Request For Quotation (RFQ)</button> */}
+            <button className="btn bg-orange text-black" onClick={handleShow}>Request For Quotation</button>
         </>
     )
 }
