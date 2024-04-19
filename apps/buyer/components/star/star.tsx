@@ -16,7 +16,7 @@ export function Star(props: StarProps) {
     </span>
   ));
 
-  return <div className={styles.container}>{stars}</div>;
+  return <div>{stars}</div>;
 }
 
 export default Star;

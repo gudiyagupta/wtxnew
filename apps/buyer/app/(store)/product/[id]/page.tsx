@@ -206,28 +206,6 @@ export default function Id(props: Props) {
                 showFullscreenButton={false}
                 showPlayButton={false}
                 items={images}
-                renderCustomControls={(onClick: any | void) =>
-                  isMediumScreen ? (
-                    <button
-                      className="image-gallery-icon image-gallery-next-icon"
-                      onClick={onClick}
-                      aria-label="Next Slide"
-                    />
-                  ) : (
-                    <>
-                      <button
-                        className="image-gallery-icon image-gallery-prev-icon"
-                        onClick={onClick}
-                        aria-label="Previous Slide"
-                      />
-                      <button
-                        className="image-gallery-icon image-gallery-next-icon"
-                        onClick={onClick}
-                        aria-label="Next Slide"
-                      />
-                    </>
-                  )
-                }
               />
             )}
           </div>
