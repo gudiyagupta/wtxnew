@@ -30,19 +30,26 @@ query SearchProducts($input: SearchProductsInput!) {
 `;
 
 export const TopRankings = gql`
-  query Products($categoryId: String) {
-    topRankingProducts(categoryId: $categoryId) {
-      items {
-        products {
-          id
-          image
-          rating
-        }
-        subcategoryId
-        subcategoryName
+query TopRankingProducts($categoryId: String) {
+  topRankingProducts(categoryId: $categoryId) {
+    items {
+      products {
+        createdAt
+        id
+        image
+        listPrice
+        minQuantity
+        rating
+        name
+        unitType
       }
+      subcategoryId
+      subcategoryName
     }
+    message
+    success
   }
+}
 `;
 
 // AKSHAY QUERIES STARTS HERE
