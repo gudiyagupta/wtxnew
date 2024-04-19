@@ -9,7 +9,7 @@ import { TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 
 export default function TopRanking(props: any) {
-  const router = useRouter()
+  const router = useRouter();
   const { data } = useQuery(SEARCH_PRODUCTS, {
     variables: {
       sort: { direction: 'asc', field: 'rating' },
@@ -68,17 +68,39 @@ export default function TopRanking(props: any) {
           !props?.limit && 'my-5'
         } px-7`}
       >
-        <div className='overflow-hidden'>
+        <div className="d-flex align-items-center w-100 mb-8">
+          <div className="container p-0 m-0 max-width-none">
+            <div className="row p-0 m-0">
+              <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center">
+                <img
+                  src="/data/backButton.png"
+                  alt="back"
+                  className="back-button1 cursor-pointer"
+                  onClick={() => router.back()}
+                />
+                <h2 className="m-0 p-0 ms-2">Top Ranking</h2>
+              </div>
+              <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
+                <form
+                  className="d-flex justify-content-end"
+                  role="search"
+                  // onSubmit={handleFormSubmit}
+                >
+                  <input
+                    className="form-control max-width-none"
+                    type="search"
+                    placeholder="Search"
+                    aria-label="Search"
+                    // onChange={handleOnChange}
+                  />
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="overflow-hidden">
           <Tabs options={options} updateState={updateOptions} />
         </div>
-        <TableHeader
-          searchPlaceholder="Search"
-          // onChange={(e: any) => {
-          //   setSearchParam(e.target.value);
-          // }}
-          // handleChange={(e: any) => setSelectFilter(e.target.value)}
-        />
-
         {/* {!props?.limit && <h3 className="mb-4 text-start">Top Rankings</h3>} */}
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="row p-0">
@@ -118,8 +140,8 @@ export default function TopRanking(props: any) {
                               <img
                                 src={
                                   index % 2 === 0
-                                    ? 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-1nv9xxo0y5d.png'
-                                    : 'https://wtx101702-prod.s3.amazonaws.com/public/1699176066169.png'
+                                    ? 'https://st3.depositphotos.com/1000504/14354/i/450/depositphotos_143542457-stock-photo-garlic-and-herbs-on-white.jpg'
+                                    : 'https://cdn.pixabay.com/photo/2013/02/21/19/12/garlic-84691_640.jpg'
                                 }
                                 alt="Grocery Ecommerce Template"
                                 className="card-3-image"
