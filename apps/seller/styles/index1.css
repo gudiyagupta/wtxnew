@@ -32,5 +32,18 @@
   padding-right: 15px;
 }
 .card_link a{
-  color: #1cd8f5;
+  color: #38be5a !important;
+}
+#paymentHistoryModal .modal-dialog{
+  max-width: 795px;
+}
+#paymentHistoryModal .modal-body{
+  max-width: 793px;
+}
+#paymentHistoryModal .close_icon{
+  left: 95%;
+  top: 1%;
+}
+.payment-stepper.Stepper.step-title {
+  font-weight: 500 !important; /* Adjust the font weight */
 }
