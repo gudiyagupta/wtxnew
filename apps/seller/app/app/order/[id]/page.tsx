@@ -9,6 +9,7 @@ import shipment from '../../../../data/shipment.json';
 import { useParams, useRouter } from 'next/navigation';
 import OrderDataListing from "../../../../data/order_status.json"
 import Link from 'next/link';
+import PickupQr from '../../../../components/modal/pickup-qr';
 
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
@@ -119,6 +120,7 @@ export default function OrderDetails({ params }: any) {
   const { id } = useParams()
   const router = useRouter()
   const [orderItems, setOrderItems] = useState([])
+  const [showQr, setShowQr] = useState(false)
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
     taxTotal: 0,
@@ -179,6 +181,10 @@ export default function OrderDetails({ params }: any) {
       toast.error("Failed to update order.")
       console.log(error)
     }
+  }
+
+  const handleClose = () => {
+    setShowQr(false)
   }
 
   useEffect(() => {
@@ -322,46 +328,44 @@ export default function OrderDetails({ params }: any) {
                               <td><span className="text-body">${orderItem?.price?.toFixed(2)}</span></td>
                               <td>{orderItem.quantity}<span> {orderItem.unit}</span></td>
                               <td>${(orderItem.quantity * orderItem.price)?.toFixed(2)}</td>
-
                             </tr>
                           ))
                         }
-                       <tr>
-                        <td className='border-none'>show QR for pickup</td>
-                        <td className='border-none'>Use NFC to pickup</td>
-                       </tr>
                         <tr>
-                          <td className="border-bottom-0 pb-0" />
-                          <td className="border-bottom-0 pb-0" />
+                          <td  className="border-bottom-0 pb-2">
+                            <button className='btn btn-secondary pb-2' onClick={() => setShowQr(true)}>show QR for pickup</button>
+                            <button className='btn btn-secondary pb-2 mx-2'>Use NFC to pickup</button>
+                          </td>
+                          <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
                             {/* text */}
                             Sub Total :
                           </td>
-                          <td className="fw-medium text-dark ">
+                          <td className="fw-medium text-dark pb-2">
                             {/* text */}
                             ${orderCharges.subTotal}
                           </td>
                         </tr>
                         <tr>
-                          <td className="border-bottom-0 pb-0" />
-                          <td className="border-bottom-0 pb-0" />
+                          <td className="border-bottom-0 pb-2" />
+                          <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
                             {/* text */}
                             Tax Total :
                           </td>
-                          <td className="fw-medium text-dark ">
+                          <td className="fw-medium text-dark pb-2">
                             {/* text */}
                             ${orderCharges.taxTotal ?? 0}
                           </td>
                         </tr>
                         <tr>
-                          <td className="border-bottom-0 pb-0" />
-                          <td className="border-bottom-0 pb-0" />
+                          <td className="border-bottom-0 pb-2" />
+                          <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
                             {/* text */}
                             Shipping Cost
                           </td>
-                          <td className="fw-medium text-dark  ">
+                          <td className="fw-medium text-dark  pb-2">
                             {/* text */}
                             ${orderCharges.deliveryTotal ?? 0}
                           </td>
@@ -369,11 +373,11 @@ export default function OrderDetails({ params }: any) {
                         <tr>
                           <td />
                           <td />
-                          <td colSpan={1} className="fw-semi-bold text-dark ">
+                          <td colSpan={1} className="fw-semi-bold text-dark pb-2">
                             {/* text */}
                             <strong>Grand Total</strong>
                           </td>
-                          <td className="fw-semi-bold text-dark ">
+                          <td className="fw-semi-bold text-dark pb-2">
                             {/* text */}
                             <strong> ${orderCharges.total}</strong>
                           </td>
@@ -387,6 +391,7 @@ export default function OrderDetails({ params }: any) {
           </div>
           </div>
       </div>
+      {showQr && <PickupQr onClose={handleClose} />}
       <Modal centered size='sm' show={show} onHide={() => setShow(false)}>
         <form onSubmit={(e) => {
           e.preventDefault()
