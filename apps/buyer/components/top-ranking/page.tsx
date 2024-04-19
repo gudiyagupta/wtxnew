@@ -9,7 +9,9 @@ export default function TopRanking(props: any) {
   const [show, setShow] = useState<any>([]);
   const { data: listTopRankings, loading } = useQuery(SEARCH_PRODUCTS, {
     variables: {
-      sort: { direction: 'desc', field: 'rating' },
+        input: {
+          sort: { direction: 'desc', field: 'rating' },
+        }
     },
   });
 
