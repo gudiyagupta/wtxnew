@@ -862,4 +862,94 @@
 .p-paginator-last {
   display: none !important;
 }
+
+.minus {
+  width: 14px !important;
+}
+
+.ok-button-rounded {
+  border-radius: 16px;
+  border: 1px solid black;
+  padding: 5px 20px 5px 15px;
+}
+
+.custom-select {
+  padding: 10px !important;
+  border: 1px solid !important;
+}
+
+.custom-select:focus {
+  border-color: unset !important;
+  box-shadow: none !important;
+}
+
+.parent-country-div {
+  overflow-x: hidden;
+  height: 280px;
+}
+
+.custom-button-group {
+  padding: 5px 15px 5px 15px;
+  border-radius: 8px;
+}
+
+.card-product-img {
+  padding: 10px;
+  border-radius: 17px;
+}
+.link-card-search {
+  font-size: 12px !important;
+  margin-top: 10px;
+  margin-bottom: 14px;
+}
+
+.text-title-card {
+  font-size: 12px;
+}
+
+.chat-now-button {
+  padding: 5px 40px 5px 40px;
+  border-radius: 32px;
+  border: 1px solid black;
+}
+
+.p-galleria-item-prev {
+  background: #f1f1f1 !important;
+  border-radius: 50% !important;
+  color: black !important;
+  padding: 10px !important;
+  width: 30px;
+  height: 30px;
+}
+
+.p-galleria-item-next {
+  background: #f1f1f1 !important;
+  border-radius: 50% !important;
+  color: black !important;
+  padding: 10px !important;
+  width: 30px !important;
+  height: 30px !important;
+}
+
+li.p-galleria-indicator.p-highlight .p-link {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 10px !important;
+}
+
+li.p-galleria-indicator .p-link {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 10px !important;
+}
+
+.p-galleria-indicators.p-reset {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  right: 0;
+  padding: 0;
+  margin: 0;
+}
+
 /* AKSHAY CSS ENDS HERE */
