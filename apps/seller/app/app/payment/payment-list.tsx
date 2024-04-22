@@ -122,8 +122,6 @@ const PaymentList = () => {
     setShowPaymentHistory(true)
   };
 
-  console.log(selectedPayment, "selected payment data")
-
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
@@ -148,7 +146,6 @@ const PaymentList = () => {
                   </thead>
                   <tbody>
                     {
-                    // (currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                       listPayments?.length !== 0 ? (
                         listPayments?.map((paymnet: any) => {
                           return (
@@ -172,10 +169,6 @@ const PaymentList = () => {
                           </td>
                         </tr>
                       ) 
-                      // :
-                      // <td colSpan={7}>
-                      //   <VerifySeller />
-                      // </td>
                     }
                   </tbody>
                 </Spinner>
