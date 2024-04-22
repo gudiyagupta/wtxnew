@@ -8,7 +8,7 @@ export default function Loader()  {
                 {
                     [1,2,3,4,5,6].map((item:any) =>{                  
                         return (
-                            <div className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 " >
+                            <div key={item} className="col-xl-2 col-lg-3 col-sm-3 col-md-4 col-6 mb-4 " >
                                 <div className="card-product skelton" style={{height: '200px'}}>
                                 </div>
                                   <div className="card-body py-3 mt-3 skelton skeleton-text">

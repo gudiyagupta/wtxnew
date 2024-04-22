@@ -46,10 +46,14 @@ const SellerChat = (props: sellerChatProps) => {
     }
 
     return (
-        <button className="btn bg-dark text-white d-flex align-items-center" onClick={handleCreateChat}>
-            <i className="feather-icon fs-4 icon-message-square me-2 text-center mx-auto"></i>
-            <span>Chat With Seller</span>
-        </button>
+        // <button className="btn bg-dark text-white d-flex align-items-center" onClick={handleCreateChat}>
+        //     <i className="feather-icon fs-4 icon-message-square me-2 text-center mx-auto"></i>
+        //     <span>Chat With Seller</span>
+        // </button>
+
+        <button className="btn d-flex align-items-center border" onClick={handleCreateChat}>
+            <span>Message</span>
+      </button>
     )
 }
 

@@ -101,7 +101,7 @@ const Counter = (props: CounterProps) => {
         const ProductData = await API.graphql<GraphQLQuery<any>>({
             query: customGetProduct,
             variables: {
-                id: props?.ProductID
+                getProductId: props?.ProductID
             }
         })
         setProd(ProductData?.data?.getProduct)
@@ -178,13 +178,13 @@ const Counter = (props: CounterProps) => {
                     />
                 </div>
             </div>
-            <div className="mt-3 row justify-content-start g-2 align-items-center">
+            {/* <div className="mt-3 row justify-content-start g-2 align-items-center">
                 <div className="col-xxl-4 col-lg-4 col-md-5 col-5 d-grid">
                     <button type="button" className="btn btn-dark" onClick={handleAddToCartLocal}><i className="feather-icon icon-shopping-bag me-2" />
                         Add to Cart
                     </button>
                 </div>
-            </div>
+            </div> */}
             <Toaster />
         </>
     );
