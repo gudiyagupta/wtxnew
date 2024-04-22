@@ -35,8 +35,7 @@ const getProduct = /* GraphQL */ `
     }
   }
 `;
-// QUERIES END
-export interface IdProps {}
+
 
 // INTERFACES
 interface GetProductQuery {

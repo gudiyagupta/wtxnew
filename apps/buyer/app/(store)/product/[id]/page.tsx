@@ -12,7 +12,7 @@ import { GET_PRODUCTS } from 'apps/buyer/graphql/queries';
 import 'react-image-gallery/styles/css/image-gallery.css';
 import ReactImageGallery from 'react-image-gallery';
 import { useEffect, useState } from 'react';
-import Star from '../../../../../seller/components/star/star';
+import Star from '../../../../../buyer/components/star/star';
 import YokidImage from '../../../../assets/yokid.png';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
@@ -206,28 +206,6 @@ export default function Id(props: Props) {
                 showFullscreenButton={false}
                 showPlayButton={false}
                 items={images}
-                renderCustomControls={(onClick: any | void) =>
-                  isMediumScreen ? (
-                    <button
-                      className="image-gallery-icon image-gallery-next-icon"
-                      onClick={onClick}
-                      aria-label="Next Slide"
-                    />
-                  ) : (
-                    <>
-                      <button
-                        className="image-gallery-icon image-gallery-prev-icon"
-                        onClick={onClick}
-                        aria-label="Previous Slide"
-                      />
-                      <button
-                        className="image-gallery-icon image-gallery-next-icon"
-                        onClick={onClick}
-                        aria-label="Next Slide"
-                      />
-                    </>
-                  )
-                }
               />
             )}
           </div>
