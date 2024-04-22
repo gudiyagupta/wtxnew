@@ -39,9 +39,9 @@ export const ProductCard1 = (props: any) => {
                   ? `Price: $${item?.listPrice}`
                   : 'Price: $200.00'}
               </p>
-              <p className="mb-0 font-size-14">Min Order : 10 tons</p>
+              <p className="mb-0 font-size-14">Min Order : {item?.minQuantity || 'N/A' } </p>
               {category && (
-                <p className="mb-0 font-size-14">Popularity Score: 4.2</p>
+                <p className="mb-0 font-size-14">Popularity Score: {item?.rating || 0}</p>
               )}
               {category && (
                 <p className="mb-0 font-size-14">14 days in top 3</p>

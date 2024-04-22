@@ -3,20 +3,22 @@
 import { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import Link from 'next/link';
-import { SEARCH_PRODUCTS } from '../../../../graphql/queries';
+import { TOP_RANKING_PRODUCT_BY_SUB_CATEGORY } from '../../../../../graphql/queries';
 import { TableHeader } from '@wtx/shared/ui';
-import { ProductCard1 } from '../../../../components/cards/product-card-1';
+import { ProductCard1 } from '../../../../../components/cards/product-card-1';
 import { useRouter } from 'next/navigation';
+import Loader from 'apps/buyer/components/Loader';
 
 export default function TopRanking(props: any) {
+  const id = props?.params?.id;
   const router = useRouter();
-  const { data } = useQuery(SEARCH_PRODUCTS, {
+  const { data, loading } = useQuery(TOP_RANKING_PRODUCT_BY_SUB_CATEGORY, {
     variables: {
-      sort: { direction: 'asc', field: 'rating' },
+      subCategoryId: id,
     },
   });
 
-  const listTopRankings = data?.searchProducts?.items;
+  const listTopRankings = data?.topRankingProductsBySubCategory?.data;
 
   return (
     <>
@@ -35,7 +37,10 @@ export default function TopRanking(props: any) {
                   className="back-button1 cursor-pointer"
                   onClick={() => router.back()}
                 />
-                <h2 className="m-0 p-0 ms-2">Top Ranking : Fresh Garlic</h2>
+                <h2 className="m-0 p-0 ms-2">
+                  Top Ranking :{' '}
+                  {data?.topRankingProductsBySubCategory?.data?.subcategoryName}
+                </h2>
               </div>
               <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
                 <form
@@ -58,23 +63,22 @@ export default function TopRanking(props: any) {
 
         {/* {!props?.limit && <h3 className="mb-4 text-start">Top Rankings</h3>} */}
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
-          <div className="row p-0">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9]
-              ?.slice(0, !props?.limit ? 18 : props?.limit)
-              .map((item: any) => {
+          {loading ? (
+            <Loader />
+          ) : (
+            <div className="row p-0">
+              {listTopRankings?.products?.map((item: any) => {
                 return (
                   <ProductCard1
                     category={true}
-                    key={item}
-                    item={{
-                      image:
-                        'https://cdn.pixabay.com/photo/2018/05/21/21/23/garlic-3419544_1280.jpg',
-                    }}
+                    key={item.key}
+                    item={item}
                     limit={5}
                   />
                 );
               })}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </>

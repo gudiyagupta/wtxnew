@@ -119,7 +119,7 @@ export default function TopRanking(props: any) {
                         </p>
                         <img
                           src="/data/next.png"
-                          onClick={() => router.push('/top-ranking/category')}
+                          onClick={() => router.push(`/top-ranking/category/${item?.subcategoryId}`)}
                           alt="Grocery Ecommerce Template"
                           className="arrowRight"
                         />
