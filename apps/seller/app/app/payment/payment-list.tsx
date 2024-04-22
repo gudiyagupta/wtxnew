@@ -6,7 +6,6 @@ import paymentJson from '../../../data/paymentList.json'
 import { Spinner, TableHeader } from '@wtx/shared/ui';
 import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { jwtDecode } from 'jwt-decode';
-// import PaymentHistory from 'apps/seller/components/modal/payment-history';
 import PaymentHistory from '../../../components/modal/payment-history';
 
 const PaymentList = () => {
@@ -122,7 +121,6 @@ const PaymentList = () => {
     setShowPaymentHistory(true)
   };
 
-  console.log(selectedPayment, "selected payment data")
 
   return (
     <div className="row ">
@@ -148,7 +146,6 @@ const PaymentList = () => {
                   </thead>
                   <tbody>
                     {
-                    // (currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
                       listPayments?.length !== 0 ? (
                         listPayments?.map((paymnet: any) => {
                           return (
@@ -172,10 +169,6 @@ const PaymentList = () => {
                           </td>
                         </tr>
                       ) 
-                      // :
-                      // <td colSpan={7}>
-                      //   <VerifySeller />
-                      // </td>
                     }
                   </tbody>
                 </Spinner>
