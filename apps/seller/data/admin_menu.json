@@ -8,6 +8,16 @@
     "name": "Products",
     "icon": "house",
     "href": "/app/product"
+  },
+  {
+    "name": "Payments",
+    "icon": "house",
+    "href": "/app/payment"
+  },
+  {
+    "name": "Orders",
+    "icon": "house",
+    "href": "/app/order"
   }
 ]
 

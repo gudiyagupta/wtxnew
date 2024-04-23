@@ -5,9 +5,13 @@ import React, { useEffect, useState } from 'react'
 import paymentJson from '../../../data/paymentList.json'
 import { Spinner, TableHeader } from '@wtx/shared/ui';
 import VerifySeller from '../../../components/verify-seller/verify-seller';
+import { jwtDecode } from 'jwt-decode';
+import PaymentHistory from '../../../components/modal/payment-history';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>()
+  const [showPaymentHistory, setShowPaymentHistory] = useState(false)
+  const [selectedPayment, setSelectedPayment] = useState(null)
   const [listPayments, setListPayments] = useState<any>();
   const [from, setFrom] = useState(0);
   const [limit, setLimit] = useState(10);
@@ -21,11 +25,15 @@ const PaymentList = () => {
     field: "createdAt"
 })
 
+
   useEffect(() => {
-    getData(null)
-    const temp = (JSON.parse(localStorage?.getItem('seller') || ''))
-    setCurrentSeller(temp)
-  }, [])
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setCurrentSeller(decoded)
+    }
+  }, []);
+
 
   useEffect(() => {
     fetchPayments(null, null)
@@ -90,6 +98,10 @@ const PaymentList = () => {
     }
   }
 
+  const handleClose = () => {
+    setShowPaymentHistory(false);
+  }
+
   const prevPage = () => {
     if (from - limit > 0) {
       setFrom(from - limit)
@@ -103,6 +115,12 @@ const PaymentList = () => {
       setFrom(from + limit)
     }
   }
+
+  const handlePaymentClick = (paymentData: any) => {
+    setSelectedPayment(paymentData);
+    setShowPaymentHistory(true)
+  };
+
 
   return (
     <div className="row ">
@@ -127,7 +145,7 @@ const PaymentList = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
+                    {
                       listPayments?.length !== 0 ? (
                         listPayments?.map((paymnet: any) => {
                           return (
@@ -136,7 +154,7 @@ const PaymentList = () => {
                               <td className='text-center'>{paymnet?.orders?.items[0]?.code || 'n/a'}</td>
                               <td className='text-center'>$ {paymnet?.amount}</td>
                               <td className='text-center'>{paymnet?.currency}</td>
-                              <td className='text-center'>{paymnet?.status.charAt(0).toUpperCase() + paymnet?.status?.substring(1).toLowerCase()}</td>
+                              <td className='text-center card_link' onClick={() => handlePaymentClick(paymnet)}><a>{paymnet?.status.charAt(0).toUpperCase() + paymnet?.status?.substring(1).toLowerCase()}</a></td>
                               <td className='text-center'>{paymnet?.createdAt?.substring(0, 10)}</td>
                             </tr>
                           );
@@ -150,10 +168,7 @@ const PaymentList = () => {
                             </h3>
                           </td>
                         </tr>
-                      ) :
-                      <td colSpan={7}>
-                        <VerifySeller />
-                      </td>
+                      ) 
                     }
                   </tbody>
                 </Spinner>
@@ -176,6 +191,7 @@ const PaymentList = () => {
             }
           </div>
         </div>
+        {showPaymentHistory && <PaymentHistory  onClose={handleClose} selectedPaymentData={selectedPayment}/>}
       </div>
     </div>
   )
