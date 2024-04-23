@@ -6,7 +6,6 @@ import paymentJson from '../../../data/paymentList.json'
 import { Spinner, TableHeader } from '@wtx/shared/ui';
 import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { jwtDecode } from 'jwt-decode';
-// import PaymentHistory from 'apps/seller/components/modal/payment-history';
 import PaymentHistory from '../../../components/modal/payment-history';
 
 const PaymentList = () => {
@@ -121,6 +120,7 @@ const PaymentList = () => {
     setSelectedPayment(paymentData);
     setShowPaymentHistory(true)
   };
+
 
   return (
     <div className="row ">

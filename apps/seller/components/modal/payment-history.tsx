@@ -1,6 +1,5 @@
 /* eslint-disable  */
 import React from 'react';
-// Static imports
 import CloseIcon from '../../assets/Close.png';
 import moment from 'moment';
 // @ts-ignore
