@@ -12,13 +12,14 @@ import { GET_PRODUCTS } from 'apps/buyer/graphql/queries';
 import 'react-image-gallery/styles/css/image-gallery.css';
 import ReactImageGallery from 'react-image-gallery';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Star from '../../../../../buyer/components/star/star';
 import YokidImage from '../../../../assets/yokid.png';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
 import { Paginator, PaginatorPageChangeEvent } from 'primereact/paginator';
 import 'primeicons/primeicons.css';
-import 'primeflex/primeflex.css';  
+import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export default function Id(props: Props) {
+  const router = useRouter();
   const id = props?.params?.id;
   const [activeTab, setActiveTab] = useState('product-tab');
   const [isMediumScreen, setIsMediumScreen] = useState<boolean>(false);
@@ -254,7 +256,14 @@ export default function Id(props: Props) {
                 </table>
 
                 <div className="d-flex mt-3">
-                  <RequestForQuote product={product} />
+                  <button
+                    className="btn bg-orange text-black"
+                    onClick={() => {
+                      router.push(`/product//${id}/request-for-quotation`);
+                    }}
+                  >
+                    Request For Quotation
+                  </button>
                   <div className="ms-3">
                     <SellerChat sellerId={product?.sellerId} />
                   </div>
@@ -713,7 +722,7 @@ export default function Id(props: Props) {
               </div>
             </div>
 
-            <div className='text-start'>
+            <div className="text-start">
               <Paginator
                 first={first}
                 rows={rows}

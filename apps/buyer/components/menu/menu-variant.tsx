@@ -20,7 +20,7 @@ export function Menu() {
                     <li className='dropdown-menu-list' key={index}>
                       <a 
                       // href={`/category/${category?.id}`} 
-                      href={'/register'} 
+                      href="#" 
                       className='dropdown-item d-flex justify-content-between mb-1 py-1 '>
                         <div>
                           <img src={category?.image} className='rounded-circle icon-shape icon-sm' />
@@ -38,8 +38,8 @@ export function Menu() {
                               (
                                 <li key={index}>
                                   <a 
-                                  // href={`/sub-category/${subcategory?.id}`} 
-                                  href={'/register'} 
+                                  href={`/sub-category/${subcategory?.id}`} 
+                                  // href={'/register'} 
                                   className='dropdown-item'>{subcategory?.name}</a>
                                 </li>
                               ))
@@ -91,20 +91,6 @@ export function Menu() {
                               <div>
                                 <h6>
                                   New Arrivals
-                                </h6>
-                              </div>
-                            </div>
-                          </a>
-                          <a className='col-lg-4 col-md-4'
-                           href='/savings-spotlight'
-                           >
-                            <div className='card text-center py-8 gap-3'>
-                              <div>
-                                <img src='https://cdn.worldtradex.com/img/Savings-Spotlight.svg' className='rounded-circle icon-shape icon-xl' />
-                              </div>
-                              <div>
-                                <h6>
-                                  Savings Spotlight
                                 </h6>
                               </div>
                             </div>
