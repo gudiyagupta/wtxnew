@@ -12,8 +12,6 @@ export const metadata: Metadata = {
 const Page = () => {
     return (
         <>
-            {/* <AdminPageHeader name='RFQ' />
-            <RequestForQuote /> */}
             <RFQDashboard />
         </>
     )

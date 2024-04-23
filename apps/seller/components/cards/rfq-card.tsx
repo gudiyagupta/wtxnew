@@ -7,10 +7,10 @@ const RFQCard = (props: any) => {
     onReject,
     data,
     type,
-    
   } = props;
 
   const isAvailable = parseInt('' + Math.random() * 100);
+  console.log(type, "type recieved")
 
   return (
     <div className="row rfq-container">
@@ -48,15 +48,16 @@ const RFQCard = (props: any) => {
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
           </p>
-          {type === 'previous_version_list' ? (
+          {type === 'open-rfq' ? (
             <>
+            <p className="tit-3">
+                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+              </p>
               <p className="tit-4 m-0">
                 {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
                 {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
               </p>
-              <p className="tit-3">
-                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-              </p>
+              
             </>
           ) : (
             <>
@@ -110,24 +111,17 @@ const RFQCard = (props: any) => {
           type === 'cancel' ? 'col-lg-4' : 'col-lg-7'
         } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
-        {type === 'invite' && (
+        {type === 'open-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-            <button className="btn-accept" style={{ marginRight: '10px' }}>
-              Accept
-            </button>
-            <button
-              className="btn-reject"
-              style={{ marginRight: '10px' }}
-              onClick={onReject}
-            >
-              Reject
+            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+              Send Quote
             </button>
             <button
               className="btn-internal-1"
-              // style={{ marginRight: '10px' }}
-              onClick={onView}
+              style={{ marginRight: '10px' }}
+              onClick={onReject}
             >
-              View Details
+              Message
             </button>
           </div>
         )}

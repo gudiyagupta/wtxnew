@@ -172,8 +172,8 @@ export default function RootLayout({
               </div>
             </div>
           </nav>
-          <main className="main-content-wrapper mt-14">
-            <section className="container-fluid">{children}</section>
+          <main className="w-100">
+            <section className="container-fluid back-content" style={{ paddingTop: "60px", paddingBottom: "30px"}}>{children}</section>
           </main>
         </div>
       </div>
