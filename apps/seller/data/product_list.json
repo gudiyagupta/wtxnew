@@ -30,8 +30,13 @@
             "status": true
           },
           { 
+            "name": "Farm Name",
+            "key": "name",
+            "status": true
+          },
+          { 
             "name": "Product Category",
-            "key": "productCategoryId",
+            "key": "productCategoryName",
             "status": true
           },
           { 

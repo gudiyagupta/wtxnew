@@ -59,11 +59,11 @@ interface Product {
 }
 interface Attribute {
   name: string;
-  id: string;
+  id?: string;
   type: string;
   value: string;
 }
-interface Address {
+interface Seller {
   country: string;
   country_code: string;
   address_line1: string | null;
@@ -93,9 +93,11 @@ const ProductDetailLayout = () => {
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
+  // const [attributes, setAttributes] = useState<any>();
   const [seller, setSeller] = useState<Seller>();
-  const [sellerAddress, setSellerAddress] = useState<Address>();
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [sellerAddress, setSellerAddress] = useState<Seller>();
+  // const [sellerAddress, setSellerAddress] = useState<any>();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
 
@@ -109,12 +111,13 @@ const ProductDetailLayout = () => {
         query: getProduct,
         variables: { id: Id },
       });
+      console.log(res?.data?.getProduct, "Attribuets value check krne k ly ")
       setProduct(res?.data?.getProduct);
       setAttributes(JSON.parse(res?.data?.getProduct?.attributes || ''));
+      // setAttributes(res?.data?.getProduct?.attributes);
       setSeller(res?.data?.getProduct?.seller);
-      setSellerAddress(
-        JSON.parse(res?.data?.getProduct?.seller?.address ?? '')
-      );
+      setSellerAddress(res?.data?.getProduct?.seller);
+      // setSellerAddress(res?.data?.getProduct?.seller?.address ?? '')
       setIsLoading(false);
     } catch (error) {
       console.log('error', error);
@@ -158,6 +161,8 @@ const ProductDetailLayout = () => {
         description:"Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut"
     },
   ]
+
+  console.log(attributes, "attributes received ")
 
   return (
     <>
@@ -274,7 +279,7 @@ const ProductDetailLayout = () => {
                                   key={index}
                                   className="list-group-item border-left-0"
                                 >
-                                  {value}
+                                  {/* {value} */}
                                 </li>
                               )
                             )}
@@ -344,6 +349,7 @@ const ProductDetailLayout = () => {
                 </li>
                 <li className="list-group-item border-left-0">
                   {seller?.phone}
+                  
                 </li>
                 <li className="list-group-item border-left-0">
                   {seller?.website}
