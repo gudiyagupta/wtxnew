@@ -36,7 +36,7 @@ export function TableHeader(props: any) {
   return (
     <div>
       <div className="px-6 py-6 ">
-        <div className="d-flex justify-content-end mobile-filters">
+        <div className="d-flex justify-content-between mobile-filters">
           {/* form */}
           {props?.searchPlaceholder && (
             <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0">

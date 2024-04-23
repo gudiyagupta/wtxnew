@@ -18,6 +18,11 @@
     "name": "Orders",
     "icon": "house",
     "href": "/app/order"
+  },
+  {
+    "name": "RFQ",
+    "icon": "house",
+    "href": "/app/rfq"
   }
 ]
 

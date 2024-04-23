@@ -78,6 +78,11 @@
           "status": false
         },
         { 
+          "name": "Product Name",
+          "key": "Product name",
+          "status": false
+        },
+        { 
           "name": "Status",
           "key": "orderStatus",
           "status": false
@@ -91,6 +96,11 @@
           "name": "Created At",
           "key": "orderDate",
           "status": true
+        },
+        { 
+          "name": "Active",
+          "key": "Active",
+          "status": false
         }
       ]
     }

@@ -1,20 +1,33 @@
 import GetStarted from '../../components/home/getStarted';
-import TopRanking from '../../components/top-ranking/page';
+import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
-import SavingspotLightProducts from '../../components/savings-spotlight/page';
-import SearchProduct from '../../components/search-producet/search-product';
+import SearchProduct from '../../components/search-producet/search-product-variant';
+import ViewBrowsingHistory from '../../components/browsing-history/page';
 
 export default async function Index() {
   return (
     <>
       <div className="position-relative">
-        <img src='https://wtx-cdn.s3.amazonaws.com/img/main-header.png' style={{ width: '100%', height: '80%' }} />
-        <div className='position-absolute text-white' style={{ top: '40%', left: '30%', transform: 'translate(-40%, -30%)' }}>
-          <h4 className='text-white'><i className='bi bi-play-circle-fill'></i> Learn More About World Trade X</h4>
-          <h1 className='text-white'>The Leading E-commerce</h1>
-          <h1 className='text-white'>Platform for Trade</h1>
-          <div className='col-lg-12 d-none d-lg-block'>
-            <SearchProduct />
+        <img
+          src="https://wtx-cdn.s3.amazonaws.com/img/main-header.png"
+          style={{ width: '100%', height: '80%' }}
+        />
+        <div
+          className="position-absolute text-white"
+          style={{
+            top: '40%',
+            left: '30%',
+            transform: 'translate(-40%, -30%)',
+          }}
+        >
+          <h4 className="text-white">
+            <i className="bi bi-play-circle-fill"></i> Learn More About World
+            Trade X
+          </h4>
+          <h1 className="text-white">The Leading E-commerce</h1>
+          <h1 className="text-white">Platform for Trade</h1>
+          <div className="col-lg-12 d-none d-lg-block">
+            {/* <SearchProduct /> */}
           </div>
         </div>
         {/* <div
@@ -140,38 +153,68 @@ export default async function Index() {
         counterDescription4='Products'
         url='/'
       /> */}
+      <div>
+        <div className="container-fluid">
+          <div className="mt-10 container" id="new-arrivals">
+            <div className="mx-3 ">
+              <h1 className="p-0 mb-5 main-banner-title">
+                Welcome to WorldTradeX, John
+              </h1>
+              <div className="w-100 d-flex justify-content-center search-container1">
+                <div className="w-100 w-lg-50">
+                  <h3 className="p-0 mb-5 text-center">Search for a product</h3>
+                  <SearchProduct />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div className="container-fluid">
-        <div className="mt-7 container" id="top-ranking">
-          <TopRanking limit={6} />
-        </div>
-
         <div className="mt-7 container" id="new-arrivals">
-          <NewArrivalProducts limit={6} />
+          <ViewBrowsingHistory limit={6} />
         </div>
-
-        <div className="mt-7 container" id="saving-spotlight">
-          <SavingspotLightProducts limit={6} />
+        <div className="mt-7 container" id="top-ranking">
+          <TopRanking limit={4} />
+        </div>
+        <div className="mt-7 container" id="new-arrivals">
+          <NewArrivalProducts limit={5} />
         </div>
       </div>
       <div className="container-fluid">
         <div className="container">
           <h1 className="mt-5 pt-5">
-            Source direct from Farmer, Producer or PPD (Packer, Processor, Distributors)
+            Source direct from Farmer, Producer or PPD (Packer, Processor,
+            Distributors)
           </h1>
           <div className="row mt-10">
             <div className="col-4">
               <div className="card position-relative">
                 <img
-                  className='rounded'
+                  className="rounded"
                   // src="https://cdn.worldtradex.com/img/factories.jpg"
                   src="https://static7.depositphotos.com/1086305/731/i/450/depositphotos_7315837-stock-photo-storm-is-coming-on-american.jpg"
                   style={{ height: '15rem', filter: 'opacity(80%)' }}
                 />
                 <div
                   className="position-absolute"
-                  style={{ top: '5%', left: '5%',  backgroundColor: "white", borderRadius: "20px", padding: "5px"  }}
+                  style={{
+                    top: '5%',
+                    left: '5%',
+                    backgroundColor: 'white',
+                    borderRadius: '20px',
+                    padding: '5px',
+                  }}
                 >
-                  <h5 style={{ color: "black", marginBottom: "0px", fontSize: "14px"}}>Take factory live tours</h5>
+                  <h5
+                    style={{
+                      color: 'black',
+                      marginBottom: '0px',
+                      fontSize: '14px',
+                    }}
+                  >
+                    Take factory live tours
+                  </h5>
                 </div>
               </div>
             </div>
@@ -179,31 +222,59 @@ export default async function Index() {
               <div className="card position-relative rounded">
                 <img
                   // src="https://cdn.worldtradex.com/img/samples.jpg"
-                  className='rounded'
+                  className="rounded"
                   src="https://www.mining-technology.com/wp-content/uploads/sites/19/2021/03/4.jpg"
                   style={{ height: '15rem', filter: 'opacity(80%)' }}
                 />
                 <div
                   className="position-absolute"
-                  style={{ top: '5%', left: '5%', backgroundColor: "white", borderRadius: "20px", padding: "5px" }}
+                  style={{
+                    top: '5%',
+                    left: '5%',
+                    backgroundColor: 'white',
+                    borderRadius: '20px',
+                    padding: '5px',
+                  }}
                 >
-                  <h5 style={{ color: "black", marginBottom: "0px", fontSize: "14px"}}>Get Samples</h5>
+                  <h5
+                    style={{
+                      color: 'black',
+                      marginBottom: '0px',
+                      fontSize: '14px',
+                    }}
+                  >
+                    Get Samples
+                  </h5>
                 </div>
               </div>
             </div>
             <div className="col-4">
               <div className="card position-relative">
                 <img
-                  className='rounded'
+                  className="rounded"
                   // src="https://cdn.worldtradex.com/img/most-popular.jpg"
                   src="https://i0.wp.com/summerfruit.es/wp-content/uploads/2015/03/DAV1806.jpg?fit=300%2C200&ssl=1"
                   style={{ height: '15rem', filter: 'opacity(80%)' }}
                 />
                 <div
                   className="position-absolute"
-                  style={{ top: '5%', left: '5%', backgroundColor: "white", borderRadius: "20px", padding: "5px" }}
+                  style={{
+                    top: '5%',
+                    left: '5%',
+                    backgroundColor: 'white',
+                    borderRadius: '20px',
+                    padding: '5px',
+                  }}
                 >
-                  <h5 style={{ color: "black", marginBottom: "0px", fontSize: "14px"}}>Connect with top manufacturers</h5>
+                  <h5
+                    style={{
+                      color: 'black',
+                      marginBottom: '0px',
+                      fontSize: '14px',
+                    }}
+                  >
+                    Connect with top manufacturers
+                  </h5>
                 </div>
               </div>
             </div>
@@ -212,7 +283,7 @@ export default async function Index() {
       </div>
       <div className="container-fluid mb-10">
         <div className="container">
-          <h1 style={{ marginTop: "60px"}}>
+          <h1 style={{ marginTop: '60px' }}>
             Trade with confidence from production quality to purchase protection
           </h1>
 
@@ -232,7 +303,15 @@ export default async function Index() {
                     <h6>Ensure production quality with</h6>
                     <h3 className="fw-bold mb-1">Verified Suppliers</h3>
                     <p className="mb-4 text-primary text-justify-all">
-                    Verified suppliers are a cornerstone of reliable and quality-driven business transactions. Ensuring that suppliers undergo a thorough verification process guarantees authenticity, compliance with standards, and reliability in product delivery. Verified suppliers inspire trust among customers, reduce risks associated with counterfeit or substandard products, and contribute to the overall credibility and success of businesses in various industries.
+                      Verified suppliers are a cornerstone of reliable and
+                      quality-driven business transactions. Ensuring that
+                      suppliers undergo a thorough verification process
+                      guarantees authenticity, compliance with standards, and
+                      reliability in product delivery. Verified suppliers
+                      inspire trust among customers, reduce risks associated
+                      with counterfeit or substandard products, and contribute
+                      to the overall credibility and success of businesses in
+                      various industries.
                     </p>
                   </div>
                 </div>
@@ -253,8 +332,14 @@ export default async function Index() {
                     <h6>Protect your purchases with</h6>
                     <h3 className="fw-bold mb-1">Trade Assurance</h3>
                     <p className="mb-4 text-primary text-justify-all">
-                     
-Trade Assurance is a valuable service that provides buyers with confidence and protection when conducting transactions on online platforms. It offers safeguards such as payment protection, product quality assurance, and on-time shipment guarantees. By utilizing Trade Assurance, buyers can mitigate risks, ensure transparency in deals, and build trust with suppliers, fostering a secure and efficient trading environment for businesses worldwide.
+                      Trade Assurance is a valuable service that provides buyers
+                      with confidence and protection when conducting
+                      transactions on online platforms. It offers safeguards
+                      such as payment protection, product quality assurance, and
+                      on-time shipment guarantees. By utilizing Trade Assurance,
+                      buyers can mitigate risks, ensure transparency in deals,
+                      and build trust with suppliers, fostering a secure and
+                      efficient trading environment for businesses worldwide.
                     </p>
                   </div>
                 </div>
@@ -268,7 +353,7 @@ Trade Assurance is a valuable service that provides buyers with confidence and p
           <h1 className="text-center py-10">
             Personalise your Agriculture Storefront with curated benefits
           </h1>
-          <p className='text-justify-all'>
+          <p className="text-justify-all">
             Transforming your agriculture storefront into a personalized oasis
             involves curating a range of benefits that resonate with your
             customers. Showcase a carefully selected range of agricultural
@@ -298,8 +383,10 @@ Trade Assurance is a valuable service that provides buyers with confidence and p
       <GetStarted />
       <div className="container-fluid">
         <div className="container p-8">
-          <h1 className='text-center'>Empowering Farmers creating micro economies</h1>
-          <p className='text-justify-all mt-10 mb-10'>
+          <h1 className="text-center">
+            Empowering Farmers creating micro economies
+          </h1>
+          <p className="text-justify-all mt-10 mb-10">
             Empowering farmers not only transforms their individual livelihoods
             but also plays a crucial role in creating thriving micro-economies
             within communities. By providing farmers with access to resources
@@ -316,48 +403,91 @@ Trade Assurance is a valuable service that provides buyers with confidence and p
             <div className="col-4">
               <div className="card position-relative">
                 <img
-                 className='rounded'
-                 // src="https://s.alicdn.com/@sc02/kf/S53803b89b44d4afdaed8fcc693395a00h.jpg_720x720.jpg"
-                 src='https://media.istockphoto.com/id/1221688781/photo/classic-red-barn-in-a-corn-field.jpg?s=612x612&w=0&k=20&c=DTN1UF_fiDQ8hnbtFttHPOU8pWUwDg0BUWIa8jc7WzM='
+                  className="rounded"
+                  // src="https://s.alicdn.com/@sc02/kf/S53803b89b44d4afdaed8fcc693395a00h.jpg_720x720.jpg"
+                  src="https://media.istockphoto.com/id/1221688781/photo/classic-red-barn-in-a-corn-field.jpg?s=612x612&w=0&k=20&c=DTN1UF_fiDQ8hnbtFttHPOU8pWUwDg0BUWIa8jc7WzM="
                   style={{ height: '15rem', filter: 'opacity(80%)' }}
                 />
                 <div
                   className="position-absolute"
-                  style={{ top: '5%', left: '5%',  backgroundColor: "white", borderRadius: "20px", padding: "5px"  }}
+                  style={{
+                    top: '5%',
+                    left: '5%',
+                    backgroundColor: 'white',
+                    borderRadius: '20px',
+                    padding: '5px',
+                  }}
                 >
-                  <h5 style={{ color: "black", marginBottom: "0px", fontSize: "14px"}}>Creating thriving micro-economies</h5>
+                  <h5
+                    style={{
+                      color: 'black',
+                      marginBottom: '0px',
+                      fontSize: '14px',
+                    }}
+                  >
+                    Creating thriving micro-economies
+                  </h5>
                 </div>
               </div>
             </div>
             <div className="col-4">
               <div className="card position-relative">
                 <img
-                   className='rounded'
+                  className="rounded"
                   // src="https://s.alicdn.com/@sc02/kf/Sbb30aa5ba0054e46814ac26b09a15243T.jpg_720x720.jpg"
-                   src='https://images.pexels.com/photos/235725/pexels-photo-235725.jpeg?cs=srgb&dl=pexels-pixabay-235725.jpg&fm=jpg'
+                  src="https://images.pexels.com/photos/235725/pexels-photo-235725.jpeg?cs=srgb&dl=pexels-pixabay-235725.jpg&fm=jpg"
                   style={{ height: '15rem', filter: 'opacity(80%)' }}
                 />
                 <div
                   className="position-absolute"
-                  style={{ top: '5%', left: '5%',  backgroundColor: "white", borderRadius: "20px", padding: "5px"  }}
+                  style={{
+                    top: '5%',
+                    left: '5%',
+                    backgroundColor: 'white',
+                    borderRadius: '20px',
+                    padding: '5px',
+                  }}
                 >
-                  <h5 style={{ color: "black", marginBottom: "0px", fontSize: "14px"}}> Modern agricultural technologies</h5>
+                  <h5
+                    style={{
+                      color: 'black',
+                      marginBottom: '0px',
+                      fontSize: '14px',
+                    }}
+                  >
+                    {' '}
+                    Modern agricultural technologies
+                  </h5>
                 </div>
               </div>
             </div>
             <div className="col-4">
               <div className="card position-relative">
                 <img
-                  className='rounded'
+                  className="rounded"
                   // src="https://s.alicdn.com/@sc02/kf/Sfc4190d1ef184ed6a390de72b806f1d1D.png_720x720.jpg"
-                src='https://media.istockphoto.com/id/863542630/photo/summer-sunset-with-a-red-barn-in-rural-montana-and-rocky-mountains.jpg?s=612x612&w=0&k=20&c=c0-_YxwHBEbwL0SpzPrF_mWGlEtX2GQzPaezpn_o0EY='
+                  src="https://media.istockphoto.com/id/863542630/photo/summer-sunset-with-a-red-barn-in-rural-montana-and-rocky-mountains.jpg?s=612x612&w=0&k=20&c=c0-_YxwHBEbwL0SpzPrF_mWGlEtX2GQzPaezpn_o0EY="
                   style={{ height: '15rem', filter: 'opacity(80%)' }}
                 />
                 <div
                   className="position-absolute"
-                  style={{ top: '5%', left: '5%',  backgroundColor: "white", borderRadius: "20px", padding: "5px"  }}
+                  style={{
+                    top: '5%',
+                    left: '5%',
+                    backgroundColor: 'white',
+                    borderRadius: '20px',
+                    padding: '5px',
+                  }}
                 >
-                  <h5 style={{ color: "black", marginBottom: "0px", fontSize: "14px"}}>Generating employment opportunities</h5>
+                  <h5
+                    style={{
+                      color: 'black',
+                      marginBottom: '0px',
+                      fontSize: '14px',
+                    }}
+                  >
+                    Generating employment opportunities
+                  </h5>
                 </div>
               </div>
             </div>

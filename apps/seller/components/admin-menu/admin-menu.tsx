@@ -1,4 +1,5 @@
 "use client"
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutBtn from "./Logout";
@@ -6,6 +7,13 @@ import items from './../../data/admin_menu.json';
 
 export function AdminMenu() {
   const pathname = usePathname();
+
+  useEffect(() => {
+    const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
+    if (onBoardingStatus === "false") {
+      window.location.href = '/onboarding';
+    }
+  }, []);
 
   return (
     <div className='simplebar-content' style={{ padding: '0px' }}>

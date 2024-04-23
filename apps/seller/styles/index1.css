@@ -44,3 +44,13 @@
   left: 95%;
   top: 1%;
 }
+.payment_history{
+  font-size: 14px;
+}
+.payment_title{
+  font-weight: 500;
+}
+.payment_label{
+  font-weight: 300;
+  font-size: 12px;
+}

@@ -11,21 +11,45 @@ export const VERIFY_SOCIAL_LOGIN = gql`
 `;
 
 export const SEARCH_PRODUCTS = gql`
-  query SearchProducts($sort: SortInput) {
-    searchProducts(sort: $sort) {
-      items {
+query SearchProducts($input: SearchProductsInput!) {
+  searchProducts(input: $input) {
+    items {
+      createdAt
+      id
+      image
+      listPrice
+      minQuantity
+      name
+      rating
+      unitType
+    }
+    message
+    success
+  }
+}
+`;
+
+export const TopRankings = gql`
+query TopRankingProducts($categoryId: String) {
+  topRankingProducts(categoryId: $categoryId) {
+    items {
+      products {
+        createdAt
         id
         image
         listPrice
+        minQuantity
+        rating
         name
         unitType
-        createdAt
-        rating
       }
-      message
-      success
+      subcategoryId
+      subcategoryName
     }
+    message
+    success
   }
+}
 `;
 
 // AKSHAY QUERIES STARTS HERE

@@ -9,75 +9,9 @@ import { AdminPageHeader } from "@wtx/shared/ui";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
+import { useQuery } from '@apollo/client';
+import { GET_PRODUCTS } from '../../../graphql/queries';
 
-const searchProducts = /* GraphQL */ `query SearchProducts(
-    $filter: SearchableProductFilterInput
-    $sort: [SearchableProductSortInput]
-    $limit: Int
-    $nextToken: String
-    $from: Int
-    $aggregates: [SearchableProductAggregationInput]
-  ) {
-    searchProducts(
-      filter: $filter
-      sort: $sort
-      limit: $limit
-      nextToken: $nextToken
-      from: $from
-      aggregates: $aggregates
-    ) {
-      items {
-        id
-        code
-        name
-        description
-        image
-        images
-        documents
-        listPrice
-        unitPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        tierPrice
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      nextToken
-      total
-      aggregateItems {
-        name
-        result {
-          ... on SearchableAggregateScalarResult {
-            value
-          }
-          ... on SearchableAggregateBucketResult {
-            buckets {
-              key
-              doc_count
-              __typename
-            }
-          }
-        }
-        __typename
-      }
-      __typename
-    }
-  }
-  `
 
 const ProductList = () => {
     const router = useRouter()
@@ -93,7 +27,7 @@ const ProductList = () => {
           const decoded = jwtDecode(getToken);
           setcurrentSeller(decoded)
         }
-      }, []);
+    }, []);
 
 
     const [productList, setProductList] = useState([])
@@ -108,15 +42,6 @@ const ProductList = () => {
 
 
 
-    useEffect(() => {
-        if (currentSeller) {
-            const timer = setTimeout(()=>{
-                fetchListProducts(null, null)
-            },250)
-
-            return () => clearTimeout(timer)
-        }
-    }, [from, searchParam, currentSeller, selectFilter])
 
     const sortTable = (keyName: string) => {
         const params = {
@@ -132,48 +57,72 @@ const ProductList = () => {
         fetchListProducts(null, index);
     }
 
+    const {data} = useQuery(GET_PRODUCTS, {
+        variables: {
+            sellerId: currentSeller?.userId
+        },
+      });
+
+    const currentSellerData = data
+
     const fetchListProducts = async (params:any, pageCount: any) => {
         setIsLoading(true)
-        let filter: any = { sellerId: { eq: currentSeller?.sellerId } };
+        // let filter: any = { sellerId: { eq: currentSeller?.sellerId } };
 
-        if (searchParam) {
-            filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSeller?.sellerId } }
-        }
-        if (selectFilter) {
-            const status: any = productListData?.data.filter((data: any) => {
-                const returnData = data?.search_value === selectFilter && data
-                return returnData
-            })
-            if (searchParam) {
-                filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
-            }
-            if (searchParam !== 'all' && searchParam) {
-                filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
-            }
-            if (searchParam !== 'all' && !searchParam) {
-                filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSeller?.sellerId } }
-            }
+        // if (searchParam) {
+        //     filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSeller?.sellerId } }
+        // }
+        // if (selectFilter) {
+        //     const status: any = productListData?.data.filter((data: any) => {
+        //         const returnData = data?.search_value === selectFilter && data
+        //         return returnData
+        //     })
+        //     if (searchParam) {
+        //         filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
+        //     }
+        //     if (searchParam !== 'all' && searchParam) {
+        //         filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
+        //     }
+        //     if (searchParam !== 'all' && !searchParam) {
+        //         filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSeller?.sellerId } }
+        //     }
 
-        }
+        // }
         try {
-            const response = await API.graphql<any>({
-                query: searchProducts,
-                variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, sort: params ? params : sortingParam, }
-            });
-            response.data?.searchProducts?.items.forEach((item: any) => {
-                if (item?.createdAt) {
-                    item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
-                    item.tierPrice = item?.tierPrice && JSON.parse(item?.tierPrice || '')
-                }
-            })
-            setProductList(response?.data?.searchProducts?.items)
-            setTotalOrders(response.data?.searchProducts?.total ?? 0)
+            if(data){
+                const updatedProductList = data?.getProductsBySellerId?.data.map((item: any) => {
+                    if (item?.createdAt) {
+                        return {
+                            ...item,
+                            createdAt: moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")
+                        };
+                    } else {
+                        return item;
+                    }
+                });
+                setIsLoading(false);
+                setProductList(updatedProductList);
+            }
+            // const response = await API.graphql<any>({
+            //     query: searchProducts,
+            //     variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, sort: params ? params : sortingParam, }
+            // });
+            // response.data?.searchProducts?.items.forEach((item: any) => {
+            //     if (item?.createdAt) {
+            //         item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
+            //         item.tierPrice = item?.tierPrice && JSON.parse(item?.tierPrice || '')
+            //     }
+            // })
+            // setProductList(response?.data?.searchProducts?.items)
+            // setTotalOrders(response.data?.searchProducts?.total ?? 0)
             // setPage(Math)
-            setIsLoading(false)
+            
         } catch (error) {
             console.log(error);
+            setIsLoading(false); 
         }
-    }    
+    }   
+    
 
     useEffect(() => {
         if (currentSeller) {
@@ -191,13 +140,13 @@ const ProductList = () => {
         setCount(count);
     }
     
-
+   
     const numberOfOrders = async (token: string | null) => {
-        const res = await API.graphql<any>({
-            query: searchProducts,
-            variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
-        })
-        return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
+        // const res = await API.graphql<any>({
+        //     query: searchProducts,
+        //     variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
+        // })
+        // return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
     }
 
     const prevPage = () => {
@@ -214,13 +163,23 @@ const ProductList = () => {
         }
     }
 
+    useEffect(() => {
+        if (currentSellerData) {
+            const timer = setTimeout(()=>{
+                fetchListProducts(null, null)
+            },250)
+            return () => clearTimeout(timer)
+        }
+    }, [from, searchParam, selectFilter, currentSellerData])
+
+    
     return (
         <>
-            <AdminPageHeader name='Products' buttonName={(currentSeller?.seller?.verified && currentSeller?.seller?.active) ? 'Create Product' : ''} link="/app/product/create" />
+            <AdminPageHeader name='Products' buttonName={'Create Product'} link="/app/product/create" />
             <div className="row ">
                 <div className="col-xl-12 col-12 mb-5">
                     <div className="card h-100 card-lg">
-                        <TableHeader statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e: any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+                        <TableHeader dropdown={true} statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e: any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
 
                         {isLoading ?
                             (
@@ -248,21 +207,22 @@ const ProductList = () => {
                                             </thead>
                                             <tbody>
                                                 {
-                                                // (currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
+                                                // currentSeller?.onboardedStatus === true ?
                                                     productList.length !== 0 ? (
                                                         productList.map((product: any) => {
                                                             return (
-                                                                <tr key={product?.id} /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className='cursor-pointer'>
+                                                                <tr key={product?.id} onClick={() => router.push(`/app/product/${product?.id}`)} className='cursor-pointer'>
                                                                     <td><Link href={`/app/product/${product?.id}`}>
                                                                         <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px', height: "50px" }} className="img-fluid" /></Link>
                                                                     </td>
-                                                                    <td><Link href={`/app/product/${product?.id}`} className="text-reset">{product?.name ? product?.name : 'n/a'}</Link></td>
-                                                                    <td>{product?.productCategoryId ? product?.productCategoryId : 'n/a'}</td>
+                                                                    <td><Link href={`/app/product/${product?.id}`} className="text-reset">{product?.productName ? product?.productName : 'n/a'}</Link></td>
+                                                                    <td>{product?.farmName ? product?.farmName : 'n/a'}</td>
+                                                                    <td>{product?.productCategoryName ? product?.productCategoryName : 'n/a'}</td>
                                                                     <td>{product?.unitPrice ? product?.unitPrice : 'n/a'}</td>
                                                                     <td>{product?.unitType ? product?.unitType : 'n/a'}</td>
                                                                     <td>{product?.stock ? product?.stock : 'n/a'}</td>
                                                                     <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>In Active</span>}</td>
-                                                                    <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>
+                                                                    <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>  
                                                                     <td><Link href={`/app/product/edit/${product?.id}`} className="btn bg-light text-dark"><i className="bi bi-pencil"></i></Link></td>
                                                                 </tr>
                                                             );

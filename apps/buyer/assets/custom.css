@@ -22,7 +22,7 @@
 .search_bar .form-control {
   padding-right: 40px;
   transition-duration: 0.3s;
-  border: none !important;
+  /* border: none !important; */
 }
 .search_bar .form-control:focus {
   outline: none !important;
@@ -45,6 +45,7 @@
   top: 100%;
   left: 0;
   margin-top: 5px;
+  z-index: 1;
 }
 .search_dropdown .item {
   color: #000;

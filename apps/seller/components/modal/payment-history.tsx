@@ -12,12 +12,15 @@ const PaymentHistory = (props: any) => {
 
 
     const steps = [
-        {title: 'Payment Initiated', showText: false},
-     {title: 'Payment Processing', showText: false}, 
-     {title: 'Payment in Escrow', showText: false},
-      {title: 'Payment Completed', showText: false}]
+        {title: 'Payment Initiated', showText: "04/12/2024 14:24"},
+     {title: 'Payment Processing', showText: "04/12/2024 14:24"}, 
+     {title: 'Payment in Escrow', showText: "04/12/2024 14:24"},
+      {title: 'Payment Completed', showText: "04/12/2024 14:24"}]
 
-
+      const modifiedSteps = steps.map(step => ({
+        title: <div className='payment_history'>
+          <span className='payment_title'>{step.title}</span><br /><span className='payment_label'>{step.showText}</span></div>
+      }));
     
   return (
     <div>
@@ -112,7 +115,19 @@ const PaymentHistory = (props: any) => {
                     </table>
                 </div>
                 <div className='row  p-8 payment_stepper'>
-                <Stepper steps={steps} activeStep={ 0 } titleFontSize={12} size={20} circleFontSize={0}/>
+                <Stepper
+      steps={modifiedSteps}
+      activeStep={0}
+      activeColor="#007bff"
+      completeColor="#28a745"
+      circleFontSize={0}
+      titleFontSize={16}
+      circleTop={0}
+      circleSize={24}
+      size={24}
+      completeBarColor="#007bff"
+      defaultBarColor="#e0e0e0"
+    />
               </div>
                 </div>
               </div>
