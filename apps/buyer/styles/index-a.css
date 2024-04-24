@@ -223,6 +223,79 @@
     cursor: pointer;
 }
 
+.no-data-found{
+    height: 300px;
+    width: 350px;
+}
+
+.top-banner-sub-category{
+    height: 250px;
+    width: 100%;
+    background-image: url(https://cdn.pixabay.com/photo/2019/11/23/11/26/steel-mill-4646843_1280.jpg);
+    margin-bottom: 30px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.top-banner-sub-category-title{
+    color: white;
+    font-size: 40px;
+    text-align: center;
+}
+
+.top-banner-sub-category-title1{
+    color: white;
+}
+
+.rfq-image{
+    height: 150px;
+    width: 150px;
+}
+
+.rfq-title{
+    color: black;
+    font-size: 20px !important;
+    font-weight: bold;
+}
+
+.rfq-title1{
+    /* color: black; */
+    font-size: 13px !important;
+    font-weight: 400;
+}
+
+.rfq-title2{
+    /* color: black; */
+    font-size: 16px !important;
+    font-weight: 400;
+}
+
+.counter-container{
+    height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    background-color: #d5d5d53b;
+    border-radius: 8px;
+}
+
+.counter-container .input-spinner .button-minus, .input-spinner .button-plus{
+    background-color: white !important;
+}
+
+.react-datepicker-wrapper{
+    width: 100%;
+}
+
+.react-datepicker-wrapper input{
+    width: 100%;
+}
+
 @media (max-width: 1200px) {
     .card-3{
         height: 300px !important;
@@ -244,6 +317,48 @@
 }
 
 @media (max-width: 600px) {
+
+    .rfq-title1{
+        /* color: black; */
+        font-size: 11px !important;
+        font-weight: 400;
+    }
+    
+    .rfq-title2{
+        /* color: black; */
+        font-size: 14px !important;
+        font-weight: 400;
+    }
+
+    .rfq-title3{
+        font-size: 14px
+    }
+
+
+    .counter-container{
+        flex-direction: column;
+        justify-content: space-around;
+        height: 150px;
+    }
+
+    .top-banner-sub-category{
+        min-height: 110px;
+        max-height: 160px;
+        height: auto;
+    }
+
+    .top-banner-sub-category-title{
+        font-size: 25px;
+    }
+
+    .top-banner-sub-category-title1{
+        font-size: 16px;
+    }
+
+    .no-data-found{
+        height: 200px;
+        width: 250px;
+    }
     .card-3{
         margin: 10px 0px;
     }
