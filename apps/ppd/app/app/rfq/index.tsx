@@ -16,7 +16,6 @@ import Filters from '../../../components/modal/rfq-filter';
 const RFQ = () => {
   const [open, setOpen] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState("0")
-  // const selctedTabIndex = localStorage.getItem("rfqTabIndex") || "0";
 
   const [options, setOptions] = useState([
     {
@@ -53,6 +52,7 @@ const RFQ = () => {
   useEffect(() => {
     const getTabIndex = window.localStorage.getItem("rfqTabIndex") || "0";
     setSelctedTabIndex(getTabIndex)
+    updateOptions(parseInt(getTabIndex));
   },[options])
 
   return (
