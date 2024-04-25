@@ -1,17 +1,19 @@
-import { Metadata } from "next";
-import RfqBuyer from "./rfq-buyer";
+import { PAGE_TITLE } from '@wtx/helper';
+import { Metadata } from 'next';
+import DashboardControl from './index';
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: `RFQ - WorldTradeX`,
-  }
+export const metadata: Metadata = {
+    title: `RFQ - ${PAGE_TITLE}`,
+    description: '',
+};
+
+const Dashboard = () => {
+    return (
+        <>
+            {/* <AdminPageHeader /> */}
+            <DashboardControl />
+        </>
+    )
 }
 
-function RFQ() {
-  return (
-    <RfqBuyer />
-  );
-}
-
-export default RFQ;
-
+export default Dashboard

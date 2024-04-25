@@ -529,3 +529,26 @@ export const GET_TRANSACTION = gql`
     }
   }
 `;
+
+
+export const TOP_RANKING_PRODUCT_BY_SUB_CATEGORY = gql`
+  query TopRankingProductsBySubCategory($subCategoryId: String!) {
+    topRankingProductsBySubCategory(subCategoryId: $subCategoryId) {
+      data {
+        products {
+          name
+          image
+          listPrice
+          rating
+          minQuantity
+          id
+          createdAt
+          unitType
+        }
+        subcategoryId
+        subcategoryName
+      }
+    }
+  }
+`;
+

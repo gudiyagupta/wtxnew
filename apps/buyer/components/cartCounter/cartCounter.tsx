@@ -164,11 +164,10 @@ const Counter = (props: CounterProps) => {
                         onClick={handleDecrement}
                     />
                     <input
-                        className="button-plus btn btn-sm mx-2"
+                        className="btn btn-sm mx-2 counter-value"
                         type="number"
                         value={count}
                         readOnly
-                        style={{width: '34px'}}
                     />
                     <input
                         className="button-plus btn btn-sm"

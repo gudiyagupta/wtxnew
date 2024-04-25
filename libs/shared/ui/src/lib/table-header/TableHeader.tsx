@@ -111,7 +111,6 @@ export function TableHeader(props: any) {
             </div>
           )}
           {props.customFilter && (
-            
               <button
                 className="btn-filter mx-1"
                 style={{ marginRight: '10px' }}
@@ -123,7 +122,6 @@ export function TableHeader(props: any) {
                 </span>
                 Filters
               </button>
-            
           )}
           {props.add && (
             <button

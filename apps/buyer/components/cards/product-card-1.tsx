@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const ProductCard1 = (props: any) => {
-  const { item, limit, category } = props;
+  const { item, limit, category, subCategory } = props;
   return (
     <div
       className={`${
@@ -25,7 +25,7 @@ export const ProductCard1 = (props: any) => {
                   Sample Available
                 </p>
               )}
-              {category && (
+              {(category || subCategory) && (
                 <p className="w-100 multiline-truncate font-size-14 fw-bold text-left">
                   Fresh Chinese garlic wholesale export prefential price and
                   fresh branded exports
@@ -39,9 +39,13 @@ export const ProductCard1 = (props: any) => {
                   ? `Price: $${item?.listPrice}`
                   : 'Price: $200.00'}
               </p>
-              <p className="mb-0 font-size-14">Min Order : 10 tons</p>
+              <p className="mb-0 font-size-14">
+                Min Order : {item?.minQuantity || 'N/A'}{' '}
+              </p>
               {category && (
-                <p className="mb-0 font-size-14">Popularity Score: 4.2</p>
+                <p className="mb-0 font-size-14">
+                  Popularity Score: {item?.rating || 0}
+                </p>
               )}
               {category && (
                 <p className="mb-0 font-size-14">14 days in top 3</p>

@@ -355,15 +355,20 @@
   display: flex !important;
   align-items: center !important;
   color: white;
-  margin-left: 10px;
+  /* margin-left: 10px; */
 }
 
 .react-datepicker__view-calendar-icon input {
-  background-color: #183b59;
-  border: none;
-  color: white;
+  /* background-color: #183b59; */
+  border: 1px solid #dfe2e1;
+  color: black;
   border-radius: 5px;
   height: 42px;
+  padding: 6px 10px 5px 10px !important;
+}
+
+.react-datepicker__input-container .react-datepicker__calendar-icon{
+  right: 0;
 }
 
 .mar10 {
