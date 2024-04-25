@@ -30,7 +30,7 @@ const RequestForQuote = () => {
     useEffect(() => {
         try {
             if (typeof window !== 'undefined' && window.localStorage) {
-                let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
+                const currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
                 setSellerId(currentSellerId?.sellerId)
             } else {
                 console.log("not avaialable");
@@ -50,7 +50,7 @@ const RequestForQuote = () => {
     const fetchQuotes = async () => {
         setLoading(true)
         try {
-            let response = await API.graphql<GraphQLQuery<any>>({
+            const response = await API.graphql<GraphQLQuery<any>>({
                 query: searchQuotes,
                 variables: { filter: { sellerId: { eq: sellerId }, status: { eq: tabStatus } } }
             });
@@ -107,7 +107,7 @@ const RequestForQuote = () => {
             const file = e.target.files[0]
             const stored = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(stored.key, { level: 'public' })
-            let ImageUrl = url.split('?')[0]
+            const ImageUrl = url.split('?')[0]
             if (ImageUrl) {
                 const parts = ImageUrl.split('/');
                 const filename = parts[parts.length - 1];
