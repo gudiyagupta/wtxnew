@@ -36,9 +36,9 @@ const ViewRaisedDetails = (props: any) => {
         enableReinitialize
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          console.log('values', values);
-          toast.success('Driver Added successfully!');
-          router.push('/app/drivers');
+          // console.log('values', values);
+          // toast.success('Driver Added successfully!');
+          // router.push('/app/drivers');
         }}
       >
         {({
@@ -152,7 +152,7 @@ const ViewRaisedDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
-                <button type="submit" className="btn-absol btn-save">
+                <button className="btn-absol btn-save">
                   Cancel RFQ
                 </button>
               </div>

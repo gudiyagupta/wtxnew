@@ -141,13 +141,13 @@
 }
 .custom-tab-container .nav-tabs .nav-link:focus, .nav-tabs .nav-link:hover{
     border: none !important;
-    color: #2d9cdb;
+    color: #183B59;
     cursor: pointer;
 }
 
 .custom-tab-container .nav-tabs .nav-item.show .nav-link, .nav-tabs .nav-link.active{
     border: none !important;
-    border-bottom: 5px solid black !important;
+    border-bottom: 5px solid #183B59 !important;
 }
 
 .custom-tab-container .nav-link:focus-visible{
@@ -258,34 +258,75 @@
 
 .rfq-title{
     color: black;
-    font-size: 20px !important;
+    font-size: 18px !important;
     font-weight: bold;
 }
 
 .rfq-title1{
-    /* color: black; */
-    font-size: 13px !important;
+    color: #616161;
+    font-size: 14px !important;
     font-weight: 400;
 }
 
 .rfq-title2{
-    /* color: black; */
+    color: #616161;
     font-size: 16px !important;
-    font-weight: 400;
+    font-weight: 500;
+}
+.rfq-title4{
+  color: #000000;
+  font-size: 18px !important;
+  font-weight: 500;
 }
 
+.rfq-title5{
+  color: #000000;
+  font-size: 11px !important;
+  font-weight: 400;
+}
 .counter-container{
     height: 100px;
     width: 100%;
     display: flex;
-    justify-content: flex-end;
     align-items: center;
-    background-color: #d5d5d53b;
-    border-radius: 8px;
+    background-color: #F5F5F5;
+    border-radius: 6px;
+}
+.justify-space-between{
+  justify-content: space-between !important;
+}
+.form-big-label{
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #000000;
+}
+.form-small-label{
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #212121;
+}
+.input-spinner .button-minus, .input-spinner .button-plus{
+  border-radius: 0 !important;
+  background: #00D07F !important;
+  height: 24px !important;
+  width: 24px !important;
+  border-radius: 4px !important;
+  color: white;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
-.counter-container .input-spinner .button-minus, .input-spinner .button-plus{
-    background-color: white !important;
+.counter-value{
+  background: transparent !important;
+  color: black !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  width: 15px;
+  padding: 0 !important;
+  margin-top: -2px !important;
 }
 
 .react-datepicker-wrapper{
@@ -562,7 +603,7 @@
 
   .btn-filled {
     height: 40px;
-    width: 150px;
+    width: auto;
     padding: 8px 15px !important;
     border-radius: 4px;
     gap: 4px;
@@ -574,6 +615,27 @@
     letter-spacing: 0em;
     color: white;
   }
+
+  .width-140px{
+    width: 140px !important;
+    max-width: none;
+  }
+
+  .btn-grey {
+    height: 40px;
+    width: auto;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    background-color: #EEEEEE;
+    border: 1px solid #BDBDBD;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: #616161;
+  }
+
 
   .basic-button{
     height: 32px;
@@ -722,6 +784,11 @@
     letter-spacing: 0em;
     color: black;
   }
+
+  input:disabled{
+    background-color: #ecf0ef !important;
+    opacity: 1 !important;
+  }
   
 
 @media (max-width: 1200px) {
@@ -745,8 +812,18 @@
 }
 
 @media (max-width: 600px) {
+  .rfq-image{
+    height: 100px;
+    width: 100px;
+}
+.rfq-title3{
+  margin: 20px 0px !important;
+}
   .btn-filled {
-    width: 90%;
+    margin-bottom: 20px;
+  }
+  .width-140px{
+    width: 100% !important;
     margin-bottom: 20px;
   }
     .btn-filter {
@@ -828,7 +905,7 @@
     .counter-container{
         flex-direction: column;
         justify-content: space-around;
-        height: 150px;
+        height: 230px;
     }
 
     .top-banner-sub-category{

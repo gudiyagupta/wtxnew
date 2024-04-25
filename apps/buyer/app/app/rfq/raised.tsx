@@ -118,7 +118,7 @@ const RaisedRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/invited');
           },
         },
       ],
