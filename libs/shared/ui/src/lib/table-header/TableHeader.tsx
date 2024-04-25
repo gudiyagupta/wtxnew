@@ -34,7 +34,7 @@ export function TableHeader(props: any) {
   };
 
   return (
-    <div>
+    <div className='w-100'>
       <div className="px-6 py-6 ">
         <div className="d-flex justify-content-between mobile-filters">
           {/* form */}
@@ -113,7 +113,7 @@ export function TableHeader(props: any) {
           {props.customFilter && (
             <button
               className="btn-filter"
-              style={{ marginRight: '10px' }}
+              style={{ marginRight: '0px' }}
               onClick={props?.onFilter}
             >
               <span style={{ marginRight: "5px"}}>
