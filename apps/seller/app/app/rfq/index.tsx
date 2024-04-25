@@ -47,16 +47,14 @@ const RFQDashboard = () => {
       if (index === index1) return { ...opt, status: true };
       else return { ...opt, status: false };
     });
-    console.log(index, 'updatedStatusupdatedStatus');
     window.localStorage.setItem('rfqIndex', index.toString());
-    console.log(updatedStatus, 'updatedStatus');
     setOptions(updatedStatus);
   };
 
   useEffect(() => {
     const getTabIndex = window.localStorage.getItem('rfqIndex') || '0';
-    console.log(getTabIndex, 'get tab index');
     setSelctedTabIndex(getTabIndex);
+    updateOptions(parseInt(getTabIndex));
   }, [options]);
 
   return (

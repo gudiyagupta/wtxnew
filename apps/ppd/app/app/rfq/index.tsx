@@ -52,6 +52,7 @@ const RFQ = () => {
   useEffect(() => {
     const getTabIndex = window.localStorage.getItem("rfqTabIndex") || "0";
     setSelctedTabIndex(getTabIndex)
+    updateOptions(parseInt(getTabIndex));
   },[options])
 
   return (
