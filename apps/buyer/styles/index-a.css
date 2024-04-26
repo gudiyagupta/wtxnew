@@ -415,6 +415,22 @@
     background-color: #183b59;
   }
 
+  .btn-relative {
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    border: none;
+    color: white;
+    background-color: #183b59;
+  }
+  
+
+
   .custom-select-dropdown {
     position: relative;
     display: inline-block;
@@ -574,6 +590,14 @@
     color: white;
   }
 
+  .bg-accept{
+    background: #00a162; 
+  }
+
+  .bg-reject{
+    background: #ff2032 ;
+  }
+
   .btn-reject {
     height: 32px;
     padding: 8px 15px !important;
@@ -678,6 +702,15 @@
     letter-spacing: 0em;
     color: #FF3344;
   }
+
+  .table-title1 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: 0em;
+    /* margin-left: 20px; */
+  }
+  
 
   .btn-internal-2 {
     height: 32px;
