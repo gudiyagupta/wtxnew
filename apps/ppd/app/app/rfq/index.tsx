@@ -59,8 +59,7 @@ const RFQ = () => {
   useEffect(() => {
     const getTabIndex = window.localStorage.getItem('rfqTabIndex') || '0';
     setSelctedTabIndex(getTabIndex);
-    updateOptions(parseInt(getTabIndex));
-  }, []);
+  }, [options]);
 
   return (
     <div className="table-tabs rounded poContainer">
@@ -83,6 +82,7 @@ const RFQ = () => {
             setOpen1(!open1);
           }}
           selctedTabIndex={selctedTabIndex}
+
           searchPlaceholder="Search"
           // onChange={(e: any) => {
           //   setSearchParam(e.target.value);
@@ -103,7 +103,7 @@ const RFQ = () => {
         {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
         {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
         {open && <Filters onClose={() => setOpen(false)} />}
-        {open1 && <RFQDiscussionFilter onClose={() => setOpen1(false)} />}
+        {open1 && <RFQDiscussionFilter onClose={() => setOpen1(false)}/>}
       </div>
     </div>
   );
