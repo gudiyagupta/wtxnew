@@ -9,7 +9,7 @@ export const ProductCard1 = (props: any) => {
       } col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
     >
       <a
-        href={`/product/${item?.id}`}
+        href={`${item?.id ? `/product/${item?.id}` : '#'}`}
         className="text-decoration-none text-inherit"
       >
         <div className="card card-product card-1">

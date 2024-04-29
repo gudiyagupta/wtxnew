@@ -14,7 +14,7 @@ export default function NewArrivalProducts(props: any) {
         sort: { direction: 'desc', field: 'createdAt' },
       },
     },
-  });
+  });  
 
   return (
     <>
@@ -33,8 +33,7 @@ export default function NewArrivalProducts(props: any) {
               {!props?.limit && <h3 className="mb-4">New Arrivals</h3>}
               <div className="row">
                 {listTopRankings?.searchProducts?.items
-                  // ?.slice(0, !props?.limit ? 18 : props?.limit)
-                  ?.slice(10,15)
+                  ?.slice(0, !props?.limit ? 18 : props?.limit)
                   .map((item: any, index: any) => {
                     return <ProductCard1 limit={5} key={item.id} item={item} />;
                   })}
