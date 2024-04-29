@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, {ChangeEvent, useEffect, useRef, useState } from 'react';
 import searchIcon from '../../../assets/searchIcon.png';
 import moreIcon from '../../../assets/moreIcon.png';
 import addIcon from '../../../assets/addIcon.png';
@@ -412,7 +412,7 @@ const Message = () => {
                           <Mention
                             className=" card flex justify-content-center form-control chat-textbox mention_class"
                             value={value}
-                            onChange={(e) => {
+                            onChange={(e: ChangeEvent<HTMLInputElement>) => {
                               setValue(e.target.value);
                             }}
                             placeholder="Write a message..."
