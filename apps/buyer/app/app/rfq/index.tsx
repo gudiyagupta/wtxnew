@@ -11,6 +11,7 @@ import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
 import CancelledRFQ from './cancelled';
+import AcceptedPPD from './accepted-ppd';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
@@ -135,7 +136,10 @@ const RFQ = () => {
                 Logistics
               </button>
             </div>
-            <div>{selectedAcceptedTab === '0' && <AcceptedActionNeeded />}</div>
+            <div>
+              {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
+              {selectedAcceptedTab === '1' && <AcceptedPPD />}
+              </div>
           </>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
