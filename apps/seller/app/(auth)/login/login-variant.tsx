@@ -36,6 +36,7 @@ const [showVerification, setShowVerification] = useState(false);
     },
   });
 
+
   const verifySignInWithSocials = async() => {
     try{
       if (!data?.verifySocialLogin?.success){
@@ -43,13 +44,15 @@ const [showVerification, setShowVerification] = useState(false);
       }
         else {
           toast.success("Logged in Successfully");
+          localStorage.setItem("onboardedStatus",data?.verifySocialLogin?.onboardedStatus)
           localStorage.setItem("accessToken", accessToken )
           localStorage.setItem("idToken", accessToken)
           localStorage.setItem("refreshToken", accessToken)
-          if(data?.verifySocialLogin?.onboardedStatus === "false")
+          if(data?.verifySocialLogin?.onboardedStatus){
+            router.push('/app/dashboard');
+          }else{
             window.location.href = '/onboarding';
-          else
-            window.location.href = '/app/dashboard';
+          }
         }
       setAccessToken("")
     }catch(err){
@@ -66,7 +69,7 @@ const [showVerification, setShowVerification] = useState(false);
 
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = window.localStorage.getItem("accessToken")
     return loggedIn;
   }
 
@@ -79,7 +82,6 @@ const [showVerification, setShowVerification] = useState(false);
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
 
   const successHandler = () => {
     setShowVerification(false);
@@ -119,13 +121,16 @@ const [showVerification, setShowVerification] = useState(false);
       });
       if (data?.sellerSignin?.success){
         toast.success("Logged in Successfully");
+        localStorage.setItem("onboardedStatus", data?.sellerSignin?.onboardedStatus )
         localStorage.setItem("accessToken", data?.sellerSignin?.accessToken )
         localStorage.setItem("idToken", data?.sellerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.sellerSignin?.refreshToken)
-        if(data?.sellerSignin?.onboardedStatus)
+        if(data?.sellerSignin?.onboardedStatus){
           router.push('/app/dashboard');
-        else
-          window.location.href = '/onboarding';
+        }else
+          {
+            window.location.href = '/onboarding';
+          }
         setLoading(false);
       }
       else{
@@ -161,7 +166,6 @@ const [showVerification, setShowVerification] = useState(false);
               enableReinitialize
               validationSchema={validationSchema}
               onSubmit={(values) => {
-                console.log('values', values);
                 handleLoginSubmit(values)
               }}
             >

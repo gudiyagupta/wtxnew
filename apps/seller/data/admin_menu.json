@@ -18,6 +18,26 @@
     "name": "Orders",
     "icon": "house",
     "href": "/app/order"
+  },
+  {
+    "name": "RFQ",
+    "icon": "house",
+    "href": "/app/rfq"
+  },
+  {
+    "name": "Reviews",
+    "icon": "house",
+    "href": "/app/review"
+  },
+  {
+    "name": "Messages",
+    "icon": "house",
+    "href": "/app/chat"
+  },
+  {
+    "name": "Profile",
+    "icon": "house",
+    "href": "/app/profile"
   }
 ]
 

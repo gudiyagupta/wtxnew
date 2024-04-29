@@ -53,7 +53,7 @@ const Chat = () => {
                     return updatedMessages;
                 });
             },
-            error: (error: any) => console.warn(error)
+            error: (error: Error) => console.warn(error)
         });
     }
 
