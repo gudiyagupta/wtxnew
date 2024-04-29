@@ -99,6 +99,14 @@
   letter-spacing: 0em;
   color: #000000;
 }
+.tit-1-a {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0em;
+  color: #000000;
+  margin-top: 5px;
+}
 
 .tit-2 {
   font-size: 14px;
@@ -204,6 +212,15 @@
   color: #616161;
   margin-bottom: 0px;
 }
+.tit-10 {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  margin-top: 5px;
+  letter-spacing: 0em;
+  color: #1a96f0;
+  margin-bottom: 0px;
+}
 .btn-accept {
   height: 32px;
   padding: 8px 15px !important;
@@ -281,7 +298,7 @@
   gap: 4px;
   border: none;
   background-color: white;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 16px;
   letter-spacing: 0em;
@@ -443,6 +460,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .send_quote_add_package {
   color: #1a96f0;
+  font-size: 14px;
 }
 .add_package_icon {
   font-size: 20px;
@@ -775,6 +793,72 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   overflow-y: auto;
   overflow-x: hidden;
 }
+.profile_img{
+  width: 140px;
+  object-fit: cover;
+  height: 140px;
+}
+.user_profile_img{
+  height: 140px;
+  width: 140px;
+  object-fit: cover;
+}
+.company_profile_images{
+  width: 138px;
+  height: 138px;
+  margin-right: 10px;
+}
+.farm_details{
+  width: 411px;
+  height: 92px;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+  padding: 10px;
+}
+.btn-add {
+  /* height: 32px; */
+  width: 85px;
+  padding: 8px 15px !important;
+  border-radius: 4px;
+  margin-left: 10px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  background: #183b59;
+  border: none;
+  color: white;
+}
+.profile_header{
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.profile_descp{
+  padding: 12px 12px 12px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+}
+.trash-icon{
+  height: 33px;
+  position: absolute;
+  top: -8px !important;
+  right: -9px !important;
+}
+.btn-absol {
+  top: 10px;
+  right: 20px;
+  height: 46px;
+  padding: 8px 15px !important;
+  border-radius: 4px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  border: none;
+  color: white;
+}
 @media (min-width: 600px) and (max-width: 1000px) {
   .p-image {
     height: 100px;
@@ -918,6 +1002,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
     height: 42px;
     margin-left: 0;
     margin-top: 0px;
+  }
+  .btn-absol {
+    top: 10px;
   }
 }
 @media (max-width: 600px) {
