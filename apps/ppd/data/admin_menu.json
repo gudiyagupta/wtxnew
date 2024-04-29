@@ -1,48 +1,45 @@
 [
   {
     "name": "Dashboard",
-    "icon": "house",
     "href": "/app/dashboard"
   },
   {
     "name": "RFQ Dashboard",
-    "icon": "shop",
     "href": "/app/rfq"
   },
+
+  {
+    "name": "Order history",
+    "href": "/app/order-history"
+  },
+
   {
     "name": "Vehicles",
-    "icon": "map",
     "href": "/app/vehicles"
   },
   {
     "name": "Drivers",
-    "icon": "trello",
     "href": "/app/drivers"
   },
  
   {
     "name": "Reviews",
-    "icon": "star",
     "href": "/app/reviews"
   },
   {
     "name": "My Profile",
-    "icon": "star",
     "href": "/app/profile"
   },
   {
     "name": "Purchase Orders",
-    "icon": "trello",
     "href": "/app/purchase-order"
   },
   {
     "name": "Master",
-    "icon": "star",
     "href": "/app/master"
   },
   {
     "name": "Transactions",
-    "icon": "star",
     "href": "/app/transactions"
   }
 ]

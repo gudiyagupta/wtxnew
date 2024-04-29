@@ -13,6 +13,7 @@ export interface TableHeaderProps {
   handleChange?: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   isCalendar: boolean;
+  selctedTabIndex: number | string;
 }
 
 export function TableHeader(props: any) {
@@ -111,17 +112,19 @@ export function TableHeader(props: any) {
             </div>
           )}
           {props.customFilter && (
-              <button
-                className="btn-filter mx-1"
-                style={{ marginRight: '10px' }}
-                onClick={props?.onFilter}
-              >
-                <span style={{ marginRight: '5px' }}>
-                  {' '}
-                  <img src={Filter?.src} alt="add" />
-                </span>
-                Filters
-              </button>
+            <button
+              className="btn-filter"
+              style={{ marginRight: '10px' }}
+              onClick={
+                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2 ? props?.onFilter2 : props?.onFilter
+              }
+            >
+              <span style={{ marginRight: '5px' }}>
+                {' '}
+                <img src={Filter?.src} alt="add" />
+              </span>
+              Filters
+            </button>
           )}
           {props.add && (
             <button
