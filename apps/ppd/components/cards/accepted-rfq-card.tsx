@@ -12,8 +12,6 @@ const AcceptedRFQCard = (props: any) => {
     onViewRaiseRFQ,
   } = props;
 
-  console.log(index);
-
   return (
     <div
       className={`${
