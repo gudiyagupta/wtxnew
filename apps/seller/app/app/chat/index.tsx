@@ -26,6 +26,8 @@ interface Users {
 }
 
 const Message = () => {
+  const searchRef = useRef<HTMLDivElement>(null);
+
   const [users, setUsers] = useState<Users[]>([]);
   const [selectedUser, setSelectedUser] = useState<Users | null>(null);
   const [hoveredUser, setHoveredUser] = useState<Users | null>(null);
@@ -36,7 +38,6 @@ const Message = () => {
   const [value, setValue] = useState<string>('');
   const [suggestions, setSuggestions] = useState([]);
   const [isChatHeaderHidden, setIsChatHeaderHidden] = useState(false);
-  const searchRef = useRef(null);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [search, setSearch] = useState<string>('');
 
