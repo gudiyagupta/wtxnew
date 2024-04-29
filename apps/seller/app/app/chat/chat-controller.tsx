@@ -20,7 +20,7 @@ const Chat = () => {
     const subRef = useRef<any>(null);
 
     useEffect(() => {
-        let temp = JSON.parse(localStorage?.getItem('seller') || '')
+        const temp = JSON.parse(localStorage?.getItem('seller') || '')
         setCurrentSeller(temp)
         getCreatedMessages()
     }, [])
@@ -42,8 +42,8 @@ const Chat = () => {
         ).subscribe({
             next: ({ provider, value }: any) => {
                 setChatMessages((prev: any) => {
-                    let media = (value?.data?.onCreateMessage?.media)
-                    let content = value?.data?.onCreateMessage?.content
+                    const media = (value?.data?.onCreateMessage?.media)
+                    const content = value?.data?.onCreateMessage?.content
                     const newMessage = {
                         content: content ? JSON.parse(content) : '',
                         senderReceiver: value?.data?.onCreateMessage?.senderReceiver,
@@ -53,7 +53,7 @@ const Chat = () => {
                     return updatedMessages;
                 });
             },
-            error: (error) => console.warn(error)
+            error: (error: Error) => console.warn(error)
         });
     }
 
@@ -74,7 +74,7 @@ const Chat = () => {
                 }
             })
             chatMessages?.data?.searchMessages?.items?.map((item: any) => {
-                let temp = item?.media
+                const temp = item?.media
                 item.content = JSON.parse(item?.content || '')
                 if (temp) {
                     item.media = JSON.parse(temp)
@@ -141,13 +141,13 @@ const Chat = () => {
     }
 
     const handleFileChange = async (e: any, fileType: any) => {
-        let toastId = toast.loading('Uploading please wait')
+        const toastId = toast.loading('Uploading please wait')
         const file = e.target.files[0];
         if (file) {
             const file = e.target.files[0]
             const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(result.key, { level: 'public' })
-            let ImageUrl = url.split('?')[0]
+            const ImageUrl = url.split('?')[0]
             if (ImageUrl) {
                 setFiles((prev: any) => [...prev,
                 {
@@ -198,7 +198,7 @@ const Chat = () => {
                                                             className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer bg-light rounded"
                                                             style={{ color: 'black' }}
                                                             onClick={() => {
-                                                                let temp = [...files];
+                                                                const temp = [...files];
                                                                 temp.splice(index, 1);
                                                                 setFiles(temp);
                                                             }}
@@ -218,7 +218,7 @@ const Chat = () => {
                                                                 /><br /><strong className="text-center ms-4">Document</strong>
                                                             </a>
                                                             <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer text-dark bg-light rounded" key={media?.url} onClick={() => {
-                                                                let temp = [...files];
+                                                                const temp = [...files];
                                                                 temp.splice(index, 1);
                                                                 setFiles(temp);
                                                             }}></i>
@@ -233,7 +233,7 @@ const Chat = () => {
                                                             </video>
                                                         </a>
                                                         <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer text-dark bg-light rounded" key={media?.url} onClick={() => {
-                                                            let temp = [...files];
+                                                            const temp = [...files];
                                                             temp.splice(index, 1);
                                                             setFiles(temp);
                                                         }}></i>

@@ -171,7 +171,6 @@ useEffect(() => {
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
-                console.log('values', values);
                 // router.push('/onboarding');
               }}
             >

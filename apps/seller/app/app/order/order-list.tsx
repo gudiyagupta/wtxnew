@@ -10,6 +10,7 @@ import { TableHeader } from '@wtx/shared/ui';
 import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -73,11 +74,10 @@ function OrderList(props: OrdersProps) {
   const [currentSeller, setcurrentSeller] = useState<any>(null)
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
-      setcurrentSeller(currentSeller)
-    } else {
-      console.log("not avaialable");
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded)
     }
   }, []);
 
@@ -198,7 +198,7 @@ const gotoNextPage = (index:number) => {
       <div className="col-xl-12 col-12 mb-5">
         {/* card */}
         <div className="card h-100 card-lg">
-          <TableHeader statusOptions={orderStatusData?.data[orderStatusData?.data?.length - 2].options || []} searchPlaceholder='Search By Order Number' onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+          <TableHeader dropdown={true} statusOptions={orderStatusData?.data[orderStatusData?.data?.length - 2].options || []} searchPlaceholder='Search By Order Number' onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
           {/* card body */}
           {isLoading ?
             (
@@ -224,35 +224,38 @@ const gotoNextPage = (index:number) => {
                     </tr>
                   </thead>
                   <>
-                    {console.log(currentSeller?.seller,'hello current seller')}
                   </>
                   <tbody>
-                    {(currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
-                     ( orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
-                        <tr key={order.code} onClick={() => router.push(`/app/order/${order?.id}`)} style={{ cursor: "pointer" }}>
-                          <td><Link href={`/app/order/${order?.id}`} className="text-reset">{order.code}</Link></td>
-                          <td>{order.buyer?.name}</td>
-                          <td>
-                            <span className=
-                              {`${orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.order_css}`}
-                            >{orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.search_value}</span>
-                          </td>
-                          <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
-                          <td>{order.orderDate}</td>
+                    {
+                    // (currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
+                    //  ( orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
+                    //     <tr key={order.code} onClick={() => router.push(`/app/order/${order?.id}`)} style={{ cursor: "pointer" }}>
+                    //       <td><Link href={`/app/order/${order?.id}`} className="text-reset">{order.code}</Link></td>
+                    //       <td>{order.buyer?.name}</td>
+                    //       <td>
+                    //         <span className=
+                    //           {`${orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.order_css}`}
+                    //         >{orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.search_value}</span>
+                    //       </td>
+                    //       <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
+                    //       <td>{order.orderDate}</td>
+                    //     </tr>
+                    //   ))
+                        <tr style={{ cursor: "pointer" }}>
+                          <td><Link href={`/app/order/4531523954`} className="text-reset">4531523954</Link></td>
+                          <td>Test Company</td>
+                          <td>Strawberry</td>
+                          <td><span className="">Open</span></td>
+                          <td>$90.00</td>
+                          <td>4-Apr-24, 20:09</td>
+                          <td><Link href="" className="btn bg-light text-dark"><i className="bi bi-eye"></i></Link></td>
                         </tr>
-                      ))
-                        :
-                        <tr className='text-center py-3'>
-                          <td colSpan={7}>
-                            <h3 className='m-0 text-muted py-4'>
-                              <i className="fa fa-warning me-2" />
-                              No Orders Available
-                            </h3>
-                          </td>
-                        </tr>) :
-                        <td colSpan={7}>
-                          <VerifySeller/>
-                        </td>
+                      // ))
+                       
+                        //  :
+                        // <td colSpan={7}>
+                        //   <VerifySeller/>
+                        // </td>
                     }
                   </tbody>
                 </table>
@@ -262,18 +265,19 @@ const gotoNextPage = (index:number) => {
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
             {count !== 0 && !isLoading && <>
               <span>Showing {((page-1) *limit) + 1} to {(page === (Math.ceil(totalOrders / limit)) ? count : page*limit)} of {count} entries</span>
-                { totalOrders > limit && <nav aria-label="Page navigation example">
+                {/* { totalOrders > limit &&  */}
+                <nav aria-label="Page navigation example">
                 <ul className="pagination">
                 <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
                 {Array(Math.ceil(totalOrders / limit))?.fill(0).map((item: any, i:number) => {
                 return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
-              })}
+               })}
                 <li onClick={() => page !== Math.ceil(totalOrders / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalOrders / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
                 </ul> 
-                </nav> }
+                </nav> 
+                {/* } */}
             </>
             }
-
           </div>
         </div>
       </div>

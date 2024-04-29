@@ -7,6 +7,26 @@ export const VERIFY_SOCIAL_LOGIN = gql`
         message
         onboardedStatus
         success
+        userId
         }
     }
+`
+export const GET_PRODUCTS = gql`
+query GetProductsBySellerId($sellerId: ID!) {
+  getProductsBySellerId(sellerId: $sellerId) {
+      data {
+        createdAt
+        farmName
+        productCategoryName
+        productName
+        status
+        stock
+        unitPrice
+        unitType
+        id
+      }
+      message
+      success
+    }
+  }
 `
