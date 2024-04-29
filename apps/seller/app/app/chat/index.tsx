@@ -49,11 +49,11 @@ const Message = () => {
   };
 
   const handleSearchOutsideClick = (e: any) => {
-    if (!searchRef?.current?.contains(e.target)) {
-      setIsSearchOpen(false);
-      setIsChatHeaderHidden(false);
+    if (e && e.target && !searchRef?.current?.contains(e.target)) {
+        setIsSearchOpen(false);
+        setIsChatHeaderHidden(false);
     }
-  };
+};
 
   useEffect(() => {
     document.addEventListener('mousedown', handleSearchOutsideClick);

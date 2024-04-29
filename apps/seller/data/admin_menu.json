@@ -36,8 +36,8 @@
   },
   {
     "name": "Profile",
-    "icon": "house",
-    "href": "/app/profile"
+    "icon": "house"
+    // "href": "/app/profile"
   }
 ]
 
