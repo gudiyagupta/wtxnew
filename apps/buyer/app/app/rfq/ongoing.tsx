@@ -36,22 +36,24 @@ const OngoingRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/ongoing');
           },
         },
       ],
-      labels:[{
-        name: "Open RFQ",
-        type: "basic"
-      },
-      {
-        name: "Seller",
-        type: "basic"
-      },
-      {
-        name: "Active",
-        type: "success"
-      }]
+      labels: [
+        {
+          name: 'Open RFQ',
+          type: 'basic',
+        },
+        {
+          name: 'Seller',
+          type: 'basic',
+        },
+        {
+          name: 'Active',
+          type: 'success',
+        },
+      ],
     },
     {
       title: 'RFQ ID:',
@@ -87,18 +89,20 @@ const OngoingRFQ = () => {
           index: 1,
         },
       ],
-      labels:[{
-        name: "Invited RFQ",
-        type: "basic"
-      },
-      {
-        name: "Seller",
-        type: "basic"
-      },
-      {
-        name: "Active",
-        type: "success"
-      }],
+      labels: [
+        {
+          name: 'Invited RFQ',
+          type: 'basic',
+        },
+        {
+          name: 'Seller',
+          type: 'basic',
+        },
+        {
+          name: 'Active',
+          type: 'success',
+        },
+      ],
       actions: [
         {
           type: 'outlined',
@@ -111,7 +115,7 @@ const OngoingRFQ = () => {
           type: 'outlined',
           name: 'Cancel RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/ongoing');
           },
         },
         {
@@ -157,18 +161,20 @@ const OngoingRFQ = () => {
           index: 1,
         },
       ],
-      labels:[{
-        name: "Invited RFQ",
-        type: "basic"
-      },
-      {
-        name: "Seller",
-        type: "basic"
-      },
-      {
-        name: "Expired",
-        type: "error"
-      }],
+      labels: [
+        {
+          name: 'Invited RFQ',
+          type: 'basic',
+        },
+        {
+          name: 'Seller',
+          type: 'basic',
+        },
+        {
+          name: 'Expired',
+          type: 'error',
+        },
+      ],
       actions: [
         {
           type: 'outlined',
@@ -181,7 +187,7 @@ const OngoingRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/ongoing');
           },
         },
       ],

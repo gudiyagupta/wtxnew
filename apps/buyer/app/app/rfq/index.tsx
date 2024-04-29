@@ -9,6 +9,7 @@ import Filters from '../../../components/modal/rfq-filter';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
+import CancelledRFQ from './cancelled';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
@@ -79,7 +80,14 @@ const RFQ = () => {
               // }}
               // handleChange={(e: any) => setSelectFilter(e.target.value)}
             />
-            <button className="btn-filled width-140px">Raise Open RFQ</button>
+            {(options[0]?.status ||
+              selctedTabIndex === '0' ||
+              options[1]?.status ||
+              selctedTabIndex === '1') && (
+              <button className="btn-filled width-140px ms-5">
+                Raise Open RFQ
+              </button>
+            )}
           </div>
         )}
         {(options[0]?.status || selctedTabIndex === '0') && (
@@ -94,7 +102,7 @@ const RFQ = () => {
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
           <>
-            <div className='mt-5 mb-5'>
+            <div className="mt-5 mb-5">
               <button
                 onClick={() => {
                   updateAcceptedStatus(0);
@@ -129,8 +137,8 @@ const RFQ = () => {
             <div>{selectedAcceptedTab === '0' && <AcceptedActionNeeded />}</div>
           </>
         )}
-        {/* {(options[3]?.status  || selctedTabIndex === "3") && <AppliedRFQ />}
-        {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
+        {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
+        {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
         {open && <Filters onClose={() => setOpen(false)} />}
       </div>
     </div>
