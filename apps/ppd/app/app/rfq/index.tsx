@@ -57,10 +57,10 @@ const RFQ = () => {
   };
 
   useEffect(() => {
-    const getTabIndex = window.localStorage.getItem('rfqTabIndex') || '0';
-    console.log(getTabIndex, 'getTabIndex');
-    setSelctedTabIndex(getTabIndex);
-  }, [options]);
+    const getTabIndex = window.localStorage.getItem("rfqTabIndex") || "0";
+    setSelctedTabIndex(getTabIndex)
+    updateOptions(parseInt(getTabIndex));
+  },[options])
 
   return (
     <div className="table-tabs rounded poContainer">

@@ -1,65 +1,64 @@
-/* eslint-disable react/no-unescaped-entities */
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import Link from 'next/link';
-import { SEARCH_PRODUCTS } from '../../../graphql/queries';
+import { LIST_PRODUCT_CATEGORIES, TopRankings } from '../../../graphql/queries';
 import Tabs from '../../../components/custom-tab/index';
-import { TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
+import NoDataFound from '../../../components/no-data-found';
+import Loader from '../../../components/Loader';
 
 export default function TopRanking(props: any) {
   const router = useRouter();
-  const { data } = useQuery(SEARCH_PRODUCTS, {
+  const [options, setOptions] = useState<any>([]);
+  const [selectedCategory, setSelectedCategory] = useState<any>();
+
+  const { data, loading } = useQuery(TopRankings, {
     variables: {
-      sort: { direction: 'asc', field: 'rating' },
+      categoryId: selectedCategory ? selectedCategory : '',
     },
   });
 
-  const listTopRankings = data?.searchProducts?.items;
+  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
+    variables: {
+      input: {
+        limit: 100,
+      },
+    },
+  });
 
-  const [options, setOptions] = useState([
-    {
-      name: 'All',
-      status: true,
-    },
-    {
-      name: 'Agriculture',
-      status: false,
-    },
-    {
-      name: 'Foods & Beverage',
-      status: false,
-    },
-    {
-      name: 'Fabric & Textile Raw Material',
-      status: false,
-    },
-    {
-      name: 'Shoes & Accessories',
-      status: false,
-    },
-    {
-      name: 'Packaging & Printing',
-      status: false,
-    },
-    {
-      name: 'Metals & Alloys',
-      status: false,
-    },
-    {
-      name: 'Beauty',
-      status: false,
-    },
-  ]);
+  useEffect(() => {
+    if (productCategories?.listProductCategories?.items.length) {
+      const categories = productCategories?.listProductCategories?.items.map(
+        (item: any) => {
+          return {
+            name: item?.name,
+            id: item?.id,
+            status: false,
+          };
+        }
+      );
+
+      setOptions([
+        {
+          name: 'All',
+          status: true,
+        },
+        ...categories,
+      ]);
+    }
+  }, [productCategories]);
 
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
-      if (index === index1) return { ...opt, status: true };
-      else return { ...opt, status: false };
+      if (index === index1) {
+        setSelectedCategory(opt.id);
+        return { ...opt, status: true };
+      } else return { ...opt, status: false };
     });
     setOptions(updatedStatus);
   };
+
+  const listTopRankings = data?.topRankingProducts?.items;
 
   return (
     <>
@@ -101,12 +100,10 @@ export default function TopRanking(props: any) {
         <div className="overflow-hidden">
           <Tabs options={options} updateState={updateOptions} />
         </div>
-        {/* {!props?.limit && <h3 className="mb-4 text-start">Top Rankings</h3>} */}
-        <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
-          <div className="row p-0">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9]
-              ?.slice(0, !props?.limit ? 18 : props?.limit)
-              .map((item: any) => {
+        {listTopRankings ? (
+          <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
+            <div className="row p-0">
+              {listTopRankings.map((item: any) => {
                 return (
                   <div
                     key={item}
@@ -118,11 +115,11 @@ export default function TopRanking(props: any) {
                         style={{ height: '50px' }}
                       >
                         <p className="text-truncate card-3-label1">
-                          Fresh Garlic
+                          {item?.subcategoryName}
                         </p>
                         <img
                           src="/data/next.png"
-                          onClick={() => router.push('/top-ranking/category')}
+                          onClick={() => router.push(`/top-ranking/category/${item?.subcategoryId}`)}
                           alt="Grocery Ecommerce Template"
                           className="arrowRight"
                         />
@@ -132,27 +129,23 @@ export default function TopRanking(props: any) {
                         style={{ height: '230px' }}
                       >
                         <div className="row w-100 h-100 m-0">
-                          {[1, 2, 3].map((item: any, index: number) => (
+                          {item?.products.map((item1: any, index: number) => (
                             <div
-                              key={item}
+                              key={item1}
                               className="col-4 p-1 h-100 cursor-pointer"
                             >
                               <img
-                                src={
-                                  index % 2 === 0
-                                    ? 'https://st3.depositphotos.com/1000504/14354/i/450/depositphotos_143542457-stock-photo-garlic-and-herbs-on-white.jpg'
-                                    : 'https://cdn.pixabay.com/photo/2013/02/21/19/12/garlic-84691_640.jpg'
-                                }
+                                src={item1?.image}
                                 alt="Grocery Ecommerce Template"
                                 className="card-3-image"
                               />
                               <div className="d-flex flex-column align-items-start mt-2">
                                 <p className="text-truncate card-1-label1 w-100">
-                                  Product Name
+                                  {item1?.name}
                                 </p>
-                                <p className="card-1-label">Price: $100.00</p>
+                                <p className="card-1-label">Price: ${item1?.listPrice}</p>
                                 <p className="" style={{ fontSize: '14px' }}>
-                                  Min Order : 10 tons
+                                  Min Order : {item1?.minQuantity ? '10 tons' : 'N/A'}
                                 </p>
                               </div>
                             </div>
@@ -163,8 +156,13 @@ export default function TopRanking(props: any) {
                   </div>
                 );
               })}
+            </div>
           </div>
-        </div>
+        ) : loading ?  (
+          <Loader />
+        ) : (
+          <NoDataFound />
+        )}
       </div>
     </>
   );

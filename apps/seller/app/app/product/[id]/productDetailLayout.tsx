@@ -59,11 +59,11 @@ interface Product {
 }
 interface Attribute {
   name: string;
-  id: string;
+  id?: string;
   type: string;
   value: string;
 }
-interface Address {
+interface Seller {
   country: string;
   country_code: string;
   address_line1: string | null;
@@ -93,9 +93,11 @@ const ProductDetailLayout = () => {
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
+  // const [attributes, setAttributes] = useState<any>();
   const [seller, setSeller] = useState<Seller>();
-  const [sellerAddress, setSellerAddress] = useState<Address>();
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [sellerAddress, setSellerAddress] = useState<Seller>();
+  // const [sellerAddress, setSellerAddress] = useState<any>();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
 
@@ -109,12 +111,13 @@ const ProductDetailLayout = () => {
         query: getProduct,
         variables: { id: Id },
       });
+      console.log(res?.data?.getProduct, "Attribuets value check krne k ly ")
       setProduct(res?.data?.getProduct);
       setAttributes(JSON.parse(res?.data?.getProduct?.attributes || ''));
+      // setAttributes(res?.data?.getProduct?.attributes);
       setSeller(res?.data?.getProduct?.seller);
-      setSellerAddress(
-        JSON.parse(res?.data?.getProduct?.seller?.address ?? '')
-      );
+      setSellerAddress(res?.data?.getProduct?.seller);
+      // setSellerAddress(res?.data?.getProduct?.seller?.address ?? '')
       setIsLoading(false);
     } catch (error) {
       console.log('error', error);
@@ -159,6 +162,8 @@ const ProductDetailLayout = () => {
     },
   ]
 
+  console.log(attributes, "attributes received ")
+
   return (
     <>
       <div className="pt-3">
@@ -170,7 +175,7 @@ const ProductDetailLayout = () => {
         />
       </div>
       <Spinner show={isLoading}>
-        <div className="d-lg-flex px-3 pb-3">
+        <div className="d-lg-flex pb-1">
           <div className="card col">
             <div className="card-body ">
               <div className="row align-items-center">
@@ -206,6 +211,7 @@ const ProductDetailLayout = () => {
           </div>
         </div>
         {/* TABS */}
+        <div className='card-details'>
         <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
           <li className="nav-item">
             <div
@@ -230,7 +236,7 @@ const ProductDetailLayout = () => {
           </li>
         </ul>
         {tab == 'details' ? (
-          <div className="ms-1 mt-5">
+          <div className="ms-1 mt-5 px-4">
             <h5>Product Specification</h5>
 
             <p>{product?.description}</p>
@@ -274,7 +280,7 @@ const ProductDetailLayout = () => {
                                   key={index}
                                   className="list-group-item border-left-0"
                                 >
-                                  {value}
+                                  {/* {value} */}
                                 </li>
                               )
                             )}
@@ -316,12 +322,12 @@ const ProductDetailLayout = () => {
               </div>
             </>
             <h5 className="mt-5">Product Rating</h5>
-            <div className="col-auto">
+            <div className="col-auto mb-3">
               <Star rating={product?.rating || 2} maxRating={5} />
             </div>
           </div>
         ) : (
-          <div className="ms-1 mt-5">
+          <div className="ms-1 mt-5 px-4">
             <h5>{seller?.name}</h5>
             <div className="d-flex mt-5">
               <ul className="list-group rounded-0 w-50">
@@ -343,28 +349,31 @@ const ProductDetailLayout = () => {
                   {seller?.email}
                 </li>
                 <li className="list-group-item border-left-0">
-                  {seller?.phone}
+                  {seller?.phone ? seller?.phone : "N/A"}
+                  
                 </li>
                 <li className="list-group-item border-left-0">
-                  {seller?.website}
+                  {seller?.website ? seller?.website : "N/A"}
                 </li>
                 <li className="list-group-item border-left-0">
-                  {`${sellerAddress?.address_line1 || ''}, ${
-                    sellerAddress?.address_line2 || ''
-                  },${sellerAddress?.city || ''},${
-                    sellerAddress?.postal_code || ''
+                  {`${sellerAddress?.address_line1 ? sellerAddress?.address_line1 : "N/A"} ${
+                    sellerAddress?.address_line2 ? `${sellerAddress?.address_line2},` : ""
+                  }${sellerAddress?.city ? `${sellerAddress?.city},` : "" }${
+                    sellerAddress?.postal_code ? `${sellerAddress?.postal_code},` : ""
                   }`}
                 </li>
               </ul>
             </div>
             <h5 className="mt-5">Seller Rating</h5>
-            <div className="col-auto">
+            <div className="col-auto  pb-3">
               <div>
                 <Star rating={seller?.rating || 0} maxRating={5} />
               </div>
             </div>
           </div>
         )}
+        </div>
+        
       </Spinner>
     </>
   );

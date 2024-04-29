@@ -1,99 +1,79 @@
+/* eslint-disable react/no-unescaped-entities */
 'use client';
-import { ProductCard } from 'apps/buyer/components/product-card/product-card';
-import Link from 'next/link';
-import {GET_PRODUCT_SUBCATEGORY, LIST_PRODUCT_CATEGORIES, SEARCH_PRODUCTS} from '../../../../graphql/queries/index';
+import { useState } from 'react';
 import { useQuery } from '@apollo/client';
+import Link from 'next/link';
+import { TOP_RANKING_PRODUCT_BY_SUB_CATEGORY } from '../../../../graphql/queries';
+import { TableHeader } from '@wtx/shared/ui';
+import { ProductCard1 } from '../../../../components/cards/product-card-1';
+import { useRouter } from 'next/navigation';
+import Loader from '../../../../components/Loader';
 
-interface Props{
-  params: { id: string }
-  searchParams: { [key: string]: string | string[] | undefined }
-}
-
-export default function Id(props: Props) {
+export default function TopRanking(props: any) {
   const id = props?.params?.id;
-
-  const { data: categoryData } = useQuery(GET_PRODUCT_SUBCATEGORY, {
-    variables: { getProductSubCategoryId: id }
-  });
-
-  const categories = categoryData?.getProductSubCategory;
-
-  const { data: productsData } = useQuery(LIST_PRODUCT_CATEGORIES, {
+  const router = useRouter();
+  const { data, loading } = useQuery(TOP_RANKING_PRODUCT_BY_SUB_CATEGORY, {
     variables: {
-      input: {
-        limit: 10
-      }
+      subCategoryId: id,
     },
   });
-  const subCategory = productsData?.searchProducts?.items;
 
-  const { data: subCategoriesData } = useQuery(SEARCH_PRODUCTS, {
-    variables: {productSubCategoryId: { eq: id }},
-  });
-  const products = subCategoriesData?.searchProducts?.items;
-
-
-  // const [categories, subCategory, products] = await Promise.all([getCategories(), getSubCategory(id), getProducts(id)]);
+  // const listTopRankings = data?.topRankingProductsBySubCategory?.data;
 
   return (
     <>
-      <div className="mt-8 mb-lg-14 mb-8">
-        <div className="container-fluid">
-          <div className="row">
-
-            <aside className="col-xl-2 col-lg-3 col-md-4 mb-6 mb-md-0">
-              <div className="offcanvas offcanvas-start offcanvas-collapse w-md-50 " tabIndex={-1} id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
-                <div className="offcanvas-header d-lg-none">
-                  <h5 className="offcanvas-title" id="offcanvasCategoryLabel">Filter</h5>
-                  <button type="button" className="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" />
-                </div>
-                <div className="offcanvas-body ps-lg-2 pt-lg-0">
-                  <div className="mb-8">
-                    <ul className="nav nav-category" id="categoryCollapseMenu">
-                      {
-                        categories?.map((category: any) =>
-                        (
-                          <li className="nav-item border-bottom w-100 ">
-                            <Link href={`/category/${category?.id}`} className="nav-link collapsed text-primary">
-                              {category?.name} <i className="feather-icon icon-chevron-right" />
-                            </Link>
-                          </li>
-                        ))
-                      }
-                    </ul>
-                  </div>
-                </div>
+      <div
+        className={`container-fluid custom-tab-container ${
+          !props?.limit && 'my-4'
+        } px-7`}
+      >
+        <div className="top-banner-sub-category">
+          <h1 className='top-banner-sub-category-title'>Industrial Machinery</h1>
+          <h5 className='top-banner-sub-category-title1'>Discover new and trending products</h5>
+        </div>
+        <div className="d-flex align-items-center w-100">
+          <div className="container p-0 m-0 max-width-none">
+            <div className="row p-0 m-0 justify-content-end">
+              <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
+                <form
+                  className="d-flex justify-content-end"
+                  role="search"
+                  // onSubmit={handleFormSubmit}
+                >
+                  <input
+                    className="form-control max-width-none"
+                    type="search"
+                    placeholder="Search"
+                    aria-label="Search"
+                    // onChange={handleOnChange}
+                  />
+                </form>
               </div>
-            </aside>
-
-            <section className="col-xl-10 col-lg-9 col-md-12">
-              <div className="card mb-4 bg-light border-0">
-                <div className=" card-body p-9">
-                  <h2 className="mb-0 fs-1">{subCategory?.name}</h2>
-                </div>
-              </div>
-
-              <div className="d-lg-flex justify-content-between align-items-center">
-                <div className="mb-3 mb-lg-0">
-                  <p className="mb-0"> <span className="text-dark">{products?.length} </span> products found</p>
-                </div>
-                <div className="d-md-flex justify-content-between align-items-center">
-                  <div className="d-flex mt-2 mt-lg-0">
-                    <div>
-
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="row g-4 row-cols-xl-5 row-cols-md-3 row-cols-2 mt-2">
-                {
-                  products?.map((product: any) => <ProductCard product={product} />)
-                }
-              </div>
-            </section>
-
+            </div>
           </div>
+        </div>
+
+        {/* {!props?.limit && <h3 className="mb-4 text-start">Top Rankings</h3>} */}
+        <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
+          {loading ? (
+            <Loader />
+          ) : (
+            <div className="row p-0">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item: any) => {
+                return (
+                  <ProductCard1
+                    subCategory={true}
+                    key={item.key}
+                    item={{
+                      image:
+                        'https://img.freepik.com/free-photo/photo-automobile-production-line-welding-car-body-modern-car-assembly-plant-auto-industry_645730-133.jpg',
+                    }}
+                    limit={5}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </>
