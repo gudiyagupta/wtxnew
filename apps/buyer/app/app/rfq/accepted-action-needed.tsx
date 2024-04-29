@@ -53,7 +53,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],
@@ -119,7 +119,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],
@@ -185,7 +185,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],
@@ -251,7 +251,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],

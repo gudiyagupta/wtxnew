@@ -6,10 +6,12 @@ import React, { useEffect, useState } from 'react';
 // Static imports
 import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
+import CancelFilters from '../../../components/modal/rfq-cancelled';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
 import CancelledRFQ from './cancelled';
+import AcceptedPPD from './accepted-ppd';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
@@ -134,12 +136,19 @@ const RFQ = () => {
                 Logistics
               </button>
             </div>
-            <div>{selectedAcceptedTab === '0' && <AcceptedActionNeeded />}</div>
+            <div>
+              {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
+              {selectedAcceptedTab === '1' && <AcceptedPPD />}
+              </div>
           </>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
         {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
-        {open && <Filters onClose={() => setOpen(false)} />}
+        {open && (options[3]?.status || selctedTabIndex === '3') ? (
+          <CancelFilters onClose={() => setOpen(false)} />
+        ) : (
+          open && <Filters onClose={() => setOpen(false)} />
+        )}
       </div>
     </div>
   );
