@@ -9,7 +9,10 @@ import moment from 'moment';
 import { Spinner, TableHeader } from '@wtx/shared/ui';
 import Star from '../../../components/star/star';
 import feesbackStatus from '../../../data/feedback.json';
+import { jwtDecode } from 'jwt-decode';
+import fruit from "../../../assets/Mango.png"
 import VerifySeller from '../../../components/verify-seller/verify-seller';
+import ReviewView from 'apps/seller/components/modal/review-view';
 
 const ReviewList = () => {
   const [page, setPage] = useState(1);
@@ -31,15 +34,16 @@ const ReviewList = () => {
   });
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const currentSeller = JSON.parse(
-        window.localStorage.getItem('seller') || ''
-      );
-      setcurrentSeller(currentSeller);
-    } else {
-      console.log('not avaialable');
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded)
     }
-  }, []);
+}, []);
+
+const handleClose = () => {
+  showModal(false)
+}
 
   useEffect(() => {
     if (currentSeller) {
@@ -169,13 +173,13 @@ const ReviewList = () => {
   };
 
   const handleGetProductFeedback = (data: any) => {
-    setProductDetails([]);
-    data?.feedbacks?.items?.forEach((feedback: any) => {
-      if (feedback?.isVerified === true) {
-        setProductDetails((prev: any) => [...prev, feedback]);
-      }
-    });
-    setModalProductName(data?.name || '');
+    // setProductDetails([]);
+    // data?.feedbacks?.items?.forEach((feedback: any) => {
+    //   if (feedback?.isVerified === true) {
+    //     setProductDetails((prev: any) => [...prev, feedback]);
+    //   }
+    // });
+    // setModalProductName(data?.name || '');
     showModal(true);
   };
 
@@ -186,6 +190,7 @@ const ReviewList = () => {
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">
               <TableHeader
+              dropdown={true}
                 statusOptions={
                   feesbackStatus?.data[feesbackStatus?.data?.length - 2]
                     ?.options || []
@@ -229,32 +234,39 @@ const ReviewList = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {currentSeller?.seller?.verified &&
-                          currentSeller?.seller?.active ? (
-                            feedback?.length > 0 ? (
-                              feedback?.map((data: any, index: number) => (
-                                <tr key={index} className="cursor-pointer">
+                          {
+                          // currentSeller?.seller?.verified &&
+                          // currentSeller?.seller?.active ?
+                          //  (
+                          //   feedback?.length > 0 ? 
+                          //   (
+                          //     feedback?.map((data: any, index: number) => (
+                                <tr  className="cursor-pointer">
                                   <td>
                                     <img
-                                      src={data?.image ? data?.image : ''}
+                                      // src={data?.image ? data?.image : ''}
+                                      src={fruit.src}
                                       className="icon-shape icon-md"
                                     />
                                   </td>
-                                  <td>{data?.name}</td>
+                                  {/* <td>{data?.name}</td> */}
+                                  <td>Mango</td>
+                                  
                                   <td className="text-center">
-                                    {data?.active ? (
+                                    {/* {data?.active ? (
                                       <span className="text-success">
                                         Active
                                       </span>
-                                    ) : (
+                                    ) : ( */}
                                       <span className="text-danger">
                                         In Active
                                       </span>
-                                    )}
+                                    {/* )} */}
                                   </td>
                                   <td className="text-center">
                                     <Star
-                                      rating={data?.rating || 0}
+                                      // rating={data?.rating || 0}
+                                      rating={3}
                                       maxRating={5}
                                     />
                                   </td>
@@ -264,8 +276,9 @@ const ReviewList = () => {
                                         className="text-reset"
                                         data-bs-toggle="dropdown"
                                         aria-expanded="false"
-                                        onClick={() =>
-                                          handleGetProductFeedback(data)
+                                        onClick={(e) =>
+                                          // setReviewViews(true)
+                                          handleGetProductFeedback(e)
                                         }
                                       >
                                         <i className="bi bi-eye" />
@@ -279,23 +292,25 @@ const ReviewList = () => {
                                     </div>
                                   </td>
                                 </tr>
-                              ))
-                            ) : (
-                              <tr className="text-center py-3">
-                                <td colSpan={7}>
-                                  <h3 className="m-0 text-muted">
-                                    No Reviews found
-                                  </h3>
-                                </td>
-                              </tr>
-                            )
-                          ) : (
-                            <tr>
-                              <td colSpan={9}>
-                                <VerifySeller />
-                              </td>
-                            </tr>
-                          )}
+                          //     ))
+                          //   ) : (
+                          //     <tr className="text-center py-3">
+                          //       <td colSpan={7}>
+                          //         <h3 className="m-0 text-muted">
+                          //           No Reviews found
+                          //         </h3>
+                          //       </td>
+                          //     </tr>
+                          //   )
+                          // ) 
+                          // : (
+                          //   <tr>
+                          //     <td colSpan={9}>
+                          //       <VerifySeller />
+                          //     </td>
+                          //   </tr>
+                          // )
+                          }
                         </tbody>
                       </table>
                     </div>
@@ -359,48 +374,13 @@ const ReviewList = () => {
                 </div>
               </div>
             </div>
+    
+
           </div>
         </div>
       </div>
-      <Modal show={modal}>
-        <Modal.Header>
-          <h2>{modalProductName}</h2>
-        </Modal.Header>
-        {productDetails?.length ? (
-          productDetails?.map((data: any, index: number) => (
-            <div key={index}>
-              {data?.isVerified && (
-                <>
-                  <section className="p-3">
-                    <p className="m-0">{data?.buyerUser?.buyer?.name}</p>
-                    <p className="my-1">{data?.comment}</p>
-                    <StarRatings
-                      rating={data?.rating || 0}
-                      starRatedColor="#FFCD3C"
-                      starDimension="14px"
-                      starSpacing="1px"
-                    />
-                  </section>
-                  <hr className="p-0 m-0" />
-                </>
-              )}
-            </div>
-          ))
-        ) : (
-          <p className="text-center m-1 fs-5">No Ratings</p>
-        )}
-        <Modal.Footer>
-          <button
-            onClick={() => {
-              showModal(false);
-            }}
-            className="btn bg-primary text-white"
-          >
-            Close
-          </button>
-        </Modal.Footer>
-      </Modal>
-    </section>
+      {modal && <ReviewView onClose={handleClose} />}
+     </section>
   );
 };
 

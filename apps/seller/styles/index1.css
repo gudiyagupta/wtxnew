@@ -85,6 +85,13 @@
   height: 100%;
   width: 100%;
 }
+.rfq-title-4 {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0em;
+  color: #000000;
+}
 .tit-1 {
   font-size: 14px;
   font-weight: 400;
@@ -408,6 +415,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 #sendQuoteModal .modal-dialog {
   max-width: 1000px;
 }
+#reviewViewModal .modal-dialog {
+  max-width: 760px;
+}
 .custom-select-dropdown {
   position: relative;
   display: inline-block;
@@ -474,7 +484,297 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .card_first_item {
   border-top: none !important;
 }
+.back-icon{
+  height: 20px;
+}
+.review_details {
+  border-bottom: 1px solid #dedede;
+  padding-bottom: 7px;
+}
+.review_info{
+  color: #1a96f0;
+    text-decoration: underline;
+}
+.mobile-card-body {
+  padding: 1rem !important;
+}
+.card-body {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+.mobile-second-card-body {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+.mobile-card {
+  height: 86vh;
+}
+.online-sidebar {
+  background: #00c247;
+  width: 13px;
+  height: 13px;
+  border: 1px;
+  opacity: 0px;
+  border-radius: 50%;
+  margin: 30px 8px 0px -20px;
+  z-index: 1;
+  position: relative;
+}
+.sidebar {
+  padding-top: 24px;
+  border-right: 1px solid #e0e0e0;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+.custom-list-group {
+  border: unset;
+  padding: 16px 0px 50px 0px;
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+}
+.selected-user {
+  background: #f5f5f5 !important;
+  border-radius: 10px !important;
+  margin: -10px -10px -10px -10px !important;
+  padding: 10px !important;
+}
+.online {
+  background: #00c247;
+  width: 13px;
+  height: 13px;
+  border: 1px;
+  opacity: 0px;
+  border-radius: 50%;
+  margin: 10px 0px 0px -20px;
+  z-index: 1;
+  position: relative;
+}
+.header-online {
+  margin: 30px 0px 0px -20px;
+  position: relative;
+  z-index: 1;
+}
+.greeting-text {
+  margin: 0;
+}
 
+.chat-usersection {
+  padding-left: 16px;
+  display: flex;
+  justify-content: space-between;
+}
+.username {
+  margin-top: -4px;
+  margin-left: 1px;
+  margin-bottom: -8px;
+}
+.input-group-buttons {
+  background: transparent;
+  border: 0;
+  margin: 0;
+}
+.dropdown-toggle:after {
+  content: '' !important;
+}
+.message-dropdown-menu.show{
+  display: block !important;
+  margin: 20px 10px 0px 0px !important;
+}
+.dropdown-item {
+  padding: 0;
+}
+.user-option-text {
+  color: black;
+  margin-bottom: 2px;
+}
+.chat-header {
+  display: flex;
+  padding: 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+.chat-container {
+  padding-left: 20px;
+}
+.listing-container{
+  padding: 0 20px;
+}
+.listing_descp{
+  font-size: 12px;
+}
+
+.mobile-chat-container {
+  padding-left: 20px;
+  min-height: 500px;
+}
+.chat-bubble {
+  font-family: 'Inter';
+  background: #f5f5f5;
+  border-radius: 24px;
+  margin: 10px 0 10px 0;
+  color: black;
+  padding: 8px 16px 8px 16px;
+  width: fit-content;
+}
+.chat-box {
+  position: absolute !important;
+  bottom: 0;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+  padding-bottom: 16px;
+}
+.add-icon {
+  border: 1px solid #e0e0e0;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  margin-left: 10px;
+  padding: 7px;
+}
+.chat-textbox {
+  border-radius: 40px !important;
+  /* width: 100%; */
+  padding-right: 40px !important;
+}
+.chat-textbox-mobile-mention {
+  border-radius: 40px !important;
+}
+.mention_class > .p-mention-panel {
+  position: absolute !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  top: -230px !important;
+  height: auto !important;
+  box-shadow: 3px 3px 8px 0px lightgray;
+  border-radius: 10px;
+}
+.mic-button {
+  background: transparent;
+  border: 0;
+  position: absolute;
+  right: 120px;
+  width: 24px;
+  height: 24px;
+  margin-top: 10px;
+  z-index: 99999;
+}
+.attach-file-button{
+  background: transparent;
+  border: 0;
+  position: absolute;
+  right: 84px;
+  width: 24px;
+  height: 24px;
+  margin-top: 10px;
+  z-index: 99999;
+}
+.atTheRateIcon{
+  position: absolute;
+    right: -2px;
+    width: 44px;
+    height: 38px;
+    bottom: -6px;
+}
+.fileAttachIcon{
+  position: absolute;
+    right: -2px;
+    width: 44px;
+    height: 38px;
+    bottom: -6px;
+}
+.micIcon {
+  position: absolute;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  bottom: 0px;
+}
+.send-button {
+  border: 1px solid white;
+  background: #005cff;
+  border-radius: 50%;
+  margin-right: 10px;
+  margin-left: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+}
+.form-control__input:focus {
+  border: 0 !important;
+}
+.p-mention textarea {
+  resize: none;
+  width: 100%;
+  border: unset;
+  height: 23px;
+  overflow-y: hidden;
+  padding: 0;
+}
+.chat {
+  min-height: 100%;
+  position: relative;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+} 
+.rfd_message_input.form-control{
+  width: 97%;
+} 
+.product-img {
+  width: 80px !important;
+  height: 80px !important;
+  object-fit: contain;
+}
+.custom-check:checked {
+  border-color: #0aad0a !important;
+  background-color: #0aad0a !important;
+}
+
+.custom-check {
+  border-radius: 50% !important;
+  padding: 10px;
+  width: 24px !important;
+  height: 24px !important;
+}
+.btn-internal-submit-button {
+  background-color: #183b59 !important;
+  color: white;
+  height: 48px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0em;
+  width: 100%;
+  border: none;
+  box-shadow: none;
+}
+.btn-internal-7{
+  height: 39px;
+    border-radius: 4px;
+    gap: 4px;
+    background-color: #183b59;
+    border: 1px solid #183b59 !important;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: white;
+}
+
+.mention_dropdown{
+  transform: translate3d(-20px, -36px, 0px) !important; 
+}
+
+.search_listing{
+  height: calc(100vh - -1px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 @media (min-width: 600px) and (max-width: 1000px) {
   .p-image {
     height: 100px;
