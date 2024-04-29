@@ -822,6 +822,74 @@
     background-color: #ecf0ef !important;
     opacity: 1 !important;
   }
+
+  .sort-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: 0em;
+    text-align: left;
+  }
+
+  .modal-header {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 36px;
+    letter-spacing: 0em;
+    text-align: center;
+    border-bottom: none !important;
+    color: black;
+    justify-content: center !important;
+  }
+
+  .modal-content {
+    border-radius: 4px !important;
+  }
+
+  .form-check-input:focus {
+    border: none !important;
+  }
+
+  .form-check-label-1 {
+    color: black;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0em;
+    text-align: left;
+  }
+
+  .btn-internal-4 {
+    height: 48px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    width: 49%;
+    background-color: white;
+    border: 1px solid #183b59 !important;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    color: #183b59;
+  }
+
+  .btn-internal-5 {
+    background-color: #183b59 !important;
+    color: white;
+    height: 48px;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: 0em;
+    width: 49%;
+    border: none;
+    box-shadow: none;
+    &:disabled {
+      background-color: #183b59a2 !important;
+    }
+  }
   
 
 @media (max-width: 1200px) {
@@ -845,6 +913,9 @@
 }
 
 @media (max-width: 600px) {
+  .form-check-inline {
+    margin-top: 9px !important;
+ }
   .rfq-image{
     height: 100px;
     width: 100px;

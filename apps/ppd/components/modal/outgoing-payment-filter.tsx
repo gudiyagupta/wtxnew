@@ -64,7 +64,7 @@ const Filters = (props: any) => {
                             value="Debit/Credit Card"
                             checked={paymentMethod === 'Debit/Credit Card'}
                             onChange={() =>
-                              setPaymentMethod('Debit/Credit Card')
+                              setPaymentMethod('Debit/Credit Card') 
                             }
                           />
                           <label
