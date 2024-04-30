@@ -1,10 +1,12 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card-1';
+import ViewDetailsCard from '../../../components/cards/rfq-card';
 
 const AcceptedPPD = () => {
   const router = useRouter();
+  const [viewDetails, setViewDetails] = useState(false);
   const data = [
     {
       title: 'PO ID: ',
@@ -44,7 +46,7 @@ const AcceptedPPD = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/accepted');
+            setViewDetails(true);
           },
         },
       ],
@@ -105,7 +107,7 @@ const AcceptedPPD = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/accepted');
+            router.push('/app/rfq/view-details/ppd-po-received')
           },
         },
       ],
@@ -123,8 +125,91 @@ const AcceptedPPD = () => {
           type: 'basic',
         },
         {
-          name: 'PPD RFQ Raised',
+          name: 'PPD PO Recieved',
           type: 'basic',
+        },
+      ],
+    },
+  ];
+  const data1 = [
+    {
+      title: 'Quote ID: ',
+      title_value: '#xxxxxx',
+      // subtitle1: 'Dragon Fruit Fresh',
+      items: [
+        {
+          key: 'Sent By: ',
+          value: 'Hush Packers',
+          index: 0,
+        },
+        {
+          key: 'Sent Date: ',
+          value: 'dd/mm/yy',
+          index: 1,
+        },
+        {
+          key: 'Overall Estimated Amount: ',
+          value: '$75',
+          index: 2,
+        },
+      ],
+      actions: [
+        {
+          type: 'outlined',
+          name: 'Message',
+          handler: () => {
+            //
+          },
+        },
+        {
+          type: 'outlined',
+          name: 'View Quote',
+          handler: () => {
+            router.push('/app/rfq/view-details/quote')
+          },
+        },
+      ],
+    },
+    {
+      title: 'PO ID: ',
+      title_value: '#xxxxxx',
+      subtitle1: 'Dragon Fruit Fresh',
+      items: [
+        {
+          key: 'Sourcing Quantity: ',
+          value: '2 tons',
+          index: 0,
+        },
+        {
+          key: 'Seller Name: ',
+          value: 'Rush Farms',
+          index: 0,
+        },
+        {
+          key: 'Posted on: ',
+          value: 'MM/DD/YYYY HH:MM',
+          index: 1,
+        },
+        {
+          key: 'Overall Estimated Amount: ',
+          value: '$75',
+          index: 1,
+        },
+      ],
+      actions: [
+        {
+          type: 'outlined',
+          name: 'Message',
+          handler: () => {
+            //
+          },
+        },
+        {
+          type: 'outlined',
+          name: 'View Quote',
+          handler: () => {
+            router.push('/app/rfq/view-details/quote')
+          },
         },
       ],
     },
@@ -132,14 +217,45 @@ const AcceptedPPD = () => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {data?.map((item) => (
-          <RFQCard
-            data={item}
-            type="open"
-            key={item}
-            onView={() => router.push('/app/rfq-details/open-rfq')}
-          />
-        ))}
+        {viewDetails && (
+          <div className="d-flex justify-content-between detail-top-box2 ms-2">
+            <div
+              className="d-flex align-items-center cursor-pointer back-arrow-container"
+              onClick={() => setViewDetails(false)}
+            >
+              <i
+                className="fa fa-angle-left back-arrow"
+                style={{
+                  fontSize: '25px',
+                  marginRight: '10px',
+                  color: '010101',
+                }}
+                aria-hidden="true"
+              ></i>
+              <h5 className="back-button m-0">Purchase Order</h5>
+            </div>
+          </div>
+        )}
+        {!viewDetails &&
+          data?.map((item) => (
+            <RFQCard
+              data={item}
+              type="open"
+              key={item}
+              onView={() => router.push('/app/rfq-details/open-rfq')}
+            />
+          ))}
+        {viewDetails &&
+          data1?.map((item) => (
+            <>
+              <ViewDetailsCard
+                data={item}
+                type="open"
+                key={item}
+                onView={() => router.push('/app/rfq-details/open-rfq')}
+              />
+            </>
+          ))}
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
 import CancelFilters from '../../../components/modal/rfq-cancelled';
+import AcceptedFilters from '../../../components/modal/rfq-accepted-filter';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
@@ -67,7 +68,10 @@ const RFQ = () => {
         selectedTab={selctedTabIndex}
       />
       <div className="mt-1">
-        {!(options[2]?.status || selctedTabIndex === '2') && (
+        {!(
+          (options[2]?.status || selctedTabIndex === '2') &&
+          selectedAcceptedTab === '0'
+        ) && (
           <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center">
             <TableHeader
               isCalendar={false}
@@ -104,7 +108,9 @@ const RFQ = () => {
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
           <>
-            <div className="mt-5 mb-5">
+            <div
+              className={`${selectedAcceptedTab === '0' ? 'mt-5' : ''} mb-5`}
+            >
               <button
                 onClick={() => {
                   updateAcceptedStatus(0);
@@ -139,13 +145,15 @@ const RFQ = () => {
             <div>
               {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
               {selectedAcceptedTab === '1' && <AcceptedPPD />}
-              </div>
+            </div>
           </>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
         {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
           <CancelFilters onClose={() => setOpen(false)} />
+        ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
+          <AcceptedFilters onClose={() => setOpen(false)} />
         ) : (
           open && <Filters onClose={() => setOpen(false)} />
         )}

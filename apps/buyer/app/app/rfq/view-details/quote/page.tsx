@@ -1,0 +1,561 @@
+'use client';
+
+import { Formik } from 'formik';
+import { useRouter } from 'next/navigation';
+import React from 'react';
+import { toast } from 'react-hot-toast';
+
+// Static imports
+import 'react-datepicker/dist/react-datepicker.css';
+import dropdown from '../../../../../assets/dropdown.png';
+
+const QuoteDetails = (props: any) => {
+  const router = useRouter();
+  return (
+    <div className="table-tabs rounded rf-det-container position-relative">
+      <div className="d-flex justify-content-between flex-column flex-sm-row detail-top-box2 ms-2">
+        <div
+          className="d-flex align-items-center cursor-pointer back-arrow-container"
+          onClick={() => router.back()}
+        >
+          <i
+            className="fa fa-angle-left back-arrow"
+            style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
+            aria-hidden="true"
+          ></i>
+          <h5 className="back-button m-0">View Details</h5>
+        </div>
+        <div className="d-flex mt-5 mt-sm-0">
+          <button className="btn-relative me-2 bg-accept">Accept</button>
+          <button className="btn-relative me-2 bg-reject">Reject</button>
+          <button className="btn-relative me-2">Change Request</button>
+          <button className="btn-relative">Mark Unread</button>
+        </div>
+      </div>
+      <div className="p-2">
+        <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
+        <div className="container max-width-none">
+          <div className="row">
+            <div className="col-lg-5">
+              <div className="w-100">
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-4">
+                      <p className="tit-8">PO ID</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7"># xxxxx</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-4">
+                      <p className="tit-8">RFQ ID</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7"># xxxxx</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-4">
+                      <p className="tit-8">Quote ID</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7"># xxxxx</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-4">
+                      <p className="tit-8">Product Name</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7">Dragon Fruits</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-4">
+                      <p className="tit-8">RFQ Raised Date</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7">10/10/2024 12:12:15</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-4">
+                      <p className="tit-8">Overall Estimated Invoice Amount</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7">$75</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Formik
+        initialValues={{
+          product_quote_price: '70',
+          overall_invoice_amount: '100',
+          estimated_preparation_time: '20',
+          street: '2 Street',
+          country: 'USA',
+          country_label: 'Gult',
+          city: 'California',
+          address_line: 'New Line',
+          zipcode: '778903',
+          length: '12',
+          width: '22',
+          height: '55',
+          unit: 'CM',
+          weight: '12',
+          weight_unit: 'KG',
+          no_of_box: '2',
+          details: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit libero. ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc at sem sit amet enim hendrerit mattis. Sed sit ametnibh. Ut tempor urna at purus condimentum, at accumsan erat mollis. Nunc porta, sem non sodales iaculis, est felisaugue, eu sodales mi arcu quis arcu. Integer ut magna sit amet urna aliquam lobortis. Vivamus sed sapien a miauctor. Aliquam laoreet massa nec nibh euismod, ut ultrices dolor lacinia.`,
+        }}
+        enableReinitialize
+        // validationSchema={addDriverValidation}
+        onSubmit={(values) => {
+          // console.log('values', values);
+          // toast.success('Driver Added successfully!');
+          // router.push('/app/drivers');
+        }}
+      >
+        {({
+          values,
+          errors,
+          touched,
+          handleChange,
+          handleSubmit,
+          /* and other goodies */
+        }) => (
+          <>
+            <form onSubmit={handleSubmit} className="p-2">
+              <div className="mb-3 mt-3">
+                <label htmlFor="textarea-input" className="form-big-label">
+                  Packaging Requirements and Additional Notes
+                </label>
+                <p className="tit-7 m-0 mt-2">
+                  lorem ipsum dolor sit amet, consectetur adipisicing elit, sed
+                  do eiusmod tempor incididunt ut labore et dolore aliqua. Ut
+                  enim ad minim veniam, quis nostrud exercitation ullamco
+                  laboris nisi ut aliquip ex ea commodo . Duis aute irure dolor
+                  in reprehenderit in voluptate velit esse cillum dolore eu
+                  fugiat nulla pariatur. sint occaecat cupidatat non proident,
+                  sunt in culpa qui officia deserunt mollit anim id est laborum.
+                </p>
+                {/* <textarea
+                  name="details"
+                  className="form-control mt-2"
+                  id="textarea-input"
+                  rows={5}
+                  disabled
+                  placeholder="Enter Description"
+                  value={values.details}
+                  onChange={handleChange}
+                /> */}
+                {/* <span className="text-danger">{errors && errors?.details}</span> */}
+              </div>
+              <div className="container max-width-none">
+                <div className="row">
+                  <div className="col-lg-5">
+                    <div className="w-100">
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Expected Price ($)</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">$50</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">
+                              Expected Delivery Time (Days)
+                            </p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">15</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="container mt-5 m-0 p-0">
+                <div className="row">
+                  <div className="col-12 col-lg-8 col-xl-5">
+                    <label
+                      htmlFor="textarea-input"
+                      className="form-big-label mb-3"
+                    >
+                      Delivery Address 1
+                    </label>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="street"
+                        onChange={handleChange}
+                        value={values.street}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="country"
+                        onChange={handleChange}
+                        value={values.country}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="country_label"
+                        onChange={handleChange}
+                        value={values.country_label}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="address_line"
+                        onChange={handleChange}
+                        value={values.address_line}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="city"
+                        onChange={handleChange}
+                        value={values.city}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="zipcode"
+                        onChange={handleChange}
+                        value={values.zipcode}
+                        required
+                      />
+                    </div>
+                    <label
+                      htmlFor="textarea-input"
+                      className="form-big-label mb-3"
+                    >
+                      Delivery Address 2
+                    </label>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="street"
+                        onChange={handleChange}
+                        value={values.street}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="country"
+                        onChange={handleChange}
+                        value={values.country}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="country_label"
+                        onChange={handleChange}
+                        value={values.country_label}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="address_line"
+                        onChange={handleChange}
+                        value={values.address_line}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="city"
+                        onChange={handleChange}
+                        value={values.city}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="zipcode"
+                        onChange={handleChange}
+                        value={values.zipcode}
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mb-3">
+                <label htmlFor="textarea-input" className="form-big-label mb-3">
+                  Pickup Package Dimension/Weight
+                </label>
+                {[0, 1, 2].map((item: any) => (
+                  <div key={item} className="container p-0 m-0 mt-2">
+                    <div className="row p-0 m-0">
+                      <div className="col-12 col-sm-6 m-0 p-0">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Dimension (L x W x H Per Box)
+                          </span>
+                          {/* <span className="form-label-required">*</span> */}
+                        </label>
+                        <div className="d-flex align-items-center">
+                          <span className="form-label-custom me-2">L</span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 me-2"
+                            name="length"
+                            onChange={handleChange}
+                            value={values.length}
+                            required
+                          />
+                          <span className="form-label-custom me-2">W</span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 me-2"
+                            name="width"
+                            onChange={handleChange}
+                            value={values.width}
+                            required
+                          />
+                          <span className="form-label-custom me-2">H</span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 me-2"
+                            name="height"
+                            onChange={handleChange}
+                            value={values.height}
+                            required
+                          />
+                          <div className="custom-select-dropdown w-50">
+                            <select
+                              className="form-control"
+                              name="unit"
+                              onChange={handleChange}
+                              value={values.unit}
+                              required
+                              disabled
+                            >
+                              <option value="CM">CM</option>
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Weight(Per Box)
+                          </span>
+                          {/* <span className="form-label-required">*</span> */}
+                        </label>
+                        <div className="d-flex align-items-center">
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 ms-2 me-2"
+                            name="weight"
+                            onChange={handleChange}
+                            value={values.weight}
+                            required
+                          />
+                          <div className="custom-select-dropdown w-50">
+                            <select
+                              className="form-control"
+                              name="weight_unit"
+                              onChange={handleChange}
+                              value={values.weight_unit}
+                              required
+                              disabled
+                            >
+                              <option value="KG">KG</option>
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom"># of Boxes</span>
+                          {/* <span className="form-label-required">*</span> */}
+                        </label>
+                        <input
+                          type="text"
+                          id="quantity"
+                          disabled
+                          className="form-control custom-input w-50 ms-2"
+                          name="no_of_box"
+                          onChange={handleChange}
+                          value={values.no_of_box}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <label htmlFor="textarea-input" className="form-big-label">
+                Quote Details
+              </label>
+              <div className="container max-width-none">
+                <div className="row">
+                  <div className="col-lg-5">
+                    <div className="w-100">
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Overall Estimated Price</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">$60</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <label htmlFor="textarea-input" className="form-big-label mt-3">
+                Delivery Time
+              </label>
+              <div className="container max-width-none">
+                <div className="row">
+                  <div className="col-lg-5">
+                    <div className="w-100">
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Address 1 (Days)</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">15 from start date</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Address 2 (Days)</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">7 from start date</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mb-3 mt-3">
+                <label htmlFor="textarea-input" className="form-big-label">
+                  Additional notes
+                </label>
+                {/* <span className="form-label-required">*</span> */}
+                <textarea
+                  name="details"
+                  className="form-control"
+                  id="textarea-input"
+                  rows={10}
+                  disabled
+                  placeholder="Enter Description"
+                  value={values.details}
+                  onChange={handleChange}
+                />
+              </div>
+            </form>
+          </>
+        )}
+      </Formik>
+    </div>
+  );
+};
+
+export default QuoteDetails;

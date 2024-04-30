@@ -194,7 +194,7 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  placeholderText="Min"
+                                  placeholderText="From"
                                   maxDate={moment().toDate()}
                                   name="pickup_date"
                                   icon={
@@ -212,7 +212,7 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  placeholderText="Max"
+                                  placeholderText="To"
                                   maxDate={moment().toDate()}
                                   name="pickup_date"
                                   icon={
