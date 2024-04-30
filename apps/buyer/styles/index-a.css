@@ -367,8 +367,8 @@
   }
 
   .p-image {
-    height: 140px;
-    width: 140px;
+    height: 100px;
+    width: 100px;
     object-fit: cover;
   }
 
@@ -950,6 +950,9 @@
 }
 
 @media (max-width: 600px) {
+  .btn-relative{
+    height: 45px;
+  }
   .form-check-inline {
     margin-top: 9px !important;
  }
