@@ -107,7 +107,7 @@ const AcceptedPPD = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            setViewDetails(true);
+            router.push('/app/rfq/view-details/ppd-po-received')
           },
         },
       ],
@@ -125,7 +125,7 @@ const AcceptedPPD = () => {
           type: 'basic',
         },
         {
-          name: 'PPD RFQ Raised',
+          name: 'PPD PO Recieved',
           type: 'basic',
         },
       ],
