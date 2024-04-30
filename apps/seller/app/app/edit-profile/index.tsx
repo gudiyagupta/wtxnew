@@ -66,7 +66,7 @@ const EditProfile = () => {
     <section className="">
       <div className="container">
         <div className="row">
-          <div className="col-12 col-md-7 col-lg-12">
+          <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card-body ">
                 <div className="row py-3 px-5">
@@ -88,7 +88,6 @@ const EditProfile = () => {
                     </div>
                   </div>
                 </div>
-
                 <Formik
                   initialValues={{
                     type: '',
@@ -124,8 +123,8 @@ const EditProfile = () => {
                   }) => (
                     <>
                       <form onSubmit={handleSubmit}>
-                        <div className="row py-5 px-5">
-                          <div className="col-md-2">
+                        <div className="row py-0 px-5">
+                          <div className="col-lg-2 col-md-3">
                             <img
                               src={dummyUser.src}
                               className="user_profile_img"
@@ -134,7 +133,7 @@ const EditProfile = () => {
                               data-aos-delay="100"
                             />
                           </div>
-                          <div className="col-md-4 px-4">
+                          <div className="col-lg-4  col-md-6 px-4 user_info">
                             <h5>Personal Details</h5>
                             <div className="d-flex justify-content-between mt-2">
                               <span className="tit-8">Seller Name</span>
@@ -198,22 +197,22 @@ const EditProfile = () => {
                               </div>
                             </div>
                           </div>
-                          <div className="col-md-6 px-5">
+                          <div className="col-md-6 px-5 user_info">
                             <h5>Business Details</h5>
                             <div className="row">
-                              <div className="col-md-8">
+                              <div className="col-lg-8 col-md-12">
                                 <div className="d-flex justify-content-between mt-2">
                                   <span className="tit-8">Business Name</span>
-                                  <span className="tit-1-a text-start">  
+                                  <span className="tit-1-a me-10">
                                     Test Company
                                   </span>
-                                </div>  
+                                </div>
                                 <div className="d-flex justify-content-between mt-2">
                                   <span className="tit-8">
                                     USDA (FSA) Farm
                                     <br /> Number
                                   </span>
-                                  <span className="tit-1-a ">
+                                  <span className="tit-1-a me-12">
                                     123456789
                                   </span>
                                 </div>
@@ -221,7 +220,7 @@ const EditProfile = () => {
                                   <span className="tit-8">
                                     Registered Address
                                   </span>
-                                  <span className="tit-1-a ">
+                                  <span className="tit-1-a ms-14">
                                     New York-New York Hotel & Casino 3790,1red
                                     street, Las Vegas,891091
                                   </span>
@@ -230,7 +229,7 @@ const EditProfile = () => {
                                   <span className="tit-8">
                                     Type Of Business
                                   </span>
-                                  <span className="tit-1-a ">
+                                  <span className="tit-1-a  me-10">
                                     Proprietorship
                                   </span>
                                 </div>
@@ -238,7 +237,7 @@ const EditProfile = () => {
                                   <span className="tit-8">
                                     Type of Industry
                                   </span>
-                                  <span className="tit-1-a">
+                                  <span className="tit-1-a  me-11">
                                     Corps dealer
                                   </span>
                                 </div>
@@ -276,7 +275,7 @@ const EditProfile = () => {
                           <div className="col-md-12">
                             <div className="d-block">
                               <div className="">
-                                <p className="tit-2">About Company</p>
+                                <h4>About Company</h4>
                               </div>
                               <div className="px-4 profile_descp">
                                 <p>
@@ -710,11 +709,11 @@ const EditProfile = () => {
                         <div className="row py-5 px-5 mb-7">
                           <div className="col-md-12">
                             <div className="row">
-                              <div className="col-md-6">
+                              <div className="col-lg-6 col-md-8">
                                 <div className="d-flex justify-content-between">
                                   <h4>Farms Details</h4>
                                   <button
-                                    className="btn-internal-1 mx-9"
+                                    className="btn-internal-1 btn_internal_1a"
                                     onClick={() => setAddOpenFarm(true)}
                                   >
                                     Add New Farm
@@ -723,13 +722,11 @@ const EditProfile = () => {
                                 <div className="d-flex align-items-center mt-2">
                                   <div className="farm_details">
                                     <div className="d-block">
-                                      <p className="farm-name tit-1 mb-1">
-                                        Farm 1
-                                      </p>
-                                      <p className="farm-num tit-1 mb-1">
+                                      <p className=" tit-1 mb-1">Farm 1</p>
+                                      <p className="farm_info tit-1 mb-1">
                                         USDA (FSA) Farm Number
                                       </p>
-                                      <p className="farm-add tit-1 mb-0">
+                                      <p className=" tit-1 mb-0">
                                         Address line 1, Address line 2, country,
                                         state, city, Zipcode
                                       </p>
@@ -738,19 +735,17 @@ const EditProfile = () => {
                                   <img
                                     src={trash.src}
                                     alt="trash"
-                                    className="mx-4"
+                                    className="ms-2"
                                   />
                                 </div>
                                 <div className="d-flex align-items-center mt-2">
                                   <div className="farm_details">
                                     <div className="d-block">
-                                      <p className="farm-name tit-1 mb-1">
-                                        Farm 1
-                                      </p>
-                                      <p className="farm-num tit-1 mb-1">
+                                      <p className=" tit-1 mb-1">Farm 1</p>
+                                      <p className=" tit-1 mb-1">
                                         USDA (FSA) Farm Number
                                       </p>
-                                      <p className="farm-add tit-1 mb-0">
+                                      <p className=" tit-1 mb-0">
                                         Address line 1, Address line 2, country,
                                         state, city, Zipcode
                                       </p>
@@ -759,19 +754,17 @@ const EditProfile = () => {
                                   <img
                                     src={trash.src}
                                     alt="trash"
-                                    className="mx-4"
+                                    className="ms-2"
                                   />
                                 </div>
                                 <div className="d-flex align-items-center mt-2">
                                   <div className="farm_details">
                                     <div className="d-block">
-                                      <p className="farm-name tit-1 mb-1">
-                                        Farm 1
-                                      </p>
-                                      <p className="farm-num tit-1 mb-1">
+                                      <p className="tit-1 mb-1">Farm 1</p>
+                                      <p className=" tit-1 mb-1">
                                         USDA (FSA) Farm Number
                                       </p>
-                                      <p className="farm-add tit-1 mb-0">
+                                      <p className="tit-1 mb-0">
                                         Address line 1, Address line 2, country,
                                         state, city, Zipcode
                                       </p>
@@ -780,11 +773,11 @@ const EditProfile = () => {
                                   <img
                                     src={trash.src}
                                     alt="trash"
-                                    className="mx-4"
+                                    className="ms-2"
                                   />
                                 </div>
                               </div>
-                              <div className="col-md-5">
+                              <div className="col-lg-5 col-md-8 bank_info">
                                 <div className="d-flex justify-content-between">
                                   <h4>Bank Details</h4>
                                   <button className="btn-internal-1">
@@ -792,7 +785,7 @@ const EditProfile = () => {
                                   </button>
                                 </div>
                                 <div>
-                                  <div>
+                                  <div className="mt-2">
                                     <label className="tit-1">Bank Name</label>
                                     <input
                                       type="text"
@@ -833,17 +826,6 @@ const EditProfile = () => {
                                 </div>
                               </div>
                               <div className="col-md-1"></div>
-                            </div>
-                          </div>
-                          <div className="row py-5 px-5">
-                            <div className="col-md-4">
-                              <button
-                                type="submit"
-                                className="btn-absol w-100"
-                                style={{ background: '#183B59' }}
-                              >
-                                Save Changes
-                              </button>
                             </div>
                           </div>
                         </div>

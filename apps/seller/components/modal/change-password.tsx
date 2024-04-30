@@ -34,13 +34,13 @@ const ForgotPassword = (props: any) => {
               />
             </div>
             <div className="modal-header">
-              <h5 className="modal-header" id="exampleModalLongTitle">
+              <h5 className="" id="exampleModalLongTitle">
                 Change Password
               </h5>
             </div>
             <div
               className="modal-body"
-              style={{ marginTop: '-20px', padding: '0px 30px' }}
+              style={{ marginTop: '20px', padding: '0px 30px' }}
             >
               <Formik
                 initialValues={{
