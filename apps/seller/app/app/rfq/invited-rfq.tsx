@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import SendInvitedQuote from '../../../components/modal/send-invited-quote';
 
 const InvitedRfq = () => {
   const router = useRouter();
@@ -11,9 +10,9 @@ const InvitedRfq = () => {
     title: "RFQ ID:",
     title_value: "#xxxxxx",
     subtitle1: "Product Name",
-    subtitle2: "Quantity : ",
+    subtitle2: "Quantity:",
     subtitle2_value: "1000Units",
-    subtitle3:"Amount :",
+    subtitle3:"Amount:",
     subtitle3_value: "$100.00",
     items:[{
       key: "RFQ Posted By: ",
@@ -38,10 +37,9 @@ const InvitedRfq = () => {
     <div>
       <div className="container rfq-container1 p-0 m-0">
         {[...new Array(10)]?.map((item, index) => (
-          <RFQCard data={data} index={index} type="invited-rfq" onSendQuote={() => setOpen(true)} key={item}  />
+          <RFQCard data={data} index={index} type="invited-rfq" onSendQuote={() => router.push(`/app/invited-rfq-submit-quote/${1}`)} key={item}  />
         ))}
       </div>
-      {open && <SendInvitedQuote onClose={() => setOpen(false)} />}
     </div>
   );
 };

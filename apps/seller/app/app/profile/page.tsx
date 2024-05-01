@@ -1,9 +1,9 @@
-import Profile from './profile'
+import UserProfile from '.'
 
 export default function Page() {
   return (
     <>
-      <Profile />
+      <UserProfile />
     </>
   )
 }

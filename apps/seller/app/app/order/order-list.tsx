@@ -123,8 +123,8 @@ const gotoNextPage = (index:number) => {
     setIsLoading(true);
     let filter = {}
     if (selectFilter) {
-      let status: any = orderStatusData?.data.filter((data: any) => {
-        let returnData = data.search_value === selectFilter && data.orderStatus
+      const status: any = orderStatusData?.data.filter((data: any) => {
+        const returnData = data.search_value === selectFilter && data.orderStatus
         return returnData
       })
 
@@ -196,10 +196,8 @@ const gotoNextPage = (index:number) => {
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
-        {/* card */}
         <div className="card h-100 card-lg">
           <TableHeader dropdown={true} statusOptions={orderStatusData?.data[orderStatusData?.data?.length - 2].options || []} searchPlaceholder='Search By Order Number' onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
-          {/* card body */}
           {isLoading ?
             (
               <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
@@ -265,7 +263,6 @@ const gotoNextPage = (index:number) => {
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
             {count !== 0 && !isLoading && <>
               <span>Showing {((page-1) *limit) + 1} to {(page === (Math.ceil(totalOrders / limit)) ? count : page*limit)} of {count} entries</span>
-                {/* { totalOrders > limit &&  */}
                 <nav aria-label="Page navigation example">
                 <ul className="pagination">
                 <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
@@ -275,7 +272,6 @@ const gotoNextPage = (index:number) => {
                 <li onClick={() => page !== Math.ceil(totalOrders / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalOrders / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
                 </ul> 
                 </nav> 
-                {/* } */}
             </>
             }
           </div>

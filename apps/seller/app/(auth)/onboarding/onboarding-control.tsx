@@ -115,7 +115,7 @@ const Onboarding = () => {
                 const file = e.target.files[0]
                 const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
                 const url = await Storage.get(result.key, { level: 'public' })
-                let imgUrl = url.split('?')[0]
+                const imgUrl = url.split('?')[0]
 
                 setProfileImg(imgUrl)
                 toast.success("Uploaded")
@@ -144,10 +144,10 @@ const Onboarding = () => {
                 const file = e.target.files[0]
                 const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
                 const url = await Storage.get(result.key, { level: 'public' })
-                let ImageUrl = url.split('?')[0]
+                const ImageUrl = url.split('?')[0]
 
-                let newState = structuredClone(documents)
-                let temp: any = {};
+                const newState = structuredClone(documents)
+                const temp: any = {};
                 temp.id = result.key;
                 temp.name = result.key;
                 temp.type = file?.type.substring(0, file?.type.indexOf("/"));
@@ -207,11 +207,11 @@ const Onboarding = () => {
             }
             // if it is onboarding page
             if (!edit) {
-                let res = await API.graphql<any>({
+                const res = await API.graphql<any>({
                     query: createSeller,
                     variables: { input }
                 })
-                let userData: any = await API.graphql({
+                const userData: any = await API.graphql({
                     query: createUser,
                     variables: {
                         input: {
@@ -235,7 +235,7 @@ const Onboarding = () => {
                 window.location.href = "/sso"
             } else {
                 //if it is update seller page
-                let seller = JSON.parse(window.localStorage.getItem("seller") || '');
+                const seller = JSON.parse(window.localStorage.getItem("seller") || '');
                 if (seller?.sellerId) {
                     input = { ...input, id: seller?.sellerId }
                     await API.graphql({ query: updateSeller, variables: { input } })
@@ -266,7 +266,7 @@ const Onboarding = () => {
     }
 
     const handleAddressSelect = async (address: any, placeId: any) => {
-        let results = await geocodeByPlaceId(placeId);
+        const results = await geocodeByPlaceId(placeId);
         if (results.length > 0) {
             setFormData((prevData: any) => ({
                 ...prevData,
@@ -284,10 +284,10 @@ const Onboarding = () => {
         }
     };
 
-    const getUser = async (sellerId: String) => {
+    const getUser = async (sellerId: string) => {
         try {
             setLoading(true)
-            let res: any = await API.graphql({ query: getSellerQuery, variables: { id: sellerId } })
+            const res: any = await API.graphql({ query: getSellerQuery, variables: { id: sellerId } })
             const data = res.data.getSeller
 
             setProfileImg(data?.image)
@@ -329,7 +329,7 @@ const Onboarding = () => {
         Auth.currentAuthenticatedUser().then((res: any) => {
             setFormData((prev: any) => ({ ...prev, business_email: res.attributes.email }))
             setCognitoData(res?.attributes)
-            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
             if (edit && currentSeller?.sellerId) {
                 getUser(currentSeller?.sellerId)
             }
@@ -461,7 +461,7 @@ const Onboarding = () => {
                                                 <div className='col-md-6'>
                                                     <label className='text-dark'>Addresss Line 2</label>
                                                     <input type='text' className='form-control' value={formData?.address?.address_line2} placeholder='e.g.: Street Name' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
+                                                        const temp = structuredClone(formData)
                                                         temp.address.address_line2 = e.target.value
                                                         setFormData(temp)
                                                     }} />
@@ -471,7 +471,7 @@ const Onboarding = () => {
                                                 <div className='col-md-6'>
                                                     <label className='text-dark'>City <span className='text-danger'>*</span></label>
                                                     <input type='text' required disabled className='form-control' value={formData?.address?.city} placeholder='City' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
+                                                        const temp = structuredClone(formData)
                                                         temp.address.city = e.target.value
                                                         setFormData(temp)
                                                     }} />
@@ -479,7 +479,7 @@ const Onboarding = () => {
                                                 <div className='col-md-6'>
                                                     <label className='text-dark'>State <span className='text-danger'>*</span></label>
                                                     <input type='text' required disabled className='form-control' value={formData?.address?.state} placeholder='State' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
+                                                        const temp = structuredClone(formData)
                                                         temp.address.state = e.target.value
                                                         setFormData(temp)
                                                     }} />
@@ -489,7 +489,7 @@ const Onboarding = () => {
                                                 <div className='col-md-6'>
                                                     <label className='text-dark'>Zip Code <span className='text-danger'>*</span></label>
                                                     <input type='text' required disabled className='form-control' value={formData?.address?.zip_code} placeholder='Zip Code' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
+                                                        const temp = structuredClone(formData)
                                                         temp.address.zip_code = e.target.value
                                                         setFormData(temp)
                                                     }} />
@@ -497,7 +497,7 @@ const Onboarding = () => {
                                                 <div className='col-md-6'>
                                                     <label className='text-dark'>Country <span className='text-danger'>*</span></label>
                                                     <input required type='text' className='form-control' disabled value={formData?.address?.country} placeholder='Country' onChange={(e) => {
-                                                        let temp = structuredClone(formData)
+                                                        const temp = structuredClone(formData)
                                                         temp.address.country = e.target.value
                                                         setFormData(temp)
                                                     }}
@@ -602,7 +602,7 @@ const Onboarding = () => {
                                             {documents?.map((item: any, index: any) =>
                                                 <div className='bg-light p-2 rounded mt-3 d-flex flex-column gap-2' key={index}>
                                                     <select className="form-select" aria-label="Certificate" value={item?.documentName} required onChange={(e: any) => {
-                                                        let temp = structuredClone(documents)
+                                                        const temp = structuredClone(documents)
                                                         temp[index].documentName = e.target.value
                                                         setDocuments(temp)
                                                     }}>
@@ -612,7 +612,7 @@ const Onboarding = () => {
                                                     </select>
                                                     <div>
                                                         <input required type="text" placeholder='e.g.: 123ASD123JH' className='form-control' value={item?.documentNumber} onChange={(e: any) => {
-                                                            let temp = structuredClone(documents)
+                                                            const temp = structuredClone(documents)
                                                             temp[index].documentNumber = e.target.value
                                                             setDocuments(temp)
                                                         }} />
@@ -637,7 +637,7 @@ const Onboarding = () => {
                                                                             <img alt='docx' src={media?.url} height={100} width={100} style={{ cursor: 'pointer', objectFit: "cover", borderRadius: 7 }} />
                                                                         </a>
                                                                         <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                                                            let temp = structuredClone(documents)
+                                                                            const temp = structuredClone(documents)
                                                                             temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
                                                                             setDocuments(temp)
                                                                         }}></i>
@@ -648,7 +648,7 @@ const Onboarding = () => {
                                                                             <img alt='docx' src={"https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"} height={100} width={100} style={{ cursor: 'pointer', objectFit: "contain", borderRadius: 7 }} />
                                                                         </a>
                                                                         <i className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer" onClick={() => {
-                                                                            let temp = structuredClone(documents)
+                                                                            const temp = structuredClone(documents)
                                                                             temp[index].medias = temp[index]?.medias.filter((item: any) => item.url !== media?.url)
                                                                             setDocuments(temp)
                                                                         }}></i>

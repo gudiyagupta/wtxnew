@@ -34,6 +34,7 @@ const SendQuote = (props: any) => {
   const handleFurtherNegotiationChange = (e: any) => {
     setFurtherNegotiation(e.target.value);
   };
+
   const router = useRouter();
   return (
     <div>
@@ -56,16 +57,16 @@ const SendQuote = (props: any) => {
               />
             </div>
             <form>
-              <div className="d-flex align-items-center header-modal">
+              <div className="d-flex align-items-center">
                 <img
                   src={backButton.src}
                   alt="close"
                   className="cursor-pointer"
                   onClick={() => router.back()}
                 />
-                <h4 className="my-3" id="exampleModalLongTitle">
+                <h5 className="my-3" id="exampleModalLongTitle">
                   Open RFQ
-                </h4>
+                </h5>
               </div>
               <div className="modal-body mt-5">
                 <div className="container">
@@ -540,7 +541,7 @@ const SendQuote = (props: any) => {
                                 </>
                               ))}
                               <div
-                                className="d-flex my-4 send_quote_add_package cursor-pointer"
+                                className="d-flex my-4 tit-11 cursor-pointer"
                                 onClick={() => addPackage()}
                               >
                                 <i className="bi bi-plus mx-2 add_package_icon"></i>

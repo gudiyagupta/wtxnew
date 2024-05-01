@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 
@@ -8,6 +8,8 @@ import CloseIcon from '../../assets/Close.png';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const Filters = (props: any) => {
+  const [min, setMin] = useState('');
+  const [max, setMax] = useState('');
   return (
     <div>
       <div
@@ -18,7 +20,7 @@ const Filters = (props: any) => {
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
       >
-        <div className="modal-dialog modal-dialog-centered" role="document">
+        <div className="modal-dialog filter-modal modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
@@ -56,7 +58,7 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
+                            name="sort_by"
                             checked
                             id="inlineRadio1"
                             value="Yes"
@@ -77,7 +79,7 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
+                            name="sort_by"
                             checked
                             id="inlineRadio1"
                             value="Yes"
@@ -105,7 +107,7 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
+                            name="posted_on"
                             checked
                             id="inlineRadio1"
                             value="Yes"
@@ -126,7 +128,7 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
+                            name="posted_on"
                             checked
                             id="inlineRadio1"
                             value="Yes"
@@ -147,7 +149,7 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
+                            name="posted_on"
                             checked
                             id="inlineRadio1"
                             value="Yes"
@@ -168,7 +170,7 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="representative_yes"
+                            name="posted_on"
                             checked
                             id="inlineRadio1"
                             value="Yes"
@@ -194,7 +196,8 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  placeholderText="Min"
+                                  value={min ? moment(min).format('l') : ''}
+                                  placeholderText="From"
                                   maxDate={moment().toDate()}
                                   name="pickup_date"
                                   icon={
@@ -204,7 +207,7 @@ const Filters = (props: any) => {
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e) => console.log(e)}
+                                  onChange={(e: any) => setMin(e)}
                                 />
                               </label>
                             </div>
@@ -212,7 +215,8 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  placeholderText="Max"
+                                  value={max ? moment(max).format('l') : ''}
+                                  placeholderText="To"
                                   maxDate={moment().toDate()}
                                   name="pickup_date"
                                   icon={
@@ -222,7 +226,7 @@ const Filters = (props: any) => {
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e) => console.log(e)}
+                                  onChange={(e: any) => setMax(e)}
                                 />
                               </label>
                             </div>
@@ -247,6 +251,7 @@ const Filters = (props: any) => {
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
+                            defaultChecked={true}
                             className="form-check-input"
                             type="checkbox"
                             // onChange={() =>
@@ -254,7 +259,7 @@ const Filters = (props: any) => {
                             // }
                             value=""
                             id="flexCheckChecked"
-                            checked={true}
+                            // checked={true}
                           />
                           <label
                             className="form-check-label-1"
@@ -272,7 +277,7 @@ const Filters = (props: any) => {
                             // }
                             value=""
                             id="flexCheckChecked"
-                            checked={true}
+                            // checked={true}
                           />
                           <label
                             className="form-check-label-1"
@@ -290,7 +295,7 @@ const Filters = (props: any) => {
                             // }
                             value=""
                             id="flexCheckChecked"
-                            checked={true}
+                            // checked={true}
                           />
                           <label
                             className="form-check-label-1"
@@ -314,8 +319,9 @@ const Filters = (props: any) => {
                             //   setFieldValue('truck_freight', !values.truck_freight)
                             // }
                             value=""
+                            defaultChecked={true}
                             id="flexCheckChecked"
-                            checked={true}
+                            // checked={true}
                           />
                           <label
                             className="form-check-label-1"
@@ -333,7 +339,7 @@ const Filters = (props: any) => {
                             // }
                             value=""
                             id="flexCheckChecked"
-                            checked={true}
+                            // checked={true}
                           />
                           <label
                             className="form-check-label-1"
@@ -352,7 +358,7 @@ const Filters = (props: any) => {
                             // }
                             value=""
                             id="flexCheckChecked"
-                            checked={true}
+                            // checked={true}
                           />
                           <label
                             className="form-check-label-1"
@@ -370,7 +376,7 @@ const Filters = (props: any) => {
                             // }
                             value=""
                             id="flexCheckChecked"
-                            checked={true}
+                            // checked={true}
                           />
                           <label
                             className="form-check-label-1"
