@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import backImage from '../../../../../assets/backButton.png';
 import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
-import verifiedTag from "../../../../../assets/verifiedTag.png";
+import verifiedTag from '../../../../../assets/verifiedTag.png';
 // import SellerChat from "./sellerChat";
 
 interface Props {
@@ -38,13 +38,12 @@ export default function Id(props: Props) {
         <div key={product?.id}>
           <div className="row mx-auto mb-14 mt-10">
             <div className="col-lg-8 mx-auto">
-              <div className="seller_back_btn">
+              <div
+                className="seller_back_btn cursor-pointer"
+                onClick={() => router.back()}
+              >
                 <img src={backImage.src} alt="back-btn" />
-                <button
-                  type="button"
-                  className="btn ms-auto"
-                  onClick={() => router.back()}
-                >
+                <button type="button" className="btn ms-auto">
                   Go back
                 </button>
               </div>
@@ -54,7 +53,11 @@ export default function Id(props: Props) {
                     <div className="d-flex align-items-center">
                       <h1 className="mb-6">{product?.name}</h1>
                       {/* static data */}
-                      <img src={verifiedTag.src}  alt="verified-img" className='mb-5 ms-3'/>
+                      <img
+                        src={verifiedTag.src}
+                        alt="verified-img"
+                        className="mb-5 ms-3"
+                      />
                     </div>
                     <p className="mb-0 lead">
                       {' '}
@@ -66,7 +69,7 @@ export default function Id(props: Props) {
                           {' '}
                           Phone:-{' '}
                           <a href={`tel:${product?.phone}`}>
-                            {product?.phone}
+                            {product?.phone || '+1234567890'}
                           </a>{' '}
                         </p>
                       </div>
@@ -75,7 +78,7 @@ export default function Id(props: Props) {
                           {' '}
                           Email:-{' '}
                           <a href={`mailto:${product?.email}`}>
-                            {product?.email}
+                            {product?.email || 'seller@sell.me'}
                           </a>{' '}
                         </p>
                       </div>
@@ -85,7 +88,9 @@ export default function Id(props: Props) {
                         <p className="mb-0 lead">
                           {' '}
                           website:-{' '}
-                          <a href={product?.website}>{product?.website}</a>{' '}
+                          <a href={product?.website}>
+                            {product?.website || 'www.my-seller-website.com'}
+                          </a>{' '}
                         </p>
                       </div>
                     </div>
@@ -99,7 +104,7 @@ export default function Id(props: Props) {
                           ? product?.image
                           : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
                       }
-                      alt={product?.name}
+                      alt={product?.name || 'Product Name'}
                       className="img-fluid rounded"
                     />
                   </div>
@@ -112,27 +117,33 @@ export default function Id(props: Props) {
                       <h2 className="mb-1 h5">Business Address: </h2>
                       <p className="mb-0 lead">
                         {' '}
-                        Country: {product?.address?.country}{' '}
+                        Country:{' '}
+                        {product?.address?.country ||
+                          'United States of America'}{' '}
                       </p>
                       <p className="mb-0 lead">
                         {' '}
-                        Address1: {product?.address?.address_line1}{' '}
+                        Address1:{' '}
+                        {product?.address?.address_line1 ||
+                          'Suite 773 148'}{' '}
                       </p>
                       {product?.address?.address_line2 === null ? (
                         ''
                       ) : (
                         <p className="mb-0 lead">
                           {' '}
-                          Address2: {product?.address?.address_line2}{' '}
+                          Address2:{' '}
+                          {product?.address?.address_line2 ||
+                            'Lanie Field'}{' '}
                         </p>
                       )}
                       <p className="mb-0 lead">
                         {' '}
-                        City: {product?.address?.city}{' '}
+                        City: {product?.address?.city || 'Dulceberg'}{' '}
                       </p>
                       <p className="mb-0 lead">
                         {' '}
-                        State: {product?.address?.state}{' '}
+                        State: {product?.address?.state || 'ND'}{' '}
                       </p>
                       {/* <p className="mb-0 lead">
                       {' '}
@@ -140,7 +151,8 @@ export default function Id(props: Props) {
                     </p> */}
                       <p className="mb-0 lead">
                         {' '}
-                        Pin Code: {product?.address?.postal_code}{' '}
+                        Pin Code: {product?.address?.postal_code ||
+                          '93073'}{' '}
                       </p>
                     </div>
                   </div>
@@ -151,19 +163,23 @@ export default function Id(props: Props) {
                       <h2 className="mb-1 h5">Bank Details</h2>
                       <p className="mb-0 lead">
                         {' '}
-                        Account No: {product?.bank?.account_number}{' '}
+                        Account No:{' '}
+                        {product?.bank?.account_number || '0045623425662'}{' '}
                       </p>
                       <p className="mb-0 lead">
                         {' '}
-                        Account Name: {product?.bank?.account_name}{' '}
+                        Account Name:{' '}
+                        {product?.bank?.account_name || 'John Smith'}{' '}
                       </p>
                       <p className="mb-0 lead">
                         {' '}
-                        Bank Name: {product?.bank?.bank_name}{' '}
+                        Bank Name:{' '}
+                        {product?.bank?.bank_name || 'Bank of America'}{' '}
                       </p>
                       <p className="mb-0 lead">
                         {' '}
-                        Routing Num: {product?.bank?.routing_number}{' '}
+                        Routing Num:{' '}
+                        {product?.bank?.routing_number || '23144556277'}{' '}
                       </p>
                     </div>
                   </div>
@@ -267,7 +283,29 @@ export default function Id(props: Props) {
                   </div>
                 </div>
               ) : (
-                ''
+                <div className="mt-5">
+                  <h2>Company Images and Videos</h2>
+                  <div className="row">
+                    <div className="col-lg-4 mt-2">
+                      <div className="">
+                        <a href="#" target="_blank">
+                          <img
+                            alt="docx"
+                            src={
+                              'https://images.pexels.com/photos/269077/pexels-photo-269077.jpeg'
+                            }
+                            style={{
+                              cursor: 'pointer',
+                              objectFit: 'cover',
+                              borderRadius: 7,
+                            }}
+                            className="img-fluid rounded"
+                          />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
 
               {product?.documents[0]?.medias?.length > 0 ? (
@@ -312,7 +350,29 @@ export default function Id(props: Props) {
                   ))}
                 </div>
               ) : (
-                ''
+                <div className="mt-5">
+                  <h2>Awards and Recognition</h2>
+                  <div className="row">
+                    <div className="col-lg-4 mt-2">
+                      <div className="">
+                        <a href="#" target="_blank">
+                          <img
+                            alt="docx"
+                            src={
+                              'https://img.freepik.com/premium-psd/award-cup-gold-trophy-3d-render-composition_25996-864.jpg'
+                            }
+                            style={{
+                              cursor: 'pointer',
+                              objectFit: 'cover',
+                              borderRadius: 7,
+                            }}
+                            className="img-fluid rounded"
+                          />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
 
               {/* Static data */}
@@ -358,7 +418,32 @@ export default function Id(props: Props) {
                   ))}
                 </div>
               ) : (
-                ''
+                <div className="mt-5">
+                  <h2>Additional Certificates</h2>
+                  <div className="">
+                    <a
+                      href={
+                        'https://www.clickdimensions.com/links/TestPDFfile.pdf'
+                      }
+                      target="_blank"
+                    >
+                      <img
+                        alt="docx"
+                        src={
+                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                        }
+                        className="img-fluid rounded"
+                        style={{
+                          cursor: 'pointer',
+                          height: '100px',
+                          width: '100px',
+                          objectFit: 'contain',
+                          borderRadius: 7,
+                        }}
+                      />
+                    </a>
+                  </div>
+                </div>
               )}
             </div>
           </div>
