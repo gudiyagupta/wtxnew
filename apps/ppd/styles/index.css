@@ -477,11 +477,11 @@
   border-bottom: none !important;
 }
 
-.status-box{
+.status-box {
   border: 1px solid;
-    border-radius: 5px;
-    padding: 2px 5px 2px 5px;
-    margin-left: 10px;
+  border-radius: 5px;
+  padding: 2px 5px 2px 5px;
+  margin-left: 10px;
 }
 
 .btn-order-history {
@@ -526,38 +526,85 @@
   background-color: #76cb72 !important;
 }
 
-.open-camera-modal{
+.open-camera-modal {
   margin-top: -20px;
   padding: 150px !important;
 }
 
-.order-history-link{
+.order-history-link {
   color: #085394 !important;
   text-decoration: underline !important;
 }
 
+@media (max-width: 576px) {
+  .user-right {
+    padding-left: 0 !important; /* Use !important to ensure the style is applied */
+  }
+}
+
+.user-right{
+ padding-left: 16px; 
+}
+
+/* Add this CSS to your stylesheet or component */
 @media (max-width: 767px) {
-  .mobile-vertical {
+  .m-stepper {
     display: flex;
     flex-direction: column;
+    gap: 20px;
   }
 
-  .tablet-horizontal {
-    display: none; /* Hide content for tablet and above */
-  }
-}
-
-/* Media query for tablet and above (min-width: 768px) */
-@media (min-width: 768px) {
-  .mobile-vertical {
-    display: none; /* Hide content for mobile */
+  .line,
+  .line-1 {
+    width: 2px;
+    background-color: #000;
+    margin: 0 auto;
   }
 
-  .tablet-horizontal {
+  .step-block,
+  .step-block-1 {
+    width: 30px;
+    height: 30px;
+    background-color: green;
     display: flex;
-    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .line-1 {
+    background-color: transparent;
   }
 }
+
+.font-normal {
+  font-weight: normal !important;
+}
+
+.chevron-expand-icon {
+  cursor: pointer;
+}
+
+.onDiscuss-hr{
+  color: #E0E0E0 !important;
+  padding: 8px 0px 8px 0px !important;
+}
+
+.addition-info-textarea{
+  border-radius: 5px !important;
+  resize: none !important;
+  height: 134px !important;
+}
+
+.addition-info-textarea:focus{
+  border: 1px solid #dfe2e1 !important
+}
+
+.viewFullScreen-btn{
+  height: 36px !important;
+  padding: 8px 10px !important;
+}
+
+
 
 /* 09-04-2024 - Akshay CSS ENDS */
 
@@ -882,6 +929,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   background-color: #1A96F0 !important; */
 }
 
+.form-check-input[type='checkbox'] {
+  border: 1px solid rgba(0, 0, 0, 0.25) !important;
+}
+
 .custom-pinput .PhoneInputInput {
   border-top-right-radius: 0px;
   border-bottom-right-radius: 0px;
@@ -967,9 +1018,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   /* margin-left: 20px; */
 }
 
-.form-check-input:focus {
+/* .form-check-input:focus {
   border: none !important;
-}
+} */
 
 .step-label {
   color: #000000;

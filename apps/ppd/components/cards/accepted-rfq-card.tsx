@@ -28,23 +28,33 @@ const AcceptedRFQCard = (props: any) => {
             } right-grid1 d-flex`}
           >
             <div className="d-flex flex-column prod-detail position-relative h-100">
-              <p>
-                <span
-                  className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
-                    data.title === 'none' ? 'd-none' : ''
-                  }`}
-                >
-                  {data?.title ? data?.title : 'RFQ ID: '}{' '}
-                </span>
-                <span
-                  className={`tit-2 ${
-                    data?.title_value ? 'visible' : 'invisible'
-                  } ${data.title_value === 'none' ? 'd-none' : ''}`}
-                >
-                  {' '}
-                  {data?.title_value ? data?.title_value : '#xxxxxx'}
-                </span>
-              </p>
+              <div className="d-flex">
+                <p>
+                  <span
+                    className={`tit-1 ${
+                      data?.title ? 'visible' : 'invisible'
+                    } ${data.title === 'none' ? 'd-none' : ''}`}
+                  >
+                    {data?.title ? data?.title : 'RFQ ID: '}{' '}
+                  </span>
+                  <span
+                    className={`tit-2 ${
+                      data?.title_value ? 'visible' : 'invisible'
+                    } ${data.title_value === 'none' ? 'd-none' : ''}`}
+                  >
+                    {' '}
+                    {data?.title_value ? data?.title_value : '#xxxxxx'}
+                  </span>
+                </p>
+
+                {index == 2 ? (
+                  <div className='ms-3'>
+                    <button className='bg-white order-history-link'>Logistics RFQ Raised</button>
+                  </div>
+                ) : (
+                  ''
+                )}
+              </div>
 
               <p className="tit-3">
                 {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
