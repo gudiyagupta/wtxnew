@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
+import arrowDown from '../../../assets/arrow-down.png';
+import arrowUp from '../../../assets/arrow-up.png';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
@@ -10,6 +12,7 @@ import ProductCard3 from '../../../components/cards/product-card-3';
 
 const SearchPage = (props: any) => {
   const { params } = props;
+  const [expand, setExpand] = useState(true);
   const [value, setValue] = useState(params?.id);
   const ImageArray = [
     {
@@ -248,9 +251,7 @@ const SearchPage = (props: any) => {
               </div>
 
               <div className="col-3 ps-1 ms-1">
-                <button className="btn-filled">
-                  OK
-                </button>
+                <button className="btn-filled">OK</button>
               </div>
             </div>
           </div>
@@ -278,57 +279,68 @@ const SearchPage = (props: any) => {
                 </div>
 
                 <div className="col-3 ps-1 ms-2">
-                  <button className="btn-filled">
-                    OK
-                  </button>
+                  <button className="btn-filled">OK</button>
                 </div>
               </div>
             </div>
           </div>
 
           <div>
-            <h3 className='filter-sub-title'>Seller</h3>
-            <h5 className='filter-sub-title-1'>country/region</h5>
-            <div className="container">
-              <div className="row">
-                <div className="col-11 ps-0">
-                  <div className="mb-2">
-                    <SearchProduct />
-                  </div>
+            <div className="d-flex justify-content-between">
+              <div>
+                <h3 className="filter-sub-title">Seller</h3>
+                <h5 className="filter-sub-title-1">country/region</h5>
+              </div>
+              <div onClick={() => setExpand(!expand)}>
+                <img
+                  src={expand ? arrowUp.src : arrowDown.src}
+                  alt="drpdown"
+                  className="drop-icon"
+                />
+              </div>
+            </div>
+            {expand && (
+              <div className="container">
+                <div className="row">
+                  <div className="col-11 ps-0">
+                    <div className="mb-2">
+                      <SearchProduct />
+                    </div>
 
-                  <div className="parent-country-div">
-                    {countryArray?.map((country: any, index: number) => (
-                      <div className="form-check custom-check" key={index}>
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id={country?.value}
-                          name={`${country?.name}`.toLowerCase()}
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="flexCheckDefault"
-                        >
-                          <div className="d-flex align-items-center">
-                            <ReactCountryFlag
-                              countryCode={country?.countryCode}
-                              svg
-                              style={{
-                                width: '1.6em',
-                                height: '1.6em',
-                              }}
-                            />
-                            <p className="checkbox-label1 mb-0 ms-3">
-                              {country?.name}
-                            </p>
-                          </div>
-                        </label>
-                      </div>
-                    ))}
+                    <div className="parent-country-div">
+                      {countryArray?.map((country: any, index: number) => (
+                        <div className="form-check custom-check" key={index}>
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            id={country?.value}
+                            name={`${country?.name}`.toLowerCase()}
+                          />
+                          <label
+                            className="form-check-label"
+                            htmlFor="flexCheckDefault"
+                          >
+                            <div className="d-flex align-items-center">
+                              <ReactCountryFlag
+                                countryCode={country?.countryCode}
+                                svg
+                                style={{
+                                  width: '1.6em',
+                                  height: '1.6em',
+                                }}
+                              />
+                              <p className="checkbox-label1 mb-0 ms-3">
+                                {country?.name}
+                              </p>
+                            </div>
+                          </label>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* <div className="mt-3 mb-4">
