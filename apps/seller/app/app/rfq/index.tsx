@@ -44,25 +44,30 @@ const RFQDashboard = () => {
 
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
-      if (index === index1) return { ...opt, status: true };
-      else return { ...opt, status: false };
+      if (index === index1) {
+        setSelctedTabIndex(index.toString())
+        return { ...opt, status: true };
+      } else {
+        return { ...opt, status: false };
+      }
     });
     window.localStorage.setItem('rfqIndex', index.toString());
     setOptions(updatedStatus);
   };
 
   useEffect(() => {
-    const getTabIndex = window.localStorage.getItem('rfqIndex') || '0';
-    setSelctedTabIndex(getTabIndex);
-    updateOptions(parseInt(getTabIndex));
-  }, [options]);
+    if (window.localStorage.getItem('rfqIndex')) {
+      const getTabIndex = window.localStorage.getItem('rfqIndex') || '0';
+      updateOptions(parseInt(getTabIndex));
+    }
+  }, []);
 
   return (
     <div className="table-tabs rounded poContainer ">
       <div className="row seller_container">
         <div className="col-12 col-md-12">
-          <div className='seller_header_tabs'>
-            <div className='row'>
+          <div className="seller_header_tabs">
+            <div className="row">
               <div className="col-md-7">
                 <Tabs
                   options={options}

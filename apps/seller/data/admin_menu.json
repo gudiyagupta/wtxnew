@@ -20,7 +20,7 @@
     "href": "/app/order"
   },
   {
-    "name": "RFQ",
+    "name": "RFQ/PO",
     "icon": "house",
     "href": "/app/rfq"
   },

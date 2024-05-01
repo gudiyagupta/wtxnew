@@ -24,7 +24,7 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
           }
           {
             props.buttonName && <div>
-              <Link href={(props?.link as string)} className="btn btn-dark">{props.buttonName}</Link>
+              <Link href={(props?.link as string)} className="btn btn-dark mb-1">{props.buttonName}</Link>
             </div>
           }
           </div>

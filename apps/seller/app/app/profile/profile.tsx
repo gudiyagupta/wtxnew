@@ -48,7 +48,7 @@ const Profile = () => {
     const handleGetUser = async () => {
         try {
             showSpinner(true)
-        let user: any = await Auth.currentAuthenticatedUser()
+        const user: any = await Auth.currentAuthenticatedUser()
         const currentUser = await API.graphql<GraphQLQuery<UserProps>>({
             query: customGetUser,
             variables: {
@@ -103,7 +103,7 @@ const Profile = () => {
                 </nav>
                 <div className='container'>
                     <div className='row'>
-                        <div className='col-12 col-md-7 col-lg-6'>
+                        <div className='col-12 col-md-12 col-lg-6'>
                             <div className='card mt-5'>
                                 <div className='card-body'>
                                     <Spinner show={spinner}>
