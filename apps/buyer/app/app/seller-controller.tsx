@@ -4,6 +4,7 @@ import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import messageIcon from '../../assets/messageIcon.png';
+import notsIconDot from '../../assets/messageIconDot.png';
 
 const SellerController = () => {
   const [seller, setSeller] = useState<any>({});
@@ -75,14 +76,15 @@ const SellerController = () => {
         <li className="dropdown ms-4">
           <a
             href=""
+            className="d-flex align-items-center w-auto"
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            <img
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
-              alt="bell"
-            />
+            <img src={notsIconDot?.src} alt="bell" />
+            <p className="m-0 ms-2 text-primary d-none d-sm-block">
+              Notifications
+            </p>
           </a>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
@@ -159,13 +161,21 @@ const SellerController = () => {
           </div>
         </li>
         <li className="dropdown ms-4">
-          <Link href="#" aria-expanded="false">
+          <a
+            href="#"
+            className="d-flex align-items-center w-auto"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
             <img className="messageIcon" src={messageIcon.src} alt="message" />
-          </Link>
+            <p className="m-0 ms-2 text-primary d-none d-sm-block">Messages</p>
+          </a>
         </li>
         <li className="dropdown ms-4">
           <a
             href=""
+            className="d-block w-auto"
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
@@ -222,6 +232,17 @@ const SellerController = () => {
                 )}
                 <ul className="list-unstyled py-3">
                   <li>
+                    <p
+                      className="dropdown-item m-0"
+                      style={{
+                        cursor: 'pointer',
+                        borderBottom: '1px solid #dfe2e1',
+                      }}
+                    >
+                      Hi John Smith
+                    </p>
+                  </li>
+                  <li>
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
@@ -261,7 +282,7 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="#"
+                      href="/app/rfq"
                     >
                       RFQ & PO
                     </Link>
@@ -278,7 +299,10 @@ const SellerController = () => {
                   <li>
                     <button
                       className="dropdown-item"
-                      style={{ cursor: 'pointer' }}
+                      style={{
+                        cursor: 'pointer',
+                        borderTop: '1px solid #dfe2e1',
+                      }}
                       onClick={handleLogout}
                     >
                       Sign Out

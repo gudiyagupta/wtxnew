@@ -160,6 +160,9 @@
     }
     
 }
+.form-check-input:focus{
+  border: 2px solid black !important ;
+}
 
 .multiline-truncate{
     display: -webkit-box;
@@ -902,9 +905,14 @@
     border-radius: 4px !important;
   }
 
-  .form-check-input:focus {
-    border: none !important;
+  .filter-modal{
+    width: 600px !important;
+    max-width: none !important;
   }
+
+  /* .form-check-input:focus {
+    border: none !important;
+  } */
 
   .form-check-label-1 {
     color: black;
@@ -997,6 +1005,10 @@
 }
 
 @media (max-width: 600px) {
+  .filter-modal{
+    width: auto !important;
+    max-width: none !important;
+  }
   .btn-relative{
     height: 45px;
   }
