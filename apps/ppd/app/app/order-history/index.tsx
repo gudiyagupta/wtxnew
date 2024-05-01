@@ -1,61 +1,17 @@
 /* eslint-disable */
 'use client';
 
-import { GraphQLQuery } from '@aws-amplify/api';
-import { API } from 'aws-amplify';
-import moment from 'moment';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import orderStatusData from '../../../data/order_status.json';
 import newOrderData from '../../../data/new-order-history-data.json';
 import { TableHeader } from '@wtx/shared/ui';
-import VerifySeller from 'apps/ppd/components/verify-seller/verify-seller';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import viewIcon from '../../../assets/eyeIcon.png';
-import Filters from 'apps/ppd/components/modal/filters';
-
-// QUERIES START
-const searchOrders = /* GraphQL */ `
-  query SearchOrders(
-    $filter: SearchableOrderFilterInput
-    $sort: [SearchableOrderSortInput]
-    $limit: Int
-    $nextToken: String
-    $from: Int
-    $aggregates: [SearchableOrderAggregationInput]
-  ) {
-    searchOrders(
-      filter: $filter
-      sort: $sort
-      limit: $limit
-      nextToken: $nextToken
-      from: $from
-      aggregates: $aggregates
-    ) {
-      items {
-        id
-        buyer {
-          name
-        }
-        orderDate
-        orderStatus
-        total
-        code
-      }
-      total
-      nextToken
-    }
-  }
-`;
-
-// QUERIES END
-interface SearchOrdersQuery {
-  searchOrders?: {
-    items: Array<Orders>;
-    total?: number;
-    nextToken: String | null;
-  } | null;
-}
+import Filters from 'apps/ppd/components/modal/order-history-filter';
+import ExpandableContent from './expandable';
+import chevronUpIcon from '../../../assets/dropup.png';
+import chevronDownIcon from '../../../assets/dropdown.png';
 
 interface Orders {
   id: string;
@@ -89,115 +45,21 @@ function OrderHistory(props: OrdersProps) {
     direction: 'desc',
     field: 'createdAt',
   });
+  const [expandedRows, setExpandedRows] = useState<number[]>([]);
 
-  useEffect(() => {
-    if (currentSeller) {
-      const timer = setTimeout(() => {
-        fetchOrders(null, null);
-      }, 250);
-
-      return () => clearTimeout(timer);
+  const toggleExpand = (index: number) => {
+    const currentIndex = expandedRows.indexOf(index);
+    const newExpandedRows = [...expandedRows];
+    if (currentIndex === -1) {
+      newExpandedRows.push(index);
+    } else {
+      newExpandedRows.splice(currentIndex, 1);
     }
-  }, [from, searchParam, selectFilter, currentSeller]);
-
-  const sortTable = (keyName: string) => {
-    const params = {
-      direction:
-        sortingParam?.field === keyName
-          ? sortingParam?.direction === 'asc'
-            ? 'desc'
-            : 'asc'
-          : 'asc',
-      field: keyName,
-    };
-    setSortingParam(params);
-    fetchOrders(params, null);
+    setExpandedRows(newExpandedRows);
   };
 
   const gotoNextPage = (index: number) => {
     setPage(index);
-    fetchOrders(null, index);
-  };
-
-  const fetchOrders = async (params: any, pageCount: any) => {
-    // setIsLoading(true);
-    let filter = {};
-    if (selectFilter) {
-      let status: any = orderStatusData?.data.filter((data: any) => {
-        let returnData = data.search_value === selectFilter && data.orderStatus;
-        return returnData;
-      });
-
-      if (selectFilter === 'all') {
-        filter = {
-          code: { wildcard: `${searchParam}*` },
-          sellerId: { eq: currentSeller?.sellerId },
-        };
-      } else {
-        filter = {
-          orderStatus: { eq: status[0]?.orderStatus },
-          code: { wildcard: `${searchParam}*` },
-          sellerId: { eq: currentSeller?.sellerId },
-        };
-      }
-    }
-
-    try {
-      const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
-        query: searchOrders,
-        variables: {
-          limit,
-          from: (pageCount ? pageCount - 1 : page - 1) * limit,
-          filter: filter,
-          sort: params ? params : sortingParam,
-        },
-      });
-      res.data?.searchOrders?.items.forEach((item) => {
-        if (item?.orderDate) {
-          item.orderDate = moment(item?.orderDate)
-            .local()
-            .format('D-MMM-YY, HH:mm')
-            .toString();
-        }
-      });
-      setOrders(res.data?.searchOrders?.items);
-      setTotalOrders(res.data?.searchOrders?.total ?? 0);
-      //   setIsLoading(false);
-    } catch (error) {
-      console.log('error', error);
-    }
-  };
-
-  // 34 entries count
-  useEffect(() => {
-    if (currentSeller?.sellerId) {
-      getData(null);
-    }
-  }, [currentSeller]);
-
-  const getData = async (nextToken: string | null = null) => {
-    let count = 0;
-    do {
-      const result: any = await numberOfOrders(nextToken);
-      count += result?.count;
-      nextToken = result?.nextToken;
-    } while (nextToken);
-    setCount(count);
-  };
-
-  const numberOfOrders = async (token: string | null) => {
-    const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
-      query: searchOrders,
-      variables: {
-        limit: 1000,
-        nextToken: token,
-        filter: { sellerId: { eq: currentSeller?.sellerId } },
-      },
-    });
-    return {
-      count: res?.data?.searchOrders?.items?.length,
-      nextToken: res?.data?.searchOrders?.nextToken,
-    };
   };
 
   const prevPage = () => {
@@ -250,31 +112,66 @@ function OrderHistory(props: OrdersProps) {
                   </thead>
                   <tbody>
                     {newOrderData?.data.map((order: any, index: number) => (
-                      <tr key={index}>
-                        <td>{order.po_id}</td>
-                        <td>{order.product_name}</td>
-                        <td>{order.seller_name}</td>
-                        <td>{order.deliver_by}</td>
-                        <td>{order.price}</td>
-                        <td>{order.createdAt}</td>
-                        <td>{order.status}</td>
-                        <td>
-                          <Link
-                            href={{
-                              pathname: `app/order-history/${order.deliver_by?.toLowerCase()}`,
-                              query: { status: order?.status?.toLowerCase() },
-                            }}
-                          >
-                            <img
-                              src={viewIcon?.src}
-                              className="cursor-pointer"
-                              alt="view_order"
-                              height={24}
-                              width={24}
-                            />
-                          </Link>
-                        </td>
-                      </tr>
+                      <>
+                        <tr key={index}>
+                          <td>{order.po_id}</td>
+                          <td>{order.product_name}</td>
+                          <td>{order.seller_name}</td>
+                          {order.type === 'self' ? (
+                            <td>{order.deliver_by}</td>
+                          ) : (
+                            <td onClick={() => toggleExpand(index)} className='order-history-link'>
+                              {order.deliver_by}
+                              <img
+                                src={
+                                  expandedRows.includes(index)
+                                    ? chevronUpIcon?.src
+                                    : chevronDownIcon?.src
+                                }
+                                width={24}
+                                height={24}
+                                alt={
+                                  expandedRows.includes(index)
+                                    ? 'Collapse'
+                                    : 'Expand'
+                                }
+                                className="ms-3 chevron-expand-icon"
+                                onClick={() => toggleExpand(index)}
+                              />
+                            </td>
+                          )}
+
+                          <td>{order.price}</td>
+                          <td>{order.createdAt}</td>
+                          <td>{order.status}</td>
+                          <td>
+                            <Link
+                              href={{
+                                pathname: `app/order-history/${order.type}`,
+                                query: { status: order?.status?.toLowerCase() },
+                              }}
+                            >
+                              <img
+                                src={viewIcon?.src}
+                                className="cursor-pointer"
+                                alt="view_order"
+                                height={24}
+                                width={24}
+                              />
+                            </Link>
+                          </td>
+                        </tr>
+                        {expandedRows.includes(index) && (
+                          <ExpandableContent
+                            content={[
+                              order.po_id,
+                              order.price,
+                              order.createdAt,
+                              order.status,
+                            ]}
+                          />
+                        )}
+                      </>
                     ))}
                   </tbody>
                 </table>
