@@ -73,24 +73,26 @@ const RFQ = () => {
           selectedAcceptedTab === '0'
         ) && (
           <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center">
-            <TableHeader
-              isCalendar={false}
-              customFilter
-              statusOptions={['Filter 1']}
-              onFilter={() => {
-                setOpen(!open);
-              }}
-              searchPlaceholder="Search"
-              // onChange={(e: any) => {
-              //   setSearchParam(e.target.value);
-              // }}
-              // handleChange={(e: any) => setSelectFilter(e.target.value)}
-            />
+            <div className="w-75">
+              <TableHeader
+                isCalendar={false}
+                customFilter
+                statusOptions={['Filter 1']}
+                onFilter={() => {
+                  setOpen(!open);
+                }}
+                searchPlaceholder="Search"
+                // onChange={(e: any) => {
+                //   setSearchParam(e.target.value);
+                // }}
+                // handleChange={(e: any) => setSelectFilter(e.target.value)}
+              />
+            </div>
             {(options[0]?.status ||
               selctedTabIndex === '0' ||
               options[1]?.status ||
               selctedTabIndex === '1') && (
-              <button className="btn-filled width-140px ms-5">
+              <button className="btn-filled width-140px ms-1">
                 Raise Open RFQ
               </button>
             )}
@@ -154,8 +156,10 @@ const RFQ = () => {
           <CancelFilters onClose={() => setOpen(false)} />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
           <AcceptedFilters onClose={() => setOpen(false)} />
+        ) : open && (options[1]?.status || selctedTabIndex === '1') ? (
+          <Filters onClose={() => setOpen(false)} />
         ) : (
-          open && <Filters onClose={() => setOpen(false)} />
+          <></>
         )}
       </div>
     </div>

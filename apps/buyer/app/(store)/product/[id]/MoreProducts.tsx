@@ -721,7 +721,7 @@ const MoreProducts = (props: ProductCategory) => {
 
   return (
     <>
-      <div className="container my-5">
+      <div className="container max-width-none p-5">
         <div className="row">
           {/* <h2>More Products From the Seller</h2> */}
           <h4 className="ps-0">

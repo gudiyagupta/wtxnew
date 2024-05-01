@@ -55,7 +55,7 @@ const SwiperCarousel = ({
     //     );
     //   })}
     // </Swiper>
-    <div className="container">
+    <div className="container max-width-none p-0">
       <div className="row">
         {[1, 2, 3, 4].map(() => {
           return <ProductCard1 key={data} data={data} />;
