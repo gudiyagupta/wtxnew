@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import ViewRfqQuote from '../../../components/modal/view-rfq-quote';
 
 const OnGoingRfq = () => {
   const router = useRouter();
@@ -39,10 +38,9 @@ const OnGoingRfq = () => {
     <div>
       <div className="container rfq-container1 p-0 m-0">
         {[...new Array(10)]?.map((item, index) => (
-          <RFQCard data={data} index={index} type="on-going-rfq" onSendQuote={() => setOpen(true)} key={item}  />
+          <RFQCard data={data} index={index} type="on-going-rfq" onSendQuote={() => router.push(`/app/onGoing-rfq-view-quote/${1}`)} key={item}  />
         ))}
       </div>
-      {open && <ViewRfqQuote onClose={() => setOpen(false)} />}
     </div>
   );
 };

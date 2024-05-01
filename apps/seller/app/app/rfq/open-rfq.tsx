@@ -29,14 +29,14 @@ const OpenRFQ = () => {
     },
   ]
   }
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
         {[...new Array(10)]?.map((item, index) => (
-          <RFQCard data={data} type="open-rfq" index={index}  onSendQuote={() => setOpen(true)} key={item} onView={() => router.push('/app/rfq-details/open-rfq')} />
+          <RFQCard data={data} type="open-rfq" index={index} key={item} onSendQuote={() => router.push(`/app/open-rfq-quote-form/${1}`)} />
         ))}
       </div>
-      {open && <SendQuote onClose={() => setOpen(false)} />}
     </div>
   );
 };

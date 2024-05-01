@@ -1,32 +1,31 @@
-import { gql } from '@apollo/client'
-
+import { gql } from '@apollo/client';
 
 export const VERIFY_SOCIAL_LOGIN = gql`
-    query VerifySocialLogin($token: String!) {
-        verifySocialLogin(token: $token) {
-        message
-        onboardedStatus
-        success
-        userId
-        }
+  query VerifySocialLogin($token: String!) {
+    verifySocialLogin(token: $token) {
+      message
+      onboardedStatus
+      success
+      userId
     }
-`
+  }
+`;
 export const GET_PRODUCTS = gql`
-query GetProductsBySellerId($sellerId: ID!) {
-  getProductsBySellerId(sellerId: $sellerId) {
+  query GetProductsBySellerId($sellerId: ID!, $page: Int, $limit: Int) {
+    getProductsBySellerId(sellerId: $sellerId, page: $page, limit: $limit) {
       data {
         createdAt
         farmName
+        id
+        image
         productCategoryName
         productName
         status
         stock
         unitPrice
-        unitType
-        id
       }
       message
       success
     }
   }
-`
+`;

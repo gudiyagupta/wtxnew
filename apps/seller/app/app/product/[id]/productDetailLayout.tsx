@@ -166,7 +166,7 @@ const ProductDetailLayout = () => {
 
   return (
     <>
-      <div className="pt-3">
+      <div className="">
         <AdminPageHeader
           name={'Product Details'}
           buttonName="Back"
@@ -211,9 +211,9 @@ const ProductDetailLayout = () => {
           </div>
         </div>
         {/* TABS */}
-        <div className='card-details'>
+        <div className='card-details product_details'>
         <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
-          <li className="nav-item">
+          <li className="nav-item active">
             <div
               className={`nav-link ${tab === 'details' && 'active'}`}
               aria-current="page"
@@ -293,7 +293,7 @@ const ProductDetailLayout = () => {
                 <div className="col-1"></div>
                 <div className="col-5">
                   <h5 className="mt-5">Reviews</h5>
-                  <div className='review_container' style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                  <div className='review_container' style={{ maxHeight: '495px', overflowY: 'auto' }}>
                   {
                     reviewData.map((item, index ) => (
                         <div className="row" key={index}>

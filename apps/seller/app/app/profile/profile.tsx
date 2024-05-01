@@ -48,7 +48,7 @@ const Profile = () => {
     const handleGetUser = async () => {
         try {
             showSpinner(true)
-        let user: any = await Auth.currentAuthenticatedUser()
+        const user: any = await Auth.currentAuthenticatedUser()
         const currentUser = await API.graphql<GraphQLQuery<UserProps>>({
             query: customGetUser,
             variables: {

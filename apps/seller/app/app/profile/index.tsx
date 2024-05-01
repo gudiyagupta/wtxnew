@@ -47,7 +47,7 @@ const UserProfile = () => {
   const [profile, setProfile] = useState<UserDataProps>();
   const [addOpenFarm, setAddOpenFarm] = useState<boolean>(false);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
-  const router = useRouter()
+  const router = useRouter();
   // useEffect(() => {
   //     Amplify.configure(awsmobile)
   //     handleGetUser()
@@ -116,10 +116,11 @@ const UserProfile = () => {
                           </button>
                           <button
                             className="btn-add cursor-pointer"
-                            type='button'
+                            type="button"
                             onClick={() => {
-                                console.log(    "<<<<<<<<<<<<<<<<<<<<")
-                                router.push('/app/edit-profile')}}
+                              console.log('<<<<<<<<<<<<<<<<<<<<');
+                              router.push('/app/edit-profile');
+                            }}
                           >
                             Edit
                           </button>
@@ -128,8 +129,9 @@ const UserProfile = () => {
                     </div>
                   </div>
                 </div>
+
                 <div className="row py-0 px-5">
-                  <div className="col-lg-2 col-md-3">
+                  <div className="col-lg-2 col-md-3 d-none d-md-block">
                     <img
                       src={dummyUser.src}
                       className="user_profile_img"
@@ -138,37 +140,55 @@ const UserProfile = () => {
                       data-aos-delay="100"
                     />
                   </div>
-                  <div className="col-lg-4  col-md-6 px-4 user_info">
+                  <div className="col-12 col-md-6 col-lg-5">
                     <h5>Personal Details</h5>
-                    <div className="d-flex justify-content-between mt-2">
-                      <span className="tit-8">Seller Name</span>
-                      <span className="tit-1-a">
-                        Rush Farms{' '}
-                        <img
-                          src={verifiedTag.src}
-                          className="img-fluid"
-                          alt="..."
-                          data-aos="fade-up"
-                          data-aos-delay="100"
-                        />
-                      </span>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-4">
+                        <p className="tit-8">Product Name</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-6">
+                        <p className="tit-2-a">
+                          Rush Farms{' '}
+                          <img
+                            src={verifiedTag.src}
+                            className="img-fluid"
+                            alt="..."
+                            data-aos="fade-up"
+                            data-aos-delay="100"
+                          />
+                        </p>
+                      </div>
                     </div>
-                    <div className="d-flex justify-content-between mt-2">
-                      <span className="tit-8">Email ID</span>
-                      <span className="tit-1-a">wyfive@socam.me</span>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-4">
+                        <p className="tit-8">Email ID</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-6">
+                        <p className="tit-2-a">wyfive.socam.me</p>
+                      </div>
                     </div>
-                    <div className="d-flex justify-content-between mt-2">
-                      <span className="tit-8">Position </span>
-                      <span className="tit-1-a">Manager</span>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-4">
+                        <p className="tit-8">Position</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-6">
+                        <p className="tit-2-a">Manager</p>
+                      </div>
                     </div>
-                    <div className="d-flex justify-content-between mt-2">
-                      <span className="tit-8">Registered on</span>
-                      <span className="tit-1-a">17th March, 2024</span>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-4">
+                        <p className="tit-8">Registered On</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-6">
+                        <p className="tit-2-a">17th March, 2024</p>
+                      </div>
                     </div>
-                    <div className="d-flex justify-content-between mt-2">
-                      <span className="tit-8">Identity Document</span>
-                      <div className="flex-column">
-                        <span className="tit-10">
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-4">
+                        <p className="tit-8">Identity Document</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-6">
+                        <p className="tit-11">
                           <img
                             src={Gallery.src}
                             className="img-fluid"
@@ -176,11 +196,7 @@ const UserProfile = () => {
                             data-aos="fade-up"
                             data-aos-delay="100"
                           />
-                          Passport Front
-                        </span>
-                        <br />
-
-                        <span className="tit-10">
+                          Passport Front <br />
                           <img
                             src={Gallery.src}
                             className="img-fluid"
@@ -188,71 +204,102 @@ const UserProfile = () => {
                             data-aos="fade-up"
                             data-aos-delay="100"
                           />
-                          Passport Back
-                        </span>
+                          Passport Back{' '}
+                        </p>
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-6 px-5 user_info">
+                  <div className="col-12 col-md-6 col-lg-5 ps-2">
                     <h5>Business Details</h5>
                     <div className="row">
-                      <div className="col-lg-8 col-md-12">
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">Business Name</span>
-                          <span className="tit-1-a me-10">Test Company</span>
-                        </div>
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">USDA (FSA) Farm<br /> Number</span>
-                          <span className="tit-1-a me-12">123456789</span>
-                        </div>
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">Registered Address</span>
-                          <span className="tit-1-a ms-14">New York-New York Hotel & Casino 3790,1red street, Las Vegas,891091</span>
-                        </div>
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">Type Of Business</span>
-                          <span className="tit-1-a  me-10">Proprietorship</span>
-                        </div>
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">Type of Industry</span>
-                          <span className="tit-1-a  me-11">Corps dealer</span>
-                        </div>
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">Business Email</span>
-                          <span className="tit-1-a me-4">test@yopmail.com</span>
-                        </div>
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">Business Contact <br /> Number</span>
-                          <span className="tit-1-a me-11">+91********</span>
-                        </div>
-                        <div className="d-flex justify-content-between mt-2">
-                          <span className="tit-8">Company <br/> Website</span>
-                          <span className="tit-1-a">www.testcompany.com</span>
-                        </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">Business Name</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-2-a">Test Company</p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">USDA (FSA) Farm Number</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-2-a">123456789</p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">Registered Address</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-2-a">
+                          New York-New York Hotel & Casino 3790,1red street, Las
+                          Vegas,891091
+                        </p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">Type Of Business</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-2-a">Proprietorship</p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">Type of Industry</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-1">Corps dealer</p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">Business Email</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-1">test@yopmail.com</p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">Business Contact Number</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-1">+91 **********</p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-8">Company Website</p>
+                      </div>
+                      <div className="col-md-6 col-6 col-lg-6">
+                        <p className="tit-1">www.testcompany.com</p>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="row py-5 px-5">
                   <div className="col-md-12">
-                      <div className='d-block'>
-                        <div className="">
+                    <div className="d-block">
+                      <div className="">
                         <h4>About Company</h4>
-                        </div>
-                        <div className="px-4 profile_descp">
-                          <p>
-                            Lorem ipsum dolor sit amet, consectetur adipisicing
-                            elit, sed do eiusmod tempor incididunt ut labore et
-                            dolore magna aliqua. Ut enim ad minim veniam, quis
-                            nostrud exercitation ullamco laboris nisi ut aliquip
-                            ex ea commodo consequat. Duis aute irure dolor in
-                            reprehenderit in voluptate velit esse cillum dolore
-                            eu fugiat nulla pariatur. Excepteur sint occaecat
-                            cupidatat non proident, sunt in culpa qui ofcia
-                            deserunt mollit anim
-                          </p>
-                        </div>
                       </div>
+                      <div className="px-4 profile_descp">
+                        <p>
+                          Lorem ipsum dolor sit amet, consectetur adipisicing
+                          elit, sed do eiusmod tempor incididunt ut labore et
+                          dolore magna aliqua. Ut enim ad minim veniam, quis
+                          nostrud exercitation ullamco laboris nisi ut aliquip
+                          ex ea commodo consequat. Duis aute irure dolor in
+                          reprehenderit in voluptate velit esse cillum dolore eu
+                          fugiat nulla pariatur. Excepteur sint occaecat
+                          cupidatat non proident, sunt in culpa qui ofcia
+                          deserunt mollit anim
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div className="row py-5 px-5">
@@ -390,7 +437,7 @@ const UserProfile = () => {
                           <button className="btn-internal-1">Update</button>
                         </div>
                         <div>
-                          <div className='mt-2'>
+                          <div className="mt-2">
                             <label className="tit-1">Bank Name</label>
                             <input
                               type="text"
