@@ -17,7 +17,7 @@ import RejectedRfq from './rejected-rfq';
 
 const RFQDashboard = () => {
   const [open, setOpen] = useState(false);
-  const [selctedTabIndex, setSelctedTabIndex] = useState('');
+  const [selctedTabIndex, setSelctedTabIndex] = useState('0');
 
   const [options, setOptions] = useState([
     {
