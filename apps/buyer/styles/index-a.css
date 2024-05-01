@@ -353,7 +353,9 @@
   font-size: 18px !important;
   font-weight: 600 !important;
   margin: 0 !important;
-  width: 15px;
+  min-width: 15px;
+  max-width: 30px;
+  width: auto;
   padding: 0 !important;
   margin-top: -2px !important;
 }

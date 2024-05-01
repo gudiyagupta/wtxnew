@@ -81,16 +81,6 @@ const ViewRaisedDetails = (props: any) => {
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
                     <div className="col-4">
-                      <p className="tit-8">Sub-Category</p>
-                    </div>
-                    <div className="col-8">
-                      <p className="tit-7">Fruits</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
-                    <div className="col-4">
                       <p className="tit-8">Sub Category</p>
                     </div>
                     <div className="col-8">
@@ -423,7 +413,7 @@ const ViewRaisedDetails = (props: any) => {
                       </div>
                       <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
                         <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
+                          <span className="form-label-custom ms-2">
                             Weight(Per Box)
                           </span>
                           {/* <span className="form-label-required">*</span> */}
@@ -460,7 +450,7 @@ const ViewRaisedDetails = (props: any) => {
                       </div>
                       <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                         <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom"># of Boxes</span>
+                          <span className="form-label-custom ms-2"># of Boxes</span>
                           {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
