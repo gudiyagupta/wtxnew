@@ -1,14 +1,16 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
-import ProductCard3 from '../../components/cards/product-card-3';
+import ProductCard3 from '../../../components/cards/product-card-3';
 
-const SearchPage = () => {
+const SearchPage = (props: any) => {
+  const { params } = props;
+  const [value, setValue] = useState(params?.id);
   const ImageArray = [
     {
       itemImageSrc:
@@ -65,27 +67,6 @@ const SearchPage = () => {
     { name: 'Columbia', countryCode: 'CO', value: 'co' },
     { name: 'Denmark', countryCode: 'DK', value: 'dk' },
     { name: 'Egypt', countryCode: 'EG', value: 'eg' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
     { name: 'India', countryCode: 'IN', value: 'in' },
   ];
 
@@ -166,16 +147,16 @@ const SearchPage = () => {
       price: '$0.03',
       quantity: '10,000',
       orders: 15,
-    }
+    },
   ];
 
   return (
     <div className="container-fluid ps-10 pe-10">
-      <div className="row mt-8">
+      <div className="row mt-3">
         <div className="col-md-3">
-          <h3 className="mb-3">Filters</h3>
-          <h3 className="mb-2">Product Reviews</h3>
-          <p className="fs-6 text-secondary">
+          <h3 className="mb-3 filter-title">Filters</h3>
+          <h3 className="mb-2 filter-sub-title">Product Reviews</h3>
+          <p className="filter-sub-title-1">
             Based on a 5-star rating <br />
             system
           </p>
@@ -243,10 +224,10 @@ const SearchPage = () => {
             </div>
           </div>
 
-          <h5 className="mt-4">Price</h5>
+          <h5 className="mt-4 filter-sub-title">Price</h5>
           <div className="container">
             <div className="row align-items-center">
-              <div className="col-md-2 col-lg-2 p-0">
+              <div className="col-4 p-0">
                 <input
                   type="text"
                   id="applicant_email_address"
@@ -256,7 +237,7 @@ const SearchPage = () => {
                 />
               </div>
               <span className="align-self-center text-center p-0 minus">-</span>
-              <div className="col-md-2 col-lg-2 p-0">
+              <div className="col-4 p-0">
                 <input
                   type="text"
                   placeholder="Max"
@@ -266,8 +247,8 @@ const SearchPage = () => {
                 />
               </div>
 
-              <div className="col-md-2 col-lg-2 ps-1">
-                <button className="ok-button-rounded bg-white cursor-pointer text-dark">
+              <div className="col-3 ps-1 ms-1">
+                <button className="btn-filled">
                   OK
                 </button>
               </div>
@@ -275,10 +256,10 @@ const SearchPage = () => {
           </div>
 
           <div className="mb-5">
-            <h5 className="mt-4">Min. Order</h5>
+            <h5 className="mt-4 filter-sub-title">Min. Order</h5>
             <div className="container">
               <div className="row align-items-center">
-                <div className="col-md-5 col-lg-5 p-0">
+                <div className="col-4 p-0">
                   <input
                     type="text"
                     id="minOrder"
@@ -287,8 +268,8 @@ const SearchPage = () => {
                     placeholder=""
                   />
                 </div>
-                <div className="col-lg-4 col-md-4 ps-1 pe-0">
-                  <select className="form-select custom-select">
+                <div className="col-4 ps-1 pe-0 ms-2">
+                  <select className="form-select">
                     <option selected>Unit</option>
                     <option value="kg">KG</option>
                     <option value="tons">Tons</option>
@@ -296,8 +277,8 @@ const SearchPage = () => {
                   </select>
                 </div>
 
-                <div className="col-md-2 col-lg-2 ps-1">
-                  <button className="ok-button-rounded bg-white cursor-pointer text-dark">
+                <div className="col-3 ps-1 ms-2">
+                  <button className="btn-filled">
                     OK
                   </button>
                 </div>
@@ -306,11 +287,11 @@ const SearchPage = () => {
           </div>
 
           <div>
-            <h3>Seller</h3>
-            <h5>country/region</h5>
+            <h3 className='filter-sub-title'>Seller</h3>
+            <h5 className='filter-sub-title-1'>country/region</h5>
             <div className="container">
               <div className="row">
-                <div className="col-md-9 col-lg-9 ps-0">
+                <div className="col-11 ps-0">
                   <div className="mb-2">
                     <SearchProduct />
                   </div>
@@ -350,7 +331,7 @@ const SearchPage = () => {
             </div>
           </div>
 
-          <div className="mt-3 mb-4">
+          {/* <div className="mt-3 mb-4">
             <h3>Seller Type</h3>
 
             <div>
@@ -370,17 +351,42 @@ const SearchPage = () => {
                 </label>
               </div>
             </div>
-          </div>
+          </div> */}
 
-          <div className="d-flex mb-6">
-            <button className="custom-button-group">Apply</button>
-            <button className="custom-button-group ms-3">Reset</button>
+          <div className="d-flex mb-6 mt-10">
+            <button className="btn-filled">Apply</button>
+            <button className="btn-contained ms-2">Reset</button>
           </div>
         </div>
         <div className="col-md-9">
+          <div className="d-flex align-items-center w-100 mb-5">
+            <div className="container p-0 m-0 max-width-none">
+              <div className="row p-0 m-0 justify-content-end">
+                <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
+                  <form
+                    className="d-flex justify-content-end"
+                    role="search"
+                    // onSubmit={handleFormSubmit}
+                  >
+                    <input
+                      className="form-control max-width-none"
+                      type="search"
+                      value={value}
+                      placeholder="Search"
+                      aria-label="Search"
+                      onChange={(e: any) => {
+                        setValue(e.target.value);
+                      }}
+                    />
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
           <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
             {CardData?.map((items: any, index: number) => (
               <ProductCard3
+                key={index}
                 items={items}
                 unique={index}
                 ImageArray={ImageArray}

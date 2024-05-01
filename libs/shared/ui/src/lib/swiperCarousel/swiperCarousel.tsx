@@ -42,6 +42,10 @@ const SwiperCarousel = ({
           slidesPerView: 4,
           spaceBetween: 10,
         },
+        1200: {
+          slidesPerView: 5,
+          spaceBetween: 10,
+        },
       }}
     >
       {data?.map((data: any, index: any) => {

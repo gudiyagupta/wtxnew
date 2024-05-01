@@ -14,7 +14,7 @@ export default function NewArrivalProducts(props: any) {
         sort: { direction: 'desc', field: 'createdAt' },
       },
     },
-  });  
+  });
 
   return (
     <>
@@ -27,6 +27,11 @@ export default function NewArrivalProducts(props: any) {
               <h2 className="p-0 mb-5">New Arrivals</h2>
               <a className="text-primary" href="/new-arrivals">
                 <u>View more</u>
+                <img
+                  src="/data/next.png"
+                  alt="Grocery Ecommerce Template"
+                  className="arrowRight1"
+                />
               </a>
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>

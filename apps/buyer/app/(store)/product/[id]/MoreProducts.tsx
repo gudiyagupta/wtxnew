@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { PRODUCTS_BY_SELLER_ID } from 'apps/buyer/graphql/queries';
 import { useQuery } from '@apollo/client';
 import { convertSmartDefaultsIntoNamedParams } from 'nx/src/utils/params';
-import SwiperCarousel from 'libs/shared/ui/src/lib/swiperCarousel/swiperCarousel';
+import SwiperCarousel from '../../../../components/swiperCarousel/swiperCarousel';
 interface ProductCategory {
   sellerId: string;
   tab: string;
@@ -77,7 +77,7 @@ const MoreProducts = (props: ProductCategory) => {
       description:
         'Maize, also known as corn in North American and Australian English, is a tall stout grass that produces cereal grain...',
       image:
-        'https://media.istockphoto.com/id/157579652/photo/an-isolated-ear-of-corn-on-a-white-background.jpg?s=612x612&w=0&k=20&c=DNBpvekCTzyrGEw_9ItkHZZ7ty9dkcwSfFHU4VO4z08=',
+        'https://cdn.britannica.com/36/167236-050-BF90337E/Ears-corn.jpg',
       images: [
         {
           name: 'image_picker_279359DF-5B19-481D-8013-62DEBFB41206-86164-00001A7A9B8FAF21.jpg',
@@ -184,7 +184,7 @@ const MoreProducts = (props: ProductCategory) => {
       description:
         'Bhutte ke maze lo, also known as corn in North American and Australian English, is a tall stout grass that produces cereal grain...',
       image:
-        'https://media.istockphoto.com/id/157579652/photo/an-isolated-ear-of-corn-on-a-white-background.jpg?s=612x612&w=0&k=20&c=DNBpvekCTzyrGEw_9ItkHZZ7ty9dkcwSfFHU4VO4z08=',
+        'https://cdn.britannica.com/36/167236-050-BF90337E/Ears-corn.jpg',
       images: [
         {
           name: 'image_picker_279359DF-5B19-481D-8013-62DEBFB41206-86164-00001A7A9B8FAF21.jpg',
@@ -292,7 +292,7 @@ const MoreProducts = (props: ProductCategory) => {
       description:
         'Bhutte ke maze lo, also known as corn in North American and Australian English, is a tall stout grass that produces cereal grain...',
       image:
-        'https://media.istockphoto.com/id/157579652/photo/an-isolated-ear-of-corn-on-a-white-background.jpg?s=612x612&w=0&k=20&c=DNBpvekCTzyrGEw_9ItkHZZ7ty9dkcwSfFHU4VO4z08=',
+        'https://cdn.britannica.com/36/167236-050-BF90337E/Ears-corn.jpg',
       images: [
         {
           name: 'image_picker_279359DF-5B19-481D-8013-62DEBFB41206-86164-00001A7A9B8FAF21.jpg',
@@ -400,7 +400,7 @@ const MoreProducts = (props: ProductCategory) => {
       description:
         'Bhutte ke maze lo, also known as corn in North American and Australian English, is a tall stout grass that produces cereal grain...',
       image:
-        'https://media.istockphoto.com/id/157579652/photo/an-isolated-ear-of-corn-on-a-white-background.jpg?s=612x612&w=0&k=20&c=DNBpvekCTzyrGEw_9ItkHZZ7ty9dkcwSfFHU4VO4z08=',
+        'https://cdn.britannica.com/36/167236-050-BF90337E/Ears-corn.jpg',
       images: [
         {
           name: 'image_picker_279359DF-5B19-481D-8013-62DEBFB41206-86164-00001A7A9B8FAF21.jpg',
@@ -508,7 +508,7 @@ const MoreProducts = (props: ProductCategory) => {
       description:
         'Bhutte ke maze lo, also known as corn in North American and Australian English, is a tall stout grass that produces cereal grain...',
       image:
-        'https://media.istockphoto.com/id/157579652/photo/an-isolated-ear-of-corn-on-a-white-background.jpg?s=612x612&w=0&k=20&c=DNBpvekCTzyrGEw_9ItkHZZ7ty9dkcwSfFHU4VO4z08=',
+        'https://cdn.britannica.com/36/167236-050-BF90337E/Ears-corn.jpg',
       images: [
         {
           name: 'image_picker_279359DF-5B19-481D-8013-62DEBFB41206-86164-00001A7A9B8FAF21.jpg',
@@ -616,7 +616,7 @@ const MoreProducts = (props: ProductCategory) => {
       description:
         'Bhutte ke maze lo, also known as corn in North American and Australian English, is a tall stout grass that produces cereal grain...',
       image:
-        'https://media.istockphoto.com/id/157579652/photo/an-isolated-ear-of-corn-on-a-white-background.jpg?s=612x612&w=0&k=20&c=DNBpvekCTzyrGEw_9ItkHZZ7ty9dkcwSfFHU4VO4z08=',
+        'https://cdn.britannica.com/36/167236-050-BF90337E/Ears-corn.jpg',
       images: [
         {
           name: 'image_picker_279359DF-5B19-481D-8013-62DEBFB41206-86164-00001A7A9B8FAF21.jpg',
@@ -736,7 +736,7 @@ const MoreProducts = (props: ProductCategory) => {
                 // key={item?.id}
               > */}
           <div
-            className="item"
+            className="item m-0 p-0"
             tabIndex={0}
             // style={{ width: 202 }}
             data-slick-index={5}
@@ -762,11 +762,11 @@ const MoreProducts = (props: ProductCategory) => {
                       </div>
                     </div>
                   </Link> */}
-            {products?.length > 0 ? (
-              <SwiperCarousel images={productData} data={products} />
-            ) : (
+            {/* {products?.length > 0 ? ( */}
+              <SwiperCarousel images={productData} data={productData} />
+            {/* ) : (
               ''
-            )}
+            )} */}
           </div>
           {/* </div> */}
           {/* );

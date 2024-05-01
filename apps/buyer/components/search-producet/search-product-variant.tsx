@@ -92,13 +92,18 @@ const SearchProduct = () => {
           className="form-control rounded"
           type="search"
           ref={inputRef}
+          onKeyPress={(e: any) => {
+            if (e.key === 'Enter') {
+              search.length && router.push(`/search-page/${search}`);
+            }
+          }}
           onChange={changeHandler}
           onFocus={changeHandler}
           placeholder="Search"
         />
         <div
           className="search_icon cursor-pointer"
-          onClick={() => search.length && router.push('/search-page')}
+          onClick={() => search.length && router.push(`/search-page/${search}`)}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
