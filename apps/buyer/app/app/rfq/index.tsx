@@ -50,6 +50,7 @@ const RFQ = () => {
     });
     window.localStorage.setItem('rfqTabIndex', index.toString());
     setOptions(updatedStatus);
+    setOpen(false);
   };
 
   useEffect(() => {
