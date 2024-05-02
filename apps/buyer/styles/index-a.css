@@ -382,6 +382,23 @@
     padding: 0 !important;
   }
 
+.attach-icon{
+  height: 20px;
+  width: 20px;
+}
+
+.link-text{
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #1A96F0;
+}
+
+.attach-icon1{
+  height: 22px;
+  width: 22px;
+}
+
   .p-image {
     height: 100px;
     width: 100px;
@@ -725,6 +742,7 @@
     line-height: 16px;
     letter-spacing: 0em;
     color: #000000;
+    cursor: unset !important;
   }
 
   .verified-icon{
@@ -739,6 +757,7 @@
     border-radius: 4px;
     gap: 4px;
     background: white;
+    cursor: unset !important;
     border: none;
     font-size: 12px;
     font-weight: 500;

@@ -245,7 +245,7 @@ const OngoingRFQ = (props: any) => {
           type: 'outlined',
           name: 'View Quote',
           handler: () => {
-            // router.push('/app/rfq/view-details/ongoing');
+            router.push('/app/rfq/view-quotes');
           },
         },
       ],
@@ -297,7 +297,7 @@ const OngoingRFQ = (props: any) => {
           type: 'outlined',
           name: 'View Quote',
           handler: () => {
-            // router.push('/app/rfq/view-details/ongoing');
+            router.push('/app/rfq/view-quotes');
           },
         },
       ],
