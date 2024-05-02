@@ -376,7 +376,7 @@
 }
 
 .right-grid1 {
-    min-height: 90px;
+    min-height: 20px;
     max-height: 180px;
     height: auto !important;
     padding: 0 !important;
@@ -727,9 +727,15 @@
     color: #000000;
   }
 
+  .verified-icon{
+    width: 80px;
+    height: 22px;
+    margin-left: 20px;
+  }
+
   .active-text{
     height: 32px;
-    padding: 8px 15px !important;
+    /* padding: 8px 15px !important; */
     border-radius: 4px;
     gap: 4px;
     background: white;

@@ -70,7 +70,7 @@ const RFQ = () => {
       />
       <div className="mt-1">
         <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center">
-          <div className="w-75">
+          <div className="w-100 w-sm-75">
             <TableHeader
               isCalendar={false}
               customFilter
