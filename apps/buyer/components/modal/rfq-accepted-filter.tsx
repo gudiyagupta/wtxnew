@@ -245,7 +245,6 @@ const Filters = (props: any) => {
                   className="row"
                   style={{
                     paddingBottom: '20px',
-                    borderBottom: '1px solid #E0E0E0',
                   }}
                 >
                   <div className="col-md-6 col-lg-6">
@@ -292,7 +291,7 @@ const Filters = (props: any) => {
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-6 col-lg-6">
+                  { props.type === "ppd" && <div className="col-md-6 col-lg-6">
                     <div className="mb-2">
                       <h2 className="sort-title">Stage</h2>
                       <div className="d-flex flex-column">
@@ -372,7 +371,7 @@ const Filters = (props: any) => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </div> }
                 </div>
               </div>
               <div

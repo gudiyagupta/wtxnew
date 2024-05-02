@@ -242,7 +242,6 @@ const Filters = (props: any) => {
                   className="row"
                   style={{
                     paddingBottom: '20px',
-                    borderBottom: '1px solid #E0E0E0',
                   }}
                 >
                   <div className="col-md-6 col-lg-6">
