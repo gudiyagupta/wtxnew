@@ -78,12 +78,12 @@ const RaiseRFQ = (props: any) => {
           Who do you want to raise the RFQ for?
         </label>
         <div className="d-flex justify-content-center mt-5">
-          <div className="raise-container me-2 me-sm-9">
+          <div className="raise-container me-2 me-sm-9 cursor-pointer" onClick={() => router.push('/app/rfq/raise-rfq-ppd')}>
             <p className="font-size-16 color-black text-center fw-bold">
               Packers, Processors & Distributors
             </p>
           </div>
-          <div className="raise-container">
+          <div className="raise-container cursor-pointer">
             <p className="font-size-16 color-black text-center fw-bold">
               Logistics
             </p>
