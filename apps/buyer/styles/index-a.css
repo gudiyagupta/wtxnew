@@ -982,6 +982,19 @@
   color: grey;
 }
 
+.raise-container{
+  width:305px;
+  height: 200px;
+  border-radius: 12px;
+  border: 1px solid #183B59;
+  box-shadow: 0px 5px 30px 0px #00000014;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
   
 
 @media (max-width: 1200px) {

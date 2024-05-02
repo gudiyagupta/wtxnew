@@ -232,7 +232,7 @@ const AcceptedPPD = () => {
                 }}
                 aria-hidden="true"
               ></i>
-              <h5 className="back-button m-0">Purchase Order</h5>
+              <h5 className="back-button m-0">View Details</h5>
             </div>
           </div>
         )}
