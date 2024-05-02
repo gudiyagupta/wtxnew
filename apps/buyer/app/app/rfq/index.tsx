@@ -8,6 +8,7 @@ import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
 import CancelFilters from '../../../components/modal/rfq-cancelled';
 import AcceptedFilters from '../../../components/modal/rfq-accepted-filter';
+import OngoingDetailFilter from '../../../components/modal/ongoing-view-detail-filter';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
@@ -16,6 +17,7 @@ import AcceptedPPD from './accepted-ppd';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
+  const [viewDetails, setViewDetails] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
 
@@ -101,14 +103,15 @@ const RFQ = () => {
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
           <>
-            <OngoingRFQ />
+            <OngoingRFQ
+              viewDetails={viewDetails}
+              setViewDetails={setViewDetails}
+            />
           </>
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
           <>
-            <div
-              className={`mb-5`}
-            >
+            <div className={`mb-5`}>
               <button
                 onClick={() => {
                   updateAcceptedStatus(0);
@@ -141,9 +144,16 @@ const RFQ = () => {
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
           <CancelFilters onClose={() => setOpen(false)} />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
-          <AcceptedFilters type={selectedAcceptedTab === '0' ? "action_needed" : "ppd"} onClose={() => setOpen(false)} />
+          <AcceptedFilters
+            type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
+            onClose={() => setOpen(false)}
+          />
         ) : open && (options[1]?.status || selctedTabIndex === '1') ? (
-          <Filters onClose={() => setOpen(false)} />
+          viewDetails ? (
+            <OngoingDetailFilter onClose={() => setOpen(false)} />
+          ) : (
+            <Filters onClose={() => setOpen(false)} />
+          )
         ) : (
           <></>
         )}

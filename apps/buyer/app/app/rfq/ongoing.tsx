@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsCard from '../../../components/cards/rfq-card';
 
-const OngoingRFQ = () => {
+const OngoingRFQ = (props: any) => {
+  const { viewDetails, setViewDetails } = props;
   const router = useRouter();
-  const [viewDetails, setViewDetails] = useState(false);
   const data = [
     {
       title: 'RFQ ID:',
@@ -197,7 +197,7 @@ const OngoingRFQ = () => {
   ];
   const data1 = [
     {
-      successText: "Quote updated!",
+      successText: 'Quote updated!',
       image:
         'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
       title: 'RFQ ID:',
@@ -210,7 +210,7 @@ const OngoingRFQ = () => {
           key: 'Sent By: ',
           value: 'Rush Farms',
           index: 0,
-          verified: true
+          verified: true,
         },
         {
           key: 'Product Name: ',
