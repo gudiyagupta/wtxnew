@@ -8,11 +8,14 @@ import { toast } from 'react-hot-toast';
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import Reject from '../../../../components/modal/reject-modal';
+import Request from '../../../../components/modal/change-request-modal';
 import dropdown from '../../../../assets/dropdown.png';
 
 const ViewQuotes = (props: any) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2">
@@ -30,7 +33,7 @@ const ViewQuotes = (props: any) => {
         <div className="d-flex mt-5 mt-sm-0">
           <button className="btn-relative me-2 bg-accept">Accept</button>
           <button className="btn-relative me-2 bg-reject" onClick={() => setOpen(true)}>Reject</button>
-          <button className="btn-relative me-2">Change Request</button>
+          <button className="btn-relative me-2" onClick={() => setRequestOpen(true)}>Change Request</button>
           <button className="btn-relative">Mark Unread</button>
         </div>
       </div>
@@ -593,6 +596,7 @@ const ViewQuotes = (props: any) => {
         )}
       </Formik>
       {open && <Reject onClose={() => setOpen(false)} />}
+      {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
     </div>
   );
 };
