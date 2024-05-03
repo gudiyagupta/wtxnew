@@ -39,7 +39,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/raise-rfq');
           },
         },
         {
@@ -105,7 +105,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/raise-rfq');
           },
         },
         {
@@ -171,7 +171,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/raise-rfq');
           },
         },
         {
@@ -237,7 +237,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/raise-rfq');
           },
         },
         {

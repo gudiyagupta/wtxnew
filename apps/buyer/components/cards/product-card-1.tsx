@@ -35,7 +35,7 @@ export const ProductCard1 = (props: any) => {
                   : 'Price: $200.00'}
               </p>
               <p className="mb-0 font-size-14">
-                Min Order : {item?.minQuantity || 'N/A'}{' '}
+                Min. Order : {item?.minQuantity || 'N/A'}{' '}
               </p>
               {category && (
                 <p className="mb-0 font-size-14">

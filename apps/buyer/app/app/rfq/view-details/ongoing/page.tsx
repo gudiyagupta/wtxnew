@@ -13,7 +13,7 @@ const ViewRaisedDetails = (props: any) => {
   const router = useRouter();
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between detail-top-box2 ms-2">
+      <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
@@ -25,7 +25,7 @@ const ViewRaisedDetails = (props: any) => {
           ></i>
           <h5 className="back-button m-0">Details</h5>
         </div>
-        <div className="d-flex">
+        <div className="d-flex mt-5 mt-sm-0">
           <button className="btn-relative me-2 bg-accept">Accept</button>
           <button className="btn-relative me-2 bg-reject">Reject</button>
           <button className="btn-relative me-2">Change Request</button>

@@ -8,6 +8,7 @@ import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
 import CancelFilters from '../../../components/modal/rfq-cancelled';
 import AcceptedFilters from '../../../components/modal/rfq-accepted-filter';
+import OngoingDetailFilter from '../../../components/modal/ongoing-view-detail-filter';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
@@ -16,6 +17,7 @@ import AcceptedPPD from './accepted-ppd';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
+  const [viewDetails, setViewDetails] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
 
@@ -69,36 +71,31 @@ const RFQ = () => {
         selectedTab={selctedTabIndex}
       />
       <div className="mt-1">
-        {!(
-          (options[2]?.status || selctedTabIndex === '2') &&
-          selectedAcceptedTab === '0'
-        ) && (
-          <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center">
-            <div className="w-75">
-              <TableHeader
-                isCalendar={false}
-                customFilter
-                statusOptions={['Filter 1']}
-                onFilter={() => {
-                  setOpen(!open);
-                }}
-                searchPlaceholder="Search"
-                // onChange={(e: any) => {
-                //   setSearchParam(e.target.value);
-                // }}
-                // handleChange={(e: any) => setSelectFilter(e.target.value)}
-              />
-            </div>
-            {(options[0]?.status ||
-              selctedTabIndex === '0' ||
-              options[1]?.status ||
-              selctedTabIndex === '1') && (
-              <button className="btn-filled width-140px ms-1">
-                Raise Open RFQ
-              </button>
-            )}
+        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center">
+          <div className="w-100 w-sm-75">
+            <TableHeader
+              isCalendar={false}
+              customFilter
+              statusOptions={['Filter 1']}
+              onFilter={() => {
+                setOpen(!open);
+              }}
+              searchPlaceholder="Search"
+              // onChange={(e: any) => {
+              //   setSearchParam(e.target.value);
+              // }}
+              // handleChange={(e: any) => setSelectFilter(e.target.value)}
+            />
           </div>
-        )}
+          {(options[0]?.status ||
+            selctedTabIndex === '0' ||
+            options[1]?.status ||
+            selctedTabIndex === '1') && (
+            <button className="btn-filled width-140px ms-1">
+              Raise Open RFQ
+            </button>
+          )}
+        </div>
         {(options[0]?.status || selctedTabIndex === '0') && (
           <>
             <RaisedRFQ />
@@ -106,14 +103,15 @@ const RFQ = () => {
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
           <>
-            <OngoingRFQ />
+            <OngoingRFQ
+              viewDetails={viewDetails}
+              setViewDetails={setViewDetails}
+            />
           </>
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
           <>
-            <div
-              className={`${selectedAcceptedTab === '0' ? 'mt-5' : ''} mb-5`}
-            >
+            <div className={`mb-5`}>
               <button
                 onClick={() => {
                   updateAcceptedStatus(0);
@@ -134,16 +132,6 @@ const RFQ = () => {
               >
                 PPD
               </button>
-              <button
-                onClick={() => {
-                  updateAcceptedStatus(2);
-                }}
-                className={`${
-                  selectedAcceptedTab === '2' ? 'btn-filled' : 'btn-grey'
-                } ms-2`}
-              >
-                Logistics
-              </button>
             </div>
             <div>
               {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
@@ -156,9 +144,16 @@ const RFQ = () => {
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
           <CancelFilters onClose={() => setOpen(false)} />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
-          <AcceptedFilters onClose={() => setOpen(false)} />
+          <AcceptedFilters
+            type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
+            onClose={() => setOpen(false)}
+          />
         ) : open && (options[1]?.status || selctedTabIndex === '1') ? (
-          <Filters onClose={() => setOpen(false)} />
+          viewDetails ? (
+            <OngoingDetailFilter onClose={() => setOpen(false)} />
+          ) : (
+            <Filters onClose={() => setOpen(false)} />
+          )
         ) : (
           <></>
         )}

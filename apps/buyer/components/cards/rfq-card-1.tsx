@@ -35,7 +35,7 @@ const RFQCard = (props: any) => {
                     return (
                       <button
                         key={item2.name}
-                        className="basic-button"
+                        className="basic-button mt-2 mt-sm-0"
                         style={{ marginLeft: '10px' }}
                       >
                         {item2?.name}
@@ -67,7 +67,7 @@ const RFQCard = (props: any) => {
               })}
             </div>
           </div>
-          <p className="tit-3 mb-0">
+          <p className="tit-3 mb-0 mt-2 mt-sm-0">
             {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
           </p>
 
@@ -121,6 +121,7 @@ const RFQCard = (props: any) => {
             }
           })}
         </div>
+        { data.successText && <p className='active-text text-right'>{data.successText}</p>}
         <div className="h-50 info-box w-100">
           {data?.features?.map((item: any) => (
             <div
@@ -141,20 +142,13 @@ const RFQCard = (props: any) => {
       </div>
       {/* Mobile View */}
       <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1">
-        <div className="w-100">
-          {data?.features?.map((item: any) => (
-            <div key={item.key} className="d-flex align-items-center info-item">
-              <p className="tit-6">{item.key}</p>
-              <p className="tit-7-b">{item.value}</p>
-            </div>
-          ))}
-        </div>
-        <div className="d-flex mt-5" style={{ justifyContent: 'flex-end' }}>
+        <div className="d-flex mt-2" style={{ justifyContent: 'flex-end' }}>
           {data.actions?.map((item: any) => {
             if (item.type === 'outlined') {
               return (
                 <button
                   key={item.name}
+                  onClick={item.handler}
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
                 >

@@ -9,6 +9,7 @@ const AcceptedPPD = () => {
   const [viewDetails, setViewDetails] = useState(false);
   const data = [
     {
+      successText: 'New quotes received!',
       title: 'PO ID: ',
       title_value: '#xxxxxx',
       subtitle1: 'Dragon Fruit Fresh',
@@ -107,7 +108,7 @@ const AcceptedPPD = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/ppd-po-received')
+            router.push('/app/rfq/view-details/ppd-po-received');
           },
         },
       ],
@@ -133,6 +134,8 @@ const AcceptedPPD = () => {
   ];
   const data1 = [
     {
+      image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png",
+      successText: 'Quote updated!',
       title: 'Quote ID: ',
       title_value: '#xxxxxx',
       // subtitle1: 'Dragon Fruit Fresh',
@@ -165,12 +168,13 @@ const AcceptedPPD = () => {
           type: 'outlined',
           name: 'View Quote',
           handler: () => {
-            router.push('/app/rfq/view-details/quote')
+            router.push('/app/rfq/view-details/quote');
           },
         },
       ],
     },
     {
+      image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-lzb5fdsaxqg.png",
       title: 'PO ID: ',
       title_value: '#xxxxxx',
       subtitle1: 'Dragon Fruit Fresh',
@@ -208,7 +212,7 @@ const AcceptedPPD = () => {
           type: 'outlined',
           name: 'View Quote',
           handler: () => {
-            router.push('/app/rfq/view-details/quote')
+            router.push('/app/rfq/view-details/quote');
           },
         },
       ],
@@ -232,7 +236,7 @@ const AcceptedPPD = () => {
                 }}
                 aria-hidden="true"
               ></i>
-              <h5 className="back-button m-0">Purchase Order</h5>
+              <h5 className="back-button m-0">View Details</h5>
             </div>
           </div>
         )}

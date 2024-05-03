@@ -361,7 +361,7 @@
   font-weight: 600 !important;
   margin: 0 !important;
   min-width: 15px;
-  max-width: 30px;
+  max-width: 50px;
   width: auto;
   padding: 0 !important;
   margin-top: -2px !important;
@@ -376,11 +376,28 @@
 }
 
 .right-grid1 {
-    min-height: 90px;
+    min-height: 20px;
     max-height: 180px;
     height: auto !important;
     padding: 0 !important;
   }
+
+.attach-icon{
+  height: 20px;
+  width: 20px;
+}
+
+.link-text{
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #1A96F0;
+}
+
+.attach-icon1{
+  height: 22px;
+  width: 22px;
+}
 
   .p-image {
     height: 100px;
@@ -725,14 +742,22 @@
     line-height: 16px;
     letter-spacing: 0em;
     color: #000000;
+    cursor: unset !important;
+  }
+
+  .verified-icon{
+    width: 80px;
+    height: 22px;
+    margin-left: 20px;
   }
 
   .active-text{
     height: 32px;
-    padding: 8px 15px !important;
+    /* padding: 8px 15px !important; */
     border-radius: 4px;
     gap: 4px;
     background: white;
+    cursor: unset !important;
     border: none;
     font-size: 12px;
     font-weight: 500;
@@ -980,6 +1005,19 @@
   font-size: 14px;
   line-height: 18px;
   color: grey;
+}
+
+.raise-container{
+  width:305px;
+  height: 200px;
+  border-radius: 12px;
+  border: 1px solid #183B59;
+  box-shadow: 0px 5px 30px 0px #00000014;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
   
