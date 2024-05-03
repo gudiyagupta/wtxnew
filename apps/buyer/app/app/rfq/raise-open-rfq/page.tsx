@@ -21,6 +21,10 @@ const ViewRaisedDetails = (props: any) => {
     setFieldValue: any
   ) => {
     if (e.target.files && e.target.files[0]) {
+      if (e.target.files[0].size > 10485760) {
+        toast.error('The file is too large.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -74,18 +78,18 @@ const ViewRaisedDetails = (props: any) => {
       </div>
       <Formik
         initialValues={{
-          name: 'Onion Choper',
+          name: '',
           quantity: '',
-          details: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit libero. ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc at sem sit amet enim hendrerit mattis. Sed sit ametnibh. Ut tempor urna at purus condimentum, at accumsan erat mollis. Nunc porta, sem non sodales iaculis, est felisaugue, eu sodales mi arcu quis arcu. Integer ut magna sit amet urna aliquam lobortis. Vivamus sed sapien a miauctor. Aliquam laoreet massa nec nibh euismod, ut ultrices dolor lacinia.`,
+          details: ``,
           unit: '',
           reg_certificate: [],
         }}
         enableReinitialize
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          // console.log('values', values);
-          // toast.success('Driver Added successfully!');
-          // router.push('/app/drivers');
+          console.log('values', values);
+          toast.success('Open RFQ raised successfully!');
+          router.back();
         }}
       >
         {({
@@ -112,7 +116,7 @@ const ViewRaisedDetails = (props: any) => {
                         type="text"
                         id="name"
                         className="form-control custom-input"
-                        name="full_name"
+                        name="name"
                         onChange={handleChange}
                         value={values.name}
                         required
@@ -127,7 +131,7 @@ const ViewRaisedDetails = (props: any) => {
                       </label>
                       <div className="d-flex">
                         <input
-                          type="text"
+                          type="number"
                           id="quantity"
                           className="form-control custom-input w-50 me-2"
                           name="quantity"
@@ -171,11 +175,22 @@ const ViewRaisedDetails = (props: any) => {
                     placeholder="Enter Description"
                     value={values.details}
                     onChange={handleChange}
+                    required
                   />
                 </div>
                 <div className="mb-3">
                   <label htmlFor="textarea-input" className="form-label-custom">
                     Attachement
+                  </label>
+                  <label
+                    htmlFor={'idx_reg'}
+                    style={{ cursor: 'pointer' }}
+                    className="bg-white d-block w-100"
+                  >
+                    <p className="text-danger font-size-14">
+                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
+                      docx, doc
+                    </p>
                   </label>
                   <div>
                     <div className="d-flex gap-2 cursor-pointer flex-wrap">
@@ -288,7 +303,7 @@ const ViewRaisedDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="mt-5">
-                  <button className="btn-filled w-20" type="submit">
+                  <button className="btn-filled w-100 w-sm-20" type="submit">
                     Raise Open RFQ
                   </button>
                 </div>
