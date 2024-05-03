@@ -71,7 +71,7 @@ const RfqFilterInvited = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div className="position-absolute close_icon">
+            <div className="position-absolute close_icon" style={{left: "93%"}}>
               <img
                 src={CloseIcon.src}
                 alt="close"
@@ -165,7 +165,7 @@ const RfqFilterInvited = (props: any) => {
                         <div className="row">
                           <div className="col-md-6 col-lg-6 p-0">
                             <div className="mb-2">
-                              <h6 className="sort-title">RFQ Expiry</h6>
+                              <h6 className="sort-title">{props.type=== "on-going" ? "RFQ Updates Received" : "RFQ Expiry"}</h6>
                               <div className="d-flex flex-column">
                                 <div className="form-check form-check-inline mt-2">
                                   <input
@@ -196,7 +196,7 @@ const RfqFilterInvited = (props: any) => {
                                     className="form-check-label-1"
                                     htmlFor="inlineRadio1"
                                   >
-                                    By This Week
+                                    {props?.type === "on-going" ? "In" : "By"} This Week
                                   </label>
                                 </div>
                                 <div className="form-check form-check-inline mt-2">
@@ -212,7 +212,7 @@ const RfqFilterInvited = (props: any) => {
                                     className="form-check-label-1"
                                     htmlFor="inlineRadio1"
                                   >
-                                    By Next Week
+                                    {props?.type === "on-going" ? "In" : "By"}  Next Week
                                   </label>
                                 </div>
                                 <div className="form-check form-check-inline mt-2">

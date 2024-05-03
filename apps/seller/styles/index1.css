@@ -2,7 +2,7 @@
   font-size: 11px;
 }
 .close_icon {
-  left: 93%;
+  left: 95%;
   top: 1%;
 }
 .search-button {
@@ -791,12 +791,26 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   color: white;
 }
 
+.btn-internal-8 {
+  height: 42px;
+  width: 120px;
+  border-radius: 4px;
+  gap: 4px;
+  background-color: #183b59;
+  border: 1px solid #183b59 !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  color: white;
+}
+
 .mention_dropdown {
   transform: translate3d(-20px, -36px, 0px) !important;
 }
 
-.search_listing {
-  height: calc(100vh - -1px);
+.search_result_container{
+  height: calc(73vh - -1px);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -922,7 +936,31 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .status-btn .btn{
   padding: 3px 9px !important;
 }
-
+.package_container{
+  width: 180px !important;
+}
+.custom-select-dropdown {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  }
+  
+  
+  .custom-select-dropdown select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 20px; /* Adjust padding to make room for the image */
+  }
+  
+  .dropdown-icon {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  width: 20px; /* Adjust width as needed */
+  height: 20px; /* Adjust height as needed */
+  }
 @media (min-width: 600px) and (max-width: 1000px) {
   .p-image {
     height: 100px;
@@ -1153,4 +1191,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   .profile_descp {
     width: 316px;
   }
+}
+
+@media screen and (max-width: 1366px) and (max-height: 768px) {
+ .quantity_container label{
+  font-size: 12px;
+ }
 }

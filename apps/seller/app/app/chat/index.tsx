@@ -1,5 +1,5 @@
 'use client';
-import React, {ChangeEvent, useEffect, useRef, useState } from 'react';
+import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
 import searchIcon from '../../../assets/searchIcon.png';
 import moreIcon from '../../../assets/moreIcon.png';
 import addIcon from '../../../assets/addIcon.png';
@@ -51,10 +51,10 @@ const Message = () => {
 
   const handleSearchOutsideClick = (e: any) => {
     if (e && e.target && !searchRef?.current?.contains(e.target)) {
-        setIsSearchOpen(false);
-        setIsChatHeaderHidden(false);
+      setIsSearchOpen(false);
+      setIsChatHeaderHidden(false);
     }
-};
+  };
 
   useEffect(() => {
     document.addEventListener('mousedown', handleSearchOutsideClick);
@@ -293,13 +293,6 @@ const Message = () => {
                                   <li>
                                     <a className="dropdown-item" href="#">
                                       <p className="user-option-text">
-                                        Block User
-                                      </p>
-                                    </a>
-                                  </li>
-                                  <li>
-                                    <a className="dropdown-item" href="#">
-                                      <p className="user-option-text">
                                         Clear Chat
                                       </p>
                                     </a>
@@ -347,7 +340,7 @@ const Message = () => {
                           {/* Search Listings shows here on search something */}
                           <div className="search_listing">
                             <div className="row pt-3 listing-container">
-                              <div className="col-lg-4 col-md-5  mar10 col-xs-12 ">
+                              <div className="col-lg-4 col-md-5 col-12 ">
                                 <select className="form-select">
                                   <option>Select Date</option>
                                   <option>Older than week</option>
@@ -357,43 +350,45 @@ const Message = () => {
                                   <option>Custom Range</option>
                                 </select>
                               </div>
-                              <div className="col-lg-2 col-md-5  mar10 col-xs-12 px-0">
-                                <button className="btn-internal-7">
+                              <div className="col-lg-2 col-md-3 col-12 px-0">
+                                <button className="btn-internal-8">
                                   Mentioned RFQ
                                 </button>
                               </div>
-                              <div className="col-lg-2 col-md-5  mar10 col-xs-12 px-0">
-                                <button className="btn-internal-7">
+                              <div className="col-lg-2 col-md-3 col-12 px-0">
+                                <button className="btn-internal-8">
                                   Mentioned PO
                                 </button>
                               </div>
                             </div>
-                            {[...new Array(10)]?.map((_, index) => (
-                              <>
-                                {/* Listiings of search  */}
-                                <div className="col-md-12 mt-3">
-                                  <div className="review_details">
-                                    <div className="row listing-container">
-                                      <div className="col-md-10 d-flex align-items-center">
-                                        <div className="d-flex align-items-center">
-                                          <img
-                                            src={data.img.src}
-                                            className="avatar rounded-circle me-2"
-                                            alt="User Avatar"
-                                          />
-                                          <p className="mx-md-6 mt-2 mt-md-0 listing_descp">
-                                            {data.descp}
-                                          </p>
+                            <div className="row search_result_container me-0">
+                              {[...new Array(10)]?.map((_, index) => (
+                                <>
+                                  {/* Listiings of search  */}
+                                  <div className="col-md-12 mt-3">
+                                    <div className="review_details">
+                                      <div className="row listing-container">
+                                        <div className="col-md-10 d-flex align-items-center">
+                                          <div className="d-flex align-items-center">
+                                            <img
+                                              src={data.img.src}
+                                              className="avatar rounded-circle me-2"
+                                              alt="User Avatar"
+                                            />
+                                            <p className="mx-md-6 mt-2 mt-md-0 listing_descp">
+                                              {data.descp}
+                                            </p>
+                                          </div>
                                         </div>
-                                      </div>
-                                      <div className="col-md-2 d-flex justify-content-md-end justify-content-center align-items-center">
-                                        <p>{data.day}</p>
+                                        <div className="col-md-2 d-flex justify-content-md-end justify-content-center align-items-center">
+                                          <p>{data.day}</p>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
-                                </div>
-                              </>
-                            ))}
+                                </>
+                              ))}
+                            </div>
                           </div>
                         </>
                       )}
@@ -633,16 +628,6 @@ const Message = () => {
                                           >
                                             <li>
                                               <a
-                                                className="dropdown-item mb-2"
-                                                href="#"
-                                              >
-                                                <p className="user-option-text">
-                                                  Block User
-                                                </p>
-                                              </a>
-                                            </li>
-                                            <li>
-                                              <a
                                                 className="dropdown-item  mb-2"
                                                 href="#"
                                               >
@@ -735,54 +720,60 @@ const Message = () => {
                                   <>
                                     {/* Search Listings shows here on search something */}
                                     <div className="search_listing">
-                                      <div className="d-flex pt-3 listing-container">
-                                        <div className="col-lg-2 col-md-5  mar10 col-xs-12 ">
-                                          <select className="form-select">
-                                            <option>Select Date</option>
-                                            <option>Older than week</option>
-                                            <option>Older than month</option>
-                                            <option>Older than 6 month</option>
-                                            <option>Older than a Year</option>
-                                            <option>Custom Range</option>
-                                          </select>
-                                        </div>
-                                        <div className="col-lg-2 col-md-5  mar10 col-xs-12 ">
-                                          <button className="btn-internal-7">
-                                            Mentioned RFQ
-                                          </button>
-                                        </div>
-                                        <div className="col-lg-2 col-md-5  mar10 col-xs-12 ">
-                                          <button className="btn-internal-7">
-                                            Mentioned PO
-                                          </button>
+                                      <div className="d-flex pt-3 listing-container justify-content-between">
+                                        <div className="row">
+                                          <div className="col-lg-2 col-md-5  mar10 col-12 mb-2">
+                                            <select className="form-select">
+                                              <option>Select Date</option>
+                                              <option>Older than week</option>
+                                              <option>Older than month</option>
+                                              <option>
+                                                Older than 6 month
+                                              </option>
+                                              <option>Older than a Year</option>
+                                              <option>Custom Range</option>
+                                            </select>
+                                          </div>
+                                          <div className="col-lg-2 col-md-3  mar10 col-5 mb-2">
+                                            <button className="btn-internal-8">
+                                              Mentioned RFQ
+                                            </button>
+                                          </div>
+                                          <div className="col-lg-2 col-md-3  mar10 col-5">
+                                            <button className="btn-internal-8">
+                                              Mentioned PO
+                                            </button>
+                                          </div>
                                         </div>
                                       </div>
-                                      {[...new Array(10)]?.map((_, index) => (
-                                        <>
-                                          {/* Listiings of search  */}
-                                          <div className="col-md-12 mt-3">
-                                            <div className="review_details">
-                                              <div className="row listing-container">
-                                                <div className="col-md-10 d-flex align-items-center">
-                                                  <div className="d-flex align-items-center">
-                                                    <img
-                                                      src={data.img.src}
-                                                      className="avatar rounded-circle me-2"
-                                                      alt="User Avatar"
-                                                    />
-                                                    <p className="mx-md-6 mt-2 mt-md-0 listing_descp">
-                                                      {data.descp}
-                                                    </p>
+                                      <div className="row search_result_container me-0">
+                                        {[...new Array(10)]?.map((_, index) => (
+                                          <>
+                                            {/* Listiings of search  */}
+                                            <div className="col-md-12 mt-3">
+                                              <div className="review_details">
+                                                <div className="row listing-container">
+                                                  <div className="col-md-10 d-flex align-items-center">
+                                                    <div className="d-flex align-items-center">
+                                                      <img
+                                                        src={data.img.src}
+                                                        className="avatar rounded-circle me-2"
+                                                        alt="User Avatar"
+                                                      />
+                                                      <p className="mx-md-6 mt-2 mt-md-0 listing_descp">
+                                                        {data.descp}
+                                                      </p>
+                                                    </div>
                                                   </div>
-                                                </div>
-                                                <div className="col-md-2 d-flex justify-content-md-end justify-content-center align-items-center">
-                                                  <p>{data.day}</p>
+                                                  <div className="col-md-2 d-flex justify-content-md-end justify-content-center align-items-center">
+                                                    <p>{data.day}</p>
+                                                  </div>
                                                 </div>
                                               </div>
                                             </div>
-                                          </div>
-                                        </>
-                                      ))}
+                                          </>
+                                        ))}
+                                      </div>
                                     </div>
                                   </>
                                 )}

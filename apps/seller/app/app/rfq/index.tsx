@@ -106,7 +106,7 @@ const RFQDashboard = () => {
       {open && options[0]?.status ? (
         <Filters onClose={() => setOpen(false)} />
       ) : (open && options[1]?.status) || (open && options[2]?.status) ? (
-        <RfqFilterInvited onClose={() => setOpen(false)} />
+        <RfqFilterInvited onClose={() => setOpen(false)} type={open && options[2]?.status ? "on-going" : ""} />
       ) : (open && options[3]?.status) || (open && options[4]?.status) ? (
         <RfqFilterAccepted
           onClose={() => setOpen(false)}

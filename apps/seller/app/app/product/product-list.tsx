@@ -1,274 +1,375 @@
-"use client"
-import { API } from 'aws-amplify'
-import React, { useEffect, useState } from 'react'
+'use client';
+import { API } from 'aws-amplify';
+import React, { useEffect, useState } from 'react';
 import productListData from '../../../data/product_list.json';
 import moment from 'moment';
 import { TableHeader } from '@wtx/shared/ui';
 import VerifySeller from '../../../components/verify-seller/verify-seller';
-import { AdminPageHeader } from "@wtx/shared/ui";
+import { AdminPageHeader } from '@wtx/shared/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 import { GET_PRODUCTS } from '../../../graphql/queries';
 
-
 const ProductList = () => {
-    const router = useRouter()
-    const [currentSeller, setcurrentSeller] = useState<any>(null)
-    const [sortingParam, setSortingParam] = useState<any>({
-        direction: "desc",
-        field: "createdAt"
-    })
+  const router = useRouter();
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: 'desc',
+    field: 'createdAt',
+  });
 
-    useEffect(() => {
-        const getToken = window.localStorage.getItem('accessToken');
-        if (getToken) {
-          const decoded = jwtDecode(getToken);
-          setcurrentSeller(decoded)
-        }
-    }, []);
-
-
-    const [productList, setProductList] = useState([])
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [totalOrders, setTotalOrders] = useState<number>(0)
-    const [limit, setLimit] = useState(10);
-    const [page, setPage] = useState(1);
-    const [from, setFrom] = useState(0);
-    const [searchParam, setSearchParam] = useState<string>("");
-    const [count, setCount] = useState<number | null>(null);
-    const [selectFilter, setSelectFilter] = useState<any>('all');
-
-
-
-
-    const sortTable = (keyName: string) => {
-        const params = {
-            direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
-            field: keyName
-        }
-        setSortingParam(params);
-        fetchListProducts(params, null)
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
     }
+  }, []);
 
-    const gotoNextPage = (index:number) => {
-        setPage(index);
-        fetchListProducts(null, index);
-    }
+  const [productList, setProductList] = useState([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [totalOrders, setTotalOrders] = useState<number>(0);
+  const [limit, setLimit] = useState(10);
+  const [page, setPage] = useState(1);
+  const [from, setFrom] = useState(0);
+  const [searchParam, setSearchParam] = useState<string>('');
+  const [count, setCount] = useState<number | null>(null);
+  const [selectFilter, setSelectFilter] = useState<any>('all');
 
-    const {data} = useQuery(GET_PRODUCTS, {
-        variables: {
-            sellerId: currentSeller?.userId
-        },
-      });
+  const sortTable = (keyName: string) => {
+    const params = {
+      direction:
+        sortingParam?.field === keyName
+          ? sortingParam?.direction === 'asc'
+            ? 'desc'
+            : 'asc'
+          : 'asc',
+      field: keyName,
+    };
+    setSortingParam(params);
+    fetchListProducts(params, null);
+  };
 
-    const currentSellerData = data
+  const gotoNextPage = (index: number) => {
+    setPage(index);
+    fetchListProducts(null, index);
+  };
 
-    const fetchListProducts = async (params:any, pageCount: any) => {
-        setIsLoading(true)
-        // let filter: any = { sellerId: { eq: currentSeller?.sellerId } };
+  console.log(currentSeller?.userId, "currentSeller?.userIdcurrentSeller?.userId")
+  const { data } = useQuery(GET_PRODUCTS, {
+    variables: {
+      sellerId: currentSeller?.userId,
+    },
+  });
 
-        // if (searchParam) {
-        //     filter = { name: { matchPhrasePrefix: `${searchParam}*` }, active: { eq: productListData?.data[productListData?.data?.length - 2].options }, sellerId: { eq: currentSeller?.sellerId } }
-        // }
-        // if (selectFilter) {
-        //     const status: any = productListData?.data.filter((data: any) => {
-        //         const returnData = data?.search_value === selectFilter && data
-        //         return returnData
-        //     })
-        //     if (searchParam) {
-        //         filter = { name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
-        //     }
-        //     if (searchParam !== 'all' && searchParam) {
-        //         filter = { active: { eq: status[0]?.value }, name: { matchPhrasePrefix: searchParam }, sellerId: { eq: currentSeller?.sellerId } }
-        //     }
-        //     if (searchParam !== 'all' && !searchParam) {
-        //         filter = { active: { eq: status[0]?.value }, sellerId: { eq: currentSeller?.sellerId } }
-        //     }
+  const currentSellerData = data;
 
-        // }
-        try {
-            if(data){
-                const updatedProductList = data?.getProductsBySellerId?.data.map((item: any) => {
-                    if (item?.createdAt) {
-                        return {
-                            ...item,
-                            createdAt: moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")
-                        };
-                    } else {
-                        return item;
-                    }
-                });
-                setIsLoading(false);
-                setProductList(updatedProductList);
+  const fetchListProducts = async (params: any, pageCount: any) => {
+    setIsLoading(true);
+    try {
+      if (data) {
+        if (searchParam === '') {
+          const updatedProductList = data?.getProductsBySellerId?.data.map(
+            (item: any) => {
+              if (item?.createdAt) {
+                return {
+                  ...item,
+                  createdAt: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm'),
+                };
+              } else {
+                return item;
+              }
             }
-            // const response = await API.graphql<any>({
-            //     query: searchProducts,
-            //     variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, sort: params ? params : sortingParam, }
-            // });
-            // response.data?.searchProducts?.items.forEach((item: any) => {
-            //     if (item?.createdAt) {
-            //         item.createdAt = (moment(item?.createdAt).local().format("D-MMM-YY, HH:mm")).toString();
-            //         item.tierPrice = item?.tierPrice && JSON.parse(item?.tierPrice || '')
-            //     }
-            // })
-            // setProductList(response?.data?.searchProducts?.items)
-            // setTotalOrders(response.data?.searchProducts?.total ?? 0)
-            // setPage(Math)
-            
-        } catch (error) {
-            console.log(error);
-            setIsLoading(false); 
-        }
-    }   
-    
-
-    useEffect(() => {
-        if (currentSeller) {
-            getData(null)
-        }
-    }, [currentSeller])
-
-    const getData = async (nextToken: string | null = null) => {
-        let count = 0;
-        do {
-            const result: any = await numberOfOrders(nextToken);
-            count += result?.count;
-            nextToken = result?.nextToken;
-        } while (nextToken);
-        setCount(count);
-    }
-    
-   
-    const numberOfOrders = async (token: string | null) => {
-        // const res = await API.graphql<any>({
-        //     query: searchProducts,
-        //     variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
-        // })
-        // return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
-    }
-
-    const prevPage = () => {
-        if (from - limit > 0) {
-            setFrom(from - limit)
+          );
+          setIsLoading(false);
+          setProductList(updatedProductList);
         } else {
-            setFrom(0)
+          const filtered = data?.getProductsBySellerId?.data.filter(
+            (product: any) => {
+             return  product.productName.toLowerCase().includes(searchParam.toLowerCase());
+            }
+          );
+          setIsLoading(false);
+          setProductList(filtered);
         }
+      }
+    } catch (error) {
+      console.log(error);
+      setIsLoading(false);
     }
+  };
+  // useEffect(() => {
+  //     if (currentSeller) {
+  //         getData(null)
+  //     }
+  // }, [currentSeller])
 
-    const nextPage = () => {
-        if (from + limit < totalOrders) {
-            setFrom(from + limit)
-        }
+  // const getData = async (nextToken: string | null = null) => {
+  //     let count = 0;
+  //     do {
+  //         const result: any = await numberOfOrders(nextToken);
+  //         count += result?.count;
+  //         nextToken = result?.nextToken;
+  //     } while (nextToken);
+  //     setCount(count);
+  // }
+
+  // const numberOfOrders = async (token: string | null) => {
+  //     const res = await API.graphql<any>({
+  //         query: searchProducts,
+  //         variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
+  //     })
+  //     return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
+  // }
+
+  const prevPage = () => {
+    if (from - limit > 0) {
+      setFrom(from - limit);
+    } else {
+      setFrom(0);
     }
+  };
 
-    useEffect(() => {
-        if (currentSellerData) {
-            const timer = setTimeout(()=>{
-                fetchListProducts(null, null)
-            },250)
-            return () => clearTimeout(timer)
-        }
-    }, [from, searchParam, selectFilter, currentSellerData])
+  const nextPage = () => {
+    if (from + limit < totalOrders) {
+      setFrom(from + limit);
+    }
+  };
 
-    
-    return (
-        <>
-            <AdminPageHeader name='Products' buttonName={'Create Product'} link="/app/product/create" />
-            <div className="row ">
-                <div className="col-xl-12 col-12 mb-5">
-                    <div className="card h-100 card-lg">
-                        <TableHeader dropdown={true} statusOptions={productListData?.data[productListData?.data?.length - 2].options || []} searchPlaceholder='Search By Product Name' onChange={(e: any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
+  useEffect(() => {
+    if (currentSellerData) {
+      const timer = setTimeout(() => {
+        fetchListProducts(null, null);
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [from, searchParam, selectFilter, currentSellerData]);
 
-                        {isLoading ?
-                            (
-                                <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-                                    <div className="spinner-border primary" role="status">
-                                    </div>
-                                </div>
-                            ) :
-                            (
-                                <div className="card-body p-0">
-                                    <div className="table-responsive">
-                                        <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                                            <thead className="bg-primary-subtle">
-                                                <tr>
-                                                    {productListData?.data[productListData?.data?.length - 1].tableColumn?.map((column:any) => (
-                                                        <th key={column?.name}>
-                                                            <span>
-                                                            {column?.name}
-                                                            </span>
-                                                            <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
-                                                                <i className="fa fa-fw fa-sort"></i>
-                                                            </span>
-                                                        </th>))}
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {
-                                                // currentSeller?.onboardedStatus === true ?
-                                                    productList.length !== 0 ? (
-                                                        productList.map((product: any) => {
-                                                            return (
-                                                                <tr key={product?.id} onClick={() => router.push(`/app/product/${product?.id}`)} className='cursor-pointer'>
-                                                                    <td><Link href={`/app/product/${product?.id}`}>
-                                                                        <img src={product?.image || 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'} alt={product?.name} style={{ width: '50px', height: "50px" }} className="img-fluid" /></Link>
-                                                                    </td>
-                                                                    <td><Link href={`/app/product/${product?.id}`} className="text-reset">{product?.productName ? product?.productName : 'n/a'}</Link></td>
-                                                                    <td>{product?.farmName ? product?.farmName : 'n/a'}</td>
-                                                                    <td>{product?.productCategoryName ? product?.productCategoryName : 'n/a'}</td>
-                                                                    <td>{product?.unitPrice ? product?.unitPrice : 'n/a'}</td>
-                                                                    <td>{product?.unitType ? product?.unitType : 'n/a'}</td>
-                                                                    <td>{product?.stock ? product?.stock : 'n/a'}</td>
-                                                                    <td>  {product?.active ? <span className='text-success'>Active</span> : <span className='text-danger'>In Active</span>}</td>
-                                                                    <td>{product?.createdAt ? product?.createdAt : 'n/a'}</td>  
-                                                                    <td><Link href={`/app/product/edit/${product?.id}`} className="btn bg-light text-dark"><i className="bi bi-pencil"></i></Link></td>
-                                                                </tr>
-                                                            );
-                                                        })
-                                                    ) : (
-                                                        <tr className='text-center py-3'>
-                                                            <td colSpan={9}>
-                                                                <h3 className='m-0 text-muted py-4'>
-                                                                    <i className="fa fa-warning me-2" />
-                                                                    No Products Available
-                                                                </h3>
-                                                            </td>
-                                                        </tr>
-                                                    ) 
-                                                    // :
-                                                    // <tr>
-                                                    //     <td colSpan={9}>
-                                                    //         <VerifySeller />
-                                                    //     </td>
-                                                    // </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>)
-                        }
-                        <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-                            {count !== 0 && !isLoading && <>
-                                <span>Showing {((page-1) *limit) + 1} to {(page === (Math.ceil(totalOrders / limit)) ? count : page*limit)} of {count} entries</span>
-                                { totalOrders > limit && <nav aria-label="Page navigation example">
-                                <ul className="pagination">
-                                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
-                                {Array(Math.ceil(totalOrders / limit))?.fill(0).map((item: any, i:number) => {
-                                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
-                              })}
-                                <li onClick={() => page !== Math.ceil(totalOrders / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalOrders / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
-                                </ul> 
-                                </nav> }
-                            </>
-                            }
-                        </div>
-                    </div>
+  console.log(productList, "product list data")
+
+  return (
+    <>
+      <AdminPageHeader
+        name="Products"
+        buttonName={'Create Product'}
+        link="/app/product/create"
+      />
+      <div className="row ">
+        <div className="col-xl-12 col-12 mb-5">
+          <div className="card h-100 card-lg">
+            <TableHeader
+              dropdown={true}
+              statusOptions={
+                productListData?.data[productListData?.data?.length - 2]
+                  .options || []
+              }
+              searchPlaceholder="Search By Product Name"
+              onChange={(e: any) => {
+                setSearchParam(e.target.value);
+              }}
+              handleChange={(e: any) => setSelectFilter(e.target.value)}
+            />
+
+            {isLoading ? (
+              <div
+                className="d-flex justify-content-center align-items-lg-center"
+                style={{ height: '30rem' }}
+              >
+                <div className="spinner-border primary" role="status"></div>
+              </div>
+            ) : (
+              <div className="card-body p-0">
+                <div className="table-responsive">
+                  <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                    <thead className="bg-primary-subtle">
+                      <tr>
+                        {productListData?.data[
+                          productListData?.data?.length - 1
+                        ].tableColumn?.map((column: any) => (
+                          <th key={column?.name}>
+                            <span>{column?.name}</span>
+                            <span
+                              className={`${
+                                !column?.status && 'd-none'
+                              } cursor-pointer`}
+                              style={{ marginLeft: '5px' }}
+                              onClick={() => sortTable(column?.key)}
+                            >
+                              <i className="fa fa-fw fa-sort"></i>
+                            </span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {
+                        // currentSeller?.onboardedStatus === true ?
+                        productList.length !== 0 ? (
+                          productList.map((product: any) => {
+                            return (
+                              <tr
+                                key={product?.id}
+                                onClick={() =>
+                                  router.push(`/app/product/${product?.id}`)
+                                }
+                                className="cursor-pointer"
+                              >
+                                <td>
+                                  <Link href={`/app/product/${product?.id}`}>
+                                    <img
+                                      src={
+                                        product?.image ||
+                                        'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+                                      }
+                                      alt={product?.name}
+                                      style={{ width: '50px', height: '50px' }}
+                                      className="img-fluid"
+                                    />
+                                  </Link>
+                                </td>
+                                <td>
+                                  <Link
+                                    href={`/app/product/${product?.id}`}
+                                    className="text-reset"
+                                  >
+                                    {product?.productName
+                                      ? product?.productName
+                                      : 'n/a'}
+                                  </Link>
+                                </td>
+                                <td>
+                                  {product?.farmName
+                                    ? product?.farmName
+                                    : 'n/a'}
+                                </td>
+                                <td>
+                                  {product?.productCategoryName
+                                    ? product?.productCategoryName
+                                    : 'n/a'}
+                                </td>
+                                <td>
+                                  {product?.unitPrice
+                                    ? product?.unitPrice
+                                    : 'n/a'}
+                                </td>
+                                <td>
+                                  {product?.unitType
+                                    ? product?.unitType
+                                    : 'n/a'}
+                                </td>
+                                <td>
+                                  {product?.stock ? product?.stock : 'n/a'}
+                                </td>
+                                <td>
+                                  {' '}
+                                  {product?.active ? (
+                                    <span className="text-success">Active</span>
+                                  ) : (
+                                    <span className="text-danger">
+                                      In Active
+                                    </span>
+                                  )}
+                                </td>
+                                <td>
+                                  {product?.createdAt
+                                    ? product?.createdAt
+                                    : 'n/a'}
+                                </td>
+                                <td>
+                                  <Link
+                                    href={`/app/product/edit/${product?.id}`}
+                                    className="btn bg-light text-dark"
+                                  >
+                                    <i className="bi bi-pencil"></i>
+                                  </Link>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr className="text-center py-3">
+                            <td colSpan={9}>
+                              <h3 className="m-0 text-muted py-4">
+                                <i className="fa fa-warning me-2" />
+                                No Products Available
+                              </h3>
+                            </td>
+                          </tr>
+                        )
+                        // :
+                        // <tr>
+                        //     <td colSpan={9}>
+                        //         <VerifySeller />
+                        //     </td>
+                        // </tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
+              </div>
+            )}
+            <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+              {count !== 0 && !isLoading && (
+                <>
+                  <span>
+                    Showing {(page - 1) * limit + 1} to{' '}
+                    {page === Math.ceil(totalOrders / limit)
+                      ? count
+                      : page * limit}{' '}
+                    of {count} entries
+                  </span>
+                  {totalOrders > limit && (
+                    <nav aria-label="Page navigation example">
+                      <ul className="pagination">
+                        <li
+                          onClick={() => page !== 1 && gotoNextPage(page - 1)}
+                          className={`page-item ${
+                            page === 1 && 'disabled'
+                          } cursor-pointer`}
+                        >
+                          <a className="page-link">Prev</a>
+                        </li>
+                        {Array(Math.ceil(totalOrders / limit))
+                          ?.fill(0)
+                          .map((item: any, i: number) => {
+                            return (
+                              <li
+                                onClick={() => gotoNextPage(i + 1)}
+                                key={i}
+                                className={`page-item ${
+                                  page === i + 1 && 'active'
+                                } cursor-pointer`}
+                              >
+                                <a className="page-link">{i + 1}</a>
+                              </li>
+                            );
+                          })}
+                        <li
+                          onClick={() =>
+                            page !== Math.ceil(totalOrders / limit) &&
+                            gotoNextPage(page + 1)
+                          }
+                          className={`page-item ${
+                            page >= Math.ceil(totalOrders / limit) && 'disabled'
+                          } cursor-pointer`}
+                        >
+                          <a className="page-link">Next</a>
+                        </li>
+                      </ul>
+                    </nav>
+                  )}
+                </>
+              )}
             </div>
-        </>
-    )
-}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
 
-export default ProductList
+export default ProductList;
