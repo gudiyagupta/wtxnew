@@ -11,6 +11,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../assets/datepicker.png';
 import dropdown from '../../../../assets/dropdown.png';
 import raiseRfqValidation from '../../../../validations/raiseRfqValidation';
+import Editor from "../../../../components/text-editor/index";
 
 const RaiseRFQ = (props: any) => {
   const router = useRouter();
@@ -331,18 +332,18 @@ const RaiseRFQ = (props: any) => {
                               {index !== 0 && (
                                 <button
                                   type="button"
-                                  className="btn-reject mb-5"
+                                  className="btn-reject mb-5 w-100"
                                   onClick={() => remove(index)}
                                   style={{ height: '40px' }}
                                 >
-                                  Remove
+                                  Remove Address
                                 </button>
                               )}
                             </div>
                           ))}
                           <button
                             type="button"
-                            className="btn-filled mb-5"
+                            className="btn-contained mb-5 w-100"
                             onClick={() =>
                               push({
                                 address_line1: '',
@@ -354,7 +355,7 @@ const RaiseRFQ = (props: any) => {
                               })
                             }
                           >
-                            Add More
+                            Add more delivery address
                           </button>
                         </div>
                       )}
@@ -493,16 +494,7 @@ const RaiseRFQ = (props: any) => {
                   Additional notes
                 </label>
                 {/* <span className="form-label-required">*</span> */}
-                <textarea
-                  name="details"
-                  className="form-control"
-                  id="textarea-input"
-                  rows={10}
-                  required
-                  placeholder="Enter Description"
-                  value={values.details}
-                  onChange={handleChange}
-                />
+                <Editor />
               </div>
               <div className="container m-0 p-0">
                 <div className="row">
