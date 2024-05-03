@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
-import dropdown from '../../../assets/dropdown.png'
+import dropdown from '../../../assets/dropdown.png';
 import datepickerImage from '../../../assets/datepicker.png';
 
 // Static imports
@@ -25,7 +25,7 @@ const AddNewVehicle = (props: any) => {
     setFieldValue: any,
     type: any
   ) => {
-    if (e.target.files && e.target.files[0]  && e.target.files.length > 0) {
+    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       let toastId;
       try {
         toastId = toast.loading('Uploading...');
@@ -252,24 +252,26 @@ const AddNewVehicle = (props: any) => {
                         <span className="form-label-required">*</span>
                       </label>
                       <div>
-                        <label className='w-100'>
-
-                       
-                        <DatePicker
-                          showIcon
-                          maxDate={moment().toDate()}
-                          name="reg_date"
-                          icon={
-                            <img src={datepickerImage.src} alt='datepicker' className='cursor-pointer'/>
-                          }
-                          value={
-                            values.reg_date
-                              ? moment(values.reg_date).format('l')
-                              : ''
-                          }
-                          onChange={(e: any) => setFieldValue('reg_date', e)}
-                        />
-                         </label>
+                        <label className="w-100">
+                          <DatePicker
+                            showIcon
+                            maxDate={moment().toDate()}
+                            name="reg_date"
+                            icon={
+                              <img
+                                src={datepickerImage.src}
+                                alt="datepicker"
+                                className="cursor-pointer"
+                              />
+                            }
+                            value={
+                              values.reg_date
+                                ? moment(values.reg_date).format('l')
+                                : ''
+                            }
+                            onChange={(e: any) => setFieldValue('reg_date', e)}
+                          />
+                        </label>
                       </div>
                       {errors.reg_date &&
                         touched.reg_date &&

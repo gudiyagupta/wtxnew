@@ -2,8 +2,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import SendQuote from '../../../components/modal/send-open-quote';
-
 const OpenRFQ = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false)

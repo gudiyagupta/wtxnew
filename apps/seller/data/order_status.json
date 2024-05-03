@@ -98,8 +98,8 @@
           "status": true
         },
         { 
-          "name": "Active",
-          "key": "Active",
+          "name": "Action",
+          "key": "Action",
           "status": false
         }
       ]

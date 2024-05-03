@@ -73,7 +73,7 @@ const RfqFilterAccepted = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div className="position-absolute close_icon">
+            <div className="position-absolute close_icon" style={{left: "93%"}}>
               <img
                 src={CloseIcon.src}
                 alt="close"
