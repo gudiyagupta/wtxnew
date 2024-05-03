@@ -178,7 +178,7 @@ const RaisedRFQ = () => {
           type: 'outlined',
           name: 'Raise Again',
           handler: () => {
-            //
+            router.push('/app/rfq/raise-again');
           },
         },
         {

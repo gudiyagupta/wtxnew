@@ -23,7 +23,7 @@ const RequestForQuotation = (props: any) => {
     quantity: 1,
     details: '',
     date: '',
-    specification: ''
+    specification: '',
   };
 
   const { data } = useQuery(GET_PRODUCTS, {
@@ -191,8 +191,13 @@ const RequestForQuotation = (props: any) => {
                           <label className="w-100">
                             <DatePicker
                               showIcon
+                              required
+                              showTimeSelect
+                              timeFormat="HH:mm:ss"
+                              timeIntervals={15}
                               // minDate=}
                               name="reg_date"
+                              dateFormat="dd/MM/YYYY HH:mm:ss"
                               icon={
                                 <img
                                   src={datepickerImage.src}
@@ -200,13 +205,11 @@ const RequestForQuotation = (props: any) => {
                                   className="cursor-pointer"
                                 />
                               }
-                              value={
-                                values.date
-                                  ? moment(values.date).format('l')
-                                  : values.date
-                              }
-                              onChange={(e) => {
-                                setFieldValue('date', e);
+                              selected={
+                                values.date ? new Date(values.date) : null
+                              } // Set selected prop to value in Formik's state
+                              onChange={(date) => {
+                                setFieldValue('date', date); // Update Formik's state with selected date
                               }}
                             />
                           </label>
