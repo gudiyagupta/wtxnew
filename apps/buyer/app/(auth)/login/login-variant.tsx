@@ -132,7 +132,7 @@ export default function RegisterControl() {
         setLoading(false);
       }
       else{
-        if(data?.buyerSignin?.message === "User is not confirmed."){
+        if(data?.buyerSignin?.message === "User is not confirmed"){
           showOtpModal(values)
         }
         else{

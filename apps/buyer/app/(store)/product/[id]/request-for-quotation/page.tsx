@@ -23,7 +23,7 @@ const RequestForQuotation = (props: any) => {
     quantity: 1,
     details: '',
     date: '',
-    specification: ''
+    specification: '',
   };
 
   const { data } = useQuery(GET_PRODUCTS, {
@@ -113,15 +113,15 @@ const RequestForQuotation = (props: any) => {
                       {product?.name || 'Fresh Red Onion'}
                     </h6>
                     <p className="rfq-title5">
-                      Sourcing Quantity: <b>2 tons</b>
+                      MOQ: <b>10 Metric Tons</b>
                     </p>
                   </div>
                 </div>
                 <div className="counter-container mt-5">
                   <div className="container w-100 ps-10">
                     <div className="row w-100">
-                      <div className="col-md-4 p-0 m-0">
-                        <input
+                      <div className="col-md-5 p-0 m-0">
+                        {/* <input
                           type="text"
                           id="quantity"
                           name="specification"
@@ -130,9 +130,9 @@ const RequestForQuotation = (props: any) => {
                           placeholder="No Specification"
                           value={values.specification}
                           onChange={handleChange}
-                        />
+                        /> */}
                       </div>
-                      <div className="col-md-8 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
+                      <div className="col-md-7 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
                         <h6 className="d-flex me-5 rfq-title3">
                           USD 350.00{' '}
                           <p className="rfq-title1 m-0">/ Metric Ton</p>
@@ -165,7 +165,7 @@ const RequestForQuotation = (props: any) => {
                     <div className="col-12 col-sm-5 m-0 p-0">
                       <div className="mb-3">
                         <label className="form-small-label" htmlFor="textInput">
-                          Expected Ready for Pickup (Days)
+                          Expected Ready for Pickup: (Days)
                         </label>
                         <input
                           type="number"
@@ -191,8 +191,13 @@ const RequestForQuotation = (props: any) => {
                           <label className="w-100">
                             <DatePicker
                               showIcon
+                              required
+                              showTimeSelect
+                              timeFormat="HH:mm:ss"
+                              timeIntervals={15}
                               // minDate=}
                               name="reg_date"
+                              dateFormat="dd/MM/YYYY HH:mm:ss"
                               icon={
                                 <img
                                   src={datepickerImage.src}
@@ -200,13 +205,11 @@ const RequestForQuotation = (props: any) => {
                                   className="cursor-pointer"
                                 />
                               }
-                              value={
-                                values.date
-                                  ? moment(values.date).format('l')
-                                  : values.date
-                              }
-                              onChange={(e) => {
-                                setFieldValue('date', e);
+                              selected={
+                                values.date ? new Date(values.date) : null
+                              } // Set selected prop to value in Formik's state
+                              onChange={(date) => {
+                                setFieldValue('date', date); // Update Formik's state with selected date
                               }}
                             />
                           </label>

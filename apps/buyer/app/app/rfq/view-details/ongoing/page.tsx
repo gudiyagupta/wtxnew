@@ -13,7 +13,7 @@ const ViewRaisedDetails = (props: any) => {
   const router = useRouter();
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between detail-top-box2 ms-2">
+      <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
@@ -25,7 +25,7 @@ const ViewRaisedDetails = (props: any) => {
           ></i>
           <h5 className="back-button m-0">Details</h5>
         </div>
-        <div className="d-flex">
+        <div className="d-flex mt-5 mt-sm-0">
           <button className="btn-relative me-2 bg-accept">Accept</button>
           <button className="btn-relative me-2 bg-reject">Reject</button>
           <button className="btn-relative me-2">Change Request</button>
@@ -75,16 +75,6 @@ const ViewRaisedDetails = (props: any) => {
                     </div>
                     <div className="col-8">
                       <p className="tit-7">Plant Seed</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
-                    <div className="col-4">
-                      <p className="tit-8">Sub-Category</p>
-                    </div>
-                    <div className="col-8">
-                      <p className="tit-7">Fruits</p>
                     </div>
                   </div>
                 </div>
@@ -423,7 +413,7 @@ const ViewRaisedDetails = (props: any) => {
                       </div>
                       <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
                         <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
+                          <span className="form-label-custom ms-2">
                             Weight(Per Box)
                           </span>
                           {/* <span className="form-label-required">*</span> */}
@@ -460,7 +450,7 @@ const ViewRaisedDetails = (props: any) => {
                       </div>
                       <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                         <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom"># of Boxes</span>
+                          <span className="form-label-custom ms-2"># of Boxes</span>
                           {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input

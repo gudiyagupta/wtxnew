@@ -51,7 +51,7 @@ const ProductCard3 = (props: any) => {
           </p>
           <div>
             <small className="mb-0">
-              Min Order:{' '}
+              Min. Order:{' '}
               {props?.items?.quantity ? props?.items?.quantity : '50,000'}{' '}
               pieces
             </small>

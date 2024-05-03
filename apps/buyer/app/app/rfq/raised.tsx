@@ -36,22 +36,24 @@ const RaisedRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/invited');
           },
         },
       ],
-      labels:[{
-        name: "Open RFQ",
-        type: "basic"
-      },
-      {
-        name: "Seller",
-        type: "basic"
-      },
-      {
-        name: "Active",
-        type: "success"
-      }]
+      labels: [
+        {
+          name: 'Open RFQ',
+          type: 'basic',
+        },
+        {
+          name: 'Seller',
+          type: 'basic',
+        },
+        {
+          name: 'Active',
+          type: 'success',
+        },
+      ],
     },
     {
       title: 'RFQ ID:',
@@ -86,18 +88,20 @@ const RaisedRFQ = () => {
           index: 1,
         },
       ],
-      labels:[{
-        name: "Invited RFQ",
-        type: "basic"
-      },
-      {
-        name: "Seller",
-        type: "basic"
-      },
-      {
-        name: "Active",
-        type: "success"
-      }],
+      labels: [
+        {
+          name: 'Invited RFQ',
+          type: 'basic',
+        },
+        {
+          name: 'Seller',
+          type: 'basic',
+        },
+        {
+          name: 'Active',
+          type: 'success',
+        },
+      ],
       actions: [
         {
           type: 'outlined',
@@ -117,7 +121,7 @@ const RaisedRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/invited');
+            router.push('/app/rfq/view-details/raised');
           },
         },
       ],
@@ -155,31 +159,33 @@ const RaisedRFQ = () => {
           index: 1,
         },
       ],
-      labels:[{
-        name: "Invited RFQ",
-        type: "basic"
-      },
-      {
-        name: "Seller",
-        type: "basic"
-      },
-      {
-        name: "Expired",
-        type: "error"
-      }],
+      labels: [
+        {
+          name: 'Invited RFQ',
+          type: 'basic',
+        },
+        {
+          name: 'Seller',
+          type: 'basic',
+        },
+        {
+          name: 'Expired',
+          type: 'error',
+        },
+      ],
       actions: [
         {
           type: 'outlined',
           name: 'Raise Again',
           handler: () => {
-            //
+            router.push('/app/rfq/raise-again');
           },
         },
         {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/invited');
+            router.push('/app/rfq/view-details/raised');
           },
         },
       ],

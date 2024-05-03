@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import OrderTrackingData from '../../../data/payments.json';
-import { TableHeader } from '@wtx/shared/ui';
+import { TableHeader } from '../../../components/table-header/TableHeader';
 import { AdminPageHeader } from '@wtx/shared/ui';
 import ViewOrder from '../../../components/modal/details-modal';
 import Tick from '../../../assets/tick.png';

@@ -1,10 +1,12 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card-1';
+import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 
 const CancelledRFQ = () => {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const data = [
     {
       title: 'PO ID:',
@@ -39,7 +41,7 @@ const CancelledRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/ongoing');
+            setOpen(true)
           },
         },
       ],
@@ -91,7 +93,7 @@ const CancelledRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/ongoing');
+            setOpen(true)
           },
         },
       ],
@@ -143,7 +145,7 @@ const CancelledRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/ongoing');
+            setOpen(true)
           },
         },
       ],
@@ -195,7 +197,7 @@ const CancelledRFQ = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/ongoing');
+            setOpen(true)
           },
         },
       ],
@@ -227,6 +229,7 @@ const CancelledRFQ = () => {
           />
         ))}
       </div>
+      {open && <ViewDetailsModal onClose={() => setOpen(false)} />}
     </div>
   );
 };

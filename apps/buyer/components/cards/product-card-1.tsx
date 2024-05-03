@@ -9,28 +9,23 @@ export const ProductCard1 = (props: any) => {
       } col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
     >
       <a
-        href={`/product/${item?.id}`}
+        href={`${item?.id ? `/product/${item?.id}` : '#'}`}
         className="text-decoration-none text-inherit"
       >
         <div className="card card-product card-1">
           <div className="card-body text-center py-3 text-center bg-transparent">
             <img
-              src={item?.image || '/data/NoImage.png'}
+              src={item?.image || 'https://img.freepik.com/premium-photo/shopping-bag-full-fresh-fruits-vegetables-with-assorted-ingredients_8087-2232.jpg'}
               alt="Grocery Ecommerce Template"
               className="mb-3 img-fluid card-1-image"
             />
             <div className="d-flex flex-column align-items-start">
-              {category && (
-                <p className="mb-2" style={{ fontSize: '11px' }}>
-                  Sample Available
-                </p>
-              )}
-              {(category || subCategory) && (
+              {/* {(category || subCategory) && (
                 <p className="w-100 multiline-truncate font-size-14 fw-bold text-left">
                   Fresh Chinese garlic wholesale export prefential price and
                   fresh branded exports
                 </p>
-              )}
+              )} */}
               <p className="text-truncate card-1-label1 w-100 text-left">
                 {item?.name || 'Product Name'}
               </p>
@@ -40,7 +35,7 @@ export const ProductCard1 = (props: any) => {
                   : 'Price: $200.00'}
               </p>
               <p className="mb-0 font-size-14">
-                Min Order : {item?.minQuantity || 'N/A'}{' '}
+                Min. Order : {item?.minQuantity || 'N/A'}{' '}
               </p>
               {category && (
                 <p className="mb-0 font-size-14">

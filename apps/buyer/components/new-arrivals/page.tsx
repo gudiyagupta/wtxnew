@@ -27,14 +27,18 @@ export default function NewArrivalProducts(props: any) {
               <h2 className="p-0 mb-5">New Arrivals</h2>
               <a className="text-primary" href="/new-arrivals">
                 <u>View more</u>
+                <img
+                  src="/data/next.png"
+                  alt="Grocery Ecommerce Template"
+                  className="arrowRight1"
+                />
               </a>
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
               {!props?.limit && <h3 className="mb-4">New Arrivals</h3>}
               <div className="row">
                 {listTopRankings?.searchProducts?.items
-                  // ?.slice(0, !props?.limit ? 18 : props?.limit)
-                  ?.slice(10,15)
+                  ?.slice(0, !props?.limit ? 18 : props?.limit)
                   .map((item: any, index: any) => {
                     return <ProductCard1 limit={5} key={item.id} item={item} />;
                   })}

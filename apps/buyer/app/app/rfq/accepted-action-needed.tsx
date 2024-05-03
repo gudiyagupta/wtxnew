@@ -39,7 +39,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/raise-rfq');
           },
         },
         {
@@ -53,7 +53,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],
@@ -105,7 +105,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/raise-rfq');
           },
         },
         {
@@ -119,7 +119,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],
@@ -171,7 +171,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/raise-rfq');
           },
         },
         {
@@ -185,7 +185,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],
@@ -237,7 +237,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'Raise RFQ',
           handler: () => {
-            //
+            router.push('/app/rfq/view-details/raise-rfq');
           },
         },
         {
@@ -251,7 +251,7 @@ const AcceptedActionNeeded = () => {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            // router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/accepted');
           },
         },
       ],

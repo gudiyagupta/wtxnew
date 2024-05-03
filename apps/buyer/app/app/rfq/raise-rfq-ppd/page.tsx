@@ -1,0 +1,642 @@
+'use client';
+import dynamic from "next/dynamic";
+import { Formik, FieldArray } from 'formik';
+import { useRouter } from 'next/navigation';
+import React from 'react';
+import { toast } from 'react-hot-toast';
+import DatePicker from 'react-datepicker';
+
+// Static imports
+import 'react-datepicker/dist/react-datepicker.css';
+import datepickerImage from '../../../../assets/datepicker.png';
+import dropdown from '../../../../assets/dropdown.png';
+import raiseRfqValidation from '../../../../validations/raiseRfqValidation';
+// import Editor from "../../../../components/text-editor/index";
+
+const DynamicBundledEditor = dynamic(() => import("../../../../components/text-editor/index"), {
+  ssr: false,
+});
+
+const RaiseRFQ = (props: any) => {
+  const router = useRouter();
+  return (
+    <div className="table-tabs rounded rf-det-container position-relative">
+      <div className="d-flex justify-content-between detail-top-box2 ms-2">
+        <div
+          className="d-flex align-items-center cursor-pointer back-arrow-container"
+          onClick={() => router.back()}
+        >
+          <i
+            className="fa fa-angle-left back-arrow"
+            style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
+            aria-hidden="true"
+          ></i>
+          <h5 className="back-button m-0">PPD Request for Quotation</h5>
+        </div>
+      </div>
+      <Formik
+        initialValues={{
+          product_name: 'New Product',
+          overall_invoice_amount: '100',
+          pickup_address: {
+            address_line1: '2 Street',
+            address_line2: 'USA',
+            country: 'Gult',
+            state: 'California',
+            city: 'New Line',
+            zipcode: '778903',
+          },
+          delivery_address: [
+            {
+              address_line1: '',
+              address_line2: '',
+              country: '',
+              state: '',
+              city: '',
+              zipcode: '',
+            },
+          ],
+          package_dimension: [
+            {
+              length: '12',
+              width: '22',
+              height: '55',
+              unit: 'CM',
+              weight: '12',
+              weight_unit: 'KG',
+              no_of_box: '2',
+            },
+            {
+              length: '12',
+              width: '22',
+              height: '55',
+              unit: 'CM',
+              weight: '12',
+              weight_unit: 'KG',
+              no_of_box: '2',
+            },
+            {
+              length: '12',
+              width: '22',
+              height: '55',
+              unit: 'CM',
+              weight: '12',
+              weight_unit: 'KG',
+              no_of_box: '2',
+            },
+          ],
+          details: ``,
+          expected_price: '',
+          expected_delivery_time: '',
+          rfq_expiry_date: '',
+          further_negotiable: 'Yes',
+        }}
+        enableReinitialize
+        onSubmit={(values) => {
+          console.log('values', values);
+          toast.success('RFQ raised successfully!');
+          router.push('/app/rfq');
+        }}
+        validationSchema={raiseRfqValidation}
+      >
+        {({
+          values,
+          errors,
+          touched,
+          handleChange,
+          handleSubmit,
+          setFieldValue,
+          /* and other goodies */
+        }) => (
+          <>
+            <form onSubmit={handleSubmit} className="p-2">
+              <div className="container m-0 p-0">
+                <div className="row">
+                  <div className="col-12 col-lg-8 col-xl-5">
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">Product Name</span>
+                        {/* <span className="form-label-required">*</span> */}
+                      </label>
+                      <input
+                        type="text"
+                        id="product_name"
+                        disabled
+                        className="form-control custom-input"
+                        name="product_name"
+                        onChange={handleChange}
+                        value={values.product_name}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">
+                          Overall Estimated Invoice amount ($)
+                        </span>
+                        {/* <span className="form-label-required">*</span> */}
+                      </label>
+                      <input
+                        type="text"
+                        id="overall_invoice_amount"
+                        disabled
+                        className="form-control custom-input"
+                        name="overall_invoice_amount"
+                        onChange={handleChange}
+                        value={values.overall_invoice_amount}
+                        required
+                      />
+                    </div>
+                    <label
+                      htmlFor="textarea-input"
+                      className="form-big-label mb-3"
+                    >
+                      Pick Up Address
+                    </label>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="pickup_address.address_line1"
+                        onChange={handleChange}
+                        value={values.pickup_address.address_line1}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="pickup_address.address_line2"
+                        onChange={handleChange}
+                        value={values.pickup_address.address_line2}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="pickup_address.country"
+                        onChange={handleChange}
+                        value={values.pickup_address.country}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="pickup_address.state"
+                        onChange={handleChange}
+                        value={values.pickup_address.state}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="pickup_address.city"
+                        onChange={handleChange}
+                        value={values.pickup_address.city}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        id="name"
+                        disabled
+                        className="form-control custom-input"
+                        name="pickup_address.zipcode"
+                        onChange={handleChange}
+                        value={values.pickup_address.zipcode}
+                        required
+                      />
+                    </div>
+                    <FieldArray name="delivery_address">
+                      {({ push, remove }) => (
+                        <div>
+                          {values.delivery_address.map((address, index) => (
+                            <div key={index}>
+                              <label
+                                htmlFor="textarea-input"
+                                className="form-big-label mb-3"
+                              >
+                                Delivery Address {index + 1}
+                              </label>
+                              <div className="mb-3">
+                                <input
+                                  type="text"
+                                  id="name"
+                                  placeholder="Address Line 1"
+                                  className="form-control custom-input"
+                                  name={`delivery_address.${index}.address_line1`}
+                                  onChange={handleChange}
+                                  value={
+                                    values.delivery_address[index].address_line1
+                                  }
+                                  required
+                                />
+                              </div>
+                              <div className="mb-3">
+                                <input
+                                  type="text"
+                                  id="name"
+                                  placeholder="Address Line 2"
+                                  className="form-control custom-input"
+                                  name={`delivery_address.${index}.address_line2`}
+                                  onChange={handleChange}
+                                  value={
+                                    values.delivery_address[index].address_line2
+                                  }
+                                  required
+                                />
+                              </div>
+                              <div className="mb-3 custom-select-dropdown">
+                                <select
+                                  placeholder="Country"
+                                  className="form-control custom-input"
+                                  name={`delivery_address.${index}.country`}
+                                  onChange={handleChange}
+                                  value={values.delivery_address[index].country}
+                                  required
+                                >
+                                  <option value="">Select</option>
+                                  <option value="C1">Country 1</option>
+                                  <option value="C2">Country 2</option>
+                                </select>
+                                <img
+                                  src={dropdown.src}
+                                  className="dropdown-icon"
+                                  alt="dropdown"
+                                />
+                              </div>
+                              <div className="mb-3 custom-select-dropdown">
+                                <select
+                                  placeholder="State"
+                                  className="form-control custom-input"
+                                  name={`delivery_address.${index}.state`}
+                                  onChange={handleChange}
+                                  value={values.delivery_address[index].state}
+                                  required
+                                >
+                                  <option value="">Select</option>
+                                  <option value="S1">State 1</option>
+                                  <option value="S2">State 2</option>
+                                </select>
+                                <img
+                                  src={dropdown.src}
+                                  className="dropdown-icon"
+                                  alt="dropdown"
+                                />
+                              </div>
+                              <div className="mb-3 custom-select-dropdown">
+                                <select
+                                  placeholder="City"
+                                  className="form-control custom-input"
+                                  name={`delivery_address.${index}.city`}
+                                  onChange={handleChange}
+                                  value={values.delivery_address[index].city}
+                                  required
+                                >
+                                  <option value="">Select</option>
+                                  <option value="N1">City 1</option>
+                                  <option value="N2">City 2</option>
+                                </select>
+                                <img
+                                  src={dropdown.src}
+                                  className="dropdown-icon"
+                                  alt="dropdown"
+                                />
+                              </div>
+                              <div className="mb-3">
+                                <input
+                                  type="text"
+                                  id="name"
+                                  placeholder="Pincode"
+                                  className="form-control custom-input"
+                                  name={`delivery_address.${index}.zipcode`}
+                                  onChange={handleChange}
+                                  value={values.delivery_address[index].zipcode}
+                                  required
+                                />
+                              </div>
+                              {index !== 0 && (
+                                <button
+                                  type="button"
+                                  className="btn-reject mb-5 w-100"
+                                  onClick={() => remove(index)}
+                                  style={{ height: '40px' }}
+                                >
+                                  Remove Address
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            className="btn-contained mb-5 w-100"
+                            onClick={() =>
+                              push({
+                                address_line1: '',
+                                address_line2: '',
+                                country: '',
+                                state: '',
+                                city: '',
+                                zipcode: '',
+                              })
+                            }
+                          >
+                            Add more delivery address
+                          </button>
+                        </div>
+                      )}
+                    </FieldArray>
+                  </div>
+                </div>
+              </div>
+              <div className="mb-3">
+                <label htmlFor="textarea-input" className="form-big-label mb-3">
+                  Package Dimension/Weight
+                </label>
+                {values?.package_dimension.map((item: any) => (
+                  <div key={item} className="container p-0 m-0 mt-2">
+                    <div className="row p-0 m-0">
+                      <div className="col-12 col-sm-6 m-0 p-0">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Dimension (L x W x H Per Box)
+                          </span>
+                          {/* <span className="form-label-required">*</span> */}
+                        </label>
+                        <div className="d-flex align-items-center">
+                          <span className="form-label-custom me-2">L</span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 me-2"
+                            name="length"
+                            onChange={handleChange}
+                            value={item.length}
+                            required
+                          />
+                          <span className="form-label-custom me-2">W</span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 me-2"
+                            name="width"
+                            onChange={handleChange}
+                            value={item.width}
+                            required
+                          />
+                          <span className="form-label-custom me-2">H</span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 me-2"
+                            name="height"
+                            onChange={handleChange}
+                            value={item.height}
+                            required
+                          />
+                          <div className="custom-select-dropdown w-50">
+                            <select
+                              className="form-control"
+                              name="unit"
+                              onChange={handleChange}
+                              value={item.unit}
+                              required
+                              disabled
+                            >
+                              <option value="KG">KG</option>
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom ms-2">
+                            Weight(Per Box)
+                          </span>
+                          {/* <span className="form-label-required">*</span> */}
+                        </label>
+                        <div className="d-flex align-items-center">
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 ms-2 me-2"
+                            name="weight"
+                            onChange={handleChange}
+                            value={item.weight}
+                            required
+                          />
+                          <div className="custom-select-dropdown w-50">
+                            <select
+                              className="form-control"
+                              name="weight_unit"
+                              onChange={handleChange}
+                              value={item.weight_unit}
+                              required
+                              disabled
+                            >
+                              <option value="CM">CM</option>
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom ms-2">
+                            # of Boxes
+                          </span>
+                          {/* <span className="form-label-required">*</span> */}
+                        </label>
+                        <input
+                          type="text"
+                          id="quantity"
+                          disabled
+                          className="form-control custom-input w-50 ms-2"
+                          name="no_of_box"
+                          onChange={handleChange}
+                          value={item.no_of_box}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mb-3 mt-3">
+                <label htmlFor="textarea-input" className="form-label-custom">
+                  Additional notes
+                </label>
+                {/* <span className="form-label-required">*</span> */}
+                <DynamicBundledEditor />
+              </div>
+              <div className="container m-0 p-0">
+                <div className="row">
+                  <div className="col-12 col-lg-8 col-xl-5">
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">
+                          Expected Price ($)
+                        </span>
+                        {/* <span className="form-label-required">*</span> */}
+                      </label>
+                      <input
+                        type="text"
+                        id="expected_price"
+                        className="form-control custom-input"
+                        name="expected_price"
+                        onChange={handleChange}
+                        value={values.expected_price}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">
+                          Expected Delivery Time (Days)
+                        </span>
+                        {/* <span className="form-label-required">*</span> */}
+                      </label>
+                      <input
+                        type="text"
+                        id="expected_delivery_time"
+                        className="form-control custom-input"
+                        name="expected_delivery_time"
+                        onChange={handleChange}
+                        value={values.expected_delivery_time}
+                        required
+                      />
+                    </div>
+                    <div className="mb-3 add-vehicle">
+                      <label className="form-label" htmlFor="email">
+                        <span className="form-label-custom">
+                          RFQ Expiry Date
+                        </span>
+                      </label>
+                      <div className="w-100">
+                        <label className="w-100">
+                          <DatePicker
+                            showIcon
+                            required
+                            showTimeSelect
+                            timeFormat="HH:mm:ss"
+                            timeIntervals={15}
+                            // minDate=}
+                            name="reg_date"
+                            dateFormat="dd/MM/YYYY HH:mm:ss"
+                            icon={
+                              <img
+                                src={datepickerImage.src}
+                                alt="datepicker"
+                                className="cursor-pointer"
+                              />
+                            }
+                            selected={
+                              values.rfq_expiry_date
+                                ? new Date(values.rfq_expiry_date)
+                                : null
+                            } // Set selected prop to value in Formik's state
+                            onChange={(date) => {
+                              console.log('aa', date);
+                              setFieldValue('rfq_expiry_date', date); // Update Formik's state with selected date
+                            }}
+                          />
+                        </label>
+                      </div>
+                      {/* {errors.reg_date && touched.reg_date && errors.reg_date && (
+                <p className="text-danger">{errors?.reg_date}</p>
+              )} */}
+                    </div>
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">
+                        Further Negotiation Possible
+                      </span>
+                      {/* <span className="form-label-required">*</span> */}
+                    </label>
+                    <div className="mb-3">
+                      <div className="form-check form-check-inline mt-2">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="further_negotiable"
+                          value="Yes"
+                          checked={values.further_negotiable === 'Yes'} // Check if the value matches 'Yes'
+                          id="inlineRadio1"
+                          onChange={(e) => {
+                            setFieldValue('further_negotiable', 'Yes'); // Set value to 'Yes' when selected
+                          }}
+                        />
+                        <label
+                          className="form-check-label-1"
+                          htmlFor="inlineRadio1"
+                        >
+                          Yes
+                        </label>
+                      </div>
+                      <div className="form-check form-check-inline mt-2">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="further_negotiable"
+                          value="No"
+                          id="inlineRadio2"
+                          checked={values.further_negotiable === 'No'} // Check if the value matches 'No'
+                          onChange={(e) => {
+                            setFieldValue('further_negotiable', 'No'); // Set value to 'No' when selected
+                          }}
+                        />
+                        <label
+                          className="form-check-label-1"
+                          htmlFor="inlineRadio1"
+                        >
+                          No
+                        </label>
+                      </div>
+                    </div>
+                    <div className="mt-5">
+                      <button className="btn-filled" type="submit">
+                        Raise RFQ to PPD
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </>
+        )}
+      </Formik>
+    </div>
+  );
+};
+
+export default RaiseRFQ;

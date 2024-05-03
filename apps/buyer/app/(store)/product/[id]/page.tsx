@@ -73,6 +73,25 @@ export default function Id(props: Props) {
     thumbnail: item.url,
   }));
 
+  const staticImages = [
+    {
+      original:
+        'https://hips.hearstapps.com/hmg-prod/images/online-buying-and-delivery-concept-royalty-free-image-1675370119.jpg?crop=0.74996xw:1xh;center,top&resize=1200:*',
+      thumbnail:
+        'https://hips.hearstapps.com/hmg-prod/images/online-buying-and-delivery-concept-royalty-free-image-1675370119.jpg?crop=0.74996xw:1xh;center,top&resize=1200:*',
+    },
+    {
+      original: 'https://media.timeout.com/images/105041644/image.jpg',
+      thumbnail: 'https://media.timeout.com/images/105041644/image.jpg',
+    },
+    {
+      original:
+        'https://www.healthyeating.org/images/default-source/home-0.0/nutrition-topics-2.0/general-nutrition-wellness/2-2-2-2foodgroups_vegetables_detailfeature.jpg?sfvrsn=226f1bc7_6',
+      thumbnail:
+        'https://www.healthyeating.org/images/default-source/home-0.0/nutrition-topics-2.0/general-nutrition-wellness/2-2-2-2foodgroups_vegetables_detailfeature.jpg?sfvrsn=226f1bc7_6',
+    },
+  ];
+
   const attributeArray = [
     {
       name: 'HSN Code',
@@ -174,9 +193,9 @@ export default function Id(props: Props) {
 
   return (
     <>
-      <div className="container">
+      <div className="container max-width-none p-10">
         <div className="row">
-          <h5 className="mb-1 mt-3">{product?.name}</h5>
+          <h5 className="mb-1 mt-3">{product?.name || 'Product Name'} </h5>
           <div className="mb-2">
             <Star rating={3} maxRating={5} />
           </div>
@@ -200,16 +219,15 @@ export default function Id(props: Props) {
 
             {/* <ReactImageGallery thumbnailPosition={isMediumScreen ? 'left' : 'bottom'} showFullscreenButton={false} showPlayButton={false} items={images} /> */}
             {/* <SwiperCarousel images={product?.images} /> */}
-            {images == undefined ? (
-              ''
-            ) : (
-              <ReactImageGallery
-                thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
-                showFullscreenButton={false}
-                showPlayButton={false}
-                items={images}
-              />
-            )}
+
+            <ReactImageGallery
+              thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
+              showFullscreenButton={false}
+              showPlayButton={false}
+              items={
+                images || staticImages
+              }
+            />
           </div>
           <div className="col-lg-4 col-md-6 col-sm-12">
             <div className="ps-lg-10 mt-6 mt-md-0">

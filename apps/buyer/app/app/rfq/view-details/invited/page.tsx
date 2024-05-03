@@ -16,7 +16,7 @@ const ViewRaisedDetails = (props: any) => {
   const initialState = {
     quantity: 1,
     details: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit libero.ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc at sem sit amet enim hendrerit mattis. Sed sit ametUt tempor urna at purus condimentum, at accumsan erat mollis. Nunc porta, sem non sodales iaculis, est felisaugue, eu sodales mi arcu quis arcu. Integer ut magna sit amet urna aliquam lobortis. Vivamus sed sapien a miauctor. Aliquam laoreet massa nec nibh euismod, ut ultrices dolor lacinia.`,
-    date: moment(new Date()).local().format('l'),
+    date: moment(new Date()).format('MM/DD/YYYY HH:mm'),
     specification: '',
   };
   const product = {
@@ -166,8 +166,12 @@ const ViewRaisedDetails = (props: any) => {
                             <DatePicker
                               showIcon
                               disabled
+                              showTimeSelect
+                              timeFormat="HH:mm:ss"
+                              timeIntervals={15}
                               // minDate=}
                               name="reg_date"
+                              dateFormat="DD/MM/YYYY HH:mm:ss"
                               icon={
                                 <img
                                   src={datepickerImage.src}
@@ -175,11 +179,7 @@ const ViewRaisedDetails = (props: any) => {
                                   className="cursor-pointer"
                                 />
                               }
-                              value={
-                                values.date
-                                  ? moment(values.date).format('l')
-                                  : values.date
-                              }
+                              value={values.date}
                               onChange={(e) => {
                                 setFieldValue('date', e);
                               }}
