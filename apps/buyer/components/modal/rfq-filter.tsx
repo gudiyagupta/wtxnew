@@ -20,7 +20,10 @@ const Filters = (props: any) => {
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
       >
-        <div className="modal-dialog filter-modal modal-dialog-centered" role="document">
+        <div
+          className="modal-dialog filter-modal modal-dialog-centered"
+          role="document"
+        >
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
@@ -347,43 +350,83 @@ const Filters = (props: any) => {
                             Invited RFQ
                           </label>
                         </div>
-                        <h2 className="sort-title mt-2">Update Type</h2>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            New quotes received
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Quote Updated
-                          </label>
-                        </div>
+                        {props.type === 'ongoing' ? (
+                          <>
+                            <h2 className="sort-title mt-2">Update Type</h2>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                // onChange={() =>
+                                //   setFieldValue('truck_freight', !values.truck_freight)
+                                // }
+                                value=""
+                                id="flexCheckChecked"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                New quotes received
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                // onChange={() =>
+                                //   setFieldValue('truck_freight', !values.truck_freight)
+                                // }
+                                value=""
+                                id="flexCheckChecked"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Quote Updated
+                              </label>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <h2 className="sort-title mt-2">Status</h2>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                // onChange={() =>
+                                //   setFieldValue('truck_freight', !values.truck_freight)
+                                // }
+                                value=""
+                                id="flexCheckChecked"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Active
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                // onChange={() =>
+                                //   setFieldValue('truck_freight', !values.truck_freight)
+                                // }
+                                value=""
+                                id="flexCheckChecked"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Expired
+                              </label>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -93,7 +93,10 @@ const RFQ = () => {
             selctedTabIndex === '0' ||
             options[1]?.status ||
             selctedTabIndex === '1') && (
-            <button onClick={() => router.push('/app/rfq/raise-open-rfq')} className="btn-filled width-140px ms-1">
+            <button
+              onClick={() => router.push('/app/rfq/raise-open-rfq')}
+              className="btn-filled width-140px ms-1"
+            >
               Raise Open RFQ
             </button>
           )}
@@ -142,19 +145,33 @@ const RFQ = () => {
           </>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
-        {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
+          // Cancelled tab filter
           <CancelFilters onClose={() => setOpen(false)} />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
+          // Accepted tab filter
           <AcceptedFilters
             type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
             onClose={() => setOpen(false)}
           />
-        ) : open && (options[1]?.status || selctedTabIndex === '1') ? (
+        ) : open &&
+          (options[1]?.status ||
+            selctedTabIndex === '1' ||
+            options[0]?.status ||
+            selctedTabIndex === '0') ? (
           viewDetails ? (
+            // Ongoing details filter
             <OngoingDetailFilter onClose={() => setOpen(false)} />
           ) : (
-            <Filters onClose={() => setOpen(false)} />
+            // Raised/Ongoing tab filter
+            <Filters
+              type={
+                options[1]?.status || selctedTabIndex === '1'
+                  ? 'ongoing'
+                  : 'raised'
+              }
+              onClose={() => setOpen(false)}
+            />
           )
         ) : (
           <></>
