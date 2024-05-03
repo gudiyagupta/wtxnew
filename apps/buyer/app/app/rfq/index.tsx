@@ -1,9 +1,10 @@
 'use client';
 
-import { TableHeader } from '@wtx/shared/ui';
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 // Static imports
+import { TableHeader } from '../../../components/table-header/TableHeader';
 import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
 import CancelFilters from '../../../components/modal/rfq-cancelled';
@@ -17,6 +18,7 @@ import AcceptedPPD from './accepted-ppd';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   const [viewDetails, setViewDetails] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
@@ -91,7 +93,7 @@ const RFQ = () => {
             selctedTabIndex === '0' ||
             options[1]?.status ||
             selctedTabIndex === '1') && (
-            <button className="btn-filled width-140px ms-1">
+            <button onClick={() => router.push('/app/rfq/raise-open-rfq')} className="btn-filled width-140px ms-1">
               Raise Open RFQ
             </button>
           )}
