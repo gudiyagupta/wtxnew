@@ -1,5 +1,5 @@
 'use client';
-
+import dynamic from "next/dynamic";
 import { Formik, FieldArray } from 'formik';
 import { useRouter } from 'next/navigation';
 import React from 'react';
@@ -11,7 +11,11 @@ import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../assets/datepicker.png';
 import dropdown from '../../../../assets/dropdown.png';
 import raiseRfqValidation from '../../../../validations/raiseRfqValidation';
-import Editor from "../../../../components/text-editor/index";
+// import Editor from "../../../../components/text-editor/index";
+
+const DynamicBundledEditor = dynamic(() => import("../../../../components/text-editor/index"), {
+  ssr: false,
+});
 
 const RaiseRFQ = (props: any) => {
   const router = useRouter();
@@ -494,7 +498,7 @@ const RaiseRFQ = (props: any) => {
                   Additional notes
                 </label>
                 {/* <span className="form-label-required">*</span> */}
-                <Editor />
+                <DynamicBundledEditor />
               </div>
               <div className="container m-0 p-0">
                 <div className="row">
