@@ -367,6 +367,10 @@
   margin-top: -2px !important;
 }
 
+.modal{
+  z-index: 50000 !important;
+}
+
 .react-datepicker-wrapper{
     width: 100%;
 }

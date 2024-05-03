@@ -2,15 +2,17 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useState} from 'react';
 import { toast } from 'react-hot-toast';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
+import ConfirmationModal from '../../../../../components/modal/confirmation-modal';
 
 const ViewRaisedDetails = (props: any) => {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2 ms-2">
@@ -152,7 +154,7 @@ const ViewRaisedDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
-                <button className="btn-absol btn-save">
+                <button onClick={() => setOpen(true)} className="btn-absol btn-save">
                   Cancel RFQ
                 </button>
               </div>
@@ -160,6 +162,20 @@ const ViewRaisedDetails = (props: any) => {
           </>
         )}
       </Formik>
+      {open && (
+        <ConfirmationModal
+          title="Cancel Confirmation"
+          subtitle="Are you sure you want to cancel this RFQ?"
+          btnName1="Yes"
+          btnName2="No"
+          onClose={() => setOpen(false)}
+          successHandler={() => {
+            toast.success('RFQ cancelled successfully!');
+            setOpen(false);
+            router.back();
+          }}
+        />
+      )}
     </div>
   );
 };

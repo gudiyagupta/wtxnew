@@ -302,7 +302,7 @@ const Filters = (props: any) => {
                             className="form-check-label-1"
                             htmlFor="inlineRadio1"
                           >
-                            Open RFQ
+                            Raised RFQ
                           </label>
                         </div>
                         <div className="form-check form-check-inline mt-2">
