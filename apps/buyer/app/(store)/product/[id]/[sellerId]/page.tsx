@@ -51,7 +51,7 @@ export default function Id(props: Props) {
                 <div className="col-md-8">
                   <div className="mb-8 mb-md-0 text-center text-md-start">
                     <div className="d-flex align-items-center">
-                      <h1 className="mb-6">{product?.name}</h1>
+                      <h1 className="mb-6">{product?.name || 'Amber Farms'}</h1>
                       {/* static data */}
                       <img
                         src={verifiedTag.src}
@@ -61,7 +61,8 @@ export default function Id(props: Props) {
                     </div>
                     <p className="mb-0 lead">
                       {' '}
-                      {product?.profile.substring(0, 250)}{' '}
+                      {product?.profile.substring(0, 250) ||
+                        `A farmer is someone who raises animals or plants for human use. Farmers play an important role in society by providing the food we eat. They grow a variety of crops, such as corn, soybeans, and wheat, and raise animals, such as cows, pigs, and chickens.`}{' '}
                     </p>
                     <div className="row mt-3">
                       <div className="col-lg-5">
@@ -88,7 +89,11 @@ export default function Id(props: Props) {
                         <p className="mb-0 lead">
                           {' '}
                           website:-{' '}
-                          <a href={product?.website}>
+                          <a
+                            href={
+                              product?.website || 'www.my-seller-website.com'
+                            }
+                          >
                             {product?.website || 'www.my-seller-website.com'}
                           </a>{' '}
                         </p>
@@ -190,7 +195,7 @@ export default function Id(props: Props) {
               <div className="row mt-10">
                 <h2>Farms</h2>
                 <div className="col-lg-6">
-                  <div className="card p-6 card-product">
+                  <div className="card p-6 card-product1">
                     <div className="mt-4">
                       <p className="mb-0 lead"> Amber Farms</p>
                       <p className="mb-0 lead"> USDA Farm No. #XXXXX</p>
@@ -202,7 +207,7 @@ export default function Id(props: Props) {
                   </div>
                 </div>
                 <div className="col-lg-6">
-                  <div className="card p-6 card-product">
+                  <div className="card p-6 card-product1">
                     <div className="mt-4">
                       <p className="mb-0 lead"> Rusher Farms</p>
                       <p className="mb-0 lead"> USDA Farm No. #XXXXX</p>
@@ -214,7 +219,7 @@ export default function Id(props: Props) {
                   </div>
                 </div>
                 <div className="col-lg-6 mt-3">
-                  <div className="card p-6 card-product">
+                  <div className="card p-6 card-product1">
                     <div className="mt-4">
                       <p className="mb-0 lead"> Rushies Farms</p>
                       <p className="mb-0 lead"> USDA Farm No. #XXXXX</p>
@@ -226,7 +231,7 @@ export default function Id(props: Props) {
                   </div>
                 </div>
                 <div className="col-lg-6 mt-3">
-                  <div className="card p-6 card-product">
+                  <div className="card p-6 card-product1">
                     <div className="mt-4">
                       <p className="mb-0 lead"> Roosh Farms</p>
                       <p className="mb-0 lead"> USDA Farm No. #XXXXX</p>
