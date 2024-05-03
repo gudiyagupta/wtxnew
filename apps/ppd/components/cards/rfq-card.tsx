@@ -118,26 +118,26 @@ const RFQCard = (props: any) => {
           type === 'cancel' ? 'col-lg-4' : 'col-lg-7'
         } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
+        {type === 'change_request' && (
+            <div className='d-flex justify-content-between'>
+            <p className='change-request-text'>Change request recieved</p>
+              <button
+                className="btn-internal-1"
+                onClick={onView}
+              >
+                View Quote
+              </button>
+            </div>
+        )}
         {type === 'invite' && (
-          <div className="h-50 d-flex justify-content-end">
-            <button className="btn-accept" style={{ marginRight: '10px' }}>
-              Accept
-            </button>
-            <button
-              className="btn-reject"
-              style={{ marginRight: '10px' }}
-              onClick={onReject}
-            >
-              Reject
-            </button>
-            <button
-              className="btn-internal-1"
-              // style={{ marginRight: '10px' }}
-              onClick={onView}
-            >
-              View Details
-            </button>
-          </div>
+          <div className='d-flex justify-content-end'>
+              <button
+                className="btn-internal-1"
+                onClick={onView}
+              >
+                View Quote
+              </button>
+            </div>
         )}
         {type === 'drivers' && (
           <div className="h-50 d-flex justify-content-end">
@@ -204,9 +204,9 @@ const RFQCard = (props: any) => {
         )}
         {type === 'open' && (
           <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-2" style={{ marginRight: '10px' }}>
+            {/* <button className="btn-internal-2" style={{ marginRight: '10px' }}>
               Send Quote
-            </button>
+            </button> */}
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>
               Message
             </button>
@@ -215,7 +215,7 @@ const RFQCard = (props: any) => {
               // style={{ marginRight: '10px' }}
               onClick={onView}
             >
-              View Details
+              Send Quote
             </button>
           </div>
         )}
@@ -554,21 +554,30 @@ const RFQCard = (props: any) => {
             </div>
           ))}
         </div>
-        {type === 'invite' && (
-          <div className="d-flex mt-5" style={{ justifyContent: 'flex-end' }}>
-            <div>
-              <button className="btn-accept" style={{ marginRight: '10px' }}>
-                Accept
-              </button>
-              <button className="btn-reject" style={{ marginRight: '10px' }}>
-                Reject
-              </button>
-              <button className="btn-internal-1" onClick={onView}>
-                View Details
+
+        {type === 'change_request' && (
+            <div className='d-flex justify-content-between mt-5'>
+            <p className='change-request-text'>Change request recieved</p>
+              <button
+                className="btn-internal-1"
+                onClick={onView}
+              >
+                View Quote
               </button>
             </div>
-          </div>
         )}
+        {type === 'invite' && (
+          <div className='d-flex justify-content-end mt-5'>
+              <button
+                className="btn-internal-1"
+                onClick={onView}
+              >
+                View Quote
+              </button>
+            </div>
+        )}
+        
+       
         {type === 'cancel' && (
           <div
             className="d-flex mt-5"
@@ -662,7 +671,7 @@ const RFQCard = (props: any) => {
             style={{ justifyContent: 'space-between' }}
           >
             <div>
-              <button className="btn-internal-2">Send Quote</button>
+              {/* <button className="btn-internal-2">Send Quote</button> */}
             </div>
             <div>
               <button
@@ -672,7 +681,7 @@ const RFQCard = (props: any) => {
                 Message
               </button>
               <button className="btn-internal-1" onClick={onView}>
-                View Details
+              Send Quote
               </button>
             </div>
           </div>

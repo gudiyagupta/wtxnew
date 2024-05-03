@@ -1,8 +1,10 @@
 import React from 'react';
-import toast from 'react-hot-toast';
+import datePickerImage from '../../assets/datepicker.png';
+import DatePicker from 'react-datepicker';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
+import moment from 'moment';
 
 const Filters = (props: any) => {
   return (
@@ -44,8 +46,8 @@ const Filters = (props: any) => {
                     paddingBottom: '20px',
                   }}
                 >
-                  <div className="col-md-6 col-lg-6">
-                    <div className="mb-2">
+                  <div className="col-md-12 col-lg-12 col-sm-12">
+                    <div className="mb-4">
                       <h2 className="sort-title">Sort By</h2>
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
@@ -92,6 +94,282 @@ const Filters = (props: any) => {
                         </div>
                       </div>
                     </div>
+
+                    <div className="mb-4">
+                      <h2 className="sort-title">Delivery Date</h2>
+                      <div className="d-flex flex-column">
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            This Month
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            In Next 2 months
+                          </label>
+                        </div>
+
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            In Next 3 months
+                          </label>
+                        </div>
+
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Custom
+                          </label>
+                        </div>
+
+                        <div className="container">
+                          <div className="row">
+                            <div className="col-md-6 col-sm-6 col-xs-12">
+                              <div className="mb-3 mt-2 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    maxDate={moment().toDate()}
+                                    // name="start_date"
+                                    placeholderText="From"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePicker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={() => console.log('pickup_date')}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                            <div className="col-md-6 col-sm-6 col-xs-12">
+                              <div className="mb-3 mt-2 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    maxDate={moment().toDate()}
+                                    className="ps-0"
+                                    // name="start_date"
+                                    placeholderText="To"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePicker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={() => console.log('pickup_date')}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mb-2">
+                      <h2 className="sort-title">RFQ Expiry Date</h2>
+                      <div className="d-flex flex-column">
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            This Month
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            In Next 2 months
+                          </label>
+                        </div>
+
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            In Next 3 months
+                          </label>
+                        </div>
+
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="representative_yes"
+                            checked
+                            id="inlineRadio1"
+                            value="Yes"
+                            // onChange={(e) => {
+                            //   setFieldValue('representative_yes', 'True');
+                            //   setFieldValue('representative_no', 'False');
+                            //   setPersonal(true);
+                            // }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Custom
+                          </label>
+                        </div>
+
+                        <div className="container">
+                          <div className="row">
+                            <div className="col-md-6 col-sm-6 col-xs-12">
+                              <div className="mb-3 mt-2 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    maxDate={moment().toDate()}
+                                    // name="start_date"
+                                    placeholderText="From"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePicker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={() => console.log('pickup_date')}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                            <div className="col-md-6 col-sm-6 col-xs-12">
+                              <div className="mb-3 mt-2 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    maxDate={moment().toDate()}
+                                    className="ps-0"
+                                    // name="start_date"
+                                    placeholderText="To"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePicker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={() => console.log('pickup_date')}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -101,17 +379,19 @@ const Filters = (props: any) => {
               >
                 <button
                   type="submit"
+                  // className="btn-internal-5 mb-8"
+                  className="btn-internal-4 mb-8"
+                  data-dismiss="modal"
+                >
+                  Apply
+                </button>
+
+                <button
+                  type="submit"
                   className="btn-internal-4 mb-8"
                   data-dismiss="modal"
                 >
                   Reset
-                </button>
-                <button
-                  type="submit"
-                  className="btn-internal-5 mb-8"
-                  data-dismiss="modal"
-                >
-                  Apply
                 </button>
               </div>
             </div>

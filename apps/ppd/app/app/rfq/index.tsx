@@ -9,35 +9,42 @@ import OpenRFQ from './open-rfq';
 import InvitedRFQ from './invited-rfq';
 import CancelledRFQ from './cancelled-rfq';
 import AppliedRFQ from './applied-rfq';
-import PostedRFQ from './posted-rfq';
+// import PostedRFQ from './posted-rfq';
 import Filters from '../../../components/modal/rfq-filter';
-
+import RFQDiscussionFilter from 'apps/ppd/components/modal/rfq-discussion-filter';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
-  const [selctedTabIndex, setSelctedTabIndex] = useState("0")
+  const [open1, setOpen1] = useState(false);
+  const [selctedTabIndex, setSelctedTabIndex] = useState('0');
+  // const selctedTabIndex = localStorage.getItem("rfqTabIndex") || "0";
 
   const [options, setOptions] = useState([
     {
-      name: 'Open RFQ',
+      name: 'Open (Received)',
       status: false,
     },
     {
-      name: 'Invited RFQ',
+      name: 'On Going Discussion',
+      status: false,
+    },
+    // {
+    //   name: 'Cancelled RFQ',
+    //   status: false,
+    // },
+    {
+      // name: 'Applied RFQ',
+      name: 'Accepted',
       status: false,
     },
     {
-      name: 'Cancelled RFQ',
+      name: 'Cancelled/ rejected',
       status: false,
     },
-    {
-      name: 'Applied RFQ',
-      status: false,
-    },
-    {
-      name: 'Posted RFQ',
-      status: false,
-    },
+    // {
+    //   name: 'Posted RFQ',
+    //   status: false,
+    // },
   ]);
 
   const updateOptions = (index: number) => {
@@ -45,19 +52,23 @@ const RFQ = () => {
       if (index === index1) return { ...opt, status: true };
       else return { ...opt, status: false };
     });
-    window.localStorage.setItem("rfqTabIndex", index.toString())
+    window.localStorage.setItem('rfqTabIndex', index.toString());
     setOptions(updatedStatus);
   };
 
   useEffect(() => {
-    const getTabIndex = window.localStorage.getItem("rfqTabIndex") || "0";
-    setSelctedTabIndex(getTabIndex)
-    updateOptions(parseInt(getTabIndex));
-  },[options])
+    const getTabIndex = window.localStorage.getItem('rfqTabIndex') || '0';
+    setSelctedTabIndex(getTabIndex);
+  }, [options]);
 
   return (
     <div className="table-tabs rounded poContainer">
-      <Tabs options={options} updateState={updateOptions} selectedTab={selctedTabIndex}/>
+      <Tabs
+        options={options}
+        updateState={updateOptions}
+        selectedTab={selctedTabIndex}
+      />
+
       <div className="mt-5">
         <h2 className="table-title ">List</h2>
         <TableHeader
@@ -67,26 +78,32 @@ const RFQ = () => {
           onFilter={() => {
             setOpen(!open);
           }}
+          onFilter2={() => {
+            setOpen1(!open1);
+          }}
+          selctedTabIndex={selctedTabIndex}
+
           searchPlaceholder="Search"
           // onChange={(e: any) => {
           //   setSearchParam(e.target.value);
           // }}
           // handleChange={(e: any) => setSelectFilter(e.target.value)}
         />
-        {(options[0]?.status || selctedTabIndex === "0") && (
+        {(options[0]?.status || selctedTabIndex === '0') && (
           <>
             <OpenRFQ />
           </>
         )}
-        {(options[1]?.status || selctedTabIndex === "1") && (
+        {(options[1]?.status || selctedTabIndex === '1') && (
           <>
-            <InvitedRFQ  />
+            <InvitedRFQ />
           </>
         )}
-        {(options[2]?.status  || selctedTabIndex === "2") && <CancelledRFQ />}
-        {(options[3]?.status  || selctedTabIndex === "3") && <AppliedRFQ />}
-        {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />}
+        {(options[2]?.status || selctedTabIndex === '2') && <AppliedRFQ />}
+        {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
+        {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
         {open && <Filters onClose={() => setOpen(false)} />}
+        {open1 && <RFQDiscussionFilter onClose={() => setOpen1(false)}/>}
       </div>
     </div>
   );
