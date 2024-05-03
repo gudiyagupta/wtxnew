@@ -17,15 +17,27 @@ import {
 import { useQuery } from '@apollo/client';
 import dropdown from '../../../../assets/dropdown.png';
 
+interface Category {
+  name: string;
+  // Add other properties if necessary
+}
+interface subCategory {
+  name: string;
+  // Add other properties if necessary
+}
+interface farm {
+  farmName: string;
+  // Add other properties if necessary
+}
 const CreateProductLayout = () => {
   const { id } = useParams();
   const [loading, setLoading] = useState(id ? true : false);
   const [submit, setSubmit] = useState(false);
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
-  const [farmDetail, setFarmDetail] = useState([]);
-  const [categoryList, setCategoryList] = useState([]);
-  const [subCategoryList, setSubCategoryList] = useState([]);
+  const [farmDetail, setFarmDetail] = useState<farm[]>([]);
+  const [categoryList, setCategoryList] = useState<Category[]>([]);
+  const [subCategoryList, setSubCategoryList] = useState<subCategory[]>([]);
 
   const [formData, setFormData] = useState<any>({
     category: [],
