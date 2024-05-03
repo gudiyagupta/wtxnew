@@ -36,18 +36,18 @@ export function TableHeader(props: any) {
 
   return (
     <div className='w-100'>
-      <div className="px-0 px-sm-6 py-6 pe-sm-0">
+      <div className="px-6 py-6 pe-sm-4">
         <div className="d-flex justify-content-end mobile-filters">
           {/* form */}
           {props?.searchPlaceholder && (
-            <div className="col-lg-3 col-md-4 mb-2 mb-lg-0 col-xs-12">
+            <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12">
               <form
                 className="d-flex"
                 role="search"
                 onSubmit={handleFormSubmit}
               >
                 <input
-                  className="form-control"
+                  className="form-control cursor-pointer"
                   type="search"
                   placeholder={props.searchPlaceholder}
                   aria-label="Search"
