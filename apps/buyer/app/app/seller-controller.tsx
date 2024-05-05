@@ -162,11 +162,8 @@ const SellerController = () => {
         </li>
         <li className="dropdown ms-4">
           <a
-            href="#"
+            href="/app/message"
             className="d-flex align-items-center w-auto"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
           >
             <img className="messageIcon" src={messageIcon.src} alt="message" />
             <p className="m-0 ms-2 text-primary d-none d-sm-block">Messages</p>
