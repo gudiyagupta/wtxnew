@@ -77,7 +77,7 @@ const Message = () => {
 
   const onSearch = (event: any) => {
     const query = event.query;
-    let filteredUsers = [];
+    let filteredUsers:any = [];
 
     if (!query.trim().length) {
       filteredUsers = users;
@@ -241,7 +241,6 @@ const Message = () => {
                                   <img
                                     src={searchIcon.src}
                                     alt=""
-                                    className=""
                                     width={26}
                                     height={26}
                                     className="object-fit-contain me-1"
@@ -599,10 +598,9 @@ const Message = () => {
                                             <img
                                               src={searchIcon.src}
                                               alt=""
-                                              className="me-2"
                                               width={26}
                                               height={26}
-                                              className="object-fit-contain"
+                                              className="me-2 object-fit-contain"
                                             />
                                           </button>
                                         ) : (
