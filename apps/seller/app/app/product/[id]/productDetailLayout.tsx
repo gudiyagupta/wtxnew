@@ -134,9 +134,9 @@ const ProductDetailLayout = () => {
     try {
       setIsLoading(true);
       const productDetail = productDetailData;
-      console.log(productDetail, "productDetail")
+      // console.log(productDetail, "productDetail")
       const res = productDetail?.getProductDetailsById?.data;
-      console.log(res, "response of product detail")
+      // console.log(res, "response of product detail")
       // console.log(res?.data, 'Attribuets value check krne k ly ');
       setProduct(res);
       setAttributes((res?.attributes || {}));

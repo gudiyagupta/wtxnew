@@ -57,10 +57,10 @@ const ProductList = () => {
     fetchListProducts(null, index);
   };
 
-  console.log(
-    currentSeller?.userId,
-    'currentSeller?.userIdcurrentSeller?.userId'
-  );
+  // console.log(
+  //   currentSeller?.userId,
+  //   'currentSeller?.userIdcurrentSeller?.userId'
+  // );
 
   let productInput: any = {
     sellerId: currentSeller?.userId,
@@ -86,7 +86,7 @@ const ProductList = () => {
     setIsLoading(true);
     try {
       if (data) {
-        console.log(data, "data in the list");
+        // console.log(data, "data in the list");
         setCount(data.getProductsBySellerId.Count)
         // store the total number of order present in that 
         setTotalOrders(data.getProductsBySellerId.data.length);
@@ -134,7 +134,7 @@ const ProductList = () => {
     }
   }, [from, searchParam, selectFilter, currentSellerData]);
 
-  console.log(page,limit, count, totalOrders, "data for pagination")
+  // console.log(page,limit, count, totalOrders, "data for pagination")
 
   return (
     <>

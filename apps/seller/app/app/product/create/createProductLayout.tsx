@@ -36,7 +36,7 @@ const CreateProductLayout = () => {
   const { id } = useParams();
   const [createProduct] = useMutation(CREATE_PRODUCT);
   const [loading, setLoading] = useState(id ? true : false);
-  console.log(loading, "loadingggggg")
+  // console.log(loading, "loadingggggg")
   const [submit, setSubmit] = useState(false);
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
