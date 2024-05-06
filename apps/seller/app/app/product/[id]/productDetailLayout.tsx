@@ -5,6 +5,10 @@ import Star from '../../../../components/star/star';
 import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { jwtDecode } from 'jwt-decode';
+import { useQuery } from '@apollo/client';
+import { constants } from 'os';
+import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 
 const getProduct = /* GraphQL */ `
   query GetProduct($id: ID!) {
@@ -55,6 +59,7 @@ interface Product {
   rating?: number | null;
   stock?: number | null;
   seller?: Seller;
+  farmId?: string | null;
 }
 interface Attribute {
   name: string;
@@ -91,6 +96,7 @@ const ProductDetailLayout = () => {
   const [tab, setTab] = useState('details');
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
+  const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
   // const [attributes, setAttributes] = useState<any>();
   const [seller, setSeller] = useState<Seller>();
@@ -101,27 +107,49 @@ const ProductDetailLayout = () => {
   const Id = params.id;
 
   useEffect(() => {
-    fetchProduct();
+    // Decode the JWT token when the component mounts
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setCurrentSellerId(decoded);
+    }
   }, []);
+
+
+
+  const { data: productDetailData } = useQuery(GET_PRODUCT_DETAILS, {
+    variables: {
+      sellerId: currentSellerId?.userId,
+      productId: Id,
+    },
+  });
+
+  useEffect(() => {
+    if (productDetailData) {
+      fetchProduct();
+    }
+  }, [productDetailData]);
+
   const fetchProduct = async () => {
     try {
       setIsLoading(true);
-      const res = await API.graphql<GraphQLQuery<GetProductQuery>>({
-        query: getProduct,
-        variables: { id: Id },
-      });
-      console.log(res?.data, 'Attribuets value check krne k ly ');
-      setProduct(res?.data?.getProduct);
-      setAttributes(JSON.parse(res?.data?.getProduct?.attributes || ''));
-      // setAttributes(res?.data?.getProduct?.attributes);
-      setSeller(res?.data?.getProduct?.seller);
-      setSellerAddress(res?.data?.getProduct?.seller);
+      const productDetail = productDetailData;
+      // console.log(productDetail, "productDetail")
+      const res = productDetail?.getProductDetailsById?.data;
+      // console.log(res, "response of product detail")
+      // console.log(res?.data, 'Attribuets value check krne k ly ');
+      setProduct(res);
+      setAttributes((res?.attributes || {}));
+      // // setAttributes(res?.data?.getProduct?.attributes);
+      // setSeller(res?.data?.getProduct?.seller);
+      // setSellerAddress(res?.data?.getProduct?.seller);
       // setSellerAddress(res?.data?.getProduct?.seller?.address ?? '')
       setIsLoading(false);
     } catch (error) {
       console.log('error', error);
     }
   };
+
 
   const reviewData = [
     {
@@ -286,7 +314,7 @@ const ProductDetailLayout = () => {
                                     key={index}
                                     className="list-group-item border-left-0"
                                   >
-                                    {/* {value} */}
+                                    {value}
                                   </li>
                                 )
                               )}
@@ -336,7 +364,7 @@ const ProductDetailLayout = () => {
             <div>
               <div className="row">
                 <div className="col-12 ms-6 mt-4">
-                  <h5>Rush Farms</h5>
+                  <h5>{product?.farmId}</h5>
                 </div>
               </div>
               <div className="ms-1 mt-5 px-4">

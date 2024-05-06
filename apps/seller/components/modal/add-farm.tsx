@@ -1,10 +1,17 @@
-import React from 'react';
+/* eslint-disable */
+'use client';
+import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
-import searchIcon from "../../assets/searchIcon.png"
+import searchIcon from '../../assets/searchIcon.png';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+import { ADD_NEW_FARM } from '../../graphql/mutation/product';
+import { useMutation } from '@apollo/client';
+import { Formik, Form } from 'formik';
+import addFarmValidation from '../../validations/addFarmValidation';
+import { jwtDecode } from 'jwt-decode';
 
 const mapContainerStyle = {
   width: '467px',
@@ -15,20 +22,67 @@ const center = {
   lng: 80.6337262, // default longitude
 };
 
-
 const AddFarm = (props: any) => {
+  const [addFarm] = useMutation(ADD_NEW_FARM);
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [coordinates, setCoordinates] = useState(center);
 
-    const { isLoaded, loadError } = useLoadScript({
-        googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
-      });
-    
-      if (loadError) {
-        return <div>Error loading maps</div>;
-      }
-    
-      if (!isLoaded) {
-        return <div>Loading maps</div>;
-      }
+  const handleMapClick = (event: any) => {
+    setCoordinates({
+      lat: event.latLng.lat(),
+      lng: event.latLng.lng(),
+    });
+  };
+
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
+
+  const { isLoaded, loadError } = useLoadScript({
+    googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
+  });
+
+  if (loadError) {
+    return <div>Error loading maps</div>;
+  }
+
+  if (!isLoaded) {
+    return <div>Loading maps</div>;
+  }
+
+  const handleAddNewFarm = async (values: any) => {
+    const FarmInput = {
+      ...values,
+      farmNumber: values.farmNumber.toString(),
+      location: {
+        ...values.location,
+        zipCode: values.location.zipCode.toString(),
+      },
+    };
+    if (
+      FarmInput.location.latitude === 80.6337262 &&
+      FarmInput.location.longitude === 7.2905715
+    ) {
+      toast.error('Please choose a location on the map!');
+      return;
+    }
+
+
+    const { data } = await addFarm({
+      variables: {
+        input: FarmInput,
+        sellerId: currentSeller?.userId,
+      },
+    });
+
+    props.onClose();
+  };
+
   return (
     <div>
       <div
@@ -41,7 +95,10 @@ const AddFarm = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div className="position-absolute close_icon" style={{left:"93%" }}>
+            <div
+              className="position-absolute close_icon"
+              style={{ left: '93%' }}
+            >
               <img
                 src={CloseIcon.src}
                 alt="close"
@@ -49,178 +106,300 @@ const AddFarm = (props: any) => {
                 onClick={props.onClose}
               />
             </div>
-            <div className="modal-header p-6 pb-2">
-              <h5 className="mt-9" id="exampleModalLongTitle">
-                Farm Name
-              </h5>
-              <div className="">
-                <h5 className="" id="exampleModalLongTitle">
-                  Add New Farm
-                </h5>
-                <input type="text" className="form-control" />
-              </div>
-            </div>
+            <Formik
+              initialValues={{
+                farmName: '',
+                farmNumber: '',
+                location: {
+                  longitude: coordinates.lat,
+                  latitude: coordinates.lng,
+                  addressLine1: '',
+                  addressLine2: '',
+                  country: '',
+                  city: '',
+                  state: '',
+                  zipCode: '',
+                },
+              }}
+              enableReinitialize
+              validationSchema={addFarmValidation}
+              onSubmit={(values) => {
+                handleAddNewFarm(values);
+              }}
+            >
+              {({
+                values,
+                errors,
+                touched,
+                handleChange,
+                handleSubmit,
+                /* and other goodies */
+              }) => (
+                <form onSubmit={handleSubmit}>
+                  <div className="modal-header p-6 pb-2">
+                    <h5 className="mt-9" id="exampleModalLongTitle">
+                      Farm Name
+                    </h5>
+                    <div className="">
+                      <h5 className="" id="exampleModalLongTitle">
+                        Add New Farm
+                      </h5>
+                      <input
+                        type="text"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="farmName"
+                        id="farmName"
+                        value={values.farmName}
+                      />
+                      {errors.farmName &&
+                        touched.farmName &&(
+                          <p className="text-danger">{errors?.farmName}</p>
+                        )}
+                    </div>
+                  </div>
 
-            <div className="modal-body">
-              <div className="container">
-                <div className="row mb-3">
-                  <div className="col-lg-5 mx-auto">
-                    <div className="position-relative search-container">
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Map Search"
-                      />
-                      <button className="search-button position-absolute">
-                        <img src={searchIcon.src} alt="search-icon" />
-                      </button>
+                  <div className="modal-body">
+                    <div className="container">
+                      <div className="row mb-3">
+                        <div className="col-lg-5 mx-auto">
+                          <div className="position-relative search-container">
+                            <input
+                              type="text"
+                              className="form-control"
+                              placeholder="Map Search"
+                            />
+                            <button className="search-button position-absolute">
+                              <img src={searchIcon.src} alt="search-icon" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-              <div className="container">
-                <div className="row mb-3">
-                <div className="col-lg-12 w-50 p-0">
-                    <div>
-                      <GoogleMap
-                        mapContainerStyle={mapContainerStyle}
-                        zoom={10}
-                        center={center}
-                      >
-                        <Marker position={center} />
-                      </GoogleMap>
+                    <div className="container">
+                      <div className="row mb-3">
+                        <div className="col-lg-12 w-50 p-0">
+                          <div>
+                            <GoogleMap
+                              mapContainerStyle={mapContainerStyle}
+                              zoom={10}
+                              center={center}
+                              onClick={handleMapClick}
+                            >
+                              <Marker position={center} />
+                            </GoogleMap>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
-                <form role="search">
-                  <div className="row pb-3">
-                    <div className="col-6">
-                      <label className="form-label-custom m-0" htmlFor="name">
-                        <span className="form-label-custom">
-                          USDA (FSA) Farm Number
-                        </span>
-                      </label>
-                      <p className="m-0 p-0 modal_desc">
-                        (Applicable for US farms only)
-                      </p>
+                    <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
+                      <div className="row pb-3">
+                        <div className="col-6">
+                          <label
+                            className="form-label-custom m-0"
+                            htmlFor="name"
+                          >
+                            <span className="form-label-custom">
+                              USDA (FSA) Farm Number
+                            </span>
+                          </label>
+                          <p className="m-0 p-0 modal_desc">
+                            (Applicable for US farms only)
+                          </p>
+                        </div>
+
+                        <div className="col-6">
+                          <input
+                            type="number"
+                            id="farmNumber"
+                            className="form-control"
+                            name="farmNumber"
+                            onChange={handleChange}
+                            value={values.farmNumber}
+                          />
+                          {errors.farmNumber &&
+                            touched.farmNumber &&
+                            errors.farmNumber && (
+                              <p className="text-danger">
+                                {errors?.farmNumber}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      <div className="row pb-3">
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              Address Line 1
+                            </span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <input
+                            type="text"
+                            id="addressLine1"
+                            className="form-control"
+                            name="location.addressLine1"
+                            onChange={handleChange}
+                            value={values.location.addressLine1}
+                          />
+                          {errors.location &&
+                            errors.location.addressLine1 &&
+                            touched.location &&
+                            touched.location.addressLine1 &&
+                            errors.location && (
+                              <p className="text-danger">
+                                {errors?.location?.addressLine1}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      <div className="row pb-3">
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              Address Line 2
+                            </span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <input
+                            type="text"
+                            id="addressLine2"
+                            className="form-control"
+                            name="location.addressLine2"
+                            value={values.location.addressLine2}
+                            onChange={handleChange}
+                          />
+                          {errors.location &&
+                            errors.location.addressLine2 &&
+                            touched.location &&
+                            touched.location.addressLine2 &&
+                            errors.location && (
+                              <p className="text-danger">
+                                {errors?.location?.addressLine2}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      <div className="row pb-3">
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">Country</span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <input
+                            type="text"
+                            id="country"
+                            className="form-control"
+                            name="location.country"
+                            value={values.location.country}
+                            onChange={handleChange}
+                          />
+                          {errors.location &&
+                            errors.location.country &&
+                            touched.location &&
+                            touched.location.country &&
+                            errors.location && (
+                              <p className="text-danger">
+                                {errors?.location?.country}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      <div className="row pb-3">
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">City</span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <input
+                            type="text"
+                            id="city"
+                            className="form-control"
+                            name="location.city"
+                            value={values.location.city}
+                            onChange={handleChange}
+                          />
+                          {errors.location &&
+                            errors.location.city &&
+                            touched.location &&
+                            touched.location.city &&
+                            errors.location && (
+                              <p className="text-danger">
+                                {errors?.location?.city}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      <div className="row pb-3">
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">State</span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <input
+                            type="text"
+                            id="state"
+                            className="form-control"
+                            name="location.state"
+                            value={values.location.state}
+                            onChange={handleChange}
+                          />
+                          {errors.location &&
+                            errors.location.state &&
+                            touched.location &&
+                            touched.location.state &&
+                            errors.location && (
+                              <p className="text-danger">
+                                {errors?.location?.state}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      <div className="row pb-3">
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">Zip Code</span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <input
+                            type="text"
+                            id="zipCode"
+                            className="form-control"
+                            name="location.zipCode"
+                            value={values.location.zipCode}
+                            onChange={handleChange}
+                          />
+                          {errors.location &&
+                            errors.location.zipCode &&
+                            touched.location &&
+                            touched.location.zipCode &&
+                            errors.location && (
+                              <p className="text-danger">
+                                {errors?.location?.zipCode}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                      <div className="d-flex justify-content-center align-items-center">
+                        <button
+                          type="submit"
+                          className="btn-custom mt-6 w-30 "
+                          data-dismiss="modal"
+                        >
+                          Save
+                        </button>
+                      </div>
                     </div>
-                    <div className="col-6">
-                      <input
-                        type="text"
-                        id="company_description"
-                        className="form-control"
-                        name="farm number"
-                      />
-                    </div>
-                  </div>
-                  <div className="row pb-3">
-                    <div className="col-6">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">
-                          Address Line 1
-                        </span>
-                      </label>
-                    </div>
-                    <div className="col-6">
-                      <input
-                        type="text"
-                        id="company_description"
-                        className="form-control"
-                        name="farm number"
-                      />
-                    </div>
-                  </div>
-                  <div className="row pb-3">
-                    <div className="col-6">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">
-                          Address Line 2
-                        </span>
-                      </label>
-                    </div>
-                    <div className="col-6">
-                      <input
-                        type="text"
-                        id="company_description"
-                        className="form-control"
-                        name="farm number"
-                      />
-                    </div>
-                  </div>
-                  <div className="row pb-3">
-                    <div className="col-6">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Country</span>
-                      </label>
-                    </div>
-                    <div className="col-6">
-                      <input
-                        type="text"
-                        id="company_description"
-                        className="form-control"
-                        name="farm number"
-                      />
-                    </div>
-                  </div>
-                  <div className="row pb-3">
-                    <div className="col-6">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">City</span>
-                      </label>
-                    </div>
-                    <div className="col-6">
-                      <input
-                        type="text"
-                        id="company_description"
-                        className="form-control"
-                        name="farm number"
-                      />
-                    </div>
-                  </div>
-                  <div className="row pb-3">
-                    <div className="col-6">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">State</span>
-                      </label>
-                    </div>
-                    <div className="col-6">
-                      <input
-                        type="text"
-                        id="company_description"
-                        className="form-control"
-                        name="farm number"
-                      />
-                    </div>
-                  </div>
-                  <div className="row pb-3">
-                    <div className="col-6">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Zip Code</span>
-                      </label>
-                    </div>
-                    <div className="col-6">
-                      <input
-                        type="text"
-                        id="company_description"
-                        className="form-control"
-                        name="farm number"
-                      />
-                    </div>
-                  </div>
-                  <div className="d-flex justify-content-center align-items-center">
-                    <button
-                      type="submit"
-                      className="btn-custom mt-6 w-30 "
-                      data-dismiss="modal"
-                    >
-                      Save
-                    </button>
                   </div>
                 </form>
-              </div>
-            </div>
+              )}
+            </Formik>
           </div>
         </div>
       </div>

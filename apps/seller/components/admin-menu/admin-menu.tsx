@@ -8,8 +8,11 @@ import items from './../../data/admin_menu.json';
 export function AdminMenu() {
   const pathname = usePathname();
 
+
   useEffect(() => {
     const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
+  console.log(onBoardingStatus, "onBoardingStatusonBoardingStatus")
+
     if (onBoardingStatus === "false") {
       window.location.href = '/onboarding';
     }
