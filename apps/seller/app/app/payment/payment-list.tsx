@@ -177,7 +177,7 @@ const PaymentList = () => {
           </div>
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
           {count !== 0 && !spinner && <>
-            <span>Showing {((page-1) *limit) + 1} to {(page === (Math.ceil(totalPayments / limit)) ? count : page*limit)} of {count} entries</span>
+            <span>Showing {((page-1) * limit) + 1} to {(page === (Math.ceil(totalPayments / limit)) ? count : page*limit)} of {count} entries</span>
                 { totalPayments > limit && <nav aria-label="Page navigation example">
                 <ul className="pagination pagination-sm" total-items="10">
                 <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>

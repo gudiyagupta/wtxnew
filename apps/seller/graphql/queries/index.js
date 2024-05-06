@@ -11,8 +11,8 @@ export const VERIFY_SOCIAL_LOGIN = gql`
   }
 `;
 export const GET_PRODUCTS = gql`
-  query GetProductsBySellerId($sellerId: ID!, $page: Int, $limit: Int) {
-    getProductsBySellerId(sellerId: $sellerId, page: $page, limit: $limit) {
+  query GetProductsBySellerId($sellerId: ID!, $page: Int, $limit: Int, $filter: ProductFilterInput) {
+    getProductsBySellerId(sellerId: $sellerId, page: $page, limit: $limit, filter: $filter) {
       data {
         createdAt
         farmName
@@ -26,69 +26,7 @@ export const GET_PRODUCTS = gql`
       }
       message
       success
-    }
-  }
-`;
-
-export const GET_FARM_DETAILS = gql`
-  query GetFarmDetails($sellerId: ID!) {
-    getFarmDetails(sellerId: $sellerId) {
-      data {
-        farmName
-        id
-        description
-        location {
-          addressLine1
-          addressLine2
-          city
-          country
-          state
-          zipCode
-        }
-        contactInfo {
-          email
-          phone
-        }
-      }
-      message
-      success
-    }
-  }
-`;
-
-export const GET_PRODUCT_CATEGORY = gql`
-  query ListProductCategories {
-    listProductCategories {
-      data {
-        active
-        createdAt
-        id
-        image
-        name
-        productType
-        sort
-        updatedAt
-      }
-      message
-      success
-    }
-  }
-`;
-
-export const GET_PRODUCT_SUB_CATEGORIES = gql`
-  query ListProductSubCategories {
-    listProductSubCategories {
-      data {
-        active
-        createdAt
-        id
-        image
-        name
-        productCategoryId
-        updatedAt
-      }
-      message
-      success
+      Count
     }
   }
 `;

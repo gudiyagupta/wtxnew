@@ -396,9 +396,9 @@ const RfqOpenSendQuote = (props: any) => {
                         </div>
                       </div>
                       <div className="row">
-                        <div className="col-12 col-md-6 col-lg-12 mt-3">
+                        <div className="col-12 col-md-12 col-lg-12 mt-3">
                           <div className="row mb-2">
-                            <div className="col-md-12">
+                            <div className="">
                               <h5 className="mt-5">Package dimension/weight</h5>
                               {packages.map((packageItem, index) => (
                                 <>
@@ -528,7 +528,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     </div>
                                     {/* Put delete and other icon here...  */}
                                     {/* This one is for smaller devices... */}
-                                    <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0">
+                                    <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                       <img
                                         src={library_books.src}
                                         className="cursor-pointer"
@@ -540,16 +540,9 @@ const RfqOpenSendQuote = (props: any) => {
                                       />
                                     </div>
                                     {/* This one is for bigger screens... */}
-                                    <div className="col-md-1 mt-4 d-none d-md-flex align-items-md-end align-self-end">
-                                      <img
-                                        src={library_books.src}
-                                        className="cursor-pointer"
-                                      />
-                                      <img
-                                        src={trash.src}
-                                        onClick={() => removePackage(index)}
-                                        className="cursor-pointer"
-                                      />
+                                    <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                      <img src={library_books.src} alt="lib icon" />
+                                      <img src={trash.src} alt="del icon" />
                                     </div>
                                   </div>
                                 </>
@@ -568,6 +561,7 @@ const RfqOpenSendQuote = (props: any) => {
                           </div>
                         </div>
                       </div>
+
                       <div className="row">
                         <h5 className="mb-2 mt-4">Additional Notes</h5>
                         <div className="col-md-12">

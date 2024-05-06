@@ -393,7 +393,7 @@ useEffect(() => {
                       /> */}
                     </div>
                   )}
-                  <div className="form-check custom-check">
+                  <div className="form-check custom-check w-auto">
                     <input
                       className="form-check-input"
                       type="checkbox"
@@ -404,10 +404,10 @@ useEffect(() => {
                       // onBlur={handleBlur}
                     />
                     <label
-                      className="form-check-label"
+                      className="form-check-label ps-3"
                       htmlFor="flexCheckDefault"
                     >
-                      <p className="checkbox-label1">
+                      <p className="checkbox-label1 m-0">
                         {' '}
                         I agree to{' '}
                         <a href="#" className="checkbox-label">

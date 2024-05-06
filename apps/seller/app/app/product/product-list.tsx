@@ -31,7 +31,7 @@ const ProductList = () => {
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(2);
   const [page, setPage] = useState(1);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>('');
@@ -57,11 +57,27 @@ const ProductList = () => {
     fetchListProducts(null, index);
   };
 
-  console.log(currentSeller?.userId, "currentSeller?.userIdcurrentSeller?.userId")
+  console.log(
+    currentSeller?.userId,
+    'currentSeller?.userIdcurrentSeller?.userId'
+  );
+
+  let productInput: any = {
+    sellerId: currentSeller?.userId,
+    limit:limit,
+    page:page
+  };
+
+  if (selectFilter !== 'all') {
+    productInput = {
+      ...productInput,
+      filter: {
+        status: selectFilter,
+      },
+    };
+  }
   const { data } = useQuery(GET_PRODUCTS, {
-    variables: {
-      sellerId: currentSeller?.userId,
-    },
+    variables: productInput,
   });
 
   const currentSellerData = data;
@@ -70,6 +86,10 @@ const ProductList = () => {
     setIsLoading(true);
     try {
       if (data) {
+        console.log(data, "data in the list");
+        setCount(data.getProductsBySellerId.Count)
+        // store the total number of order present in that 
+        setTotalOrders(data.getProductsBySellerId.data.length);
         if (searchParam === '') {
           const updatedProductList = data?.getProductsBySellerId?.data.map(
             (item: any) => {
@@ -90,7 +110,9 @@ const ProductList = () => {
         } else {
           const filtered = data?.getProductsBySellerId?.data.filter(
             (product: any) => {
-             return  product.productName.toLowerCase().includes(searchParam.toLowerCase());
+              return product.productName
+                .toLowerCase()
+                .includes(searchParam.toLowerCase());
             }
           );
           setIsLoading(false);
@@ -100,43 +122,6 @@ const ProductList = () => {
     } catch (error) {
       console.log(error);
       setIsLoading(false);
-    }
-  };
-  // useEffect(() => {
-  //     if (currentSeller) {
-  //         getData(null)
-  //     }
-  // }, [currentSeller])
-
-  // const getData = async (nextToken: string | null = null) => {
-  //     let count = 0;
-  //     do {
-  //         const result: any = await numberOfOrders(nextToken);
-  //         count += result?.count;
-  //         nextToken = result?.nextToken;
-  //     } while (nextToken);
-  //     setCount(count);
-  // }
-
-  // const numberOfOrders = async (token: string | null) => {
-  //     const res = await API.graphql<any>({
-  //         query: searchProducts,
-  //         variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
-  //     })
-  //     return { count: res?.data?.searchProducts?.items?.length, nextToken: res?.data?.searchProducts?.nextToken };
-  // }
-
-  const prevPage = () => {
-    if (from - limit > 0) {
-      setFrom(from - limit);
-    } else {
-      setFrom(0);
-    }
-  };
-
-  const nextPage = () => {
-    if (from + limit < totalOrders) {
-      setFrom(from + limit);
     }
   };
 
@@ -149,7 +134,7 @@ const ProductList = () => {
     }
   }, [from, searchParam, selectFilter, currentSellerData]);
 
-  console.log(productList, "product list data")
+  console.log(page,limit, count, totalOrders, "data for pagination")
 
   return (
     <>
@@ -213,9 +198,9 @@ const ProductList = () => {
                             return (
                               <tr
                                 key={product?.id}
-                                onClick={() =>
-                                  router.push(`/app/product/${product?.id}`)
-                                }
+                                // onClick={() =>
+                                //   router.push(`/app/product/${product?.id}`)
+                                // }
                                 className="cursor-pointer"
                               >
                                 <td>
@@ -282,6 +267,7 @@ const ProductList = () => {
                                 <td>
                                   <Link
                                     href={`/app/product/edit/${product?.id}`}
+                                    // href="/app/product/create"
                                     className="btn bg-light text-dark"
                                   >
                                     <i className="bi bi-pencil"></i>
@@ -313,7 +299,7 @@ const ProductList = () => {
               </div>
             )}
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-              {count !== 0 && !isLoading && (
+              {(count !== 0 || count !== null) && !isLoading && (
                 <>
                   <span>
                     Showing {(page - 1) * limit + 1} to{' '}
@@ -322,7 +308,7 @@ const ProductList = () => {
                       : page * limit}{' '}
                     of {count} entries
                   </span>
-                  {totalOrders > limit && (
+                  {totalOrders >= limit && (
                     <nav aria-label="Page navigation example">
                       <ul className="pagination">
                         <li

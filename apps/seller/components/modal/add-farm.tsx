@@ -25,16 +25,23 @@ const center = {
 const AddFarm = (props: any) => {
   const [addFarm] = useMutation(ADD_NEW_FARM);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [coordinates, setCoordinates] = useState(center);
 
-  
+  const handleMapClick = (event: any) => {
+    setCoordinates({
+      lat: event.latLng.lat(),
+      lng: event.latLng.lng(),
+    });
+  };
+
   useEffect(() => {
     const getToken = window.localStorage.getItem('accessToken');
-  
-      if (getToken) {
-        const decoded = jwtDecode(getToken);
-        setcurrentSeller(decoded);
-      }
-    }, []);
+
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
 
   const { isLoaded, loadError } = useLoadScript({
     googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
@@ -49,19 +56,32 @@ const AddFarm = (props: any) => {
   }
 
   const handleAddNewFarm = async (values: any) => {
-    console.log(values, "values received")
-    const farmInput = values
+    const FarmInput = {
+      ...values,
+      farmNumber: values.farmNumber.toString(),
+      location: {
+        ...values.location,
+        zipCode: values.location.zipCode.toString(),
+      },
+    };
+    if (
+      FarmInput.location.latitude === 80.6337262 &&
+      FarmInput.location.longitude === 7.2905715
+    ) {
+      toast.error('Please choose a location on the map!');
+      return;
+    }
+
+
     const { data } = await addFarm({
       variables: {
-        input: {
-          input: farmInput,
-          sellerId: currentSeller?.userId,
-        },
+        input: FarmInput,
+        sellerId: currentSeller?.userId,
       },
     });
-    console.log(data, 'datadata');
-  };
 
+    props.onClose();
+  };
 
   return (
     <div>
@@ -90,10 +110,9 @@ const AddFarm = (props: any) => {
               initialValues={{
                 farmName: '',
                 farmNumber: '',
-                search: '',
                 location: {
-                  long: '',
-                  lat: '',
+                  longitude: coordinates.lat,
+                  latitude: coordinates.lng,
                   addressLine1: '',
                   addressLine2: '',
                   country: '',
@@ -105,8 +124,6 @@ const AddFarm = (props: any) => {
               enableReinitialize
               validationSchema={addFarmValidation}
               onSubmit={(values) => {
-                console.log('values', values);
-                // toast.success('Vehicle Added successfully!');
                 handleAddNewFarm(values);
               }}
             >
@@ -136,8 +153,7 @@ const AddFarm = (props: any) => {
                         value={values.farmName}
                       />
                       {errors.farmName &&
-                        touched.farmName &&
-                        errors.farmName && (
+                        touched.farmName &&(
                           <p className="text-danger">{errors?.farmName}</p>
                         )}
                     </div>
@@ -168,6 +184,7 @@ const AddFarm = (props: any) => {
                               mapContainerStyle={mapContainerStyle}
                               zoom={10}
                               center={center}
+                              onClick={handleMapClick}
                             >
                               <Marker position={center} />
                             </GoogleMap>
@@ -193,7 +210,7 @@ const AddFarm = (props: any) => {
 
                         <div className="col-6">
                           <input
-                            type="text"
+                            type="number"
                             id="farmNumber"
                             className="form-control"
                             name="farmNumber"
