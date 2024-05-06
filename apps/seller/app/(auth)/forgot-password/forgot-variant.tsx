@@ -39,7 +39,6 @@ export default function RegisterControl() {
     {
       toast.error(data?.forgotPassword?.message);
       setLoading(false);
-      console.log("i am here ")
     }
       else {
         toast.success(data?.forgotPassword?.message);

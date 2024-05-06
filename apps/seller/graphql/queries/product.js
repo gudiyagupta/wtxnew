@@ -63,35 +63,48 @@ export const GET_PRODUCT_SUB_CATEGORIES = gql`
 `;
 
 export const GET_PRODUCT_DETAILS = gql`
-  query FetchProductListSearchIdBysellerId(
-    $sellerId: ID!
-    $productName: String!
-  ) {
-    fetchProductListSearchIdBysellerId(
-      sellerId: $sellerId
-      productName: $productName
-    ) {
+  query Query($sellerId: ID!, $productId: ID!) {
+    getProductDetailsById(sellerId: $sellerId, productId: $productId) {
       data {
+        attributes {
+          brand
+          cultivationType
+          customAttributes
+          expiryDate
+          hsnCode
+          manufacturerDate
+          packing
+          placeOfOrigin
+          productType
+          shelfLife
+          sku
+          storage
+          storageType
+          value
+          variety
+        }
         createdAt
+        description
+        documents {
+          id
+          name
+          type
+          url
+        }
+        farmId
         id
-        farmName
-        image
-        name
-        price
+        images
+        keywords
+        productCategoryId
         productCategoryName
         productName
-        productname
-        quantity
+        productSubCategoryId
+        sellerId
         status
         stock
-        total
-        unit
         unitPrice
         unitType
-        weight
       }
-      message
-      success
     }
   }
 `;
