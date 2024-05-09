@@ -99,14 +99,6 @@ const RejectedRfqViewQuote = (props: any) => {
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8">Quote Accepted on</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">10/10/2024 12:12:15</p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
                             </div>
                             <div className="col-md-6 col-6">

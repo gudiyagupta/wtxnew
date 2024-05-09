@@ -25,6 +25,37 @@ export const GET_FARM_DETAILS = gql`
   }
 `;
 
+export const GET_PRODUCTS = gql`
+  query GetProductsBySellerId(
+    $sellerId: ID!
+    $page: Int
+    $limit: Int
+    $filter: ProductFilterInput
+  ) {
+    getProductsBySellerId(
+      sellerId: $sellerId
+      page: $page
+      limit: $limit
+      filter: $filter
+    ) {
+      data {
+        id
+        coverImage
+        productName
+        stock
+        unitPrice
+        unitType
+        createdAt
+        status
+        farmName
+        productCategoryName
+      }
+      message
+      success
+    }
+  }
+`;
+
 export const GET_PRODUCT_CATEGORY = gql`
   query ListProductCategories {
     listProductCategories {
@@ -63,7 +94,7 @@ export const GET_PRODUCT_SUB_CATEGORIES = gql`
 `;
 
 export const GET_PRODUCT_DETAILS = gql`
-  query Query($sellerId: ID!, $productId: ID!) {
+  query GetProductDetailsById($sellerId: ID!, $productId: ID!) {
     getProductDetailsById(sellerId: $sellerId, productId: $productId) {
       data {
         attributes {
@@ -75,35 +106,93 @@ export const GET_PRODUCT_DETAILS = gql`
           manufacturerDate
           packing
           placeOfOrigin
-          productType
           shelfLife
+          productType
           sku
-          storage
-          storageType
-          value
           variety
+          storageType
+          storage
+          value
         }
-        createdAt
+        id
+        coverImage
+        sellerId
+        productName
+        productCategoryId
+        productSubCategoryId
+        farmId
         description
+        images {
+          id
+          name
+          type
+          url
+        }
         documents {
           id
           name
           type
           url
         }
-        farmId
-        id
-        images
-        keywords
-        productCategoryId
-        productCategoryName
-        productName
-        productSubCategoryId
-        sellerId
-        status
-        stock
-        unitPrice
         unitType
+        unitPrice
+        stock
+        createdAt
+        keywords
+        status
+        farmName
+        productCategoryName
+      }
+      success
+      message
+    }
+  }
+`;
+
+export const GET_PRODUCT_REVIEWS = gql`
+  query GetSellerRatingsAndReviewsForProduct($productId: ID!) {
+    getSellerRatingsAndReviewsForProduct(productId: $productId) {
+      data {
+        buyerName
+        comment
+        createdAt
+        isVerified
+        id
+        media
+        productName
+        rating
+        updatedAt
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_SELLER_DETAIL_FOR_PRODUCT = gql`
+  query GetSellerDetailsForProduct($productId: ID!) {
+    getSellerDetailsForProduct(productId: $productId) {
+      success
+      message
+      data {
+        website
+        phone
+        name
+        id
+        email
+        address {
+          stateCode
+          state
+          postalCode
+          longitude
+          latitude
+          label
+          countryCode
+          country
+          city
+          addressLine2
+          addressLine1
+        }
       }
     }
   }

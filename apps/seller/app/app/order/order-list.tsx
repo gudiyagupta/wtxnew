@@ -1,16 +1,18 @@
 /* eslint-disable */
-"use client"
+'use client';
 
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
 import moment from 'moment';
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import orderStatusData from '../../../data/order_status.json';
 import { TableHeader } from '@wtx/shared/ui';
 import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
+import { useQuery } from '@apollo/client';
+import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 
 // QUERIES START
 const searchOrders = /* GraphQL */ `
@@ -21,7 +23,6 @@ const searchOrders = /* GraphQL */ `
     $nextToken: String
     $from: Int
     $aggregates: [SearchableOrderAggregationInput]
-
   ) {
     searchOrders(
       filter: $filter
@@ -50,116 +51,147 @@ const searchOrders = /* GraphQL */ `
 // QUERIES END
 interface SearchOrdersQuery {
   searchOrders?: {
-    items: Array<Orders>,
-    total?: number
-    nextToken: String | null,
-  } | null,
-};
-
-interface Orders {
-  id: string,
-  buyer: {
-    name: string
-  },
-  orderDate: string,
-  orderStatus: string,
-  total: number | string,
-  code: string
+    items: Array<Orders>;
+    total?: number;
+    nextToken: String | null;
+  } | null;
 }
 
-interface OrdersProps { }
+interface Orders {
+  id: string;
+  orderDate: string;
+  orderStatus: string;
+  total: number | string;
+  code: string;
+  orderNumber: string;
+  buyerName: string;
+  productname: string;
+  status: string;
+  amount: string;
+  createdAt: string;
+}
+
+interface OrdersProps {}
 
 function OrderList(props: OrdersProps) {
-  const router = useRouter()
-  const [currentSeller, setcurrentSeller] = useState<any>(null)
+  const router = useRouter();
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('accessToken');
     if (getToken) {
       const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded)
+      setcurrentSeller(decoded);
     }
   }, []);
 
   const [page, setPage] = useState(1);
-  const [orders, setOrders] = useState<Array<Orders>>()
-  const [totalOrders, setTotalOrders] = useState<number>(0)
+  const [orders, setOrders] = useState<Array<Orders>>();
+  const [totalOrders, setTotalOrders] = useState<number>(0);
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-  const [searchParam, setSearchParam] = useState<string>("");
+  const [searchParam, setSearchParam] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [count, setCount] = useState<number | null>(null);
   const [sortingParam, setSortingParam] = useState<any>({
-    direction: "desc",
-    field: "createdAt"
-})
+    direction: 'desc',
+    field: 'createdAt',
+  });
+
+  let productInput: any = {
+    sellerId: currentSeller?.userId,
+    limit: limit,
+    page: page,
+  };
+  if (selectFilter !== 'all') {
+    productInput = {
+      ...productInput,
+      filter: {
+        status: selectFilter,
+      },
+    };
+  }
+  // if (keyName !== '') {
+  //   productInput = {
+  //     ...productInput,
+  //     filter: {
+  //       ...productInput.filter,
+  //       // order: sortingParam?.field === keyName ? sortingParam?.direction === 'asc' ? 'DESCENDING' : 'ASCENDING' : 'ASCENDING',
+  //       order: statusToggle === true ? 'ASCENDING' : 'DESCENDING',
+  //       field: keyName,
+  //     },
+  //   };
+  // }
+
+  const { data } = useQuery(GET_ORDER_LIST, {
+    variables: productInput,
+  });
+  console.log(data, 'data of the orders');
+
+  const currentSellerData = data;
 
   useEffect(() => {
-    if (currentSeller) {
-      const timer = setTimeout(()=>{
-          fetchOrders(null, null)
-      },250)
-
-      return () => clearTimeout(timer)
+    if (currentSellerData) {
+      const timer = setTimeout(() => {
+        fetchOrders(null, null);
+      }, 250);
+      return () => clearTimeout(timer);
     }
-  }, [from, searchParam, selectFilter, currentSeller]);
+  }, [from, searchParam, selectFilter, currentSellerData]);
 
-  const sortTable = (keyName: string) => {
-    const params = {
-        direction: sortingParam?.field === keyName ? sortingParam?.direction === "asc" ? "desc" : "asc" : "asc",
-        field: keyName
-    }
-    setSortingParam(params);
-    fetchOrders(params, null)
-}
+  const gotoNextPage = (index: number) => {
+    setPage(index);
+    fetchOrders(null, index);
+  };
 
-const gotoNextPage = (index:number) => {
-  setPage(index);
-  fetchOrders(null, index);
-}
-
-  const fetchOrders = async (params:any, pageCount: any) => {
+  const fetchOrders = async (params: any, pageCount: any) => {
     setIsLoading(true);
-    let filter = {}
-    if (selectFilter) {
-      const status: any = orderStatusData?.data.filter((data: any) => {
-        const returnData = data.search_value === selectFilter && data.orderStatus
-        return returnData
-      })
-
-      if (selectFilter === 'all') {
-        filter = { code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSeller?.sellerId } }
-      } else {
-        filter = { orderStatus: { eq: status[0]?.orderStatus }, code: { wildcard: `${searchParam}*` }, sellerId: { eq: currentSeller?.sellerId } }
-      }
-    }
-
     try {
-      const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
-        query: searchOrders,
-        variables: { limit, from: (pageCount ? pageCount-1 : page-1)*limit, filter: filter, sort: params ? params : sortingParam, }
-      })      
-      res.data?.searchOrders?.items.forEach((item) => {
-        if (item?.orderDate) {
-          item.orderDate = (moment(item?.orderDate).local().format("D-MMM-YY, HH:mm")).toString();
+      if (data) {
+        // console.log(data, "data in the list");
+        setTotalOrders(data.getOrderListBySellerId.data.length);
+        if (searchParam === '') {
+          const updatedProductList = data?.getOrderListBySellerId?.data.map(
+            (item: any) => {
+              if (item?.createdAt) {
+                return {
+                  ...item,
+                  createdAt: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm'),
+                };
+              } else {
+                return item;
+              }
+            }
+          );
+          setIsLoading(false);
+          setOrders(updatedProductList);
+        } else {
+          const filtered = data?.getOrderListBySellerId?.data.filter(
+            (product: any) => {
+              return product.productName
+                .toLowerCase()
+                .includes(searchParam.toLowerCase());
+            }
+          );
+          setIsLoading(false);
+          setOrders(filtered);
         }
-      })
-      setOrders(res.data?.searchOrders?.items)
-      setTotalOrders(res.data?.searchOrders?.total ?? 0)
-      setIsLoading(false);
+      }
     } catch (error) {
-      console.log("error", error)
+      console.log(error);
+      setIsLoading(false);
     }
-  }
-
+  };
 
   // 34 entries count
   useEffect(() => {
     if (currentSeller?.sellerId) {
-      getData(null)
+      getData(null);
     }
-  }, [currentSeller])
+  }, [currentSeller]);
 
   const getData = async (nextToken: string | null = null) => {
     let count = 0;
@@ -169,111 +201,264 @@ const gotoNextPage = (index:number) => {
       nextToken = result?.nextToken;
     } while (nextToken);
     setCount(count);
-  }
+  };
 
   const numberOfOrders = async (token: string | null) => {
     const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
       query: searchOrders,
-      variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
-    })
-    return { count: res?.data?.searchOrders?.items?.length, nextToken: res?.data?.searchOrders?.nextToken };
-  }
+      variables: {
+        limit: 1000,
+        nextToken: token,
+        filter: { sellerId: { eq: currentSeller?.sellerId } },
+      },
+    });
+    return {
+      count: res?.data?.searchOrders?.items?.length,
+      nextToken: res?.data?.searchOrders?.nextToken,
+    };
+  };
 
   const prevPage = () => {
     if (from - limit > 0) {
-      setFrom(from - limit)
+      setFrom(from - limit);
     } else {
-      setFrom(0)
+      setFrom(0);
     }
-  }
+  };
 
   const nextPage = () => {
     if (from + limit < totalOrders) {
-      setFrom(from + limit)
+      setFrom(from + limit);
     }
+  };
+
+  const indexOfLastItem = page * limit;
+  const indexOfFirstItem = indexOfLastItem - limit;
+  const currentItems = orders?.slice(indexOfFirstItem, indexOfLastItem);
+
+  const pageNumbers = [];
+  let totalPages = 0;
+  if (currentItems) {
+    totalPages = Math.ceil(currentItems?.length / limit ?? 0);
+  }
+
+  for (let i = 1; i <= totalPages; i++) {
+    pageNumbers.push(i);
   }
 
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
         <div className="card h-100 card-lg">
-          <TableHeader dropdown={true} statusOptions={orderStatusData?.data[orderStatusData?.data?.length - 2].options || []} searchPlaceholder='Search By Order Number' onChange={(e:any) => { setSearchParam(e.target.value) }} handleChange={(e: any) => setSelectFilter(e.target.value)} />
-          {isLoading ?
-            (
-              <div className="d-flex justify-content-center align-items-lg-center" style={{ height: "30rem" }}>
-                <div className="spinner-border primary" role="status">
-                </div>
-              </div>
-            ) :
-            (<div className="card-body p-0">
+          <TableHeader
+            dropdown={true}
+            statusOptions={
+              orderStatusData?.data[orderStatusData?.data?.length - 2]
+                .options || []
+            }
+            searchPlaceholder="Search By Order Number"
+            onChange={(e: any) => {
+              setSearchParam(e.target.value);
+            }}
+            handleChange={(e: any) => setSelectFilter(e.target.value)}
+          />
+          {isLoading ? (
+            <div
+              className="d-flex justify-content-center align-items-lg-center"
+              style={{ height: '30rem' }}
+            >
+              <div className="spinner-border primary" role="status"></div>
+            </div>
+          ) : (
+            <div className="card-body p-0">
               <div className="table-responsive">
                 <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                   <thead className="bg-primary-subtle">
                     <tr>
-                      {orderStatusData?.data[orderStatusData?.data?.length - 1].tableColumn?.map((column) => (
-                       <th key={column?.name}>
-                       <span>
-                       {column?.name}
-                       </span>
-                       <span className={`${!column?.status && 'd-none'} cursor-pointer`} style={{ marginLeft: "5px"}} onClick={() => sortTable(column?.key)}>
-                           <i className="fa fa-fw fa-sort"></i>
-                       </span>
-                   </th>))}
+                      {orderStatusData?.data[
+                        orderStatusData?.data?.length - 1
+                      ].tableColumn?.map((column) => (
+                        <th key={column?.name}>
+                          <span>{column?.name}</span>
+                          <span
+                            className={`${
+                              !column?.status && 'd-none'
+                            } cursor-pointer`}
+                            style={{ marginLeft: '5px' }}
+                            onClick={() => sortTable(column?.key)}
+                          >
+                            <i className="fa fa-fw fa-sort"></i>
+                          </span>
+                        </th>
+                      ))}
                     </tr>
                   </thead>
-                  <>
-                  </>
+                  <></>
                   <tbody>
-                    {
-                    // (currentSeller?.seller?.verified && currentSeller?.seller?.active) ?
-                    //  ( orders && orders?.length !== 0 ? orders!.map((order: Orders) => (
-                    //     <tr key={order.code} onClick={() => router.push(`/app/order/${order?.id}`)} style={{ cursor: "pointer" }}>
-                    //       <td><Link href={`/app/order/${order?.id}`} className="text-reset">{order.code}</Link></td>
-                    //       <td>{order.buyer?.name}</td>
-                    //       <td>
-                    //         <span className=
-                    //           {`${orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.order_css}`}
-                    //         >{orderStatusData?.data?.find((data: any) => data?.orderStatus === order.orderStatus && data?.order_css)?.search_value}</span>
-                    //       </td>
-                    //       <td>${typeof order.total === "string" ? order.total : order.total.toFixed(2)}</td>
-                    //       <td>{order.orderDate}</td>
-                    //     </tr>
-                    //   ))
-                        <tr style={{ cursor: "pointer" }}>
-                          <td><Link href={`/app/order/4531523954`} className="text-reset">4531523954</Link></td>
-                          <td>Test Company</td>
-                          <td>Strawberry</td>
-                          <td><span className="">Open</span></td>
-                          <td>$90.00</td>
-                          <td>4-Apr-24, 20:09</td>
-                          <td><Link href="" className="btn bg-light text-dark"><i className="bi bi-eye"></i></Link></td>
-                        </tr>
-                      // ))
-                       
-                        //  :
-                        // <td colSpan={7}>
-                        //   <VerifySeller/>
-                        // </td>
-                    }
+                    {orders && orders?.length !== 0
+                      ? orders!.map((order: Orders) => (
+                          <tr
+                            key={order.code}
+                            onClick={() =>
+                              router.push(`/app/order/${order?.id}`)
+                            }
+                            style={{ cursor: 'pointer' }}
+                          >
+                            <td>
+                              <Link
+                                href={`/app/order/${order?.id}`}
+                                className="text-reset"
+                              >
+                                {order.orderNumber}
+                              </Link>
+                            </td>
+                            <td>{order.buyerName}</td>
+                            <td>{order.productname}</td>
+                            <td>
+                              <span
+                                className={`${
+                                  orderStatusData?.data?.find(
+                                    (data: any) =>
+                                      data?.orderStatus === order.orderStatus &&
+                                      data?.order_css
+                                  )?.order_css
+                                }`}
+                              >
+                                {/* {
+                                  orderStatusData?.data?.find(
+                                    (data: any) =>
+                                      data?.orderStatus === order.orderStatus &&
+                                      data?.order_css
+                                  )?.search_value
+                                } */}
+                                {order?.status ? order?.status : 'N/A'}
+                              </span>
+                            </td>
+                            <td>
+                              $
+                              {typeof order.amount === 'string'
+                                ? order.amount
+                                : order.amount?.toFixed(2)}
+                            </td>
+                            <td>{order.createdAt}</td>
+                            <td>
+                              <Link
+                                href={`order/${order?.id}`}
+                                className="btn bg-light text-dark"
+                              >
+                                <i className="bi bi-eye"></i>
+                              </Link>
+                            </td>
+                          </tr>
+                        ))
+                      : 'No order found'}
                   </tbody>
                 </table>
               </div>
-            </div>)
-          }
-          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {count !== 0 && !isLoading && <>
-              <span>Showing {((page-1) *limit) + 1} to {(page === (Math.ceil(totalOrders / limit)) ? count : page*limit)} of {count} entries</span>
+            </div>
+          )}
+          {/* <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+            {count !== 0 && !isLoading && (
+              <>
+                <span>
+                  Showing {(page - 1) * limit + 1} to{' '}
+                  {page === Math.ceil(totalOrders / limit)
+                    ? count
+                    : page * limit}{' '}
+                  of {count} entries
+                </span>
                 <nav aria-label="Page navigation example">
-                <ul className="pagination">
-                <li onClick={() => page !== 1 && gotoNextPage(page-1)} className={`page-item ${page === 1 && 'disabled'} cursor-pointer`}><a className="page-link">Prev</a></li>
-                {Array(Math.ceil(totalOrders / limit))?.fill(0).map((item: any, i:number) => {
-                return <li onClick={() => gotoNextPage(i+1)} key={i} className={`page-item ${page === i+1 && 'active'} cursor-pointer`}><a className="page-link" >{i+1}</a></li>
-               })}
-                <li onClick={() => page !== Math.ceil(totalOrders / limit) && gotoNextPage(page+1)} className={`page-item ${page >=  Math.ceil(totalOrders / limit) && 'disabled'} cursor-pointer`}><a className="page-link">Next</a></li>
-                </ul> 
-                </nav> 
-            </>
-            }
+                  <ul className="pagination">
+                    <li
+                      onClick={() => page !== 1 && gotoNextPage(page - 1)}
+                      className={`page-item ${
+                        page === 1 && 'disabled'
+                      } cursor-pointer`}
+                    >
+                      <a className="page-link">Prev</a>
+                    </li>
+                    {Array(Math.ceil(totalOrders / limit))
+                      ?.fill(0)
+                      .map((item: any, i: number) => {
+                        return (
+                          <li
+                            onClick={() => gotoNextPage(i + 1)}
+                            key={i}
+                            className={`page-item ${
+                              page === i + 1 && 'active'
+                            } cursor-pointer`}
+                          >
+                            <a className="page-link">{i + 1}</a>
+                          </li>
+                        );
+                      })}
+                    <li
+                      onClick={() =>
+                        page !== Math.ceil(totalOrders / limit) &&
+                        gotoNextPage(page + 1)
+                      }
+                      className={`page-item ${
+                        page >= Math.ceil(totalOrders / limit) && 'disabled'
+                      } cursor-pointer`}
+                    >
+                      <a className="page-link">Next</a>
+                    </li>
+                  </ul>
+                </nav>
+              </>
+            )}
+          
+          </div> */}
+          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+            {!isLoading && (
+              <>
+                <span>
+                  Showing {(page - 1) * limit + 1} to {page * limit} of {count}{' '}
+                  entries
+                </span>
+                <nav aria-label="Page navigation">
+                  <ul className="pagination">
+                    <li className={`page-item ${page === 1 ? 'disabled' : ''}`}>
+                      <button
+                        className="page-link pagination_btn"
+                        // onClick={() => handlePageChange(page - 1)}
+                        onClick={() => setPage(page - 1)}
+                      >
+                        Previous
+                      </button>
+                    </li>
+                    {[...Array(totalPages).keys()].map((page) => (
+                      <li
+                        key={page}
+                        className={`page-item ${
+                          page === page + 1 ? 'active' : ''
+                        }`}
+                      >
+                        <button
+                          className="page-link"
+                          // onClick={() => handlePageChange(page + 1)}
+                        >
+                          {page + 1}
+                        </button>
+                      </li>
+                    ))}
+                    <li
+                      className={`page-item pagination_btn ${
+                        !orders || orders.length === 0 ? 'disabled' : ''
+                      }`}
+                    >
+                      <button
+                        className="page-link"
+                        onClick={() =>  !orders ||  orders.length  > 0 ?  setPage(page + 1) : ""}
+                        // onClick={() => handlePageChange(page + 1)}
+                      >
+                        Next
+                      </button>
+                    </li>
+                  </ul>
+                </nav>
+              </>
+            )}
           </div>
         </div>
       </div>

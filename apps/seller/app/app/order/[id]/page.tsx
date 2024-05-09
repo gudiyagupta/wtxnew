@@ -10,6 +10,9 @@ import { useParams, useRouter } from 'next/navigation';
 import OrderDataListing from "../../../../data/order_status.json"
 import Link from 'next/link';
 import PickupQr from '../../../../components/modal/pickup-qr';
+import { GET_ORDER_DETAIL } from '../../../../graphql/queries/order';
+import { useQuery } from '@apollo/client';
+import { jwtDecode } from 'jwt-decode';
 
 
 const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
@@ -121,6 +124,7 @@ export default function OrderDetails({ params }: any) {
   const router = useRouter()
   const [orderItems, setOrderItems] = useState([])
   const [showQr, setShowQr] = useState(false)
+  const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
     taxTotal: 0,
@@ -192,6 +196,24 @@ export default function OrderDetails({ params }: any) {
       fetchOrder();
     }
   }, [])
+
+  useEffect(() => {
+    // Decode the JWT token when the component mounts
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setCurrentSellerId(decoded);
+    }
+  }, []);
+
+  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
+    variables: {
+      sellerId: currentSellerId?.userId,
+      orderId: "998b2d84-d384-41d5-8a7d-cca709b418a4",
+    },
+  });
+
+  console.log(orderDetailData, "data of the order details")
 
   return (
     <>

@@ -17,3 +17,10 @@ mutation CreateProduct($sellerId: ID!, $input: ProductInput) {
   }
 }`
 
+export const UPDATE_PRODCUT = gql`
+mutation UpdateProduct($sellerId: ID!, $productId: ID!, $input: ProductInput) {
+  updateProduct(sellerId: $sellerId, productId: $productId, input: $input) {
+    success
+    message
+  }
+}`

@@ -12,13 +12,17 @@ import AddFarm from '../../../../components/modal/add-farm';
 import {
   GET_FARM_DETAILS,
   GET_PRODUCT_CATEGORY,
+  GET_PRODUCT_DETAILS,
   GET_PRODUCT_SUB_CATEGORIES,
 } from '../../../../graphql/queries/product';
 import { useMutation, useQuery } from '@apollo/client';
 import dropdown from '../../../../assets/dropdown.png';
 import { Formik, Form } from 'formik';
 import createProductValidation from '../../../../validations/createProductValidation';
-import { CREATE_PRODUCT } from '../../../../graphql/mutation/product';
+import {
+  CREATE_PRODUCT,
+  UPDATE_PRODCUT,
+} from '../../../../graphql/mutation/product';
 
 interface Category {
   name: string;
@@ -35,14 +39,23 @@ interface farm {
 const CreateProductLayout = () => {
   const { id } = useParams();
   const [createProduct] = useMutation(CREATE_PRODUCT);
+  const [updateProduct] = useMutation(UPDATE_PRODCUT);
   const [loading, setLoading] = useState(id ? true : false);
-  // console.log(loading, "loadingggggg")
   const [submit, setSubmit] = useState(false);
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
   const [farmDetail, setFarmDetail] = useState<farm[]>([]);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [subCategoryList, setSubCategoryList] = useState<subCategory[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedSubCategory, setSelectedSubCategory] = useState('');
+  const [selectedFarmName, setSelectedFarmName] = useState('');
+  const [selectedUnitType, setSelectedUnitType] = useState('');
+  const [error, setError] = useState({
+    manufacturerDate: '',
+    expiryDate: '',
+    productKeywords: '',
+  });
 
   const [formData, setFormData] = useState({
     category: '',
@@ -55,8 +68,6 @@ const CreateProductLayout = () => {
     description: '',
     unitType: '',
     availableQuantity: '',
-    saleType: 'saleByQuantity',
-    taxExempt: '',
     actualPrice: '',
     discountedPrice: '',
     farmName: '',
@@ -160,25 +171,7 @@ const CreateProductLayout = () => {
     },
   ]);
 
-  const [keywords, setKeywords] = useState([]);
-
-  const [tierPrice, setTierPrice] = useState<any>([
-    {
-      minQty: '',
-      maxQty: '',
-      price: '',
-      discountPrice: '',
-    },
-  ]);
-
-  const selectColor = (theme: any) => ({
-    ...theme,
-    colors: {
-      ...theme.colors,
-      primary25: '#ececec',
-      primary: 'black',
-    },
-  });
+  const [keywords, setKeywords] = useState('');
 
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
@@ -313,46 +306,88 @@ const CreateProductLayout = () => {
     }
   };
 
+  console.log(attributes, "attributes values recieved")
+
   const onSubmit = async (e: any) => {
+    const manufacturedDate = attributes.find(
+      (attr) => attr.label === 'manufacturerDate'
+    );
+    const expiryDate = attributes.find((attr) => attr.label === 'expiryDate');
+    const keywordsData = keywords;
+
+    let manufacturerDateError = '';
+    let expiryDateError = '';
+    let productKeywordsError = '';
+
+    if (!manufacturedDate || !manufacturedDate.value.trim()) {
+      manufacturerDateError = 'Manufacturer Date is required';
+    }
+    if (!expiryDate || !expiryDate.value.trim()) {
+      expiryDateError = 'Expiry Date is required';
+    }
+    if (!keywordsData || !keywordsData.trim()) {
+      productKeywordsError = 'Product Keywords are required';
+    }
+
+    if (manufacturerDateError || expiryDateError || productKeywordsError) {
+      setError({
+        ...error,
+        manufacturerDate: manufacturerDateError,
+        expiryDate: expiryDateError,
+        productKeywords: productKeywordsError,
+      });
+      return;
+    }
     setSubmit(true);
     const toastId = toast.loading('Loading...');
     try {
       const newData: { [key: string]: string } = {};
-
       attributes.forEach((attribute) => {
         const { label, value } = attribute;
         if (value !== undefined && value !== '') {
+          console.log(value, "valueee")
           newData[label] = value;
         }
       });
       let input: any = {
         productInfo: {
-          description: formData?.description,
-          documents: formData?.imageVideos ? formData?.imageVideos : "",
-          farmId: formData?.farmName,
-          images: formData?.productImage,
           productName: formData?.productName,
-          productCategoryId: formData?.category,
           productSubCategoryId: formData?.subCategory,
+          productCategoryId: formData?.category,
+          farmId: formData?.farmName,
+          description: formData?.description,
+          coverImage: formData?.productImage,
+          imagesAndVideos: formData?.imageVideos ? formData?.imageVideos : '',
         },
         tradeInfo: {
+          documents: formData?.certificates ? formData?.certificates : '',
           actualPrice: formData?.actualPrice,
           discountedPrice: formData?.discountedPrice,
           minimumQuantity: formData?.minimumQuantity,
-          // ask bckend to accept of object of certification
-          // productCertification: formData.certificates[0]?.url,
           stock: formData?.availableQuantity,
           unitType: formData?.unitType,
         },
-        keySpecification: newData,
-      };
-      if (id) input = { ...input, id: id };
-      const { data } = await createProduct({
-        variables: {
-          input: input,
-          sellerId: currentSellerId?.userId,
+        keySpecification: {
+          ...newData,
+          keywords: keywords,
         },
-      });
+      };
+      if (id) {
+        const { data } = await updateProduct({
+          variables: {
+            input: input,
+            sellerId: currentSellerId?.userId,
+            productId: id,
+          },
+        });
+      } else {
+        const { data } = await createProduct({
+          variables: {
+            input: input,
+            sellerId: currentSellerId?.userId,
+          },
+        });
+      }
       setTimeout(() => {
         window.location.href = '/app/product';
       }, 2000);
@@ -379,61 +414,10 @@ const CreateProductLayout = () => {
     setFormData((prev: any) => ({ ...prev, imageVideos: filter }));
   };
 
-  async function getProductData() {
-    console.log("functionssss")
-    try {
-      setLoading(true);
-      let res: any = await API.graphql({
-        query: getProduct,
-        variables: { id },
-      });
-      const data: any = res.data.getProduct;
-      console.log(data, "data of apisssssss")
-      // setFormData({
-      //   category: {
-      //     label: data?.productCategory?.name,
-      //     value: data?.productCategoryId,
-      //   },
-      //   subcategory: {
-      //     label: data?.productSubCategory?.name,
-      //     value: data?.productSubCategoryId,
-      //   },
-      //   productName: data?.name,
-      //   productImage: data?.image,
-      //   imageVideos: data?.images ? JSON.parse(data?.images) : [],
-      //   description: data?.description,
-      //   unitType: data?.unitType,
-      //   availableQuantity: data?.stock,
-      //   saleType: data?.unitPrice === 0 ? 'saleByBulk' : 'saleByQuantity',
-      //   taxExempt: data?.taxExempt ? 'yes' : 'no',
-      //   actualPrice: data?.unitPrice || 0,
-      //   discountedPrice: data?.listPrice || 0,
-      //   certificates: data?.documents ? JSON.parse(data?.documents) : [],
-      //   dispatchTime: data?.leadTime,
-      // });
-      // if (data?.images) {
-      //   setMedias(JSON.parse(data?.images));
-      // }
-      // if (data?.attributes) {
-      //   setAttributes(JSON.parse(data?.attributes));
-      // }
-      // let keys = data?.keywords.map((item: any) => {
-      //   return { label: item, value: item };
-      // });
-      // setKeywords(keys);
-      // if (data?.tierPrice) {
-      //   setTierPrice(JSON.parse(data?.tierPrice));
-      // }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const { data: farmData } = useQuery(GET_FARM_DETAILS, {
+  const { data: getProductDetails } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
       sellerId: currentSellerId?.userId,
+      productId: id,
     },
   });
 
@@ -445,6 +429,15 @@ const CreateProductLayout = () => {
 
   const { data: productSubCategoryData } = useQuery(
     GET_PRODUCT_SUB_CATEGORIES,
+    {
+      variables: {
+        sellerId: currentSellerId?.userId,
+      },
+    }
+  );
+
+  const { data: farmData, refetch: refetchFarmData } = useQuery(
+    GET_FARM_DETAILS,
     {
       variables: {
         sellerId: currentSellerId?.userId,
@@ -468,19 +461,89 @@ const CreateProductLayout = () => {
   }, [farmDataList, productCategoryList, productSubCategoryList]);
 
   useEffect(() => {
-    // Decode the JWT token when the component mounts
+    if (getProductDetails) {
+      setLoading(true);
+      getProductData();
+    }
+  }, [getProductDetails]);
+
+  const getProductData = () => {
+    try {
+      const res = getProductDetails?.getProductDetailsById?.data;
+      console.log(getProductDetails, "getProductDetailsgetProductDetails")
+      console.log(farmData, "farm data available")
+      console.log(farmDataList, "farm data list available")
+      setFormData({
+        category: res?.productCategoryName,
+        subCategory: res?.productSubCategoryId,
+        productName: res?.productName,
+        farmName: res?.farmName,
+        productImage: res?.coverImage,
+        minimumQuantity: '',
+        unit: res?.unitPrice,
+        imageVideos: res?.images ? res?.images : [],
+        description: res?.description,
+        unitType: res?.unitType,
+        availableQuantity: res?.stock,
+        actualPrice: res?.unitPrice,
+        discountedPrice: '',
+        certificates: [],
+        dispatchTime: '',
+        minDuration: '',
+        maxDuration: '',
+      });
+      if (productCategoryList) {
+        const filteredCategoryList = categoryList?.filter((item) => {
+          return item.name === res?.productCategoryName;
+        });
+        setSelectedCategory(filteredCategoryList[0]?.name);
+      }
+      if (productSubCategoryData) {
+        const filteredSubCategoryList = subCategoryList?.filter((item) => {
+          return item.name === res?.productSubCategoryId;
+        });
+        setSelectedSubCategory(filteredSubCategoryList[0]?.name);
+      }
+      if (farmDataList) {
+        console.log(farmDataList, "farm data list in condition")
+        const filteredFarmName = farmDetail?.filter((item) => {
+          return item.farmName === res?.farmName;
+        });
+        console.log(filteredFarmName, "filtered farm name")
+        setSelectedFarmName(filteredFarmName[0]?.farmName);
+      }
+      if (unitData) {
+        const filteredUnitData = unitData?.filter((item) => {
+          return item.value === res?.unitType;
+        });
+        setSelectedUnitType(filteredUnitData[0]?.name);
+      }
+      const updatedAttributes = attributes.map((attribute) => {
+        const { label } = attribute;
+        if (res.attributes.hasOwnProperty(label)) {
+          return {
+            ...attribute,
+            value: res.attributes[label],
+          };
+        }
+        return attribute;
+      });
+      setAttributes(updatedAttributes);
+      setKeywords(res.keywords)
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     var getToken = window.localStorage.getItem('accessToken');
     if (getToken) {
       const decoded = jwtDecode(getToken);
       setCurrentSellerId(decoded);
     }
   }, []);
-
-  useEffect(() => {
-    if (id) {
-      getProductData();
-    }
-  }, [id]);
 
   const unitData = [
     {
@@ -501,8 +564,29 @@ const CreateProductLayout = () => {
     },
   ];
 
-  const handleClose = () => {
+  const handleSelectFarm = (e: any) => {
+    if (e.target.value === 'Add Farm') {
+      setShowFarmModal(true);
+    } else {
+      setFormData((prev: any) => ({
+        ...prev,
+        farmName: e.target.value,
+      }));
+    }
+  };
+
+  // To emty the value in dropdown of farm
+  const resetDropdownValue = () => {
+    const dropdown = document.getElementById('farmName') as HTMLSelectElement;
+    if (dropdown !== null) {
+      dropdown.selectedIndex = 0;
+    }
+  };
+
+  const handleCloseModal = async () => {
     setShowFarmModal(false);
+    resetDropdownValue();
+    await refetchFarmData();
   };
 
   if (loading)
@@ -554,7 +638,7 @@ const CreateProductLayout = () => {
                 <form onSubmit={handleSubmit}>
                   <div className="row">
                     <div className="col-lg-7">
-                      <div className="card p-5 mt-5">
+                      <div className="card p-5">
                         <div className="col-lg-12">
                           <h4 className="mb-4">Product Information</h4>
                           <div className="form-group pb-3">
@@ -597,11 +681,17 @@ const CreateProductLayout = () => {
                                     category: e.target.value,
                                   }));
                                 }}
+                                // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
                                 name="category"
+                                // selected={selectedCategory}
                               >
                                 <option value=""></option>
                                 {categoryList?.map((item, index) => (
-                                  <option value={item.name} key={index}>
+                                  <option
+                                    value={item.name}
+                                    key={index}
+                                    selected={item.name === selectedCategory}
+                                  >
                                     {item.name ? item.name : ''}
                                   </option>
                                 ))}
@@ -629,10 +719,20 @@ const CreateProductLayout = () => {
                                     subCategory: e.target.value,
                                   }));
                                 }}
+                                // defaultValue={formData?.subCategory && formData?.subCategory}
                               >
-                                <option value=""></option>
+                                {selectedSubCategory !== '' ? (
+                                  ''
+                                ) : (
+                                  <option value=""></option>
+                                )}
+
                                 {subCategoryList?.map((item, index) => (
-                                  <option value={item.name} key={index}>
+                                  <option
+                                    value={item.name}
+                                    key={index}
+                                    // selected={item.name === selectedSubCategory}
+                                  >
                                     {item.name ? item.name : ''}
                                   </option>
                                 ))}
@@ -646,7 +746,6 @@ const CreateProductLayout = () => {
                             </div>
                           </div>
                         </div>
-
                         <div className="row">
                           <div className="col-lg-6">
                             <div className="form-group pb-3">
@@ -657,20 +756,21 @@ const CreateProductLayout = () => {
                                 className="form-select"
                                 aria-label="Default select example"
                                 onChange={(e) => {
-                                  if (e.target.value === 'Add Farm') {
-                                    setShowFarmModal(true);
-                                  } else {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      farmName: e.target.value,
-                                    }));
-                                  }
+                                  handleSelectFarm(e);
                                 }}
+                                id="farmName"
+                                // defaultValue={getProductDetails?.getProductDetailsById?.data?.farmName}
                                 name="farmName"
                               >
                                 <option value="">Select your farm</option>
                                 {farmDetail?.map((item, index) => (
-                                  <option value={item.farmName} key={index}>
+                                  <option
+                                    value={item.farmName}
+                                    key={index}
+                                    selected={
+                                      item.farmName === selectedFarmName
+                                    }
+                                  >
                                     {item.farmName ? item.farmName : ''}
                                   </option>
                                 ))}
@@ -715,7 +815,7 @@ const CreateProductLayout = () => {
                               <span className="text-danger">*</span>
                             </label>
                             <input
-                              className="form-control "
+                              className="form-control file_choose"
                               type="file"
                               name="productImage"
                               accept="image/*"
@@ -766,7 +866,7 @@ const CreateProductLayout = () => {
                               Other Images and Videos
                             </label>
                             <input
-                              className="form-control "
+                              className="form-control file_choose"
                               type="file"
                               accept="image/*,video/*"
                               name="imageVideos"
@@ -819,7 +919,7 @@ const CreateProductLayout = () => {
                           )}
                         </div>
 
-                        <div className="row">
+                        <div className="row mt-3">
                           <h4>Trade Information</h4>
                           <div className="col-lg-6">
                             <div className="form-group pb-3">
@@ -839,7 +939,11 @@ const CreateProductLayout = () => {
                                 >
                                   <option value="">Select Unit</option>
                                   {unitData?.map((item, index) => (
-                                    <option value={item.name} key={index}>
+                                    <option
+                                      value={item.name}
+                                      key={index}
+                                      selected={item.name === selectedUnitType}
+                                    >
                                       {item.name ? item.name : ''}
                                     </option>
                                   ))}
@@ -956,13 +1060,13 @@ const CreateProductLayout = () => {
                           </>
                         </div>
 
-                        <div className="col-lg-12 mt-2">
+                        <div className="col-lg-12 mt-4">
                           <div className="form-group pb-3">
                             <label className="form-label">
                               Product Certificates
                             </label>
                             <input
-                              className="form-control"
+                              className="form-control file_choose"
                               type="file"
                               accept="image/*,.pdf"
                               name="certificates"
@@ -1066,8 +1170,8 @@ const CreateProductLayout = () => {
                       </div>
                     </div>
 
-                    <div className="col-lg-4">
-                      <div className="card p-5 mt-5">
+                    <div className="col-lg-5">
+                      <div className="card p-5">
                         <div className="col-lg-12">
                           <h4>Key Specification</h4>
                           <p style={{ fontSize: '15px' }}>
@@ -1082,10 +1186,10 @@ const CreateProductLayout = () => {
                             list of attributes, or if you need to create a new
                             one.
                           </p>
-                          <div className="row mt-5">
+                          <div className="row">
                             {attributes?.map((item: any, index: any) => (
-                              <div className="col-lg-6" key={index}>
-                                <div className="form-group mt-5 pb-3">
+                              <div className="col-lg-6 mt-4" key={index}>
+                                <div className="form-group  pb-3">
                                   <label className="form-label">
                                     {item?.name}{' '}
                                     {item?.name === 'Shelf Life'
@@ -1098,30 +1202,49 @@ const CreateProductLayout = () => {
                                   {item?.type === 'date' ? (
                                     <>
                                       {item?.name === 'Manufactured Date' ? (
-                                        <input
-                                          className="form-control cursor-pointer"
-                                          // required
-                                          type="date"
-                                          value={item.value}
-                                          max={getCurrentDate()}
-                                          onChange={(e) => {
-                                            let temp = [...attributes];
-                                            temp[index].value = e.target.value;
-                                            setAttributes(temp);
-                                          }}
-                                        />
+                                        <>
+                                          <input
+                                            className="form-control cursor-pointer"
+                                            // required
+                                            type="date"
+                                            value={item.value}
+                                            max={getCurrentDate()}
+                                            onChange={(e) => {
+                                              let temp = [...attributes];
+                                              temp[index].value =
+                                                e.target.value;
+                                              setAttributes(temp);
+                                            }}
+                                          />
+                                          {error.manufacturerDate && (
+                                            <p className="text-danger">
+                                              {error.manufacturerDate}
+                                            </p>
+                                          )}
+                                        </>
+                                      ) : item?.name === 'Expiry Date' ? (
+                                        <>
+                                          <input
+                                            className="form-control cursor-pointer"
+                                            type="date"
+                                            min={getCurrentDate()}
+                                            value={item.value}
+                                            onChange={(e) => {
+                                              let temp = [...attributes];
+                                              temp[index].value =
+                                                e.target.value;
+                                              setAttributes(temp);
+                                            }}
+                                            name="expiryDate"
+                                          />
+                                          {error.expiryDate && (
+                                            <p className="text-danger">
+                                              {error.expiryDate}
+                                            </p>
+                                          )}
+                                        </>
                                       ) : (
-                                        <input
-                                          className="form-control cursor-pointer"
-                                          type="date"
-                                          min={getCurrentDate()}
-                                          value={item.value}
-                                          onChange={(e) => {
-                                            let temp = [...attributes];
-                                            temp[index].value = e.target.value;
-                                            setAttributes(temp);
-                                          }}
-                                        />
+                                        ''
                                       )}
                                     </>
                                   ) : // Static data
@@ -1142,7 +1265,7 @@ const CreateProductLayout = () => {
                                         }
                                       }}
                                     >
-                                      <option value="">Select Storage</option>
+                                      <option value="">Select Storage Type</option>
                                       <option value="cold-storage">
                                         Cold Storage
                                       </option>
@@ -1173,18 +1296,22 @@ const CreateProductLayout = () => {
                           </div>
                         </div>
                         <div className="col-lg-12">
-                          <div className="form-group pb-1">
+                          <div className="form-group mt-2">
                             <label className="form-label">
                               Product Keywords{' '}
                               <span className="text-danger">*</span>
                             </label>
-                            <CreatableSelect
-                              // required={true}
-                              isMulti
-                              theme={selectColor}
-                              defaultValue={keywords}
-                              onChange={(e: any) => setKeywords(e)}
+                            <input
+                              type="text"
+                              onChange={(e) => setKeywords(e.target.value)}
+                              className="form-control"
+                              value={keywords}
                             />
+                            {error.productKeywords && (
+                              <p className="text-danger">
+                                {error.productKeywords}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1206,215 +1333,16 @@ const CreateProductLayout = () => {
           </div>
         </div>
       </div>
-      {showFarmModal && <AddFarm onClose={handleClose} />}
+      {showFarmModal && (
+        <AddFarm
+          // onClose={handleClose}
+          onClose={handleCloseModal}
+          handleGetFarmData={farmDataList}
+          setShowFarmModal={setShowFarmModal}
+        />
+      )}
     </>
   );
 };
 
 export default CreateProductLayout;
-
-const searchProductSubCategories = /* GraphQL */ `
-  query SearchProductSubCategories(
-    $filter: SearchableProductSubCategoryFilterInput
-    $sort: [SearchableProductSubCategorySortInput]
-    $limit: Int
-    $nextToken: String
-    $from: Int
-    $aggregates: [SearchableProductSubCategoryAggregationInput]
-  ) {
-    searchProductSubCategories(
-      filter: $filter
-      sort: $sort
-      limit: $limit
-      nextToken: $nextToken
-      from: $from
-      aggregates: $aggregates
-    ) {
-      items {
-        id
-        name
-        productCategory {
-          id
-          name
-        }
-      }
-    }
-  }
-`;
-
-const createProduct = /* GraphQL */ `
-  mutation CreateProduct(
-    $input: CreateProductInput!
-    $condition: ModelProductConditionInput
-  ) {
-    createProduct(input: $input, condition: $condition) {
-      id
-      code
-      name
-      description
-      image
-      images
-      documents
-      listPrice
-      unitPrice
-      tierPrice
-      unitType
-      taxCategoryId
-      attributes
-      weight
-      active
-      verified
-      taxExempt
-      keywords
-      leadTime
-      rating
-      stock
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        age
-        gender
-        createdAt
-        updatedAt
-        __typename
-      }
-      productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        sort
-        createdAt
-        updatedAt
-        __typename
-      }
-      productSubCategoryId
-      productSubCategory {
-        id
-        name
-        image
-        active
-        sort
-        productCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      feedbacks {
-        nextToken
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-
-const getProduct = /* GraphQL */ `
-  query GetProduct($id: ID!) {
-    getProduct(id: $id) {
-      id
-      code
-      name
-      description
-      image
-      images
-      documents
-      listPrice
-      unitPrice
-      tierPrice
-      unitType
-      taxCategoryId
-      attributes
-      weight
-      active
-      verified
-      taxExempt
-      keywords
-      leadTime
-      rating
-      stock
-      sellerId
-      seller {
-        id
-        name
-      }
-      productCategoryId
-      productCategory {
-        id
-        productType
-        name
-        image
-        active
-        sort
-      }
-      productSubCategoryId
-      productSubCategory {
-        id
-        name
-        image
-        active
-        sort
-        productCategoryId
-        createdAt
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-
-const updateProduct = /* GraphQL */ `
-  mutation UpdateProduct(
-    $input: UpdateProductInput!
-    $condition: ModelProductConditionInput
-  ) {
-    updateProduct(input: $input, condition: $condition) {
-      id
-    }
-  }
-`;
-
-const searchProductCategories = /* GraphQL */ `
-  query SearchProductCategories(
-    $filter: SearchableProductCategoryFilterInput
-    $sort: [SearchableProductCategorySortInput]
-    $limit: Int
-    $nextToken: String
-    $from: Int
-    $aggregates: [SearchableProductCategoryAggregationInput]
-  ) {
-    searchProductCategories(
-      filter: $filter
-      sort: $sort
-      limit: $limit
-      nextToken: $nextToken
-      from: $from
-      aggregates: $aggregates
-    ) {
-      items {
-        id
-        name
-      }
-    }
-  }
-`;

@@ -13,8 +13,7 @@ import CloseIcon from '../../assets/Close.png';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const RfqFilterAccepted = (props: any) => {
-
-  const {type} = props
+  const { type } = props;
   const [paymentMethod, setPaymentMethod] = useState('Offline');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -73,7 +72,10 @@ const RfqFilterAccepted = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div className="position-absolute close_icon" style={{left: "93%"}}>
+            <div
+              className="position-absolute close_icon"
+              style={{ left: '93%' }}
+            >
               <img
                 src={CloseIcon.src}
                 alt="close"
@@ -167,7 +169,9 @@ const RfqFilterAccepted = (props: any) => {
                         <div className="row">
                           <div className="col-md-6 col-lg-6 p-0">
                             <div className="mb-2">
-                              <h6 className="sort-title">RFQ {type ? type : "Accepted"} On</h6>
+                              <h6 className="sort-title">
+                                RFQ {type ? type : 'Accepted'} On
+                              </h6>
                               <div className="d-flex flex-column">
                                 <div className="form-check form-check-inline mt-2">
                                   <input
@@ -198,7 +202,8 @@ const RfqFilterAccepted = (props: any) => {
                                     className="form-check-label-1"
                                     htmlFor="inlineRadio1"
                                   >
-                                    By This Week
+                                    {type === 'Rejected' ? 'In' : 'By'} This
+                                    Week
                                   </label>
                                 </div>
                                 <div className="form-check form-check-inline mt-2">
@@ -214,7 +219,9 @@ const RfqFilterAccepted = (props: any) => {
                                     className="form-check-label-1"
                                     htmlFor="inlineRadio1"
                                   >
-                                    By Next Week
+                                    {type === 'Rejected'
+                                      ? 'In this month'
+                                      : 'By Next Week'}
                                   </label>
                                 </div>
                                 <div className="form-check form-check-inline mt-2">
