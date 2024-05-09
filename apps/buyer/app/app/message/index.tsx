@@ -252,7 +252,7 @@ const Message = () => {
                                   role="search"
                                 >
                                   <input
-                                    className="form-control"
+                                    className="form-control custom-search-width"
                                     placeholder="Search your message here"
                                     aria-label="Search"
                                     type="search"
@@ -335,7 +335,7 @@ const Message = () => {
                           <div className="mb-5">
                             <div className="custom-select-dropdown w-25">
                               <select
-                                className="form-control"
+                                className="form-control selectpicker"
                                 name="unit"
                                 // onChange={handleChange}
                                 // value={values.unit}
