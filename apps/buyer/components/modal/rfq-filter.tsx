@@ -36,16 +36,16 @@ const Filters = (props: any) => {
                 onClick={props.onClose}
               />
             </div>
-            <div className="modal-header">
-              <h5 className="modal-header" id="exampleModalLongTitle">
+            <div className="modal-header py-0 mt-8">
+              <h5 className="modal-header p-0" id="exampleModalLongTitle">
                 Filters
               </h5>
             </div>
             <div
-              className="modal-body"
-              style={{ marginTop: '-20px', padding: '0px 30px' }}
+              className="modal-body mb-9 mt-6"
+              style={{ marginTop: '', padding: '0px 30px' }}
             >
-              <div className="container mb-5">
+              <div className="container">
                 <div
                   className="row"
                   style={{
@@ -190,7 +190,7 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        <div className="container">
+                        <div className="container mt-2">
                           <div
                             className="row"
                             style={{ padding: '0 !important' }}
@@ -240,12 +240,9 @@ const Filters = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="container mb-5">
+              <div className="container mb-6 mt-6">
                 <div
                   className="row"
-                  style={{
-                    paddingBottom: '20px',
-                  }}
                 >
                   {props.type === 'raised' && (
                     <>
@@ -527,14 +524,14 @@ const Filters = (props: any) => {
               >
                 <button
                   type="submit"
-                  className="btn-internal-4 mb-8"
+                  className="btn-internal-4"
                   data-dismiss="modal"
                 >
                   Reset
                 </button>
                 <button
                   type="submit"
-                  className="btn-internal-5 mb-8"
+                  className="btn-internal-5"
                   data-dismiss="modal"
                 >
                   Apply
