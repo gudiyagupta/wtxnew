@@ -172,6 +172,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.text-justify{
+  text-align: justify !important;
+}
  .custom-tab-container .nav-tabs{
     flex-wrap: nowrap;
     /* overflow-x: scroll; */
@@ -947,7 +950,7 @@
 
   .rfq-container {
     height: auto !important;
-    border-top: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e0e0e0;
     /* border-bottom: 1px solid #e0e0e0; */
     padding: 20px 0px;
     margin: 0px !important;
@@ -1309,6 +1312,15 @@
   object-fit: contain;
 }
 
+.search-icon{
+  position: absolute;
+  top: 13px;
+  left: 10px;
+}
+
+.search-input{
+  padding-left: 30px !important;
+}
   
 
 @media (max-width: 1200px) {
