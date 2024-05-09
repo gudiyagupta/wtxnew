@@ -345,7 +345,8 @@ function OrderList(props: OrdersProps) {
                               $
                               {typeof order.amount === 'string'
                                 ? order.amount
-                                : order.amount?.toFixed(2)}
+                                : order.amount
+                              }
                             </td>
                             <td>{order.createdAt}</td>
                             <td>

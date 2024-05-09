@@ -7,7 +7,7 @@ import { Spinner, TableHeader } from '@wtx/shared/ui';
 import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { jwtDecode } from 'jwt-decode';
 import PaymentHistory from '../../../components/modal/payment-history';
-import { GET_PAYMENT_DETAILS } from 'apps/seller/graphql/queries/payment';
+import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
 import { useQuery } from '@apollo/client';
 
 const PaymentList = () => {
