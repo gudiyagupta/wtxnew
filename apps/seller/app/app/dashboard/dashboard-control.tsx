@@ -34,10 +34,7 @@ const DashboardControl = () => {
             "IN_TRANSIT",
             "DELIVERED",
             "RETURNED",
-            "CLOSED",
             "CANCELLED",
-            "RETURN_REQUESTED",
-            "RETURN_ACCEPTED"
         ]
     })
 

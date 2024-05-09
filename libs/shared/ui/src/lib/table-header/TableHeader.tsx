@@ -35,12 +35,13 @@ export function TableHeader(props: any) {
   };
 
   return (
-    <div className='w-100'>
+    <div className="w-100">
       <div className="px-6 py-6 pe-sm-4">
         <div className="d-flex justify-content-end mobile-filters">
           {/* form */}
           {props?.searchPlaceholder && (
-            <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12">
+            <div className=" mb-2 mb-lg-0 col-xs-12">
+              {/* <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12"> */}
               <form
                 className="d-flex"
                 role="search"
@@ -113,10 +114,13 @@ export function TableHeader(props: any) {
           )}
           {props.customFilter && (
             <button
-              className="btn-filter"
+              className="btn-filter w-50"
+              // className="btn-filter"
               style={{ marginRight: '10px' }}
               onClick={
-                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2 ? props?.onFilter2 : props?.onFilter
+                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2
+                  ? props?.onFilter2
+                  : props?.onFilter
               }
             >
               <span style={{ marginRight: '5px' }}>

@@ -28,9 +28,12 @@ const AddFarm = (props: any) => {
   const [coordinates, setCoordinates] = useState(center);
 
   const handleMapClick = (event: any) => {
+    // event.stopPropagation()
+    const clickedLat = event.latLng.lat();
+    const clickedLng = event.latLng.lng();
     setCoordinates({
-      lat: event.latLng.lat(),
-      lng: event.latLng.lng(),
+      lat: clickedLat,
+      lng: clickedLng,
     });
   };
 
@@ -62,6 +65,8 @@ const AddFarm = (props: any) => {
       location: {
         ...values.location,
         zipCode: values.location.zipCode.toString(),
+        longitude: coordinates.lat,
+        latitude: coordinates.lng,
       },
     };
     if (
@@ -72,15 +77,15 @@ const AddFarm = (props: any) => {
       return;
     }
 
-
     const { data } = await addFarm({
       variables: {
         input: FarmInput,
         sellerId: currentSeller?.userId,
       },
     });
-
+    toast.success('Farm Added Successfully');
     props.onClose();
+    props.setShowFarmModal(false);
   };
 
   return (
@@ -103,7 +108,10 @@ const AddFarm = (props: any) => {
                 src={CloseIcon.src}
                 alt="close"
                 className="cursor-pointer"
-                onClick={props.onClose}
+                onClick={() => {
+                  props.onClose();
+                  props.setShowFarmModal(false);
+                }}
               />
             </div>
             <Formik
@@ -111,8 +119,8 @@ const AddFarm = (props: any) => {
                 farmName: '',
                 farmNumber: '',
                 location: {
-                  longitude: coordinates.lat,
-                  latitude: coordinates.lng,
+                  // longitude: coordinates.lat,
+                  // latitude: coordinates.lng,
                   addressLine1: '',
                   addressLine2: '',
                   country: '',
@@ -152,10 +160,9 @@ const AddFarm = (props: any) => {
                         id="farmName"
                         value={values.farmName}
                       />
-                      {errors.farmName &&
-                        touched.farmName &&(
-                          <p className="text-danger">{errors?.farmName}</p>
-                        )}
+                      {errors.farmName && touched.farmName && (
+                        <p className="text-danger">{errors?.farmName}</p>
+                      )}
                     </div>
                   </div>
 
@@ -183,10 +190,10 @@ const AddFarm = (props: any) => {
                             <GoogleMap
                               mapContainerStyle={mapContainerStyle}
                               zoom={10}
-                              center={center}
+                              center={coordinates || center}
                               onClick={handleMapClick}
                             >
-                              <Marker position={center} />
+                              <Marker position={coordinates} />
                             </GoogleMap>
                           </div>
                         </div>

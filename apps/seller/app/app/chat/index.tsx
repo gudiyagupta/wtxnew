@@ -340,7 +340,7 @@ const Message = () => {
                           {/* Search Listings shows here on search something */}
                           <div className="search_listing">
                             <div className="row pt-3 listing-container">
-                              <div className="col-lg-4 col-md-5 col-12 ">
+                              <div className="col-lg-4 col-md-5 col-12 px-2">
                                 <select className="form-select">
                                   <option>Select Date</option>
                                   <option>Older than week</option>
@@ -355,7 +355,7 @@ const Message = () => {
                                   Mentioned RFQ
                                 </button>
                               </div>
-                              <div className="col-lg-2 col-md-3 col-12 px-0">
+                              <div className="col-lg-2 col-md-3 col-12 px-4">
                                 <button className="btn-internal-8">
                                   Mentioned PO
                                 </button>

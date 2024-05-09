@@ -11,8 +11,6 @@ export function AdminMenu() {
 
   useEffect(() => {
     const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
-  console.log(onBoardingStatus, "onBoardingStatusonBoardingStatus")
-
     if (onBoardingStatus === "false") {
       window.location.href = '/onboarding';
     }

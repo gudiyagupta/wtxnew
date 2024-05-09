@@ -83,7 +83,15 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8"> Submit Quote by</p>
+                              <p className="tit-8"> Quotation ID</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a"># XXXXX</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Quote Sent On</p>
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">10/10/2024 12:12:15</p>
