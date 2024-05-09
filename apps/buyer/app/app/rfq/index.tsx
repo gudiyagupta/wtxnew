@@ -20,6 +20,7 @@ const RFQ = () => {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [viewDetails, setViewDetails] = useState(false);
+  const [viewPPDDetails, setViewPPDDetails] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
 
@@ -73,7 +74,7 @@ const RFQ = () => {
         selectedTab={selctedTabIndex}
       />
       <div className="mt-1">
-        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center">
+        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
           <div className="w-100 w-sm-75">
             <TableHeader
               isCalendar={false}
@@ -115,34 +116,41 @@ const RFQ = () => {
           </>
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
-          <>
-            <div className={`mb-5`}>
-              <button
-                onClick={() => {
-                  updateAcceptedStatus(0);
-                }}
-                className={`${
-                  selectedAcceptedTab === '0' ? 'btn-filled' : 'btn-grey'
-                }`}
-              >
-                Action Needed
-              </button>
-              <button
-                onClick={() => {
-                  updateAcceptedStatus(1);
-                }}
-                className={`${
-                  selectedAcceptedTab === '1' ? 'btn-filled' : 'btn-grey'
-                } ms-2`}
-              >
-                PPD
-              </button>
-            </div>
+          <div className='mt-n9'>
+            {!viewPPDDetails && (
+              <div className={`mb-5`}>
+                <button
+                  onClick={() => {
+                    updateAcceptedStatus(0);
+                  }}
+                  className={`${
+                    selectedAcceptedTab === '0' ? 'btn-filled' : 'btn-grey'
+                  }`}
+                >
+                  Action Needed
+                </button>
+                <button
+                  onClick={() => {
+                    updateAcceptedStatus(1);
+                  }}
+                  className={`${
+                    selectedAcceptedTab === '1' ? 'btn-filled' : 'btn-grey'
+                  } ms-2`}
+                >
+                  PPD
+                </button>
+              </div>
+            )}
             <div>
               {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
-              {selectedAcceptedTab === '1' && <AcceptedPPD />}
+              {selectedAcceptedTab === '1' && (
+                <AcceptedPPD
+                  viewDetails={viewPPDDetails}
+                  setViewDetails={setViewPPDDetails}
+                />
+              )}
             </div>
-          </>
+          </div>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
         {open && (options[3]?.status || selctedTabIndex === '3') ? (

@@ -6,6 +6,7 @@ import Filter from './filter.png';
 import { useState } from 'react';
 
 import 'react-datepicker/dist/react-datepicker.css';
+import Image from 'next/image';
 
 export interface TableHeaderProps {
   searchPlaceholder?: string;
@@ -46,13 +47,16 @@ export function TableHeader(props: any) {
                 role="search"
                 onSubmit={handleFormSubmit}
               >
+                <div className='position-relative'>
                 <input
-                  className="form-control"
+                  className="form-control search-input"
                   type="search"
                   placeholder={props.searchPlaceholder}
                   aria-label="Search"
                   onChange={handleOnChange}
                 />
+                <Image src="/data/Search.png" className='search-icon' alt="search" width={16} height={16} />
+                </div>
               </form>
             </div>
           )}

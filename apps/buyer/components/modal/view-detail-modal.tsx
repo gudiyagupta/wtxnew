@@ -32,7 +32,7 @@ const DetailsModal = (props: any) => {
             </div>
             <div
               className="modal-body col-12 col-md-12 col-xl-12 w-100"
-              style={{ marginTop: '-20px', padding: '30px 0px' }}
+              style={{ padding: '30px 0px' }}
             >
               <div
                 className="row w-100 col-12 col-md-6 col-xl-4 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -40,7 +40,7 @@ const DetailsModal = (props: any) => {
                   margin: 0,
                 }}
               >
-                <h2 className="header-main-2 mt-5 text-center">View Details</h2>
+                <h2 className="header-main-2 text-center">View Details</h2>
                 <div className="">
                   <p className='font-size-14 color-black m-0 mt-2'>
                     Cancelled/Rejected By: <b>Buyer</b>
@@ -49,7 +49,7 @@ const DetailsModal = (props: any) => {
                     Stage: <b>Open RFQ</b>
                   </p>
                   <p className='font-size-14 color-black fw-bold m-0 mt-5'>Reason to Cancel</p>
-                  <p className='font-size-12 color-black mt-1'>
+                  <p className='font-size-12 color-black mt-1 text-justify'>
                     Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                     Elementum tortor, vitae tris Lorem ipsum dolor sit amet,
                     consectetur adipiscing elit. Elementum tortor, vitae tris

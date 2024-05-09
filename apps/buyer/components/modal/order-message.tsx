@@ -88,7 +88,7 @@ const OrderMessageModal = (props: any) => {
             />
           </form>
 
-          <div className="modal-body" style={{ padding: '0px 30px' }}>
+          <div className="modal-body p-5 py-0">
             <div className="flex-column d-flex">
               {data.map((item: any, index: number) => (
                 <div key={index} className="d-flex align-items-center mb-3">

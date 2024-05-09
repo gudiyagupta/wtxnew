@@ -235,7 +235,7 @@ const OngoingRFQ = (props: any) => {
     <div>
       <div className="container rfq-container1 p-0 m-0">
         {viewDetails && (
-          <div className="d-flex justify-content-between detail-top-box2 ms-2">
+          <div className="d-flex justify-content-between detail-top-box2 border-0 ms-2 mb-n3">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container"
               onClick={() => setViewDetails(false)}

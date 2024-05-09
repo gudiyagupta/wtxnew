@@ -54,7 +54,7 @@ const QuoteDetails = (props: any) => {
             <div className="col-lg-5">
               <div className="w-100">
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">PO ID</p>
                     </div>
@@ -64,7 +64,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ ID</p>
                     </div>
@@ -74,7 +74,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Quote ID</p>
                     </div>
@@ -84,7 +84,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Product Name</p>
                     </div>
@@ -94,7 +94,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ Raised Date</p>
                     </div>
@@ -104,7 +104,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Overall Estimated Invoice Amount</p>
                     </div>
@@ -186,7 +186,7 @@ const QuoteDetails = (props: any) => {
                   <div className="col-lg-5">
                     <div className="w-100">
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Expected Price ($)</p>
                           </div>
@@ -196,7 +196,7 @@ const QuoteDetails = (props: any) => {
                         </div>
                       </div>
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">
                               Expected Delivery Time (Days)
@@ -373,7 +373,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="mb-3">
+              <div className="mb-5">
                 <label htmlFor="textarea-input" className="form-big-label mb-3">
                   Pickup Package Dimension/Weight
                 </label>
@@ -500,12 +500,12 @@ const QuoteDetails = (props: any) => {
               <label htmlFor="textarea-input" className="form-big-label">
                 Quote Details
               </label>
-              <div className="container max-width-none">
+              <div className="container max-width-none mt-2">
                 <div className="row">
                   <div className="col-lg-5">
                     <div className="w-100">
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Overall Estimated Price</p>
                           </div>
@@ -518,7 +518,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-              <label htmlFor="textarea-input" className="form-big-label mt-3">
+              <label htmlFor="textarea-input" className="form-big-label mt-5 mb-2">
                 Delivery Time
               </label>
               <div className="container max-width-none">
@@ -526,7 +526,7 @@ const QuoteDetails = (props: any) => {
                   <div className="col-lg-5">
                     <div className="w-100">
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Address 1 (Days)</p>
                           </div>
@@ -535,8 +535,8 @@ const QuoteDetails = (props: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                      <div className="d-flex align-items-center info-item1 mt-1">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Address 2 (Days)</p>
                           </div>
@@ -549,16 +549,16 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="mb-3 mt-3">
+              <div className="mb-3 mt-5">
                 <label htmlFor="textarea-input" className="form-big-label">
                   Additional notes
                 </label>
                 {/* <span className="form-label-required">*</span> */}
                 <textarea
                   name="details"
-                  className="form-control"
+                  className="form-control mt-2"
                   id="textarea-input"
-                  rows={10}
+                  rows={5}
                   disabled
                   placeholder="Enter Description"
                   value={values.details}
