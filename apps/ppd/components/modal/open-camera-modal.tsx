@@ -8,7 +8,7 @@ const OpenCameraModal = (props: any) => {
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080' }}
+        style={{ background: ' #00000080', zIndex: 99999 }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"

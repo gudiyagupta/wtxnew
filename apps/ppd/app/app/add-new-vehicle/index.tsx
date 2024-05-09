@@ -5,10 +5,7 @@ import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import DatePicker from 'react-datepicker';
-import moment from 'moment';
 import dropdown from '../../../assets/dropdown.png'
-import datepickerImage from '../../../assets/datepicker.png';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
@@ -142,60 +139,7 @@ const AddNewVehicle = (props: any) => {
                         <p className="text-danger">{errors?.type}</p>
                       )}
                     </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Vehicle Maker</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="maker"
-                          onChange={handleChange}
-                          value={values.maker}
-                          required
-                        >
-                          <option value="">Select</option>
-                          <option value="V1">Vehicle1</option>
-                          <option value="V2">Vehicle2</option>
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-                      {errors.maker && touched.maker && errors.maker && (
-                        <p className="text-danger">{errors?.maker}</p>
-                      )}
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Vehicle Model</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="model"
-                          onChange={handleChange}
-                          value={values.model}
-                          required
-                        >
-                          <option value="">Select</option>
-                          <option value="V1">Vehicle1</option>
-                          <option value="V2">Vehicle2</option>
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-                      {errors.model && touched.model && errors.model && (
-                        <p className="text-danger">{errors?.model}</p>
-                      )}
-                    </div>
+                  
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">
@@ -215,125 +159,7 @@ const AddNewVehicle = (props: any) => {
                         <p className="text-danger">{errors?.number}</p>
                       )}
                     </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Fuel Type</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="fuel_type"
-                          onChange={handleChange}
-                          value={values.fuel_type}
-                          required
-                        >
-                          <option value="">Select</option>
-                          <option value="V1">Vehicle1</option>
-                          <option value="V2">Vehicle2</option>
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-                      {errors.fuel_type &&
-                        touched.fuel_type &&
-                        errors.fuel_type && (
-                          <p className="text-danger">{errors?.fuel_type}</p>
-                        )}
-                    </div>
-                    <div className="mb-3 add-vehicle">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">
-                          Registration Date
-                        </span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div>
-                        <label className='w-100'>
-
-                       
-                        <DatePicker
-                          showIcon
-                          maxDate={moment().toDate()}
-                          name="reg_date"
-                          icon={
-                            <img src={datepickerImage.src} alt='datepicker' className='cursor-pointer'/>
-                          }
-                          value={
-                            values.reg_date
-                              ? moment(values.reg_date).format('l')
-                              : ''
-                          }
-                          onChange={(e: any) => setFieldValue('reg_date', e)}
-                        />
-                         </label>
-                      </div>
-                      {errors.reg_date &&
-                        touched.reg_date &&
-                        errors.reg_date && (
-                          <p className="text-danger">{errors?.reg_date}</p>
-                        )}
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Capacity</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="capacity"
-                          onChange={handleChange}
-                          value={values.capacity}
-                          required
-                        >
-                          <option value="">Select</option>
-                          <option value="V1">Vehicle1</option>
-                          <option value="V2">Vehicle2</option>
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-
-                      {errors.capacity &&
-                        touched.capacity &&
-                        errors.capacity && (
-                          <p className="text-danger">{errors?.capacity}</p>
-                        )}
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Rate/KM</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="rate"
-                          onChange={handleChange}
-                          value={values.rate}
-                          required
-                        >
-                          <option value="">Select</option>
-                          <option value="V1">Vehicle1</option>
-                          <option value="V2">Vehicle2</option>
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-
-                      {errors.rate && touched.rate && errors.rate && (
-                        <p className="text-danger">{errors?.rate}</p>
-                      )}
-                    </div>
+                   
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
                         <span className="form-label-custom">

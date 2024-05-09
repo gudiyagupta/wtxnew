@@ -7,12 +7,14 @@
     "name": "RFQ Dashboard",
     "href": "/app/rfq"
   },
-
   {
     "name": "Order history",
     "href": "/app/order-history"
   },
-
+  {
+    "name": "Transactions",
+    "href": "/app/transactions"
+  },
   {
     "name": "Vehicles",
     "href": "/app/vehicles"
@@ -21,7 +23,6 @@
     "name": "Drivers",
     "href": "/app/drivers"
   },
- 
   {
     "name": "Reviews",
     "href": "/app/reviews"
@@ -37,10 +38,5 @@
   {
     "name": "Master",
     "href": "/app/master"
-  },
-  {
-    "name": "Transactions",
-    "href": "/app/transactions"
   }
 ]
-

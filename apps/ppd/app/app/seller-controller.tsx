@@ -6,11 +6,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import messageIcon from '../../../ppd/assets/messageIcon.png'
 import Message from './message';
+import { useRouter } from 'next/navigation';
 
 const SellerController = () => {
     const [seller, setSeller] = useState<any>({})
     const [sellers, setSellers] = useState<any>({})
     const [user,setUser] = useState<any>({})
+    const router = useRouter();
 
 
     // useEffect(() => {
@@ -70,6 +72,10 @@ const SellerController = () => {
         } catch (error) {
             console.log(error)
         }
+    }
+
+    const handleNavigate = () => {
+        router.push('/app/notifications');
     }
 
     return (
@@ -133,7 +139,7 @@ const SellerController = () => {
                                 </div>
                             </div>
                             <div>
-                                <p className='see-all'>See all</p>
+                                <p className='see-all' onClick={handleNavigate}>See all</p>
                             </div>
                         </div>
                     </div>

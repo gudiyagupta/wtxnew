@@ -11,7 +11,7 @@ const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 const RFQDetails = (props: any) => {
   const { params } = props;
   const defaultContent =
-    '<p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. </p>';
+    '<p className="fw-bold text-dark">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. </p>';
 
   const [content, setContent] = useState(defaultContent);
 
@@ -126,7 +126,7 @@ const RFQDetails = (props: any) => {
         //                     <p className="tit-8 fw-bold">RFQ ID</p>
         //                   </div>
         //                   <div className="col-8">
-        //                     <p className="tit-7 fw-bold">#xxxxxx</p>
+        //                     <p className="titles-7fw-bold">#xxxxxx</p>
         //                   </div>
         //                 </div>
         //               </div>
@@ -351,7 +351,6 @@ const RFQDetails = (props: any) => {
         //   </div>
         // </>
 
-
         <>
           <div className="mt-3 mb-3">
             <h4>RFQ Details</h4>
@@ -388,17 +387,19 @@ const RFQDetails = (props: any) => {
 
               <hr />
 
-              <div className="container">
+              <div className="container-fluid mx-auto d-block">
                 <div className="row">
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Details</h2>
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100 mb-3">
                         <div className="col-4">
-                          <p className="tit-8">RFQ ID</p>
+                          <p className="titles-8">
+                            RFQ ID
+                          </p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 fw-bold">#xxxxx</p>
+                          <p className="titles-7">#xxxxx</p>
                         </div>
                       </div>
                     </div>
@@ -408,7 +409,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quotation ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 fw-bold">#xxxxx</p>
+                          <p className="titles-7">#xxxxx</p>
                         </div>
                       </div>
                     </div>
@@ -418,7 +419,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Product Name</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">Name of the product</p>
+                          <p className="titles-7">Name of the product</p>
                         </div>
                       </div>
                     </div>
@@ -428,7 +429,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Category</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">Plant Seed</p>
+                          <p className="titles-7">Plant Seed</p>
                         </div>
                       </div>
                     </div>
@@ -438,7 +439,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Sub-Category</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">Flower Seeds</p>
+                          <p className="titles-7">Flower Seeds</p>
                         </div>
                       </div>
                     </div>
@@ -450,7 +451,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Posted On</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">26/02/2024</p>
+                          <p className="titles-7">26/02/2024</p>
                         </div>
                       </div>
                     </div>
@@ -463,7 +464,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Pickup Location</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">
+                          <p className="titles-7">
                             Address 1, Address 2, Country, State, <br />
                             City, Zipcode
                           </p>
@@ -485,7 +486,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 1</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">
+                          <p className="titles-7">
                             Address 1, Address 2, Country, State, <br />
                             City, Zipcode
                           </p>
@@ -499,7 +500,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 2</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">
+                          <p className="titles-7">
                             Address 1, Address 2, Country, State, <br />
                             City, Zipcode
                           </p>
@@ -513,7 +514,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 3</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">
+                          <p className="titles-7">
                             Address 1, Address 2, Country, State, <br />
                             City, Zipcode
                           </p>
@@ -529,7 +530,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">12 x 22 x 55 cm</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">4 Boxes</p>
+                          <p className="titles-7 text-end">4 Boxes</p>
                         </div>
                       </div>
                     </div>
@@ -539,7 +540,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">22 x 15 x 45 cm</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">1 Box</p>
+                          <p className="titles-7 text-end">1 Box</p>
                         </div>
                       </div>
                     </div>
@@ -550,7 +551,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Total Weight</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">120 Kg</p>
+                          <p className="titles-7 text-end">120 Kg</p>
                         </div>
                       </div>
                     </div>
@@ -561,7 +562,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Delivery Time</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">10/03/2024</p>
+                          <p className="titles-7 text-end">10/03/2024</p>
                         </div>
                       </div>
                     </div>
@@ -572,7 +573,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Order Quantity</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">1000 Units</p>
+                          <p className="titles-7 text-end">1000 Units</p>
                         </div>
                       </div>
                     </div>
@@ -583,7 +584,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quatation Send By</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">02/03/2024</p>
+                          <p className="titles-7 text-end">02/03/2024</p>
                         </div>
                       </div>
                     </div>
@@ -594,198 +595,199 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Amount</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">$12,000</p>
+                          <p className="titles-7 text-end">$12,000</p>
                         </div>
                       </div>
                     </div>
                   </div>
-                  </div>
-                  </div>
+                </div>
+              </div>
 
-                  <div className="container mt-5">
-                    <div className="row align-items-center">
-                      <div className="col-md-10 col-xs-12">
-                        <p className="mb-0 fw-bold">
-                          Packaging Requirements and additional notes
-                        </p>
-                      </div>
-                      <div className="col-md-2 col-xs-12">
-                        <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
-                          View on Full Screen
-                        </button>
+              <div className="container-fluid mt-5">
+                <div className="row align-items-center">
+                  <div className="col-md-9 col-xs-12">
+                    <p className="mb-0 fw-bold text-dark">
+                      Packaging Requirements and additional notes
+                    </p>
+                  </div>
+                  <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
+                    <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
+                      View on Full Screen
+                    </button>
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col-12">
+                    <QuillEditor
+                      value={content}
+                      onChange={handleEditorChange}
+                      modules={quillModules}
+                      formats={quillFormats}
+                      className="w-100 h-70 bg-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="container-fluid ps-3 pe-3">
+                <div className="row">
+                  <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
+                  <hr className="onDiscuss-hr" />
+                </div>
+
+                <div className="container ">
+                  <div className="row">
+                    <div className="col-xs-12 col-md-8 col-sm-12">
+                      <div className="row">
+                        <div className="col-md-6 col-xs-12 ps-0">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Full Name</p>
+                            <p className="fw-bold text-dark">John Doe</p>
+                          </div>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Name</p>
+                            <p className="fw-bold text-dark">
+                              Century Agro Pvt. Ltd
+                            </p>
+                          </div>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Joined WorldTradeX</p>
+                            <p className="fw-bold text-dark">2024</p>
+                          </div>
+                        </div>
+
+                        <div className="col-md-6 col-xs-12 user-right">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Contact No.</p>
+                            <p className="fw-bold text-dark">+91 **********</p>
+                          </div>
+
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Type</p>
+                            <p className="fw-bold text-dark">Reseller</p>
+                          </div>
+
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Avg orders/year</p>
+                            <p className="fw-bold text-dark">25</p>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div className="row">
-                      <div className="col-12">
-                        <QuillEditor
-                          value={content}
-                          onChange={handleEditorChange}
-                          modules={quillModules}
-                          formats={quillFormats}
-                          className="w-100 h-70 bg-white"
+                  </div>
+                </div>
+
+                <div className="ps-3">
+                  <h5 className="mt-4 text-dark fw-bold">
+                    Enter details for Quote
+                  </h5>
+                  <hr className="onDiscuss-hr" />
+                </div>
+
+                <div className="container">
+                  <div className="row">
+                    <div className="col-md-5 col-xs-12">
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          Over all Estimated Price
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue="$150"
+                        />
+                      </div>
+                      <p className="fs-5 text-dark fw-bold">
+                        Estimated Delivery Time (Days)
+                      </p>
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          For Address 1
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue="10 Days"
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          For Address 2
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue="10 Days"
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          For Address 3
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue="10 Days"
                         />
                       </div>
                     </div>
                   </div>
-
-                  <div className='ps-3'>
-                    <h5 className="mt-4">User Details</h5>
-                    <hr className='onDiscuss-hr' />
-                  </div>
-
-                  <div className="container ">
-                    <div className="row">
-                      <div className="col-xs-12 col-md-8 col-sm-12">
-                        <div className="row">
-                          <div className="col-md-6 col-xs-12 ps-0">
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Full Name</p>
-                              <p>John Doe</p>
-                            </div>
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Business Name</p>
-                              <p>Century Agro Pvt. Ltd</p>
-                            </div>
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Joined WorldTradeX</p>
-                              <p>2024</p>
-                            </div>
-                          </div>
-
-                          <div className="col-md-6 col-xs-12 user-right">
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Business Contact No.</p>
-                              <p>+91 **********</p>
-                            </div>
-
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Business Type</p>
-                              <p>Reseller</p>
-                            </div>
-
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Avg orders/year</p>
-                              <p>25</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  
-                  <div className='ps-3'>
-                    <h5 className="mt-4">Enter details for Quote</h5>
-                    <hr className='onDiscuss-hr' />
-                  </div>
-
-                  <div className="container">
-                    <div className="row">
-                      <div className="col-md-5 col-xs-12">
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            Over all Estimated Price
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue="$150"
-                          />
-                        </div>
-                          <p className='fw-600 fs-5 text-dark'>Estimated Delivery Time (Days)</p>
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            For Address 1
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue='10 Days'
-                          />
-                        </div>
-
-
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            For Address 2
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue='10 Days'
-                          />
-                        </div>
-
-
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            For Address 3
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue='10 Days'
-                          />
-                        </div>
-
-                      </div>
-                    </div>
-                  </div>
-
-
-                  <div className='ps-3'>
-                  <h6 className='fw-bold'>Additional notes</h6>
-                  <textarea
-                            className="form-control addition-info-textarea"
-                            id="exampleFormControlInput1"
-                            defaultValue='Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
-                          />
-                  </div>
-
-                  <div className="container mt-3">
-                    <div className="row">
-                      <div className="col-md-3 col-xs-12">
-                    <button className="btn-internal-5 w-100 mt-5 fs-6">
-                      Submit Quote
-                    </button>
-                  </div>
-                  </div>
-                  </div>
-               
-
-              {params?.id === 'cancel' ? (
-                <div className="mb-3">
-                  <h2 className="table-title1 mt-4">Cancellation Reason</h2>
-                  <p className="tit-8">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-                    libero. Aliquam ipsum neque, vehicula id purus ut, vehicula
-                    porttitor eros. Nunc at sem{' '}
-                  </p>
                 </div>
-              ) : (
-                ''
-              )}
+
+                <div className="ps-3">
+                  <h6 className="fw-bold">Additional notes</h6>
+                  <textarea
+                    className="form-control addition-info-textarea"
+                    id="exampleFormControlInput1"
+                    defaultValue="Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+                  />
+                </div>
+
+                <div className="container mt-3">
+                  <div className="row">
+                    <div className="col-md-3 col-xs-12">
+                      <button className="btn-internal-5 w-100 mt-5 fs-6">
+                        Submit Quote
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {params?.id === 'cancel' ? (
+                  <div className="mb-3">
+                    <h2 className="table-title1 mt-4">Cancellation Reason</h2>
+                    <p className="tit-8">
+                      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                      Vivamus at arcu dignissim, tempus nulla mollis, suscipit
+                      libero. Aliquam ipsum neque, vehicula id purus ut,
+                      vehicula porttitor eros. Nunc at sem{' '}
+                    </p>
+                  </div>
+                ) : (
+                  ''
+                )}
+              </div>
             </div>
           </div>
         </>
-
       )}
 
       {/* ON GOING DISCUSSION */}
@@ -836,7 +838,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">RFQ ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 fw-bold">#xxxxx</p>
+                          <p className="titles-7fw-bold">#xxxxx</p>
                         </div>
                       </div>
                     </div>
@@ -846,7 +848,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quotation ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 fw-bold">#xxxxx</p>
+                          <p className="titles-7fw-bold">#xxxxx</p>
                         </div>
                       </div>
                     </div>
@@ -967,7 +969,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">12 x 22 x 55 cm</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">4 Boxes</p>
+                          <p className="titles-7text-end">4 Boxes</p>
                         </div>
                       </div>
                     </div>
@@ -977,7 +979,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">22 x 15 x 45 cm</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">1 Box</p>
+                          <p className="titles-7text-end">1 Box</p>
                         </div>
                       </div>
                     </div>
@@ -988,7 +990,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Total Weight</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">120 Kg</p>
+                          <p className="titles-7text-end">120 Kg</p>
                         </div>
                       </div>
                     </div>
@@ -999,7 +1001,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Delivery Time</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">10/03/2024</p>
+                          <p className="titles-7text-end">10/03/2024</p>
                         </div>
                       </div>
                     </div>
@@ -1010,7 +1012,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Order Quantity</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">1000 Units</p>
+                          <p className="titles-7text-end">1000 Units</p>
                         </div>
                       </div>
                     </div>
@@ -1021,7 +1023,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quatation Send By</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">02/03/2024</p>
+                          <p className="titles-7text-end">02/03/2024</p>
                         </div>
                       </div>
                     </div>
@@ -1032,180 +1034,176 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Amount</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 text-end">$12,000</p>
+                          <p className="titles-7text-end">$12,000</p>
                         </div>
                       </div>
                     </div>
                   </div>
-                  </div>
-                  </div>
+                </div>
+              </div>
 
-                  <div className="container mt-5">
-                    <div className="row align-items-center">
-                      <div className="col-md-10 col-xs-12">
-                        <p className="mb-0 fw-bold">
-                          Packaging Requirements and additional notes
-                        </p>
-                      </div>
-                      <div className="col-md-2 col-xs-12">
-                        <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
-                          View on Full Screen
-                        </button>
-                      </div>
-                    </div>
+              <div className="container mt-5">
+                <div className="row align-items-center">
+                  <div className="col-md-10 col-xs-12">
+                    <p className="mb-0 fw-bold">
+                      Packaging Requirements and additional notes
+                    </p>
+                  </div>
+                  <div className="col-md-2 col-xs-12">
+                    <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
+                      View on Full Screen
+                    </button>
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col-12">
+                    <QuillEditor
+                      value={content}
+                      onChange={handleEditorChange}
+                      modules={quillModules}
+                      formats={quillFormats}
+                      className="w-100 h-70 bg-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="ps-3">
+                <h5 className="mt-4">User Details</h5>
+                <hr className="onDiscuss-hr" />
+              </div>
+
+              <div className="container ">
+                <div className="row">
+                  <div className="col-xs-12 col-md-8 col-sm-12">
                     <div className="row">
-                      <div className="col-12">
-                        <QuillEditor
-                          value={content}
-                          onChange={handleEditorChange}
-                          modules={quillModules}
-                          formats={quillFormats}
-                          className="w-100 h-70 bg-white"
-                        />
+                      <div className="col-md-6 col-xs-12 ps-0">
+                        <div className="d-flex align-items-center justify-content-between">
+                          <p>Full Name</p>
+                          <p>John Doe</p>
+                        </div>
+                        <div className="d-flex align-items-center justify-content-between">
+                          <p>Business Name</p>
+                          <p>Century Agro Pvt. Ltd</p>
+                        </div>
+                        <div className="d-flex align-items-center justify-content-between">
+                          <p>Joined WorldTradeX</p>
+                          <p>2024</p>
+                        </div>
                       </div>
-                    </div>
-                  </div>
 
-                  <div className='ps-3'>
-                    <h5 className="mt-4">User Details</h5>
-                    <hr className='onDiscuss-hr' />
-                  </div>
+                      <div className="col-md-6 col-xs-12 user-right">
+                        <div className="d-flex align-items-center justify-content-between">
+                          <p>Business Contact No.</p>
+                          <p>+91 **********</p>
+                        </div>
 
-                  <div className="container ">
-                    <div className="row">
-                      <div className="col-xs-12 col-md-8 col-sm-12">
-                        <div className="row">
-                          <div className="col-md-6 col-xs-12 ps-0">
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Full Name</p>
-                              <p>John Doe</p>
-                            </div>
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Business Name</p>
-                              <p>Century Agro Pvt. Ltd</p>
-                            </div>
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Joined WorldTradeX</p>
-                              <p>2024</p>
-                            </div>
-                          </div>
+                        <div className="d-flex align-items-center justify-content-between">
+                          <p>Business Type</p>
+                          <p>Reseller</p>
+                        </div>
 
-                          <div className="col-md-6 col-xs-12 user-right">
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Business Contact No.</p>
-                              <p>+91 **********</p>
-                            </div>
-
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Business Type</p>
-                              <p>Reseller</p>
-                            </div>
-
-                            <div className="d-flex align-items-center justify-content-between">
-                              <p>Avg orders/year</p>
-                              <p>25</p>
-                            </div>
-                          </div>
+                        <div className="d-flex align-items-center justify-content-between">
+                          <p>Avg orders/year</p>
+                          <p>25</p>
                         </div>
                       </div>
                     </div>
                   </div>
+                </div>
+              </div>
 
-                  
-                  <div className='ps-3'>
-                    <h5 className="mt-4">Enter details for Quote</h5>
-                    <hr className='onDiscuss-hr' />
-                  </div>
+              <div className="ps-3">
+                <h5 className="mt-4">Enter details for Quote</h5>
+                <hr className="onDiscuss-hr" />
+              </div>
 
-                  <div className="container">
-                    <div className="row">
-                      <div className="col-md-5 col-xs-12">
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            Over all Estimated Price
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue="$150"
-                          />
-                        </div>
-                          <p className='fw-600 fs-5 text-dark'>Estimated Delivery Time (Days)</p>
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            For Address 1
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue='10 Days'
-                          />
-                        </div>
+              <div className="container">
+                <div className="row">
+                  <div className="col-md-5 col-xs-12">
+                    <div className="mb-3">
+                      <label
+                        htmlFor="exampleFormControlInput1"
+                        className="form-label"
+                      >
+                        Over all Estimated Price
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control form-control-input"
+                        id="exampleFormControlInput1"
+                        defaultValue="$150"
+                      />
+                    </div>
+                    <p className="fw-600 fs-5 text-dark">
+                      Estimated Delivery Time (Days)
+                    </p>
+                    <div className="mb-3">
+                      <label
+                        htmlFor="exampleFormControlInput1"
+                        className="form-label"
+                      >
+                        For Address 1
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control form-control-input"
+                        id="exampleFormControlInput1"
+                        defaultValue="10 Days"
+                      />
+                    </div>
 
+                    <div className="mb-3">
+                      <label
+                        htmlFor="exampleFormControlInput1"
+                        className="form-label"
+                      >
+                        For Address 2
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control form-control-input"
+                        id="exampleFormControlInput1"
+                        defaultValue="10 Days"
+                      />
+                    </div>
 
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            For Address 2
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue='10 Days'
-                          />
-                        </div>
-
-
-                        <div className="mb-3">
-                          <label
-                            htmlFor="exampleFormControlInput1"
-                            className="form-label"
-                          >
-                            For Address 3
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control form-control-input"
-                            id="exampleFormControlInput1"
-                            defaultValue='10 Days'
-                          />
-                        </div>
-
-                      </div>
+                    <div className="mb-3">
+                      <label
+                        htmlFor="exampleFormControlInput1"
+                        className="form-label"
+                      >
+                        For Address 3
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control form-control-input"
+                        id="exampleFormControlInput1"
+                        defaultValue="10 Days"
+                      />
                     </div>
                   </div>
+                </div>
+              </div>
 
+              <div className="ps-3">
+                <h6 className="fw-bold">Additional notes</h6>
+                <textarea
+                  className="form-control addition-info-textarea"
+                  id="exampleFormControlInput1"
+                  defaultValue="Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+                />
+              </div>
 
-                  <div className='ps-3'>
-                  <h6 className='fw-bold'>Additional notes</h6>
-                  <textarea
-                            className="form-control addition-info-textarea"
-                            id="exampleFormControlInput1"
-                            defaultValue='Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
-                          />
-                  </div>
-
-                  <div className="container mt-3">
-                    <div className="row">
-                      <div className="col-md-3 col-xs-12">
+              <div className="container mt-3">
+                <div className="row">
+                  <div className="col-md-3 col-xs-12">
                     <button className="btn-internal-5 w-100 mt-5 fs-6">
                       Submit Updated Quote
                     </button>
                   </div>
-                  </div>
-                  </div>
-               
+                </div>
+              </div>
 
               {params?.id === 'cancel' ? (
                 <div className="mb-3">
@@ -1521,7 +1519,7 @@ const RFQDetails = (props: any) => {
                             <p className="tit-8 fw-bold">RFQ ID</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7 fw-bold">#xxxxxx</p>
+                            <p className="titles-7fw-bold">#xxxxxx</p>
                           </div>
                         </div>
                       </div>
@@ -1732,7 +1730,7 @@ const RFQDetails = (props: any) => {
               {params?.id === 'cancel' ? (
                 <div className="mb-3">
                   <h2 className="table-title1 mt-4">Cancellation Reason</h2>
-                  <p className="tit-8">
+                  <p className="titles-8">
                     Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                     Vivamus at arcu dignissim, tempus nulla mollis, suscipit
                     libero. Aliquam ipsum neque, vehicula id purus ut, vehicula

@@ -967,7 +967,7 @@ const page = (props: any) => {
         </div>
       )}
 
-      {/* {props?.searchParams?.status === 'delivered (logistics)' && (
+      {props?.searchParams?.status === 'delivered (logistics)' && deliveredBy == 'logistics' && (
         <div className="card mt-5 p-4">
           <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
             <div
@@ -1015,14 +1015,14 @@ const page = (props: any) => {
                 <h5>NFT Card Details</h5>
                 <p className="mb-1">Current Owner: Buyer</p>
                 <p className="mb-1">NFT Card:</p>
-                <a
+                <Link
                   href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
                   target="_blank"
                   className="order-history-link"
                 >
                   https://etherscan.io/token/0xf4ecc1c74d120649f6598
                   c7a217abafdf76cd4f
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -1054,9 +1054,9 @@ const page = (props: any) => {
                 <h5 className="mb-0">
                   Seller Purchase Order:{' '}
                   <span>
-                    <a href="#" className="fs-6 order-history-link">
+                    <Link href="/app/rfq-details/applied" className="fs-6 order-history-link">
                       Click here to view
-                    </a>
+                    </Link>
                   </span>
                 </h5>
 
@@ -1082,18 +1082,18 @@ const page = (props: any) => {
                 <h5 className="mb-0">
                   Logistics Purchase Order:{' '}
                   <span>
-                    <a href="#" className="fs-6 order-history-link">
+                    <Link href="/app/rfq-details/applied" className="fs-6 order-history-link">
                       Click here to view
-                    </a>
+                    </Link>
                   </span>
                 </h5>
               </div>
             </div>
           </div>
         </div>
-      )} */}
+      )}
 
-      {deliveredBy === 'xyzlogistics' &&
+      {deliveredBy === 'logistics' &&
         props?.searchParams?.status === 'in transit (ppd)' && (
           <div className="card mt-5 p-4">
             <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
