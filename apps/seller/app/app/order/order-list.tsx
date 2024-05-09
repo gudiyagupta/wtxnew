@@ -76,6 +76,7 @@ interface OrdersProps {}
 function OrderList(props: OrdersProps) {
   const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [keyName, setKeyName] = useState('');
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('accessToken');
@@ -112,17 +113,19 @@ function OrderList(props: OrdersProps) {
       },
     };
   }
-  // if (keyName !== '') {
-  //   productInput = {
-  //     ...productInput,
-  //     filter: {
-  //       ...productInput.filter,
-  //       // order: sortingParam?.field === keyName ? sortingParam?.direction === 'asc' ? 'DESCENDING' : 'ASCENDING' : 'ASCENDING',
-  //       order: statusToggle === true ? 'ASCENDING' : 'DESCENDING',
-  //       field: keyName,
-  //     },
-  //   };
-  // }
+
+  const sortTable = (keyName: string) => {
+    const params = {
+      order:
+        sortingParam?.field === keyName
+          ? sortingParam?.direction === 'asc'
+            ? 'desc'
+            : 'asc'
+          : 'asc',
+    };
+    setSortingParam(params);
+  };
+
 
   const { data } = useQuery(GET_ORDER_LIST, {
     variables: productInput,
@@ -246,6 +249,7 @@ function OrderList(props: OrdersProps) {
     pageNumbers.push(i);
   }
 
+
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
@@ -285,7 +289,10 @@ function OrderList(props: OrdersProps) {
                               !column?.status && 'd-none'
                             } cursor-pointer`}
                             style={{ marginLeft: '5px' }}
-                            onClick={() => sortTable(column?.key)}
+                            onClick={() => {
+                              setKeyName(column?.key);
+                              sortTable(column?.key);
+                            }}
                           >
                             <i className="fa fa-fw fa-sort"></i>
                           </span>
