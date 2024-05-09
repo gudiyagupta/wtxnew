@@ -30,6 +30,7 @@ interface Product {
   stock?: number | null;
   seller?: Seller;
   farmId?: string | null;
+  coverImage?:string|null;
 }
 interface Attribute {
   name: string;
@@ -49,6 +50,7 @@ interface Seller {
   stateCode: string | null;
   postalCode: string | null;
   longitude: number | null;
+  coverImage?: string |null;
 }
 interface Seller {
   id?: string | null;
@@ -59,6 +61,7 @@ interface Seller {
   rating?: number | null;
   phone?: string | null;
   website?: string | null;
+  coverImage?: string |null;
 }
 // type Attribute = { name: string | null; value: string };
 
