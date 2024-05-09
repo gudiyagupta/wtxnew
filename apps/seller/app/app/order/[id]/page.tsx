@@ -209,7 +209,7 @@ export default function OrderDetails({ params }: any) {
   const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       sellerId: currentSellerId?.userId,
-      orderId: "998b2d84-d384-41d5-8a7d-cca709b418a4",
+      orderId: "09ed039b-1655-47b0-a439-164fd2b1d77a",
     },
   });
 

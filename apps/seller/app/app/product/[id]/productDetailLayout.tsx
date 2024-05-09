@@ -139,8 +139,6 @@ const ProductDetailLayout = () => {
     }
   };
 
-  console.log(sellerAddress, 'seller address');
-
   const reviewData = [
     {
       title: 'Best Product in this range!!',
@@ -184,6 +182,8 @@ const ProductDetailLayout = () => {
     },
   ];
 
+  console.log(product, "product details")
+
   return (
     <>
       <div className="">
@@ -224,7 +224,7 @@ const ProductDetailLayout = () => {
                     </span>
                   </p>
                   <h4 className="mt-3">Price:</h4>
-                  <p> $ {product?.listPrice}</p>
+                  <p> $ {product?.unitPrice}</p>
                 </div>
               </div>
             </div>
@@ -365,11 +365,11 @@ const ProductDetailLayout = () => {
             </div>
           ) : (
             <div>
-              <div className="row">
+              {/* <div className="row">
                 <div className="col-12 ms-6 mt-4">
                   <h5>{product?.farmId}</h5>
                 </div>
-              </div>
+              </div> */}
               <div className="ms-1 mt-5 px-4">
                 <h5>{seller?.name}</h5>
                 <div className="d-flex mt-5">
