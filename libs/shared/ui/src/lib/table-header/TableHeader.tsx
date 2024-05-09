@@ -42,14 +42,15 @@ export function TableHeader(props: any) {
         <div className="d-flex justify-content-end mobile-filters">
           {/* form */}
           {props?.searchPlaceholder && (
-            <div className="col-lg-3 col-md-4 mb-2 mb-lg-0 col-xs-12">
+            <div className=" mb-2 mb-lg-0 col-xs-12">
+              {/* <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12"> */}
               <form
                 className="d-flex"
                 role="search"
                 onSubmit={handleFormSubmit}
               >
                 <input
-                  className="form-control"
+                  className="form-control cursor-pointer"
                   type="search"
                   placeholder={props.searchPlaceholder}
                   aria-label="Search"
@@ -139,6 +140,7 @@ export function TableHeader(props: any) {
           {props.customFilter && (
             <button
               className="btn-filter"
+              // className="btn-filter"
               style={{ marginRight: '10px' }}
               onClick={
                 props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2

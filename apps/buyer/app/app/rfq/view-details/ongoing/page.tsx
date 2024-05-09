@@ -2,18 +2,22 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
+import Reject from '../../../../../components/modal/reject-modal';
+import Request from '../../../../../components/modal/change-request-modal';
 
 const ViewRaisedDetails = (props: any) => {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
-      <div className="d-flex justify-content-between detail-top-box2 ms-2">
+      <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
           onClick={() => router.back()}
@@ -25,10 +29,20 @@ const ViewRaisedDetails = (props: any) => {
           ></i>
           <h5 className="back-button m-0">Details</h5>
         </div>
-        <div className="d-flex">
+        <div className="d-flex mt-5 mt-sm-0">
           <button className="btn-relative me-2 bg-accept">Accept</button>
-          <button className="btn-relative me-2 bg-reject">Reject</button>
-          <button className="btn-relative me-2">Change Request</button>
+          <button
+            className="btn-relative me-2 bg-reject"
+            onClick={() => setOpen(true)}
+          >
+            Reject
+          </button>
+          <button
+            className="btn-relative me-2"
+            onClick={() => setRequestOpen(true)}
+          >
+            Change Request
+          </button>
           <button className="btn-relative">Mark Unread</button>
         </div>
       </div>
@@ -348,7 +362,7 @@ const ViewRaisedDetails = (props: any) => {
                 <label htmlFor="textarea-input" className="form-big-label mb-3">
                   Package Dimension/Weight
                 </label>
-                {[0, 1, 2].map((item:any) => (
+                {[0, 1, 2].map((item: any) => (
                   <div key={item} className="container p-0 m-0 mt-2">
                     <div className="row p-0 m-0">
                       <div className="col-12 col-sm-6 m-0 p-0">
@@ -450,7 +464,9 @@ const ViewRaisedDetails = (props: any) => {
                       </div>
                       <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                         <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom ms-2"># of Boxes</span>
+                          <span className="form-label-custom ms-2">
+                            # of Boxes
+                          </span>
                           {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
@@ -488,6 +504,8 @@ const ViewRaisedDetails = (props: any) => {
           </>
         )}
       </Formik>
+      {open && <Reject onClose={() => setOpen(false)} />}
+      {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
     </div>
   );
 };

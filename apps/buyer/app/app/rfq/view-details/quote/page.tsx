@@ -2,15 +2,20 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
+import Reject from '../../../../../components/modal/reject-modal';
+import Request from '../../../../../components/modal/change-request-modal';
 
 const QuoteDetails = (props: any) => {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between flex-column flex-sm-row detail-top-box2 ms-2">
@@ -27,8 +32,18 @@ const QuoteDetails = (props: any) => {
         </div>
         <div className="d-flex mt-5 mt-sm-0">
           <button className="btn-relative me-2 bg-accept">Accept</button>
-          <button className="btn-relative me-2 bg-reject">Reject</button>
-          <button className="btn-relative me-2">Change Request</button>
+          <button
+            className="btn-relative me-2 bg-reject"
+            onClick={() => setOpen(true)}
+          >
+            Reject
+          </button>
+          <button
+            className="btn-relative me-2"
+            onClick={() => setRequestOpen(true)}
+          >
+            Change Request
+          </button>
           <button className="btn-relative">Mark Unread</button>
         </div>
       </div>
@@ -39,7 +54,7 @@ const QuoteDetails = (props: any) => {
             <div className="col-lg-5">
               <div className="w-100">
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">PO ID</p>
                     </div>
@@ -49,7 +64,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ ID</p>
                     </div>
@@ -59,7 +74,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Quote ID</p>
                     </div>
@@ -69,7 +84,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Product Name</p>
                     </div>
@@ -79,7 +94,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ Raised Date</p>
                     </div>
@@ -89,7 +104,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Overall Estimated Invoice Amount</p>
                     </div>
@@ -171,7 +186,7 @@ const QuoteDetails = (props: any) => {
                   <div className="col-lg-5">
                     <div className="w-100">
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Expected Price ($)</p>
                           </div>
@@ -181,7 +196,7 @@ const QuoteDetails = (props: any) => {
                         </div>
                       </div>
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">
                               Expected Delivery Time (Days)
@@ -358,7 +373,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="mb-3">
+              <div className="mb-5">
                 <label htmlFor="textarea-input" className="form-big-label mb-3">
                   Pickup Package Dimension/Weight
                 </label>
@@ -485,12 +500,12 @@ const QuoteDetails = (props: any) => {
               <label htmlFor="textarea-input" className="form-big-label">
                 Quote Details
               </label>
-              <div className="container max-width-none">
+              <div className="container max-width-none mt-2">
                 <div className="row">
                   <div className="col-lg-5">
                     <div className="w-100">
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Overall Estimated Price</p>
                           </div>
@@ -503,7 +518,7 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-              <label htmlFor="textarea-input" className="form-big-label mt-3">
+              <label htmlFor="textarea-input" className="form-big-label mt-5 mb-2">
                 Delivery Time
               </label>
               <div className="container max-width-none">
@@ -511,7 +526,7 @@ const QuoteDetails = (props: any) => {
                   <div className="col-lg-5">
                     <div className="w-100">
                       <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Address 1 (Days)</p>
                           </div>
@@ -520,8 +535,8 @@ const QuoteDetails = (props: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
+                      <div className="d-flex align-items-center info-item1 mt-1">
+                        <div className="row w-100 mt-1">
                           <div className="col-4">
                             <p className="tit-8">Address 2 (Days)</p>
                           </div>
@@ -534,16 +549,16 @@ const QuoteDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="mb-3 mt-3">
+              <div className="mb-3 mt-5">
                 <label htmlFor="textarea-input" className="form-big-label">
                   Additional notes
                 </label>
                 {/* <span className="form-label-required">*</span> */}
                 <textarea
                   name="details"
-                  className="form-control"
+                  className="form-control mt-2"
                   id="textarea-input"
-                  rows={10}
+                  rows={5}
                   disabled
                   placeholder="Enter Description"
                   value={values.details}
@@ -554,6 +569,8 @@ const QuoteDetails = (props: any) => {
           </>
         )}
       </Formik>
+      {open && <Reject onClose={() => setOpen(false)} />}
+      {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
     </div>
   );
 };

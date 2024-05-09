@@ -1,10 +1,14 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
+
 import RFQCard from '../../../components/cards/rfq-card-1';
+import ConfirmationModal from '../../../components/modal/confirmation-modal';
 
 const RaisedRFQ = () => {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const data = [
     {
       title: 'RFQ ID:',
@@ -29,14 +33,14 @@ const RaisedRFQ = () => {
           type: 'outlined',
           name: 'Cancel RFQ',
           handler: () => {
-            //
+            setOpen(true);
           },
         },
         {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/invited');
+            router.push('/app/rfq/view-details/raised');
           },
         },
       ],
@@ -114,14 +118,14 @@ const RaisedRFQ = () => {
           type: 'outlined',
           name: 'Cancel RFQ',
           handler: () => {
-            //
+            setOpen(true);
           },
         },
         {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/invited');
           },
         },
       ],
@@ -178,14 +182,14 @@ const RaisedRFQ = () => {
           type: 'outlined',
           name: 'Raise Again',
           handler: () => {
-            //
+            router.push('/app/rfq/raise-again');
           },
         },
         {
           type: 'outlined',
           name: 'View Details',
           handler: () => {
-            router.push('/app/rfq/view-details/raised');
+            router.push('/app/rfq/view-details/invited');
           },
         },
       ],
@@ -203,6 +207,19 @@ const RaisedRFQ = () => {
           />
         ))}
       </div>
+      {open && (
+        <ConfirmationModal
+          title="Cancel Confirmation"
+          subtitle="Are you sure you want to cancel this RFQ?"
+          btnName1="Yes"
+          btnName2="No"
+          onClose={() => setOpen(false)}
+          successHandler={() => {
+            toast.success('RFQ cancelled successfully!');
+            setOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 };

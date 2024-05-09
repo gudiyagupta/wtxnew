@@ -68,14 +68,14 @@ const RFQDashboard = () => {
         <div className="col-12 col-md-12">
           <div className="seller_header_tabs">
             <div className="row">
-              <div className="col-md-7">
+              <div className="col-md-8">
                 <Tabs
                   options={options}
                   updateState={updateOptions}
                   selectedTab={selctedTabIndex}
                 />
               </div>
-              <div className="col-5 seller_header mb-1">
+              <div className="col-4 seller_header mb-1">
                 <TableHeader
                   isCalendar={false}
                   customFilter
@@ -106,7 +106,7 @@ const RFQDashboard = () => {
       {open && options[0]?.status ? (
         <Filters onClose={() => setOpen(false)} />
       ) : (open && options[1]?.status) || (open && options[2]?.status) ? (
-        <RfqFilterInvited onClose={() => setOpen(false)} />
+        <RfqFilterInvited onClose={() => setOpen(false)} type={open && options[2]?.status ? "on-going" : ""} />
       ) : (open && options[3]?.status) || (open && options[4]?.status) ? (
         <RfqFilterAccepted
           onClose={() => setOpen(false)}

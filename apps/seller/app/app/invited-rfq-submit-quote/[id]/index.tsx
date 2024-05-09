@@ -8,11 +8,10 @@ import article from '../../../../assets/article.png';
 import galleryBlack from '../../../../assets/galleryBlack.png';
 import pdfPic from '../../../../assets/picture_as_pdf.png';
 import download from '../../../../assets/Download.png';
-import library_books from "../../../../assets/library_books.png"
-import trash from "../../../../assets/trash.png"
+import library_books from '../../../../assets/library_books.png';
+import trash from '../../../../assets/trash.png';
 
 const InvitedRfqSumbitQuote = (props: any) => {
-
   const { params } = props;
 
   const [furtherNegotiation, setFurtherNegotiation] = useState('No');
@@ -150,7 +149,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8">Expected Ready For Pick Up (Days)</p>
+                              <p className="tit-8">
+                                Expected Ready For Pick Up (Days)
+                              </p>
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-1">2</p>
@@ -248,7 +249,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         <div className="col-12 col-md-6 col-lg-5 mt-3">
                           <div className="row mb-2">
                             <div className="col-md-12">
-                              <label className="tit-2-a">Product Quote Price ($)</label>
+                              <label className="tit-2-a">
+                                Product Quote Price ($)
+                              </label>
                               <div className="custom-select-dropdown">
                                 <select
                                   className="form-control"
@@ -268,7 +271,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           </div>
                           <div className="row mb-2">
                             <div className="col-md-12">
-                              <label className="tit-2-a">Overall Estimated Invoice amount ($)</label>
+                              <label className="tit-2-a">
+                                Overall Estimated Invoice amount ($)
+                              </label>
                               <input
                                 type="text"
                                 id="description"
@@ -280,7 +285,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                           <div className="row mb-2">
                             <div className="col-md-12">
                               <label className="tit-2-a">
-                              Estimated Preparation Time (Days)
+                                Estimated Preparation Time (Days)
                               </label>
                               <input
                                 type="text"
@@ -342,177 +347,159 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         </div>
                       </div>
                       <div className="row">
-                        <div className="col-12 col-md-6 col-lg-12 mt-3">
+                        <div className="col-12 col-md-12 col-lg-12 mt-3">
                           <div className="row mb-2">
-                            <div className="col-md-12">
+                            <div className="">
                               <h5 className="mt-5">Package dimension/weight</h5>
                               {packages.map((packageItem, index) => (
                                 <>
-                                  <div className="row align-items-center mb-3 dimensions_section">
-                                    <div className="col-12 col-sm-12 col-lg-12 mt-3">
-                                      <div className="row mb-2">
-                                        <div className="col-sm-12">
-                                          <h5 className="mt-5">
-                                            Package Dimension/Weight
-                                          </h5>
-
-                                          <div className="row align-items-center mb-3 dimensions_section position-relative">
-                                            <div className="col-md-6">
-                                              <label
-                                                htmlFor="dimension"
-                                                className="py-2"
-                                              >
-                                                Dimension (L x W x H Per Box)
-                                              </label>
-                                              <div className="d-flex ">
-                                                <div className="d-flex align-items-center input-group me-1">
-                                                  <label
-                                                    htmlFor="length"
-                                                    className="me-2"
-                                                  >
-                                                    L
-                                                  </label>
-                                                  <input
-                                                    type="text"
-                                                    id="length"
-                                                    className="form-control "
-                                                    placeholder="L"
-                                                  />
-                                                </div>
-                                                <div className="d-flex align-items-center input-group me-1">
-                                                  <label
-                                                    htmlFor="width"
-                                                    className="me-2"
-                                                  >
-                                                    W
-                                                  </label>
-                                                  <input
-                                                    type="text"
-                                                    id="width"
-                                                    className="form-control"
-                                                    placeholder=""
-                                                  />
-                                                </div>
-                                                <div className="d-flex align-items-center input-group me-1">
-                                                  <label
-                                                    htmlFor="height"
-                                                    className="me-2"
-                                                  >
-                                                    H
-                                                  </label>
-                                                  <input
-                                                    type="text"
-                                                    id="height"
-                                                    className="form-control"
-                                                    placeholder="H"
-                                                  />
-                                                </div>
-                                                <select
-                                                  className="input-group-text"
-                                                  id="lengthUnit"
-                                                >
-                                                  <option
-                                                    value="cm"
-                                                    className="text-start"
-                                                  >
-                                                    CM
-                                                  </option>
-                                                  <option
-                                                    value="in"
-                                                    className="text-start"
-                                                  >
-                                                    IN
-                                                  </option>
-                                                </select>
-                                              </div>
-                                            </div>
-                                            <div className="col-md-5 d-flex justify-items-evenly">
-                                              <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
-                                                <label
-                                                  htmlFor="weight-div"
-                                                  className="py-2"
-                                                >
-                                                  Weight (Per Box)
-                                                </label>
-                                                <div
-                                                  id="weight-div"
-                                                  className="d-flex flex-row"
-                                                >
-                                                  <input
-                                                    type="text"
-                                                    id="weight"
-                                                    className="form-control me-2 w-50"
-                                                    placeholder=""
-                                                  />
-                                                  <select
-                                                    className="input-group-text w-50"
-                                                    id="weightUnit"
-                                                  >
-                                                    <option
-                                                      value="kg"
-                                                      className="text-start"
-                                                    >
-                                                      KG
-                                                    </option>
-                                                    <option
-                                                      value="lbs"
-                                                      className="text-start"
-                                                    >
-                                                      LBS
-                                                    </option>
-                                                    <option
-                                                      value="pounds"
-                                                      className="text-start"
-                                                    >
-                                                      Pounds
-                                                    </option>
-                                                  </select>
-                                                </div>
-                                              </div>
-                                              <div className="col-lg-6">
-                                                <label
-                                                  htmlFor="boxes"
-                                                  className="py-2"
-                                                >
-                                                  # of Boxes
-                                                </label>
-                                                <input
-                                                  type="number"
-                                                  id="boxes"
-                                                  className="form-control"
-                                                />
-                                              </div>
-                                            </div>
-                                            {/* Put delete and other icon here...  */}
-                                            {/* This one is for smaller devices... */}
-                                            <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0">
-                                              <img src={library_books.src} />
-                                              <img
-                                                src={trash.src}
-                                                onClick={() =>
-                                                  removePackage(index)
-                                                }
-                                              />
-                                            </div>
-                                            {/* This one is for bigger screens... */}
-                                            <div className="col-md-1 mt-4 d-none d-md-flex align-items-md-end align-self-end">
-                                              <img src={library_books.src} />
-                                              <img
-                                                src={trash.src}
-                                                onClick={() =>
-                                                  removePackage(index)
-                                                }
-                                              />
-                                            </div>
-                                          </div>
+                                  <div className="row align-items-center mb-3 dimensions_section position-relative">
+                                    <div className="col-md-6">
+                                      <label
+                                        htmlFor="dimension"
+                                        className="py-2"
+                                      >
+                                        Dimension (L x W x H Per Box)
+                                      </label>
+                                      <div className="d-flex ">
+                                        <div className="d-flex align-items-center input-group me-1">
+                                          <label
+                                            htmlFor="length"
+                                            className="me-2"
+                                          >
+                                            L
+                                          </label>
+                                          <input
+                                            type="text"
+                                            id="length"
+                                            className="form-control "
+                                            placeholder="L"
+                                          />
+                                        </div>
+                                        <div className="d-flex align-items-center input-group me-1">
+                                          <label
+                                            htmlFor="width"
+                                            className="me-2"
+                                          >
+                                            W
+                                          </label>
+                                          <input
+                                            type="text"
+                                            id="width"
+                                            className="form-control"
+                                            placeholder=""
+                                          />
+                                        </div>
+                                        <div className="d-flex align-items-center input-group me-1">
+                                          <label
+                                            htmlFor="height"
+                                            className="me-2"
+                                          >
+                                            H
+                                          </label>
+                                          <input
+                                            type="text"
+                                            id="height"
+                                            className="form-control"
+                                            placeholder="H"
+                                          />
+                                        </div>
+                                        <select
+                                          className="input-group-text"
+                                          id="lengthUnit"
+                                        >
+                                          <option
+                                            value="cm"
+                                            className="text-start"
+                                          >
+                                            CM
+                                          </option>
+                                          <option
+                                            value="in"
+                                            className="text-start"
+                                          >
+                                            IN
+                                          </option>
+                                        </select>
+                                      </div>
+                                    </div>
+                                    <div className="col-md-5 d-flex justify-items-evenly">
+                                      <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                                        <label
+                                          htmlFor="weight-div"
+                                          className="py-2"
+                                        >
+                                          Weight (Per Box)
+                                        </label>
+                                        <div
+                                          id="weight-div"
+                                          className="d-flex flex-row"
+                                        >
+                                          <input
+                                            type="text"
+                                            id="weight"
+                                            className="form-control me-2 w-50"
+                                            placeholder=""
+                                          />
+                                          <select
+                                            className="input-group-text w-50"
+                                            id="weightUnit"
+                                          >
+                                            <option
+                                              value="kg"
+                                              className="text-start"
+                                            >
+                                              KG
+                                            </option>
+                                            <option
+                                              value="lbs"
+                                              className="text-start"
+                                            >
+                                              LBS
+                                            </option>
+                                            <option
+                                              value="pounds"
+                                              className="text-start"
+                                            >
+                                              Pounds
+                                            </option>
+                                          </select>
                                         </div>
                                       </div>
+                                      <div className="col-lg-6">
+                                        <label htmlFor="boxes" className="py-2">
+                                          # of Boxes
+                                        </label>
+                                        <input
+                                          type="number"
+                                          id="boxes"
+                                          className="form-control"
+                                        />
+                                      </div>
+                                    </div>
+                                    {/* Put delete and other icon here...  */}
+                                    {/* This one is for smaller devices... */}
+                                    <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                      <img
+                                        src={library_books.src}
+                                        className="cursor-pointer"
+                                      />
+                                      <img
+                                        src={trash.src}
+                                        onClick={() => removePackage(index)}
+                                        className="cursor-pointer"
+                                      />
+                                    </div>
+                                    {/* This one is for bigger screens... */}
+                                    <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                      <img src={library_books.src} alt="lib icon" />
+                                      <img src={trash.src} alt="del icon" />
                                     </div>
                                   </div>
                                 </>
                               ))}
                               <div
-                                className="d-flex my-4 tit-11 cursor-pointer"
+                                className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
                                 onClick={() => addPackage()}
                               >
                                 <i className="bi bi-plus mx-2 add_package_icon"></i>
@@ -574,9 +561,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className='row mt-8 mb-15 submit_quote_btn'>
-                      <div className='col-12 col-12 p-0'>
-                      <button className='btn-submit'>Submit Quote</button>
+                    <div className="row mt-8 mb-15 submit_quote_btn">
+                      <div className="col-12 col-12 p-0">
+                        <button className="btn-submit">Submit Quote</button>
                       </div>
                     </div>
                   </div>

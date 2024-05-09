@@ -23,7 +23,7 @@ const ViewAcceptedDetails = (props: any) => {
         </div>
       </div>
       <div className="p-2">
-        <div>
+        <div className='border-bottom-grey'>
           <h2 className="table-title1 mt-2 mb-5 text-center font-size-24">
             Purchase Order
           </h2>
@@ -33,11 +33,11 @@ const ViewAcceptedDetails = (props: any) => {
             className="purchase-order-img"
           />
         </div>
-        <div className="container max-width-none">
+        <div className="container max-width-none mt-5">
           <div className="row">
             <div className="col-lg-4">
               <div className="w-100">
-                <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                <h2 className="table-title1 mt-n-15 p-0">
                   Purchase Order
                 </h2>
                 <div className="d-flex align-items-center info-item1">
@@ -84,7 +84,7 @@ const ViewAcceptedDetails = (props: any) => {
             </div>
             <div className="col-lg-4">
               <div className="mt-n-15">
-                <h2 className="table-title1 mt-5 p-0">To</h2>
+                <h2 className="table-title1 p-0">To</h2>
                 <p className="tit-7 m-0">Lacey Wood</p>
                 <p className="tit-7 m-0 mb-3 mt-1">
                   3269 Evergreen Lane, South Gate, CA, USA 90280
@@ -115,7 +115,7 @@ const ViewAcceptedDetails = (props: any) => {
             </div>
             <div className="col-lg-4">
               <div className="mt-n-15">
-                <h2 className="table-title1 mt-5 p-0">From</h2>
+                <h2 className="table-title1 p-0">From</h2>
                 <p className="tit-7 m-0">Willie G. Schneider</p>
                 <p className="tit-7 m-0 mb-3 mt-1">
                   4458 Pratt Avenue, Portland, WA 97232
@@ -146,44 +146,44 @@ const ViewAcceptedDetails = (props: any) => {
             </div>
           </div>
         </div>
-        <div className="container max-width-none mt-5">
+        <div className="container max-width-none mt-7">
           <div className="row">
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
-                <h2 className="table-title1 mt-5 p-0">Sr. No</h2>
+                <h2 className="table-title1 p-0">Sr. No</h2>
                 <p className="tit-8 m-0">PO ID</p>
               </div>
             </div>
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
-                <h2 className="table-title1 mt-5 p-0">Product</h2>
+                <h2 className="table-title1 p-0">Product</h2>
                 <p className="tit-8 m-0">WTXFP0134</p>
               </div>
             </div>
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
-                <h2 className="table-title1 mt-5 p-0">Product Name</h2>
+                <h2 className="table-title1 p-0">Product Name</h2>
                 <p className="tit-8 m-0">Dragon Fruits</p>
               </div>
             </div>
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
-                <h2 className="table-title1 mt-5 p-0">HSN Code</h2>
+                <h2 className="table-title1 p-0">HSN Code</h2>
                 <p className="tit-8 m-0">123456789</p>
               </div>
             </div>
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
-                <h2 className="table-title1 mt-5 p-0">QTY</h2>
+                <h2 className="table-title1 p-0">QTY</h2>
                 <p className="tit-8 m-0">50 Boxes</p>
               </div>
             </div>
           </div>
         </div>
-        <div className="container max-width-none mt-5">
+        <div className="container max-width-none mt-7">
           <div className="row">
             <div className="col-12">
-              <h2 className="table-title1 mt-5 p-0 mt-n-15">Billing Details</h2>
+              <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
               <div className="d-flex align-items-center info-item1">
                 <div className="row w-100">
                   <div className="col-6">
@@ -210,11 +210,11 @@ const ViewAcceptedDetails = (props: any) => {
             </div>
           </div>
         </div>
-        <div className="container max-width-none">
+        <div className="container max-width-none mt-7">
           <div className="row">
             <div className="col-lg-4">
               <div className="w-100">
-                <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                <h2 className="table-title1 mt-n-15 p-0">
                   Payment Details
                 </h2>
                 <div className="d-flex align-items-center info-item1">
@@ -261,7 +261,7 @@ const ViewAcceptedDetails = (props: any) => {
             </div>
             <div className="col-lg-4">
               <div className="mt-n-15">
-                <h2 className="table-title1 mt-5 p-0">Pickup Details</h2>
+                <h2 className="table-title1 p-0">Pickup Details</h2>
               </div>
               <div className="w-100">
                 <div className="d-flex align-items-center info-item1">

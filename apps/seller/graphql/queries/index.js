@@ -10,22 +10,6 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
-export const GET_PRODUCTS = gql`
-  query GetProductsBySellerId($sellerId: ID!, $page: Int, $limit: Int) {
-    getProductsBySellerId(sellerId: $sellerId, page: $page, limit: $limit) {
-      data {
-        createdAt
-        farmName
-        id
-        image
-        productCategoryName
-        productName
-        status
-        stock
-        unitPrice
-      }
-      message
-      success
-    }
-  }
-`;
+
+
+

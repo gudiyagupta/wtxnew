@@ -88,6 +88,8 @@ export default function RegisterControl() {
     applicant_id_document_number: '',
   });
 
+
+  console.log(initialValues, "initialValuesss")
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
     const handleResize = () => {
@@ -145,6 +147,7 @@ export default function RegisterControl() {
         country,
       } = values;
 
+      console.log(values, "values to be console")
       const regCertificates = reg_certificate
         ? await reg_certificate?.map((cert: any) => {
             return {
@@ -264,6 +267,7 @@ export default function RegisterControl() {
       if (!data?.sellerOnboarding?.success)
         toast.error(data?.sellerOnboarding?.message);
       else {
+      window.localStorage.setItem('onboardedStatus', "true")
         toast.success(data?.sellerOnboarding?.message);
         router.push('/app/dashboard');
       }

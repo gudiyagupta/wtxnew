@@ -827,6 +827,13 @@ const EditProfile = () => {
                               </div>
                               <div className="col-md-1"></div>
                             </div>
+                            <div className="row mt-8 mb-15 submit_quote_btn">
+                              <div className="col-12 col-lg-12 p-0">
+                                <button className="btn-submit btn-update">
+                                  Save Changes
+                                </button>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </form>

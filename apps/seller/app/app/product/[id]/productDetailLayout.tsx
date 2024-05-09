@@ -5,42 +5,15 @@ import Star from '../../../../components/star/star';
 import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { jwtDecode } from 'jwt-decode';
+import { useQuery } from '@apollo/client';
+import { constants } from 'os';
+import {
+  GET_PRODUCT_DETAILS,
+  GET_PRODUCT_REVIEWS,
+  GET_SELLER_DETAIL_FOR_PRODUCT,
+} from '../../../../graphql/queries/product';
 
-const getProduct = /* GraphQL */ `
-  query GetProduct($id: ID!) {
-    getProduct(id: $id) {
-      id
-      active
-      name
-      attributes
-      description
-      image
-      images
-      listPrice
-      tierPrice
-      unitPrice
-      weight
-      rating
-      stock
-      seller {
-        id
-        name
-        email
-        address
-        profile
-        rating
-        phone
-        website
-      }
-    }
-  }
-`;
-
-
-// INTERFACES
-interface GetProductQuery {
-  getProduct?: Product;
-}
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -56,6 +29,8 @@ interface Product {
   rating?: number | null;
   stock?: number | null;
   seller?: Seller;
+  farmId?: string | null;
+  coverImage?:string|null;
 }
 interface Attribute {
   name: string;
@@ -65,16 +40,17 @@ interface Attribute {
 }
 interface Seller {
   country: string;
-  country_code: string;
-  address_line1: string | null;
-  address_line2: string | null;
+  countryCode: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
   city: string | null;
   latitude: number | null;
   state: string | null;
   label: string | null;
-  state_code: string | null;
-  postal_code: string | null;
+  stateCode: string | null;
+  postalCode: string | null;
   longitude: number | null;
+  coverImage?: string |null;
 }
 interface Seller {
   id?: string | null;
@@ -85,6 +61,7 @@ interface Seller {
   rating?: number | null;
   phone?: string | null;
   website?: string | null;
+  coverImage?: string |null;
 }
 // type Attribute = { name: string | null; value: string };
 
@@ -92,6 +69,7 @@ const ProductDetailLayout = () => {
   const [tab, setTab] = useState('details');
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
+  const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
   // const [attributes, setAttributes] = useState<any>();
   const [seller, setSeller] = useState<Seller>();
@@ -102,67 +80,109 @@ const ProductDetailLayout = () => {
   const Id = params.id;
 
   useEffect(() => {
-    fetchProduct();
+    // Decode the JWT token when the component mounts
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setCurrentSellerId(decoded);
+    }
   }, []);
+
+  const { data: productDetailData } = useQuery(GET_PRODUCT_DETAILS, {
+    variables: {
+      sellerId: currentSellerId?.userId,
+      productId: Id,
+    },
+  });
+
+  const { data: productReviewsData } = useQuery(GET_PRODUCT_REVIEWS, {
+    variables: {
+      productId: Id,
+    },
+  });
+
+  const { data: getSellerData } = useQuery(GET_SELLER_DETAIL_FOR_PRODUCT, {
+    variables: {
+      // productId: Id,
+      productId: '998b2d84-d384-41d5-8a7d-cca709b418a4',
+    },
+  });
+
+  useEffect(() => {
+    if (productDetailData || productReviewsData || getSellerData) {
+      fetchProduct();
+    }
+  }, [productDetailData, productReviewsData, getSellerData]);
+
   const fetchProduct = async () => {
     try {
       setIsLoading(true);
-      const res = await API.graphql<GraphQLQuery<GetProductQuery>>({
-        query: getProduct,
-        variables: { id: Id },
-      });
-      console.log(res?.data?.getProduct, "Attribuets value check krne k ly ")
-      setProduct(res?.data?.getProduct);
-      setAttributes(JSON.parse(res?.data?.getProduct?.attributes || ''));
-      // setAttributes(res?.data?.getProduct?.attributes);
-      setSeller(res?.data?.getProduct?.seller);
-      setSellerAddress(res?.data?.getProduct?.seller);
-      // setSellerAddress(res?.data?.getProduct?.seller?.address ?? '')
+      const productDetail = productDetailData;
+      console.log(productDetail, 'productDetail');
+      const res = productDetail?.getProductDetailsById?.data;
+      const review_res = productReviewsData;
+      const seller_res = getSellerData;
+      console.log(review_res, 'review resposne of the product');
+      console.log(seller_res, 'seller resposne of the product');
+      console.log(res, 'response of product detail');
+      setProduct(res);
+      setAttributes(res?.attributes || {});
+      // // setAttributes(res?.data?.getProduct?.attributes);
+      setSeller(seller_res?.getSellerDetailsForProduct?.data);
+      // setSellerAddress(res?.data?.getProduct?.seller);
+      setSellerAddress(
+        seller_res?.getSellerDetailsForProduct?.data?.address ?? ''
+      );
       setIsLoading(false);
     } catch (error) {
       console.log('error', error);
     }
   };
 
+  console.log(sellerAddress, 'seller address');
+
   const reviewData = [
     {
-        title: "Best Product in this range!!",
-        estdTime: "1 hr",
-        reviewerName:"John Smith",
-        rating:3,
-        description:"Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut"
+      title: 'Best Product in this range!!',
+      estdTime: '1 hr',
+      reviewerName: 'John Smith',
+      rating: 3,
+      description:
+        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
     },
     {
-        title: "Best Product in this range!!",
-        estdTime: "1 hr",
-        reviewerName:"John Smith",
-        rating:3,
-        description:"Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut"
+      title: 'Best Product in this range!!',
+      estdTime: '1 hr',
+      reviewerName: 'John Smith',
+      rating: 3,
+      description:
+        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
     },
     {
-        title: "Best Product in this range!!",
-        estdTime: "1 hr",
-        reviewerName:"John Smith",
-        rating:3,
-        description:"Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut"
+      title: 'Best Product in this range!!',
+      estdTime: '1 hr',
+      reviewerName: 'John Smith',
+      rating: 3,
+      description:
+        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
     },
     {
-        title: "Best Product in this range!!",
-        estdTime: "1 hr",
-        reviewerName:"John Smith",
-        rating:3,
-        description:"Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut"
+      title: 'Best Product in this range!!',
+      estdTime: '1 hr',
+      reviewerName: 'John Smith',
+      rating: 3,
+      description:
+        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
     },
     {
-        title: "Best Product in this range!!",
-        estdTime: "1 hr",
-        reviewerName:"John Smith",
-        rating:3,
-        description:"Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut"
+      title: 'Best Product in this range!!',
+      estdTime: '1 hr',
+      reviewerName: 'John Smith',
+      rating: 3,
+      description:
+        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
     },
-  ]
-
-  console.log(attributes, "attributes received ")
+  ];
 
   return (
     <>
@@ -183,9 +203,9 @@ const ProductDetailLayout = () => {
                   <div className="text-center position-relative">
                     <span>
                       <img
-                        src={product?.image ? product?.image : ''}
+                        src={product?.coverImage ? product?.coverImage : ''}
                         alt="Grocery Ecommerce Template"
-                        className="mb-3 img-fluid"
+                        className="my-3 img-fluid"
                       />
                     </span>
                   </div>
@@ -211,169 +231,214 @@ const ProductDetailLayout = () => {
           </div>
         </div>
         {/* TABS */}
-        <div className='card-details product_details'>
-        <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
-          <li className="nav-item active">
-            <div
-              className={`nav-link ${tab === 'details' && 'active'}`}
-              aria-current="page"
-              onClick={() => {
-                setTab('details');
-              }}
-            >
-              Product Details
-            </div>
-          </li>
-          <li className="nav-item">
-            <div
-              className={`nav-link ${tab === 'products' && 'active'}`}
-              onClick={() => {
-                setTab('products');
-              }}
-            >
-              Seller Details
-            </div>
-          </li>
-        </ul>
-        {tab == 'details' ? (
-          <div className="ms-1 mt-5 px-4">
-            <h5>Product Specification</h5>
+        <div className="card-details product_details">
+          <ul className="nav nav-tabs nav-overflow header-tabs mt-1 cursor-pointer">
+            <li className="nav-item active">
+              <div
+                className={`nav-link ${tab === 'details' && 'active'}`}
+                aria-current="page"
+                onClick={() => {
+                  setTab('details');
+                }}
+              >
+                Product Details
+              </div>
+            </li>
+            <li className="nav-item">
+              <div
+                className={`nav-link ${tab === 'products' && 'active'}`}
+                onClick={() => {
+                  setTab('products');
+                }}
+              >
+                Seller Details
+              </div>
+            </li>
+          </ul>
+          {tab == 'details' ? (
+            <div className="ms-1 mt-5 px-4">
+              <h5>Product Specification</h5>
 
-            <p>{product?.description}</p>
-            <>
-              <div className="row">
-                <div className="col-5">
-                  <h5 className="mt-5">Key Specifications</h5>
-                  {Array.isArray(attributes) ? (
-                    attributes?.map((data: Attribute, i: number) => (
-                      <div className="d-flex w-100" key={i}>
-                        <ul className="list-group rounded-0 w-50">
-                          <li className="list-group-item list-group-item-secondary border-right-0">
-                            {data?.name}
-                          </li>
-                        </ul>
-                        <ul className="list-group rounded-0 w-50">
-                          <li className="list-group-item border-left-0">
-                            {data?.value}
-                          </li>
-                        </ul>
-                      </div>
-                    ))
-                  ) : (
-                    <>
-                      <div>
-                        <div className="d-flex w-100">
+              <p>{product?.description}</p>
+              <>
+                <div className="row">
+                  <div className="col-5">
+                    <h5 className="mt-5">Key Specifications</h5>
+                    {Array.isArray(attributes) ? (
+                      attributes?.map((data: Attribute, i: number) => (
+                        <div className="d-flex w-100" key={i}>
                           <ul className="list-group rounded-0 w-50">
-                            {Object.keys(attributes || '').map((key, index) => (
-                              <li
-                                key={index}
-                                className="list-group-item list-group-item-secondary border-right-0"
-                              >
-                                {key}
+                            {data?.name && (
+                              <li className="list-group-item list-group-item-secondary border-right-0">
+                                {data.name}
                               </li>
-                            ))}
+                            )}
                           </ul>
                           <ul className="list-group rounded-0 w-50">
-                            {Object.values(attributes || '').map(
-                              (value, index) => (
-                                <li
-                                  key={index}
-                                  className="list-group-item border-left-0"
-                                >
-                                  {/* {value} */}
-                                </li>
-                              )
+                            {data?.value && (
+                              <li className="list-group-item border-left-0">
+                                {data.value}
+                              </li>
                             )}
                           </ul>
                         </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-                <div className="col-1"></div>
-                <div className="col-5">
-                  <h5 className="mt-5">Reviews</h5>
-                  <div className='review_container' style={{ maxHeight: '495px', overflowY: 'auto' }}>
-                  {
-                    reviewData.map((item, index ) => (
-                        <div className="row" key={index}>
-                        <div className="d-flex justify-content-between mt-3">
-                          <h5>{item?.title}</h5>
-                          <p>{item?.estdTime}</p>
-                        </div>
+                      ))
+                    ) : (
+                      <>
                         <div>
-                        <p className="reviewer_name pb-0 mb-0">{item?.reviewerName}</p>
-    
-                        </div>
-                        <div className="d-flex mt-4">
-                          <p className="mb-0">Product Rating</p>
-                          <div className="mx-5">
-                            <Star rating={item?.rating || 3} maxRating={5} />
+                          <div className="d-flex w-100">
+                            <ul className="list-group rounded-0 w-50">
+                              {Object.keys(attributes || {}).map(
+                                (key, index) => (
+                                  <li
+                                    key={index}
+                                    className="list-group-item list-group-item-secondary border-right-0"
+                                  >
+                                    {key}
+                                  </li>
+                                )
+                              )}
+                            </ul>
+                            <ul className="list-group rounded-0 w-50">
+                              {Object.values(attributes || {}).map(
+                                (value, index) => (
+                                  <>
+                                    {value === '' ? (
+                                      <li
+                                        key={index}
+                                        className="list-group-item border-left-0"
+                                      >
+                                        {'N/A'}
+                                      </li>
+                                    ) : (
+                                      <li
+                                        key={index}
+                                        className="list-group-item border-left-0"
+                                      >
+                                        {value}
+                                      </li>
+                                    )}
+                                  </>
+                                )
+                              )}
+                            </ul>
                           </div>
                         </div>
-                        <div className='col-12 mt-2'>
-                         {item?.description}
+                      </>
+                    )}
+                  </div>
+                  <div className="col-1"></div>
+                  <div className="col-5">
+                    <h5 className="mt-5">Reviews</h5>
+                    <div
+                      className="review_container"
+                      style={{ maxHeight: '495px', overflowY: 'auto' }}
+                    >
+                      {reviewData.map((item, index) => (
+                        <div className="row" key={index}>
+                          <div className="d-flex justify-content-between mt-3">
+                            <h5>{item?.title}</h5>
+                            <p>{item?.estdTime}</p>
+                          </div>
+                          <div>
+                            <p className="reviewer_name pb-0 mb-0">
+                              {item?.reviewerName}
+                            </p>
+                          </div>
+                          <div className="d-flex mt-4">
+                            <p className="mb-0">Product Rating</p>
+                            <div className="mx-5">
+                              <Star rating={item?.rating || 3} maxRating={5} />
+                            </div>
+                          </div>
+                          <div className="col-12 mt-2">{item?.description}</div>
                         </div>
-                      </div>
-                    ))
-                  }
+                      ))}
+                    </div>
+                  </div>
                 </div>
-                </div>
-              </div>
-            </>
-            <h5 className="mt-5">Product Rating</h5>
-            <div className="col-auto mb-3">
-              <Star rating={product?.rating || 2} maxRating={5} />
-            </div>
-          </div>
-        ) : (
-          <div className="ms-1 mt-5 px-4">
-            <h5>{seller?.name}</h5>
-            <div className="d-flex mt-5">
-              <ul className="list-group rounded-0 w-50">
-                <li className="list-group-item list-group-item-secondary border-right-0">
-                  Email:
-                </li>
-                <li className="list-group-item list-group-item-secondary border-right-0">
-                  Phone:
-                </li>
-                <li className="list-group-item list-group-item-secondary border-right-0">
-                  Website:
-                </li>
-                <li className="list-group-item list-group-item-secondary border-right-0">
-                  Address:
-                </li>
-              </ul>
-              <ul className="list-group rounded-0 w-50">
-                <li className="list-group-item border-left-0">
-                  {seller?.email}
-                </li>
-                <li className="list-group-item border-left-0">
-                  {seller?.phone ? seller?.phone : "N/A"}
-                  
-                </li>
-                <li className="list-group-item border-left-0">
-                  {seller?.website ? seller?.website : "N/A"}
-                </li>
-                <li className="list-group-item border-left-0">
-                  {`${sellerAddress?.address_line1 ? sellerAddress?.address_line1 : "N/A"} ${
-                    sellerAddress?.address_line2 ? `${sellerAddress?.address_line2},` : ""
-                  }${sellerAddress?.city ? `${sellerAddress?.city},` : "" }${
-                    sellerAddress?.postal_code ? `${sellerAddress?.postal_code},` : ""
-                  }`}
-                </li>
-              </ul>
-            </div>
-            <h5 className="mt-5">Seller Rating</h5>
-            <div className="col-auto  pb-3">
-              <div>
-                <Star rating={seller?.rating || 0} maxRating={5} />
+              </>
+              <h5 className="mt-5">Product Rating</h5>
+              <div className="col-auto mb-3">
+                <Star rating={product?.rating || 2} maxRating={5} />
               </div>
             </div>
-          </div>
-        )}
+          ) : (
+            <div>
+              <div className="row">
+                <div className="col-12 ms-6 mt-4">
+                  <h5>{product?.farmId}</h5>
+                </div>
+              </div>
+              <div className="ms-1 mt-5 px-4">
+                <h5>{seller?.name}</h5>
+                <div className="d-flex mt-5">
+                  <ul className="list-group rounded-0 w-50">
+                    <li className="list-group-item list-group-item-secondary border-right-0">
+                      Email:
+                    </li>
+                    <li className="list-group-item list-group-item-secondary border-right-0">
+                      Phone:
+                    </li>
+                    <li className="list-group-item list-group-item-secondary border-right-0">
+                      Website:
+                    </li>
+                    <li className="list-group-item list-group-item-secondary border-right-0">
+                      Address:
+                    </li>
+                  </ul>
+                  <ul className="list-group rounded-0 w-50">
+                    <li className="list-group-item border-left-0">
+                      {seller?.email ? seller?.email : 'N/A'}
+                    </li>
+                    <li className="list-group-item border-left-0">
+                      {seller?.phone ? seller?.phone : 'N/A'}
+                    </li>
+                    <li className="list-group-item border-left-0">
+                      {seller?.website ? seller?.website : 'N/A'}
+                    </li>
+                    <li className="list-group-item border-left-0">
+                      {sellerAddress?.addressLine1 === '' ? (
+                        'N/A'
+                      ) : (
+                        <>
+                          {`${
+                            sellerAddress?.addressLine1
+                              ? sellerAddress?.addressLine1
+                              : ' '
+                          }, ${
+                            sellerAddress?.addressLine2
+                              ? `${sellerAddress?.addressLine2},`
+                              : ' '
+                          }${
+                            sellerAddress?.city
+                              ? `${sellerAddress?.city},`
+                              : ' '
+                          }
+                        ${
+                          sellerAddress?.country
+                            ? `${sellerAddress?.country},`
+                            : ''
+                        }${
+                            sellerAddress?.postalCode
+                              ? `${sellerAddress?.postalCode}`
+                              : ' '
+                          }`}
+                        </>
+                      )}
+                    </li>
+                  </ul>
+                </div>
+                <h5 className="mt-5">Seller Rating</h5>
+                <div className="col-auto  pb-3">
+                  <div>
+                    <Star rating={seller?.rating || 0} maxRating={5} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-        
       </Spinner>
     </>
   );

@@ -1,13 +1,18 @@
 [
   {
     "name": "Dashboard",
-    "icon": "house",
+    "icon": "",
     "href": "/app/dashboard"
   },
   {
-    "name": "RFQ",
-    "icon": "house",
+    "name": "RFQ & PO",
+    "icon": "",
     "href": "/app/rfq"
+  },
+  {
+    "name": "Transaction History",
+    "icon": "",
+    "href": "/app/transactions"
   }
 ]
 

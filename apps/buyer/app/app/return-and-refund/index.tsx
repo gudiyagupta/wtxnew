@@ -3,7 +3,7 @@ import { API } from 'aws-amplify'
 import React, { useEffect, useState } from 'react'
 import productListData from '../../../data/return_refund.json';
 import moment from 'moment';
-import { TableHeader } from '@wtx/shared/ui';
+import { TableHeader } from '../../../components/table-header/TableHeader';
 import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from "@wtx/shared/ui";
 import Link from 'next/link';

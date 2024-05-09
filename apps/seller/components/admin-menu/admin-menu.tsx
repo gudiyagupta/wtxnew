@@ -8,6 +8,7 @@ import items from './../../data/admin_menu.json';
 export function AdminMenu() {
   const pathname = usePathname();
 
+
   useEffect(() => {
     const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
     if (onBoardingStatus === "false") {

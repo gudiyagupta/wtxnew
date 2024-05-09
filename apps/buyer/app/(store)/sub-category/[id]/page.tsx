@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import Link from 'next/link';
 import { TOP_RANKING_PRODUCT_BY_SUB_CATEGORY } from '../../../../graphql/queries';
-import { TableHeader } from '@wtx/shared/ui';
+import { TableHeader } from '../../../../components/table-header/TableHeader';
 import { ProductCard1 } from '../../../../components/cards/product-card-1';
 import { useRouter } from 'next/navigation';
 import Loader from '../../../../components/Loader';

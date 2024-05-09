@@ -6,7 +6,7 @@ const Tabs = (props: any) => {
     <div>
       <ul className="nav nav-tabs seller_tabs">
         {options.map((item: any, index: number) => (
-          <li className="nav-item" key={index}>
+          <li className="nav-item tabs_item" key={index}>
             <a className={`nav-link ${item?.status && 'active'}`} aria-current="page" onClick={() => updateState(index)}>
               {item?.name}
             </a>

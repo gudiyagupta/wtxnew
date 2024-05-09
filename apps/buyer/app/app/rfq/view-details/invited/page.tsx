@@ -2,17 +2,21 @@
 
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useState} from 'react';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
+import { toast } from 'react-hot-toast';
 
 // Static imports
 import Counter from '../../../../../components/cartCounter/cartCounter';
 import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../../assets/datepicker.png';
+import ConfirmationModal from '../../../../../components/modal/confirmation-modal';
 
 const ViewRaisedDetails = (props: any) => {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+
   const initialState = {
     quantity: 1,
     details: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit libero.ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc at sem sit amet enim hendrerit mattis. Sed sit ametUt tempor urna at purus condimentum, at accumsan erat mollis. Nunc porta, sem non sodales iaculis, est felisaugue, eu sodales mi arcu quis arcu. Integer ut magna sit amet urna aliquam lobortis. Vivamus sed sapien a miauctor. Aliquam laoreet massa nec nibh euismod, ut ultrices dolor lacinia.`,
@@ -194,13 +198,31 @@ const ViewRaisedDetails = (props: any) => {
                   </div>
                 </div>
               </form>
-              <button type="submit" className="btn-absol btn-save">
+              <button
+                type="submit"
+                onClick={() => setOpen(true)}
+                className="btn-absol btn-save"
+              >
                 Cancel RFQ
               </button>
             </div>
           </>
         )}
       </Formik>
+      {open && (
+        <ConfirmationModal
+          title="Cancel Confirmation"
+          subtitle="Are you sure you want to cancel this RFQ?"
+          btnName1="Yes"
+          btnName2="No"
+          onClose={() => setOpen(false)}
+          successHandler={() => {
+            toast.success('RFQ cancelled successfully!');
+            setOpen(false);
+            router.back();
+          }}
+        />
+      )}
     </div>
   );
 };

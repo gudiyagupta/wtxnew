@@ -1,0 +1,199 @@
+import { gql } from '@apollo/client';
+export const GET_FARM_DETAILS = gql`
+  query GetFarmDetails($sellerId: ID!) {
+    getFarmDetails(sellerId: $sellerId) {
+      data {
+        farmName
+        id
+        description
+        location {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          zipCode
+        }
+        contactInfo {
+          email
+          phone
+        }
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_PRODUCTS = gql`
+  query GetProductsBySellerId(
+    $sellerId: ID!
+    $page: Int
+    $limit: Int
+    $filter: ProductFilterInput
+  ) {
+    getProductsBySellerId(
+      sellerId: $sellerId
+      page: $page
+      limit: $limit
+      filter: $filter
+    ) {
+      data {
+        id
+        coverImage
+        productName
+        stock
+        unitPrice
+        unitType
+        createdAt
+        status
+        farmName
+        productCategoryName
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_PRODUCT_CATEGORY = gql`
+  query ListProductCategories {
+    listProductCategories {
+      data {
+        active
+        createdAt
+        id
+        image
+        name
+        productType
+        sort
+        updatedAt
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_PRODUCT_SUB_CATEGORIES = gql`
+  query ListProductSubCategories {
+    listProductSubCategories {
+      data {
+        active
+        createdAt
+        id
+        image
+        name
+        productCategoryId
+        updatedAt
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_PRODUCT_DETAILS = gql`
+  query GetProductDetailsById($sellerId: ID!, $productId: ID!) {
+    getProductDetailsById(sellerId: $sellerId, productId: $productId) {
+      data {
+        attributes {
+          brand
+          cultivationType
+          customAttributes
+          expiryDate
+          hsnCode
+          manufacturerDate
+          packing
+          placeOfOrigin
+          shelfLife
+          productType
+          sku
+          variety
+          storageType
+          storage
+          value
+        }
+        id
+        coverImage
+        sellerId
+        productName
+        productCategoryId
+        productSubCategoryId
+        farmId
+        description
+        images {
+          id
+          name
+          type
+          url
+        }
+        documents {
+          id
+          name
+          type
+          url
+        }
+        unitType
+        unitPrice
+        stock
+        createdAt
+        keywords
+        status
+        farmName
+        productCategoryName
+      }
+      success
+      message
+    }
+  }
+`;
+
+export const GET_PRODUCT_REVIEWS = gql`
+  query GetSellerRatingsAndReviewsForProduct($productId: ID!) {
+    getSellerRatingsAndReviewsForProduct(productId: $productId) {
+      data {
+        buyerName
+        comment
+        createdAt
+        isVerified
+        id
+        media
+        productName
+        rating
+        updatedAt
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_SELLER_DETAIL_FOR_PRODUCT = gql`
+  query GetSellerDetailsForProduct($productId: ID!) {
+    getSellerDetailsForProduct(productId: $productId) {
+      success
+      message
+      data {
+        website
+        phone
+        name
+        id
+        email
+        address {
+          stateCode
+          state
+          postalCode
+          longitude
+          latitude
+          label
+          countryCode
+          country
+          city
+          addressLine2
+          addressLine1
+        }
+      }
+    }
+  }
+`;
