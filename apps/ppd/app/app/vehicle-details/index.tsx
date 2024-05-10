@@ -35,8 +35,8 @@ const VehicleDetails = (props: any) => {
     // title: "RFQ ID:",
     // title_value: "#xxxxxx",
     subtitle1: 'Driver Name',
-    subtitle2: 'Phone Number: ',
-    subtitle2_value: '(316) 555-0127',
+    subtitle2: 'Driver Phone: ',
+    subtitle2_value: '+1 123 456 7890',
     // image:
     //   'https://s3-alpha-sig.figma.com/img/d6a6/fffd/2100d987b5946aa1df33cf0f6c34a418?Expires=1711929600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=RtyVOrrQC72kiTtvOwvYwNbN6MUAbclcOE0FQVNBcFd3LfuEq8LRvCZrCCja5bYGKD868JOySiZe6kPKttwGtMa9H-0TSrCN3quu8qkm--ccm92du6Uqwq-t3BeyIXG95fNDM6KR2Us0N0G7jvGr-IQcSJD0yXclJlJVF0N1VunUN7YV7-pig8HUFumKrxsvkBO0i0-Hb54Bgw0ZPFi9-rP10XIMvN3DxQAhWGioIFM3G5Mmkd7zDLPhXHtWFgDo~IbCWBFoXUak57iv2DZOfQsMOlCJtYDzqK3DLVPeHh7gRl3npMTEHJuFTbcjYKCLvvR9qUfaW--fW9uN~Mtk2w__',
     items: [
@@ -68,10 +68,11 @@ const VehicleDetails = (props: any) => {
             style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
             aria-hidden="true"
           ></i>
-          <h5 className="back-button m-0">Vehicle Name</h5>
+          <h5 className="back-button m-0">Vehicle Details</h5>
+          <button className='vehicle_status_button ms-3'>Active</button>
         </div>
-        <div className="h-50 d-flex mt-5 mt-sm-0 detail-top-box1">
-          <div>
+        <div className="d-flex mt-5 mt-sm-0 detail-top-box1">
+          {/* <div>
             <button
               onClick={() => setAssignOpen(true)}
               className="btn-internal-2"
@@ -79,7 +80,7 @@ const VehicleDetails = (props: any) => {
             >
               Assign Driver
             </button>
-          </div>
+          </div> */}
           <div>
             <button
               onClick={() => setOpen(true)}
@@ -152,7 +153,7 @@ const VehicleDetails = (props: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="d-flex align-items-center info-item1">
+                      {/* <div className="d-flex align-items-center info-item1">
                         <div className="row w-100">
                           <div className="col-4">
                             <p className="tit-8">Fuel Type</p>
@@ -211,7 +212,7 @@ const VehicleDetails = (props: any) => {
                             <p className="tit-7">$10.57</p>
                           </div>
                         </div>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>
@@ -221,11 +222,12 @@ const VehicleDetails = (props: any) => {
           {options[1]?.status && (
             <>
               <div>
-                <div className="container rfq-container1">
-                  {[...new Array(10)]?.map((item) => (
+                <div className="container">
+                  {[...new Array(10)]?.map((item, index) => (
                     <RFQCard
                       data={data}
-                      key={item}
+                      key={index}
+                      index={index}
                       type="drivers"
                       cancel={true}
                       onView={() => router.push(`/app/rfq-details/applied`)}

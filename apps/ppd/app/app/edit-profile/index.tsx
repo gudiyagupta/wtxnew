@@ -14,6 +14,7 @@ import countriesList from '../../../data/countries.json';
 import Tabs from '../../../components/tabs';
 import PhoneInput from 'react-phone-number-input/input';
 import ForgotPassword from '../../../components/modal/forgot-password';
+import NewPhoneNumber from '../../../components/modal/new-phone-number';
 import SecondStep from './secondStep';
 import dropdown from '../../../assets/dropdown.png';
 // import OtpPage from 'apps/ppd/components/modal/otp';
@@ -24,6 +25,7 @@ const EditProfileControl = () => {
   const [page, setPage] = useState(1);
   const [next, setNext] = useState(false);
   const [signupUser] = useMutation(SIGNUP_USER);
+  const [updatePhoneOpen, setUpdatePhoneOpen] = useState(false);
   const [show, setShow] = useState({
     old: false,
     new: false,
@@ -31,7 +33,7 @@ const EditProfileControl = () => {
   const [loading, setLoading] = useState(false);
   const [initialValues, setInitialValues] = useState({
     country: '',
-    name:'',
+    name: '',
     email: '',
     mobileNumber: '',
     password: '',
@@ -105,6 +107,7 @@ const EditProfileControl = () => {
     setOptions(updatedStatus);
   };
 
+  
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
@@ -122,9 +125,7 @@ const EditProfileControl = () => {
       </div>
 
       <>
-        <div
-          className="col-12 col-md-12 col-xl-12 edit_profile_container p-4"
-        >
+        <div className="col-12 col-md-12 col-xl-12 edit_profile_container p-4">
           <div
             className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
             style={{ margin: '40px 20px' }}
@@ -187,7 +188,7 @@ const EditProfileControl = () => {
                     enableReinitialize
                     validationSchema={validationSchema}
                     onSubmit={(values, { setSubmitting }) => {
-                      setPage(2)
+                      setPage(2);
                       // submitForm(values);
                     }}
                   >
@@ -210,27 +211,27 @@ const EditProfileControl = () => {
                             <span className="form-label-custom">Country</span>
                             <span className="form-label-required">*</span>
                           </label>
-                          <div className='custom-select-dropdown'>
-                          <select
-                            className="form-control"
-                            name="country"
-                            onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.country}
-                            required
-                          >
-                            <option value="">Select</option>
-                            {countriesList?.map((country) => (
-                              <option key={country.code} value={country.code}>
-                                {country.name}
-                              </option>
-                            ))}
-                          </select>
-                          <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
+                          <div className="custom-select-dropdown">
+                            <select
+                              className="form-control"
+                              name="country"
+                              onChange={handleChange}
+                              // onBlur={handleBlur}
+                              value={values.country}
+                              required
+                            >
+                              <option value="">Select</option>
+                              {countriesList?.map((country) => (
+                                <option key={country.code} value={country.code}>
+                                  {country.name}
+                                </option>
+                              ))}
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
                           </div>
                           {errors.country &&
                             touched.country &&
@@ -256,11 +257,9 @@ const EditProfileControl = () => {
                               required
                             />
                           </div>
-                          {errors.name &&
-                            touched.name &&
-                            errors.name && (
-                              <p className="text-danger">{errors?.name}</p>
-                            )}
+                          {errors.name && touched.name && errors.name && (
+                            <p className="text-danger">{errors?.name}</p>
+                          )}
                         </div>
                         <div className="mb-3">
                           <label className="form-label-custom" htmlFor="email">
@@ -317,6 +316,20 @@ const EditProfileControl = () => {
                   )} */}
                           </div>
                         </div>
+
+                        <p
+                          className="forgot-navigation"
+                          onClick={() => setUpdatePhoneOpen(true)}
+                        >
+                          <a
+                            href="#"
+                            className="label"
+                            // style={{ color: '#1A96F0' }}
+                          >
+                            Update Phone Number{' '}
+                          </a>{' '}
+                        </p>
+
                         <div className="mb-3">
                           <label className="form-label-custom" htmlFor="email">
                             <span className="form-label-custom">Password</span>
@@ -351,9 +364,7 @@ const EditProfileControl = () => {
                           {errors.password &&
                             touched.password &&
                             errors.password && (
-                              <p className="text-danger">
-                                {errors?.password}
-                              </p>
+                              <p className="text-danger">{errors?.password}</p>
                             )}
                         </div>
                         <div className="text-right forgot-navigation">
@@ -375,7 +386,7 @@ const EditProfileControl = () => {
                             <button
                               className="btn-internal-1 btn-absol1"
                               style={{ marginRight: '10px' }}
-                              type='submit'
+                              type="submit"
                             >
                               Next
                             </button>
@@ -393,6 +404,11 @@ const EditProfileControl = () => {
                     )}
                   </Formik>
                 </div>
+                {updatePhoneOpen && (
+                   <NewPhoneNumber
+                   onClose={() => setUpdatePhoneOpen(false)}
+                 />
+                )}
                 {forgotPasswordOpen && (
                   <ForgotPassword
                     onClose={() => setForgotPasswordOpen(false)}

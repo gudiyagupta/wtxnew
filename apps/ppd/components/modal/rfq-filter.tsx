@@ -11,7 +11,7 @@ const Filters = (props: any) => {
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080' }}
+        style={{ background: ' #00000080', zIndex: 99999 }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
@@ -233,7 +233,7 @@ const Filters = (props: any) => {
                       </div>
                     </div>
 
-                    <div className="mb-2">
+                    {/* <div className="mb-2">
                       <h2 className="sort-title">RFQ Expiry Date</h2>
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
@@ -369,7 +369,7 @@ const Filters = (props: any) => {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
@@ -379,19 +379,17 @@ const Filters = (props: any) => {
               >
                 <button
                   type="submit"
-                  // className="btn-internal-5 mb-8"
-                  className="btn-internal-4 mb-8"
-                  data-dismiss="modal"
-                >
-                  Apply
-                </button>
-
-                <button
-                  type="submit"
-                  className="btn-internal-4 mb-8"
+                  className="btn-internal-4 mb-8 btn-sm"
                   data-dismiss="modal"
                 >
                   Reset
+                </button>
+                <button
+                  type="submit"
+                  className="btn-internal-5 mb-8 btn-sm"
+                  data-dismiss="modal"
+                >
+                  Apply
                 </button>
               </div>
             </div>
