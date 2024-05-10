@@ -118,13 +118,9 @@ const ProductDetailLayout = () => {
     try {
       setIsLoading(true);
       const productDetail = productDetailData;
-      console.log(productDetail, 'productDetail');
       const res = productDetail?.getProductDetailsById?.data;
       const review_res = productReviewsData;
       const seller_res = getSellerData;
-      console.log(review_res, 'review resposne of the product');
-      console.log(seller_res, 'seller resposne of the product');
-      console.log(res, 'response of product detail');
       setProduct(res);
       setAttributes(res?.attributes || {});
       // // setAttributes(res?.data?.getProduct?.attributes);
@@ -181,8 +177,6 @@ const ProductDetailLayout = () => {
         'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
     },
   ];
-
-  console.log(product, "product details")
 
   return (
     <>
@@ -332,7 +326,7 @@ const ProductDetailLayout = () => {
                     <h5 className="mt-5">Reviews</h5>
                     <div
                       className="review_container"
-                      style={{ maxHeight: '495px', overflowY: 'auto' }}
+                      style={{ maxHeight: '592px', overflowY: 'auto' }}
                     >
                       {reviewData.map((item, index) => (
                         <div className="row" key={index}>

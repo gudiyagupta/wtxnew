@@ -1,201 +1,101 @@
-'use client'
+'use client';
 import { API } from 'aws-amplify';
 import moment from 'moment';
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
 import shipment from '../../../../data/shipment.json';
 import { useParams, useRouter } from 'next/navigation';
-import OrderDataListing from "../../../../data/order_status.json"
+import OrderDataListing from '../../../../data/order_status.json';
 import Link from 'next/link';
 import PickupQr from '../../../../components/modal/pickup-qr';
 import { GET_ORDER_DETAIL } from '../../../../graphql/queries/order';
 import { useQuery } from '@apollo/client';
 import { jwtDecode } from 'jwt-decode';
 
-
-const getOrder = /* GraphQL */ `query GetOrder($id: ID!) {
-  getOrder(id: $id) {
-    id
-    code
-    items
-    rating
-    buyerId
-    buyer {
-      id
-      buyerType
-      name
-      profile
-      phone
-      email
-      address
-      images
-      documents
-      categories
-      rating
-      age
-      gender
-      createdAt
-      updatedAt
-      buyerCartId
-      __typename
-    }
-    sellerId
-    seller {
-      id
-      name
-      profile
-      image
-      phone
-      email
-      website
-      address
-      images
-      rating
-    }
-    paymentId
-    payment {
-      id
-      buyerId
-      userId
-      amount
-      currency
-      status
-      paymentIntentId
-      paymentIntent
-      createdAt
-      updatedAt
-      __typename
-    }
-    userId
-    user {
-      id
-      name
-      photo
-      phone
-      email
-      role
-      deleted
-      createdAt
-      updatedAt
-      __typename
-    }
-    phone
-    currency
-    taxTotal
-    deliveryTotal
-    subTotal
-    total
-    reason
-    pickupAddress
-    billingAddress
-    deliveryAddress
-    orderStatus
-    changeLog
-    shipmentDetails
-    orderDate
-    extCarrierId
-    serviceCode
-    extShipmentId
-    rateId
-    specialInstructions
-    deliveryInstructions
-    createdAt
-    updatedAt
-    __typename
-  }
-}
-` ;
-
-const updateOrder = /* GraphQL */ `mutation UpdateOrder(
-  $input: UpdateOrderInput!
-  $condition: ModelOrderConditionInput
-) {
-  updateOrder(input: $input, condition: $condition) {
-    id
-  }
-}
-`;
-
 export default function OrderDetails({ params }: any) {
-  const orderStatusData = OrderDataListing
-  const { id } = useParams()
-  const router = useRouter()
-  const [orderItems, setOrderItems] = useState([])
-  const [showQr, setShowQr] = useState(false)
+  const orderStatusData = OrderDataListing;
+  const { id } = useParams();
+  const router = useRouter();
+  const [orderItems, setOrderItems] = useState([]);
+  const [showQr, setShowQr] = useState(false);
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [orderCharges, setOrderCharges] = useState({
     subTotal: 0,
     taxTotal: 0,
     deliveryTotal: 0,
     total: 0,
-  })
-  const [buyerDetails, setBuyerDetails] = useState({ name: "", email: "", phone: "" })
-  const [deliveryAddress, setDeliveryAddress] = useState({ address_line1: "", address_line2: "", city: "", state: "", postal_code: "", country: "" })
-  const [orderDetails, setOrderDetails] = useState({ orderId: "", orderStatus: "", orderDate: "", orderTotal: "" });
+  });
+  const [buyerDetails, setBuyerDetails] = useState({
+    name: '',
+    email: '',
+    phone: '',
+  });
+  const [deliveryAddress, setDeliveryAddress] = useState({
+    address_line1: '',
+    address_line2: '',
+    city: '',
+    state: '',
+    postal_code: '',
+    country: '',
+  });
+  const [orderDetails, setOrderDetails] = useState({
+    orderId: '',
+    orderStatus: '',
+    orderDate: '',
+    orderTotal: '',
+  });
   const [isLoading, setIsLoading] = useState(true);
-  const [show, setShow] = useState(false)
-  const [status, setStatus] = useState("")
+  const [show, setShow] = useState(false);
+  const [status, setStatus] = useState('');
+  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
+    variables: {
+      sellerId: currentSellerId?.userId,
+      orderId: id,
+    },
+  });
+
+  useEffect(() => {
+    if (orderDetailData) {
+      fetchOrder();
+    }
+  }, [orderDetailData]);
 
   const fetchOrder = async () => {
-    setIsLoading(true)
+    setIsLoading(true);
     try {
-      const { data } = await API.graphql<any>({ query: getOrder, variables: { id: id } })
-      setOrderItems(data?.getOrder?.items && JSON.parse(data?.getOrder?.items));
-      setBuyerDetails(data?.getOrder?.buyer);
-      setDeliveryAddress(JSON.parse(data?.getOrder?.deliveryAddress ?? ""));
+      // const { data } = await API.graphql<any>({ query: getOrder, variables: { id: id } })
+      setOrderItems(orderDetailData?.getOrder?.items && JSON.parse(orderDetailData?.getOrder?.items));
+      setBuyerDetails(orderDetailData?.getOrder?.buyer);
+      setDeliveryAddress(JSON.parse(orderDetailData?.getOrder?.deliveryAddress ?? ''));
       setOrderDetails({
-        orderId: data?.getOrder?.code ?? "",
-        orderDate: data?.getOrder?.orderDate ?? "",
-        orderStatus: data?.getOrder?.orderStatus ?? "",
-        orderTotal: data?.getOrder?.total ?? 0
+        orderId: orderDetailData?.getOrder?.code ?? '',
+        orderDate: orderDetailData?.getOrder?.orderDate ?? '',
+        orderStatus: orderDetailData?.getOrder?.orderStatus ?? '',
+        orderTotal: orderDetailData?.getOrder?.total ?? 0,
       });
       setOrderCharges({
-        subTotal: data?.getOrder?.subTotal ?? 0,
-        taxTotal: data?.getOrder?.taxTotal ?? 0,
-        total: data?.getOrder?.total ?? 0,
-        deliveryTotal: data?.getOrder?.deliveryTotal ?? 0,
+        subTotal: orderDetailData?.getOrder?.subTotal ?? 0,
+        taxTotal: orderDetailData?.getOrder?.taxTotal ?? 0,
+        total: orderDetailData?.getOrder?.total ?? 0,
+        deliveryTotal: orderDetailData?.getOrder?.deliveryTotal ?? 0,
       });
       setIsLoading(false);
     } catch (error) {
-      console.log("Error Get Order", error)
+      console.log('Error Get Order', error);
     }
-  }
-
-  async function updateOrderfn() {
-    try {
-      const orderStatus = status === "accept" ? "READY_FOR_PICKUP" : "CANCELLED"
-      const msg = status === "accept" ? "accepted" : "rejected"
-      await API.graphql({ query: updateOrder, variables: { input: { id, orderStatus } } })
-      status === "accept" ? toast.success(`Order has been ${msg}.`) : toast.error(`Order has been ${msg}.`)
-      setOrderDetails((prev) => ({ ...prev, orderStatus }))
-      setShow(false)
-    } catch (e) {
-      console.log(e)
-    }
-  }
-
-  async function updateOrderStatus(status: any) {
-    try {
-      await API.graphql({ query: updateOrder, variables: { input: { id, orderStatus: status, shipmentDetails: JSON.stringify(shipment) } } })
-      toast.success(`Order status has been updated to ${status}.`)
-      setOrderDetails((prev) => ({ ...prev, orderStatus: status }))
-    } catch (error) {
-      toast.error("Failed to update order.")
-      console.log(error)
-    }
-  }
+  };
 
   const handleClose = () => {
-    setShowQr(false)
-  }
+    setShowQr(false);
+  };
 
   useEffect(() => {
     if (id) {
       fetchOrder();
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
     // Decode the JWT token when the component mounts
@@ -206,66 +106,102 @@ export default function OrderDetails({ params }: any) {
     }
   }, []);
 
-  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
-    variables: {
-      sellerId: currentSellerId?.userId,
-      orderId: "09ed039b-1655-47b0-a439-164fd2b1d77a",
-    },
-  });
-
-  console.log(orderDetailData, "data of the order details")
-
   return (
     <>
       <div>
         <Toaster />
-        <div className='text-end py-5'>
-        <button className='btn btn-outline-secondary sub_button mx-4'>Track your order</button>
-          <button className='btn btn-dark' onClick={() => router.push('/app/order')}>Back</button>
+        <div className="text-end py-5">
+          <button className="btn btn-outline-secondary sub_button mx-4">
+            Track your order
+          </button>
+          <button
+            className="btn btn-dark"
+            onClick={() => router.push('/app/order')}
+          >
+            Back
+          </button>
         </div>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             {/* card */}
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
-                {isLoading ?
-                  (<><div className="d-flex justify-content-center align-items-lg-center h-100">
-                    <div className="spinner-border primary" role="status">
+                {isLoading ? (
+                  <>
+                    <div className="d-flex justify-content-center align-items-lg-center h-100">
+                      <div
+                        className="spinner-border primary"
+                        role="status"
+                      ></div>
                     </div>
-                  </div></>) :
-                  (<>
+                  </>
+                ) : (
+                  <>
                     <div className="d-md-flex justify-content-between">
                       <div className="d-flex align-items-center mb-2 mb-md-0">
-                        <div className='d-block'>
-                          <h2 className="mb-0">Order ID: {orderDetails.orderId}</h2>
-                            {/* Static data */}
+                        <div className="d-block">
+                          <h2 className="mb-0">
+                            Order ID: {orderDetails.orderId}
+                          </h2>
+                          {/* Static data */}
                           <h6 className="m-auto mt-2">Ref. RFQ ID: ABCD1234</h6>
                         </div>
-                        <span className={`${orderStatusData?.data?.find((data: any) => data?.orderStatus === orderDetails.orderStatus && data?.order_css)?.order_css} ms-2 mb-6`}>
-                          {orderStatusData?.data?.find((data: any) => data?.orderStatus === orderDetails.orderStatus && data?.order_css)?.search_value}
+                        <span
+                          className={`${
+                            orderStatusData?.data?.find(
+                              (data: any) =>
+                                data?.orderStatus ===
+                                  orderDetails.orderStatus && data?.order_css
+                            )?.order_css
+                          } ms-2 mb-6`}
+                        >
+                          {
+                            orderStatusData?.data?.find(
+                              (data: any) =>
+                                data?.orderStatus ===
+                                  orderDetails.orderStatus && data?.order_css
+                            )?.search_value
+                          }
                         </span>
                       </div>
-                    
+
                       {/* select option */}
                       <div className="mb-2 mb-md-0">
-                        {orderDetails?.orderStatus !== "OPEN" && (
+                        {orderDetails?.orderStatus !== 'OPEN' && (
                           <Select
                             placeholder="Change Order Status"
-                            options={orderStatusData?.filter ? orderStatusData?.filter : []}
-                            defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
+                            options={
+                              orderStatusData?.filter
+                                ? orderStatusData?.filter
+                                : []
+                            }
+                            defaultValue={{
+                              label: orderDetails?.orderStatus,
+                              value: orderDetails?.orderStatus,
+                            }}
                             onChange={(e) => updateOrderStatus(e?.value)}
                           />
                         )}
-                        {orderDetails?.orderStatus === "OPEN" && (
+                        {orderDetails?.orderStatus === 'OPEN' && (
                           <>
-                            <button className='btn btn-primary rounded me-1' onClick={() => {
-                              setStatus("accept")
-                              setShow(true)
-                            }}>Accept</button>
-                            <button className='btn btn-danger rounded' onClick={() => {
-                              setStatus("reject")
-                              setShow(true)
-                            }}>Reject</button>
+                            <button
+                              className="btn btn-primary rounded me-1"
+                              onClick={() => {
+                                setStatus('accept');
+                                setShow(true);
+                              }}
+                            >
+                              Accept
+                            </button>
+                            <button
+                              className="btn btn-danger rounded"
+                              onClick={() => {
+                                setStatus('reject');
+                                setShow(true);
+                              }}
+                            >
+                              Reject
+                            </button>
                           </>
                         )}
                       </div>
@@ -277,9 +213,13 @@ export default function OrderDetails({ params }: any) {
                         <div className="col-lg-4 col-md-4 col-12">
                           <div className="mb-6">
                             <h6>Customer Details</h6>
-                            <p className="mb-1 lh-lg">{buyerDetails?.name}<br />
-                              {buyerDetails?.email}<br />
-                              {buyerDetails?.phone}</p>
+                            <p className="mb-1 lh-lg">
+                              {buyerDetails?.name}
+                              <br />
+                              {buyerDetails?.email}
+                              <br />
+                              {buyerDetails?.phone}
+                            </p>
                           </div>
                         </div>
                         {/* address */}
@@ -287,32 +227,70 @@ export default function OrderDetails({ params }: any) {
                         <div className="col-lg-4 col-md-4 col-12">
                           <div className="mb-6">
                             <h6>Pickup By & From</h6>
-                            <p className="mb-1 lh-lg">PPD - <span className="text-dark">Company Name</span><br />
-                            Driver - <span className="text-dark">+1 132 412 5234</span><br />
-                            Pick up Address - <span className="text-dark">A/1234 Manas<br/> Newyork, USA<br/>120412</span><br />
-                            Pickup date & time - <span className="text-dark">04/12/2024 15:00</span><br /></p>
+                            <p className="mb-1 lh-lg">
+                              PPD -{' '}
+                              <span className="text-dark">Company Name</span>
+                              <br />
+                              Driver -{' '}
+                              <span className="text-dark">+1 132 412 5234</span>
+                              <br />
+                              Pick up Address -{' '}
+                              <span className="text-dark">
+                                A/1234 Manas
+                                <br /> Newyork, USA
+                                <br />
+                                120412
+                              </span>
+                              <br />
+                              Pickup date & time -{' '}
+                              <span className="text-dark">
+                                04/12/2024 15:00
+                              </span>
+                              <br />
+                            </p>
                           </div>
                         </div>
                         {/* address */}
                         <div className="col-lg-4 col-md-4 col-12">
                           <div className="mb-6">
                             <h6>Order Details</h6>
-                            <p className="mb-1 lh-lg">Order ID: <span className="text-dark">{orderDetails.orderId}</span><br />
-                              Order Date: <span className="text-dark">{moment(orderDetails?.orderDate).local().format("D-MMM-YY, HH:mm").toString()}</span><br />
-                              Order Total: <span className="text-dark">${orderDetails.orderTotal}</span></p>
+                            <p className="mb-1 lh-lg">
+                              Order ID:{' '}
+                              <span className="text-dark">
+                                {orderDetails.orderId}
+                              </span>
+                              <br />
+                              Order Date:{' '}
+                              <span className="text-dark">
+                                {moment(orderDetails?.orderDate)
+                                  .local()
+                                  .format('D-MMM-YY, HH:mm')
+                                  .toString()}
+                              </span>
+                              <br />
+                              Order Total:{' '}
+                              <span className="text-dark">
+                                ${orderDetails.orderTotal}
+                              </span>
+                            </p>
                           </div>
                         </div>
                       </div>
                     </div>
                     {/* Static data */}
-                    <div className='col-8 '>
-                      <div className='d-flex card_link'>
-                    <h6 className="">NFT Card - <Link href="">https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f</Link></h6>
-                    <h6 className="m-auto">Current Owner - PPD</h6>
+                    <div className="col-8 ">
+                      <div className="d-flex card_link">
+                        <h6 className="">
+                          NFT Card -{' '}
+                          <Link href="">
+                            https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f
+                          </Link>
+                        </h6>
+                        <h6 className="m-auto">Current Owner - PPD</h6>
                       </div>
                     </div>
-                  </>)
-                }
+                  </>
+                )}
               </div>
               <div className="row">
                 <div className="col-12">
@@ -330,14 +308,17 @@ export default function OrderDetails({ params }: any) {
                       </thead>
                       {/* tbody */}
                       <tbody>
-                        {
-                          orderItems && orderItems.map((orderItem: any) => (
+                        {orderItems &&
+                          orderItems.map((orderItem: any) => (
                             <tr key={orderItem?.name}>
                               <td>
                                 <a href="#" className="text-inherit">
                                   <div className="d-flex align-items-center">
                                     <div>
-                                      <img src={orderItem?.thumbnail} className="icon-shape icon-lg" />
+                                      <img
+                                        src={orderItem?.thumbnail}
+                                        className="icon-shape icon-lg"
+                                      />
                                     </div>
                                     <div className="ms-lg-4 mt-2 mt-lg-0">
                                       <h5 className="mb-0 h6">
@@ -347,16 +328,34 @@ export default function OrderDetails({ params }: any) {
                                   </div>
                                 </a>
                               </td>
-                              <td><span className="text-body">${orderItem?.price?.toFixed(2)}</span></td>
-                              <td>{orderItem.quantity}<span> {orderItem.unit}</span></td>
-                              <td>${(orderItem.quantity * orderItem.price)?.toFixed(2)}</td>
+                              <td>
+                                <span className="text-body">
+                                  ${orderItem?.price?.toFixed(2)}
+                                </span>
+                              </td>
+                              <td>
+                                {orderItem.quantity}
+                                <span> {orderItem.unit}</span>
+                              </td>
+                              <td>
+                                $
+                                {(
+                                  orderItem.quantity * orderItem.price
+                                )?.toFixed(2)}
+                              </td>
                             </tr>
-                          ))
-                        }
+                          ))}
                         <tr>
-                          <td  className="border-bottom-0 pb-2">
-                            <button className='btn btn-secondary pb-2' onClick={() => setShowQr(true)}>show QR for pickup</button>
-                            <button className='btn btn-secondary pb-2 mx-2'>Use NFC to pickup</button>
+                          <td className="border-bottom-0 pb-2">
+                            <button
+                              className="btn btn-secondary pb-2"
+                              onClick={() => setShowQr(true)}
+                            >
+                              show QR for pickup
+                            </button>
+                            <button className="btn btn-secondary pb-2 mx-2">
+                              Use NFC to pickup
+                            </button>
                           </td>
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
@@ -364,8 +363,7 @@ export default function OrderDetails({ params }: any) {
                             Sub Total :
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                            {/* text */}
-                            ${orderCharges.subTotal}
+                            {/* text */}${orderCharges.subTotal}
                           </td>
                         </tr>
                         <tr>
@@ -376,8 +374,7 @@ export default function OrderDetails({ params }: any) {
                             Tax Total :
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                            {/* text */}
-                            ${orderCharges.taxTotal ?? 0}
+                            {/* text */}${orderCharges.taxTotal ?? 0}
                           </td>
                         </tr>
                         <tr>
@@ -388,14 +385,16 @@ export default function OrderDetails({ params }: any) {
                             Shipping Cost
                           </td>
                           <td className="fw-medium text-dark  pb-2">
-                            {/* text */}
-                            ${orderCharges.deliveryTotal ?? 0}
+                            {/* text */}${orderCharges.deliveryTotal ?? 0}
                           </td>
                         </tr>
                         <tr>
                           <td />
                           <td />
-                          <td colSpan={1} className="fw-semi-bold text-dark pb-2">
+                          <td
+                            colSpan={1}
+                            className="fw-semi-bold text-dark pb-2"
+                          >
                             {/* text */}
                             <strong>Grand Total</strong>
                           </td>
@@ -411,23 +410,27 @@ export default function OrderDetails({ params }: any) {
               </div>
             </div>
           </div>
-          </div>
+        </div>
       </div>
       {showQr && <PickupQr onClose={handleClose} />}
-      <Modal centered size='sm' show={show} onHide={() => setShow(false)}>
-        <form onSubmit={(e) => {
-          e.preventDefault()
-          updateOrderfn()
-        }}>
+      <Modal centered size="sm" show={show} onHide={() => setShow(false)}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            updateOrderfn();
+          }}
+        >
           <Modal.Header>
-            <Modal.Title className='mx-auto'>Are you Sure ?</Modal.Title>
+            <Modal.Title className="mx-auto">Are you Sure ?</Modal.Title>
           </Modal.Header>
-          <Modal.Footer className='d-flex justify-content-center '>
-            <Button variant="light" onClick={() => setShow(false)}>No</Button>
+          <Modal.Footer className="d-flex justify-content-center ">
+            <Button variant="light" onClick={() => setShow(false)}>
+              No
+            </Button>
             <Button type="submit"> Yes</Button>
           </Modal.Footer>
         </form>
       </Modal>
     </>
-  )
+  );
 }

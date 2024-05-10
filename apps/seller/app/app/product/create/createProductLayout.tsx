@@ -309,8 +309,6 @@ const CreateProductLayout = () => {
     }
   };
 
-  console.log(formData, 'attributes values recieved');
-
   const onSubmit = async (e: any) => {
     const manufacturedDate = attributes.find(
       (attr) => attr.label === 'manufacturerDate'
@@ -348,7 +346,6 @@ const CreateProductLayout = () => {
       attributes.forEach((attribute) => {
         const { label, value } = attribute;
         if (value !== undefined && value !== '') {
-          console.log(value, 'valueee');
           newData[label] = value;
         }
       });
@@ -375,7 +372,6 @@ const CreateProductLayout = () => {
           keywords: keywords,
         },
       };
-      console.log(input, "input to be send in api")
       if (id) {
         const { data } = await updateProduct({
           variables: {
@@ -474,9 +470,6 @@ const CreateProductLayout = () => {
   const getProductData = () => {
     try {
       const res = getProductDetails?.getProductDetailsById?.data;
-      console.log(getProductDetails, 'getProductDetailsgetProductDetails');
-      console.log(farmData, 'farm data available');
-      console.log(farmDataList, 'farm data list available');
       setFormData({
         category: res?.productCategoryName,
         subCategory: res?.productSubCategoryId,
@@ -509,11 +502,9 @@ const CreateProductLayout = () => {
         setSelectedSubCategory(filteredSubCategoryList[0]?.name);
       }
       if (farmDataList) {
-        console.log(farmDataList, 'farm data list in condition');
         const filteredFarmName = farmDetail?.filter((item) => {
           return item.farmName === res?.farmName;
         });
-        console.log(filteredFarmName, 'filtered farm name');
         setSelectedFarmName(filteredFarmName[0]?.farmName);
       }
       if (unitData) {
