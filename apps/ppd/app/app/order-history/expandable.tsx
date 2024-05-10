@@ -5,9 +5,6 @@ interface ExpandableContentProps {
 }
 
 const ExpandableContent: React.FC<ExpandableContentProps> = ({ content }) => {
-  // Parse the content string into an object
-  //   const parsedContent = JSON?.parse(content);
-
   return (
     <tr className="expanded-row">
       <td colSpan={8}>
@@ -15,18 +12,8 @@ const ExpandableContent: React.FC<ExpandableContentProps> = ({ content }) => {
           <tbody>
             <tr>
               <th className="fw-bolder">Logistic PO ID</th>
-              <th
-                className="ps-8 mb-5 fw-bolder"
-                style={{ paddingRight: '30px' }}
-              >
-                Total Amount
-              </th>
-              <th
-                className="ps-6 mb-5 fw-bolder"
-                style={{ paddingRight: '74px' }}
-              >
-                Created At
-              </th>
+              <th className="ps-8 mb-5 pe-8 fw-bolder">Total Amount</th>
+              <th className="ps-6 mb-5 pe-15  fw-bolder">Created At</th>
               <th className="mb-5 fw-bolder">Status</th>
             </tr>
             <tr>

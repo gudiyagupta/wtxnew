@@ -1258,7 +1258,7 @@ const page = (props: any) => {
           </div>
         )}
 
-      {props?.searchParams?.status === 'ready for pickup (ppd)' && (
+      {props?.searchParams?.status === 'ready for pickup (ppd)' || props?.searchParams?.status === 'readyforpickup' && (
         <div className="card mt-5 p-4">
           <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
             <div

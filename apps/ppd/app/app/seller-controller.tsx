@@ -77,6 +77,9 @@ const SellerController = () => {
     const handleNavigate = () => {
         router.push('/app/notifications');
     }
+    const handleProfile = () => {
+        router.push('/app/profile');
+    }
 
     return (
         <div>
@@ -200,9 +203,10 @@ const SellerController = () => {
                                         </Link>
                                     </li> */}
                                     <li >
-                                        <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
-                                            Logout
-                                        </button>
+                                        <button className='dropdown-item' onClick={handleProfile}>My Profile</button>
+                                        {/* <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
+                                            Logoutssss
+                                        </button> */}
                                     </li>
                                 </ul>
                             </div>

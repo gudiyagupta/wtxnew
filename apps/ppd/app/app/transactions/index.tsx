@@ -10,8 +10,6 @@ const RFQ = () => {
   const [selectValue, setSelectValue] = useState<string>('All');
   const [poId, setPoId] = useState<string>('');
 
-  console.log(selectValue);
-
   const filteredResults =
     selectValue === 'All'
       ? transactionData.data
@@ -69,16 +67,12 @@ const RFQ = () => {
                       <td>{transaction?.currency}</td>
                       <td>{transaction?.type}</td>
                       <td>
-                        {/* <p className='mb-0' onClick={() => setOpen(true)}>
-                        {transaction?.payment_status}
-                      </p> */}
-
                         <span
                           className="clickable"
                           onClick={(e) => {
-                            e.stopPropagation(); // Prevents the click event from bubbling up to the parent elements
+                            e.stopPropagation();
                             setOpen(true);
-                            setPoId(transaction?.po_id); // Assuming you have a state variable for po_id
+                            setPoId(transaction?.po_id);
                           }}
                         >
                           {transaction?.payment_status}
@@ -93,7 +87,11 @@ const RFQ = () => {
           </div>
         </div>
 
-        {open ? <PaymentStatus poId={poId} onClose={() => setOpen(false)} /> : ''}
+        {open ? (
+          <PaymentStatus poId={poId} onClose={() => setOpen(false)} />
+        ) : (
+          ''
+        )}
       </div>
     </div>
   );

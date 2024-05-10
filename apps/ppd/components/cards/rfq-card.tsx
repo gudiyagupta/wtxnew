@@ -17,9 +17,10 @@ const RFQCard = (props: any) => {
     onViewReceivedQuote,
     onViewPreviousQuote,
     index,
+    id
   } = props;
 
-  console.log(data);
+  console.log(id);
 
   return (
     <div className="row rfq-container">
@@ -169,21 +170,21 @@ const RFQCard = (props: any) => {
           type === 'cancel' ? 'col-lg-4' : 'col-lg-6'
         } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
-        {type === 'change_request' && (
+        {type === 'invite' && (
           <div className="d-flex justify-content-between">
-            <p className="change-request-text">Change request recieved</p>
+            <p className="change-request-text">{data?.change_request}</p>
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>
           </div>
         )}
-        {type === 'invite' && (
+        {/* {type === 'invite' && (
           <div className="d-flex justify-content-end">
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>
           </div>
-        )}
+        )} */}
         {type === 'drivers' && index == 0 && (
           <div className="d-flex justify-content-end">
             <button
@@ -251,8 +252,10 @@ const RFQCard = (props: any) => {
             </button>
             <button
               className="btn-internal-1"
+              key={index}
               // style={{ marginRight: '10px' }}
               onClick={onView}
+              id={id}
             >
               Send Quote
             </button>
@@ -539,16 +542,17 @@ const RFQCard = (props: any) => {
           ))}
         </div>
 
-        {type === 'change_request' && (
+        {/* {type === 'change_request' && (
           <div className="d-flex justify-content-between mt-5">
             <p className="change-request-text">Change request recieved</p>
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>
           </div>
-        )}
+        )} */}
         {type === 'invite' && (
-          <div className="d-flex justify-content-end mt-5">
+          <div className="d-flex justify-content-between">
+            <p className="change-request-text">{data?.change_request}</p>
             <button className="btn-internal-1" onClick={onView}>
               View Quote
             </button>

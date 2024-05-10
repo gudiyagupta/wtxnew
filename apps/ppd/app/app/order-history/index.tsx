@@ -86,8 +86,6 @@ function OrderHistory(props: OrdersProps) {
     }
   };
 
-  console.log('orderHistory:', data?.getOrderHistory?.data);
-
   function truncateText(text: string, wordCount: number) {
     const words = text.split(' ');
     if (words.length > wordCount) {

@@ -53,13 +53,15 @@ const Notification = () => {
 
             {data?.map((item: any, index: number) => (
               <div
-                className={`d-flex align-items-center p-3 ${
-                  index < 4 ? 'bg-light-blue' : ''
-                }
-                ${index !== data.length - 1 ? 'custom-border-bottom' : ''}
-                ${index === data?.length - 1 ? 'mb-12' : ''} 
-                ${index == 0 ? 'mt-3' : ''}    
-                `}
+              className={`d-flex align-items-center p-3 ${
+                index < 4 ? 'bg-light-blue' : ''
+              } ${
+                index !== data.length - 1 ? 'custom-border-bottom' : ''
+              } ${
+                index === data?.length - 1 ? 'mb-12' : ''
+              } ${
+                index === 0 ? 'mt-3' : ''
+              }`}
                 key={index}
               >
                 <img

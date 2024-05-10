@@ -4,11 +4,11 @@
     "href": "/app/dashboard"
   },
   {
-    "name": "RFQ Dashboard",
+    "name": "RFQ & PO",
     "href": "/app/rfq"
   },
   {
-    "name": "Order history",
+    "name": "Order History",
     "href": "/app/order-history"
   },
   {
@@ -24,19 +24,11 @@
     "href": "/app/drivers"
   },
   {
-    "name": "Reviews",
+    "name": "Messages",
+    "href": "/app/message"
+  },
+  {
+    "name": "Disputes",
     "href": "/app/reviews"
-  },
-  {
-    "name": "My Profile",
-    "href": "/app/profile"
-  },
-  {
-    "name": "Purchase Orders",
-    "href": "/app/purchase-order"
-  },
-  {
-    "name": "Master",
-    "href": "/app/master"
   }
 ]

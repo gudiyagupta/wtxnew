@@ -662,7 +662,7 @@
 }
 
 .btn-assign {
-  padding: 8px 15px !important;
+  padding: 5px 12px !important;
   border-radius: 4px;
   background-color: white;
   border: 1px solid #183b59 !important;
@@ -680,9 +680,9 @@
   background-color: #183b59;
   color: white;
   border-radius: 4px;
-  padding: 8px 15px;
+  padding: 5px 12px;
   border: none;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .search_listing {
@@ -766,6 +766,33 @@
 
 .tables-font-size{
   font-size: 13px !important;
+}
+
+.flex-container {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+}
+
+.space-between { 
+  justify-content: space-between; 
+}  
+.space-between li {
+  background: lightgreen;
+}
+
+.flex-item {
+  background: tomato;
+  padding: 5px;
+  width: 60px;
+  height: 50px;
+  margin: 5px;
+  line-height: 50px;
+  color: white;
+  font-weight: bold;
+  font-size: 2em;
+  text-align: center;
 }
 
 /* 09-04-2024 - Akshay CSS ENDS */

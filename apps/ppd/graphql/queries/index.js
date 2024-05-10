@@ -27,6 +27,9 @@ query GetRfqList($status: RfqStatus!) {
       expiryDate
       status
       pickUpAddress
+      changeRequest {
+        message
+      }
     }
     success
     message
@@ -57,6 +60,51 @@ query GetOrderHistory {
     }
     success
     message
+  }
+}
+`;
+
+export const GET_RFQ_VIEW_DETAIL = gql`
+query GetRFQViewDetail($input: GetRfqDetail!) {
+  getRfqViewDetail(input: $input) {
+    data {
+      deliveryAddress
+      id
+      productName
+      quoteAdditionalNotes
+      productImage
+      category
+      subCategory
+      detailRequirements
+      buyerName
+      businessName
+      businessType
+      phoneNo
+      since
+      ordersPerYear
+      expectedPrice
+      estimatedDeliveryTime {
+        address1
+        address2
+        address3
+      }
+      createdAt
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weigth
+        width
+      }
+      quoteId
+      additionalNotes
+      overallPrice
+    }
+    
+    message
+    success
   }
 }
 `;

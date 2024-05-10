@@ -68,11 +68,11 @@ const RFQ = () => {
     selctedTabIndex === '0'
       ? { status: 'open' }
       : selctedTabIndex === '1'
-      ? { status: 'ongoing' }
+      ? { status: 'Ongoing' }
       : selctedTabIndex === '2'
-      ? { status: 'accepted' }
+      ? { status: 'Accepted' }
       : selctedTabIndex === '3'
-      ? { status: 'cancelled' }
+      ? { status: 'Rejected' }
       : {};
 
   const { data, loading, error } = useQuery(GET_RFQ_LIST, {
@@ -108,7 +108,7 @@ const RFQ = () => {
         />
         {(options[0]?.status || selctedTabIndex === '0') && (
           <Spinner show={loading ? true : false}>
-            <OpenRFQ data={data} />
+            <OpenRFQ data={data} error={error}/>
           </Spinner>
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (

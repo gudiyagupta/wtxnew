@@ -5,6 +5,10 @@ import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css';
 import companyImage from '../../../../assets/company_logo.png';
+import { useQuery } from '@apollo/client';
+import { GET_RFQ_VIEW_DETAIL } from 'apps/ppd/graphql/queries';
+import moment from 'moment';
+import { Spinner } from '@wtx/shared/ui';
 
 const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
@@ -49,25 +53,82 @@ const RFQDetails = (props: any) => {
   };
 
   const router = useRouter();
+
+  // console.log("data", props)
+  const ids = params?.id.split('-')[2];
+  const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
+    variables: {
+      input: {
+        id: ids,
+      },
+    },
+  });
+
+  console.log('apiData', data?.getRfqViewDetail?.data);
+
   return (
     <div className="table-tabs rounded rf-det-container">
-      <div className="d-flex justify-content-between detail-top-box">
+      <div
+        className={`${
+          params?.id === 'invited' ? '' : 'd-flex'
+        }  justify-content-between detail-top-box`}
+      >
         <div
-          className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
+          className={`${
+            params?.id === 'invited' ? '' : 'd-flex'
+          }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1`}
           onClick={() => router.back()}
         >
-          <i
-            className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
-            aria-hidden="true"
-          ></i>
-          {/* <h5 className="back-button m-0">RFQ ID: #xxxxxx</h5> */}
+          {params?.id === 'invited' ? (
+            ''
+          ) : (
+            <i
+              className="fa fa-angle-left back-arrow"
+              style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
+              aria-hidden="true"
+            ></i>
+          )}
+
           <h5 className="back-button m-0">
-            {params?.id === 'open-rfq' ? 'Open RFQ' : ''}
+            {params?.id === `open-rfq-${ids}` ? 'Open RFQ' : ''}
           </h5>
-          <h5 className="back-button m-0">
-            {params?.id === 'invited' ? 'On Going Discussion' : ''}
-          </h5>
+          {params?.id === 'invited' && (
+            <>
+              <div className="d-flex flex-grow-1 justify-content-between align-items-center">
+                <div
+                  className={`${
+                    params?.id === 'invited' ? 'd-flex' : ''
+                  }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1`}
+                >
+                  <i
+                    className="fa fa-angle-left back-arrow"
+                    style={{
+                      fontSize: '25px',
+                      marginRight: '10px',
+                      color: '010101',
+                    }}
+                    aria-hidden="true"
+                    onClick={() => router.back()}
+                  ></i>
+                  <h5 className="back-button m-0">
+                    {params?.id === 'invited' ? 'On Going Discussion' : ''}
+                  </h5>
+                </div>
+
+                <div className="d-flex mr-3 text-right align-items-center">
+                  <p className="m-0 add_package_div_css me-3">
+                    Current Bid: 29
+                  </p>
+                  <button className="btn-assign btn-sm me-3">
+                    Update Quote
+                  </button>
+                  <button className="add-vehicle-update-btn btn-sm">
+                    Message
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
           <h5 className="back-button m-0">
             {params?.id === 'applied' ? 'Accepted' : ''}
           </h5>
@@ -78,279 +139,639 @@ const RFQDetails = (props: any) => {
       </div>
 
       {/* OPEN */}
-      {params?.id == 'open-rfq' && (
-        // <>
-        //   <div className="pt-10 pb-10">
-        //     <h5 className="text-center">RFQ Details</h5>
-        //   </div>
-        //   <div className="mt-5 rfq-details2">
-        //     <div className="">
-        //       <div className="h-100 image-container1 d-flex">
-        //         <img
-        //           className="p-image1"
-        //           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-        //           alt="product"
-        //         />
-        //         <img
-        //           className="p-image1"
-        //           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-        //           alt="product"
-        //         />
-        //         <img
-        //           className="p-image1"
-        //           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-        //           alt="product"
-        //         />
-        //         <img
-        //           className="p-image1"
-        //           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-        //           alt="product"
-        //         />
-        //         <img
-        //           className="p-image1"
-        //           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-        //           alt="product"
-        //         />
-        //       </div>
+      {params?.id == `open-rfq-${ids}` && (
+        <Spinner show={loading ? true : false}>
+          <>
+            <div className="mt-3 mb-3">
+              <h4>RFQ Details</h4>
+            </div>
 
-        //       <hr />
+            <div className="mt-5 rfq-details2">
+              <div className="h-100 image-container1 d-flex">
+                <img
+                  className="p-image1"
+                  src={data?.getRfqViewDetail?.data?.productImage}
+                  alt="product"
+                />
+                {/* <img
+                  className="p-image1"
+                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
+                  alt="product"
+                />
+                <img
+                  className="p-image1"
+                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
+                  alt="product"
+                />
+                <img
+                  className="p-image1"
+                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
+                  alt="product"
+                />
+                <img
+                  className="p-image1"
+                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
+                  alt="product"
+                />
+                <img
+                  className="p-image1"
+                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
+                  alt="product"
+                /> */}
+              </div>
 
-        //       <div className="container">
-        //         <div className="row">
-        //           <div className="grid col-sm-12 col-xs-12">
-        //             <div className="one">
-        //               <h2 className="table-title1 mt-4">Details</h2>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100 mb-3">
-        //                   <div className="col-4">
-        //                     <p className="tit-8 fw-bold">RFQ ID</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="titles-7fw-bold">#xxxxxx</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100 mb-3">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Product Name</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">Name of the product</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100 ">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Category</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">Plant Seed</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100 mb-3">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Sub-Category</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">Flower Seeds</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //             </div>
-        //             <div className="two">
-        //               <h2 className="table-title1 mt-4">Delivery Details</h2>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Pickup Location</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">26/02/2024</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Drop Location</p>
-        //                   </div>
-        //                   <div className="col-8"></div>
-        //                 </div>
-        //               </div>
+              <hr />
 
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Address Details 1</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">
-        //                       Address 1, Address 2, Country, State, City,
-        //                       Zipcode
-        //                     </p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+              <div className="container-fluid mx-auto d-block">
+                <div className="row">
+                  <div className="col-md-4 col-xs-12">
+                    <h2 className="table-title1 mt-4">Details</h2>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="titles-8">RFQ ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.id}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="tit-8">Quotation ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.quoteId}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="tit-8">Product Name</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.productName}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 ">
+                        <div className="col-4">
+                          <p className="tit-8">Category</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.category}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="tit-8">Sub-Category</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.subCategory}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Address Details 2</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">
-        //                       Address 1, Address 2, Country, State, City,
-        //                       Zipcode
-        //                     </p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+                    <h2 className="table-title1 mt-4">Other Details</h2>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Posted On</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {moment(
+                              data?.getRfqViewDetail?.data?.createdAt
+                            ).format('DD/MM/YYYY')}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-md-4 col-xs-12">
+                    <h2 className="table-title1 mt-4">Delivery Details</h2>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Pickup Location</p>
+                        </div>
+                        <div className="col-8">
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Drop Location</p>
+                        </div>
+                        <div className="col-8"></div>
+                      </div>
+                    </div>
 
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Address Details 2</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">
-        //                       Address 1, Address 2, Country, State, City,
-        //                       Zipcode
-        //                     </p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //             </div>
-        //             <div className="three ps-10">
-        //               <h2 className="table-title1 mt-4">Packaging details</h2>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">12x22x55 cm</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">4 Boxes</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">22x15x45 cm</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">1 Box</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Address Details 1</p>
+                        </div>
+                        <div className="col-8">
+                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
 
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Expected total Weight</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">120 Kgs</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Address Details 2</p>
+                        </div>
+                        <div className="col-8">
+                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
 
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Expected Delivery Time</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">10/03/2024</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Address Details 3</p>
+                        </div>
+                        <div className="col-8">
+                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-md-4 col-xs-12">
+                    <h2 className="table-title1 mt-4">Packaging details</h2>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">12 x 22 x 55 cm</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            {
+                              data?.getRfqViewDetail?.data?.packageDimensions[0]
+                                ?.boxCount
+                            }{' '}
+                            Boxes
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">22 x 15 x 45 cm</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            {
+                              data?.getRfqViewDetail?.data?.packageDimensions[0]
+                                ?.boxCount
+                            }{' '}
+                            Box
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Order Quantity</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">10000 Units</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Expected Total Weight</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            {
+                              data?.getRfqViewDetail?.data?.packageDimensions[0]
+                                ?.weigth
+                            }{' '}
+                            Kg
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-        //               <div className="d-flex align-items-center info-item1 mb-3">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Quatation Send By</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">02/03/2024</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Expected Delivery Time</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">10/03/2024</p>
+                        </div>
+                      </div>
+                    </div>
 
-        //               <div className="d-flex align-items-center info-item1 mb-5">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Expected Amount</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">$12,000</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Order Quantity</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">1000 Units</p>
+                        </div>
+                      </div>
+                    </div>
 
-        //               <h2 className="table-title1 mt-4">Other Details</h2>
-        //               <div className="d-flex align-items-center info-item1">
-        //                 <div className="row w-100">
-        //                   <div className="col-4">
-        //                     <p className="tit-8">Posted On</p>
-        //                   </div>
-        //                   <div className="col-8">
-        //                     <p className="tit-7">26/02/2024</p>
-        //                   </div>
-        //                 </div>
-        //               </div>
-        //             </div>
-        //             <div className="four">
-        //               <div className="mt-4">
-        //                 <p>Packaging Requirements and additional notes</p>
-        //               </div>
-        //               <QuillEditor
-        //                 value={content}
-        //                 onChange={handleEditorChange}
-        //                 modules={quillModules}
-        //                 formats={quillFormats}
-        //                 className="w-100 h-70 mt-10 bg-white"
-        //               />
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Quatation Send By</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">02/03/2024</p>
+                        </div>
+                      </div>
+                    </div>
 
-        //               <div className="d-block text-end mt-2">
-        //                 <button>View on full screen</button>
-        //               </div>
-        //             </div>
-        //           </div>
-        //         </div>
-        //       </div>
+                    <div className="d-flex align-items-center info-item1 mb-5">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Expected Amount</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            ${data?.getRfqViewDetail?.data?.expectedPrice}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-        //       {params?.id === 'cancel' ? (
-        //         <div className="mb-3">
-        //           <h2 className="table-title1 mt-4">Cancellation Reason</h2>
-        //           <p className="tit-8">
-        //             Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-        //             Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-        //             libero. Aliquam ipsum neque, vehicula id purus ut, vehicula
-        //             porttitor eros. Nunc at sem{' '}
-        //           </p>
-        //         </div>
-        //       ) : (
-        //         ''
-        //       )}
-        //     </div>
-        //   </div>
-        // </>
+              <div className="container-fluid mt-5">
+                <div className="row align-items-center">
+                  <div className="col-md-9 col-xs-12">
+                    <p className="mb-0 fw-bold text-dark">
+                      Packaging Requirements and additional notes
+                    </p>
+                  </div>
+                  <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
+                    <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
+                      View on Full Screen
+                    </button>
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col-12">
+                    <QuillEditor
+                      value={content}
+                      onChange={handleEditorChange}
+                      modules={quillModules}
+                      formats={quillFormats}
+                      className="w-100 h-70 bg-white"
+                    />
+                  </div>
+                </div>
+              </div>
 
+              <div className="container-fluid ps-3 pe-3">
+                <div className="row">
+                  <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
+                  <hr className="onDiscuss-hr" />
+                </div>
+
+                <div className="container ">
+                  <div className="row">
+                    <div className="col-xs-12 col-md-8 col-sm-12">
+                      <div className="row">
+                        <div className="col-md-6 col-xs-12 ps-0">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Full Name</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.buyerName}
+                            </p>
+                          </div>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Name</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.businessName}
+                            </p>
+                          </div>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Joined WorldTradeX</p>
+                            <p className="fw-bold text-dark">
+                              {moment(
+                                data?.getRfqViewDetail?.data?.since
+                              ).format('YYYY')}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="col-md-6 col-xs-12 user-right">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Contact No.</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.phoneNo}
+                            </p>
+                          </div>
+
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Type</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.businessType}
+                            </p>
+                          </div>
+
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Avg orders/year</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ps-3">
+                  <h5 className="mt-4 text-dark fw-bold">
+                    Enter details for Quote
+                  </h5>
+                  <hr className="onDiscuss-hr" />
+                </div>
+
+                <div className="container">
+                  <div className="row">
+                    <div className="col-md-5 col-xs-12">
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          Over all Estimated Price
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue={`$${data?.getRfqViewDetail?.data?.overallPrice}`}
+                        />
+                      </div>
+                      <p className="fs-5 text-dark fw-bold">
+                        Estimated Delivery Time (Days)
+                      </p>
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          For Address 1
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue="10 Days"
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          For Address 2
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue="10 Days"
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label
+                          htmlFor="exampleFormControlInput1"
+                          className="form-label"
+                        >
+                          For Address 3
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control form-control-input"
+                          id="exampleFormControlInput1"
+                          defaultValue="10 Days"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ps-3">
+                  <h6 className="fw-bold">Additional notes</h6>
+                  <textarea
+                    className="form-control addition-info-textarea"
+                    id="exampleFormControlInput1"
+                    // defaultValue="Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+                    defaultValue={data?.getRfqViewDetail?.data?.additionalNotes}
+                  />
+                </div>
+
+                <div className="container mt-3">
+                  <div className="row">
+                    <div className="col-md-3 col-xs-12">
+                      <button className="btn-internal-5 w-100 mt-5 fs-6">
+                        Submit Quote
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {params?.id === 'cancel' ? (
+                  <div className="mb-3">
+                    <h2 className="table-title1 mt-4">Cancellation Reason</h2>
+                    <p className="tit-8">
+                      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+                      Vivamus at arcu dignissim, tempus nulla mollis, suscipit
+                      libero. Aliquam ipsum neque, vehicula id purus ut,
+                      vehicula porttitor eros. Nunc at sem{' '}
+                    </p>
+                  </div>
+                ) : (
+                  ''
+                )}
+              </div>
+            </div>
+          </>
+        </Spinner>
+      )}
+
+      {/* ON GOING DISCUSSION */}
+      {params?.id == 'invited' && (
         <>
           <div className="mt-3 mb-3">
             <h4>RFQ Details</h4>
@@ -394,9 +815,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100 mb-3">
                         <div className="col-4">
-                          <p className="titles-8">
-                            RFQ ID
-                          </p>
+                          <p className="titles-8">RFQ ID</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7">#xxxxx</p>
@@ -765,459 +1184,12 @@ const RFQDetails = (props: any) => {
                   <div className="row">
                     <div className="col-md-3 col-xs-12">
                       <button className="btn-internal-5 w-100 mt-5 fs-6">
-                        Submit Quote
+                        Submit Updated Quote
                       </button>
                     </div>
                   </div>
                 </div>
-
-                {params?.id === 'cancel' ? (
-                  <div className="mb-3">
-                    <h2 className="table-title1 mt-4">Cancellation Reason</h2>
-                    <p className="tit-8">
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                      Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-                      libero. Aliquam ipsum neque, vehicula id purus ut,
-                      vehicula porttitor eros. Nunc at sem{' '}
-                    </p>
-                  </div>
-                ) : (
-                  ''
-                )}
               </div>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* ON GOING DISCUSSION */}
-      {params?.id == 'invited' && (
-        <>
-          <div className="mt-3 mb-3">
-            <h4>RFQ Details</h4>
-          </div>
-          <div className="mt-5 rfq-details2">
-            <div className="">
-              <div className="h-100 image-container1 d-flex">
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-              </div>
-
-              <hr />
-
-              <div className="container">
-                <div className="row">
-                  <div className="col-md-4 col-xs-12">
-                    <h2 className="table-title1 mt-4">Details</h2>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 mb-3">
-                        <div className="col-4">
-                          <p className="tit-8">RFQ ID</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7fw-bold">#xxxxx</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 mb-3">
-                        <div className="col-4">
-                          <p className="tit-8">Quotation ID</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7fw-bold">#xxxxx</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 mb-3">
-                        <div className="col-4">
-                          <p className="tit-8">Product Name</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">Name of the product</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 ">
-                        <div className="col-4">
-                          <p className="tit-8">Category</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">Plant Seed</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 mb-3">
-                        <div className="col-4">
-                          <p className="tit-8">Sub-Category</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">Flower Seeds</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <h2 className="table-title1 mt-4">Other Details</h2>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Posted On</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">26/02/2024</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-md-4 col-xs-12">
-                    <h2 className="table-title1 mt-4">Delivery Details</h2>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Pickup Location</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Drop Location</p>
-                        </div>
-                        <div className="col-8"></div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 1</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 2</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 3</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-md-4 col-xs-12">
-                    <h2 className="table-title1 mt-4">Packaging details</h2>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">12 x 22 x 55 cm</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7text-end">4 Boxes</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">22 x 15 x 45 cm</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7text-end">1 Box</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Expected Total Weight</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7text-end">120 Kg</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Expected Delivery Time</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7text-end">10/03/2024</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Order Quantity</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7text-end">1000 Units</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7text-end">02/03/2024</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-5">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Expected Amount</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7text-end">$12,000</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="container mt-5">
-                <div className="row align-items-center">
-                  <div className="col-md-10 col-xs-12">
-                    <p className="mb-0 fw-bold">
-                      Packaging Requirements and additional notes
-                    </p>
-                  </div>
-                  <div className="col-md-2 col-xs-12">
-                    <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
-                      View on Full Screen
-                    </button>
-                  </div>
-                </div>
-                <div className="row">
-                  <div className="col-12">
-                    <QuillEditor
-                      value={content}
-                      onChange={handleEditorChange}
-                      modules={quillModules}
-                      formats={quillFormats}
-                      className="w-100 h-70 bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="ps-3">
-                <h5 className="mt-4">User Details</h5>
-                <hr className="onDiscuss-hr" />
-              </div>
-
-              <div className="container ">
-                <div className="row">
-                  <div className="col-xs-12 col-md-8 col-sm-12">
-                    <div className="row">
-                      <div className="col-md-6 col-xs-12 ps-0">
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Full Name</p>
-                          <p>John Doe</p>
-                        </div>
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Business Name</p>
-                          <p>Century Agro Pvt. Ltd</p>
-                        </div>
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Joined WorldTradeX</p>
-                          <p>2024</p>
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 col-xs-12 user-right">
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Business Contact No.</p>
-                          <p>+91 **********</p>
-                        </div>
-
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Business Type</p>
-                          <p>Reseller</p>
-                        </div>
-
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Avg orders/year</p>
-                          <p>25</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="ps-3">
-                <h5 className="mt-4">Enter details for Quote</h5>
-                <hr className="onDiscuss-hr" />
-              </div>
-
-              <div className="container">
-                <div className="row">
-                  <div className="col-md-5 col-xs-12">
-                    <div className="mb-3">
-                      <label
-                        htmlFor="exampleFormControlInput1"
-                        className="form-label"
-                      >
-                        Over all Estimated Price
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control form-control-input"
-                        id="exampleFormControlInput1"
-                        defaultValue="$150"
-                      />
-                    </div>
-                    <p className="fw-600 fs-5 text-dark">
-                      Estimated Delivery Time (Days)
-                    </p>
-                    <div className="mb-3">
-                      <label
-                        htmlFor="exampleFormControlInput1"
-                        className="form-label"
-                      >
-                        For Address 1
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control form-control-input"
-                        id="exampleFormControlInput1"
-                        defaultValue="10 Days"
-                      />
-                    </div>
-
-                    <div className="mb-3">
-                      <label
-                        htmlFor="exampleFormControlInput1"
-                        className="form-label"
-                      >
-                        For Address 2
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control form-control-input"
-                        id="exampleFormControlInput1"
-                        defaultValue="10 Days"
-                      />
-                    </div>
-
-                    <div className="mb-3">
-                      <label
-                        htmlFor="exampleFormControlInput1"
-                        className="form-label"
-                      >
-                        For Address 3
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control form-control-input"
-                        id="exampleFormControlInput1"
-                        defaultValue="10 Days"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="ps-3">
-                <h6 className="fw-bold">Additional notes</h6>
-                <textarea
-                  className="form-control addition-info-textarea"
-                  id="exampleFormControlInput1"
-                  defaultValue="Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
-                />
-              </div>
-
-              <div className="container mt-3">
-                <div className="row">
-                  <div className="col-md-3 col-xs-12">
-                    <button className="btn-internal-5 w-100 mt-5 fs-6">
-                      Submit Updated Quote
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {params?.id === 'cancel' ? (
-                <div className="mb-3">
-                  <h2 className="table-title1 mt-4">Cancellation Reason</h2>
-                  <p className="tit-8">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-                    libero. Aliquam ipsum neque, vehicula id purus ut, vehicula
-                    porttitor eros. Nunc at sem{' '}
-                  </p>
-                </div>
-              ) : (
-                ''
-              )}
             </div>
           </div>
         </>
