@@ -22,7 +22,7 @@ const RFQDashboard = () => {
   const [options, setOptions] = useState([
     {
       name: 'Open RFQ',
-      status: false,
+      status: true,
     },
     {
       name: 'Invited RFQ',
@@ -55,12 +55,12 @@ const RFQDashboard = () => {
     setOptions(updatedStatus);
   };
 
-  useEffect(() => {
-    if (window.localStorage.getItem('rfqIndex')) {
-      const getTabIndex = window.localStorage.getItem('rfqIndex') || '0';
-      updateOptions(parseInt(getTabIndex));
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (window.localStorage.getItem('rfqIndex')) {
+  //     const getTabIndex = window.localStorage.getItem('rfqIndex') || '0';
+  //     updateOptions(parseInt(getTabIndex));
+  //   }
+  // }, []);
 
   return (
     <div className="table-tabs rounded poContainer ">

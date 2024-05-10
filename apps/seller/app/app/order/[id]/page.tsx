@@ -65,9 +65,12 @@ export default function OrderDetails({ params }: any) {
   const fetchOrder = async () => {
     setIsLoading(true);
     try {
-      const res = orderDetailData
-      console.log(res, "order details aata")
-      setOrderItems(orderDetailData?.getOrder?.items && JSON.parse(orderDetailData?.getOrder?.items));
+      const res = orderDetailData;
+      console.log(res, 'order details aata');
+      setOrderItems(
+        orderDetailData?.getOrder?.items &&
+          JSON.parse(orderDetailData?.getOrder?.items)
+      );
       setBuyerDetails(orderDetailData?.getOrder?.buyer);
       // setDeliveryAddress(JSON.parse(orderDetailData?.getOrder?.deliveryAddress ?? ''));
       setOrderDetails({
@@ -146,7 +149,7 @@ export default function OrderDetails({ params }: any) {
     }
   }, []);
 
-  console.log(currentSellerId, "current seller id")
+  console.log(currentSellerId, 'current seller id');
 
   return (
     <>
@@ -314,6 +317,8 @@ export default function OrderDetails({ params }: any) {
                               <span className="text-dark">
                                 ${orderDetails.orderTotal}
                               </span>
+                              Integrity Tracker Required:{' '}
+                              <span className="text-dark">Yes</span>
                             </p>
                           </div>
                         </div>

@@ -42,6 +42,7 @@ const OpenRFQ = () => {
     },
   ]
   }
+  
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">

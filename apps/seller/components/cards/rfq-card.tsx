@@ -60,7 +60,7 @@ const RFQCard = (props: any) => {
                       {data?.btn_value ? data?.btn_value : ''}
                     </button>
                   ) : (
-                    <button className="btn btn-success ms-2">Open Rfq</button>
+                    <button className="btn btn-success ms-2">Open RFQ</button>
                   )}
                 </>
               ) : type === 'accepted-rfq' ? (
@@ -81,7 +81,7 @@ const RFQCard = (props: any) => {
                       {data?.btn_value ? data?.btn_value : ''}
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">Open Rfq</button>
+                    <button className="btn btn-success mx-4">Open RFQ</button>
                   )}
                 </>
               ) : type === 'rejected-rfq' ? (
@@ -91,7 +91,7 @@ const RFQCard = (props: any) => {
                       {data?.btn_value ? data?.btn_value : ''}
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">Open Rfq</button>
+                    <button className="btn btn-success mx-4">Open RFQ</button>
                   )}
                 </>
               ) :
