@@ -179,7 +179,7 @@ export default function OrderDetails({ params }: any) {
                               label: orderDetails?.orderStatus,
                               value: orderDetails?.orderStatus,
                             }}
-                            onChange={(e) => updateOrderStatus(e?.value)}
+                            // onChange={(e) => updateOrderStatus(e?.value)}
                           />
                         )}
                         {orderDetails?.orderStatus === 'OPEN' && (
@@ -417,7 +417,7 @@ export default function OrderDetails({ params }: any) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            updateOrderfn();
+            // updateOrderfn();
           }}
         >
           <Modal.Header>
