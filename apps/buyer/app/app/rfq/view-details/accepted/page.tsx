@@ -23,7 +23,7 @@ const ViewAcceptedDetails = (props: any) => {
         </div>
       </div>
       <div className="p-2">
-        <div className='border-bottom-grey'>
+        <div className="border-bottom-grey">
           <h2 className="table-title1 mt-2 mb-5 text-center font-size-24">
             Purchase Order
           </h2>
@@ -37,9 +37,7 @@ const ViewAcceptedDetails = (props: any) => {
           <div className="row">
             <div className="col-lg-4">
               <div className="w-100">
-                <h2 className="table-title1 mt-n-15 p-0">
-                  Purchase Order
-                </h2>
+                <h2 className="table-title1 mt-n-15 p-0">Purchase Order</h2>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
                     <div className="col-4">
@@ -63,17 +61,17 @@ const ViewAcceptedDetails = (props: any) => {
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
                     <div className="col-4">
-                      <p className="tit-8">PO Version</p>
+                      <p className="tit-8">RFQ ID</p>
                     </div>
                     <div className="col-8">
-                      <p className="tit-7">3</p>
+                      <p className="tit-7"># xxxxx</p>
                     </div>
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
                     <div className="col-4">
-                      <p className="tit-8">RFQ ID</p>
+                      <p className="tit-8">Quote ID</p>
                     </div>
                     <div className="col-8">
                       <p className="tit-7"># xxxxx</p>
@@ -151,12 +149,12 @@ const ViewAcceptedDetails = (props: any) => {
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
                 <h2 className="table-title1 p-0">Sr. No</h2>
-                <p className="tit-8 m-0">PO ID</p>
+                <p className="tit-8 m-0">01</p>
               </div>
             </div>
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
-                <h2 className="table-title1 p-0">Product</h2>
+                <h2 className="table-title1 p-0">Product ID</h2>
                 <p className="tit-8 m-0">WTXFP0134</p>
               </div>
             </div>
@@ -214,36 +212,14 @@ const ViewAcceptedDetails = (props: any) => {
           <div className="row">
             <div className="col-lg-4">
               <div className="w-100">
-                <h2 className="table-title1 mt-n-15 p-0">
-                  Payment Details
-                </h2>
+                <h2 className="table-title1 mt-n-15 p-0">Payment Details</h2>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
                     <div className="col-4">
                       <p className="tit-8">Payment Terms</p>
                     </div>
                     <div className="col-8">
-                      <p className="tit-7">Payment In Intallment</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
-                    <div className="col-4">
-                      <p className="tit-8">Advance Payment</p>
-                    </div>
-                    <div className="col-8">
-                      <p className="tit-7">10%</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
-                    <div className="col-4">
-                      <p className="tit-8">PO Version</p>
-                    </div>
-                    <div className="col-8">
-                      <p className="tit-7">3</p>
+                      <p className="tit-7">Full Payment</p>
                     </div>
                   </div>
                 </div>
@@ -303,10 +279,8 @@ const ViewAcceptedDetails = (props: any) => {
         </div>
         <div className="container max-width-none">
           <div className="row">
-            <h2 className="table-title1 mt-5 p-0">
-              Detailed Requirements
-            </h2>
-            <p className="tit-8 mt-n-15 mt-3">
+            <h2 className="table-title1 mt-5 p-0">Detailed Requirements</h2>
+            <p className="tit-8 mt-n-15 mt-2">
               Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus
               at arcu dignissim, tempus nulla mollis, suscipit libero. Aliquam
               ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc
@@ -326,6 +300,14 @@ const ViewAcceptedDetails = (props: any) => {
               Vivamus sed sapien a mi tincidunt auctor. Aliquam laoreet massa
               nec nibh euismod,
             </p>
+          </div>
+        </div>
+        <div className="container max-width-none">
+          <div className="row d-flex">
+            <h2 className="table-title1 mt-5 p-0">
+              Integrity Tracker required ?
+            </h2>
+            <p className="tit-8 m-0 p-0">Yes</p>
           </div>
         </div>
       </div>
