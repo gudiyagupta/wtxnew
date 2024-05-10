@@ -43,7 +43,7 @@ export default function RegisterControl() {
     name: '',
     tc: false,
     isMobileVerified: true,
-    mobileNumber: '',
+    mobileNumber: undefined,
   });
 
   const backToSignup = () => {

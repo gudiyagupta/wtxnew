@@ -20,6 +20,7 @@ const RFQ = () => {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [viewDetails, setViewDetails] = useState(false);
+  const [viewPPDDetails, setViewPPDDetails] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
 
@@ -73,7 +74,7 @@ const RFQ = () => {
         selectedTab={selctedTabIndex}
       />
       <div className="mt-1">
-        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center">
+        <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
           <div className="w-100 w-sm-75">
             <TableHeader
               isCalendar={false}
@@ -93,7 +94,10 @@ const RFQ = () => {
             selctedTabIndex === '0' ||
             options[1]?.status ||
             selctedTabIndex === '1') && (
-            <button onClick={() => router.push('/app/rfq/raise-open-rfq')} className="btn-filled width-140px ms-1">
+            <button
+              onClick={() => router.push('/app/rfq/raise-open-rfq')}
+              className="btn-filled width-140px ms-1"
+            >
               Raise Open RFQ
             </button>
           )}
@@ -112,49 +116,70 @@ const RFQ = () => {
           </>
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
-          <>
-            <div className={`mb-5`}>
-              <button
-                onClick={() => {
-                  updateAcceptedStatus(0);
-                }}
-                className={`${
-                  selectedAcceptedTab === '0' ? 'btn-filled' : 'btn-grey'
-                }`}
-              >
-                Action Needed
-              </button>
-              <button
-                onClick={() => {
-                  updateAcceptedStatus(1);
-                }}
-                className={`${
-                  selectedAcceptedTab === '1' ? 'btn-filled' : 'btn-grey'
-                } ms-2`}
-              >
-                PPD
-              </button>
-            </div>
+          <div className='mt-n9'>
+            {!viewPPDDetails && (
+              <div className={`mb-5`}>
+                <button
+                  onClick={() => {
+                    updateAcceptedStatus(0);
+                  }}
+                  className={`${
+                    selectedAcceptedTab === '0' ? 'btn-filled' : 'btn-grey'
+                  }`}
+                >
+                  Action Needed
+                </button>
+                <button
+                  onClick={() => {
+                    updateAcceptedStatus(1);
+                  }}
+                  className={`${
+                    selectedAcceptedTab === '1' ? 'btn-filled' : 'btn-grey'
+                  } ms-2`}
+                >
+                  PPD
+                </button>
+              </div>
+            )}
             <div>
               {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
-              {selectedAcceptedTab === '1' && <AcceptedPPD />}
+              {selectedAcceptedTab === '1' && (
+                <AcceptedPPD
+                  viewDetails={viewPPDDetails}
+                  setViewDetails={setViewPPDDetails}
+                />
+              )}
             </div>
-          </>
+          </div>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
-        {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
+          // Cancelled tab filter
           <CancelFilters onClose={() => setOpen(false)} />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
+          // Accepted tab filter
           <AcceptedFilters
             type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
             onClose={() => setOpen(false)}
           />
-        ) : open && (options[1]?.status || selctedTabIndex === '1') ? (
+        ) : open &&
+          (options[1]?.status ||
+            selctedTabIndex === '1' ||
+            options[0]?.status ||
+            selctedTabIndex === '0') ? (
           viewDetails ? (
+            // Ongoing details filter
             <OngoingDetailFilter onClose={() => setOpen(false)} />
           ) : (
-            <Filters onClose={() => setOpen(false)} />
+            // Raised/Ongoing tab filter
+            <Filters
+              type={
+                options[1]?.status || selctedTabIndex === '1'
+                  ? 'ongoing'
+                  : 'raised'
+              }
+              onClose={() => setOpen(false)}
+            />
           )
         ) : (
           <></>

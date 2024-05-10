@@ -44,7 +44,7 @@ const ViewQuotes = (props: any) => {
             <div className="col-lg-4">
               <div className="w-100">
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ ID</p>
                     </div>
@@ -54,7 +54,7 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Quote ID</p>
                     </div>
@@ -64,7 +64,7 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Product Name</p>
                     </div>
@@ -74,7 +74,7 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ Raised Date</p>
                     </div>
@@ -84,7 +84,7 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Qty for Quote</p>
                     </div>
@@ -584,7 +584,7 @@ const ViewQuotes = (props: any) => {
                   name="details"
                   className="form-control"
                   id="textarea-input"
-                  rows={10}
+                  rows={5}
                   disabled
                   placeholder="Enter Description"
                   value={values.details}

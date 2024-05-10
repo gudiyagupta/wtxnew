@@ -1,5 +1,5 @@
 'use client';
-import dynamic from "next/dynamic";
+import dynamic from 'next/dynamic';
 import { Formik, FieldArray } from 'formik';
 import { useRouter } from 'next/navigation';
 import React from 'react';
@@ -8,14 +8,18 @@ import DatePicker from 'react-datepicker';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
+import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import dropdown from '../../../../assets/dropdown.png';
 import raiseRfqValidation from '../../../../validations/raiseRfqValidation';
 // import Editor from "../../../../components/text-editor/index";
 
-const DynamicBundledEditor = dynamic(() => import("../../../../components/text-editor/index"), {
-  ssr: false,
-});
+const DynamicBundledEditor = dynamic(
+  () => import('../../../../components/text-editor/index'),
+  {
+    ssr: false,
+  }
+);
 
 const RaiseRFQ = (props: any) => {
   const router = useRouter();
@@ -493,14 +497,44 @@ const RaiseRFQ = (props: any) => {
                   </div>
                 ))}
               </div>
-              <div className="mb-3 mt-3">
-                <label htmlFor="textarea-input" className="form-label-custom">
-                  Additional notes
-                </label>
+              <div className="mb-3 mt-2 add-raise-details">
+                <div className='d-flex align-items-center'>
+                  <label htmlFor="textarea-input" className="form-big-label me-2">
+                    Additional notes
+                  </label>
+                  <ToolTip text="aaa">
+                    <div>
+                      <span className="form-label-custom me-2 fw-bold">
+                        Make sure you include:
+                      </span>
+                      <ul>
+                        <li>
+                          <span className="form-label-custom me-2">
+                            Packaging Requirements Size (in terms of shape
+                            dimensions) Count (how many packs required)
+                          </span>
+                        </li>
+                        <li>
+                          <span className="form-label-custom me-2">
+                            Upload Required Assets (logos, designs etc)
+                          </span>
+                        </li>
+                        <li>
+                          <span className="form-label-custom me-2">
+                            How many packs/boxes to be delivered to which
+                            location (important!)
+                          </span>
+                        </li>
+                      </ul>
+                    </div>
+                  </ToolTip>
+                </div>
                 {/* <span className="form-label-required">*</span> */}
-                <DynamicBundledEditor />
+                <div className="mt-2">
+                  <DynamicBundledEditor />
+                </div>
               </div>
-              <div className="container m-0 p-0">
+              <div className="container m-0 p-0 mt-2">
                 <div className="row">
                   <div className="col-12 col-lg-8 col-xl-5">
                     <div className="mb-3">
