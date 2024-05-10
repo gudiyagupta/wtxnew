@@ -11,7 +11,7 @@ import CancelledRFQ from './cancelled-rfq';
 import AppliedRFQ from './applied-rfq';
 // import PostedRFQ from './posted-rfq';
 import Filters from '../../../components/modal/rfq-filter';
-import RFQDiscussionFilter from 'apps/ppd/components/modal/rfq-discussion-filter';
+import RFQDiscussionFilter from '../../../components/modal/rfq-discussion-filter';
 import { GET_RFQ_LIST } from '../../../graphql/queries/index';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';

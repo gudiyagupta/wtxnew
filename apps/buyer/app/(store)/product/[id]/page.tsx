@@ -224,9 +224,7 @@ export default function Id(props: Props) {
               thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
               showFullscreenButton={false}
               showPlayButton={false}
-              items={
-                images || staticImages
-              }
+              items={images || staticImages}
             />
           </div>
           <div className="col-lg-4 col-md-6 col-sm-12">
@@ -250,7 +248,11 @@ export default function Id(props: Props) {
               <hr className="my-6" /> */}
               <div className="card shadow-sm p-4">
                 <small>Minimum order quantity: 10 metric tons</small>
-                <h3 className="fw-bold">$350.00</h3>
+                <h3 className='d-flex align-items-center'>
+                  <span className="text-strike-through">$350.00</span>{' '}
+                  <span className="text-none font-size-16 ms-2">$300.00</span>
+                </h3>
+
                 <hr className="my-3" />
                 <h6 className="fw-bold">Quantity</h6>
                 <Counter ProductID={product?.id} />

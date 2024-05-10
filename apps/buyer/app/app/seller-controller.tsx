@@ -252,7 +252,7 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="#"
+                      href="/app/dashboard"
                     >
                       My WorldTradeX
                     </Link>
@@ -270,7 +270,7 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="#"
+                      href="/app/message"
                     >
                       Messages
                     </Link>

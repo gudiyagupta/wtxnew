@@ -13,7 +13,6 @@ const OpenRFQ = (props: any) => {
   } else {
     toast.success(props?.data?.getRfqList?.message);
   }
-
   const newArray: {
     title: string;
     title_value: string;
@@ -71,7 +70,6 @@ const OpenRFQ = (props: any) => {
     };
     newArray.push(newItem);
   });
-
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">

@@ -173,6 +173,14 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <p className="tit-1">2</p>
                             </div>
                           </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Integrity Tracker Required</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">Yes</p>
+                            </div>
+                          </div>
                         </div>
                       </div>
 

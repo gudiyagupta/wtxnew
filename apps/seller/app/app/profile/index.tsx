@@ -313,6 +313,23 @@ const UserProfile = () => {
                       />
                     </div>
                   </div>
+                  <h4 className="table-title1 mt-4">Company Registration Certificate</h4>
+                  <div className="h-100  image-container1 d-flex rfq-details2">
+                    <div className="d-block">
+                      <img
+                        className="company_profile_images"
+                        src={companyLogo.src}
+                        alt="product"
+                      />
+                    </div>
+                    <div className="d-block">
+                      <img
+                        className="company_profile_images"
+                        src={companyLogo.src}
+                        alt="product"
+                      />
+                    </div>
+                  </div>
                   <h4 className="table-title1 mt-4">Company Images/Videos</h4>
                   <div className="h-100  image-container1 d-flex rfq-details2">
                     <div className="d-block">

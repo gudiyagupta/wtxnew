@@ -113,14 +113,11 @@ const TransactionList = () => {
             value={selectFilter}
             onChange={(e) => setSelectFilter(e.target.value)}
           >
-            <option value="ALL">ALL</option>
-            <option value="INITIATED">INITIATED</option>
-            <option value="PENDING">PENDING</option>
-            <option value="PROCESSING">PROCESSING</option>
-            <option value="REFUND_PROCESSING">REFUND_PROCESSING</option>
-            <option value="REFUNDED">REFUNDED</option>
-            <option value="SUCCEEDED">SUCCEEDED</option>
-            <option value="FAILED">FAILED</option>
+            <option value="ALL">All</option>
+            <option value="INITIATED">Initiated</option>
+            <option value="IN ESCROW"> In Escrow</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="PAID">Paid</option>
           </select>
         </div>
       </div>
