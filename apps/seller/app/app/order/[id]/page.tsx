@@ -65,10 +65,14 @@ export default function OrderDetails({ params }: any) {
   const fetchOrder = async () => {
     setIsLoading(true);
     try {
-      // const { data } = await API.graphql<any>({ query: getOrder, variables: { id: id } })
-      setOrderItems(orderDetailData?.getOrder?.items && JSON.parse(orderDetailData?.getOrder?.items));
+      const res = orderDetailData;
+      console.log(res, 'order details aata');
+      setOrderItems(
+        orderDetailData?.getOrder?.items &&
+          JSON.parse(orderDetailData?.getOrder?.items)
+      );
       setBuyerDetails(orderDetailData?.getOrder?.buyer);
-      setDeliveryAddress(JSON.parse(orderDetailData?.getOrder?.deliveryAddress ?? ''));
+      // setDeliveryAddress(JSON.parse(orderDetailData?.getOrder?.deliveryAddress ?? ''));
       setOrderDetails({
         orderId: orderDetailData?.getOrder?.code ?? '',
         orderDate: orderDetailData?.getOrder?.orderDate ?? '',
@@ -86,6 +90,45 @@ export default function OrderDetails({ params }: any) {
       console.log('Error Get Order', error);
     }
   };
+
+  async function updateOrderfn() {
+    // try {
+    //   const orderStatus =
+    //     status === 'accept' ? 'READY_FOR_PICKUP' : 'CANCELLED';
+    //   const msg = status === 'accept' ? 'accepted' : 'rejected';
+    //   await API.graphql({
+    //     query: updateOrder,
+    //     variables: { input: { id, orderStatus } },
+    //   });
+    //   status === 'accept'
+    //     ? toast.success(`Order has been ${msg}.`)
+    //     : toast.error(`Order has been ${msg}.`);
+    //   setOrderDetails((prev) => ({ ...prev, orderStatus }));
+    //   setShow(false);
+    // } catch (e) {
+    //   console.log(e);
+    // }
+  }
+
+  async function updateOrderStatus(status: any) {
+    // try {
+    //   await API.graphql({
+    //     query: updateOrder,
+    //     variables: {
+    //       input: {
+    //         id,
+    //         orderStatus: status,
+    //         shipmentDetails: JSON.stringify(shipment),
+    //       },
+    //     },
+    //   });
+    //   toast.success(`Order status has been updated to ${status}.`);
+    //   setOrderDetails((prev) => ({ ...prev, orderStatus: status }));
+    // } catch (error) {
+    //   toast.error('Failed to update order.');
+    //   console.log(error);
+    // }
+  }
 
   const handleClose = () => {
     setShowQr(false);
@@ -105,6 +148,8 @@ export default function OrderDetails({ params }: any) {
       setCurrentSellerId(decoded);
     }
   }, []);
+
+  console.log(currentSellerId, 'current seller id');
 
   return (
     <>
@@ -179,7 +224,7 @@ export default function OrderDetails({ params }: any) {
                               label: orderDetails?.orderStatus,
                               value: orderDetails?.orderStatus,
                             }}
-                            // onChange={(e) => updateOrderStatus(e?.value)}
+                            onChange={(e) => updateOrderStatus(e?.value)}
                           />
                         )}
                         {orderDetails?.orderStatus === 'OPEN' && (
@@ -272,6 +317,8 @@ export default function OrderDetails({ params }: any) {
                               <span className="text-dark">
                                 ${orderDetails.orderTotal}
                               </span>
+                              Integrity Tracker Required:{' '}
+                              <span className="text-dark">Yes</span>
                             </p>
                           </div>
                         </div>
@@ -417,7 +464,7 @@ export default function OrderDetails({ params }: any) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            // updateOrderfn();
+            updateOrderfn();
           }}
         >
           <Modal.Header>

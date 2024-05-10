@@ -102,6 +102,7 @@ const EditProfile = () => {
                     images: [],
                     awards: [],
                     certificates: [],
+                    company_certficate:[]
                   }}
                   enableReinitialize
                   //   validationSchema={addVehicleValidation}
@@ -383,6 +384,107 @@ const EditProfile = () => {
                                           (item: any, ind: any) => ind !== i
                                         );
                                       setFieldValue('documents', updatedMedias);
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+
+                            {errors.documents &&
+                              touched.documents &&
+                              errors.documents && (
+                                <p className="text-danger">
+                                  {errors?.documents}
+                                </p>
+                              )}
+                          </div>
+                          <h4 className="table-title1 mt-4">Company Registration Certficate</h4>
+                          <div className="d-flex gap-2 cursor-pointer align-items-center">
+                            <div className="flex-wrap">
+                              <input
+                                id={'company_certficate'}
+                                type="file"
+                                disabled={isLoading}
+                                style={{ display: 'none' }}
+                                accept=".png, .jpeg,.pdf"
+                                onChange={(e) =>
+                                  handleUploadDocx(
+                                    e,
+                                    values.company_certficate,
+                                    setFieldValue,
+                                    'company_certficate'
+                                  )
+                                }
+                              />
+
+                              <label
+                                htmlFor={'company_certficate'}
+                                style={{
+                                  height: 60,
+                                  width: 60,
+                                  borderRadius: '50%',
+                                  boxShadow: '0px 4px 4px 0px #00000012',
+                                  border: '1px solid #00000012',
+                                  cursor: 'pointer',
+                                }}
+                                className="bg-white d-flex justify-content-center align-items-center"
+                              >
+                                <strong>
+                                  <i className="fs-5 pe-1 bi bi-upload" />{' '}
+                                </strong>
+                              </label>
+
+                              <label
+                                htmlFor={'company_certficate'}
+                                style={{ cursor: 'pointer' }}
+                                className="bg-white d-block w-100"
+                              >
+                                <p className="upload-text">Upload</p>
+                              </label>
+                            </div>
+
+                            {/* Display uploaded images */}
+                            {values?.company_certficate?.map((media: any, i: any) => (
+                              <div key={i} className="mb-6">
+                                <div className="position-relative">
+                                  <a href={media?.url} target="_blank">
+                                    {media?.type === 'image' ? (
+                                      <img
+                                        alt="docx"
+                                        src={media?.url}
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'cover',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    ) : (
+                                      <img
+                                        alt="docx"
+                                        src={
+                                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                        }
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'contain',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    )}
+                                  </a>
+                                  <img
+                                    src={trash2.src}
+                                    className="p-1 cursor-pointer trash-icon mb-2"
+                                    onClick={() => {
+                                      const updatedMedias =
+                                        values?.documents?.filter(
+                                          (item: any, ind: any) => ind !== i
+                                        );
+                                      setFieldValue('company_certficate', updatedMedias);
                                     }}
                                   />
                                 </div>

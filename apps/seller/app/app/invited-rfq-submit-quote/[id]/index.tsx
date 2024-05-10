@@ -113,7 +113,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-1">Seasonal Fruits</p>
                             </div>
                           </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">
+                                Integrity Tracker Required
+                              </p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">Yes</p>
+                            </div>
+                          </div>
                         </div>
+
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
                             <div className="col-md-6 col-6">
@@ -161,9 +172,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                       </div>
 
                       <div className="row">
-                        <h5 className="mb-2 mt-4">
-                          Additional Notes by Buyer
-                        </h5>
+                        <h5 className="mb-2 mt-4">Additional Notes by Buyer</h5>
                         <div className="col-md-12">
                           <p className="tit-2-a">
                             Lorem ipsum dolor sit amet, consectetur adipisicing
@@ -252,21 +261,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <label className="tit-2-a">
                                 Product Quote Price ($)
                               </label>
-                              <div className="custom-select-dropdown">
-                                <select
-                                  className="form-control"
-                                  name="country"
-                                  required
-                                >
-                                  <option value="">Select Product</option>
-                                  <option value="">Select 1</option>
-                                </select>
-                                <img
-                                  src={dropdown.src}
-                                  className="dropdown-icon"
-                                  alt="dropdown"
-                                />
-                              </div>
+                              <input
+                                type="text"
+                                id="quote price"
+                                className="form-control custom-input"
+                                name="quote price"
+                              />
                             </div>
                           </div>
                           <div className="row mb-2">
@@ -492,7 +492,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     </div>
                                     {/* This one is for bigger screens... */}
                                     <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                      <img src={library_books.src} alt="lib icon" />
+                                      <img
+                                        src={library_books.src}
+                                        alt="lib icon"
+                                      />
                                       <img src={trash.src} alt="del icon" />
                                     </div>
                                   </div>
