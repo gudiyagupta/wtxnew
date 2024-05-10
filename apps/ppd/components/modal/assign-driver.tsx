@@ -9,7 +9,7 @@ const AssignDriver = (props: any) => {
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080' }}
+        style={{ background: ' #00000080', zIndex:99999 }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
@@ -28,6 +28,24 @@ const AssignDriver = (props: any) => {
                 onClick={props.onClose}
               />
             </div>
+            <div>
+              <h5 className="modal-header" id="exampleModalLongTitle">
+                Select Vehicle Type
+              </h5>
+
+              <div className="p-8 pb-1">
+                <label>Select Vehicle Type</label>
+                <select
+                  className="form-select cm-custom-select rounded mb-3"
+                  aria-label="example"
+                >
+                  <option selected>Select</option>
+                  <option value="1">Driver 1</option>
+                  <option value="2">Driver 2</option>
+                </select>
+              </div>
+            </div>
+
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle">
                 Drivers
@@ -70,14 +88,14 @@ const AssignDriver = (props: any) => {
                     <div className="form-check freight-check d-flex align-items-center mb-3">
                       <input
                         className="form-check-input"
-                        style={{ borderRadius: "50%"}}
+                        style={{ borderRadius: '50%' }}
                         type="checkbox"
                         // onChange={() =>
                         //   setFieldValue('truck_freight', !values.truck_freight)
                         // }
                         value=""
                         id="flexCheckChecked"
-                        checked={true}
+                        // checked={true}
                       />
                     </div>
                   </div>

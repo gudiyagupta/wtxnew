@@ -1,0 +1,135 @@
+{
+  "data": [
+    {
+      "po_id": "1494209876",
+      "id_Type": "Logistics",
+      "amount": "$ 660",
+      "currency": "usd",
+      "type": "Debit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-11-14"
+    },
+
+    {
+      "po_id": "7978995467",
+      "id_Type": "Seller",
+      "amount": "$ 2215",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2024-02-27"
+    },
+
+    {
+      "po_id": "7498708177",
+      "id_Type": "Logistics",
+      "amount": "$ 740",
+      "currency": "usd",
+      "type": "Debit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-11-21"
+    },
+
+    {
+      "po_id": "3492360793",
+      "id_Type": "Seller",
+      "amount": "$ 277500",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2024-03-21"
+    },
+
+    {
+      "po_id": "5391099727",
+      "id_Type": "Seller",
+      "amount": "$ 576",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-11-14"
+    },
+
+    {
+      "po_id": "4862253747",
+      "id_Type": "Seller",
+      "amount": "$ 5804",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-11-14"
+    },
+
+    {
+      "po_id": "1786514105",
+      "id_Type": "Seller",
+      "amount": "$ 2999",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-11-22"
+    },
+
+    {
+      "po_id": "3801785688",
+      "id_Type": "Seller",
+      "amount": "$ 250",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-12-19"
+    },
+
+    {
+      "po_id": "4392194691",
+      "id_Type": "Seller",
+      "amount": "$ 12000",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-11-19"
+    },
+
+    {
+      "po_id": "8830987648",
+      "id_Type": "Seller",
+      "amount": "$ 35000",
+      "currency": "usd",
+      "type": "Credit",
+      "payment_status": "Initiated",
+      "createdOn": "2023-11-20"
+    }
+  ],
+  "tableColumn": [
+    {
+      "name": "PO ID",
+      "key": "po_id",
+      "status": true
+    },
+    {
+      "name": "Amount",
+      "key": "amount",
+      "status": true
+    },
+    {
+      "name": "Currency",
+      "key": "currency",
+      "status": true
+    },
+    {
+      "name": "Type",
+      "key": "type",
+      "status": true
+    },
+    {
+      "name": "Payment Status",
+      "key": "payment_status",
+      "status": true
+    },
+    {
+      "name": "Created On",
+      "key": "createdOn",
+      "status": true
+    }
+]
+}

@@ -83,7 +83,7 @@ const AddNewDriverControl = (props: any) => {
       </div>
       <Formik
         initialValues={{
-          full_name: '',
+          first_name: '',
           last_name: '',
           email: '',
           mobile_number: '',
@@ -95,6 +95,10 @@ const AddNewDriverControl = (props: any) => {
           license_number: '',
           license: license,
           profile_photo: profilePhoto,
+          password: '',
+          address1: '',
+          address2: '',
+          vehicleType: '',
         }}
         enableReinitialize
         validationSchema={addDriverValidation}
@@ -119,25 +123,25 @@ const AddNewDriverControl = (props: any) => {
             <form onSubmit={handleSubmit}>
               <div className="container mt-5">
                 <div className="row">
-                  <div className="col-lg-4">
+                  <div className="col-lg-5">
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Full Name</span>
+                        <span className="form-label-custom">First Name</span>
                         <span className="form-label-required">*</span>
                       </label>
                       <input
                         type="text"
-                        id="full_name"
+                        id="first_name"
                         className="form-control custom-input"
-                        name="full_name"
+                        name="first_name"
                         onChange={handleChange}
-                        value={values.full_name}
+                        value={values.first_name}
                         required
                       />
-                      {errors.full_name &&
-                        touched.full_name &&
-                        errors.full_name && (
-                          <p className="text-danger">{errors?.full_name}</p>
+                      {errors.first_name &&
+                        touched.first_name &&
+                        errors.first_name && (
+                          <p className="text-danger">{errors?.first_name}</p>
                         )}
                     </div>
                     <div className="mb-3">
@@ -160,24 +164,7 @@ const AddNewDriverControl = (props: any) => {
                           <p className="text-danger">{errors?.last_name}</p>
                         )}
                     </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Email</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        className="form-control custom-input"
-                        name="email"
-                        onChange={handleChange}
-                        value={values.email}
-                        required
-                      />
-                      {errors.email && touched.email && errors.email && (
-                        <p className="text-danger">{errors?.email}</p>
-                      )}
-                    </div>
+
                     <div className="mb-4 col-lg-12 d-flex custom-pinput">
                       <div className="w-100">
                         <label className="form-label-custom" htmlFor="email">
@@ -188,6 +175,7 @@ const AddNewDriverControl = (props: any) => {
                         </label>
                         <PhoneInput
                           name="mobile_number"
+                          className="rounded"
                           defaultCountry="US"
                           placeholder="Eg. 9999065439"
                           value={values.mobile_number}
@@ -287,6 +275,51 @@ const AddNewDriverControl = (props: any) => {
                         <p className="text-danger">{errors?.city}</p>
                       )}
                     </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">
+                          Address Line 1
+                        </span>
+                      </label>
+                      <input
+                        type="text"
+                        id="address1"
+                        className="form-control custom-input"
+                        name="address1"
+                        onChange={handleChange}
+                        value={values.address1}
+                        required
+                      />
+                      {errors.address1 &&
+                        touched.address1 &&
+                        errors.address1 && (
+                          <p className="text-danger">{errors?.address1}</p>
+                        )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">
+                          Address Line 2
+                        </span>
+                      </label>
+                      <input
+                        type="text"
+                        id="address2"
+                        className="form-control custom-input"
+                        name="address2"
+                        onChange={handleChange}
+                        value={values.address2}
+                        required
+                      />
+                      {errors.address2 &&
+                        touched.address2 &&
+                        errors.address2 && (
+                          <p className="text-danger">{errors?.address2}</p>
+                        )}
+                    </div>
+
                     <div className="mb-3 add-vehicle">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">Date of birth</span>
@@ -345,7 +378,9 @@ const AddNewDriverControl = (props: any) => {
                     </div>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">License No</span>
+                        <span className="form-label-custom">
+                          License Number
+                        </span>
                         <span className="form-label-required">*</span>
                       </label>
                       <input
@@ -518,9 +553,90 @@ const AddNewDriverControl = (props: any) => {
                         <p className="text-danger">{errors?.profile_photo}</p>
                       )} */}
                   </div>
+                  <div className="col-lg-5">
+                    <div className="mb-10">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Vehicle Type</span>
+                        <span className="form-label-required">*</span>
+                      </label>
+                      <div className="custom-select-dropdown">
+                        <select
+                          className="form-control"
+                          name="vehicleType"
+                          onChange={handleChange}
+                          value={values.vehicleType}
+                        >
+                          <option value="">Select</option>
+                          <option value="Vehicle1">Vehicle 1</option>
+                          <option value="Vehicle2">Vehicle 2</option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+                      {errors.vehicleType &&
+                        touched.vehicleType &&
+                        errors.vehicleType && (
+                          <p className="text-danger">{errors?.vehicleType}</p>
+                        )}
+                    </div>
+                    <div className="mb-3">
+                      <h5>Credentials</h5>
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">Email</span>
+                        <span className="form-label-required">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        id="email"
+                        className="form-control custom-input"
+                        name="email"
+                        onChange={handleChange}
+                        value={values.email}
+                        required
+                      />
+                      {errors.email && touched.email && errors.email && (
+                        <p className="text-danger">{errors?.email}</p>
+                      )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">Password</span>
+                        <span className="form-label-required">*</span>
+                      </label>
+                      <input
+                        type="password"
+                        id="password"
+                        className="form-control custom-input"
+                        name="password"
+                        onChange={handleChange}
+                        value={values.password}
+                        required
+                      />
+
+                      {errors.password &&
+                        touched.password &&
+                        errors.password && (
+                          <p className="text-danger">{errors?.password}</p>
+                        )}
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="add-vehicle-update-btn mt-3"
+                    >
+                      Update Password
+                    </button>
+                  </div>
                 </div>
                 <button type="submit" className="btn-absol btn-save">
-                  Save
+                  Send Invite
                 </button>
               </div>
             </form>

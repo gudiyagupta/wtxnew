@@ -11,6 +11,7 @@ const QRCodeModal = (props: any) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          zIndex: 99999
         }}
         id="exampleModalCenter"
         role="dialog"

@@ -114,7 +114,6 @@ const ViewRaisedDetails = (props: any) => {
                 </div>
               </div>
             </div>
-            <div className="col-lg-1" />
             <div className="col-lg-4">
               <div className="w-100">
                 <div className="d-flex align-items-center info-item1">
@@ -159,7 +158,18 @@ const ViewRaisedDetails = (props: any) => {
                 </div>
               </div>
             </div>
-            <div className="col-lg-3" />
+            <div className="col-lg-4">
+              <div className="d-flex align-items-center info-item1">
+                <div className="row w-100 mt-1">
+                  <div className="col-4">
+                    <p className="tit-8">Integrity Tracker required?</p>
+                  </div>
+                  <div className="col-8">
+                    <p className="tit-7">Yes</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

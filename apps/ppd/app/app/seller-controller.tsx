@@ -6,11 +6,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import messageIcon from '../../../ppd/assets/messageIcon.png'
 import Message from './message';
+import { useRouter } from 'next/navigation';
 
 const SellerController = () => {
     const [seller, setSeller] = useState<any>({})
     const [sellers, setSellers] = useState<any>({})
     const [user,setUser] = useState<any>({})
+    const router = useRouter();
 
 
     // useEffect(() => {
@@ -70,6 +72,13 @@ const SellerController = () => {
         } catch (error) {
             console.log(error)
         }
+    }
+
+    const handleNavigate = () => {
+        router.push('/app/notifications');
+    }
+    const handleProfile = () => {
+        router.push('/app/profile');
     }
 
     return (
@@ -133,7 +142,7 @@ const SellerController = () => {
                                 </div>
                             </div>
                             <div>
-                                <p className='see-all'>See all</p>
+                                <p className='see-all' onClick={handleNavigate}>See all</p>
                             </div>
                         </div>
                     </div>
@@ -194,9 +203,10 @@ const SellerController = () => {
                                         </Link>
                                     </li> */}
                                     <li >
-                                        <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
-                                            Logout
-                                        </button>
+                                        <button className='dropdown-item' onClick={handleProfile}>My Profile</button>
+                                        {/* <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
+                                            Logoutssss
+                                        </button> */}
                                     </li>
                                 </ul>
                             </div>

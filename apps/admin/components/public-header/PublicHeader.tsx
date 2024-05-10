@@ -54,38 +54,27 @@ const PublicHeader = () => {
                                 aria-expanded="false"
                             >
                                 {user?.photo ? (
+                                    <Link href="/app/profile">
                                     <img
                                         src={user?.photo}
                                         width={200}
                                         alt=""
                                         className="avatar avatar-md rounded-circle"
                                     />
+                                    </Link>
                                 ) : (
+                                    <Link href="/app/profile">
                                     <img
                                         src="https://wtx-cdn.s3.amazonaws.com/img/profile.png"
                                         width={200}
                                         alt=""
                                         className="avatar avatar-md rounded-circle"
+                                        
                                     />
+                                    </Link>
                                 )}
                             </a>
-                            <div className="dropdown-menu dropdown-menu-end p-0">
-                                <div className="border-top px-1 py-1">
-                                    <ul className="list-unstyled py-3">
-                                        {/* <li>
-                                            <a className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
-                                                Profile
-                                            </a>
-                                        </li> */}
-                                        <li >
-                                            <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
-                                                Logout
-                                            </button>
-                                        </li>
-                                        {/* <LogoutPage /> */}
-                                    </ul>
-                                </div>
-                            </div>
+                           
                         </li>
                     </> : <>
                         {["/", "/login"].includes(path) ? <Link href='/register' className='ms-auto btn btn-dark'>Signup</Link> :

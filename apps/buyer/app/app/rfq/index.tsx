@@ -38,7 +38,7 @@ const RFQ = () => {
       status: false,
     },
     {
-      name: 'Cancelled/Rejected',
+      name: 'Cancelled',
       status: false,
     },
   ]);
@@ -116,7 +116,7 @@ const RFQ = () => {
           </>
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
-          <div className='mt-n9'>
+          <div className="mt-n9">
             {!viewPPDDetails && (
               <div className={`mb-5`}>
                 <button
@@ -127,7 +127,7 @@ const RFQ = () => {
                     selectedAcceptedTab === '0' ? 'btn-filled' : 'btn-grey'
                   }`}
                 >
-                  Action Needed
+                  Seller
                 </button>
                 <button
                   onClick={() => {
