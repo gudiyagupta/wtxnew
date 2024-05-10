@@ -86,7 +86,7 @@ const AddNewDriverControl = (props: any) => {
           first_name: '',
           last_name: '',
           email: '',
-          mobile_number: '',
+          mobile_number: undefined,
           country: '',
           state: '',
           city: '',

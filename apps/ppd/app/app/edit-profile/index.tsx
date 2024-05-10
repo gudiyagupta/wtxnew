@@ -35,7 +35,7 @@ const EditProfileControl = () => {
     country: '',
     name: '',
     email: '',
-    mobileNumber: '',
+    mobileNumber: undefined,
     password: '',
   });
   const [showVerification, setShowVerification] = useState(false);

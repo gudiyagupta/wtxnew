@@ -9,7 +9,7 @@ import OtpInput from 'react-otp-input';
 import { useRouter } from 'next/navigation';
 
 const NewPhoneNumber = (props: any) => {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(undefined);
   const [sendOtp] = useMutation(SEND_OTP);
   const [otp, setOtp] = useState('');
   const [error, setError] = useState(false);
