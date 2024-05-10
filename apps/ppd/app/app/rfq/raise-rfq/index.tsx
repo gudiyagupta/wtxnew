@@ -231,7 +231,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="col-md-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder="Dragon Fruits Fresh"
@@ -248,7 +248,7 @@ const ViewRaiseRFQ = (props: any) => {
 
         <div className="col-md-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder="75"
@@ -263,7 +263,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder="2 Street"
@@ -271,7 +271,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="col-md-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder="Nevada Store"
@@ -282,7 +282,7 @@ const ViewRaiseRFQ = (props: any) => {
         <div className="col-md-3"></div>
         <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='USA'
@@ -290,7 +290,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="col-md-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='New York'
@@ -301,7 +301,7 @@ const ViewRaiseRFQ = (props: any) => {
         <div className="col-md-3"></div>
         <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='New York'
@@ -309,7 +309,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="col-md-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='22002'
@@ -324,7 +324,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='5 St, Aiswarya'
@@ -332,7 +332,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="col-md-4 ">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='Kattankulathur'
@@ -343,7 +343,7 @@ const ViewRaiseRFQ = (props: any) => {
         <div className="col-md-3"></div>
         <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='Chennai'
@@ -351,7 +351,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="col-md-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='Tamil Nadu'
@@ -362,7 +362,7 @@ const ViewRaiseRFQ = (props: any) => {
         <div className="col-md-3"></div>
         <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='India'
@@ -370,7 +370,7 @@ const ViewRaiseRFQ = (props: any) => {
         </div>
         <div className="col-md-4">
           <input
-            type="password"
+            type="text"
             id="inputProductName"
             className="form-control"
             placeholder='467334'
