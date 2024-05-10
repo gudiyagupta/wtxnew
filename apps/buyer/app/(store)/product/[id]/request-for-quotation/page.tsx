@@ -24,6 +24,7 @@ const RequestForQuotation = (props: any) => {
     details: '',
     date: '',
     specification: '',
+    integrity_tracker: 'No'
   };
 
   const { data } = useQuery(GET_PRODUCTS, {
@@ -159,6 +160,52 @@ const RequestForQuotation = (props: any) => {
                     onChange={handleChange}
                   />
                   {/* <span className="text-danger">{errors && errors?.details}</span> */}
+                </div>
+                <label className="form-label-custom mt-1" htmlFor="name">
+                  <span className="form-big-label">
+                    Integrity Tracker required?
+                  </span>
+                  {/* <span className="form-label-required">*</span> */}
+                </label>
+                <div className="mb-3">
+                  <div className="form-check form-check-inline mt-2">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="integrity_tracker"
+                      value="Yes"
+                      checked={values.integrity_tracker === 'Yes'} // Check if the value matches 'Yes'
+                      id="inlineRadio1"
+                      onChange={(e) => {
+                        setFieldValue('integrity_tracker', 'Yes'); // Set value to 'Yes' when selected
+                      }}
+                    />
+                    <label
+                      className="form-check-label-1"
+                      htmlFor="inlineRadio1"
+                    >
+                      Yes
+                    </label>
+                  </div>
+                  <div className="form-check form-check-inline mt-2">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="integrity_tracker"
+                      value="No"
+                      id="inlineRadio2"
+                      checked={values.integrity_tracker === 'No'} // Check if the value matches 'No'
+                      onChange={(e) => {
+                        setFieldValue('integrity_tracker', 'No'); // Set value to 'No' when selected
+                      }}
+                    />
+                    <label
+                      className="form-check-label-1"
+                      htmlFor="inlineRadio1"
+                    >
+                      No
+                    </label>
+                  </div>
                 </div>
                 <div className="container w-100 p-0 m-0">
                   <div className="row w-100 p-0 m-0">

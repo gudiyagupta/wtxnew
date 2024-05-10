@@ -40,7 +40,7 @@ const ViewRaisedDetails = (props: any) => {
             style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
             aria-hidden="true"
           ></i>
-          <h5 className="back-button m-0">New Details</h5>
+          <h5 className="back-button m-0">Raise RFQ Again</h5>
         </div>
       </div>
       <Formik
@@ -199,15 +199,6 @@ const ViewRaisedDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setOpen(true)
-                  }}
-                  className="btn-absol btn-save"
-                >
-                  Cancel RFQ
-                </button>
                 <div className="mt-5">
                   <button className="btn-filled" type="submit">
                     Raise Request for Quotation to Seller

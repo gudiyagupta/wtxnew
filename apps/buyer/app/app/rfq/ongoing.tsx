@@ -128,7 +128,7 @@ const OngoingRFQ = (props: any) => {
       successText: 'Quote updated!',
       image:
         'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      title: 'RFQ ID:',
+      title: 'Quote ID: ',
       title_value: '#xxxxxx',
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: '1000Units',
@@ -181,7 +181,7 @@ const OngoingRFQ = (props: any) => {
     {
       image:
         'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      title: 'RFQ ID:',
+      title: 'Quote ID: ',
       title_value: '#xxxxxx',
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: '1000Units',

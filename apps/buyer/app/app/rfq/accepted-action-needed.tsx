@@ -70,6 +70,10 @@ const AcceptedActionNeeded = () => {
           name: 'Seller PO Recieved',
           type: 'basic',
         },
+        {
+          name: 'Action Needed',
+          type: 'basic',
+        },
       ],
     },
     {
@@ -134,6 +138,10 @@ const AcceptedActionNeeded = () => {
         },
         {
           name: 'Seller PO Recieved',
+          type: 'basic',
+        },
+        {
+          name: 'Action Needed',
           type: 'basic',
         },
       ],
