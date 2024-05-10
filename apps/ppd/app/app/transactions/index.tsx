@@ -35,8 +35,8 @@ const RFQ = () => {
             <table className="table table-centered text-nowrap table-borderless mb-0 ">
               <thead className="transaction-table-head">
                 <tr>
-                  {transactionData?.tableColumn?.map((column: any) => (
-                    <th key={column?.name}>
+                  {transactionData?.tableColumn?.map((column: any, index: number) => (
+                    <th key={index}>
                       <span>{column?.name}</span>
                     </th>
                   ))}
@@ -46,8 +46,8 @@ const RFQ = () => {
                 {filteredResults.map((transaction: any, index: number) => (
                   <>
                     <tr key={index}>
-                      <td>
-                        <div className="d-flex">
+                      <td key={index}>
+                        <div className="d-flex" key={index}>
                           {transaction?.po_id}
                           {transaction?.id_Type === 'Seller' ? (
                             <p className="ps-3 transaction-type">
