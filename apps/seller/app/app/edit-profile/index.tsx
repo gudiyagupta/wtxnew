@@ -107,7 +107,7 @@ const EditProfile = () => {
                   //   validationSchema={addVehicleValidation}
                   onSubmit={(values) => {
                     console.log('values', values);
-                    toast.success('Vehicle Added successfully!');
+                    // toast.success('Vehicle Added successfully!');
                   }}
                 >
                   {({

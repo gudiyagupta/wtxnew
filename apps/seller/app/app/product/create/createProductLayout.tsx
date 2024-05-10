@@ -27,13 +27,16 @@ import {
 interface Category {
   name: string;
   // Add other properties if necessary
+  id:string;
 }
 interface subCategory {
   name: string;
   // Add other properties if necessary
+  id:string;
 }
 interface farm {
   farmName: string;
+  id:string;
   // Add other properties if necessary
 }
 const CreateProductLayout = () => {
@@ -306,8 +309,6 @@ const CreateProductLayout = () => {
     }
   };
 
-  console.log(attributes, "attributes values recieved")
-
   const onSubmit = async (e: any) => {
     const manufacturedDate = attributes.find(
       (attr) => attr.label === 'manufacturerDate'
@@ -345,7 +346,6 @@ const CreateProductLayout = () => {
       attributes.forEach((attribute) => {
         const { label, value } = attribute;
         if (value !== undefined && value !== '') {
-          console.log(value, "valueee")
           newData[label] = value;
         }
       });
@@ -365,7 +365,7 @@ const CreateProductLayout = () => {
           discountedPrice: formData?.discountedPrice,
           minimumQuantity: formData?.minimumQuantity,
           stock: formData?.availableQuantity,
-          unitType: formData?.unitType,
+          unitType: formData?.unit,
         },
         keySpecification: {
           ...newData,
@@ -470,9 +470,6 @@ const CreateProductLayout = () => {
   const getProductData = () => {
     try {
       const res = getProductDetails?.getProductDetailsById?.data;
-      console.log(getProductDetails, "getProductDetailsgetProductDetails")
-      console.log(farmData, "farm data available")
-      console.log(farmDataList, "farm data list available")
       setFormData({
         category: res?.productCategoryName,
         subCategory: res?.productSubCategoryId,
@@ -505,11 +502,9 @@ const CreateProductLayout = () => {
         setSelectedSubCategory(filteredSubCategoryList[0]?.name);
       }
       if (farmDataList) {
-        console.log(farmDataList, "farm data list in condition")
         const filteredFarmName = farmDetail?.filter((item) => {
           return item.farmName === res?.farmName;
         });
-        console.log(filteredFarmName, "filtered farm name")
         setSelectedFarmName(filteredFarmName[0]?.farmName);
       }
       if (unitData) {
@@ -529,7 +524,7 @@ const CreateProductLayout = () => {
         return attribute;
       });
       setAttributes(updatedAttributes);
-      setKeywords(res.keywords)
+      setKeywords(res.keywords);
     } catch (error) {
       console.log(error);
     } finally {
@@ -688,7 +683,7 @@ const CreateProductLayout = () => {
                                 <option value=""></option>
                                 {categoryList?.map((item, index) => (
                                   <option
-                                    value={item.name}
+                                    value={item.id}
                                     key={index}
                                     selected={item.name === selectedCategory}
                                   >
@@ -726,10 +721,10 @@ const CreateProductLayout = () => {
                                 ) : (
                                   <option value=""></option>
                                 )}
-
+                               
                                 {subCategoryList?.map((item, index) => (
                                   <option
-                                    value={item.name}
+                                    value={item.id}
                                     key={index}
                                     // selected={item.name === selectedSubCategory}
                                   >
@@ -765,7 +760,7 @@ const CreateProductLayout = () => {
                                 <option value="">Select your farm</option>
                                 {farmDetail?.map((item, index) => (
                                   <option
-                                    value={item.farmName}
+                                    value={item.id}
                                     key={index}
                                     selected={
                                       item.farmName === selectedFarmName
@@ -1265,7 +1260,9 @@ const CreateProductLayout = () => {
                                         }
                                       }}
                                     >
-                                      <option value="">Select Storage Type</option>
+                                      <option value="">
+                                        Select Storage Type
+                                      </option>
                                       <option value="cold-storage">
                                         Cold Storage
                                       </option>

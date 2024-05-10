@@ -984,7 +984,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .file_choose.form-control:focus {
   border: 1px solid black  !important;
   box-shadow: none !important;
-  border-color: none !important;
+  border-color: black  !important;
   box-shadow: none !important;
 }
 .tabs_item{

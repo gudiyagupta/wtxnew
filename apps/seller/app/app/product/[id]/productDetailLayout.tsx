@@ -118,13 +118,9 @@ const ProductDetailLayout = () => {
     try {
       setIsLoading(true);
       const productDetail = productDetailData;
-      console.log(productDetail, 'productDetail');
       const res = productDetail?.getProductDetailsById?.data;
       const review_res = productReviewsData;
       const seller_res = getSellerData;
-      console.log(review_res, 'review resposne of the product');
-      console.log(seller_res, 'seller resposne of the product');
-      console.log(res, 'response of product detail');
       setProduct(res);
       setAttributes(res?.attributes || {});
       // // setAttributes(res?.data?.getProduct?.attributes);
@@ -138,8 +134,6 @@ const ProductDetailLayout = () => {
       console.log('error', error);
     }
   };
-
-  console.log(sellerAddress, 'seller address');
 
   const reviewData = [
     {
@@ -224,7 +218,7 @@ const ProductDetailLayout = () => {
                     </span>
                   </p>
                   <h4 className="mt-3">Price:</h4>
-                  <p> $ {product?.listPrice}</p>
+                  <p> $ {product?.unitPrice}</p>
                 </div>
               </div>
             </div>
@@ -332,7 +326,7 @@ const ProductDetailLayout = () => {
                     <h5 className="mt-5">Reviews</h5>
                     <div
                       className="review_container"
-                      style={{ maxHeight: '495px', overflowY: 'auto' }}
+                      style={{ maxHeight: '592px', overflowY: 'auto' }}
                     >
                       {reviewData.map((item, index) => (
                         <div className="row" key={index}>
@@ -365,11 +359,11 @@ const ProductDetailLayout = () => {
             </div>
           ) : (
             <div>
-              <div className="row">
+              {/* <div className="row">
                 <div className="col-12 ms-6 mt-4">
                   <h5>{product?.farmId}</h5>
                 </div>
-              </div>
+              </div> */}
               <div className="ms-1 mt-5 px-4">
                 <h5>{seller?.name}</h5>
                 <div className="d-flex mt-5">

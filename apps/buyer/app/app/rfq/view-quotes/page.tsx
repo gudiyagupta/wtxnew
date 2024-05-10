@@ -144,7 +144,7 @@ const ViewQuotes = (props: any) => {
             <form onSubmit={handleSubmit} className="p-2">
               <div className="mb-3 mt-3">
                 <label htmlFor="textarea-input" className="form-big-label">
-                  Additional Notes by Seller
+                  Additional Notes by Buyer
                 </label>
                 <p className="tit-7 m-0 mt-1">
                   lorem ipsum dolor sit amet, consectetur adipisicing elit, sed

@@ -126,7 +126,6 @@ function OrderList(props: OrdersProps) {
     setSortingParam(params);
   };
 
-
   const { data } = useQuery(GET_ORDER_LIST, {
     variables: productInput,
   });
@@ -249,7 +248,6 @@ function OrderList(props: OrdersProps) {
     pageNumbers.push(i);
   }
 
-
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
@@ -302,64 +300,70 @@ function OrderList(props: OrdersProps) {
                   </thead>
                   <></>
                   <tbody>
-                    {orders && orders?.length !== 0
-                      ? orders!.map((order: Orders) => (
-                          <tr
-                            key={order.code}
-                            onClick={() =>
-                              router.push(`/app/order/${order?.id}`)
-                            }
-                            style={{ cursor: 'pointer' }}
-                          >
-                            <td>
-                              <Link
-                                href={`/app/order/${order?.id}`}
-                                className="text-reset"
-                              >
-                                {order.orderNumber}
-                              </Link>
-                            </td>
-                            <td>{order.buyerName}</td>
-                            <td>{order.productname}</td>
-                            <td>
-                              <span
-                                className={`${
-                                  orderStatusData?.data?.find(
-                                    (data: any) =>
-                                      data?.orderStatus === order.orderStatus &&
-                                      data?.order_css
-                                  )?.order_css
-                                }`}
-                              >
-                                {/* {
+                    {orders && orders?.length !== 0 ? (
+                      orders!.map((order: Orders) => (
+                        <tr
+                          key={order.code}
+                          onClick={() => router.push(`/app/order/${order?.id}`)}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <td>
+                            <Link
+                              href={`/app/order/${order?.id}`}
+                              className="text-reset"
+                            >
+                              {order.orderNumber}
+                            </Link>
+                          </td>
+                          <td>{order.buyerName}</td>
+                          <td>{order.productname}</td>
+                          <td>
+                            <span
+                              className={`${
+                                orderStatusData?.data?.find(
+                                  (data: any) =>
+                                    data?.orderStatus === order.orderStatus &&
+                                    data?.order_css
+                                )?.order_css
+                              }`}
+                            >
+                              {/* {
                                   orderStatusData?.data?.find(
                                     (data: any) =>
                                       data?.orderStatus === order.orderStatus &&
                                       data?.order_css
                                   )?.search_value
                                 } */}
-                                {order?.status ? order?.status : 'N/A'}
-                              </span>
-                            </td>
-                            <td>
-                              $
-                              {typeof order.amount === 'string'
-                                ? order.amount
-                                : order.amount
-                              }
-                            </td>
-                            <td>{order.createdAt}</td>
-                            <td>
-                              <Link
-                                href={`order/${order?.id}`}
-                                className="btn bg-light text-dark"
-                              >
-                                <i className="bi bi-eye"></i>
-                              </Link>
-                            </td>
-                          </tr>
-                        ))
-                      : 'No order found'}
+                              {order?.status ? order?.status : 'N/A'}
+                            </span>
+                          </td>
+                          <td>
+                            $
+                            {typeof order.amount === 'string'
+                              ? order.amount
+                              : order.amount}
+                          </td>
+                          <td>{order.createdAt}</td>
+                          <td>
+                            <Link
+                              href={`order/${order?.id}`}
+                              className="btn bg-light text-dark"
+                            >
+                              <i className="bi bi-eye"></i>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr className="text-center py-3">
+                        <td colSpan={10}>
+                          <h3 className="m-0 text-muted py-4">
+                            <i className="fa fa-warning me-2" />
+                            No Order Found
+                          </h3>
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -457,7 +461,9 @@ function OrderList(props: OrdersProps) {
                     >
                       <button
                         className="page-link"
-                        onClick={() =>  !orders ||  orders.length  > 0 ?  setPage(page + 1) : ""}
+                        onClick={() =>
+                          !orders || orders.length > 0 ? setPage(page + 1) : ''
+                        }
                         // onClick={() => handlePageChange(page + 1)}
                       >
                         Next

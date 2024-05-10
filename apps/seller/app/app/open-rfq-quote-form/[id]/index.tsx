@@ -118,7 +118,7 @@ const RfqOpenSendQuote = (props: any) => {
 
                       <div className="row">
                         <h5 className="mb-2 mt-4">
-                          Additional Notes by Seller
+                          Additional Notes by Buyer
                         </h5>
                         <div className="col-md-12">
                           <p className="tit-2-a">
