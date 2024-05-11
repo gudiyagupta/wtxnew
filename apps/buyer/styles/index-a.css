@@ -211,6 +211,9 @@
   .font-size-20{
     font-size: 20px !important
   }
+  .font-size-22{
+    font-size: 22px !important
+  }
   .font-size-24{
     font-size: 24px !important
   }
@@ -820,6 +823,10 @@
     cursor: unset !important;
   }
 
+  .bg-grey{
+    background-color: #e0e0e036;
+  }
+
   .verified-icon{
     width: 80px;
     height: 22px;
@@ -1358,6 +1365,10 @@
   border-bottom: 1px solid #E0E0E0;
 }
 
+.text-grey{
+  color: #5c6c75 !important;
+}
+
 .add-raise-details textarea{
   display: none;
 }
@@ -1410,7 +1421,20 @@
   text-decoration: none !important;
 }
 
-  
+.rounded-50{
+  border-radius: 50%;
+}
+
+.location-icon{
+  height: 18px;
+  width: 18px;
+  margin-right: 5px;
+}
+
+.top-10{
+  top: 10px !important;
+}
+
 
 @media (max-width: 1200px) {
     .card-3{
@@ -1433,6 +1457,11 @@
 }
 
 @media (max-width: 600px) {
+  .btn-mob-absol{
+    position: static;
+    margin-top: 15px;
+  }
+    
   .product-link{
     right: 0px;
     top: 0px;
