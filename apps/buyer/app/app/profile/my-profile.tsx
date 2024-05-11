@@ -6,8 +6,10 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { toast } from 'react-hot-toast';
 import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from '@wtx/shared/ui';
-import PhoneInput from 'react-phone-number-input';
+import { useRouter } from 'next/navigation';
 
+import OtpPage from '../../../components/modal/otp-modal';
+import UpdateEmailModal from '../../../components/modal/update-email-modal';
 export interface ProfileProps {}
 
 interface getBuyerByUserProps {
@@ -42,10 +44,14 @@ interface updateBuyerProps {
 
 const BuyerProfile = () => {
   // const reduxState = useSelector((state: any) => state.slice)
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [spinner, setSpinner] = useState(false);
   const [disabled, setDisabled] = useState(true);
   const [buyerData, setBuyerData] = useState<any>();
   const [phone, setphone] = useState<any>();
+  const [showVerification, setShowVerification] = useState(false);
+  const [email, setEmail] = useState('');
   const [formData, setFormData] = useState<any>({
     name: '',
     email: '',
@@ -53,6 +59,19 @@ const BuyerProfile = () => {
     image: '',
     age: '',
   });
+
+  const backToSignup = () => {
+    setShowVerification(false);
+    setOpen(true);
+  };
+
+  const successHandler = () => {
+    // setShowVerification(false);
+    // setInitialValues({ ...initialValues, isMobileVerified: true });
+    setShowVerification(false);
+    setOpen(false);
+    toast.success("Email Updated successfully!")
+  };
 
   // useEffect(() => {
   //   Auth.currentUserInfo().then((user: any) => {
@@ -232,17 +251,7 @@ const BuyerProfile = () => {
                     </span>
                   </div> */}
                 </div>
-                <button
-                  type="submit"
-                  // onClick={() => setOpen(true)}
-                  className="btn-absol  btn-mob-absol btn-save top-10"
-                >
-                  Edit Profile
-                </button>
-              </div>
-
-              <div className="mb-4 d-flex position-relative profile-card card pb-5">
-                <div className="container max-width-none">
+                <div className="container max-width-none mt-5">
                   <div className="row">
                     <div className="col-lg-5">
                       <div className="w-100">
@@ -254,8 +263,15 @@ const BuyerProfile = () => {
                             <div className="col-4">
                               <p className="tit-8">Email</p>
                             </div>
-                            <div className="col-8">
+                            <div className="col-8 d-flex align-items-center">
                               <p className="tit-7">farmer@gmail.com</p>
+                              <button
+                                type="submit"
+                                onClick={() => setOpen(true)}
+                                className="btn-contained h-30"
+                              >
+                                Change Email
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -273,16 +289,7 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  // onClick={() => setOpen(true)}
-                  className="btn-absol  btn-mob-absol btn-save top-10"
-                >
-                  Edit Contact Info
-                </button>
-              </div>
-              <div className="mb-4 d-flex position-relative profile-card card pb-5">
-                <h2 className="table-title1 mt-n-15 p-0 ms-0">
+                <h2 className="table-title1 mt-n-15 p-0 ms-0 mt-5">
                   Company Information
                 </h2>
                 <div className="container max-width-none">
@@ -309,10 +316,6 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="col-lg-5">
-                      <div className="w-100">
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
@@ -323,19 +326,37 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="container max-width-none">
+                  <div className="row">
+                    <div className="col-lg-12">
+                      <div className="w-100">
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
-                            <div className="col-4">
+                            <div className="col-2">
                               <p className="tit-8">Business Description</p>
                             </div>
-                            <div className="col-8">
-                              <p className="tit-7">
+                            <div className="col-10">
+                              <p
+                                className="tit-7 text-justify"
+                                style={{ marginLeft: '-8px' }}
+                              >
                                 {' '}
                                 Lorem ipsum dolor sit amet, consectetur
                                 adipisicing elit, sed do eiusmod tempor
                                 incididunt ut labore et dolore magna aliqua. Ut
                                 enim ad minim veniam, quis nostrud exercitation
-
+                                Lorem ipsum dolor sit amet, consectetur
+                                adipisicing elit, sed do eiusmod tempor
+                                incididunt ut labore et dolore magna aliqua. Ut
+                                enim ad minim veniam, quis nostrud exercitation
+                                Lorem ipsum dolor sit amet, consectetur
+                                adipisicing elit, sed do eiusmod tempor
+                                incididunt ut labore et dolore magna aliqua. Ut
+                                enim ad minim veniam, quis nostrud exercitation
                               </p>
                             </div>
                           </div>
@@ -346,15 +367,34 @@ const BuyerProfile = () => {
                 </div>
                 <button
                   type="submit"
-                  // onClick={() => setOpen(true)}
+                  onClick={() => router.push('/app/profile/edit/company-info')}
                   className="btn-absol  btn-mob-absol btn-save top-10"
                 >
-                  Edit Company Info
+                  Edit Profile
                 </button>
               </div>
             </div>
           </div>
         </div>
+        {open && (
+          <UpdateEmailModal
+            onClose={() => setOpen(false)}
+            setEmail={setEmail}
+            setOpenOtp={setShowVerification}
+          />
+        )}
+        {showVerification && (
+          <OtpPage
+            title="Validate OTP"
+            backButton={backToSignup}
+            email={email}
+            successHandler={successHandler}
+            onClose={() => {
+              setShowVerification(false);
+              setOpen(false);
+            }}
+          />
+        )}
       </div>
     </Spinner>
   );

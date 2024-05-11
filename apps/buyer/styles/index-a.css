@@ -179,6 +179,11 @@
 .text-justify{
   text-align: justify !important;
 }
+.h-30{
+  height: 30px !important;
+  line-height: 12px !important;
+  margin-left: 10px;
+}
  .custom-tab-container .nav-tabs{
     flex-wrap: nowrap;
     /* overflow-x: scroll; */
