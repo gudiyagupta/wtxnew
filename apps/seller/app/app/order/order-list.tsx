@@ -129,9 +129,10 @@ function OrderList(props: OrdersProps) {
   const { data } = useQuery(GET_ORDER_LIST, {
     variables: productInput,
   });
-  console.log(data, 'data of the orders');
-
+  
+  console.log(currentSeller?.userId, "id of seller")
   const currentSellerData = data;
+  console.log(currentSellerData, "order data receievdd")
 
   useEffect(() => {
     if (currentSellerData) {
@@ -247,6 +248,8 @@ function OrderList(props: OrdersProps) {
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
   }
+
+  console.log()
 
   return (
     <div className="row ">

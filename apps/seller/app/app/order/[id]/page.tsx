@@ -316,7 +316,7 @@ export default function OrderDetails({ params }: any) {
                               Order Total:{' '}
                               <span className="text-dark">
                                 ${orderDetails.orderTotal}
-                              </span>
+                              </span><br/>
                               Integrity Tracker Required:{' '}
                               <span className="text-dark">Yes</span>
                             </p>

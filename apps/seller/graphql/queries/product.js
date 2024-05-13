@@ -93,6 +93,27 @@ export const GET_PRODUCT_SUB_CATEGORIES = gql`
   }
 `;
 
+export const GET_STORAGE_DETAILS = gql`
+query GetStorageDetails($sellerId: ID!) {
+  getStorageDetails(sellerId: $sellerId) {
+    success
+    message
+    data {
+      id
+      accessibility
+      availability
+      capacity
+      createdAt
+      description
+      humidity
+      location
+      securityLevel
+      temperature
+      type
+    }
+  }
+}`
+
 export const GET_PRODUCT_DETAILS = gql`
   query GetProductDetailsById($sellerId: ID!, $productId: ID!) {
     getProductDetailsById(sellerId: $sellerId, productId: $productId) {
