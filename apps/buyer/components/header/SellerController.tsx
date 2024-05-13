@@ -161,10 +161,7 @@ const SellerController = () => {
           </div>
         </li>
         <li className="dropdown ms-4">
-          <a
-            href="/app/message"
-            className="d-flex align-items-center w-auto"
-          >
+          <a href="/app/message" className="d-flex align-items-center w-auto">
             <img className="messageIcon" src={messageIcon.src} alt="message" />
             <p className="m-0 ms-2 text-primary d-none d-sm-block">Messages</p>
           </a>
@@ -224,20 +221,15 @@ const SellerController = () => {
                         </li>
                       ))}
                     </ul>
-                    <hr className="p-0 m-0" />
+                    <hr />
                   </>
                 )}
                 <ul className="list-unstyled py-3">
                   <li>
-                    <p
-                      className="dropdown-item m-0"
-                      style={{
-                        cursor: 'pointer',
-                        borderBottom: '1px solid #dfe2e1',
-                      }}
-                    >
+                    <p className="dropdown-item dropdown-item1 m-0">
                       Hi John Smith
                     </p>
+                    <hr className="p-0 horizontal-line mt-0 mb-0" />
                   </li>
                   <li>
                     <Link
@@ -252,7 +244,7 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="#"
+                      href="/app/dashboard"
                     >
                       My WorldTradeX
                     </Link>
@@ -270,7 +262,7 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="#"
+                      href="/app/message"
                     >
                       Messages
                     </Link>
@@ -288,17 +280,17 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="#"
+                      href="/app/profile"
                     >
                       My Profile
                     </Link>
                   </li>
                   <li>
+                    <hr className="p-0 horizontal-line mt-0 mb-0" />
                     <button
                       className="dropdown-item"
                       style={{
                         cursor: 'pointer',
-                        borderTop: '1px solid #dfe2e1',
                       }}
                       onClick={handleLogout}
                     >

@@ -48,8 +48,10 @@ const AcceptedRFQCard = (props: any) => {
                 </p>
 
                 {index == 2 ? (
-                  <div className='ms-3'>
-                    <button className='bg-white order-history-link'>Logistics RFQ Raised</button>
+                  <div className="ms-3">
+                    <button className="bg-white order-history-link">
+                      Logistics RFQ Raised
+                    </button>
                   </div>
                 ) : (
                   ''
@@ -91,12 +93,12 @@ const AcceptedRFQCard = (props: any) => {
             </div>
           </div>
           <div
-            className={`d-none d-lg-block col-md-12 ${
+            className={` d-lg-block col-md-12 ${
               type === 'cancel' ? 'col-lg-4' : 'col-lg-7'
             } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
           >
             {type === 'applied' && (
-              <div className="d-flex justify-content-end">
+              <div className="d-flex justify-content-end mt-sm-4">
                 <button
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
@@ -113,7 +115,7 @@ const AcceptedRFQCard = (props: any) => {
                 </button>
                 <button
                   className="btn-internal-1"
-                  // style={{ marginRight: '10px' }}
+                  style={{ marginRight: '10px' }}
                   onClick={onView}
                 >
                   View Details

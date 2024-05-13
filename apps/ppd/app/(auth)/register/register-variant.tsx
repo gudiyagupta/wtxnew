@@ -45,7 +45,7 @@ export default function RegisterControl() {
     name: '',
     tc: false,
     isMobileVerified: true,
-    mobileNumber: '',
+    mobileNumber: undefined,
     website_url: '',
   });
   const validateAuth = () => {

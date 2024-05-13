@@ -382,7 +382,7 @@ const Filters = (props: any) => {
                             Cancelled
                           </label>
                         </div>
-                        <h2 className="sort-title mt-2">
+                        {/* <h2 className="sort-title mt-2">
                           Rejected/Cancelled By
                         </h2>
                         <div className="form-check form-check-inline mt-2">
@@ -457,7 +457,7 @@ const Filters = (props: any) => {
                           >
                             Logistics
                           </label>
-                        </div>
+                        </div> */}
                       </div>
                     </div>
                   </div>

@@ -4,12 +4,14 @@ import { GraphQLQuery } from "@aws-amplify/api";
 import { API } from "aws-amplify";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 interface sellerChatProps {
     sellerId: string;
 }
 
 const SellerChat = (props: sellerChatProps) => {
+  const router = useRouter();
     const [buyerId, setBuyerId] = useState("")
 
     useEffect(() => {
@@ -51,7 +53,9 @@ const SellerChat = (props: sellerChatProps) => {
         //     <span>Chat With Seller</span>
         // </button>
 
-        <button className="btn d-flex align-items-center border" onClick={handleCreateChat}>
+        <button className="btn d-flex align-items-center border" onClick={() => {
+          router.push('/app/message')
+        }}>
             <span>Message</span>
       </button>
     )

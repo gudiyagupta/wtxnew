@@ -102,6 +102,10 @@
     border: 1px solid #183B59 !important;
 }
 
+.card-product, .card{
+  padding: 15px !important;
+}
+
 .messageIcon {
     /* padding: 0 15px 8px 25px; */
   }
@@ -175,6 +179,11 @@
 .text-justify{
   text-align: justify !important;
 }
+.h-30{
+  height: 30px !important;
+  line-height: 12px !important;
+  margin-left: 10px;
+}
  .custom-tab-container .nav-tabs{
     flex-wrap: nowrap;
     /* overflow-x: scroll; */
@@ -206,6 +215,9 @@
   }
   .font-size-20{
     font-size: 20px !important
+  }
+  .font-size-22{
+    font-size: 22px !important
   }
   .font-size-24{
     font-size: 24px !important
@@ -816,6 +828,10 @@
     cursor: unset !important;
   }
 
+  .bg-grey{
+    background-color: #e0e0e036;
+  }
+
   .verified-icon{
     width: 80px;
     height: 22px;
@@ -1061,6 +1077,29 @@
 .dropdown-item{
   color: black !important;
   padding: 0;
+  border-radius: 0 !important;
+  padding-left: 10px !important;
+}
+
+.dropdown-item:hover{
+  border-radius: 0 !important;
+}
+
+.dropdown-item1:hover{
+  background-color: white !important;
+  cursor: inherit !important;
+}
+
+.product-link{
+  right: -120px;
+  top: 40px;
+  cursor: pointer;
+}
+
+.horizontal-line{
+  width: 90%;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 
 .chat-container {
@@ -1209,7 +1248,7 @@
   padding-right: 40px !important;
   border-radius: 40px !important;
   /* width: 100%; */
-  padding-right: 40px !important;
+  padding-right: 80px !important;
 }
 
 .mention_class > .p-mention-panel {
@@ -1220,6 +1259,10 @@
   height: auto !important;
   box-shadow: 3px 3px 8px 0px lightgray;
   border-radius: 10px;
+}
+
+.p-galleria-item-nav{
+  top: 40% !important;
 }
 
 .mic-button {
@@ -1235,18 +1278,18 @@
 
 .mentionIcon{
   position: absolute;
-  right: 30px;
+  right: 40px;
   width: 24px;
   height: 24px;
-  bottom: 0px;
+  bottom: -6px;
 }
 
 .micIcon {
   position: absolute;
-  right: -2px;
-  width: 24px;
-  height: 24px;
-  bottom: 0px;
+  right: 8px;
+  width: 14px;
+  height: 22px;
+  bottom: -5px;
 }
 
 .send-button {
@@ -1327,6 +1370,10 @@
   border-bottom: 1px solid #E0E0E0;
 }
 
+.text-grey{
+  color: #5c6c75 !important;
+}
+
 .add-raise-details textarea{
   display: none;
 }
@@ -1371,7 +1418,28 @@
   opacity: 1;
 }
 
-  
+.text-strike-through{
+  text-decoration: line-through;
+}
+
+.text-none{
+  text-decoration: none !important;
+}
+
+.rounded-50{
+  border-radius: 50%;
+}
+
+.location-icon{
+  height: 18px;
+  width: 18px;
+  margin-right: 5px;
+}
+
+.top-10{
+  top: 10px !important;
+}
+
 
 @media (max-width: 1200px) {
     .card-3{
@@ -1394,6 +1462,17 @@
 }
 
 @media (max-width: 600px) {
+  .btn-mob-absol{
+    position: static;
+    margin-top: 15px;
+  }
+    
+  .product-link{
+    right: 0px;
+    top: 0px;
+    cursor: pointer;
+  }
+  
   .filter-modal{
     width: auto !important;
     max-width: none !important;

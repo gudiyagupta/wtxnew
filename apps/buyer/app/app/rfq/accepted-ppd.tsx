@@ -61,7 +61,7 @@ const AcceptedPPD = (props: any) => {
           type: 'basic',
         },
         {
-          name: 'Seller PO Recieved',
+          name: 'Seller PO Received',
           type: 'basic',
         },
         {
@@ -122,11 +122,11 @@ const AcceptedPPD = (props: any) => {
           type: 'basic',
         },
         {
-          name: 'Seller PO Recieved',
+          name: 'Seller PO Received',
           type: 'basic',
         },
         {
-          name: 'PPD PO Recieved',
+          name: 'PPD PO Received',
           type: 'basic',
         },
       ],
@@ -176,30 +176,26 @@ const AcceptedPPD = (props: any) => {
     },
     {
       image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-lzb5fdsaxqg.png',
-      title: 'PO ID: ',
+        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
+      successText: 'Quote updated!',
+      title: 'Quote ID: ',
       title_value: '#xxxxxx',
-      subtitle1: 'Dragon Fruit Fresh',
+      // subtitle1: 'Dragon Fruit Fresh',
       items: [
         {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
+          key: 'Sent By: ',
+          value: 'Hush Packers',
           index: 0,
         },
         {
-          key: 'Seller Name: ',
-          value: 'Rush Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
+          key: 'Sent Date: ',
+          value: 'dd/mm/yy',
           index: 1,
         },
         {
           key: 'Overall Estimated Amount: ',
           value: '$75',
-          index: 1,
+          index: 2,
         },
       ],
       actions: [
@@ -221,7 +217,7 @@ const AcceptedPPD = (props: any) => {
     },
   ];
   return (
-    <div className=''>
+    <div className="">
       <div className="container rfq-container1 p-0 m-0">
         {viewDetails && (
           <div className="d-flex justify-content-between detail-top-box2 ms-2 border-0">
@@ -238,7 +234,7 @@ const AcceptedPPD = (props: any) => {
                 }}
                 aria-hidden="true"
               ></i>
-              <h5 className="back-button m-0">View Details</h5>
+              <h5 className="back-button m-0">Details</h5>
             </div>
           </div>
         )}

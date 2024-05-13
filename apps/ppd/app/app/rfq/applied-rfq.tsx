@@ -3,8 +3,9 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AcceptedRFQCard from '../../../components/cards/accepted-rfq-card';
 
-const AppliedRFQ = () => {
+const AppliedRFQ = (props: any) => {
   const router = useRouter();
+  // const data = props?.data?.getRfqList?.list;
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [options, setOptions] = useState([
     {
@@ -154,7 +155,7 @@ const AppliedRFQ = () => {
             ))}
           </ul>
         </div>
-        {data.map((item: any, index: number) => (
+        {data?.map((item: any, index: number) => (
           <AcceptedRFQCard
             data={item}
             index={index}

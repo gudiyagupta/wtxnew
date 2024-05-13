@@ -40,7 +40,7 @@ const ViewRaisedDetails = (props: any) => {
             style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
             aria-hidden="true"
           ></i>
-          <h5 className="back-button m-0">New Details</h5>
+          <h5 className="back-button m-0">View Details</h5>
         </div>
       </div>
       <Formik
@@ -89,7 +89,7 @@ const ViewRaisedDetails = (props: any) => {
                       {product?.name || 'Fresh Red Onion'}
                     </h6>
                     <p className="rfq-title5">
-                      Sourcing Quantity: <b>2 tons</b>
+                      MOQ: <b>2 tons</b>
                     </p>
                   </div>
                 </div>
@@ -97,7 +97,7 @@ const ViewRaisedDetails = (props: any) => {
                   <div className="container w-100 ps-10">
                     <div className="row w-100">
                       <div className="col-md-4 p-0 m-0">
-                        <input
+                        {/* <input
                           type="text"
                           id="quantity"
                           name="specification"
@@ -106,7 +106,7 @@ const ViewRaisedDetails = (props: any) => {
                           placeholder="No Specification"
                           value={values.specification}
                           onChange={handleChange}
-                        />
+                        /> */}
                       </div>
                       <div className="col-md-8 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
                         <h6 className="d-flex me-5 rfq-title3">

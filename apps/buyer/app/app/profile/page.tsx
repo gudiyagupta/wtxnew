@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import BuyerProfile from "./buyer-profile";
+import BuyerProfile from "./my-profile";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
