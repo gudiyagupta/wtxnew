@@ -3,12 +3,12 @@ import React from 'react';
 const ProductCard2 = (props: any) => {
   const { item } = props;
   return (
-    <div className="card card-2">
+    <a className="card card-2" href={`/product/${item.id}`} >
       <div className="container h-100">
         <div className="row p-0 h-100">
           <div className="col-5 p-0 h-100">
             <img
-              src={item.image}
+              src={item.image || "https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"}
               alt="Grocery Ecommerce Template"
               className="card-2-image"
             />
@@ -20,7 +20,7 @@ const ProductCard2 = (props: any) => {
           </div>
         </div>
       </div>
-    </div>
+    </a>
   );
 };
 

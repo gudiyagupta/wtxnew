@@ -552,3 +552,24 @@ export const TOP_RANKING_PRODUCT_BY_SUB_CATEGORY = gql`
   }
 `;
 
+
+export const BROWSING_HISTORY = gql`
+  query Items {
+    getRecentlyViewedProducts {
+      items {
+        id
+        name
+        listPrice
+        minQuantity
+        rating
+        unitType
+        image
+        createdAt
+      }
+      message
+      success
+    }
+  }
+`
+
+

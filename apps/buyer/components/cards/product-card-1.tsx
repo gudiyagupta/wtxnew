@@ -15,7 +15,7 @@ export const ProductCard1 = (props: any) => {
         <div className="card card-product card-1">
           <div className="card-body text-center py-3 text-center bg-transparent">
             <img
-              src={item?.image || 'https://img.freepik.com/premium-photo/shopping-bag-full-fresh-fruits-vegetables-with-assorted-ingredients_8087-2232.jpg'}
+              src={item?.image || "https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"}
               alt="Grocery Ecommerce Template"
               className="mb-3 img-fluid card-1-image"
             />
@@ -32,7 +32,7 @@ export const ProductCard1 = (props: any) => {
               <p className="card-1-label">
                 {item?.listPrice
                   ? `Price: $${item?.listPrice}`
-                  : 'Price: $200.00'}
+                  : 'Price: N/A'}
               </p>
               <p className="mb-0 font-size-14">
                 Min. Order : {item?.minQuantity || 'N/A'}{' '}
