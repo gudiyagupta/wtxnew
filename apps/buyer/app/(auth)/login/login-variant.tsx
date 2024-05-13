@@ -319,6 +319,7 @@ export default function RegisterControl() {
               backButton={backToSignup}
               email={initialValues?.email}
               successHandler={successHandler}
+              type=""
             />
           )}
       </div>
