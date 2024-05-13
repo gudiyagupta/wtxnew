@@ -22,3 +22,41 @@ export const GET_OPEN_RFQ_LIST = gql`
     }
   }
 `;
+
+export const GET__INVITED_RFQ_LIST = gql`
+query GetInvitedRFQList($filter: RFQFilter) {
+  getInvitedRFQList(filter: $filter) {
+    success
+    message
+    data {
+      unit
+      subCategoryId
+      id
+      estimateTime
+      createdAt
+      productName
+      quantity
+      productImage
+      unit
+    }
+  }
+}`
+
+export const GET_ONGOING_RFQ_LIST = gql`
+query GetOngoingDiscussionRFQList($filter: RFQFilter) {
+  getOngoingDiscussionRFQList(filter: $filter) {
+    success
+    message
+    data {
+      productName
+      productImage
+      id
+      quantity
+      unit
+      updatedDate
+      updatedAt
+      createdAt
+      productQuotePrice
+    }
+  }
+}`

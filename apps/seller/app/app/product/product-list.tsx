@@ -40,18 +40,11 @@ const ProductList = () => {
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
 
-  console.log(
-    currentSeller?.userId,
-    'currentSeller?.userIdcurrentSeller?.userId'
-  );
-
   let productInput: any = {
     sellerId: currentSeller?.userId,
     limit: limit,
     page: page,
   };
-
-  console.log(page, 'page number check');
 
   const sortTable = (keyName: string) => {
     const params = {
@@ -145,10 +138,6 @@ const ProductList = () => {
     pageNumbers.push(i);
   }
 
-  // Change page
-
-  console.log(page, 'paginate');
-  console.log(currentItems, 'current items present');
 
   useEffect(() => {
     if (currentSellerData) {

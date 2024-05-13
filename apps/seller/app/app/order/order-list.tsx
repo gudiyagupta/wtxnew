@@ -129,8 +129,7 @@ function OrderList(props: OrdersProps) {
   const { data } = useQuery(GET_ORDER_LIST, {
     variables: productInput,
   });
-  console.log(data, 'data of the orders');
-
+  
   const currentSellerData = data;
 
   useEffect(() => {
@@ -151,7 +150,6 @@ function OrderList(props: OrdersProps) {
     setIsLoading(true);
     try {
       if (data) {
-        // console.log(data, "data in the list");
         setTotalOrders(data.getOrderListBySellerId.data.length);
         if (searchParam === '') {
           const updatedProductList = data?.getOrderListBySellerId?.data.map(

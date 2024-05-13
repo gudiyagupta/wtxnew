@@ -23,9 +23,10 @@ const center = {
 };
 
 const AddFarm = (props: any) => {
-  const [addFarm] = useMutation(ADD_NEW_FARM);
+  const [addFarm, {error}] = useMutation(ADD_NEW_FARM);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [coordinates, setCoordinates] = useState(center);
+  const [loading, setLoading] = useState(false)
 
   const handleMapClick = (event: any) => {
     // event.stopPropagation()
@@ -59,33 +60,47 @@ const AddFarm = (props: any) => {
   }
 
   const handleAddNewFarm = async (values: any) => {
-    const FarmInput = {
-      ...values,
-      farmNumber: values.farmNumber.toString(),
-      location: {
-        ...values.location,
-        zipCode: values.location.zipCode.toString(),
-        longitude: coordinates.lat,
-        latitude: coordinates.lng,
-      },
-    };
-    if (
-      FarmInput.location.latitude === 80.6337262 &&
-      FarmInput.location.longitude === 7.2905715
-    ) {
-      toast.error('Please choose a location on the map!');
-      return;
-    }
+    setLoading(true)
+    const toastId = toast.loading('Loading...');
+    try {
+      const FarmInput = {
+        ...values,
+        farmNumber: values.farmNumber.toString(),
+        location: {
+          ...values.location,
+          zipCode: values.location.zipCode.toString(),
+          longitude: coordinates.lat,
+          latitude: coordinates.lng,
+        },
+      };
+      if (
+        FarmInput.location.latitude === 80.6337262 &&
+        FarmInput.location.longitude === 7.2905715
+      ) {
+        toast.error('Please choose a location on the map!');
+        return;
+      }
 
-    const { data } = await addFarm({
-      variables: {
-        input: FarmInput,
-        sellerId: currentSeller?.userId,
-      },
-    });
-    toast.success('Farm Added Successfully');
-    props.onClose();
-    props.setShowFarmModal(false);
+      const { data} = await addFarm({
+        variables: {
+          input: FarmInput,
+          sellerId: currentSeller?.userId,
+        },
+      });
+      toast.success('Farm Added Successfully');
+      props.onClose();
+      props.setShowFarmModal(false);
+      setLoading(false)
+    } catch (err:any) {
+      toast.error(err?.networkError?.result?.errors?.[0]?.message)
+      toast.dismiss(toastId);
+      setLoading(false)
+    } finally {
+      {
+        toast.dismiss(toastId);
+        setLoading(false)
+      }
+    }
   };
 
   return (
@@ -394,12 +409,23 @@ const AddFarm = (props: any) => {
                         </div>
                       </div>
                       <div className="d-flex justify-content-center align-items-center">
-                        <button
+                        {/* <button
                           type="submit"
                           className="btn-custom mt-6 w-30 "
                           data-dismiss="modal"
                         >
                           Save
+                        </button> */}
+                        <button
+                            type="submit"
+                            className="btn-custom mt-6 w-30 "
+                            data-dismiss="modal"
+                              disabled={loading}
+                            >
+                            {!loading ? 'Save Changes' : <>
+                              <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
+                              <span className="sr-only">     Loading...</span>
+                              </> }
                         </button>
                       </div>
                     </div>

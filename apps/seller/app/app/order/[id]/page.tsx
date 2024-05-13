@@ -66,7 +66,6 @@ export default function OrderDetails({ params }: any) {
     setIsLoading(true);
     try {
       const res = orderDetailData;
-      console.log(res, 'order details aata');
       setOrderItems(
         orderDetailData?.getOrder?.items &&
           JSON.parse(orderDetailData?.getOrder?.items)
@@ -148,8 +147,6 @@ export default function OrderDetails({ params }: any) {
       setCurrentSellerId(decoded);
     }
   }, []);
-
-  console.log(currentSellerId, 'current seller id');
 
   return (
     <>
@@ -316,7 +313,7 @@ export default function OrderDetails({ params }: any) {
                               Order Total:{' '}
                               <span className="text-dark">
                                 ${orderDetails.orderTotal}
-                              </span>
+                              </span><br/>
                               Integrity Tracker Required:{' '}
                               <span className="text-dark">Yes</span>
                             </p>

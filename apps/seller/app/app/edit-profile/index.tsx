@@ -23,7 +23,6 @@ const EditProfile = () => {
     setFieldValue: any,
     type: any
   ) => {
-    console.log('function runss');
 
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       let toastId;
