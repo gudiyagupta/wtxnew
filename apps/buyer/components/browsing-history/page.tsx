@@ -23,7 +23,7 @@ export default function ViewBrowsingHistory(props: any) {
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Your browsing history</h2>
-              <a className="text-primary" href="#">
+              <a className="text-primary" href="/browsing-history">
                 <u>View more</u>
                 <img
                   src="/data/next.png"
