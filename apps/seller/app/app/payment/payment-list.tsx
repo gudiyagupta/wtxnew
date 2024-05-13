@@ -104,8 +104,6 @@ const PaymentList = () => {
     setShowPaymentHistory(true);
   };
 
-  console.log(currentSeller?.userId, 'seller id');
-
   let productInput: any = {
     sellerId: currentSeller?.userId,
     limit: limit,

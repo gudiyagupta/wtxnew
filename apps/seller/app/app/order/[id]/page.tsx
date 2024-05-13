@@ -66,7 +66,6 @@ export default function OrderDetails({ params }: any) {
     setIsLoading(true);
     try {
       const res = orderDetailData;
-      console.log(res, 'order details aata');
       setOrderItems(
         orderDetailData?.getOrder?.items &&
           JSON.parse(orderDetailData?.getOrder?.items)
@@ -148,8 +147,6 @@ export default function OrderDetails({ params }: any) {
       setCurrentSellerId(decoded);
     }
   }, []);
-
-  console.log(currentSellerId, 'current seller id');
 
   return (
     <>

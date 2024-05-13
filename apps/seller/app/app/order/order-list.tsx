@@ -130,9 +130,7 @@ function OrderList(props: OrdersProps) {
     variables: productInput,
   });
   
-  console.log(currentSeller?.userId, "id of seller")
   const currentSellerData = data;
-  console.log(currentSellerData, "order data receievdd")
 
   useEffect(() => {
     if (currentSellerData) {
@@ -152,7 +150,6 @@ function OrderList(props: OrdersProps) {
     setIsLoading(true);
     try {
       if (data) {
-        // console.log(data, "data in the list");
         setTotalOrders(data.getOrderListBySellerId.data.length);
         if (searchParam === '') {
           const updatedProductList = data?.getOrderListBySellerId?.data.map(
@@ -248,8 +245,6 @@ function OrderList(props: OrdersProps) {
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
   }
-
-  console.log()
 
   return (
     <div className="row ">

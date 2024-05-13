@@ -57,7 +57,6 @@ const PaymentHistory = (props: any) => {
   useEffect(() => {
     if (paymentData) {
       const orderDatadyID = paymentData?.getPaymentDetailsById?.data[0];
-      console.log(orderDatadyID, "orderDatadyID")
       setBuyerInfo(orderDatadyID?.buyer)
       setOrderInfo(orderDatadyID?.order)
       setPaymentInfo(orderDatadyID?.payment)
