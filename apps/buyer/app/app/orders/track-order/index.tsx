@@ -1,0 +1,299 @@
+'use client';
+import React, { useState } from 'react';
+import { TableHeader } from '@wtx/shared/ui';
+import { useRouter } from 'next/navigation';
+import cargo from '../../../../assets//cargoVerified.png';
+import greenTickIcon from '../../../../assets/Check.png';
+import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+// import React from "react";
+import Chart from 'chart.js/auto';
+import { Line } from 'react-chartjs-2';
+
+const labels = ['15Jul 2024 0h', '19Jul 2024 6h', '15Jul 2024 18h', '15Jul 2024 24h'];
+// Create a linear gradient for the line color
+
+
+
+import {CategoryScale} from 'chart.js';
+const TrackOrder = () => {
+  const router = useRouter();
+  Chart.register(CategoryScale);
+  const [productList, setProductList] = useState([
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+  ]);
+  const ctx:any = document.createElement('canvas').getContext('2d');
+  const gradient:any = ctx.createLinearGradient(0, 0, 0, 400); // Adjust gradient dimensions as needed
+  gradient.addColorStop(0, 'rgba(255, 99, 132, 1)'); // Starting color (fully opaque red)
+  gradient.addColorStop(0.5, 'rgba(255, 205, 86, 1)'); // Middle color (yellow)
+  gradient.addColorStop(1, 'rgba(75, 192, 192, 1)'); // Ending color (cyan)
+  const data = {
+    labels: labels,
+    datasets: [
+      {
+        label: '', // Empty string to remove the label
+        backgroundColor: 'rgba(76, 223, 232, 1)',
+        borderColor: 'rgba(76, 223, 232, 1)',
+      
+        data: [10,18, 15,20, 38,27,30,40],
+      },
+    ],
+  };
+  const mapContainerStyle = {
+    width: '280px',
+    height: '340px',
+  };
+
+  const center = {
+    lat: 7.2905715, // default latitude
+    lng: 80.6337262, // default longitude
+  };
+  const { isLoaded, loadError } = useLoadScript({
+    googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
+  });
+
+  if (loadError) {
+    return <div>Error loading maps</div>;
+  }
+
+  if (!isLoaded) {
+    return <div>Loading maps</div>;
+  }
+
+  return (
+    <div className="container mt-4 mb-4 track-order-detail bg-white">
+      <div className="h-100 pb-10">
+        <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
+          <div
+            className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
+            onClick={() => router.back()}
+          >
+            <i
+              className="fa fa-angle-left back-arrow arrow-icon"
+              aria-hidden="true"
+            ></i>
+            <h5 className="back-button m-0">Track Order</h5>
+          </div>
+        </div>
+        <div className="track-card">
+          <div className="ps-3 text-center">
+            <p className="mb-1 purchase-title f-18">Order Status: Delivered</p>
+            <p className="mb-1 purchase-title f-18">
+              Estimated Delivery: July 20, 2024
+            </p>
+          </div>
+
+          <ol className="stepper mt-10 ">
+            <li className="active">
+              <p className="tb-title f-16">Order Confirmed</p>
+              <p className="track-title">
+                {' '}
+                04-08-2024 <br /> 15:00 (GMT+8)
+              </p>
+            </li>
+            <li className="active">
+              <p className="tb-title f-16">Picked Up</p>
+              <p className="track-title">
+                {' '}
+                04-08-2024 <br /> 17:00(GMT+8)
+              </p>
+            </li>
+            <li className="active">
+              <p className="tb-title f-16">In Transit</p>
+            </li>
+            <li className="active">
+              <p className="tb-title f-16">Processing</p>
+            </li>
+
+            <li className="active">
+              <p className="tb-title f-16">Ready for Pickup (Logistics)</p>
+            </li>
+
+            <li className="active">
+              <p className="tb-title f-16">In Transit</p>
+            </li>
+
+            <li>
+              <p className="tb-title f-16">Delivered</p>
+            </li>
+          </ol>
+        </div>
+        <div className="graph-map-card">
+          <div className="row">
+            <div className="col-4">
+              <div className="ps-3 mt-4 mb-4">
+                <h3 className="purchase-title f-16">Real Time Location</h3>
+                <GoogleMap
+                  mapContainerStyle={mapContainerStyle}
+                  zoom={10}
+                  center={center}
+                >
+                  <Marker position={center} />
+                </GoogleMap>
+              </div>
+            </div>
+            <div className="col-8 ">
+              <div className="d-flex justify-content-between">
+                <div className="ps-3 mt-4 mb-4">
+                  <h3 className="purchase-title f-16">
+                    {' '}
+                    Temperature Monitoring
+                  </h3>
+                </div>
+                <div className="ps-3 mt-4 mb-4 d-flex gap-4">
+                  <div>
+                    <h3 className="purchase-title ">Set Alert</h3>
+                  </div>
+                  <div
+                    className="d-flex flex-column gap-4"
+                    style={{ marginTop: '-8px' }}
+                  >
+                    <div className="d-flex gap-2 align-items-center">
+                      <div>
+                        <label className="track-label">Higher Than (c)</label>
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          placeholder="10"
+                          style={{ width: '150px' }}
+                        />
+                        <button
+                          className="btn-filled ms-1 ml-2 h"
+                          style={{ height: '32px' }}
+                        >
+                          Edit
+                        </button>
+                      </div>
+                    </div>
+                    <div className="d-flex gap-2 align-items-center">
+                      <div>
+                        <label className="track-label">Lower Than (c)</label>
+                      </div>
+                      <div>
+                        <input
+                          type="text"
+                          style={{ width: '150px' }}
+                          placeholder="40"
+                        />
+                        <button
+                          className="btn-filled ms-1 ml-2"
+                          style={{ height: '32px' }}
+                        >
+                          Edit
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ width: '100%', height: '210px' }}>
+                <Line data={data}  />
+              </div>
+              <div className="row text-center mt-2 px-2">
+                <div className="col-4 border">
+                  <p className="track-title">Cargo alert</p>
+                  <h5 className="mt-4">0</h5>
+                </div>
+                <div className="col-4 border">
+                  <p className="track-title">Cargo temperature (max)</p>
+                  <h5 className="mt-4">19.3&deg;C</h5>
+                </div>
+                <div className="col-4 border">
+                  <p className="track-title">Cargo temperature (min)</p>
+                  <h5 className="mt-4">3.6&deg;C</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="card-body p-0 pb-4 mt-3">
+          <div className="table-responsive">
+            <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox ">
+              <thead className="">
+                <tr>
+                  <th className="w-25">
+                    <span>Time Stamp</span>
+                    <span></span>
+                  </th>
+                  <th>
+                    <span>Cargo Temperature</span>
+                    <span></span>
+                  </th>
+                  <th>
+                    <span>Temperature Threshold</span>
+                    <span></span>
+                  </th>
+                  <th>
+                    <span>Cargo Alert</span>
+                    <span></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {productList.length !== 0
+                  ? productList.map((product: any) => {
+                      return (
+                        <tr key={product?.id} className="cursor-pointer">
+                          <td>{product?.timeStamp}</td>
+                          <td>{product?.cargo}</td>
+                          <td>{product?.threshold}</td>
+                          <td>
+                            <img
+                              src={cargo?.src}
+                              alt="tick"
+                              width={18}
+                              height={18}
+                            />
+                            <span>
+                              {' '}
+                              {product?.cargoAlert === 1 ? 'Yes' : 'No'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  : ''}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default TrackOrder;
