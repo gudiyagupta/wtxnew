@@ -275,9 +275,10 @@
 .top-banner-sub-category{
     height: 250px;
     width: 100%;
-    background-image: url(https://cdn.pixabay.com/photo/2019/11/23/11/26/steel-mill-4646843_1280.jpg);
+    /* background-image: url(https://cdn.pixabay.com/photo/2019/11/23/11/26/steel-mill-4646843_1280.jpg); */
     margin-bottom: 30px;
     background-repeat: no-repeat;
+    opacity: 0.9;
     background-size: cover;
     display: flex;
     justify-content: center;

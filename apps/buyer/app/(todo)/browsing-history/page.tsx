@@ -1,71 +1,25 @@
 'use client';
-import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import {
-  LIST_PRODUCT_CATEGORIES,
-  SEARCH_PRODUCTS,
-} from '../../../graphql/queries';
-import Tabs from '../../../components/custom-tab/index';
 import { useRouter } from 'next/navigation';
+
+// Static imports
+import {
+  BROWSING_HISTORY,
+  GET_RECOMMENDED_PRODUCTS,
+} from '../../../graphql/queries';
 import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { ProductCard1 } from '../../../components/cards/product-card-1';
 
-export default function TopRanking(props: any) {
+export default function BrowsingHistory(props: any) {
   const router = useRouter();
-  const [options, setOptions] = useState<any>([]);
-  const [selectedCategory, setSelectedCategory] = useState<any>();
 
-  const { data, loading } = useQuery(SEARCH_PRODUCTS, {
-    variables: {
-      input: {
-        sort: { direction: 'desc', field: 'createdAt' },
-        categoryId: selectedCategory ? selectedCategory : '',
-      },
-    },
-  });
+  // Recommended products api call
+  const { data, loading } = useQuery(GET_RECOMMENDED_PRODUCTS);
+  const listTopRankings = data?.getRecommendedProducts?.items;
 
-  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
-    variables: {
-      input: {
-        limit: 100,
-      },
-    },
-  });
-
-  useEffect(() => {
-    if (productCategories?.listProductCategories?.items.length) {
-      const categories = productCategories?.listProductCategories?.items.map(
-        (item: any) => {
-          return {
-            name: item?.name,
-            id: item?.id,
-            status: false,
-          };
-        }
-      );
-
-      setOptions([
-        {
-          name: 'All',
-          status: true,
-        },
-        ...categories,
-      ]);
-    }
-  }, [productCategories]);
-
-  const updateOptions = (index: number) => {
-    const updatedStatus = options.map((opt: any, index1: number) => {
-      if (index === index1) {
-        setSelectedCategory(opt.id);
-        return { ...opt, status: true };
-      } else return { ...opt, status: false };
-    });
-    setOptions(updatedStatus);
-  };
-
-  const listTopRankings = data?.searchProducts?.items;
+  // Browsing history api call
+  const { data: getRecentlyViewedProducts } = useQuery(BROWSING_HISTORY);
 
   return (
     <>
@@ -105,10 +59,10 @@ export default function TopRanking(props: any) {
             <p className="m-0 p-0 ms-2 d-block mt-1">Browsing history in the last three months</p>
           </div>
         </div>
-        {listTopRankings?.length ? (
+        {getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.length ? (
           <div className="container mt-0 p-3 m-0 w-100 mb-5 max-width-none">
             <div className="row p-0">
-              {listTopRankings?.slice(0, 10).map((item: any) => {
+              {getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.map((item: any) => {
                 return (
                   <ProductCard1
                   subCategory={true}
@@ -158,7 +112,7 @@ export default function TopRanking(props: any) {
         {listTopRankings?.length ? (
           <div className="container mt-0 p-3 m-0 w-100 mb-5 max-width-none">
             <div className="row p-0">
-              {listTopRankings?.slice(0, 10).map((item: any) => {
+              {listTopRankings?.map((item: any) => {
                 return (
                   <ProductCard1
                   subCategory={true}

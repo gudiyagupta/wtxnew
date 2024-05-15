@@ -55,6 +55,7 @@ export default function RegisterControl() {
           localStorage.setItem("accessToken", accessToken?.accessToken )
           localStorage.setItem("idToken", accessToken?.idToken)
           localStorage.setItem("refreshToken", accessToken?.refreshToken)
+          localStorage.setItem("userId", data?.verifySocialLogin?.userId)
           if(data?.verifySocialLogin?.onboardedStatus === "false")
            {
              window.location.href = '/onboarding';
@@ -133,6 +134,7 @@ export default function RegisterControl() {
         localStorage.setItem("accessToken", data?.buyerSignin?.accessToken )
         localStorage.setItem("idToken", data?.buyerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
+        localStorage.setItem("userId", data?.buyerSignin?.userId)
         if(data?.buyerSignin?.onboardedStatus)
           {window.location.href = '/app/dashboard';}
         else

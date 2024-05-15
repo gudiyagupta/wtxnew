@@ -6,6 +6,7 @@ export const VERIFY_SOCIAL_LOGIN = gql`
       message
       onboardedStatus
       success
+      userId
     }
   }
 `;
@@ -137,8 +138,9 @@ export const GET_SELLER = gql`
 `;
 
 export const GET_PRODUCT_SUBCATEGORY = gql`
-  query GetProductSubCategory($getProductSubCategoryId: String!) {
-    getProductSubCategory(id: $getProductSubCategoryId) {
+query GetProductSubCategory($getProductSubCategoryId: String!) {
+  getProductSubCategory(id: $getProductSubCategoryId) {
+    data {
       active
       createdAt
       id
@@ -146,28 +148,96 @@ export const GET_PRODUCT_SUBCATEGORY = gql`
       name
       updatedAt
       sort
-      __typename
       productCategoryId
       productCategory {
-        id
-        productType
-        name
-        image
         active
-        sort
         createdAt
+        id
+        image
+        name
         updatedAt
-        __typename
+        sort
+        productType
+        productSubCategories {
+          active
+          createdAt
+          id
+          image
+          name
+          updatedAt
+          sort
+          productCategoryId
+        }
+        products {
+          id
+          code
+          name
+          description
+          image
+          images {
+            url
+            name
+          }
+          documents
+          listPrice
+          unitPrice
+          minQuantity
+          tierPrice
+          unitType
+          taxCategoryId
+          attributes
+          weight
+          active
+          verified
+          taxExempt
+          keywords
+          leadTime
+          rating
+          stock
+          sellerId
+          productSubCategoryId
+          productCategoryId
+          createdAt
+          updatedAt
+        }
       }
       products {
-        nextToken
-        __typename
+        id
+        code
+        name
+        description
+        image
+        images {
+          url
+          name
+        }
+        documents
+        listPrice
+        unitPrice
+        minQuantity
+        tierPrice
+        unitType
+        taxCategoryId
+        attributes
+        weight
+        active
+        verified
+        taxExempt
+        keywords
+        leadTime
+        rating
+        stock
+        sellerId
+        productSubCategoryId
+        productCategoryId
+        createdAt
+        updatedAt
       }
-      createdAt
-      updatedAt
-      __typename
     }
+    message
+    success
   }
+}
 `;
 
 export const LIST_PRODUCT_CATEGORIES = gql`
@@ -571,5 +641,52 @@ export const BROWSING_HISTORY = gql`
     }
   }
 `
+
+export const GET_RECOMMENDED_PRODUCTS = gql`
+  query Items {
+    getRecommendedProducts {
+      items {
+        createdAt
+        discountedPrice
+        id
+        listPrice
+        minQuantity
+        name
+        rating
+        unitType
+        image
+      }
+      message
+      success
+    }
+  }
+`
+
+export const LIST_PRODUCTS = gql`
+  query Items($input: ListProductInput!) {
+    listProducts(input: $input) {
+      items {
+        country
+        createdAt
+        id
+        image
+        images {
+          name
+          url
+        }
+        listPrice
+        minQuantity
+        name
+        sellerId
+        rating
+        sellerName
+        unitType
+      }
+      message
+      success
+    }
+  }
+` 
+
 
 
