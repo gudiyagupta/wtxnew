@@ -241,7 +241,7 @@ const handleClose = () => {
                           //   feedback?.length > 0 ? 
                           //   (
                           //     feedback?.map((data: any, index: number) => (
-                                <tr  className="cursor-pointer">
+                                <tr  className="">
                                   <td>
                                     <img
                                       // src={data?.image ? data?.image : ''}
@@ -273,7 +273,7 @@ const handleClose = () => {
                                   <td className="text-center">
                                     <div className="dropdown">
                                       <a
-                                        className="text-reset"
+                                        className="text-reset cursor-pointer"
                                         data-bs-toggle="dropdown"
                                         aria-expanded="false"
                                         onClick={(e) =>
@@ -284,7 +284,7 @@ const handleClose = () => {
                                         <i className="bi bi-eye" />
                                       </a>
                                       <ul className="dropdown-menu">
-                                        <li className="dropdown-item">
+                                        <li className="dropdown-item cursor-pointer">
                                           <i className="bi bi-eye me-3" />
                                           View
                                         </li>

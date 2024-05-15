@@ -9,7 +9,7 @@ const OnGoingRfq = () => {
   const data = {
     title: "RFQ ID:",
     title_value: "#xxxxxx",
-    btn_value: "Invited Rfq",
+    btn_value: "Invited RFQ",
     subtitle1: "Product Name",
     subtitle2: "Quantity : ",
     subtitle2_value: "1000Units",

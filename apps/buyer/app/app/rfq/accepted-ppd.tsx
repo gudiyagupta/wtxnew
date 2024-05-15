@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsCard from '../../../components/cards/rfq-card';
 
-const AcceptedPPD = () => {
+const AcceptedPPD = (props: any) => {
+  const { viewDetails, setViewDetails } = props;
   const router = useRouter();
-  const [viewDetails, setViewDetails] = useState(false);
   const data = [
     {
       successText: 'New quotes received!',
@@ -61,7 +61,7 @@ const AcceptedPPD = () => {
           type: 'basic',
         },
         {
-          name: 'Seller PO Recieved',
+          name: 'Seller PO Received',
           type: 'basic',
         },
         {
@@ -122,11 +122,11 @@ const AcceptedPPD = () => {
           type: 'basic',
         },
         {
-          name: 'Seller PO Recieved',
+          name: 'Seller PO Received',
           type: 'basic',
         },
         {
-          name: 'PPD PO Recieved',
+          name: 'PPD PO Received',
           type: 'basic',
         },
       ],
@@ -134,7 +134,8 @@ const AcceptedPPD = () => {
   ];
   const data1 = [
     {
-      image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png",
+      image:
+        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
       successText: 'Quote updated!',
       title: 'Quote ID: ',
       title_value: '#xxxxxx',
@@ -174,30 +175,27 @@ const AcceptedPPD = () => {
       ],
     },
     {
-      image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-lzb5fdsaxqg.png",
-      title: 'PO ID: ',
+      image:
+        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
+      successText: 'Quote updated!',
+      title: 'Quote ID: ',
       title_value: '#xxxxxx',
-      subtitle1: 'Dragon Fruit Fresh',
+      // subtitle1: 'Dragon Fruit Fresh',
       items: [
         {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
+          key: 'Sent By: ',
+          value: 'Hush Packers',
           index: 0,
         },
         {
-          key: 'Seller Name: ',
-          value: 'Rush Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
+          key: 'Sent Date: ',
+          value: 'dd/mm/yy',
           index: 1,
         },
         {
           key: 'Overall Estimated Amount: ',
           value: '$75',
-          index: 1,
+          index: 2,
         },
       ],
       actions: [
@@ -219,10 +217,10 @@ const AcceptedPPD = () => {
     },
   ];
   return (
-    <div>
+    <div className="">
       <div className="container rfq-container1 p-0 m-0">
         {viewDetails && (
-          <div className="d-flex justify-content-between detail-top-box2 ms-2">
+          <div className="d-flex justify-content-between detail-top-box2 ms-2 border-0">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container"
               onClick={() => setViewDetails(false)}
@@ -236,7 +234,7 @@ const AcceptedPPD = () => {
                 }}
                 aria-hidden="true"
               ></i>
-              <h5 className="back-button m-0">View Details</h5>
+              <h5 className="back-button m-0">Details</h5>
             </div>
           </div>
         )}

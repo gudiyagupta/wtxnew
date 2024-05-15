@@ -33,16 +33,16 @@ const Filters = (props: any) => {
                 onClick={props.onClose}
               />
             </div>
-            <div className="modal-header">
-              <h5 className="modal-header" id="exampleModalLongTitle">
+            <div className="modal-header py-0 mt-8">
+              <h5 className="modal-header p-0" id="exampleModalLongTitle">
                 Filters
               </h5>
             </div>
             <div
-              className="modal-body"
-              style={{ marginTop: '-20px', padding: '0px 30px' }}
+              className="modal-body mb-9 mt-6"
+              style={{ padding: '0px 30px' }}
             >
-              <div className="container mb-5">
+              <div className="container">
                 <div
                   className="row"
                   style={{
@@ -187,7 +187,7 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        <div className="container">
+                        <div className="container mt-2">
                           <div
                             className="row"
                             style={{ padding: '0 !important' }}
@@ -237,12 +237,9 @@ const Filters = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="container mb-5">
+              <div className="container mb-6 mt-6">
                 <div
                   className="row"
-                  style={{
-                    paddingBottom: '20px',
-                  }}
                 >
                   <div className="col-md-6 col-lg-6">
                     <div className="mb-2">
@@ -385,7 +382,7 @@ const Filters = (props: any) => {
                             Cancelled
                           </label>
                         </div>
-                        <h2 className="sort-title mt-2">
+                        {/* <h2 className="sort-title mt-2">
                           Rejected/Cancelled By
                         </h2>
                         <div className="form-check form-check-inline mt-2">
@@ -460,7 +457,7 @@ const Filters = (props: any) => {
                           >
                             Logistics
                           </label>
-                        </div>
+                        </div> */}
                       </div>
                     </div>
                   </div>
@@ -472,14 +469,14 @@ const Filters = (props: any) => {
               >
                 <button
                   type="submit"
-                  className="btn-internal-4 mb-8"
+                  className="btn-internal-4"
                   data-dismiss="modal"
                 >
                   Reset
                 </button>
                 <button
                   type="submit"
-                  className="btn-internal-5 mb-8"
+                  className="btn-internal-5"
                   data-dismiss="modal"
                 >
                   Apply

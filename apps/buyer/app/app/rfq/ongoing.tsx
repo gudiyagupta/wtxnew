@@ -128,7 +128,7 @@ const OngoingRFQ = (props: any) => {
       successText: 'Quote updated!',
       image:
         'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      title: 'RFQ ID:',
+      title: 'Quote ID: ',
       title_value: '#xxxxxx',
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: '1000Units',
@@ -181,7 +181,7 @@ const OngoingRFQ = (props: any) => {
     {
       image:
         'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      title: 'RFQ ID:',
+      title: 'Quote ID: ',
       title_value: '#xxxxxx',
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: '1000Units',
@@ -235,7 +235,7 @@ const OngoingRFQ = (props: any) => {
     <div>
       <div className="container rfq-container1 p-0 m-0">
         {viewDetails && (
-          <div className="d-flex justify-content-between detail-top-box2 ms-2">
+          <div className="d-flex justify-content-between detail-top-box2 border-0 ms-2 mb-n3">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container"
               onClick={() => setViewDetails(false)}

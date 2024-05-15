@@ -4,6 +4,7 @@ import DatePicker from 'react-datepicker';
 import Plus from './plus.png';
 import Filter from './filter.png';
 import { useState } from 'react';
+import Filters from '../../../../../../apps/ppd/components/modal/assign-driver';
 
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -18,6 +19,7 @@ export interface TableHeaderProps {
 
 export function TableHeader(props: any) {
   const [startDate, setStartDate] = useState(new Date());
+  const [open1, setOpen1] = useState(false);
 
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (props.onChange) {
@@ -35,12 +37,13 @@ export function TableHeader(props: any) {
   };
 
   return (
-    <div className='w-100'>
-      <div className="px-6 py-6 pe-sm-4">
+    <div className="w-100">
+      <div className="px-6 py-3 pe-sm-0">
         <div className="d-flex justify-content-end mobile-filters">
           {/* form */}
           {props?.searchPlaceholder && (
-            <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12">
+            <div className=" mb-2 mb-lg-0 col-xs-12">
+              {/* <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12"> */}
               <form
                 className="d-flex"
                 role="search"
@@ -111,12 +114,38 @@ export function TableHeader(props: any) {
               />
             </div>
           )}
+
+          {props.assign && (
+            <button
+              className="btn-assign"
+              style={{ marginLeft: '24px' }}
+              onClick={() => setOpen1(true)}
+            >
+              {props.assign}
+            </button>
+          )}
+          {props.add && (
+            <button
+              className="btn-add"
+              // style={{ marginRight: 'px' }}
+              onClick={props?.onAdd}
+            >
+              <span>
+                <img src={Plus?.src} alt="add" />
+              </span>{' '}
+              {props.add}
+            </button>
+          )}
+
           {props.customFilter && (
             <button
               className="btn-filter"
+              // className="btn-filter"
               style={{ marginRight: '10px' }}
               onClick={
-                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2 ? props?.onFilter2 : props?.onFilter
+                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2
+                  ? props?.onFilter2
+                  : props?.onFilter
               }
             >
               <span style={{ marginRight: '5px' }}>
@@ -126,18 +155,8 @@ export function TableHeader(props: any) {
               Filters
             </button>
           )}
-          {props.add && (
-            <button
-              className="btn-add"
-              style={{ marginRight: '10px' }}
-              onClick={props?.onAdd}
-            >
-              <span>
-                <img src={Plus?.src} alt="add" />
-              </span>{' '}
-              {props.add}
-            </button>
-          )}
+
+          {open1 && <Filters onClose={() => setOpen1(false)} />}
         </div>
       </div>
     </div>

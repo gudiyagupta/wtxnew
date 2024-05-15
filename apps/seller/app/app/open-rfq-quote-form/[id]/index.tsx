@@ -83,14 +83,6 @@ const RfqOpenSendQuote = (props: any) => {
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8"> Quote ID</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a"># XXXXX</p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
                             </div>
                             <div className="col-md-6 col-6">
@@ -113,12 +105,20 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-1">25kg</p>
                             </div>
                           </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Integrity Tracker Required</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">Yes</p>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
                       <div className="row">
                         <h5 className="mb-2 mt-4">
-                          Additional Notes by Seller
+                          Additional Notes by Buyer
                         </h5>
                         <div className="col-md-12">
                           <p className="tit-2-a">
@@ -284,6 +284,17 @@ const RfqOpenSendQuote = (props: any) => {
                           </div>
                           <div className="row mb-2">
                             <div className="col-md-12">
+                              <label className="tit-2-a">Sub-Category</label>
+                              <input
+                                type="text"
+                                id="description"
+                                className="form-control custom-input"
+                                name="description"
+                              />
+                            </div>
+                          </div>
+                          <div className="row mb-2">
+                            <div className="col-md-12">
                               <label className="tit-2-a">
                                 Product Quote Price ($)
                               </label>
@@ -319,17 +330,7 @@ const RfqOpenSendQuote = (props: any) => {
                               />
                             </div>
                           </div>
-                          <div className="row mb-2">
-                            <div className="col-md-12">
-                              <label className="tit-2-a">Sub-Category</label>
-                              <input
-                                type="text"
-                                id="description"
-                                className="form-control custom-input"
-                                name="description"
-                              />
-                            </div>
-                          </div>
+                          
                           <div className="row mb-2">
                             <div className="col-md-12">
                               <label className="tit-2-a">

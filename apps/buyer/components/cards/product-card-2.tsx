@@ -3,7 +3,7 @@ import React from 'react';
 const ProductCard2 = (props: any) => {
   const { item } = props;
   return (
-    <div className="card card-product card-2">
+    <div className="card card-2">
       <div className="container h-100">
         <div className="row p-0 h-100">
           <div className="col-5 p-0 h-100">

@@ -32,8 +32,18 @@ const ViewQuotes = (props: any) => {
         </div>
         <div className="d-flex mt-5 mt-sm-0">
           <button className="btn-relative me-2 bg-accept">Accept</button>
-          <button className="btn-relative me-2 bg-reject" onClick={() => setOpen(true)}>Reject</button>
-          <button className="btn-relative me-2" onClick={() => setRequestOpen(true)}>Change Request</button>
+          <button
+            className="btn-relative me-2 bg-reject"
+            onClick={() => setOpen(true)}
+          >
+            Reject
+          </button>
+          <button
+            className="btn-relative me-2"
+            onClick={() => setRequestOpen(true)}
+          >
+            Change Request
+          </button>
           <button className="btn-relative">Mark Unread</button>
         </div>
       </div>
@@ -44,7 +54,7 @@ const ViewQuotes = (props: any) => {
             <div className="col-lg-4">
               <div className="w-100">
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ ID</p>
                     </div>
@@ -54,7 +64,7 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Quote ID</p>
                     </div>
@@ -64,7 +74,7 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Product Name</p>
                     </div>
@@ -74,7 +84,7 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">RFQ Raised Date</p>
                     </div>
@@ -84,12 +94,22 @@ const ViewQuotes = (props: any) => {
                   </div>
                 </div>
                 <div className="d-flex align-items-center info-item1">
-                  <div className="row w-100">
+                  <div className="row w-100 mt-1">
                     <div className="col-4">
                       <p className="tit-8">Qty for Quote</p>
                     </div>
                     <div className="col-8">
                       <p className="tit-7">25 Kg</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100 mt-1">
+                    <div className="col-4">
+                      <p className="tit-8">Integrity Tracker required?</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7">Yes</p>
                     </div>
                   </div>
                 </div>
@@ -144,7 +164,7 @@ const ViewQuotes = (props: any) => {
             <form onSubmit={handleSubmit} className="p-2">
               <div className="mb-3 mt-3">
                 <label htmlFor="textarea-input" className="form-big-label">
-                  Additional Notes by Seller
+                  Additional Notes by Buyer
                 </label>
                 <p className="tit-7 m-0 mt-1">
                   lorem ipsum dolor sit amet, consectetur adipisicing elit, sed
@@ -238,17 +258,11 @@ const ViewQuotes = (props: any) => {
                 <label htmlFor="textarea-input" className="form-big-label">
                   Quote Details
                 </label>
-                <label
-                  htmlFor="textarea-input"
-                  className="link-text me-5 cursor-pointer"
-                >
-                  View Product
-                </label>
               </div>
               <div className="container mt-5 m-0 p-0">
                 <div className="row">
                   <div className="col-12 col-lg-8 col-xl-5">
-                    <div className="mb-3">
+                    <div className="mb-3 position-relative">
                       <label className="form-label-custom" htmlFor="name">
                         <span className="form-label-custom">
                           Select Product
@@ -263,6 +277,33 @@ const ViewQuotes = (props: any) => {
                         name="product"
                         onChange={handleChange}
                         value={values.product}
+                        required
+                      />
+                      <label
+                        htmlFor="textarea-input"
+                        onClick={() =>
+                          router.push(
+                            '/product/f914a625-ae31-4006-935c-bf6109e07ef6'
+                          )
+                        }
+                        className="link-text product-link me-5 cursor-pointer position-absolute"
+                      >
+                        View Product
+                      </label>
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">HSN Code</span>
+                        {/* <span className="form-label-required">*</span> */}
+                      </label>
+                      <input
+                        type="text"
+                        id="product_quote_price"
+                        disabled
+                        className="form-control custom-input"
+                        name="product"
+                        onChange={handleChange}
+                        value={values.hsn_code}
                         required
                       />
                     </div>
@@ -284,9 +325,7 @@ const ViewQuotes = (props: any) => {
                     </div>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">
-                          Product Quote Price ($)
-                        </span>
+                        <span className="form-label-custom">Sub-Category</span>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input
@@ -294,9 +333,9 @@ const ViewQuotes = (props: any) => {
                         id="product_quote_price"
                         disabled
                         className="form-control custom-input"
-                        name="product_quote_price"
+                        name="product"
                         onChange={handleChange}
-                        value={values.product_quote_price}
+                        value={values.subcategory}
                         required
                       />
                     </div>
@@ -320,7 +359,9 @@ const ViewQuotes = (props: any) => {
                     </div>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">HSN Code</span>
+                        <span className="form-label-custom">
+                          Product Quote Price ($)
+                        </span>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input
@@ -328,25 +369,9 @@ const ViewQuotes = (props: any) => {
                         id="product_quote_price"
                         disabled
                         className="form-control custom-input"
-                        name="product"
+                        name="product_quote_price"
                         onChange={handleChange}
-                        value={values.hsn_code}
-                        required
-                      />
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Sub-Category</span>
-                        {/* <span className="form-label-required">*</span> */}
-                      </label>
-                      <input
-                        type="text"
-                        id="product_quote_price"
-                        disabled
-                        className="form-control custom-input"
-                        name="product"
-                        onChange={handleChange}
-                        value={values.subcategory}
+                        value={values.product_quote_price}
                         required
                       />
                     </div>
@@ -584,7 +609,7 @@ const ViewQuotes = (props: any) => {
                   name="details"
                   className="form-control"
                   id="textarea-input"
-                  rows={10}
+                  rows={5}
                   disabled
                   placeholder="Enter Description"
                   value={values.details}

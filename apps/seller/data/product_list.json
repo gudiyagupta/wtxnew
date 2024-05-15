@@ -2,12 +2,12 @@
     "data": [
       {
         "label": "Active",
-        "search_value":"active",
+        "search_value":"ACTIVE",
         "value": true
     },
     {
         "label": "Inactive",
-        "search_value":"inactive",
+        "search_value":"INACTIVE",
         "value": false
     },
       {
@@ -26,7 +26,7 @@
           },
           { 
             "name": "Name",
-            "key": "name",
+            "key": "productName",
             "status": true
           },
           { 

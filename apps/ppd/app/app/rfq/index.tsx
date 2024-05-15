@@ -11,7 +11,10 @@ import CancelledRFQ from './cancelled-rfq';
 import AppliedRFQ from './applied-rfq';
 // import PostedRFQ from './posted-rfq';
 import Filters from '../../../components/modal/rfq-filter';
-import RFQDiscussionFilter from 'apps/ppd/components/modal/rfq-discussion-filter';
+import RFQDiscussionFilter from '../../../components/modal/rfq-discussion-filter';
+import { GET_RFQ_LIST } from '../../../graphql/queries/index';
+import { useQuery } from '@apollo/client';
+import { Spinner } from '@wtx/shared/ui';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
@@ -61,6 +64,21 @@ const RFQ = () => {
     setSelctedTabIndex(getTabIndex);
   }, [options]);
 
+  const variables =
+    selctedTabIndex === '0'
+      ? { status: 'open' }
+      : selctedTabIndex === '1'
+      ? { status: 'Ongoing' }
+      : selctedTabIndex === '2'
+      ? { status: 'Accepted' }
+      : selctedTabIndex === '3'
+      ? { status: 'Rejected' }
+      : {};
+
+  const { data, loading, error } = useQuery(GET_RFQ_LIST, {
+    variables,
+  });
+
   return (
     <div className="table-tabs rounded poContainer">
       <Tabs
@@ -82,7 +100,6 @@ const RFQ = () => {
             setOpen1(!open1);
           }}
           selctedTabIndex={selctedTabIndex}
-
           searchPlaceholder="Search"
           // onChange={(e: any) => {
           //   setSearchParam(e.target.value);
@@ -90,20 +107,28 @@ const RFQ = () => {
           // handleChange={(e: any) => setSelectFilter(e.target.value)}
         />
         {(options[0]?.status || selctedTabIndex === '0') && (
-          <>
-            <OpenRFQ />
-          </>
+          <Spinner show={loading ? true : false}>
+            <OpenRFQ data={data} error={error}/>
+          </Spinner>
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
-          <>
-            <InvitedRFQ />
-          </>
+          <Spinner show={loading ? true : false}>
+            <InvitedRFQ data={data} />
+          </Spinner>
         )}
-        {(options[2]?.status || selctedTabIndex === '2') && <AppliedRFQ />}
-        {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
+        {(options[2]?.status || selctedTabIndex === '2') && (
+          <Spinner show={loading ? true : false}>
+            <AppliedRFQ data={data} />
+          </Spinner>
+        )}
+        {(options[3]?.status || selctedTabIndex === '3') && (
+          <Spinner show={loading ? true : false}>
+            <CancelledRFQ data={data} />
+          </Spinner>
+        )}
         {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
         {open && <Filters onClose={() => setOpen(false)} />}
-        {open1 && <RFQDiscussionFilter onClose={() => setOpen1(false)}/>}
+        {open1 && <RFQDiscussionFilter onClose={() => setOpen1(false)} />}
       </div>
     </div>
   );

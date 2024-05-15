@@ -77,7 +77,7 @@ const Message = () => {
 
   const onSearch = (event: any) => {
     const query = event.query;
-    let filteredUsers:any = [];
+    let filteredUsers: any = [];
 
     if (!query.trim().length) {
       filteredUsers = users;
@@ -252,7 +252,7 @@ const Message = () => {
                                   role="search"
                                 >
                                   <input
-                                    className="form-control"
+                                    className="form-control custom-search-width"
                                     placeholder="Search your message here"
                                     aria-label="Search"
                                     type="search"
@@ -283,13 +283,6 @@ const Message = () => {
                                   className="dropdown-menu message-dropdown-menu"
                                   aria-labelledby="dropdownMenuButton1"
                                 >
-                                  <li>
-                                    <a className="dropdown-item" href="#">
-                                      <p className="user-option-text">
-                                        Block User
-                                      </p>
-                                    </a>
-                                  </li>
                                   <li>
                                     <a className="dropdown-item" href="#">
                                       <p className="user-option-text">
@@ -335,7 +328,7 @@ const Message = () => {
                           <div className="mb-5">
                             <div className="custom-select-dropdown w-25">
                               <select
-                                className="form-control"
+                                className="form-control selectpicker"
                                 name="unit"
                                 // onChange={handleChange}
                                 // value={values.unit}
@@ -406,14 +399,14 @@ const Message = () => {
                       )}
 
                       <div>
-                        <div className="input-group chat-box mb-3">
-                          <button className="input-group-buttons">
+                        <div className="input-group chat-box mb-3 ps-5">
+                          {/* <button className="input-group-buttons">
                             <img
                               src={addIcon.src}
                               alt="add"
                               className="add-icon"
                             />
-                          </button>
+                          </button> */}
 
                           <Mention
                             className=" card flex justify-content-center form-control chat-textbox mention_class"
@@ -468,7 +461,7 @@ const Message = () => {
                           <button className="mic-button">
                             <img
                               className="micIcon"
-                              src={micIcon.src}
+                              src={"https://static-00.iconduck.com/assets.00/mail-attachment-icon-555x1024-zv1qenpa.png"}
                               alt="mic"
                             />
                           </button>
@@ -813,7 +806,7 @@ const Message = () => {
 
                               {/* Type something section */}
                               <div className="input-group chat-box">
-                                <button
+                                {/* <button
                                   className="input-group-buttons"
                                   onClick={() => console.log('add message')}
                                 >
@@ -822,7 +815,7 @@ const Message = () => {
                                     alt="add"
                                     className="add-icon"
                                   />
-                                </button>
+                                </button> */}
 
                                 <Mention
                                   className=" card flex justify-content-center form-control chat-textbox mention_class"
@@ -885,7 +878,7 @@ const Message = () => {
                                 >
                                   <img
                                     className="micIcon"
-                                    src={micIcon.src}
+                                    src={"https://static-00.iconduck.com/assets.00/mail-attachment-icon-555x1024-zv1qenpa.png"}
                                     alt="mic"
                                   />
                                 </button>

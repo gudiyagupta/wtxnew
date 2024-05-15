@@ -1,0 +1,239 @@
+import React, { useEffect, useState } from 'react';
+import CloseIcon from '../../assets/Close.png';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
+import toast from 'react-hot-toast';
+import { SEND_OTP } from '../../graphql/mutation/auth';
+import { useMutation } from '@apollo/client';
+import OtpInput from 'react-otp-input';
+import { useRouter } from 'next/navigation';
+
+const NewPhoneNumber = (props: any) => {
+  const [value, setValue] = useState(undefined);
+  const [sendOtp] = useMutation(SEND_OTP);
+  const [otp, setOtp] = useState('');
+  const [error, setError] = useState(false);
+  const [timer, setTimer] = useState(30);
+  const [isTimerActive, setIsTimerActive] = useState(false);
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const backButton = () => {
+    setShow(false);
+  };
+
+  const generateOTP = () => {
+    const newOTP = Math.floor(1000 + Math.random() * 9000);
+    startTimer();
+  };
+
+  const startTimer = () => {
+    setIsTimerActive(true);
+    setTimer(30);
+  };
+
+  const resendOtp = async () => {
+    const { data } = await sendOtp({
+      variables: {
+        input: {
+          email: '',
+        },
+      },
+    });
+    if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
+    else {
+      toast.success('Otp resent succesfully!');
+    }
+  };
+
+  const handleChange = (event: any) => {
+    setOtp(event);
+  };
+
+  const handleSendOTP = () => {
+    generateOTP();
+  };
+
+  useEffect(() => {
+    let interval: any;
+
+    if (isTimerActive && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prevTimer: number) => {
+          if (prevTimer === 1) {
+            setIsTimerActive(false);
+            return 0;
+          } else return prevTimer - 1;
+        });
+      }, 1000);
+    } else {
+      setIsTimerActive(false);
+      setTimer(30);
+    }
+
+    return () => clearInterval(interval);
+  }, [isTimerActive]);
+
+  return (
+    <>
+      <div className="modal-wrapper">
+        <div
+          className="modal show d-block"
+          style={{
+            background: '#00000080',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 99999,
+          }}
+          id="exampleModalCenter"
+          role="dialog"
+          aria-labelledby="exampleModalCenterTitle"
+          aria-hidden="true"
+        >
+          <div
+            className="modal-dialog modal-dialog-centered justify-content-center"
+            role="document"
+          >
+            <div className="modal-content position-relative">
+              <div
+                className="position-absolute"
+                style={{ right: '10px', top: '10px' }}
+              >
+                <img
+                  src={CloseIcon.src}
+                  alt="close"
+                  className="cursor-pointer"
+                  onClick={props.onClose}
+                />
+              </div>
+              <div className="modal-header"></div>
+              <div className="modal-body p-8 pt-0">
+                {show ? (
+                  <>
+                    <div
+                      className="d-flex align-items-center mt-3 cursor-pointer back-arrow-container"
+                      onClick={backButton}
+                    >
+                      <i
+                        className="fa fa-angle-left back-arrow"
+                        style={{
+                          fontSize: '25px',
+                          marginRight: '10px',
+                          color: 'black',
+                        }}
+                        aria-hidden="true"
+                      ></i>
+                      <h5 className="back-button m-0">Back</h5>
+                    </div>
+
+                    <h2 className="text-center fs-1 header-main">Verify OTP</h2>
+                    <h3 className="text-center header-main-1 mt-6">
+                      Please enter the 6 digit OTP sent to your new phone number
+                    </h3>
+                    <div className="d-flex align-items-center justify-content-center mt-10 mb-3 flex-column">
+                      <div className="otp-input-box">
+                        <OtpInput
+                          numInputs={6}
+                          shouldAutoFocus
+                          value={otp}
+                          onChange={handleChange}
+                          renderSeparator={<span> </span>}
+                          renderInput={(props) => <input {...props} />}
+                          inputStyle={{
+                            padding: 10,
+                            width: 48,
+                            height: 48,
+                            border: 'none',
+                            borderBottom: '2px solid #9E9E9E',
+                          }}
+                          containerStyle={{
+                            justifyContent: 'space-around',
+                            width: '100%',
+                            marginRight: '50px',
+                            maxWidth: 360,
+                          }}
+                        />
+                        {otp.length < 6 && error && (
+                          <p className="text-danger mt-5 mb-0 pb-0">
+                            {'Please enter your 6 digit OTP'}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="d-grid gap-2">
+                      <button
+                        type="submit"
+                        disabled={otp.length < 6 || loading}
+                        className="btn-custom mb-4 mt-6"
+                      >
+                        {!loading ? (
+                          'Validate'
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only"> Loading...</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <div className="d-flex align-items-center justify-content-center">
+                      <p
+                        className="checkbox-label d-inline mb-5"
+                        // onClick={!isTimerActive ? handleResend : () => {}}
+                      >
+                        Resend OTP {isTimerActive && `(${timer}s)`}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h4 className="text-center mb-10">New Phone Number</h4>
+                    <label>Phone Number</label>
+                    <PhoneInput
+                      className="mb-10"
+                      international={true}
+                      defaultCountry="US"
+                      value={value}
+                      onChange={(e: any) => setValue(e?.target?.value)}
+                    />
+
+                    <div
+                      className="w-100 d-flex"
+                      style={{ justifyContent: 'space-between' }}
+                    >
+                      <button
+                        type="submit"
+                        className="btn-internal-4 mb-8"
+                        onClick={props.onClose}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="btn-internal-5 mb-8"
+                        onClick={() => {
+                          setShow(true);
+                          handleSendOTP();
+                        }}
+                      >
+                        Send OTP
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default NewPhoneNumber;

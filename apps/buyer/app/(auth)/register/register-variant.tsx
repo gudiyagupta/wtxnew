@@ -43,7 +43,7 @@ export default function RegisterControl() {
     name: '',
     tc: false,
     isMobileVerified: true,
-    mobileNumber: '',
+    mobileNumber: undefined,
   });
 
   const backToSignup = () => {
@@ -503,6 +503,7 @@ export default function RegisterControl() {
             backButton={backToSignup}
             email={initialValues?.email}
             successHandler={successHandler}
+            type=''
           />
         )}
       </div>

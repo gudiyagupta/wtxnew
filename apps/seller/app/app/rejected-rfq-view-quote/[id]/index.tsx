@@ -99,14 +99,6 @@ const RejectedRfqViewQuote = (props: any) => {
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
-                              <p className="tit-8">Quote Accepted on</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">10/10/2024 12:12:15</p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
                             </div>
                             <div className="col-md-6 col-6">
@@ -127,6 +119,14 @@ const RejectedRfqViewQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-1">Seasonal Fruits</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Integrity Tracker Required</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">Yes</p>
                             </div>
                           </div>
                         </div>
@@ -178,7 +178,7 @@ const RejectedRfqViewQuote = (props: any) => {
 
                       <div className="row">
                         <h5 className="mb-2 mt-4">
-                          Additional Notes by Seller
+                          Additional Notes by Buyer
                         </h5>
                         <div className="col-md-12">
                           <p className="tit-2-a">

@@ -8,42 +8,12 @@ import { useEffect, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 import { constants } from 'os';
-import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
+import {
+  GET_PRODUCT_DETAILS,
+  GET_PRODUCT_REVIEWS,
+  GET_SELLER_DETAIL_FOR_PRODUCT,
+} from '../../../../graphql/queries/product';
 
-const getProduct = /* GraphQL */ `
-  query GetProduct($id: ID!) {
-    getProduct(id: $id) {
-      id
-      active
-      name
-      attributes
-      description
-      image
-      images
-      listPrice
-      tierPrice
-      unitPrice
-      weight
-      rating
-      stock
-      seller {
-        id
-        name
-        email
-        address
-        profile
-        rating
-        phone
-        website
-      }
-    }
-  }
-`;
-
-// INTERFACES
-interface GetProductQuery {
-  getProduct?: Product;
-}
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -60,6 +30,7 @@ interface Product {
   stock?: number | null;
   seller?: Seller;
   farmId?: string | null;
+  coverImage?:string|null;
 }
 interface Attribute {
   name: string;
@@ -69,16 +40,17 @@ interface Attribute {
 }
 interface Seller {
   country: string;
-  country_code: string;
-  address_line1: string | null;
-  address_line2: string | null;
+  countryCode: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
   city: string | null;
   latitude: number | null;
   state: string | null;
   label: string | null;
-  state_code: string | null;
-  postal_code: string | null;
+  stateCode: string | null;
+  postalCode: string | null;
   longitude: number | null;
+  coverImage?: string |null;
 }
 interface Seller {
   id?: string | null;
@@ -89,6 +61,7 @@ interface Seller {
   rating?: number | null;
   phone?: string | null;
   website?: string | null;
+  coverImage?: string |null;
 }
 // type Attribute = { name: string | null; value: string };
 
@@ -115,8 +88,6 @@ const ProductDetailLayout = () => {
     }
   }, []);
 
-
-
   const { data: productDetailData } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
       sellerId: currentSellerId?.userId,
@@ -124,32 +95,45 @@ const ProductDetailLayout = () => {
     },
   });
 
+  const { data: productReviewsData } = useQuery(GET_PRODUCT_REVIEWS, {
+    variables: {
+      productId: Id,
+    },
+  });
+
+  const { data: getSellerData } = useQuery(GET_SELLER_DETAIL_FOR_PRODUCT, {
+    variables: {
+      // productId: Id,
+      productId: '998b2d84-d384-41d5-8a7d-cca709b418a4',
+    },
+  });
+
   useEffect(() => {
-    if (productDetailData) {
+    if (productDetailData || productReviewsData || getSellerData) {
       fetchProduct();
     }
-  }, [productDetailData]);
+  }, [productDetailData, productReviewsData, getSellerData]);
 
   const fetchProduct = async () => {
     try {
       setIsLoading(true);
       const productDetail = productDetailData;
-      // console.log(productDetail, "productDetail")
       const res = productDetail?.getProductDetailsById?.data;
-      // console.log(res, "response of product detail")
-      // console.log(res?.data, 'Attribuets value check krne k ly ');
+      const review_res = productReviewsData;
+      const seller_res = getSellerData;
       setProduct(res);
-      setAttributes((res?.attributes || {}));
+      setAttributes(res?.attributes || {});
       // // setAttributes(res?.data?.getProduct?.attributes);
-      // setSeller(res?.data?.getProduct?.seller);
+      setSeller(seller_res?.getSellerDetailsForProduct?.data);
       // setSellerAddress(res?.data?.getProduct?.seller);
-      // setSellerAddress(res?.data?.getProduct?.seller?.address ?? '')
+      setSellerAddress(
+        seller_res?.getSellerDetailsForProduct?.data?.address ?? ''
+      );
       setIsLoading(false);
     } catch (error) {
       console.log('error', error);
     }
   };
-
 
   const reviewData = [
     {
@@ -194,8 +178,6 @@ const ProductDetailLayout = () => {
     },
   ];
 
-  console.log(attributes, 'attributes received ');
-
   return (
     <>
       <div className="">
@@ -215,9 +197,9 @@ const ProductDetailLayout = () => {
                   <div className="text-center position-relative">
                     <span>
                       <img
-                        src={product?.image ? product?.image : ''}
+                        src={product?.coverImage ? product?.coverImage : ''}
                         alt="Grocery Ecommerce Template"
-                        className="mb-3 img-fluid"
+                        className="my-3 img-fluid"
                       />
                     </span>
                   </div>
@@ -236,7 +218,7 @@ const ProductDetailLayout = () => {
                     </span>
                   </p>
                   <h4 className="mt-3">Price:</h4>
-                  <p> $ {product?.listPrice}</p>
+                  <p> $ {product?.unitPrice}</p>
                 </div>
               </div>
             </div>
@@ -280,14 +262,18 @@ const ProductDetailLayout = () => {
                       attributes?.map((data: Attribute, i: number) => (
                         <div className="d-flex w-100" key={i}>
                           <ul className="list-group rounded-0 w-50">
-                            <li className="list-group-item list-group-item-secondary border-right-0">
-                              {data?.name}
-                            </li>
+                            {data?.name && (
+                              <li className="list-group-item list-group-item-secondary border-right-0">
+                                {data.name}
+                              </li>
+                            )}
                           </ul>
                           <ul className="list-group rounded-0 w-50">
-                            <li className="list-group-item border-left-0">
-                              {data?.value}
-                            </li>
+                            {data?.value && (
+                              <li className="list-group-item border-left-0">
+                                {data.value}
+                              </li>
+                            )}
                           </ul>
                         </div>
                       ))
@@ -296,7 +282,7 @@ const ProductDetailLayout = () => {
                         <div>
                           <div className="d-flex w-100">
                             <ul className="list-group rounded-0 w-50">
-                              {Object.keys(attributes || '').map(
+                              {Object.keys(attributes || {}).map(
                                 (key, index) => (
                                   <li
                                     key={index}
@@ -308,14 +294,25 @@ const ProductDetailLayout = () => {
                               )}
                             </ul>
                             <ul className="list-group rounded-0 w-50">
-                              {Object.values(attributes || '').map(
+                              {Object.values(attributes || {}).map(
                                 (value, index) => (
-                                  <li
-                                    key={index}
-                                    className="list-group-item border-left-0"
-                                  >
-                                    {value}
-                                  </li>
+                                  <>
+                                    {value === '' ? (
+                                      <li
+                                        key={index}
+                                        className="list-group-item border-left-0"
+                                      >
+                                        {'N/A'}
+                                      </li>
+                                    ) : (
+                                      <li
+                                        key={index}
+                                        className="list-group-item border-left-0"
+                                      >
+                                        {value}
+                                      </li>
+                                    )}
+                                  </>
                                 )
                               )}
                             </ul>
@@ -329,7 +326,7 @@ const ProductDetailLayout = () => {
                     <h5 className="mt-5">Reviews</h5>
                     <div
                       className="review_container"
-                      style={{ maxHeight: '495px', overflowY: 'auto' }}
+                      style={{ maxHeight: '592px', overflowY: 'auto' }}
                     >
                       {reviewData.map((item, index) => (
                         <div className="row" key={index}>
@@ -362,11 +359,11 @@ const ProductDetailLayout = () => {
             </div>
           ) : (
             <div>
-              <div className="row">
+              {/* <div className="row">
                 <div className="col-12 ms-6 mt-4">
                   <h5>{product?.farmId}</h5>
                 </div>
-              </div>
+              </div> */}
               <div className="ms-1 mt-5 px-4">
                 <h5>{seller?.name}</h5>
                 <div className="d-flex mt-5">
@@ -386,7 +383,7 @@ const ProductDetailLayout = () => {
                   </ul>
                   <ul className="list-group rounded-0 w-50">
                     <li className="list-group-item border-left-0">
-                      {seller?.email}
+                      {seller?.email ? seller?.email : 'N/A'}
                     </li>
                     <li className="list-group-item border-left-0">
                       {seller?.phone ? seller?.phone : 'N/A'}
@@ -395,19 +392,34 @@ const ProductDetailLayout = () => {
                       {seller?.website ? seller?.website : 'N/A'}
                     </li>
                     <li className="list-group-item border-left-0">
-                      {`${
-                        sellerAddress?.address_line1
-                          ? sellerAddress?.address_line1
-                          : 'N/A'
-                      } ${
-                        sellerAddress?.address_line2
-                          ? `${sellerAddress?.address_line2},`
-                          : ''
-                      }${sellerAddress?.city ? `${sellerAddress?.city},` : ''}${
-                        sellerAddress?.postal_code
-                          ? `${sellerAddress?.postal_code},`
-                          : ''
-                      }`}
+                      {sellerAddress?.addressLine1 === '' ? (
+                        'N/A'
+                      ) : (
+                        <>
+                          {`${
+                            sellerAddress?.addressLine1
+                              ? sellerAddress?.addressLine1
+                              : ' '
+                          }, ${
+                            sellerAddress?.addressLine2
+                              ? `${sellerAddress?.addressLine2},`
+                              : ' '
+                          }${
+                            sellerAddress?.city
+                              ? `${sellerAddress?.city},`
+                              : ' '
+                          }
+                        ${
+                          sellerAddress?.country
+                            ? `${sellerAddress?.country},`
+                            : ''
+                        }${
+                            sellerAddress?.postalCode
+                              ? `${sellerAddress?.postalCode}`
+                              : ' '
+                          }`}
+                        </>
+                      )}
                     </li>
                   </ul>
                 </div>

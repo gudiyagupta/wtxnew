@@ -77,7 +77,7 @@ const TransactionList = () => {
     },
   };
 
-  if (selectFilter !== "ALL") {
+  if (selectFilter !== 'ALL') {
     variables.input.status = selectFilter;
   }
 
@@ -93,11 +93,19 @@ const TransactionList = () => {
     }
   }, [getData, selectFilter]);
 
+  const staticData = {
+    id: '1494209876',
+    amount: '$660',
+    currency: 'usd',
+    status: 'Initiated',
+    createdAt: '2023-11-14',
+  };
+
   return (
     <>
       <div className="row mb-5">
         <div className="col-6">
-          <h2>List Transactions</h2>
+          <h2>Transaction History</h2>
         </div>
         <div className="col-6">
           <select
@@ -105,14 +113,11 @@ const TransactionList = () => {
             value={selectFilter}
             onChange={(e) => setSelectFilter(e.target.value)}
           >
-            <option value="ALL">ALL</option>
-            <option value="INITIATED">INITIATED</option>
-            <option value="PENDING">PENDING</option>
-            <option value="PROCESSING">PROCESSING</option>
-            <option value="REFUND_PROCESSING">REFUND_PROCESSING</option>
-            <option value="REFUNDED">REFUNDED</option>
-            <option value="SUCCEEDED">SUCCEEDED</option>
-            <option value="FAILED">FAILED</option>
+            <option value="ALL">All</option>
+            <option value="INITIATED">Initiated</option>
+            <option value="IN ESCROW"> In Escrow</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="PAID">Paid</option>
           </select>
         </div>
       </div>
@@ -120,31 +125,33 @@ const TransactionList = () => {
       {loading ? (
         <h2>Loading...</h2>
       ) : (
-        <table className="table table-bordered">
+        <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
           <thead>
             <tr>
-              <th scope="col">#Id</th>
-              <th scope="col">Currency</th>
+              <th scope="col">PO ID</th>
               <th scope="col">Amount</th>
-              <th scope="col">Status</th>
-              <th scope="col">CreatedAt</th>
+              <th scope="col">Currency</th>
+              <th scope="col">Payment Status</th>
+              <th scope="col">Created On</th>
             </tr>
           </thead>
-          {listTransactions.length !== 0 ? (
-            <tbody>
-              {listTransactions?.map((listTransaction: any, i: number) => {
-                return (
-                  <tr key={i}>
-                    <th scope="row">{index++}</th>
-                    <td>{listTransaction?.currency}</td>
-                    <td>{listTransaction?.amount}</td>
-                    <td>{listTransaction?.status}</td>
-                    <td>{listTransaction?.createdAt.slice(0, 10)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          ) : (
+          {/* {listTransactions.length !== 0 ? ( */}
+          <tbody>
+            {Array.from({ length: 10 }, (_, index) => ({
+              ...staticData,
+            }))?.map((listTransaction: any, i: number) => {
+              return (
+                <tr key={i}>
+                  <th className='w-20'>{listTransaction.id}</th>
+                  <td>{listTransaction?.amount}</td>
+                  <td>{listTransaction?.currency}</td>
+                  <td>{listTransaction?.status}</td>
+                  <td>{listTransaction?.createdAt.slice(0, 10)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+          {/* ) : (
             <>
               <tbody>
                 <tr>
@@ -154,7 +161,7 @@ const TransactionList = () => {
                 </tr>
               </tbody>
             </>
-          )}
+          )} */}
         </table>
       )}
     </>

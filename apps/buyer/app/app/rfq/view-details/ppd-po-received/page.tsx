@@ -162,12 +162,12 @@ const ViewAcceptedDetails = (props: any) => {
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
                 <h2 className="table-title1 mt-5 p-0">Sr. No</h2>
-                <p className="tit-8 m-0">PO ID</p>
+                <p className="tit-8 m-0">01</p>
               </div>
             </div>
             <div className="col-xl-2-3 p-0 m-0">
               <div className="">
-                <h2 className="table-title1 mt-5 p-0">Product</h2>
+                <h2 className="table-title1 mt-5 p-0">Product ID</h2>
                 <p className="tit-8 m-0">WTXFP0134</p>
               </div>
             </div>
