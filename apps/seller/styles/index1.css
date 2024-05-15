@@ -47,6 +47,12 @@
 #paymentHistoryModal{
   z-index: 1201;
 }
+#exampleModalCenter{
+  z-index: 1201;
+}
+#reviewViewModal{
+  z-index: 1201;
+}
 .payment_history {
   font-size: 14px;
 }
@@ -923,10 +929,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   line-height: 20px;
   letter-spacing: 0em;
 }
-.notes_descp {
-  padding: 12px 12px 12px 16px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
+.notes_descp .description{
+  height: 100px;
 }
 .dimensions_section .custom_dropdown {
   width: 120px;
@@ -992,6 +996,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .seller_tabs .tabs_item .nav-link{
   font-size: 15px !important;
+}
+.react-datepicker__view-calendar-icon input{
+  color: black !important;
 }
 @media (min-width: 600px) and (max-width: 1000px) {
   .p-image {

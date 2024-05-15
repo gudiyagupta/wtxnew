@@ -1,15 +1,16 @@
 'use client';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
-import productListData from '../../../data/product_list.json';
-import moment from 'moment';
-import { TableHeader } from '@wtx/shared/ui';
-import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from '@wtx/shared/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
+
+// static imports
+import productListData from '../../../data/product_list.json';
+import moment from 'moment';
+import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 
 const ProductList = () => {
@@ -66,6 +67,7 @@ const ProductList = () => {
       },
     };
   }
+  
   if (keyName !== '') {
     productInput = {
       ...productInput,
@@ -157,7 +159,7 @@ const ProductList = () => {
       />
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg">
+          <div className="card h-100 card-lg py-3">
             <TableHeader
               dropdown={true}
               statusOptions={
@@ -179,7 +181,7 @@ const ProductList = () => {
                 <div className="spinner-border primary" role="status"></div>
               </div>
             ) : (
-              <div className="card-body p-0">
+              <div className="card-body pt-2">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-primary-subtle">

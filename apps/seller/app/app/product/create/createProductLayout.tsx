@@ -1428,7 +1428,6 @@ const CreateProductLayout = () => {
       </Spinner>
       {showFarmModal && (
         <AddFarm
-          // onClose={handleClose}
           onClose={handleCloseModal}
           handleGetFarmData={farmDataList}
           setShowFarmModal={setShowFarmModal}
