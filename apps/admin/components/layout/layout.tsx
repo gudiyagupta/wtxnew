@@ -64,7 +64,7 @@ export function Layout(props: LayoutProps) {
   return (
     <>
       <TopNav />
-      <div className="main-wrapper">
+      <div className="main-wrapper buyer-order">
         {/* <LeftNav SideNav={leftNavData} /> */}
         <main className="main-content-wrapper">
           <section className="container">

@@ -8,6 +8,11 @@
     "name": "RFQ",
     "icon": "house",
     "href": "/app/rfq"
+  },
+  {
+    "name": "Order History",
+    "icon": "shop",
+    "href": "/app/orders"
   }
 ]
 

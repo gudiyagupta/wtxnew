@@ -1,13 +1,16 @@
+"use client";
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
+import { usePathname } from 'next/navigation';
 // import PublicHeader from '../../components/public-header/public-header';
-
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-}) {
+})
+{
+   const pathname = usePathname()
   return (
     <>
       {/* <PublicHeader /> */}
@@ -40,7 +43,7 @@ export default function RootLayout({
           </div>
         </nav>
 
-        <div className="main-wrapper">
+        <div className="main-wrapper overflow-x-hidden">
           <nav className="navbar-vertical-nav d-none d-xl-block ">
             <div className="navbar-vertical">
               <div className="px-4 py-5">
@@ -172,8 +175,8 @@ export default function RootLayout({
               </div>
             </div>
           </nav>
-          <main className="w-100">
-            <section className="container-fluid back-content" style={{ paddingTop: "20px", paddingBottom: "30px"}}>{children}</section>
+          <main className={pathname.includes("/orders")?"w-100 overflow-x-scroll bg-grey ":"w-100 "} >
+            <section className="container-fluid back-content">{children}</section>
           </main>
         </div>
       </div>
