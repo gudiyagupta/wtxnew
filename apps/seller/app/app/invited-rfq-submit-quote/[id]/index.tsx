@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
@@ -11,6 +11,8 @@ import backButton from '../../../../assets/Chevron-left.png';
 import library_books from '../../../../assets/library_books.png';
 import trash from '../../../../assets/trash.png';
 import { INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
+import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
+import { Spinner } from '@wtx/shared/ui';
 
 interface Dimension {
   length: string;
@@ -29,10 +31,42 @@ interface Package {
   weight: Weight;
   numberOfBoxes: string;
 }
+
+interface RfqProps {
+  id: string;
+  productName: string;
+  createdAt: string;
+  quantity: string;
+  unit: string;
+  detailRequirements: string;
+}
+interface businessAddressProps {
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  country: string;
+  state: string;
+  postal_code: string;
+}
+
+interface businessProps {
+  fullName: string;
+  name: string;
+  businessName: string;
+  createdAt: string;
+  phone: string;
+  businessType: string;
+}
+
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
+  const [showSpinner, setShowSpinner] = useState(false);
   const [furtherNegotiation, setFurtherNegotiation] = useState('No');
+  const [rfqDetails, setRfqDetails] = useState<RfqProps>();
+  const [businessDetails, setBusinessDetails] = useState<businessProps>();
+  const [businessAddress, setBusinessAddress] =
+    useState<businessAddressProps>();
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
 
   const [formData, setFormData] = useState({
@@ -164,7 +198,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       });
       setTimeout(() => {
         window.location.href = '/app/rfq';
-      }, 2000);
+      }, 1000);
       toast.success(`Quote ${id} Sended successfully.`);
       setLoading(false);
     } catch (err: any) {
@@ -182,6 +216,39 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
+  const { data: invitedRfqList } = useQuery(GET__INVITED_RFQ_LIST, {
+    variables: {
+      filter: {},
+    },
+  });
+
+  useEffect(() => {
+    if (invitedRfqList) {
+      fetchDetails();
+    }
+  }, [invitedRfqList]);
+
+  const fetchDetails = () => {
+    try {
+      setShowSpinner(true);
+      const res = invitedRfqList?.getInvitedRFQList?.data;
+      if (res) {
+        const matchedItem = res.find((item: any) => item.id === id);
+        console.log(matchedItem, 'matched item');
+        setRfqDetails(matchedItem);
+        setBusinessDetails(matchedItem?.buyerData);
+        setBusinessAddress(matchedItem?.buyerData?.address[0]);
+        setShowSpinner(false);
+      }
+      console.log(res, 'resposne');
+    } catch (error) {
+      console.log(error);
+      setShowSpinner(false);
+    } finally {
+      setShowSpinner(false);
+    }
+  };
+
   return (
     <section className="">
       <div className="container">
@@ -189,520 +256,471 @@ const InvitedRfqSumbitQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <div className="profile_header">
-                  <div className="d-flex align-items-center">
-                    <img
-                      src={backButton.src}
-                      alt="close"
-                      className="cursor-pointer"
-                      onClick={() => router.back()}
-                    />
-                    <h5 className="my-3" id="exampleModalLongTitle">
-                      Invited RFQ
-                    </h5>
+                <Spinner show={showSpinner}>
+                  <div className="profile_header">
+                    <div className="d-flex align-items-center">
+                      <img
+                        src={backButton.src}
+                        alt="close"
+                        className="cursor-pointer"
+                        onClick={() => router.back()}
+                      />
+                      <h5 className="my-3" id="exampleModalLongTitle">
+                        Invited RFQ
+                      </h5>
+                    </div>
                   </div>
-                </div>
-                <div className="row mb-3">
-                  <div className="mt-2">
-                    <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
-                    <div className="row">
-                      <div className="col-12 col-md-6 col-lg-5">
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8"> RFQ ID</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a"># XXXXX</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8"> Submit Quote by</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">10/10/2024 12:12:15</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Product Name</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">Dragon Fruits</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Category</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">Fruits</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Sub Category</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-1">Seasonal Fruits</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Integrity Tracker Required</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-1">Yes</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="col-12 col-md-6 col-lg-5">
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">RFQ Raised Date</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">10/10/2024 12:12:15</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Qty for Quote</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">25kg</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Estimated Price</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">$ 100</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">HSN Code</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">123456789</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">
-                              Expected Ready For Pick Up (Days)
-                            </p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-1">2</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="row">
-                      <h5 className="mb-2 mt-4">Additional Notes by Buyer</h5>
-                      <div className="col-md-12">
-                        <p className="tit-2-a">
-                          Lorem ipsum dolor sit amet, consectetur adipisicing
-                          elit, sed do eiusmod tempor incididunt ut labore et
-                          dolore magna aliqua. Ut enim ad minim veniam, quis
-                          nostrud exercitation ullamco laboris nisi ut aliquip
-                          ex ea commodo consequat. Duis aute irure dolor in
-                          reprehenderit in voluptate velit esse cillum dolore eu
-                          fugiat nulla pariatur. Excepteur sint occaecat
-                          cupidatat non proident, sunt in culpa qui ofcia
-                          deserunt mollit anim
-                        </p>
-                      </div>
-                    </div>
-                    <h3 className="mb-2 mt-4">User Details</h3>
-                    <div className="row">
-                      <div className="col-12 col-md-6 col-lg-5">
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Full Name</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">John Doe</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Business Name</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">Century Agro Pvt. Ltd</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Joined WorldTradeX</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">2024</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Delivery Address</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">
-                              Address line 1, Address line 2, Country, State,
-                              City , Zipcode
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-12 col-md-6 col-lg-5">
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Business Contact No.</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">+91 **********</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Business Type</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">Reseller</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-6">
-                            <p className="tit-8">Avg orders/year</p>
-                          </div>
-                          <div className="col-md-6 col-6">
-                            <p className="tit-2-a">25</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Formik
-                      initialValues={formData}
-                      enableReinitialize
-                      // validationSchema={createProductValidation}
-                      onSubmit={onSubmit}
-                    >
-                      {({
-                        values,
-                        errors,
-                        touched,
-                        handleChange,
-                        handleSubmit,
-                      }) => (
-                        <form onSubmit={handleSubmit}>
-                          <h3 className="mb-2 mt-4">Enter details for Quote</h3>
+                  <div className="row mb-3">
+                    <div className="mt-2">
+                      <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                      <div className="row">
+                        <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
-                            <div className="col-12 col-md-6 col-lg-5 mt-3">
-                              <div className="row mb-2">
-                                <div className="col-md-12">
-                                  <label className="tit-2-a">
-                                    Product Quote Price ($)
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="productQuotePrice"
-                                    className="form-control custom-input"
-                                    name="productQuotePrice"
-                                    value={formData?.productQuotePrice}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        productQuotePrice: e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                              <div className="row mb-2">
-                                <div className="col-md-12">
-                                  <label className="tit-2-a">
-                                    Overall Estimated Invoice amount ($)
-                                  </label>
-                                  <input
-                                    type="number"
-                                    id="estimatedInvoiceAmount"
-                                    className="form-control custom-input"
-                                    name="estimatedInvoiceAmount"
-                                    value={formData?.estimatedInvoiceAmount}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        estimatedInvoiceAmount: e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                              <div className="row mb-2">
-                                <div className="col-md-12">
-                                  <label className="tit-2-a">
-                                    Estimated Preparation Time (Days)
-                                  </label>
-                                  <input
-                                    type="text"
-                                    id="estimatedPreparationTime"
-                                    className="form-control custom-input"
-                                    name="estimatedPreparationTime"
-                                    value={formData?.estimatedPreparationTime}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        estimatedPreparationTime:
-                                          e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                </div>
-                              </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8"> RFQ ID</p>
                             </div>
-                          </div>
-                          <h5 className="mb-2 mt-4">Pickup Address</h5>
-                          <div className="row">
-                            <div className="col-12 col-md-6 col-lg-5 mt-3">
-                              <div className="row mb-2">
-                                <div className="col-md-12">
-                                  <input
-                                    type="text"
-                                    id="addressLine1"
-                                    placeholder="Address Line 1"
-                                    className="form-control custom-input"
-                                    name="addressLine1"
-                                    value={formData?.addressLine1}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        addressLine1: e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                  <input
-                                    type="text"
-                                    id="addressLine2"
-                                    name="addressLine2"
-                                    placeholder="Address Line 2"
-                                    className="form-control custom-input mt-3"
-                                    value={formData?.addressLine2}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        addressLine2: e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                  <input
-                                    type="text"
-                                    id="country"
-                                    className="form-control custom-input mt-3"
-                                    name="country"
-                                    placeholder="Country"
-                                    value={formData?.country}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        country: e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                  <input
-                                    type="text"
-                                    id="city"
-                                    name="city"
-                                    placeholder="City"
-                                    className="form-control custom-input mt-3"
-                                    value={formData?.city}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        city: e.target.value,
-                                      }));
-                                    }}
-                                  />
-
-                                  <input
-                                    type="text"
-                                    id="state"
-                                    className="form-control custom-input mt-3"
-                                    name="state"
-                                    placeholder="State"
-                                    value={formData?.state}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        state: e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                  <input
-                                    type="text"
-                                    id="description"
-                                    className="form-control custom-input mt-3"
-                                    name="description"
-                                    placeholder="Zip Code"
-                                    value={formData?.zipCode}
-                                    onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        zipCode: e.target.value,
-                                      }));
-                                    }}
-                                  />
-                                </div>
-                              </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a"># XXXXX</p>
                             </div>
                           </div>
                           <div className="row">
-                            <div className="col-12 col-md-12 col-lg-12 mt-3">
-                              <div className="row mb-2">
-                                <div className="">
-                                  <h5 className="mt-5">
-                                    Package dimension/weight
-                                  </h5>
-                                  {packages.map((packageItem, index) => (
-                                    <>
-                                      <div className="row align-items-center mb-3 dimensions_section position-relative">
-                                        <div className="col-md-6">
-                                          <label
-                                            htmlFor="dimension"
-                                            className="py-2"
-                                          >
-                                            Dimension (L x W x H Per Box)
-                                          </label>
-                                          <div className="d-flex ">
-                                            <div className="d-flex align-items-center input-group me-1">
-                                              <label
-                                                htmlFor="length"
-                                                className="me-2"
-                                              >
-                                                L
-                                              </label>
-                                              <input
-                                                type="text"
-                                                id="length"
-                                                className="form-control "
-                                                placeholder="L"
-                                                value={
-                                                  packageItem.dimension.length
-                                                }
-                                                onChange={(e) =>
-                                                  handleDimensionChange(
-                                                    index,
-                                                    'length',
-                                                    e.target.value
-                                                  )
-                                                }
-                                              />
-                                            </div>
-                                            <div className="d-flex align-items-center input-group me-1">
-                                              <label
-                                                htmlFor="width"
-                                                className="me-2"
-                                              >
-                                                W
-                                              </label>
-                                              <input
-                                                type="text"
-                                                id="width"
-                                                className="form-control"
-                                                placeholder="W"
-                                                onChange={(e) =>
-                                                  handleDimensionChange(
-                                                    index,
-                                                    'width',
-                                                    e.target.value
-                                                  )
-                                                }
-                                              />
-                                            </div>
-                                            <div className="d-flex align-items-center input-group me-1">
-                                              <label
-                                                htmlFor="height"
-                                                className="me-2"
-                                              >
-                                                H
-                                              </label>
-                                              <input
-                                                type="text"
-                                                id="height"
-                                                className="form-control"
-                                                placeholder="H"
-                                                onChange={(e) =>
-                                                  handleDimensionChange(
-                                                    index,
-                                                    'height',
-                                                    e.target.value
-                                                  )
-                                                }
-                                              />
-                                            </div>
-                                            <select
-                                              className="input-group-text"
-                                              id="lengthUnit"
-                                              onChange={(e) =>
-                                                handleDimensionChange(
-                                                  index,
-                                                  'unit',
-                                                  e.target.value
-                                                )
-                                              }
-                                            >
-                                              <option
-                                                value="cm"
-                                                className="text-start"
-                                              >
-                                                CM
-                                              </option>
-                                              <option
-                                                value="in"
-                                                className="text-start"
-                                              >
-                                                IN
-                                              </option>
-                                            </select>
-                                          </div>
-                                        </div>
-                                        <div className="col-md-5 d-flex justify-items-evenly">
-                                          <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8"> Submit Quote by</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">10/10/2024 12:12:15</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Product Name</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">Dragon Fruits</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Category</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">Fruits</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Sub Category</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">Seasonal Fruits</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">
+                                Integrity Tracker Required
+                              </p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">Yes</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-12 col-md-6 col-lg-5">
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">RFQ Raised Date</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">10/10/2024 12:12:15</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Qty for Quote</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">25kg</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Estimated Price</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">$ 100</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">HSN Code</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">123456789</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">
+                                Expected Ready For Pick Up (Days)
+                              </p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-1">2</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="row">
+                        <h5 className="mb-2 mt-4">Additional Notes by Buyer</h5>
+                        <div className="col-md-12">
+                          <p className="tit-2-a">
+                            Lorem ipsum dolor sit amet, consectetur adipisicing
+                            elit, sed do eiusmod tempor incididunt ut labore et
+                            dolore magna aliqua. Ut enim ad minim veniam, quis
+                            nostrud exercitation ullamco laboris nisi ut aliquip
+                            ex ea commodo consequat. Duis aute irure dolor in
+                            reprehenderit in voluptate velit esse cillum dolore
+                            eu fugiat nulla pariatur. Excepteur sint occaecat
+                            cupidatat non proident, sunt in culpa qui ofcia
+                            deserunt mollit anim
+                          </p>
+                        </div>
+                      </div>
+                      <h3 className="mb-2 mt-4">User Details</h3>
+                      <div className="row">
+                        <div className="col-12 col-md-6 col-lg-5">
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Full Name</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">John Doe</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Business Name</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">Century Agro Pvt. Ltd</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Joined WorldTradeX</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">2024</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Delivery Address</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">
+                                Address line 1, Address line 2, Country, State,
+                                City , Zipcode
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-md-6 col-lg-5">
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Business Contact No.</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">+91 **********</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Business Type</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">Reseller</p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Avg orders/year</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">25</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <Formik
+                        initialValues={formData}
+                        enableReinitialize
+                        // validationSchema={createProductValidation}
+                        onSubmit={onSubmit}
+                      >
+                        {({
+                          values,
+                          errors,
+                          touched,
+                          handleChange,
+                          handleSubmit,
+                        }) => (
+                          <form onSubmit={handleSubmit}>
+                            <h3 className="mb-2 mt-4">
+                              Enter details for Quote
+                            </h3>
+                            <div className="row">
+                              <div className="col-12 col-md-6 col-lg-5 mt-3">
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">
+                                      Product Quote Price ($)
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="productQuotePrice"
+                                      className="form-control custom-input"
+                                      name="productQuotePrice"
+                                      value={formData?.productQuotePrice}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          productQuotePrice: e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">
+                                      Overall Estimated Invoice amount ($)
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="estimatedInvoiceAmount"
+                                      className="form-control custom-input"
+                                      name="estimatedInvoiceAmount"
+                                      value={formData?.estimatedInvoiceAmount}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          estimatedInvoiceAmount:
+                                            e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">
+                                      Estimated Preparation Time (Days)
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="estimatedPreparationTime"
+                                      className="form-control custom-input"
+                                      name="estimatedPreparationTime"
+                                      value={formData?.estimatedPreparationTime}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          estimatedPreparationTime:
+                                            e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <h5 className="mb-2 mt-4">Pickup Address</h5>
+                            <div className="row">
+                              <div className="col-12 col-md-6 col-lg-5 mt-3">
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <input
+                                      type="text"
+                                      id="addressLine1"
+                                      placeholder="Address Line 1"
+                                      className="form-control custom-input"
+                                      name="addressLine1"
+                                      value={formData?.addressLine1}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          addressLine1: e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                    <input
+                                      type="text"
+                                      id="addressLine2"
+                                      name="addressLine2"
+                                      placeholder="Address Line 2"
+                                      className="form-control custom-input mt-3"
+                                      value={formData?.addressLine2}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          addressLine2: e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                    <input
+                                      type="text"
+                                      id="country"
+                                      className="form-control custom-input mt-3"
+                                      name="country"
+                                      placeholder="Country"
+                                      value={formData?.country}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          country: e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                    <input
+                                      type="text"
+                                      id="city"
+                                      name="city"
+                                      placeholder="City"
+                                      className="form-control custom-input mt-3"
+                                      value={formData?.city}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          city: e.target.value,
+                                        }));
+                                      }}
+                                    />
+
+                                    <input
+                                      type="text"
+                                      id="state"
+                                      className="form-control custom-input mt-3"
+                                      name="state"
+                                      placeholder="State"
+                                      value={formData?.state}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          state: e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                    <input
+                                      type="text"
+                                      id="description"
+                                      className="form-control custom-input mt-3"
+                                      name="description"
+                                      placeholder="Zip Code"
+                                      value={formData?.zipCode}
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          zipCode: e.target.value,
+                                        }));
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="row">
+                              <div className="col-12 col-md-12 col-lg-12 mt-3">
+                                <div className="row mb-2">
+                                  <div className="">
+                                    <h5 className="mt-5">
+                                      Package dimension/weight
+                                    </h5>
+                                    {packages.map((packageItem, index) => (
+                                      <>
+                                        <div className="row align-items-center mb-3 dimensions_section position-relative">
+                                          <div className="col-md-6">
                                             <label
-                                              htmlFor="weight-div"
+                                              htmlFor="dimension"
                                               className="py-2"
                                             >
-                                              Weight (Per Box)
+                                              Dimension (L x W x H Per Box)
                                             </label>
-                                            <div
-                                              id="weight-div"
-                                              className="d-flex flex-row"
-                                            >
-                                              <input
-                                                type="text"
-                                                id="weight"
-                                                className="form-control me-2 w-50"
-                                                placeholder=""
-                                                value={
-                                                  packageItem.weight.noOfboxes
-                                                }
-                                                onChange={(e) =>
-                                                  handleWeightChange(
-                                                    index,
-                                                    'noOfboxes',
-                                                    e.target.value
-                                                  )
-                                                }
-                                              />
+                                            <div className="d-flex ">
+                                              <div className="d-flex align-items-center input-group me-1">
+                                                <label
+                                                  htmlFor="length"
+                                                  className="me-2"
+                                                >
+                                                  L
+                                                </label>
+                                                <input
+                                                  type="text"
+                                                  id="length"
+                                                  className="form-control "
+                                                  placeholder="L"
+                                                  value={
+                                                    packageItem.dimension.length
+                                                  }
+                                                  onChange={(e) =>
+                                                    handleDimensionChange(
+                                                      index,
+                                                      'length',
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                />
+                                              </div>
+                                              <div className="d-flex align-items-center input-group me-1">
+                                                <label
+                                                  htmlFor="width"
+                                                  className="me-2"
+                                                >
+                                                  W
+                                                </label>
+                                                <input
+                                                  type="text"
+                                                  id="width"
+                                                  className="form-control"
+                                                  placeholder="W"
+                                                  onChange={(e) =>
+                                                    handleDimensionChange(
+                                                      index,
+                                                      'width',
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                />
+                                              </div>
+                                              <div className="d-flex align-items-center input-group me-1">
+                                                <label
+                                                  htmlFor="height"
+                                                  className="me-2"
+                                                >
+                                                  H
+                                                </label>
+                                                <input
+                                                  type="text"
+                                                  id="height"
+                                                  className="form-control"
+                                                  placeholder="H"
+                                                  onChange={(e) =>
+                                                    handleDimensionChange(
+                                                      index,
+                                                      'height',
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                />
+                                              </div>
                                               <select
-                                                className="input-group-text w-50"
-                                                id="weightUnit"
-                                                value={packageItem.weight.unit}
+                                                className="input-group-text"
+                                                id="lengthUnit"
                                                 onChange={(e) =>
-                                                  handleWeightChange(
+                                                  handleDimensionChange(
                                                     index,
                                                     'unit',
                                                     e.target.value
@@ -710,147 +728,228 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 }
                                               >
                                                 <option
-                                                  value="kg"
+                                                  value="cm"
                                                   className="text-start"
                                                 >
-                                                  KG
+                                                  CM
                                                 </option>
                                                 <option
-                                                  value="lbs"
+                                                  value="in"
                                                   className="text-start"
                                                 >
-                                                  LBS
-                                                </option>
-                                                <option
-                                                  value="pounds"
-                                                  className="text-start"
-                                                >
-                                                  Pounds
+                                                  IN
                                                 </option>
                                               </select>
                                             </div>
                                           </div>
-                                          <div className="col-lg-6">
-                                            <label
-                                              htmlFor="boxes"
-                                              className="py-2"
-                                            >
-                                              # of Boxes
-                                            </label>
-                                            <input
-                                              type="number"
-                                              id="boxes"
-                                              className="form-control"
-                                              value={packageItem.numberOfBoxes}
-                                              onChange={(e) =>
-                                                handleNumberOfBoxesChange(
-                                                  index,
-                                                  e.target.value
-                                                )
+                                          <div className="col-md-5 d-flex justify-items-evenly">
+                                            <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                                              <label
+                                                htmlFor="weight-div"
+                                                className="py-2"
+                                              >
+                                                Weight (Per Box)
+                                              </label>
+                                              <div
+                                                id="weight-div"
+                                                className="d-flex flex-row"
+                                              >
+                                                <input
+                                                  type="text"
+                                                  id="weight"
+                                                  className="form-control me-2 w-50"
+                                                  placeholder=""
+                                                  value={
+                                                    packageItem.weight.noOfboxes
+                                                  }
+                                                  onChange={(e) =>
+                                                    handleWeightChange(
+                                                      index,
+                                                      'noOfboxes',
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                />
+                                                <select
+                                                  className="input-group-text w-50"
+                                                  id="weightUnit"
+                                                  value={
+                                                    packageItem.weight.unit
+                                                  }
+                                                  onChange={(e) =>
+                                                    handleWeightChange(
+                                                      index,
+                                                      'unit',
+                                                      e.target.value
+                                                    )
+                                                  }
+                                                >
+                                                  <option
+                                                    value="kg"
+                                                    className="text-start"
+                                                  >
+                                                    KG
+                                                  </option>
+                                                  <option
+                                                    value="lbs"
+                                                    className="text-start"
+                                                  >
+                                                    LBS
+                                                  </option>
+                                                  <option
+                                                    value="pounds"
+                                                    className="text-start"
+                                                  >
+                                                    Pounds
+                                                  </option>
+                                                </select>
+                                              </div>
+                                            </div>
+                                            <div className="col-lg-6">
+                                              <label
+                                                htmlFor="boxes"
+                                                className="py-2"
+                                              >
+                                                # of Boxes
+                                              </label>
+                                              <input
+                                                type="number"
+                                                id="boxes"
+                                                className="form-control"
+                                                value={
+                                                  packageItem.numberOfBoxes
+                                                }
+                                                onChange={(e) =>
+                                                  handleNumberOfBoxesChange(
+                                                    index,
+                                                    e.target.value
+                                                  )
+                                                }
+                                              />
+                                            </div>
+                                          </div>
+                                          {/* Put delete and other icon here...  */}
+                                          {/* This one is for smaller devices... */}
+                                          <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                            <img
+                                              src={library_books.src}
+                                              className="cursor-pointer"
+                                            />
+                                            <img
+                                              src={trash.src}
+                                              onClick={() =>
+                                                removePackage(index)
+                                              }
+                                              className="cursor-pointer"
+                                            />
+                                          </div>
+                                          {/* This one is for bigger screens... */}
+                                          <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                            <img
+                                              src={library_books.src}
+                                              alt="lib icon"
+                                            />
+                                            <img
+                                              src={trash.src}
+                                              alt="del icon"
+                                              onClick={() =>
+                                                removePackage(index)
                                               }
                                             />
                                           </div>
                                         </div>
-                                        {/* Put delete and other icon here...  */}
-                                        {/* This one is for smaller devices... */}
-                                        <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                          <img
-                                            src={library_books.src}
-                                            className="cursor-pointer"
-                                          />
-                                          <img
-                                            src={trash.src}
-                                            onClick={() => removePackage(index)}
-                                            className="cursor-pointer"
-                                          />
-                                        </div>
-                                        {/* This one is for bigger screens... */}
-                                        <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                          <img
-                                            src={library_books.src}
-                                            alt="lib icon"
-                                          />
-                                          <img src={trash.src} alt="del icon"  onClick={() => removePackage(index)}/>
-                                        </div>
-                                      </div>
-                                    </>
-                                  ))}
-                                  <div
-                                    className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                                    onClick={() => addPackage()}
-                                  >
-                                    <i className="bi bi-plus mx-2 add_package_icon"></i>
-                                    <p className="mb-0 mt-1">
-                                      {' '}
-                                      Add another package
-                                    </p>
+                                      </>
+                                    ))}
+                                    <div
+                                      className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                                      onClick={() => addPackage()}
+                                    >
+                                      <i className="bi bi-plus mx-2 add_package_icon"></i>
+                                      <p className="mb-0 mt-1">
+                                        {' '}
+                                        Add another package
+                                      </p>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
 
-                          <div className="row">
-                            <h5 className="mb-2 mt-4">Additional Notes</h5>
-                            <div className="col-md-12">
-                              <div className="notes_descp">
-                                <textarea
-                                  className="form-control description"
-                                  name="additionalNotes"
-                                  value={formData?.additionalNotes}
-                                  onChange={(e) => {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      additionalNotes: e.target.value,
-                                    }));
-                                  }}
-                                ></textarea>
+                            <div className="row">
+                              <h5 className="mb-2 mt-4">Additional Notes</h5>
+                              <div className="col-md-12">
+                                <div className="notes_descp">
+                                  <textarea
+                                    className="form-control description"
+                                    name="additionalNotes"
+                                    value={formData?.additionalNotes}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        additionalNotes: e.target.value,
+                                      }));
+                                    }}
+                                  ></textarea>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="row">
-                            <h5 className="mb-2 mt-4">
-                              {' '}
-                              Further Negotiation Possible
-                            </h5>
-                            <div className="col-12">
-                              <div className="col-md-3 mt-3">
-                                <label>
-                                  <input
-                                    type="radio"
-                                    value="Yes"
-                                    checked={furtherNegotiation === 'Yes'}
-                                    onChange={handleFurtherNegotiationChange}
-                                    className="mx-1"
-                                  />
-                                  Yes
-                                </label>
-                                <label className="ms-10">
-                                  <input
-                                    type="radio"
-                                    value="No"
-                                    checked={furtherNegotiation === 'No'}
-                                    onChange={handleFurtherNegotiationChange}
-                                    className="mx-1"
-                                  />
-                                  No
-                                </label>
+                            <div className="row">
+                              <h5 className="mb-2 mt-4">
+                                {' '}
+                                Further Negotiation Possible
+                              </h5>
+                              <div className="col-12">
+                                <div className="col-md-3 mt-3">
+                                  <label>
+                                    <input
+                                      type="radio"
+                                      value="Yes"
+                                      checked={furtherNegotiation === 'Yes'}
+                                      onChange={handleFurtherNegotiationChange}
+                                      className="mx-1"
+                                    />
+                                    Yes
+                                  </label>
+                                  <label className="ms-10">
+                                    <input
+                                      type="radio"
+                                      value="No"
+                                      checked={furtherNegotiation === 'No'}
+                                      onChange={handleFurtherNegotiationChange}
+                                      className="mx-1"
+                                    />
+                                    No
+                                  </label>
+                                </div>
                               </div>
                             </div>
-                          </div>
 
-                          <div className="row mt-8 mb-15 submit_quote_btn">
-                            <div className="col-12 col-12 p-0">
-                              <button className="btn-submit">
-                                Submit Quote
-                              </button>
+                            <div className="row mt-8 mb-15 submit_quote_btn">
+                              <div className="col-12 col-12 p-0">
+                                <button className="btn-submit">
+                                  {!loading ? (
+                                    'Submit Quote'
+                                  ) : (
+                                    <>
+                                      <span
+                                        className="spinner-border spinner-border-sm loader-btn"
+                                        role="status"
+                                        aria-hidden="true"
+                                      ></span>
+                                      <span className="sr-only">
+                                        Loading...
+                                      </span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        </form>
-                      )}
-                    </Formik>
+                          </form>
+                        )}
+                      </Formik>
+                    </div>
                   </div>
-                </div>
+                </Spinner>
               </div>
             </div>
           </div>

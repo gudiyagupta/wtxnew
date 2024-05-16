@@ -69,6 +69,7 @@ const InvitedRfq = ({ formData }: any) => {
       showSpinner(false);
     }
   }, [data, loading]);
+  
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
