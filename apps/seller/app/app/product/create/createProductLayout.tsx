@@ -420,9 +420,9 @@ const CreateProductLayout = () => {
           },
         });
       }
-      // setTimeout(() => {
-      //   window.location.href = '/app/product';
-      // }, 2000);
+      setTimeout(() => {
+        window.location.href = '/app/product';
+      }, 2000);
       toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
       setSubmit(false);
     } catch (err: any) {
