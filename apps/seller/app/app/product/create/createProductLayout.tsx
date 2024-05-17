@@ -62,6 +62,8 @@ const CreateProductLayout = () => {
     manufacturerDate: '',
     expiryDate: '',
     productKeywords: '',
+    discountedPrice: '',
+    quantity: ''
   });
 
   const [formData, setFormData] = useState({
@@ -79,7 +81,6 @@ const CreateProductLayout = () => {
     discountedPrice: '',
     farmName: '',
     certificates: [],
-    dispatchTime: '',
     minDuration: '',
     maxDuration: '',
   });
@@ -307,7 +308,10 @@ const CreateProductLayout = () => {
         }
       } else {
         if (e.target.name === 'productImage') {
-          setFormData((prev: any) => ({ ...prev, productImage: '' }));
+          setFormData((prev: any) => ({
+            ...prev,
+            productImage: formData.productImage,
+          }));
         }
       }
     }
@@ -315,7 +319,6 @@ const CreateProductLayout = () => {
 
   const onSubmit = async (e: any) => {
     // setLoading(true);
-    setSubmit(true);
 
     const manufacturedDate = attributes.find(
       (attr) => attr.label === 'manufacturerDate'
@@ -326,9 +329,19 @@ const CreateProductLayout = () => {
     let manufacturerDateError = '';
     let expiryDateError = '';
     let productKeywordsError = '';
+    let discountedPriceError = '';
+    let quantityError = '';
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
+    }
+    if (formData.discountedPrice >= formData.actualPrice) {
+      discountedPriceError =
+        "Discounted Price can't be greater than actual price";
+    }
+    if (formData.minimumQuantity >= formData.availableQuantity) {
+      quantityError =
+        "Minimum quantity can't be greater than available quantity";
     }
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
@@ -340,17 +353,21 @@ const CreateProductLayout = () => {
       productKeywordsError = 'Product Keywords are required';
     }
 
-    if (manufacturerDateError || expiryDateError || productKeywordsError) {
+    if (manufacturerDateError || expiryDateError || productKeywordsError || quantityError || discountedPriceError) {
       setError({
         ...error,
         manufacturerDate: manufacturerDateError,
         expiryDate: expiryDateError,
         productKeywords: productKeywordsError,
+        discountedPrice: discountedPriceError,
+        quantity: quantityError
       });
       return;
     }
     const toastId = toast.loading('Loading...');
     try {
+      setSubmit(true);
+
       const newData: { [key: string]: string } = {};
       attributes.forEach((attribute) => {
         const { label, value } = attribute;
@@ -358,6 +375,7 @@ const CreateProductLayout = () => {
           newData[label] = value;
         }
       });
+
       let input: any = {
         productInfo: {
           productName: formData?.productName,
@@ -365,16 +383,20 @@ const CreateProductLayout = () => {
           productCategoryId: formData?.category,
           farmId: formData?.farmName,
           description: formData?.description,
-          coverImage: formData?.productImage,
-          imagesAndVideos: formData?.imageVideos ? formData?.imageVideos : '',
+          image: formData?.productImage, 
+          images:formData?.imageVideos,
         },
         tradeInfo: {
           documents: formData?.certificates ? formData?.certificates : '',
-          actualPrice: formData?.actualPrice,
-          discountedPrice: formData?.discountedPrice,
-          minimumQuantity: formData?.minimumQuantity,
-          stock: formData?.availableQuantity,
+          unitPrice: parseInt(formData?.actualPrice),
+          discountedPrice: parseInt(formData?.discountedPrice),
+          minimumQuantity: parseInt(formData?.minimumQuantity),
+          stock: parseInt(formData?.availableQuantity),
           unitType: formData?.unitType.toLowerCase(),
+          pickupTime: {
+            minimum: parseInt(formData?.minDuration),
+            maximum: parseInt(formData?.maxDuration),
+          },
         },
         keySpecification: {
           ...newData,
@@ -393,20 +415,21 @@ const CreateProductLayout = () => {
         const { data } = await createProduct({
           variables: {
             input: input,
-            // sellerId: currentSellerId?.userId,
+            sellerId: currentSellerId?.userId,
+            // sellerId: 'aec26a40-2d02-4bbd-9623-0966bd67c336',
           },
         });
       }
-      setTimeout(() => {
-        window.location.href = '/app/product';
-      }, 2000);
+      // setTimeout(() => {
+      //   window.location.href = '/app/product';
+      // }, 2000);
       toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
-      setSubmit(false)
-    } catch (err:any) {
+      setSubmit(false);
+    } catch (err: any) {
       toast.dismiss(toastId);
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
       console.log(err);
-      setSubmit(false)
+      setSubmit(false);
     } finally {
       {
         toast.dismiss(toastId);
@@ -428,6 +451,7 @@ const CreateProductLayout = () => {
   const { data: getProductDetails } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
       sellerId: currentSellerId?.userId,
+      // sellerId: 'aec26a40-2d02-4bbd-9623-0966bd67c336',
       productId: id,
     },
   });
@@ -494,13 +518,14 @@ const CreateProductLayout = () => {
   useEffect(() => {
     if (getProductDetails && getProductDetails.getProductDetailsById) {
       const productDetails = getProductDetails.getProductDetailsById.data;
-      setSelectedCategory(productDetails.productCategoryId || '');
-      setSelectedSubCategory(productDetails.productSubCategoryId || '');
-      setSelectedFarmName(productDetails.farmId || '');
+      setSelectedCategory(productDetails?.productCategoryId);
+      setSelectedSubCategory(productDetails?.productSubCategoryId);
+      setSelectedFarmName(productDetails?.farmId);
       setSelectedUnitType(productDetails?.unitType);
-      setSelectedStorageType(productDetails?.attributes?.storageType);
+      setSelectedStorageType(productDetails?.attributes?.storageTypeId);
     }
   }, [getProductDetails]);
+
 
   const getProductData = () => {
     showSpinner(true);
@@ -511,19 +536,18 @@ const CreateProductLayout = () => {
         subCategory: res?.productSubCategoryId,
         productName: res?.productName,
         farmName: res?.farmName,
-        productImage: res?.coverImage,
-        minimumQuantity: '',
+        productImage: res?.image,
+        minimumQuantity: res?.minimumQuantity,
         unit: res?.unitPrice,
         imageVideos: res?.images ? res?.images : [],
         description: res?.description,
         unitType: res?.unitType,
         availableQuantity: res?.stock,
         actualPrice: res?.unitPrice,
-        discountedPrice: '',
-        certificates: [],
-        dispatchTime: '',
-        minDuration: '',
-        maxDuration: '',
+        discountedPrice: res?.discountedPrice,
+        certificates: res?.documents ? res?.documents : [],
+        minDuration: res?.pickupTime?.minimum,
+        maxDuration: res?.pickupTime?.maximum,
       });
 
       const updatedAttributes = attributes.map((attribute) => {
@@ -710,7 +734,7 @@ const CreateProductLayout = () => {
                                     <option
                                       value={item.id}
                                       key={index}
-                                      selected={item.id === selectedCategory}
+                                      selected={item.name === selectedCategory}
                                     >
                                       {item.name ? item.name : ''}
                                     </option>
@@ -1041,7 +1065,7 @@ const CreateProductLayout = () => {
                             <div className="col-lg-6 quantity_container">
                               <div className="form-group pb-3">
                                 <label className="form-label">
-                                  Minimum Quantity (In above selected Unit)
+                                  Minimum Quantity <span className='text-msg'>(In above selected Unit)</span>
                                   <span className="text-danger">*</span>
                                 </label>
                                 <input
@@ -1062,6 +1086,11 @@ const CreateProductLayout = () => {
                                       {errors.minimumQuantity}
                                     </p>
                                   )}
+                                   {error.quantity && (
+                                  <p className="text-danger">
+                                    {error.quantity}
+                                  </p>
+                                )}
                               </div>
                             </div>
                             <>
@@ -1109,6 +1138,11 @@ const CreateProductLayout = () => {
                                     }}
                                   />
                                 </div>
+                                {error.discountedPrice && (
+                                  <p className="text-danger">
+                                    {error.discountedPrice}
+                                  </p>
+                                )}
                               </div>
                             </>
                           </div>
@@ -1184,7 +1218,8 @@ const CreateProductLayout = () => {
                             <div className="col-lg-12">
                               <div className="form-group pb-3">
                                 <label className="form-label">
-                                  Expected Pick up duration (Hours)
+                                  Expected Pick up duration (Hours){''}
+                                  <span className="text-danger">*</span>
                                 </label>
                                 <div className="col-lg-3">
                                   <div className="form-group pb-3">
@@ -1192,6 +1227,7 @@ const CreateProductLayout = () => {
                                       <input
                                         placeholder="4"
                                         className="form-control"
+                                        maxLength={2}
                                         type="number"
                                         name="minDuration"
                                         value={formData?.minDuration}
@@ -1201,6 +1237,7 @@ const CreateProductLayout = () => {
                                             minDuration: e.target.value,
                                           }));
                                         }}
+                                        required
                                       />
                                       <p className="m-4"> To</p>
                                       <input
@@ -1208,6 +1245,7 @@ const CreateProductLayout = () => {
                                         className="form-control"
                                         type="number"
                                         name="maxDuration"
+                                        maxLength={2}
                                         value={formData?.maxDuration}
                                         onChange={(e) => {
                                           setFormData((prev: any) => ({
@@ -1215,10 +1253,25 @@ const CreateProductLayout = () => {
                                             maxDuration: e.target.value,
                                           }));
                                         }}
+                                        required
                                       />
                                     </div>
                                   </div>
                                 </div>
+                                {/* {errors.maxDuration &&
+                                  touched.maxDuration &&
+                                   (
+                                    <p className="text-danger">
+                                      {errors.maxDuration}
+                                    </p>
+                                  )}
+                                {
+                                  errors.minDuration &&
+                                  touched.minDuration && (
+                                    <p className="text-danger">
+                                      {errors.minDuration}
+                                    </p>
+                                  )} */}
                               </div>
                             </div>
                           </div>
@@ -1289,8 +1342,7 @@ const CreateProductLayout = () => {
                                           ''
                                         )}
                                       </>
-                                    ) : // Static data
-                                    item?.type === 'storage_type' ? (
+                                    ) : item?.type === 'storage_type' ? (
                                       <select
                                         className="form-select"
                                         aria-label="Default select example"
@@ -1307,7 +1359,6 @@ const CreateProductLayout = () => {
                                           }
                                         }}
                                         id="storageType"
-                                        // defaultValue={getProductDetails?.getProductDetailsById?.data?.storageType}
                                         name="storageType"
                                         defaultValue={selectedStorageType}
                                       >
@@ -1316,10 +1367,10 @@ const CreateProductLayout = () => {
                                         </option>
                                         {storageList?.map((item, index) => (
                                           <option
-                                            value={item.id}
+                                            value={item.name}
                                             key={index}
                                             selected={
-                                              item.id === selectedStorageType
+                                              item.name === selectedStorageType
                                             }
                                           >
                                             {item.type ? item.type : ''}
@@ -1327,29 +1378,6 @@ const CreateProductLayout = () => {
                                         ))}
                                       </select>
                                     ) : (
-                                      // <select
-                                      //   className="form-select"
-                                      //   aria-label="Default select example"
-                                      //   onChange={(selectedOption) => {
-                                      //     let temp = [...attributes];
-                                      //     if (
-                                      //       selectedOption &&
-                                      //       typeof selectedOption.target
-                                      //         .value === 'string'
-                                      //     ) {
-                                      //       temp[index].value =
-                                      //         selectedOption.target.value;
-                                      //       setAttributes(temp);
-                                      //     }
-                                      //   }}
-                                      // >
-                                      //   <option value="">
-                                      //     Select Storage Type
-                                      //   </option>
-                                      //   <option value="cold-storage">
-                                      //     Cold Storage
-                                      //   </option>
-                                      // </select>
                                       <input
                                         placeholder={item.placeholder}
                                         className="form-control"
@@ -1362,13 +1390,6 @@ const CreateProductLayout = () => {
                                         }}
                                       />
                                     )}
-                                    {/* {index > 10 && (
-                              <div className='text-end text-danger cursor-pointer' onClick={() => {
-                                let temp = [...attributes]
-                                temp = temp.filter((x: any, idx: number) => idx !== index)
-                                setAttributes(temp)
-                              }}><i className="bi bi-trash"></i></div>
-                            )} */}
                                   </div>
                                 </div>
                               ))}
@@ -1402,8 +1423,6 @@ const CreateProductLayout = () => {
                         className="btn btn-dark"
                         disabled={submit}
                         type="submit"
-                        onClick={onSubmit}
-                        // disabled={loading}
                       >
                         {!submit ? (
                           `${id ? 'Update' : 'Create'} Product`
@@ -1428,7 +1447,6 @@ const CreateProductLayout = () => {
       </Spinner>
       {showFarmModal && (
         <AddFarm
-          // onClose={handleClose}
           onClose={handleCloseModal}
           handleGetFarmData={farmDataList}
           setShowFarmModal={setShowFarmModal}

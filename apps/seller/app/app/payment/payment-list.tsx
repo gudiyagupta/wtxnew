@@ -1,15 +1,16 @@
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
-import paymentJson from '../../../data/paymentList.json';
-import { Spinner, TableHeader } from '@wtx/shared/ui';
-import VerifySeller from '../../../components/verify-seller/verify-seller';
+import { Spinner} from '@wtx/shared/ui';
 import { jwtDecode } from 'jwt-decode';
-import PaymentHistory from '../../../components/modal/payment-history';
-import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
+
+//static imports
+import paymentJson from '../../../data/paymentList.json';
+import PaymentHistory from '../../../components/modal/payment-history';
+import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
+import TableHeader from '../../../components/table-header/TableHeader';
+
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -23,7 +24,6 @@ const PaymentList = () => {
   const [spinner, showSpinner] = useState<boolean>(false);
   const [count, setCount] = useState<number | null>(null);
   const [selectFilter, setSelectFilter] = useState<any>('all');
-  const [paymentId,setPaymentId] = useState("")
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'createdAt',
@@ -136,7 +136,6 @@ const PaymentList = () => {
 
     try {
       if (data) {
-        setPaymentId(data.getPaymentDetailsBySellerId.data?.id)
         setTotalPayments(data.getPaymentDetailsBySellerId.data.length);
         const updatedProductList = data?.getPaymentDetailsBySellerId?.data.map(
           (item: any) => {
@@ -190,7 +189,7 @@ const PaymentList = () => {
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
-        <div className="card h-100 card-lg">
+        <div className="card h-100 card-lg py-3">
           <TableHeader
             dropdown={true}
             statusOptions={
@@ -198,7 +197,7 @@ const PaymentList = () => {
             }
             handleChange={(e: any) => setSelectFilter(e.target.value)}
           />
-          <div className="card-body p-0">
+          <div className="card-body pt-2">
             <div className="table-responsive">
               <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                 <Spinner show={spinner}>

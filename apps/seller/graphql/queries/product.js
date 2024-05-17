@@ -40,7 +40,7 @@ export const GET_PRODUCTS = gql`
     ) {
       data {
         id
-        coverImage
+        image
         productName
         stock
         unitPrice
@@ -135,8 +135,12 @@ export const GET_PRODUCT_DETAILS = gql`
           storage
           value
         }
+        pickupTime {
+          minimum
+          maximum
+        }
         id
-        coverImage
+        image
         sellerId
         productName
         productCategoryId
@@ -156,6 +160,8 @@ export const GET_PRODUCT_DETAILS = gql`
           url
         }
         unitType
+        discountedPrice
+        minimumQuantity
         unitPrice
         stock
         createdAt

@@ -22,7 +22,7 @@ const createProductValidation = yup.object({
     .trim()
     .required('Description is required'),
     productImage: yup.mixed().required('Image is required'),
-    unit: yup
+    unitType: yup
     .string()
     .required('Unit is required'),
     availableQuantity: yup
@@ -36,6 +36,13 @@ const createProductValidation = yup.object({
     minimumQuantity: yup
     .number()
     .required('Minimum Quantity is required'),
+    minDuration:yup
+    .number()
+    .required('Required'),
+    maxDuration:yup
+    .number()
+    .required('Required'),
 });
+
 
 export default createProductValidation;
