@@ -77,7 +77,7 @@ const SellerProfileLayout = () => {
     }, [])
 
     const fetchSeller = async () => {
-        let currentSeller: any = JSON.parse(window.localStorage.getItem("seller") || '');
+        const currentSeller: any = JSON.parse(window.localStorage.getItem("seller") || '');
 
         showSpinner(true)
         try {
@@ -89,13 +89,13 @@ const SellerProfileLayout = () => {
             setKey(Math.random())
             if (sellerData) {
                 try {
-                    let media = sellerData?.images
-                    let documents = sellerData?.documents
+                    const media = sellerData?.images
+                    const documents = sellerData?.documents
                     if (media) {
-                        let allMedia = JSON.parse(media)
+                        const allMedia = JSON.parse(media)
                     }
                     if (documents) {
-                        let allDocuments = JSON.parse(documents)
+                        const allDocuments = JSON.parse(documents)
                     }
                     setSeller(sellerData);
                     setSellerAddress(JSON.parse(sellerData?.address || "{}"));

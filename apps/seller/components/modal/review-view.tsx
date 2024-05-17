@@ -15,7 +15,6 @@ const ReviewView = (props: any) => {
   const productId = props?.id;
   const [loading, setLoading] = useState<boolean>(false);
   const [productReviewList, setProductReviewList] = useState<reviewProp>();
-  console.log(productId, 'productId');
 
   const { data } = useQuery(GET_REVIEW_BY_PRODUCT_ID, {
     variables: {
@@ -41,7 +40,6 @@ const ReviewView = (props: any) => {
       setLoading(false);
     }
   };
-  console.log(data, 'data of the product list');
 
   return (
     <div>
