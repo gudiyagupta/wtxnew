@@ -41,9 +41,9 @@ export const ProductCard1 = (props: any) => {
                 <p className="card-1-label">
                   Price:{' '}
                   <span className="text-strike-through">
-                    ${item?.discountedPrice}
+                    ${item?.unitPrice}
                   </span>
-                  <span className="ms-2 fw-bold">${item?.unitPrice}</span>
+                  <span className="ms-2 fw-bold">${item?.discountedPrice}</span>
                 </p>
               ) : (
                 <p className="card-1-label">
