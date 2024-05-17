@@ -1,0 +1,63 @@
+{
+    "data": [
+      {
+        "label": "Active",
+        "search_value":"active",
+        "value": true
+    },
+    {
+        "label": "Inactive",
+        "search_value":"inactive",
+        "value": false
+    },
+      {
+        "options": [
+          "Disputed Status"
+        ]
+      },
+      {
+        "tableColumn": [
+          { 
+            "name": "PO ID",
+            "key": "PoId",
+            "status": true
+          },
+          { 
+            "name": "Product Name",
+            "key": "productName",
+            "status": true
+          },
+          { 
+            "name": "Seller Name",
+            "key": "sellerName",
+            "status": true
+          },
+          { 
+            "name": "Transported By",
+            "key": "transportedBy",
+            "status": true
+          },
+          { 
+            "name": "Total Amount",
+            "key": "totalAmount",
+            "status": true
+          },
+          { 
+            "name": "Created At",
+            "key": "createdAt",
+            "status": true
+          },
+          { 
+            "name": "Status",
+            "key": "status",
+            "status": false
+          },
+          { 
+            "name": "Actions",
+            "key": "",
+            "status": false
+          }
+        ]
+      }
+    ]
+  }

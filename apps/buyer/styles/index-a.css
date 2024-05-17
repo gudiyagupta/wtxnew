@@ -869,7 +869,7 @@
 
   .table-title1 {
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 28px;
     letter-spacing: 0em;
     /* margin-left: 20px; */
@@ -1000,6 +1000,8 @@
     line-height: 24px;
     letter-spacing: 0em;
     text-align: left;
+    color: #000000!important;
+
   }
 
   .modal-header {

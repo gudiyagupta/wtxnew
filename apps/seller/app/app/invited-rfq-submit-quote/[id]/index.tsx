@@ -832,10 +832,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                           {/* This one is for smaller devices... */}
                                           <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                             <img
-                                              src={library_books.src}
-                                              className="cursor-pointer"
-                                            />
-                                            <img
                                               src={trash.src}
                                               onClick={() =>
                                                 removePackage(index)
@@ -845,10 +841,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                           </div>
                                           {/* This one is for bigger screens... */}
                                           <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                            <img
-                                              src={library_books.src}
-                                              alt="lib icon"
-                                            />
                                             <img
                                               src={trash.src}
                                               alt="del icon"
@@ -926,7 +918,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
                             <div className="row mt-8 mb-15 submit_quote_btn">
                               <div className="col-12 col-12 p-0">
-                                <button className="btn-submit">
+                                <button className="btn btn-submit" disabled={loading} type='submit'>
                                   {!loading ? (
                                     'Submit Quote'
                                   ) : (

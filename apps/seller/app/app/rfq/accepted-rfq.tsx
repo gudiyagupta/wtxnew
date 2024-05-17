@@ -77,7 +77,7 @@ const AcceptedRfq = ({ formData }: any) => {
     <div>
       <div className="container rfq-container1 p-0 m-0">
         <Spinner show={spinner}>
-          {newArray.length > 0 ? (
+          {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (
                 <RFQCard

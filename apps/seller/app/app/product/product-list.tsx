@@ -33,7 +33,7 @@ const ProductList = () => {
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(15);
   const [page, setPage] = useState(1);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>('');
@@ -63,7 +63,7 @@ const ProductList = () => {
     productInput = {
       ...productInput,
       filter: {
-        status: selectFilter.toUpperCase(),
+        status: selectFilter,
       },
     };
   }
@@ -225,10 +225,10 @@ const ProductList = () => {
                                 <Link href={`/app/product/${product?.id}`}>
                                   <img
                                     src={
-                                      product?.coverImage ||
+                                      product?.image ||
                                       'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
                                     }
-                                    alt={product?.coverImage}
+                                    alt={product?.image}
                                     style={{ width: '50px', height: '50px' }}
                                     className="img-fluid"
                                   />
@@ -301,89 +301,6 @@ const ProductList = () => {
                 </div>
               </div>
             )}
-            {/* <div className="border-top">
-              {
-                !isLoading && (
-                  <>
-                    <div className="row">
-                      <div className="col-md-12 d-flex justify-content-end my-3">
-                        <button
-                          className={`btn pagination_btn ${
-                            page === 1 ? 'disabled' : ''
-                          }`}
-                          onClick={() => setPage(page - 1)}
-                        >
-                          Prev
-                        </button>
-                        <button
-                          className={`btn pagination_btn mx-2 me-4 ${
-                            pageNumbers.length === 0 ? 'disabled' : ''
-                          }`}
-                          onClick={() => setPage(page + 1)}
-                        >
-                          Next
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                )
-              }
-            </div> */}
-            <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-              {count !== 0 && !isLoading && (
-                <>
-                  <span>
-                    Showing {(page - 1) * limit + 1} to{' '}
-                    {page * limit}{' '}
-                    of {count} entries
-                  </span>
-
-                  <nav aria-label="Page navigation">
-                    <ul className="pagination">
-                      <li
-                        className={`page-item ${page === 1 ? 'disabled' : ''}`}
-                      >
-                        <button
-                          className="page-link pagination_btn"
-                          // onClick={() => handlePageChange(page - 1)}
-                          onClick={() => setPage(page - 1)}
-                        >
-                          Previous
-                        </button>
-                      </li>
-                      {[...Array(totalPages).keys()].map((page) => (
-                        <li
-                          key={page}
-                          className={`page-item ${
-                            page === page + 1 ? 'active' : ''
-                          }`}
-                        >
-                          <button
-                            className="page-link"
-                            // onClick={() => handlePageChange(page + 1)}
-                          >
-                            {page + 1}
-                          </button>
-                        </li>
-                      ))}
-                      <li
-                        className={`page-item pagination_btn ${
-                          pageNumbers.length === 0 ? 'disabled' : ''
-                        }`}
-                      >
-                        <button
-                          className="page-link"
-                          onClick={() => setPage(page + 1)}
-                          // onClick={() => handlePageChange(page + 1)}
-                        >
-                          Next
-                        </button>
-                      </li>
-                    </ul>
-                  </nav>
-                </>
-              )}
-            </div>
           </div>
         </div>
       </div>

@@ -860,11 +860,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   border: none;
   color: white;
 }
-.btn-submit {
+.btn.btn-submit {
   width: 201px;
   height: 48px;
   padding: 8px 15px !important;
-  border-radius: 4px;
+  border-radius: 4px !important;
   margin-left: 10px;
   gap: 4px;
   font-size: 12px;
@@ -874,6 +874,40 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   background: #183b59;
   border: none;
   color: white;
+}
+.btn.btn-submit:hover {
+  width: 201px;
+  height: 48px;
+  padding: 8px 15px !important;
+  border-radius: 4px !important;
+  margin-left: 10px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  background: #183b59;
+  border: none;
+  color: white;
+}
+.btn.btn-submit:active {
+  width: 201px;
+  height: 48px;
+  padding: 8px 15px !important;
+  border-radius: 4px !important;
+  margin-left: 10px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+  background: #183b59 !important;
+  border: none;
+  color: white !important;
+}
+.btn.btn-submit:disabled {
+  background: #183b59 !important;
+  color: white !important;
 }
 .btn-update {
   width: 273px !important;
@@ -999,6 +1033,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .react-datepicker__view-calendar-icon input{
   color: black !important;
+}
+.quantity_container .text-msg {
+  font-size: 10px !important;
 }
 @media (min-width: 600px) and (max-width: 1000px) {
   .p-image {
@@ -1233,7 +1270,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 @media screen and (max-width: 1366px) and (max-height: 768px) {
-  .quantity_container label {
+  .quantity_container .text-msg {
     font-size: 12px;
   }
 }
