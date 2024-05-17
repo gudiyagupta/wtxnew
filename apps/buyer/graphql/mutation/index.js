@@ -122,3 +122,13 @@ mutation CreateMessage($input: CreateMessageInput!) {
     }
   }
 }`
+
+
+export const CREATE_INVITED_RFQ = gql`
+mutation CreateInvitedRFQ($input: CreateInvitedRFQInput!) {
+  createInvitedRFQ(input: $input) {
+    message
+    success
+  }
+}
+`

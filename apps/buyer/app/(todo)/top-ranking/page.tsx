@@ -140,7 +140,15 @@ export default function TopRanking(props: any) {
                               className="col-4 p-1 h-100 cursor-pointer"
                             >
                               <img
-                                src={item1?.image}
+                                onError={({ currentTarget }) => {
+                                  currentTarget.onerror = null; // prevents looping
+                                  currentTarget.src =
+                                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                                }}
+                                src={
+                                  item1?.image ||
+                                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                                }
                                 alt="Grocery Ecommerce Template"
                                 className="card-3-image"
                               />
@@ -149,9 +157,15 @@ export default function TopRanking(props: any) {
                                   {item1?.name}
                                 </p>
                                 <p className="card-1-label">
-                                  Price: {item1?.listPrice ? `$${item1?.listPrice}` : "N/A"} 
+                                  Price:{' '}
+                                  {item1?.listPrice
+                                    ? `$${item1?.listPrice}`
+                                    : 'N/A'}
                                 </p>
-                                <p className="" style={{ fontSize: '14px', color: "inherit" }}>
+                                <p
+                                  className=""
+                                  style={{ fontSize: '14px', color: 'inherit' }}
+                                >
                                   Min Order :{' '}
                                   {item1?.minQuantity ? '10 tons' : 'N/A'}
                                 </p>

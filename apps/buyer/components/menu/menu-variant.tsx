@@ -14,7 +14,7 @@ export function Menu() {
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
     variables: {
       input: {
-        limit: 100,
+        // limit: 100,
       },
     },
   });

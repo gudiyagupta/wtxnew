@@ -1,3 +1,8 @@
+"use client"
+
+import { useEffect, useState } from 'react';
+// import { useSelector } from 'react-redux';
+
 import GetStarted from '../../components/home/getStarted';
 import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
@@ -5,6 +10,29 @@ import SearchProduct from '../../components/search-producet/search-product-varia
 import ViewBrowsingHistory from '../../components/browsing-history/page';
 
 export default async function Index() {
+  // const { auth } :any = useSelector((state) => state)
+  // console.log("auth", auth);
+  
+  // const [loggedIn, setLoggedIn] = useState(false);
+  // useEffect(() => {
+  //   // getCurrentUser()
+  //   checkAuth();
+  // }, []);
+
+  // async function checkAuth() {
+  //   try {
+  //     const token = localStorage.getItem('accessToken');
+  //     // console.log("token", token);
+      
+  //     if (token) setLoggedIn(true);
+
+  //     // else{
+  //     //   window.location.href = "/login"
+  //     // }
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }
   return (
     <>
       <div className="position-relative">
@@ -172,7 +200,9 @@ export default async function Index() {
       </div>
       <div className="container-fluid">
         <div className="mt-7 container" id="new-arrivals">
+          {/* {loggedIn && <ViewBrowsingHistory limit={6} />} */}
           <ViewBrowsingHistory limit={6} />
+
         </div>
         <div className="mt-7 container" id="top-ranking">
           <TopRanking limit={4} />

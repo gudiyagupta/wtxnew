@@ -21,6 +21,7 @@
 
 .card-1-image{
     height: 170px !important;
+    width: 100% !important;
     object-fit: cover;
     border-radius: 10px;
 }
@@ -1441,6 +1442,15 @@
   top: 10px !important;
 }
 
+.image-gallery-image, .video-wrapper{
+  height: 450px !important;
+  object-fit: cover !important;
+}
+
+.image-gallery-thumbnail .image-gallery-thumbnail-image{
+  height: 60px !important;
+}
+
 
 @media (max-width: 1200px) {
     .card-3{
@@ -1463,6 +1473,13 @@
 }
 
 @media (max-width: 600px) {
+
+  .custom-mobile-btn{
+    display: block;
+    font-size: 12px;
+    height: 50px;
+    text-align: center;
+  }
   .btn-mob-absol{
     position: static;
     margin-top: 15px;
@@ -1492,7 +1509,10 @@
   margin: 20px 0px !important;
 }
   .btn-filled {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
+  }
+  .btn-contained {
+    margin-bottom: 10px;
   }
   .width-140px{
     width: 100% !important;

@@ -14,6 +14,7 @@ function Header() {
   async function checkAuth() {
     try {
       const token = localStorage.getItem('accessToken');
+      // console.log("token", token);
       if (token) setLoggedIn(true);
 
       // else{
@@ -23,6 +24,9 @@ function Header() {
       console.log(error);
     }
   }
+
+  // console.log("token", loggedIn);
+
 
   return (
     <div>
