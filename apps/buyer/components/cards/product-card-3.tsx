@@ -113,14 +113,14 @@ const ProductCard3 = (props: any) => {
             <p className="ms-3">CN</p>
           </div>
 
-          <button
+          {/* <button
             onClick={() => {
               router.push('/app/message');
             }}
             className="ok-button-rounded bg-white cursor-pointer text-dark"
           >
             Chat now
-          </button>
+          </button> */}
         </div>
       </div>
     </div>

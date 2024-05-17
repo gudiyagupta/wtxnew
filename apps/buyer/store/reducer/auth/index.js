@@ -50,6 +50,7 @@ export default (state = initialState, { type, payload }) => {
         },
       };
     case actionLabels.LOGIN_SUCCESS: {
+      // console.log("i am called");
       return {
         ...state,
         isLoading: {

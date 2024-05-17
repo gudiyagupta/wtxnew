@@ -6,27 +6,29 @@ export const VERIFY_SOCIAL_LOGIN = gql`
       message
       onboardedStatus
       success
+      userId
     }
   }
 `;
 
 export const SEARCH_PRODUCTS = gql`
-query SearchProducts($input: SearchProductsInput!) {
-  searchProducts(input: $input) {
-    items {
-      createdAt
-      id
-      image
-      listPrice
-      minQuantity
-      name
-      rating
-      unitType
+  query SearchProducts($input: SearchProductsInput!) {
+    searchProducts(input: $input) {
+      items {
+        createdAt
+        id
+        image
+        unitPrice
+        discountedPrice 
+        minQuantity
+        name
+        rating
+        unitType
+      }
+      message
+      success
     }
-    message
-    success
   }
-}
 `;
 
 export const TopRankings = gql`
@@ -37,7 +39,8 @@ query TopRankingProducts($categoryId: String) {
         createdAt
         id
         image
-        listPrice
+        unitPrice
+        discountedPrice
         minQuantity
         rating
         name
@@ -63,8 +66,8 @@ export const GET_PRODUCT_CATEGORY = gql`
         description
         image
         documents
-        listPrice
         unitPrice
+        discountedPrice
         tierPrice
         unitType
         taxCategoryId
@@ -137,8 +140,9 @@ export const GET_SELLER = gql`
 `;
 
 export const GET_PRODUCT_SUBCATEGORY = gql`
-  query GetProductSubCategory($getProductSubCategoryId: String!) {
-    getProductSubCategory(id: $getProductSubCategoryId) {
+query GetProductSubCategory($getProductSubCategoryId: String!) {
+  getProductSubCategory(id: $getProductSubCategoryId) {
+    data {
       active
       createdAt
       id
@@ -146,28 +150,96 @@ export const GET_PRODUCT_SUBCATEGORY = gql`
       name
       updatedAt
       sort
-      __typename
       productCategoryId
       productCategory {
-        id
-        productType
-        name
-        image
         active
-        sort
         createdAt
+        id
+        image
+        name
         updatedAt
-        __typename
+        sort
+        productType
+        productSubCategories {
+          active
+          createdAt
+          id
+          image
+          name
+          updatedAt
+          sort
+          productCategoryId
+        }
+        products {
+          id
+          code
+          name
+          description
+          image
+          images {
+            url
+            name
+          }
+          documents
+          unitPrice
+          discountedPrice
+          minQuantity
+          tierPrice
+          unitType
+          taxCategoryId
+          attributes
+          weight
+          active
+          verified
+          taxExempt
+          keywords
+          leadTime
+          rating
+          stock
+          sellerId
+          productSubCategoryId
+          productCategoryId
+          createdAt
+          updatedAt
+        }
       }
       products {
-        nextToken
-        __typename
+        id
+        code
+        name
+        description
+        image
+        images {
+          url
+          name
+        }
+        documents
+        unitPrice
+        discountedPrice
+        minQuantity
+        tierPrice
+        unitType
+        taxCategoryId
+        attributes
+        weight
+        active
+        verified
+        taxExempt
+        keywords
+        leadTime
+        rating
+        stock
+        sellerId
+        productSubCategoryId
+        productCategoryId
+        createdAt
+        updatedAt
       }
-      createdAt
-      updatedAt
-      __typename
     }
+    message
+    success
   }
+}
 `;
 
 export const LIST_PRODUCT_CATEGORIES = gql`
@@ -201,8 +273,8 @@ export const GET_PRODUCTS = gql`
         description
         image
         documents
-        listPrice
         unitPrice
+        discountedPrice
         tierPrice
         unitType
         taxCategoryId
@@ -378,8 +450,8 @@ export const PRODUCTS_BY_SELLER_ID = gql`
           url
         }
         documents
-        listPrice
         unitPrice
+        discountedPrice
         tierPrice
         unitType
         taxCategoryId
@@ -538,7 +610,8 @@ export const TOP_RANKING_PRODUCT_BY_SUB_CATEGORY = gql`
         products {
           name
           image
-          listPrice
+          unitPrice
+          discountedPrice
           rating
           minQuantity
           id
@@ -551,4 +624,256 @@ export const TOP_RANKING_PRODUCT_BY_SUB_CATEGORY = gql`
     }
   }
 `;
+
+
+export const BROWSING_HISTORY = gql`
+  query Items {
+    getRecentlyViewedProducts {
+      items {
+        id
+        name
+        unitPrice
+        discountedPrice
+        minQuantity
+        rating
+        unitType
+        image
+        createdAt
+      }
+      message
+      success
+    }
+  }
+`
+
+export const GET_RECOMMENDED_PRODUCTS = gql`
+  query Items {
+    getRecommendedProducts {
+      items {
+        createdAt
+        discountedPrice
+        id
+        unitPrice
+        discountedPrice
+        minQuantity
+        name
+        rating
+        unitType
+        image
+      }
+      message
+      success
+    }
+  }
+`
+
+export const LIST_PRODUCTS = gql`
+  query Items($input: ListProductInput!) {
+    listProducts(input: $input) {
+      items {
+        country
+        createdAt
+        id
+        image
+        images {
+          name
+          url
+        }
+        unitPrice
+        discountedPrice
+        minQuantity
+        name
+        sellerId
+        rating
+        sellerName
+        unitType
+      }
+      message
+      success
+    }
+  }
+` 
+
+export const GET_PRODUCT = gql`
+  query GetProduct($getProductId: String!) {
+    getProduct(id: $getProductId) {
+      data {
+        id
+        name
+        description
+        minQuantity
+        discountedPrice
+        image
+        images {
+          url
+          name
+        }
+        documents {
+          name
+          type
+          url
+        }
+        unitPrice
+        unitType
+        attributes
+        active
+        taxExempt
+        keywords
+        rating
+        stock
+        sellerId
+        productSubCategoryId
+        productCategoryId
+        createdAt
+        updatedAt
+        farmId
+        farm {
+          contactInfo {
+            email
+            phone
+          }
+          description
+          id
+          location {
+            addressLine1
+            city
+            country
+            pincode
+            state
+            addressLine2
+          }
+          name
+          sellerId
+        }
+        productCategory {
+          name
+        }
+        productSubCategory {
+          name
+        }
+        seller {
+          id
+          registrationInformation {
+            businessName
+          }
+          verified
+        }
+        feedbacks {
+          comment
+          createdAt
+          media {
+            url
+            name
+          }
+          rating
+          buyer {
+            firstName
+            lastName
+            image
+            address {
+              country
+            }
+          }
+          buyerId
+        }
+        moreProducts {
+          id
+          name
+          image
+          minQuantity
+          unitType
+          createdAt
+          discountedPrice
+          rating
+        }
+      }
+      success
+      message
+    }
+  }
+`
+
+export const GET_SELLER_DETAILS =  gql`
+  query ContactInfo($farmId: String!) {
+    getFarmSeller(farmId: $farmId) {
+      data {
+        contactInfo {
+          email
+          phone
+        }
+        description
+        id
+        location {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          pincode
+          state
+          usda
+        }
+        name
+        seller {
+          active
+          address {
+            city
+            addressLine1
+            addressLine2
+            country
+            latitude
+            longitude
+            pincode
+            state
+            usda
+          }
+          farms {
+            contactInfo {
+              email
+              phone
+            }
+            description
+            id
+            location {
+              usda
+              addressLine1
+              addressLine2
+              city
+              state
+              country
+              pincode
+              longitude
+              latitude
+            }
+            name
+            sellerId
+          }
+          id
+          image
+          images {
+            certificates {
+              url
+              name
+              type
+            }
+            gallery {
+              url
+              name
+              type
+            }
+            awards {
+              url
+              name
+              type
+            }
+          }
+        }
+        sellerId
+      }
+    }
+  }
+`
+
+
 

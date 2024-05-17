@@ -7,7 +7,8 @@ import { TOP_RANKING_PRODUCT_BY_SUB_CATEGORY } from '../../../../../graphql/quer
 // import { TableHeader } from '@wtx/shared/ui';
 import { ProductCard1 } from '../../../../../components/cards/product-card-1';
 import { useRouter } from 'next/navigation';
-import Loader from 'apps/buyer/components/Loader';
+import Loader from '../../../../../components/Loader';
+import NoDataFound from '../../../../../components/no-data-found';
 
 export default function TopRanking(props: any) {
   const id = props?.params?.id;
@@ -65,7 +66,7 @@ export default function TopRanking(props: any) {
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           {loading ? (
             <Loader />
-          ) : (
+          ) : listTopRankings ? (
             <div className="row p-0">
               {listTopRankings?.products?.map((item: any) => {
                 return (
@@ -78,7 +79,7 @@ export default function TopRanking(props: any) {
                 );
               })}
             </div>
-          )}
+          ) : <NoDataFound />}
         </div>
       </div>
     </>
