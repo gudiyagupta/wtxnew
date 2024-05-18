@@ -551,4 +551,155 @@ export const TOP_RANKING_PRODUCT_BY_SUB_CATEGORY = gql`
     }
   }
 `;
-
+// Aman buyer RFQ
+export const BUYER_GET_RFQ_LIST=gql`
+query Items($input: SearchRFQInput!) {
+  searchRFQ(input: $input) {
+    items {
+      active
+      id
+      quantity
+      status
+      productName
+      openRFQ
+      createdAt
+      unit
+      sellerName
+      expiryDate
+      productUnitPrice
+      minOrderQuantity
+      expiryDate
+    }
+    message
+    success
+  }
+}
+` ;
+export const GET_RAISED_RFQ_DETAIL=gql`
+query GetRFQDetails($input: GetRFQDetailsInput!) {
+  getRFQDetails(input: $input) {
+    data {
+      HSNCode
+      detailRequirements
+      additionalNotes
+      productName
+      quantity
+      unit
+      attachments {
+        name
+        type
+        url
+      }
+      estimateTime
+      expiryDate
+      productImage
+      minOrderQuantity
+      sellerName
+      productUnitPrice
+      quoteId
+      categoryId
+      createdAt
+      id
+    }
+    message
+    success
+  }
+}
+`
+export const GET_ONGOING_RFQ_DETAIL=gql`
+query GetRFQDetails($input: GetRFQDetailsInput!) {
+  getRFQDetails(input: $input) {
+    data {
+      HSNCode
+      detailRequirements
+      additionalNotes
+      productName
+      quantity
+      unit
+      attachments {
+        name
+        type
+        url
+      }
+      estimateTime
+      expiryDate
+      productImage
+      minOrderQuantity
+      sellerName
+      productUnitPrice
+      quote {
+        additionalNotes
+        HSNCode
+        id
+        packageDimensions {
+          length
+          weigth
+          height
+          unit
+          measurementUnit
+          boxCount
+          width
+        }
+        pickUpAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          pincode
+          state
+          usda
+        }
+        overallPrice
+        productName
+        productQuotePrice
+        subCategory {
+          name
+        }
+        subCategoryId
+        productId
+        estimateTime
+        categoryId
+        category {
+          name
+        }
+      }
+      quoteId
+      subCategory {
+        name
+      }
+      category {
+        name
+      }
+      categoryId
+      createdAt
+      id
+      subCategoryId
+    }
+    message
+    success
+  }
+}
+`
+export const GET_ONGOING_OPEN_RFQ_QUOTE=gql`
+query GetQuotesRFQ($input: GetQuotesRFQInput!) {
+  getQuotesRFQ(input: $input) {
+    success
+    message
+    items {
+      id
+      sellerName
+      productId
+      productName
+      productRating
+      overallPrice
+      createdAt
+      sellerVerified
+      newQuote
+      quoteUpdated
+      quoteStatus
+    }
+  }
+}
+`;

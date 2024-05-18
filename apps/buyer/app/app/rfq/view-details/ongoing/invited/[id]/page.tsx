@@ -1,0 +1,557 @@
+'use client';
+import { Formik } from 'formik';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
+import dropdown from '../../../../../../../assets/dropdown.png';
+import Reject from '../../../../../../../components/modal/reject-modal';
+import Request from '../../../../../../../components/modal/change-request-modal';
+import { useQuery } from '@apollo/client';
+import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
+import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
+type Props = {
+  params: { id: string };
+};
+export default function Id({ params }: Props) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const RfqId: any = params.id;
+  const { loading, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
+    variables: {
+      input: {
+        rfqId: RfqId,
+        rfqType: 'Invited',
+      },
+    },
+  });
+  const OngoingInviteDetail = data?.getRFQDetails?.data;
+  const QuoteDetail = data?.getRFQDetails?.data?.quote;
+  return (
+    <Spinner show={loading}>
+      <div className="table-tabs rounded rf-det-container position-relative">
+        <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2">
+          <div
+            className="d-flex align-items-center cursor-pointer back-arrow-container mt-1"
+            onClick={() => router.back()}
+          >
+            <i
+              className="fa fa-angle-left back-arrow"
+              style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
+              aria-hidden="true"
+            ></i>
+            <h5 className="back-button m-0">Details</h5>
+          </div>
+          <div className="d-flex mt-5 mt-sm-0">
+            <button className="btn-relative me-2 bg-accept mt-2">Accept</button>
+            <button
+              className="btn-relative me-2 bg-reject mt-2"
+              onClick={() => setOpen(true)}
+            >
+              Reject
+            </button>
+            <button
+              className="btn-relative me-2 mt-2"
+              onClick={() => setRequestOpen(true)}
+            >
+              Change Request
+            </button>
+            <button className="btn-relative mt-2">Mark Unread</button>
+          </div>
+        </div>
+        <div className="p-2">
+          <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
+          <div className="container max-width-none">
+            <div className="row">
+              <div className="col-lg-4">
+                <div className="w-100">
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">RFQ ID</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">{RfqId || 'N/A'}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Quote ID</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {OngoingInviteDetail?.quoteId || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Product Name</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {OngoingInviteDetail?.productName || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Category</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {OngoingInviteDetail?.category?.name || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Sub Category</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {OngoingInviteDetail?.subCategory || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">RFQ Raised Date</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {moment(OngoingInviteDetail?.createdAt)
+                            .local()
+                            .format('D-MMM-YY, HH:mm')
+                            .toString() || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4">
+                <div className="w-100">
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Qty for Quote</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {OngoingInviteDetail?.quantity}{' '}
+                          {OngoingInviteDetail?.unit}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Estimated Price</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          ${' '}
+                          {Math.round(
+                            OngoingInviteDetail?.productUnitPrice *
+                              OngoingInviteDetail?.quantity
+                          ) || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">HSN Code</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {OngoingInviteDetail?.HSNCode || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">
+                          Expected Ready For Pick Up (Days)
+                        </p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {OngoingInviteDetail?.estimateTime || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4">
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100 mt-1">
+                    <div className="col-4">
+                      <p className="tit-8">Integrity Tracker required?</p>
+                    </div>
+                    <div className="col-8">
+                      <p className="tit-7">
+                        {OngoingInviteDetail?.integrityTracker ? 'Yes' : 'No'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <Formik
+          initialValues={{
+            product_quote_price: QuoteDetail?.productQuotePrice || 'N/A',
+            overall_invoice_amount: QuoteDetail?.overallPrice || 'N/A',
+            estimated_preparation_time: QuoteDetail?.estimateTime?.[0] || 'N/A',
+            street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
+            country: QuoteDetail?.pickUpAddress?.country || 'N/A',
+            country_label: QuoteDetail?.pickUpAddress?.state || 'N/A',
+            city: QuoteDetail?.pickUpAddress?.city || 'N/A',
+            address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
+            zipcode: QuoteDetail?.pickUpAddress?.pincode || 'N/A',
+            length: '12',
+            width: '22',
+            height: '55',
+            unit: 'CM',
+            weight: '12',
+            weight_unit: 'KG',
+            boxCount: 2,
+            details: QuoteDetail?.additionalNotes || 'N/A',
+          }}
+          enableReinitialize
+          onSubmit={(values) => {}}
+        >
+          {({ values, errors, touched, handleChange, handleSubmit }) => (
+            <>
+              <form onSubmit={handleSubmit} className="p-2">
+                <div className="mb-3 mt-3">
+                  <label htmlFor="textarea-input" className="form-big-label">
+                    Additional notes by Buyer
+                  </label>
+                  <textarea
+                    name="details"
+                    className="form-control mt-2"
+                    id="textarea-input"
+                    rows={5}
+                    disabled
+                    placeholder="Enter Description"
+                    value={OngoingInviteDetail?.additionalNotes || 'N/A'}
+                    onChange={handleChange}
+                  />
+                </div>
+                <label htmlFor="textarea-input" className="form-big-label">
+                  Quote Details
+                </label>
+                <div className="container mt-5 m-0 p-0">
+                  <div className="row">
+                    <div className="col-12 col-lg-8 col-xl-5">
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Product Quote Price ($)
+                          </span>
+                        </label>
+                        <input
+                          type="text"
+                          id="product_quote_price"
+                          disabled
+                          className="form-control custom-input"
+                          name="product_quote_price"
+                          onChange={handleChange}
+                          value={values.product_quote_price}
+                          required
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Overall Estimated Invoice amount ($)
+                          </span>
+                        </label>
+                        <input
+                          type="text"
+                          id="overall_invoice_amount"
+                          disabled
+                          className="form-control custom-input"
+                          name="overall_invoice_amount"
+                          onChange={handleChange}
+                          value={values.overall_invoice_amount}
+                          required
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Estimated Preparation Time (Days)
+                          </span>
+                        </label>
+                        <input
+                          type="text"
+                          id="estimated_preparation_time"
+                          disabled
+                          className="form-control custom-input"
+                          name="estimated_preparation_time"
+                          onChange={handleChange}
+                          value={values.estimated_preparation_time}
+                          required
+                        />
+                      </div>
+                      <label
+                        htmlFor="textarea-input"
+                        className="form-big-label mb-3"
+                      >
+                        Pick Up Address
+                      </label>
+                      <div className="mb-3">
+                        <input
+                          type="text"
+                          id="name"
+                          disabled
+                          className="form-control custom-input"
+                          name="street"
+                          onChange={handleChange}
+                          value={values.street}
+                          required
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <input
+                          type="text"
+                          id="name"
+                          disabled
+                          className="form-control custom-input"
+                          name="country"
+                          onChange={handleChange}
+                          value={values.country}
+                          required
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <input
+                          type="text"
+                          id="name"
+                          disabled
+                          className="form-control custom-input"
+                          name="country_label"
+                          onChange={handleChange}
+                          value={values.country_label}
+                          required
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <input
+                          type="text"
+                          id="name"
+                          disabled
+                          className="form-control custom-input"
+                          name="address_line"
+                          onChange={handleChange}
+                          value={values.address_line}
+                          required
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <input
+                          type="text"
+                          id="name"
+                          disabled
+                          className="form-control custom-input"
+                          name="city"
+                          onChange={handleChange}
+                          value={values.city}
+                          required
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <input
+                          type="text"
+                          id="name"
+                          disabled
+                          className="form-control custom-input"
+                          name="zipcode"
+                          onChange={handleChange}
+                          value={values.zipcode}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-3">
+                  <label
+                    htmlFor="textarea-input"
+                    className="form-big-label mb-3"
+                  >
+                    Package Dimension/Weight
+                  </label>
+                  {QuoteDetail?.packageDimensions?.map((item: any) => (
+                    <div key={item} className="container p-0 m-0 mt-2">
+                      <div className="row p-0 m-0">
+                        <div className="col-12 col-sm-6 m-0 p-0">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              Dimension (L x W x H Per Box)
+                            </span>
+                            {/* <span className="form-label-required">*</span> */}
+                          </label>
+                          <div className="d-flex align-items-center">
+                            <span className="form-label-custom me-2">L</span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-50 me-2"
+                              name="length"
+                              onChange={handleChange}
+                              value={item?.length || 'N/A'}
+                              required
+                            />
+                            <span className="form-label-custom me-2">W</span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-50 me-2"
+                              name="width"
+                              onChange={handleChange}
+                              value={item?.width || 'N/A'}
+                              required
+                            />
+                            <span className="form-label-custom me-2">H</span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-50 me-2"
+                              name="height"
+                              onChange={handleChange}
+                              value={item?.height || 'N/A'}
+                              required
+                            />
+                            <div className="custom-select-dropdown w-50">
+                              <select
+                                className="form-control"
+                                name="unit"
+                                onChange={handleChange}
+                                value={item?.unit || 'N/A'}
+                                required
+                                disabled
+                              >
+                                <option value={item?.unit}>
+                                  {item?.unit || 'N/A'}
+                                </option>
+                              </select>
+                              <img
+                                src={dropdown.src}
+                                className="dropdown-icon"
+                                alt="dropdown"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom ms-2">
+                              Weight(Per Box)
+                            </span>
+                            {/* <span className="form-label-required">*</span> */}
+                          </label>
+                          <div className="d-flex align-items-center">
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-50 ms-2 me-2"
+                              name="weight"
+                              onChange={handleChange}
+                              value={item?.weigth || 'N/A'}
+                              required
+                            />
+                            <div className="custom-select-dropdown w-50">
+                              <select
+                                className="form-control"
+                                name="weight_unit"
+                                onChange={handleChange}
+                                value={item?.measurementUnit || 'N/A'}
+                                required
+                                disabled
+                              >
+                                <option value={item?.measurementUnit}>
+                                  {item?.measurementUnit || 'N/A'}
+                                </option>
+                              </select>
+                              <img
+                                src={dropdown.src}
+                                className="dropdown-icon"
+                                alt="dropdown"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom ms-2">
+                              # of Boxes
+                            </span>
+                            {/* <span className="form-label-required">*</span> */}
+                          </label>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-50 ms-2"
+                            name="no_of_box"
+                            onChange={handleChange}
+                            value={item?.boxCount || 'N/A'}
+                            required
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mb-3 mt-3">
+                  <label htmlFor="textarea-input" className="form-label-custom">
+                    Additional notes
+                  </label>
+
+                  <textarea
+                    name="details"
+                    className="form-control"
+                    id="textarea-input"
+                    rows={10}
+                    disabled
+                    placeholder="Enter Description"
+                    value={QuoteDetail.additionalNotes}
+                    onChange={handleChange}
+                  />
+                </div>
+              </form>
+            </>
+          )}
+        </Formik>
+        {open && <Reject onClose={() => setOpen(false)} />}
+        {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
+      </div>
+    </Spinner>
+  );
+}
