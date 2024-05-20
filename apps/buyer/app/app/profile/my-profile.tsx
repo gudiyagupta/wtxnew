@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Storage } from 'aws-amplify';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
@@ -9,6 +9,7 @@ import moment from 'moment';
 import ReactCountryFlag from 'react-country-flag';
 
 // Static imports
+import { UPDATE_BUYER } from '../../../graphql/mutation/index';
 import countriesList from '../../../data/countries.json';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
@@ -17,12 +18,15 @@ import 'react-toastify/dist/ReactToastify.css';
 
 const BuyerProfile = () => {
   const router = useRouter();
+  const [updateBuyer] = useMutation(UPDATE_BUYER);
   const buyerId = localStorage.getItem('userId');
   const { data, loading } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
   });
+  const [imgUrl, setImgUrl] = useState('');
+  const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
   const [open, setOpen] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
@@ -33,56 +37,108 @@ const BuyerProfile = () => {
     setOpen(true);
   };
 
-  const successHandler = () => {
+  const successHandler = (email: any) => {
     setShowVerification(false);
     setOpen(false);
     toast.success('Email Updated successfully!');
+    setUpdatedEmail(email);
   };
 
-  // const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   e.preventDefault();
-  //   if (e.target.files) {
-  //     const file = e.target.files[0];
-  //     const stored = await Storage.put(
-  //       `WTX-${Math.random().toString(36).substring(2, 15)}.${
-  //         file.name.split('.')[1]
-  //       }`,
-  //       file,
-  //       { contentType: file.type }
-  //     );
-  //     const url = await Storage.get(stored.key, { level: 'public' });
-  //     let ImageUrl = url.split('?')[0];
-  //     if (ImageUrl) {
-  //       setFormData((prev: any) => ({
-  //         ...prev,
-  //         image: ImageUrl,
-  //       }));
-  //       setDisabled(false);
-  //     }
-  //   }
-  // };
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const toastId = toast.loading('Uploading...');
+    if (e.target.files) {
+      const file = e.target.files[0];
+      const stored = await Storage.put(
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${
+          file.name.split('.')[1]
+        }`,
+        file,
+        { contentType: file.type }
+      );
+      const url = await Storage.get(stored.key, { level: 'public' });
+      const ImageUrl = url.split('?')[0];
+      const { data } = await updateBuyer({
+        variables: {
+          input: {
+            image: ImageUrl,
+            id: buyerId,
+          },
+        },
+      });
+      if (!data?.updateBuyer?.success) {
+        toast.error(data?.updateBuyer?.message);
+      } else {
+        toast.success('Profile picture updated successfully!');
+        setImgUrl(ImageUrl);
+      }
+      toast.dismiss(toastId);
+    }
+  };
 
   return (
     <Spinner show={loading}>
       <div className="container">
         <div className="row">
-          <div className="col-lg-12 col-12">
+          <div className="col-lg-12 col-12 p-0">
             {/* card */}
             {/* card body */}
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex align-items-start">
-                  <img
-                    className="image icon-shape icon-xxxl bg-light rounded-50"
-                    style={{ objectFit: 'cover' }}
-                    src={
-                      buyerData?.image
-                        ? buyerData?.image
-                        : 'https://static.vecteezy.com/system/resources/thumbnails/002/318/271/small/user-profile-icon-free-vector.jpg'
-                    }
-                    alt="Image"
-                  />
+                  <div className="position-relative">
+                    {buyerData?.image || imgUrl.length ? (
+                      <img
+                        className="image icon-shape icon-xxxl bg-light rounded-50"
+                        style={{ objectFit: 'cover' }}
+                        src={imgUrl?.length ? imgUrl : buyerData?.image}
+                        alt="Image"
+                      />
+                    ) : (
+                      <svg
+                        width="100"
+                        height="100"
+                        viewBox="0 0 100 100"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect width="100" height="100" rx="50" fill="#E6E6E6" />
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M44.2543 35.3757C45.7782 33.8546 47.845 33 50 33C52.155 33 54.2218 33.8546 55.7457 35.3757C57.2695 36.8968 58.1256 38.9599 58.1256 41.1111C58.1256 43.2623 57.2695 45.3254 55.7457 46.8465C54.2218 48.3677 52.155 49.2222 50 49.2222C47.845 49.2222 45.7782 48.3677 44.2543 46.8465C42.7305 45.3254 41.8744 43.2623 41.8744 41.1111C41.8744 38.9599 42.7305 36.8968 44.2543 35.3757ZM50 35C48.3763 35 46.8192 35.6438 45.6711 36.7899C44.523 37.936 43.878 39.4903 43.878 41.1111C43.878 42.7319 44.523 44.2863 45.6711 45.4323C46.8192 46.5784 48.3763 47.2222 50 47.2222C51.6237 47.2222 53.1808 46.5784 54.3289 45.4323C55.477 44.2863 56.122 42.7319 56.122 41.1111C56.122 39.4903 55.477 37.936 54.3289 36.7899C53.1808 35.6438 51.6237 35 50 35ZM46.4381 56.3333C44.8144 56.3333 43.2573 56.9772 42.1092 58.1232C40.9611 59.2693 40.3161 60.8237 40.3161 62.4444V66C40.3161 66.5523 39.8676 67 39.3143 67C38.761 67 38.3125 66.5523 38.3125 66V62.4444C38.3125 60.2932 39.1686 58.2302 40.6924 56.709C42.2163 55.1879 44.283 54.3333 46.4381 54.3333H53.5619C55.7169 54.3333 57.7837 55.1879 59.3076 56.709C60.8314 58.2302 61.6875 60.2932 61.6875 62.4444V66C61.6875 66.5523 61.239 67 60.6857 67C60.1324 67 59.6839 66.5523 59.6839 66V62.4444C59.6839 60.8237 59.0389 59.2693 57.8908 58.1232C56.7427 56.9772 55.1856 56.3333 53.5619 56.3333H46.4381Z"
+                          fill="#CFCFCF"
+                        />
+                        <path
+                          d="M38.3125 64.875H61.6875V66.5C61.6875 66.7761 61.4636 67 61.1875 67H38.8125C38.5364 67 38.3125 66.7761 38.3125 66.5V64.875Z"
+                          fill="#CFCFCF"
+                        />
+                      </svg>
+                    )}
+                    <div className="file-upload position-absolute end-0 bottom-0 mt-n2 me-n1">
+                      <input
+                        type="file"
+                        id="profile"
+                        className="file-input"
+                        onChange={(e) => {
+                          handleImageChange(e);
+                        }}
+                      />
+                      <span className="icon-shape icon-sm rounded-circle bg-white">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width={12}
+                          height={12}
+                          fill="currentColor"
+                          className="bi bi-pencil-fill text-muted"
+                          viewBox="0 0 16 16"
+                        >
+                          <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
                   <div className="ms-3">
                     <h4 className="h5 ms-2 font-size-22">
                       {buyerData?.fullName}
@@ -94,7 +150,13 @@ const BuyerProfile = () => {
                           svg
                         />
                       </span>
-                      <span className='mt-1'>{countriesList?.find((item:any) => item.code === buyerData?.country)?.name}</span>
+                      <span className="mt-1">
+                        {
+                          countriesList?.find(
+                            (item: any) => item.code === buyerData?.country
+                          )?.name
+                        }
+                      </span>
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mb-1 mt-5">
                       Joined WorldTradeX in{' '}
@@ -117,28 +179,6 @@ const BuyerProfile = () => {
                       })}
                     </div>
                   </div>
-                  <div className="file-upload position-absolute end-0 top-0 mt-n2 me-n1">
-                    <input
-                      type="file"
-                      id="profile"
-                      className="file-input"
-                      onChange={(e) => {
-                        // handleImageChange(e)
-                      }}
-                    />
-                    <span className="icon-shape icon-sm rounded-circle bg-white">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width={12}
-                        height={12}
-                        fill="currentColor"
-                        className="bi bi-pencil-fill text-muted"
-                        viewBox="0 0 16 16"
-                      >
-                        <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z" />
-                      </svg>
-                    </span>
-                  </div>
                 </div>
                 <div className="container max-width-none mt-5">
                   <div className="row">
@@ -154,12 +194,14 @@ const BuyerProfile = () => {
                             </div>
                             <div className="col-8 d-flex align-items-center">
                               <p className="tit-7">
-                                {buyerData?.email || 'N/A'}
+                                {updatedEmail.length
+                                  ? updatedEmail
+                                  : buyerData?.email || 'N/A'}
                               </p>
                               <button
                                 type="submit"
                                 onClick={() => setOpen(true)}
-                                className="btn-contained h-30"
+                                className="btn-contained h-30 d-none d-sm-block"
                               >
                                 Change Email
                               </button>
@@ -178,6 +220,15 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
+                        <button
+                          type="submit"
+                          onClick={() =>
+                            router.push('/app/profile/edit/company-info')
+                          }
+                          className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5"
+                        >
+                          Change Email
+                        </button>
                       </div>
                     </div>
                   </div>

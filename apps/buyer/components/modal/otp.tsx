@@ -59,7 +59,7 @@ const OtpPage = ({
           ? setError(data?.validateEmail?.message)
           : toast.error(data?.validateEmail?.message);
       } else {
-        successHandler();
+        successHandler(email);
       }
       setLoading(false);
     } catch (err: any) {

@@ -26,7 +26,7 @@ const Onboarding = () => {
             const file = e.target.files[0]
             const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(result.key, { level: 'public' })
-            let imgUrl = url.split('?')[0]
+            const imgUrl = url.split('?')[0]
 
             setProfileImg(imgUrl)
             toast.success("Uploaded")
