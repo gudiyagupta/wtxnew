@@ -71,8 +71,8 @@ export default function RegisterControl() {
             businessName: name,
             businessDescription: description,
             businessType: business_type,
-            mainMarket: markets[0],
-            mainProduct: categories.length ? categories[0] : "",
+            mainMarket: markets,
+            categories: categories.length ? categories : "",
             }
           },
       });
@@ -177,9 +177,15 @@ export default function RegisterControl() {
                       >
                         <option value="">Select</option>
                         <option value="Others">Others</option>
-                        <option value="Corporation">Corporation</option>
-                        <option value="Sole Proprietorship">Sole Proprietorship</option>
-                        <option value="LLC">LLC</option>
+                        <option value="Farmers">Farmers</option>
+                        <option value="Producer">Producer</option>
+                        <option value="Distributor">Distributor</option>
+                        <option value="Reseller">Reseller</option>
+                        <option value="Retailer">Retailer</option>
+                        <option value="Trading Company">Trading Company</option>
+                        <option value="Manufacturer">Manufacturer</option>
+                        <option value="Individual">Individual</option>
+
                       </select>
                       {errors.business_type && touched.business_type && errors.business_type && (
                         <p className="text-danger">{errors?.business_type}</p>

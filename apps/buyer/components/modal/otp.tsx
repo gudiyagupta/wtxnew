@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
+import { VALIDATE_EMAIL } from '../../graphql/mutation/index';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 
@@ -23,6 +24,7 @@ const OtpPage = ({
 }: IProps) => {
   const [verifyOtp] = useMutation(VERIFY_OTP);
   const [sendOtp] = useMutation(SEND_OTP);
+  const [validateOtp] = useMutation(VALIDATE_EMAIL);
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
   const [show, setShow] = useState(false);
@@ -44,9 +46,32 @@ const OtpPage = ({
     }
   };
 
+  const validateOtpHandler = async() => {
+    try {
+      setLoading(true);
+      const { data } = await validateOtp({
+        variables: {
+            otp,
+        },
+      });
+      if (!data?.validateEmail?.success) {
+        type === 'custom'
+          ? setError(data?.validateEmail?.message)
+          : toast.error(data?.validateEmail?.message);
+      } else {
+        successHandler();
+      }
+      setLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
+  }
+
   const submitOtp = async () => {
     if (type === 'custom') {
-      successHandler();
+      validateOtpHandler()
       return;
     }
     try {
