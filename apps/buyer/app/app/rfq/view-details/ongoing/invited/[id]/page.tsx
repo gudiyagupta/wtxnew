@@ -72,7 +72,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">RFQ ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">{RfqId || 'N/A'}</p>
+                        <p className="tit-7"># {RfqId || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -83,7 +83,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {OngoingInviteDetail?.quoteId || 'N/A'}
+                          # {OngoingInviteDetail?.quoteId || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -228,13 +228,6 @@ export default function Id({ params }: Props) {
             city: QuoteDetail?.pickUpAddress?.city || 'N/A',
             address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
             zipcode: QuoteDetail?.pickUpAddress?.pincode || 'N/A',
-            length: '12',
-            width: '22',
-            height: '55',
-            unit: 'CM',
-            weight: '12',
-            weight_unit: 'KG',
-            boxCount: 2,
             details: QuoteDetail?.additionalNotes || 'N/A',
           }}
           enableReinitialize

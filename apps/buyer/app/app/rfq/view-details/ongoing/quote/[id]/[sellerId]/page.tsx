@@ -1,35 +1,34 @@
 'use client';
 
+import { useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import { toast } from 'react-hot-toast';
-
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
-import Reject from '../../../../../../../components/modal/reject-modal';
-import Request from '../../../../../../../components/modal/change-request-modal';
-import dropdown from '../../../../../../../assets/dropdown.png';
-import { useQuery } from '@apollo/client';
+import Reject from '../../../../../../../../components/modal/reject-modal';
+import Request from '../../../../../../../../components/modal/change-request-modal';
+import dropdown from '../../../../../../../../assets/dropdown.png';
 import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
 type Props = {
-  params: { id: string };
+  params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
-  const RfqId: any = '8';
+  const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
+  console.log('RFQId', RfqId, QuoteId);
   const { loading, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
-        rfqId: RfqId,
+        rfqId: QuoteId,
         rfqType: 'Open',
-        quoteId: QuoteId,
+        quoteId: RfqId,
       },
     },
   });
@@ -37,7 +36,9 @@ export default function Id({ params }: Props) {
   const Rfq_Quote_Detail = data?.getRFQDetails?.data;
   const QuoteDetail = data?.getRFQDetails?.data?.quote;
   console.log('Rfq_Quote_Detail', Rfq_Quote_Detail);
-
+  const handleDownload = (url: any) => {
+    window.open(url);
+  };
   return (
     <Spinner show={loading}>
       <div className="table-tabs rounded rf-det-container position-relative">
@@ -82,7 +83,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">RFQ ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7"># {RfqId || 'N/A'}</p>
+                        <p className="tit-7"># {QuoteId || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -92,7 +93,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Quote ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">{QuoteDetail?.id || 'N/A'}</p>
+                        <p className="tit-7"># {QuoteDetail?.id || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -157,35 +158,25 @@ export default function Id({ params }: Props) {
         </div>
         <Formik
           initialValues={{
-            product: 'Dragon Fruits Fresh',
-            category: 'Agriculture',
-            hsn_code: '#12345566',
-            subcategory: 'Eatables',
-            product_quote_price: '70',
-            overall_invoice_amount: '100',
-            estimated_preparation_time: '20',
-            street: '2 Street',
-            country: 'USA',
-            country_label: 'Gult',
-            city: 'California',
-            address_line: 'New Line',
-            zipcode: '778903',
-            length: '12',
-            width: '22',
-            height: '55',
-            unit: 'CM',
-            weight: '12',
-            weight_unit: 'KG',
-            no_of_box: '2',
-            details: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit libero. ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc at sem sit amet enim hendrerit mattis. Sed sit ametnibh. Ut tempor urna at purus condimentum, at accumsan erat mollis. Nunc porta, sem non sodales iaculis, est felisaugue, eu sodales mi arcu quis arcu. Integer ut magna sit amet urna aliquam lobortis. Vivamus sed sapien a miauctor. Aliquam laoreet massa nec nibh euismod, ut ultrices dolor lacinia.`,
+            product: QuoteDetail?.productName || 'N/A',
+            category: QuoteDetail?.category?.name || 'N/A',
+            hsn_code: `#${QuoteDetail?.HSNCode}`,
+            subcategory: QuoteDetail?.subCategory || 'N/A',
+            product_quote_price:
+              Math.round(QuoteDetail?.productQuotePrice) || 'N/A',
+            overall_invoice_amount:
+              Math.round(QuoteDetail?.overallPrice) || 'N/A',
+            estimated_preparation_time: QuoteDetail?.estimateTime?.[0],
+            street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
+            country: QuoteDetail?.pickUpAddress?.country || 'N/A',
+            country_label: QuoteDetail?.pickUpAddress?.state || 'N/A',
+            city: QuoteDetail?.pickUpAddress?.city || 'N/A',
+            address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
+            zipcode: QuoteDetail?.pickUpAddress?.pincode || 'N/A',
+            details: QuoteDetail?.additionalNotes || 'N/A',
           }}
           enableReinitialize
-          // validationSchema={addDriverValidation}
-          onSubmit={(values) => {
-            // console.log('values', values);
-            // toast.success('Driver Added successfully!');
-            // router.push('/app/drivers');
-          }}
+          onSubmit={(values) => {}}
         >
           {({
             values,
@@ -209,76 +200,103 @@ export default function Id({ params }: Props) {
                   <label className="form-label-custom" htmlFor="name">
                     <span className="form-label-custom">Attachments</span>
                   </label>
-                  <div className="mt-2 w-100 w-md-50 w-lg-25 mb-5">
-                    <div className="container mt-2 m-0 p-0">
-                      <div className="row">
-                        <div className="col-2">
-                          <img
-                            className="attach-icon"
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-iqkudlv5ikc.png"
-                            alt="image"
-                          />
-                        </div>
-                        <div className="col-8">
-                          <p className="text-danger font-size-14 m-0">
-                            Product Image
-                          </p>
-                        </div>
-                        <div className="col-2">
-                          <img
-                            className="attach-icon"
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                            alt="download"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="container mt-2 m-0 p-0">
-                      <div className="row">
-                        <div className="col-2">
-                          <img
-                            className="attach-icon"
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-27xpixz20nc.png"
-                            alt="image"
-                          />
-                        </div>
-                        <div className="col-8">
-                          <p className="text-danger font-size-14 m-0">
-                            Product details doc
-                          </p>
-                        </div>
-                        <div className="col-2">
-                          <img
-                            className="attach-icon"
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                            alt="download"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="container mt-2 m-0 p-0">
-                      <div className="row">
-                        <div className="col-2">
-                          <img
-                            className="attach-icon1"
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-82qmhxsqlra.png"
-                            alt="image"
-                          />
-                        </div>
-                        <div className="col-8">
-                          <p className="text-danger font-size-14 m-0">
-                            Product details
-                          </p>
-                        </div>
-                        <div className="col-2">
-                          <img
-                            className="attach-icon"
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                            alt="download"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <div className="mt-2 w-100 w-md-50 w-lg-50 mb-5">
+                    {Rfq_Quote_Detail?.attachments?.map((item: any) => {
+                      return (
+                        <>
+                          {item?.type === 'image' ? (
+                            <>
+                              <div className="container mt-2 m-0 p-0">
+                                <div className="row">
+                                  <div className="col-2">
+                                    <img
+                                      className="attach-icon"
+                                      src={item?.url}
+                                      alt="image"
+                                    />
+                                  </div>
+                                  <div className="col-8">
+                                    <p className="text-danger font-size-14 m-0">
+                                      {item?.name}
+                                    </p>
+                                  </div>
+                                  <div
+                                    className="col-2 cursor-pointer"
+                                    onClick={() => handleDownload(item?.url)}
+                                  >
+                                    <img
+                                      className="attach-icon"
+                                      src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                      alt="download"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          ) : item?.type === 'docs' ? (
+                            <>
+                              <div className="container mt-2 m-0 p-0">
+                                <div className="row">
+                                  <div className="col-2">
+                                    <img
+                                      className="attach-icon"
+                                      src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-27xpixz20nc.png"
+                                      alt="image"
+                                    />
+                                  </div>
+                                  <div className="col-8">
+                                    <p className="text-danger font-size-14 m-0">
+                                      {item?.name}
+                                    </p>
+                                  </div>
+                                  <div
+                                    className="col-2 cursor-pointer"
+                                    onClick={() => handleDownload(item?.url)}
+                                  >
+                                    <img
+                                      className="attach-icon"
+                                      src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                      alt="download"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          ) : item?.type === 'pdf' ? (
+                            <>
+                              <div className="container mt-2 m-0 p-0">
+                                <div className="row">
+                                  <div className="col-2">
+                                    <img
+                                      className="attach-icon1"
+                                      src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-82qmhxsqlra.png"
+                                      alt="image"
+                                    />
+                                  </div>
+                                  <div className="col-8">
+                                    <p className="text-danger font-size-14 m-0">
+                                      {item?.name}
+                                    </p>
+                                  </div>
+                                  <div
+                                    className="col-2 cursor-pointer"
+                                    onClick={() => handleDownload(item?.url)}
+                                  >
+                                    <img
+                                      className="attach-icon"
+                                      src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                      alt="download"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          ) : (
+                            ''
+                          )}
+                        </>
+                      );
+                    })}
                   </div>
                 </div>
                 <div className="d-flex justify-space-between">
@@ -294,7 +312,6 @@ export default function Id({ params }: Props) {
                           <span className="form-label-custom">
                             Select Product
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
                           type="text"
@@ -310,7 +327,7 @@ export default function Id({ params }: Props) {
                           htmlFor="textarea-input"
                           onClick={() =>
                             router.push(
-                              '/product/f914a625-ae31-4006-935c-bf6109e07ef6'
+                              `/product/${QuoteDetail?.productId}`
                             )
                           }
                           className="link-text product-link me-5 cursor-pointer position-absolute"
@@ -321,7 +338,6 @@ export default function Id({ params }: Props) {
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">HSN Code</span>
-                          {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
                           type="text"
@@ -337,7 +353,6 @@ export default function Id({ params }: Props) {
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">Category</span>
-                          {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
                           type="text"
@@ -355,7 +370,6 @@ export default function Id({ params }: Props) {
                           <span className="form-label-custom">
                             Sub-Category
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
                           type="text"
@@ -373,7 +387,6 @@ export default function Id({ params }: Props) {
                           <span className="form-label-custom">
                             Estimated Preparation Time (Days)
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
                           type="text"
@@ -391,7 +404,6 @@ export default function Id({ params }: Props) {
                           <span className="form-label-custom">
                             Product Quote Price ($)
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
                           type="text"
@@ -409,7 +421,6 @@ export default function Id({ params }: Props) {
                           <span className="form-label-custom">
                             Overall Estimated Invoice amount ($)
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
                         </label>
                         <input
                           type="text"
@@ -510,7 +521,7 @@ export default function Id({ params }: Props) {
                   >
                     Package Dimension/Weight
                   </label>
-                  {[0, 1, 2].map((item: any) => (
+                  {QuoteDetail?.packageDimensions?.map((item: any) => (
                     <div key={item} className="container p-0 m-0 mt-2">
                       <div className="row p-0 m-0">
                         <div className="col-12 col-sm-6 m-0 p-0">
@@ -529,7 +540,7 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-50 me-2"
                               name="length"
                               onChange={handleChange}
-                              value={values.length}
+                              value={item?.length || 'N/A'}
                               required
                             />
                             <span className="form-label-custom me-2">W</span>
@@ -540,7 +551,7 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-50 me-2"
                               name="width"
                               onChange={handleChange}
-                              value={values.width}
+                              value={item?.width || 'N/A'}
                               required
                             />
                             <span className="form-label-custom me-2">H</span>
@@ -551,7 +562,7 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-50 me-2"
                               name="height"
                               onChange={handleChange}
-                              value={values.height}
+                              value={item?.height || 'N/A'}
                               required
                             />
                             <div className="custom-select-dropdown w-50">
@@ -559,11 +570,13 @@ export default function Id({ params }: Props) {
                                 className="form-control"
                                 name="unit"
                                 onChange={handleChange}
-                                value={values.unit}
+                                value={item?.unit || 'N/A'}
                                 required
                                 disabled
                               >
-                                <option value="KG">KG</option>
+                                <option value={item?.unit}>
+                                  {item?.unit || 'N/A'}
+                                </option>
                               </select>
                               <img
                                 src={dropdown.src}
@@ -588,7 +601,7 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-50 ms-2 me-2"
                               name="weight"
                               onChange={handleChange}
-                              value={values.weight}
+                              value={item?.weigth || 'N/A'}
                               required
                             />
                             <div className="custom-select-dropdown w-50">
@@ -596,11 +609,13 @@ export default function Id({ params }: Props) {
                                 className="form-control"
                                 name="weight_unit"
                                 onChange={handleChange}
-                                value={values.weight_unit}
+                                value={item?.measurementUnit || 'N/A'}
                                 required
                                 disabled
                               >
-                                <option value="CM">CM</option>
+                                <option value={item?.measurementUnit}>
+                                  {item?.measurementUnit || 'N/A'}
+                                </option>
                               </select>
                               <img
                                 src={dropdown.src}
@@ -624,7 +639,7 @@ export default function Id({ params }: Props) {
                             className="form-control custom-input w-50 ms-2"
                             name="no_of_box"
                             onChange={handleChange}
-                            value={values.no_of_box}
+                            value={item?.boxCount || 'N/A'}
                             required
                           />
                         </div>
@@ -636,7 +651,7 @@ export default function Id({ params }: Props) {
                   <label htmlFor="textarea-input" className="form-label-custom">
                     Additional notes
                   </label>
-                  {/* <span className="form-label-required">*</span> */}
+
                   <textarea
                     name="details"
                     className="form-control"

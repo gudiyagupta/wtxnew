@@ -1,236 +1,117 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
+import { useQuery } from '@apollo/client';
+import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
+import moment from 'moment';
+import { Spinner } from '@wtx/shared/ui';
 
 const CancelledRFQ = () => {
   const router = useRouter();
+  const [data, setData] = useState([]);
+  const [detail, setDetail] = useState([]);
   const [open, setOpen] = useState(false);
-  const data = [
-    {
-      title: 'PO ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Product Name',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      items: [
-        {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
-          index: 0,
-        },
-        {
-          key: 'Seller Name: ',
-          value: 'Rush Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 1,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            setOpen(true)
-          },
-        },
-      ],
-      labels: [
-        {
-          name: 'Open RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Seller PO Recieved',
-          type: 'basic',
-        },
-      ],
+  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+    variables: {
+      input: {
+        sort: 'NEW_TO_OLD',
+        status: 'Cancelled',
+      },
     },
-    {
-      title: 'PO ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Fresh Red Onion Price',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      items: [
-        {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
-          index: 0,
-        },
-        {
-          key: 'Seller Name: ',
-          value: 'Amber Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$200',
-          index: 1,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            setOpen(true)
+  });
+  const handleDetail = (id: any) => {
+    setOpen(true);
+    const FilterReason = RaisedData?.searchRFQ?.items?.filter(
+      (item: any) => item?.id === id
+    );
+    setDetail(FilterReason);
+  };
+  console.log('detail', detail);
+  const RaisedProduct = RaisedData?.searchRFQ?.items;
+  const getCancelledList = () => {
+    const list = RaisedProduct?.map((item: any) => {
+      return {
+        title: 'RFQ ID:',
+        title_value: `# ${item?.id}`,
+        subtitle1: item?.productName,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item?.quantity} ${item?.unit}`,
+        items: [
+          {
+            key: 'Sourcing Quantity: ',
+            value: `${item?.quantity} ${item?.unit}`,
+            index: 0,
           },
-        },
-      ],
-      labels: [
-        {
-          name: 'Invited RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Seller PO Recieved',
-          type: 'basic',
-        },
-      ],
-    },
-    {
-      title: 'PO ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Product Name',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      items: [
-        {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
-          index: 0,
-        },
-        {
-          key: 'Seller Name: ',
-          value: 'Rush Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 1,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            setOpen(true)
+          {
+            key: 'Seller Name: ',
+            value: item?.sellerName,
+            index: 0,
           },
-        },
-      ],
-      labels: [
-        {
-          name: 'Open RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Seller PO Recieved',
-          type: 'basic',
-        },
-      ],
-    },
-    {
-      title: 'PO ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Fresh Mangoes',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      items: [
-        {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
-          index: 0,
-        },
-        {
-          key: 'Seller Name: ',
-          value: 'Amber Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$200',
-          index: 1,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            setOpen(true)
+          {
+            key: 'Posted on: ',
+            value: moment(item?.createdAt)
+              .local()
+              .format('D-MMM-YY, HH:mm')
+              .toString(),
+            index: 1,
           },
-        },
-      ],
-      labels: [
-        {
-          name: 'Invited RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Seller PO Recieved',
-          type: 'basic',
-        },
-      ],
-    },
-  ];
+          {
+            key: 'Overall Estimated Amount: ',
+            value: Math.round(item?.productUnitPrice * item?.quantity),
+            index: 1,
+          },
+        ],
+
+        actions: [
+          {
+            type: 'outlined',
+            name: 'View Details',
+            handler: () => {
+              handleDetail(item?.id);
+            },
+          },
+        ],
+
+        labels: [
+          {
+            name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
+            type: 'basic',
+          },
+          {
+            name: 'Seller',
+            type: 'basic',
+          },
+          {
+            name: item?.stage,
+            type: 'basic',
+          },
+        ],
+      };
+    });
+    setData(list);
+  };
+  useEffect(() => {
+    getCancelledList();
+  }, [RaisedProduct]);
+
   return (
-    <div>
-      <div className="container rfq-container1 p-0 m-0">
-        {data?.map((item) => (
-          <RFQCard
-            data={item}
-            type="open"
-            key={item}
-            onView={() => router.push('/app/rfq-details/open-rfq')}
-          />
-        ))}
+    <Spinner show={loading}>
+      <div>
+        <div className="container rfq-container1 p-0 m-0">
+          {data?.map((item) => (
+            <RFQCard
+              data={item}
+              type="open"
+              key={item}
+              onView={() => router.push('/app/rfq-details/open-rfq')}
+            />
+          ))}
+        </div>
+       {open && <ViewDetailsModal detail={detail} setOpen={setOpen} />}
       </div>
-      {open && <ViewDetailsModal onClose={() => setOpen(false)} />}
-    </div>
+    </Spinner>
   );
 };
 

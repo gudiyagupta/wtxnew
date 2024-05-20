@@ -35,7 +35,7 @@ export default function Id({ params }: Props) {
         image:
           'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
         title: 'Quote ID: ',
-        title_value: item?.id || 'N/A',
+        title_value: `# ${item?.id}` || 'N/A',
         items: [
           {
             key: 'Sent By: ',
@@ -79,7 +79,7 @@ export default function Id({ params }: Props) {
             type: 'outlined',
             name: 'View Quote',
             handler: () => {
-              router.push(`/app/rfq/view-details/ongoing/quote/${item?.id}`);
+              router.push(`/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`);
             },
           },
         ],

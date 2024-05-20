@@ -563,6 +563,8 @@ query Items($input: SearchRFQInput!) {
       productName
       openRFQ
       createdAt
+      reason
+      stage
       unit
       sellerName
       expiryDate
@@ -614,6 +616,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
       detailRequirements
       additionalNotes
       productName
+      integrityTracker
       quantity
       unit
       attachments {
@@ -692,6 +695,7 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       sellerName
       productId
       productName
+      integrityTracker
       productRating
       overallPrice
       createdAt
