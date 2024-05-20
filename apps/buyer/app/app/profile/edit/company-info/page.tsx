@@ -34,7 +34,7 @@ export default function RegisterControl() {
     'Africa',
   ];
   const router = useRouter();
-  const buyerId = localStorage.getItem('userId');
+  const[buyerId, setBuyerId] = useState("")
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const { data, loading: getProfileLoader } = useQuery(GET_PROFILE_INFO, {
     variables: {
@@ -48,7 +48,7 @@ export default function RegisterControl() {
     businessName,
     categories: categoriesList,
     mainMarket,
-    phoneNo,
+    phone,
     businessType,
     businessDescription,
   } = buyerData || '';
@@ -59,11 +59,21 @@ export default function RegisterControl() {
     full_name: fullName,
     categories: categoriesList?.length ? categoriesList : [],
     markets: mainMarket?.length ? mainMarket : [],
-    mobileNumber: phoneNo,
+    mobileNumber: phone,
     country: country,
   });
 
   const [loading, setLoading] = useState(false);
+
+  const getBuyerID = () => {
+    const userID = localStorage.getItem('userId') || "";
+    setBuyerId(userID)
+  }
+
+  useEffect(() => {
+    getBuyerID()
+  },[])
+
 
   useEffect(() => {
     setInitialValues({
@@ -73,7 +83,7 @@ export default function RegisterControl() {
       full_name: fullName,
       categories: categoriesList?.length ? categoriesList : [],
       markets: mainMarket?.length ? mainMarket : [],
-      mobileNumber: phoneNo,
+      mobileNumber: phone,
       country: country,
     });
   }, [buyerData]);

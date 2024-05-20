@@ -880,7 +880,7 @@ export const GET_PROFILE_INFO =  gql`
     getBuyer(id: $getBuyerId) {
       data {
         fullName
-        phoneNo
+        phone
         email
         country
         image

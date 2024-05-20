@@ -37,6 +37,9 @@ const OtpPage = ({
       variables: {
         input: {
           email,
+          ...(type === 'custom' && {
+            updateOtp: true,
+          }),
         },
       },
     });
@@ -46,12 +49,12 @@ const OtpPage = ({
     }
   };
 
-  const validateOtpHandler = async() => {
+  const validateOtpHandler = async () => {
     try {
       setLoading(true);
       const { data } = await validateOtp({
         variables: {
-            otp,
+          otp,
         },
       });
       if (!data?.validateEmail?.success) {
@@ -67,11 +70,11 @@ const OtpPage = ({
       toast.error(err.message);
       setLoading(false);
     }
-  }
+  };
 
   const submitOtp = async () => {
     if (type === 'custom') {
-      validateOtpHandler()
+      validateOtpHandler();
       return;
     }
     try {

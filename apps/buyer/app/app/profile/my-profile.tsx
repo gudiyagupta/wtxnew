@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
@@ -19,7 +19,7 @@ import 'react-toastify/dist/ReactToastify.css';
 const BuyerProfile = () => {
   const router = useRouter();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
-  const buyerId = localStorage.getItem('userId');
+  const [buyerId, setBuyerId] = useState('');
   const { data, loading } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
@@ -31,6 +31,15 @@ const BuyerProfile = () => {
   const [open, setOpen] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [email, setEmail] = useState('');
+
+  const getBuyerID = () => {
+    const userID = localStorage.getItem('userId') || '';
+    setBuyerId(userID);
+  };
+
+  useEffect(() => {
+    getBuyerID();
+  }, []);
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -215,16 +224,14 @@ const BuyerProfile = () => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {buyerData?.phoneNo || 'N/A'}
+                                {buyerData?.phone || 'N/A'}
                               </p>
                             </div>
                           </div>
                         </div>
                         <button
                           type="submit"
-                          onClick={() =>
-                            router.push('/app/profile/edit/company-info')
-                          }
+                          onClick={() => setOpen(true)}
                           className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5"
                         >
                           Change Email
