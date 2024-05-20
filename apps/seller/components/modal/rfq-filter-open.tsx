@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Formik } from 'formik';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
@@ -12,53 +12,18 @@ import moment from 'moment';
 import CloseIcon from '../../assets/Close.png';
 import 'react-datepicker/dist/react-datepicker.css';
 
-const Filters = (props: any) => {
-  const [paymentMethod, setPaymentMethod] = useState('Offline');
-  const [isLoading, setIsLoading] = useState(false);
+const Filters = ({formData, setFormData, onClose} : any) => {
 
-  // Upload vehicle documents & images
-  const handleUploadDocx = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    values: any,
-    setFieldValue: any,
-    type: any
-  ) => {
-    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
-      const toastId = toast.loading('Uploading...');
-      try {
-        setIsLoading(true);
-        const file = e.target.files[0];
-        const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
-          }`,
-          file,
-          { contentType: file.type }
-        );
-        const url = await Storage.get(result.key, { level: 'public' });
-        const ImageUrl = url.split('?')[0];
-
-        const newState = structuredClone(values);
-        const temp: any = {};
-        temp.id = result.key;
-        temp.name = result.key;
-        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
-        temp.url = ImageUrl;
-        newState.push(temp);
-        toast.success('Uploaded');
-        console.log('upload', newState);
-        setFieldValue(type, newState);
-        setIsLoading(false);
-      } catch (error) {
-        console.log(error);
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
-      } finally {
-        toast.dismiss(toastId);
-      }
-    }
-  };
-
+  const handleReset = () => {
+    setFormData({
+      ...formData,
+      sortBy:"",
+      rfqPostedDate: '',
+      startDate: '',
+      endDate: '',
+    })
+  }
+  
   return (
     <div>
       <div
@@ -71,17 +36,20 @@ const Filters = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div className="position-absolute close_icon" style={{left: "93%"}}>
+            <div
+              className="position-absolute close_icon"
+              style={{ left: '93%' }}
+            >
               <img
                 src={CloseIcon.src}
                 alt="close"
                 className="cursor-pointer"
-                onClick={props.onClose}
+                onClick={onClose}
               />
             </div>
             <div className="modal-header">
               <h5 className="" id="exampleModalLongTitle">
-                Filter
+                Filters
               </h5>
             </div>
             <div
@@ -89,22 +57,14 @@ const Filters = (props: any) => {
               style={{ marginTop: '10px', padding: '0px 30px' }}
             >
               <Formik
-                initialValues={{
-                  type: '',
-                  maker: '',
-                  model: '',
-                  number: '',
-                  fuel_type: '',
-                  reg_date: '',
-                  capacity: '',
-                  rate: '',
-                  documents: [],
-                  images: [],
-                }}
+                initialValues={formData}
                 enableReinitialize
                 onSubmit={(values) => {
-                  console.log('values', values);
-                  toast.success('Vehicle Added successfully!');
+                  setFormData({
+                    ...formData,
+                    sortBy: values.sortBy
+                  })
+                  onClose()
                 }}
               >
                 {({
@@ -130,10 +90,15 @@ const Filters = (props: any) => {
                                   <input
                                     className="form-check-input"
                                     type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
+                                    name="sortBy"
+                                    value="OLDEST_TO_LATEST"
+                                    checked={formData.sortBy === 'OLDEST_TO_LATEST'}
+                                    onChange={() => {
+                                      setFormData({
+                                        ...formData,
+                                        sortBy:"OLDEST_TO_LATEST"
+                                      })
+                                    }}
                                   />
                                   <label
                                     className="form-check-label-1"
@@ -146,10 +111,15 @@ const Filters = (props: any) => {
                                   <input
                                     className="form-check-input"
                                     type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
+                                    name="sortBy"
+                                    value="LATEST_TO_OLDEST"
+                                    checked={formData.sortBy === 'LATEST_TO_OLDEST'}
+                                    onChange={() => {
+                                      setFormData({
+                                        ...formData,
+                                        sortBy:"LATEST_TO_OLDEST"
+                                      })
+                                    }}
                                   />
                                   <label
                                     className="form-check-label-1"
@@ -165,16 +135,21 @@ const Filters = (props: any) => {
                         <div className="row">
                           <div className="col-md-6 col-lg-6 p-0">
                             <div className="mb-2">
-                              <h6 className="sort-title">RFQ Posted Date</h6>
+                              <h6 className="sort-title">RFQ Expiry</h6>
                               <div className="d-flex flex-column">
                                 <div className="form-check form-check-inline mt-2">
                                   <input
                                     className="form-check-input"
                                     type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
+                                    name="rfqPostedDate"
+                                    value="TODAY"
+                                    checked={formData.rfqPostedDate === 'TODAY'}
+                                    onChange={() => {
+                                      setFormData({
+                                        ...formData,
+                                        rfqPostedDate:"TODAY"
+                                      })
+                                    }}
                                   />
                                   <label
                                     className="form-check-label-1"
@@ -187,42 +162,57 @@ const Filters = (props: any) => {
                                   <input
                                     className="form-check-input"
                                     type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
+                                    name="rfqPostedDate"
+                                    value="IN_THIS_WEEK"
+                                    checked={formData.rfqPostedDate === 'IN_THIS_WEEK'}
+                                    onChange={() => {
+                                      setFormData({
+                                        ...formData,
+                                        rfqPostedDate:"IN_THIS_WEEK"
+                                      })
+                                    }}
                                   />
                                   <label
                                     className="form-check-label-1"
                                     htmlFor="inlineRadio1"
                                   >
-                                    In This Week
+                                    By This Week
                                   </label>
                                 </div>
                                 <div className="form-check form-check-inline mt-2">
                                   <input
                                     className="form-check-input"
                                     type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
+                                    name="rfqPostedDate"
+                                    value="IN_THIS_MONTH"
+                                    checked={formData.rfqPostedDate === 'IN_THIS_MONTH'}
+                                    onChange={() => {
+                                      setFormData({
+                                        ...formData,
+                                        rfqPostedDate:"IN_THIS_MONTH"
+                                      })
+                                    }}
                                   />
                                   <label
                                     className="form-check-label-1"
                                     htmlFor="inlineRadio1"
                                   >
-                                    In This Month
+                                    By This Month
                                   </label>
                                 </div>
                                 <div className="form-check form-check-inline mt-2">
                                   <input
                                     className="form-check-input"
                                     type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
+                                    name="rfqPostedDate"
+                                    value="custom"
+                                    checked={formData.rfqPostedDate === 'custom'}
+                                    onChange={() => {
+                                      setFormData({
+                                        ...formData,
+                                        rfqPostedDate:"custom"
+                                      })
+                                    }}
                                   />
                                   <label
                                     className="form-check-label-1"
@@ -230,6 +220,7 @@ const Filters = (props: any) => {
                                   >
                                     Custom
                                   </label>
+                                  {formData.rfqPostedDate === "custom" ? 
                                   <div className="container">
                                     <div
                                       className="row"
@@ -241,7 +232,7 @@ const Filters = (props: any) => {
                                             showIcon
                                             placeholderText="From"
                                             maxDate={moment().toDate()}
-                                            name="pickup_date"
+                                            name="startDate"
                                             icon={
                                               <img
                                                 src={datePickerImage.src}
@@ -249,7 +240,13 @@ const Filters = (props: any) => {
                                                 className="cursor-pointer"
                                               />
                                             }
-                                            onChange={(e) => console.log(e)}
+                                            selected={formData.startDate ? new Date(formData.startDate) : null}
+                                            onChange={(date) => {
+                                              setFormData({
+                                                ...formData,
+                                                startDate: date ? date.toISOString().split('T')[0] : "" // date to string in 'YYYY-MM-DD' format
+                                              });
+                                            }}
                                           />
                                         </label>
                                       </div>
@@ -259,7 +256,7 @@ const Filters = (props: any) => {
                                             showIcon
                                             placeholderText="To"
                                             maxDate={moment().toDate()}
-                                            name="pickup_date"
+                                            name="endDate"
                                             icon={
                                               <img
                                                 src={datePickerImage.src}
@@ -267,128 +264,20 @@ const Filters = (props: any) => {
                                                 className="cursor-pointer"
                                               />
                                             }
-                                            onChange={(e) => console.log(e)}
+                                            selected={formData.endDate ? new Date(formData.endDate) : null}
+                                            onChange={(date) => {
+                                              setFormData({
+                                                ...formData,
+                                                endDate: date ? date.toISOString().split('T')[0] : "" // date to string in 'YYYY-MM-DD' format
+                                              });
+                                            }}
+
                                           />
                                         </label>
                                       </div>
                                     </div>
                                   </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-6 col-lg-6 p-0">
-                            <div className="mb-2">
-                              <h6 className="sort-title">RFQ Expiry Date</h6>
-                              <div className="d-flex flex-column">
-                                <div className="form-check form-check-inline mt-2">
-                                  <input
-                                    className="form-check-input"
-                                    type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
-                                  />
-                                  <label
-                                    className="form-check-label-1"
-                                    htmlFor="inlineRadio1"
-                                  >
-                                    Today
-                                  </label>
-                                </div>
-                                <div className="form-check form-check-inline mt-2">
-                                  <input
-                                    className="form-check-input"
-                                    type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
-                                  />
-                                  <label
-                                    className="form-check-label-1"
-                                    htmlFor="inlineRadio1"
-                                  >
-                                    In This Week
-                                  </label>
-                                </div>
-                                <div className="form-check form-check-inline mt-2">
-                                  <input
-                                    className="form-check-input"
-                                    type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
-                                  />
-                                  <label
-                                    className="form-check-label-1"
-                                    htmlFor="inlineRadio1"
-                                  >
-                                    In This Month
-                                  </label>
-                                </div>
-                                <div className="form-check form-check-inline mt-2">
-                                  <input
-                                    className="form-check-input"
-                                    type="radio"
-                                    name="representative_yes"
-                                    checked
-                                    id="inlineRadio1"
-                                    value="Yes"
-                                  />
-                                  <label
-                                    className="form-check-label-1"
-                                    htmlFor="inlineRadio1"
-                                  >
-                                    Custom
-                                  </label>
-                                  <div className="container">
-                                    <div
-                                      className="row"
-                                      style={{ padding: '0 !important' }}
-                                    >
-                                      <div className="col-md-6 col-lg-6 p-0 date-picker">
-                                        <label className="w-100">
-                                          <DatePicker
-                                            showIcon
-                                            placeholderText="From"
-                                            maxDate={moment().toDate()}
-                                            name="pickup_date"
-                                            icon={
-                                              <img
-                                                src={datePickerImage.src}
-                                                alt="datePciker"
-                                                className="cursor-pointer"
-                                              />
-                                            }
-                                            onChange={(e) => console.log(e)}
-                                          />
-                                        </label>
-                                      </div>
-                                      <div className="col-md-6 col-lg-6 p-0 p-md-1 date-picker pt-1 pt-lg-0 pt-md-0">
-                                        <label className="w-100">
-                                          <DatePicker
-                                            showIcon
-                                            placeholderText="To"
-                                            maxDate={moment().toDate()}
-                                            name="pickup_date"
-                                            icon={
-                                              <img
-                                                src={datePickerImage.src}
-                                                alt="datePciker"
-                                                className="cursor-pointer"
-                                              />
-                                            }
-                                            onChange={(e) => console.log(e)}
-                                          />
-                                        </label>
-                                      </div>
-                                    </div>
-                                  </div>
+                                  : "" }
                                 </div>
                               </div>
                             </div>
@@ -400,9 +289,10 @@ const Filters = (props: any) => {
                         style={{ justifyContent: 'space-between' }}
                       >
                         <button
-                          type="submit"
+                          type="button"
                           className="btn-internal-4 mb-8"
                           data-dismiss="modal"
+                          onClick={() => handleReset()}
                         >
                           Reset
                         </button>

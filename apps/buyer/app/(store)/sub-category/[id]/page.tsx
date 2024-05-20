@@ -1,24 +1,24 @@
-/* eslint-disable react/no-unescaped-entities */
 'use client';
-import { useState } from 'react';
 import { useQuery } from '@apollo/client';
-import Link from 'next/link';
-import { TOP_RANKING_PRODUCT_BY_SUB_CATEGORY } from '../../../../graphql/queries';
-import { TableHeader } from '../../../../components/table-header/TableHeader';
+import {
+  GET_PRODUCT_SUBCATEGORY,
+} from '../../../../graphql/queries';
 import { ProductCard1 } from '../../../../components/cards/product-card-1';
 import { useRouter } from 'next/navigation';
 import Loader from '../../../../components/Loader';
+import NoDataFound from '../../../../components/no-data-found';
 
-export default function TopRanking(props: any) {
+export default function SubCategories(props: any) {
   const id = props?.params?.id;
-  const router = useRouter();
-  const { data, loading } = useQuery(TOP_RANKING_PRODUCT_BY_SUB_CATEGORY, {
+  // const router = useRouter();
+
+  const { data: subCategory, loading } = useQuery(GET_PRODUCT_SUBCATEGORY, {
     variables: {
-      subCategoryId: id,
+      getProductSubCategoryId: id,
     },
   });
-
-  // const listTopRankings = data?.topRankingProductsBySubCategory?.data;
+  
+  const subCategoriesProducts = subCategory?.getProductSubCategory?.data?.products;
 
   return (
     <>
@@ -27,9 +27,13 @@ export default function TopRanking(props: any) {
           !props?.limit && 'my-4'
         } px-7`}
       >
-        <div className="top-banner-sub-category">
-          <h1 className='top-banner-sub-category-title'>Industrial Machinery</h1>
-          <h5 className='top-banner-sub-category-title1'>Discover new and trending products</h5>
+        <div className="top-banner-sub-category" style={{ backgroundImage: `url(https://us.123rf.com/450wm/marya8340mailru/marya8340mailru2211/marya8340mailru221100003/195856356-eco-friendly-paper-shop-bag-with-raw-organic-green-vegetables-isolated-on-white-background-flat-lay.jpg?ver=6)`}}>
+          <h1 className="top-banner-sub-category-title">
+            {subCategory?.getProductSubCategory?.data?.name}
+          </h1>
+          <h5 className="top-banner-sub-category-title1">
+            Discover new and trending products
+          </h5>
         </div>
         <div className="d-flex align-items-center w-100">
           <div className="container p-0 m-0 max-width-none">
@@ -59,19 +63,20 @@ export default function TopRanking(props: any) {
             <Loader />
           ) : (
             <div className="row p-0">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item: any) => {
-                return (
-                  <ProductCard1
-                    subCategory={true}
-                    key={item.key}
-                    item={{
-                      image:
-                        'https://img.freepik.com/free-photo/photo-automobile-production-line-welding-car-body-modern-car-assembly-plant-auto-industry_645730-133.jpg',
-                    }}
-                    limit={5}
-                  />
-                );
-              })}
+              {subCategoriesProducts ? (
+                subCategoriesProducts?.map((item: any) => {
+                  return (
+                    <ProductCard1
+                      subCategory={true}
+                      key={item.key}
+                      item={item}
+                      limit={5}
+                    />
+                  );
+                })
+              ) : (
+                <NoDataFound />
+              )}
             </div>
           )}
         </div>

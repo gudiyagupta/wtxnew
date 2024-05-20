@@ -15,6 +15,7 @@ const RejectedRfqViewQuote = (props: any) => {
   const { params } = props;
 
   const [furtherNegotiation, setFurtherNegotiation] = useState('No');
+  const [copiedDetails, setCopiedDetails] = useState('');
 
   const [packages, setPackages] = useState([
     {
@@ -491,10 +492,6 @@ const RejectedRfqViewQuote = (props: any) => {
                                     {/* This one is for smaller devices... */}
                                     <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                       <img
-                                        src={library_books.src}
-                                        className="cursor-pointer"
-                                      />
-                                      <img
                                         src={trash.src}
                                         onClick={() => removePackage(index)}
                                         className="cursor-pointer"
@@ -502,8 +499,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                     </div>
                                     {/* This one is for bigger screens... */}
                                     <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                      <img src={library_books.src} alt="lib icon" />
-                                      <img src={trash.src} alt="del icon" />
+                                      <img src={trash.src} alt="del icon" onClick={() => removePackage(index)} />
                                     </div>
                                   </div>
                                 </>
@@ -585,13 +581,6 @@ const RejectedRfqViewQuote = (props: any) => {
                           cupidatat non proident, sunt in culpa qui ofcia
                           deserunt mollit anim
                         </p>
-                      </div>
-                    </div>
-                    <div className="row mt-8 mb-15 submit_quote_btn">
-                      <div className="col-12 col-lg-12 p-0">
-                        <button className="btn-submit btn-update">
-                          Submit Updated Quote
-                        </button>
                       </div>
                     </div>
                   </div>

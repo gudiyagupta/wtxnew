@@ -77,21 +77,23 @@ export function delay(delayMS) {
 export function* loginSaga({ payload }) {
   const { requestBody, navigate } = payload;
   yield put(loginStart());
-  yield errorHandler({
-    endpoint: `/auth/login`,
-    subDomin: USER_SUBDOMIN,
-    successHandler: yield function* onLoginSuccess(response) {
-      yield put(signupSuccess(response.data));
-      navigate("/otp", { state: { isLogin: true } });
-    },
-    failHandler: yield function* onLoginFail(response) {
-      yield put(loginFail(response));
-      toaster.error(response);
-    },
-    failHandlerType: "CUSTOM",
-    payload: { ...requestBody },
-    apiType: "post",
-  });
+  yield put(loginSuccess(requestBody));
+  // console.log("saga", requestBody);
+  // yield errorHandler({
+  //   endpoint: `/auth/login`,
+  //   subDomin: USER_SUBDOMIN,
+  //   successHandler: yield function* onLoginSuccess(response) {
+  //     yield put(signupSuccess(response.data));
+  //     // navigate("/otp", { state: { isLogin: true } });
+  //   },
+  //   failHandler: yield function* onLoginFail(response) {
+  //     yield put(loginFail(response));
+  //     toaster.error(response);
+  //   },
+  //   failHandlerType: "CUSTOM",
+  //   payload: { ...requestBody },
+  //   apiType: "post",
+  // });
 }
 
 // profile details

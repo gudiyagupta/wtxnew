@@ -1,101 +1,109 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import RFQCard from '../../../components/cards/rfq-card';
 import { useQuery } from '@apollo/client';
-import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-const OpenRFQ = () => {
+
+
+// statc imports
+import RFQCard from '../../../components/cards/rfq-card';
+import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
+import toast from 'react-hot-toast';
+
+const OpenRFQ = ({ formData }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
 
-  const data = {
-    title: 'RFQ ID:',
-    title_value: '#xxxxxx',
-    subtitle1: 'Product Name',
-    subtitle2: 'Quantity : ',
-    subtitle2_value: '1000Units',
-    items: [
-      {
-        key: 'RFQ Posted By: ',
-        value: 'User Name',
-      },
-    ],
-    features: [
-      {
-        key: 'Current Bids',
-        value: '29',
-      },
 
-      {
-        key: 'RFQ Posted On',
-        value: '8/02/24',
-      },
-    ],
-  };
+  let filter: object = {};
+  if (formData.sortBy !== '') {
+    filter = {
+      sortBy: formData.sortBy,
+    };
+  }
 
-  // const { data, loading } = useQuery(GET_OPEN_RFQ_LIST, {
-  //   variables: {
-  //     filter: {
-  //       sortBy: null,
-  //     },
-  //   },
-  // });
+  const { data, loading, error } = useQuery(GET_OPEN_RFQ_LIST, {
+    variables: {
+      filter: filter,
+    },
+  });
 
-  // useEffect(() => {
-  //   if (!loading) {
-  //     const res = data?.getOpenRFQList?.data;
-  //     const updatedArray = res?.map((item: any) => ({
-  //       title: 'RFQ ID:',
-  //       image: `${item.productImage ?? ''}`,
-  //       title_value: `${item.id}`,
-  //       subtitle1: `${item.productName}`,
-  //       subtitle2: 'Quantity Ordered: ',
-  //       subtitle2_value: `${item.quantity} Units`,
-  //       items: [
-  //         {
-  //           key: 'RFQ Posted By: ',
-  //           value: 'User Name',
-  //         },
-  //       ],
-  //       features: [
-  //         {
-  //           key: 'Current Bids',
-  //           value: item?.currentBids?.toString()
-  //             ? item?.currentBids?.toString()
-  //             : '29',
-  //         },
-  //         {
-  //           key: 'RFQ Posted On',
-  //           value: moment(item.createdAt).format('DD/MM/YYYY'),
-  //         },
-  //       ],
-  //     }));
-  //     setNewArray(updatedArray);
-  //     showSpinner(false);
-  //   }
-  // }, [data, loading]);
-  
+
+  useEffect(() => {
+    if (error) {
+      const networkError = error.networkError as any;
+      if (networkError?.result?.errors?.[0]?.message) {
+        toast.error(networkError.result.errors[0].message);
+      } else {
+        toast.error('An unknown error occurred.');
+      }
+    }
+  }, [error]);
+
+  useEffect(() => {
+    if (!loading) {
+      const res = data?.getOpenRFQList?.data;
+      const updatedArray = res?.map((item: any) => ({
+        id: `${item.id}`,
+        title: 'RFQ ID:',
+        image: `${item.productImage ?? ''}`,
+        title_value: `${item.id}`,
+        subtitle1: `${item.productName}`,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item.quantity} Units`,
+        items: [
+          {
+            key: 'RFQ Posted By: ',
+            value: 'User Name',
+          },
+        ],
+        features: [
+          {
+            key: 'Current Bids',
+            value: item?.currentBids?.toString()
+              ? item?.currentBids?.toString()
+              : '29',
+          },
+          {
+            key: 'RFQ Posted On',
+            value: moment(item.createdAt).format('DD/MM/YYYY'),
+          },
+        ],
+      }));
+      setNewArray(updatedArray);
+      showSpinner(false);
+    }
+  }, [data, loading]);
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {[...new Array(10)]?.map((item, index) => (
-          <RFQCard data={data} type="open-rfq" index={index} key={item} onSendQuote={() => router.push(`/app/open-rfq-quote-form/${1}`)} />
-        ))}
-
-        {/* <Spinner show={spinner}>
-          {newArray?.map((item: any, index: number) => (
-            <RFQCard
-              data={item}
-              type="open-rfq"
-              key={index}
-              index={index}
-              onSendQuote={() => router.push(`/app/open-rfq-quote-form/${1}`)}
-            />
-          ))}
-        </Spinner> */}
+        <Spinner show={spinner}>
+          {newArray?.length > 0 ? (
+            <>
+              {newArray?.map((item: any, index: number) => (
+                <RFQCard
+                  data={item}
+                  type="open-rfq"
+                  key={index}
+                  index={index}
+                  onSendQuote={() => {
+                    router.push(`/app/open-rfq-quote-form/${item.id}`);
+                  }}
+                />
+              ))}
+            </>
+          ) : (
+            <div className="text-center py-3">
+              <h3 className="m-0 text-muted py-4">
+                <i className="fa fa-warning me-2" />
+                No List Found
+              </h3>
+            </div>
+          )}
+        </Spinner>
       </div>
     </div>
   );

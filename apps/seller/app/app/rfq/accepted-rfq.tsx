@@ -1,50 +1,105 @@
-"use client";
-import React, { useState } from 'react';
+'use client';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
+import { GET_ACCEPTED_RFQ_LIST } from '../../../graphql/queries/rfq';
+import { useQuery } from '@apollo/client';
+import moment from 'moment';
+import { Spinner } from '@wtx/shared/ui';
 
-const AcceptedRfq = () => {
+const AcceptedRfq = ({ formData }: any) => {
   const router = useRouter();
-  const [open, setOpen] = useState(false)
-  const data = {
-    title: "RFQ ID:",
-    title_value: "#xxxxxx",
-    btn_value: "Invited Rfq",
-    subtitle1: "Product Name",
-    subtitle2: "Quantity : ",
-    subtitle2_value: "1000Units",
-    subtitle3:"Amount :",
-    subtitle3_value: "$100.00",
-    // image: "https://s3-alpha-sig.figma.com/img/ee8c/aacc/ae94b62a074a9f971a44f9917ed82436?Expires=1711324800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=qKEJJvB-g5EMoy4HfXVYMpbcdMEt8olx580D4RAq96QgQTCuuRIeJcR99YVnxhzLP3H2OR0ixKJnyfyC4wmJQ0G5QEPCFASdkFCvgbwhcUQuhCLRNGExv~iinOf~dk369zoJJQ-9Ky6QqbCHeJbMT8L8i8i7c64NBeS4GPpYqRyoFvdIM7WBQaFY4ktXPVOZsbzWsPb5Nw1BworJ9z-WlXazLQV8IRHYOHu6PgZ-VlBnGKzSmC9Qljd79VfnMHEllgFNuz1Pj~BfgcQ-rPEGgCTY0THZuhpquIX~LqZasd-Hq6QCGLcJse6De7FIZSaq2ebuDAKvlWjMXnVG7acXVA__",
-    items:[{
-      key: "RFQ Posted By: ",
-      value: "User Name",
-    },
-    {
-        key: "Send Quotation By: ",
-        value: "dd/mm/yyyy",
-      }
-   ],
-    features: [{
-      key: "Expected ready for pick up",
-      value: "2 Days"
-    },
-    {
-      key: "RFQ Posted On",
-      value: "dd/mm/yyyy"
-    },
-    {
-        key: "RFQ Accepted On",
-        value: "dd/mm/yyyy"
-      },
-  ]
+  const [spinner, showSpinner] = useState<boolean>(true);
+  const [newArray, setNewArray] = useState<any[]>([]);
+
+  let filter: object = {};
+  if (formData.sortBy !== '') {
+    filter = {
+      sortBy: formData.sortBy,
+    };
   }
+
+  const { data, loading } = useQuery(GET_ACCEPTED_RFQ_LIST, {
+    variables: {
+      filter: filter,
+    },
+  });
+
+  useEffect(() => {
+    if (!loading) {
+      const res = data?.getAcceptedRFQList?.data;
+      const updatedArray = res?.map((item: any) => ({
+        title: 'RFQ ID:',
+        image: `${item.productImage ?? ''}`,
+        title_value: `${item.id}`,
+        btn_value: `${item.status}`,
+        subtitle1: `${item.productName}`,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item.quantity} ${item.unit}`,
+        subtitle3: 'Amount:',
+        // static data
+        subtitle3_value: '$100.00',
+        items: [
+          {
+            key: 'RFQ Posted By: ',
+            // static data
+            value: 'User Name',
+          },
+          {
+            key: 'Send Quotation by: ',
+            // static data
+            value: 'dd/mm/yyyy',
+          },
+        ],
+        features: [
+          {
+            key: 'Expected Ready for pick up',
+            // static data
+            value: '2 days',
+          },
+          {
+            key: 'RFQ Posted On',
+            value: moment(item.createdAt).format('DD/MM/YYYY'),
+          },
+          {
+            key: 'RFQ Accepted On',
+            // static data
+            value: 'DD/MM/YYYY',
+          },
+        ],
+      }));
+      setNewArray(updatedArray);
+      showSpinner(false);
+    }
+  }, [data, loading]);
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {[...new Array(10)]?.map((item, index) => (
-          <RFQCard data={data} index={index} type="accepted-rfq" onSendQuote={() => router.push(`/app/accepted-rfq-view-quote/${1}`)} key={item}  />
-        ))}
+        <Spinner show={spinner}>
+          {newArray?.length > 0 ? (
+            <>
+              {newArray?.map((item: any, index: number) => (
+                <RFQCard
+                  data={item}
+                  type="accepted-rfq"
+                  key={item}
+                  index={index}
+                  onSendQuote={() =>
+                    router.push(`/app/accepted-rfq-view-quote/${1}`)
+                  }
+                />
+              ))}
+            </>
+          ) : (
+            <div className="text-center py-3">
+              <h3 className="m-0 text-muted py-4">
+                <i className="fa fa-warning me-2" />
+                No List Found
+              </h3>
+            </div>
+          )}
+        </Spinner>
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import {
   GET_PRODUCT_REVIEWS,
   GET_SELLER_DETAIL_FOR_PRODUCT,
 } from '../../../../graphql/queries/product';
+import moment from 'moment';
 
 interface Product {
   id?: string | null;
@@ -30,7 +31,6 @@ interface Product {
   stock?: number | null;
   seller?: Seller;
   farmId?: string | null;
-  coverImage?:string|null;
 }
 interface Attribute {
   name: string;
@@ -50,7 +50,7 @@ interface Seller {
   stateCode: string | null;
   postalCode: string | null;
   longitude: number | null;
-  coverImage?: string |null;
+  image?: string | null;
 }
 interface Seller {
   id?: string | null;
@@ -61,7 +61,15 @@ interface Seller {
   rating?: number | null;
   phone?: string | null;
   website?: string | null;
-  coverImage?: string |null;
+  image?: string | null;
+}
+
+interface Rating {
+  buyerName: string | null;
+  comment: string | null;
+  createdAt: string | null;
+  updatedAt: string;
+  rating: number;
 }
 // type Attribute = { name: string | null; value: string };
 
@@ -74,10 +82,16 @@ const ProductDetailLayout = () => {
   // const [attributes, setAttributes] = useState<any>();
   const [seller, setSeller] = useState<Seller>();
   const [sellerAddress, setSellerAddress] = useState<Seller>();
+  const [sellerRating, setSellerRating] = useState<Rating[]>();
   // const [sellerAddress, setSellerAddress] = useState<any>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
+
+console.log( moment("2024-05-16T11:20:35.721Z")
+.local()
+.format('HH')
+.toString(), "date received")
 
   useEffect(() => {
     // Decode the JWT token when the component mounts
@@ -104,7 +118,7 @@ const ProductDetailLayout = () => {
   const { data: getSellerData } = useQuery(GET_SELLER_DETAIL_FOR_PRODUCT, {
     variables: {
       // productId: Id,
-      productId: '998b2d84-d384-41d5-8a7d-cca709b418a4',
+      productId: Id,
     },
   });
 
@@ -120,18 +134,23 @@ const ProductDetailLayout = () => {
       const productDetail = productDetailData;
       const res = productDetail?.getProductDetailsById?.data;
       const review_res = productReviewsData;
+      console.log(review_res, 'review resposne received');
+
       const seller_res = getSellerData;
       setProduct(res);
       setAttributes(res?.attributes || {});
+
       // // setAttributes(res?.data?.getProduct?.attributes);
       setSeller(seller_res?.getSellerDetailsForProduct?.data);
       // setSellerAddress(res?.data?.getProduct?.seller);
       setSellerAddress(
         seller_res?.getSellerDetailsForProduct?.data?.address ?? ''
       );
+      setSellerRating(review_res?.getSellerRatingsAndReviewsForProduct?.data);
       setIsLoading(false);
     } catch (error) {
       console.log('error', error);
+      setIsLoading(false);
     }
   };
 
@@ -140,7 +159,7 @@ const ProductDetailLayout = () => {
       title: 'Best Product in this range!!',
       estdTime: '1 hr',
       reviewerName: 'John Smith',
-      rating: 3,
+      rating: 1,
       description:
         'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
     },
@@ -197,7 +216,7 @@ const ProductDetailLayout = () => {
                   <div className="text-center position-relative">
                     <span>
                       <img
-                        src={product?.coverImage ? product?.coverImage : ''}
+                        src={product?.image ? product?.image : ''}
                         alt="Grocery Ecommerce Template"
                         className="my-3 img-fluid"
                       />
@@ -297,7 +316,7 @@ const ProductDetailLayout = () => {
                               {Object.values(attributes || {}).map(
                                 (value, index) => (
                                   <>
-                                    {value === '' ? (
+                                    {value === '' || value === null ? (
                                       <li
                                         key={index}
                                         className="list-group-item border-left-0"
@@ -324,19 +343,27 @@ const ProductDetailLayout = () => {
                   <div className="col-1"></div>
                   <div className="col-5">
                     <h5 className="mt-5">Reviews</h5>
+
                     <div
                       className="review_container"
                       style={{ maxHeight: '592px', overflowY: 'auto' }}
                     >
-                      {reviewData.map((item, index) => (
+                      {sellerRating?.map((item, index) => (
                         <div className="row" key={index}>
                           <div className="d-flex justify-content-between mt-3">
-                            <h5>{item?.title}</h5>
-                            <p>{item?.estdTime}</p>
+                            <h5>Best Product in this range!!</h5>
+                            <p>
+                              {item?.updatedAt
+                                ? moment(item?.updatedAt).format('HH')
+                                : moment(item?.createdAt)
+                                    .local()
+                                    .format('HH')
+                                    .toString()} hr
+                            </p>
                           </div>
                           <div>
                             <p className="reviewer_name pb-0 mb-0">
-                              {item?.reviewerName}
+                              {item?.buyerName}
                             </p>
                           </div>
                           <div className="d-flex mt-4">
@@ -345,7 +372,7 @@ const ProductDetailLayout = () => {
                               <Star rating={item?.rating || 3} maxRating={5} />
                             </div>
                           </div>
-                          <div className="col-12 mt-2">{item?.description}</div>
+                          <div className="col-12 mt-2">{item?.comment}</div>
                         </div>
                       ))}
                     </div>
@@ -392,32 +419,21 @@ const ProductDetailLayout = () => {
                       {seller?.website ? seller?.website : 'N/A'}
                     </li>
                     <li className="list-group-item border-left-0">
-                      {sellerAddress?.addressLine1 === '' ? (
+                      {sellerAddress?.addressLine1 === '' ||
+                      sellerAddress?.addressLine1 === null ? (
                         'N/A'
                       ) : (
                         <>
-                          {`${
-                            sellerAddress?.addressLine1
-                              ? sellerAddress?.addressLine1
-                              : ' '
-                          }, ${
-                            sellerAddress?.addressLine2
-                              ? `${sellerAddress?.addressLine2},`
-                              : ' '
-                          }${
-                            sellerAddress?.city
-                              ? `${sellerAddress?.city},`
-                              : ' '
-                          }
-                        ${
-                          sellerAddress?.country
-                            ? `${sellerAddress?.country},`
-                            : ''
-                        }${
-                            sellerAddress?.postalCode
-                              ? `${sellerAddress?.postalCode}`
-                              : ' '
-                          }`}
+                          {sellerAddress?.addressLine1 &&
+                            `${sellerAddress.addressLine1}, `}
+                          {sellerAddress?.addressLine2 &&
+                            `${sellerAddress.addressLine2}, `}
+                          {sellerAddress?.city && `${sellerAddress.city}, `}
+                          {sellerAddress?.state && `${sellerAddress.state}, `}
+                          {sellerAddress?.country &&
+                            `${sellerAddress.country}, `}
+                          {sellerAddress?.postalCode &&
+                            `${sellerAddress.postalCode}`}
                         </>
                       )}
                     </li>

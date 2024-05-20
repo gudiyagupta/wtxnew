@@ -1,23 +1,23 @@
 'use client';
 
-import { TableHeader } from '@wtx/shared/ui';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 // Static imports
 import Tabs from '../../../components/tabs';
 import OpenRFQ from './open-rfq';
-
 import Filters from '../../../components/modal/rfq-filter-open';
 import InvitedRfq from './invited-rfq';
 import RfqFilterInvited from '../../../components/modal/rfq-filter-invited';
 import OnGoingRfq from './on-going-rfq';
 import AcceptedRfq from './accepted-rfq';
 import RfqFilterAccepted from '../../../components/modal/rfq-filter-accepted';
+import TableHeader from '../../../components/table-header/TableHeader';
 import RejectedRfq from './rejected-rfq';
 
 const RFQDashboard = () => {
   const [open, setOpen] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
+  const [selectedFilter, setSelectedFilter] = useState("")
 
   const [options, setOptions] = useState([
     {
@@ -42,6 +42,42 @@ const RFQDashboard = () => {
     },
   ]);
 
+  const [formOpenRfqData, setFormOpenRfqData] = useState({
+    sortBy: '',
+    rfqPostedDate: '',
+    startDate: '',
+    endDate: '',
+  });
+
+  const [formInvitedRfqData, setFormInvitedRfqData] = useState({
+    sortBy: '',
+    rfqPostedDate: '',
+    startDate: '',
+    endDate: '',
+  });
+
+  const [formOngoingRfqData, setFormOngoingRfqData] = useState({
+    sortBy: '',
+    rfqPostedDate: '',
+    startDate: '',
+    endDate: '',
+  });
+
+  const [formAcceptedRfqData, setFormAcceptedRfqData] = useState({
+    sortBy: '',
+    rfqPostedDate: '',
+    startDate: '',
+    endDate: '',
+  });
+
+  const [formRejectedRfqData, setFormRejectedRfqData] = useState({
+    sortBy: '',
+    rfqPostedDate: '',
+    startDate: '',
+    endDate: '',
+  });
+
+
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) {
@@ -54,13 +90,6 @@ const RFQDashboard = () => {
     window.localStorage.setItem('rfqIndex', index.toString());
     setOptions(updatedStatus);
   };
-
-  // useEffect(() => {
-  //   if (window.localStorage.getItem('rfqIndex')) {
-  //     const getTabIndex = window.localStorage.getItem('rfqIndex') || '0';
-  //     updateOptions(parseInt(getTabIndex));
-  //   }
-  // }, []);
 
   return (
     <div className="table-tabs rounded poContainer ">
@@ -92,21 +121,23 @@ const RFQDashboard = () => {
       </div>
       {(options[0]?.status || selctedTabIndex === '0') && (
         <>
-          <OpenRFQ />
+          <OpenRFQ  formData={formOpenRfqData} />
         </>
       )}
       {(options[1]?.status || selctedTabIndex === '1') && (
         <>
-          <InvitedRfq />
+          <InvitedRfq formData={formInvitedRfqData} />
         </>
       )}
-      {(options[2]?.status || selctedTabIndex === '2') && <OnGoingRfq />}
-      {(options[3]?.status || selctedTabIndex === '3') && <AcceptedRfq />}
-      {(options[4]?.status || selctedTabIndex === '4') && <RejectedRfq />}
+      {(options[2]?.status || selctedTabIndex === '2') && <OnGoingRfq  formData={formOngoingRfqData}  />}
+      {(options[3]?.status || selctedTabIndex === '3') && <AcceptedRfq formData={formAcceptedRfqData} />}
+      {(options[4]?.status || selctedTabIndex === '4') && <RejectedRfq formData={formRejectedRfqData}/>}
       {open && options[0]?.status ? (
-        <Filters onClose={() => setOpen(false)} />
+        <Filters onClose={() => setOpen(false)}  setFormData={setFormOpenRfqData} formData={formOpenRfqData}/>
       ) : (open && options[1]?.status) || (open && options[2]?.status) ? (
-        <RfqFilterInvited onClose={() => setOpen(false)} type={open && options[2]?.status ? "on-going" : ""} />
+        <RfqFilterInvited onClose={() => setOpen(false)} type={open && options[2]?.status ? "on-going" : ""}
+         setFormData={open && options[2]?.status ? setFormOngoingRfqData : setFormInvitedRfqData} 
+         formData={open && options[2]?.status ? formOngoingRfqData : formInvitedRfqData} />
       ) : (open && options[3]?.status) || (open && options[4]?.status) ? (
         <RfqFilterAccepted
           onClose={() => setOpen(false)}
@@ -117,6 +148,8 @@ const RFQDashboard = () => {
               ? 'Rejected'
               : ''
           }
+          setFormData={open && options[3]?.status ? setFormAcceptedRfqData : setFormRejectedRfqData}
+          formData={open && options[3]?.status ? formAcceptedRfqData : formRejectedRfqData}
         />
       ) : (
         ' '

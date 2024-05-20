@@ -119,7 +119,11 @@ export default function TopRanking(props: any) {
                         </p>
                         <img
                           src="/data/next.png"
-                          onClick={() => router.push(`/top-ranking/category/${item?.subcategoryId}`)}
+                          onClick={() =>
+                            router.push(
+                              `/top-ranking/category/${item?.subcategoryId}`
+                            )
+                          }
                           alt="Grocery Ecommerce Template"
                           className="arrowRight"
                         />
@@ -130,12 +134,21 @@ export default function TopRanking(props: any) {
                       >
                         <div className="row w-100 h-100 m-0">
                           {item?.products.map((item1: any, index: number) => (
-                            <div
+                            <a
                               key={item1}
+                              href={`/product/${item1.id}`}
                               className="col-4 p-1 h-100 cursor-pointer"
                             >
                               <img
-                                src={item1?.image}
+                                onError={({ currentTarget }) => {
+                                  currentTarget.onerror = null; // prevents looping
+                                  currentTarget.src =
+                                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                                }}
+                                src={
+                                  item1?.image ||
+                                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                                }
                                 alt="Grocery Ecommerce Template"
                                 className="card-3-image"
                               />
@@ -143,12 +156,21 @@ export default function TopRanking(props: any) {
                                 <p className="text-truncate card-1-label1 w-100">
                                   {item1?.name}
                                 </p>
-                                <p className="card-1-label">Price: ${item1?.listPrice}</p>
-                                <p className="" style={{ fontSize: '14px' }}>
-                                  Min Order : {item1?.minQuantity ? '10 tons' : 'N/A'}
+                                <p className="card-1-label">
+                                  Price:{' '}
+                                  {item1?.listPrice
+                                    ? `$${item1?.listPrice}`
+                                    : 'N/A'}
+                                </p>
+                                <p
+                                  className=""
+                                  style={{ fontSize: '14px', color: 'inherit' }}
+                                >
+                                  Min Order :{' '}
+                                  {item1?.minQuantity ? '10 tons' : 'N/A'}
                                 </p>
                               </div>
-                            </div>
+                            </a>
                           ))}
                         </div>
                       </div>
@@ -158,7 +180,7 @@ export default function TopRanking(props: any) {
               })}
             </div>
           </div>
-        ) : loading ?  (
+        ) : loading ? (
           <Loader />
         ) : (
           <NoDataFound />

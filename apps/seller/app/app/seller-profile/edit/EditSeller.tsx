@@ -60,10 +60,10 @@ const CreateSeller = () => {
             const file = e.target.files[0]
             const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(result.key, { level: 'public' })
-            let ImageUrl = url.split('?')[0]
+            const ImageUrl = url.split('?')[0]
 
-            let newState = [...state]
-            let temp: any = {};
+            const newState = [...state]
+            const temp: any = {};
             temp.id = result.key;
             temp.name = result.key;
             temp.type = file?.type.substring(0, file?.type.indexOf("/"));
@@ -80,7 +80,7 @@ const CreateSeller = () => {
             const file = e.target.files[0]
             const result: any = await Storage.put(`WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]}`, file, { contentType: file.type });
             const url = await Storage.get(result.key, { level: 'public' })
-            let imgUrl = url.split('?')[0]
+            const imgUrl = url.split('?')[0]
 
             setProfileImg(imgUrl)
         }
@@ -98,8 +98,6 @@ const CreateSeller = () => {
         setState((prev: any) => prev.filter((item: any) => item?.id !== id))
     }
     const handleSubmit = async () => {
-        console.log(currentSeller?.sellerId)
-        console.log(currentSeller)
         showSpinner(true)
         try {
             await API.graphql<any>({
@@ -210,7 +208,7 @@ const CreateSeller = () => {
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.localStorage) {
-            let currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
+            const currentSeller = JSON.parse(window.localStorage.getItem("seller") || '');
             setCurrentSeller(currentSeller)
             getSellerDetails(currentSeller?.sellerId)
           } else {
@@ -432,7 +430,7 @@ const CreateSeller = () => {
                                                     <div>
                                                         <a href={item?.url} target='_blank'>
                                                             {item?.medias?.map((img: any) => (
-                                                                <img src={img?.url} alt="certificates" height={60} />
+                                                                <img src={img?.url} alt="certificates" height={60} key={index} />
                                                             ))}
                                                         </a>
                                                     </div>

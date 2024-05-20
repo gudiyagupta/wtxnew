@@ -1,43 +1,30 @@
 import { gql } from '@apollo/client';
 export const GET_ORDER_LIST = gql`
-query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int, $limit: Int) {
-  getOrderListBySellerId(SellerId: $sellerId, orderNumber: $orderNumber, filter: $filter, page: $page, limit: $limit) {
-    success
-    message
-    data {
-      totalAmount
-      status
-      products {
+  query GetOrderListBySellerId($sellerId: String!) {
+    getOrderListBySellerId(SellerId: $sellerId) {
+      success
+      message
+      data {
         id
-        coverImage
-        productName
-        stock
-        unitPrice
-        unitType
-        createdAt
+        orderNumber
+        buyerName
+        products {
+          productname
+          quantity
+          unit
+          weight
+          price
+        }
         status
-        farmName
-        productCategoryName
-        productname
-        quantity
-        unit
-        weight
-        price
-        name
-        image
-        total
+        amount
+        createdAt
+        orderId
+        date
+        totalAmount
+        code
       }
-      orderNumber
-      orderId
-      id
-      date
-      createdAt
-      code
-      buyerName
-      amount
     }
   }
-}
 `;
 
 export const GET_ORDER_DETAIL = gql`
@@ -66,6 +53,12 @@ export const GET_ORDER_DETAIL = gql`
           name
           image
           total
+        }
+        documents {
+          id
+          name
+          type
+          url
         }
         orderNumber
         id

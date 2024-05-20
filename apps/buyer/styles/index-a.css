@@ -21,6 +21,7 @@
 
 .card-1-image{
     height: 170px !important;
+    width: 100% !important;
     object-fit: cover;
     border-radius: 10px;
 }
@@ -275,9 +276,10 @@
 .top-banner-sub-category{
     height: 250px;
     width: 100%;
-    background-image: url(https://cdn.pixabay.com/photo/2019/11/23/11/26/steel-mill-4646843_1280.jpg);
+    /* background-image: url(https://cdn.pixabay.com/photo/2019/11/23/11/26/steel-mill-4646843_1280.jpg); */
     margin-bottom: 30px;
     background-repeat: no-repeat;
+    opacity: 0.9;
     background-size: cover;
     display: flex;
     justify-content: center;
@@ -1442,6 +1444,15 @@
   top: 10px !important;
 }
 
+.image-gallery-image, .video-wrapper{
+  height: 450px !important;
+  object-fit: cover !important;
+}
+
+.image-gallery-thumbnail .image-gallery-thumbnail-image{
+  height: 60px !important;
+}
+
 
 @media (max-width: 1200px) {
     .card-3{
@@ -1464,6 +1475,13 @@
 }
 
 @media (max-width: 600px) {
+
+  .custom-mobile-btn{
+    display: block;
+    font-size: 12px;
+    height: 50px;
+    text-align: center;
+  }
   .btn-mob-absol{
     position: static;
     margin-top: 15px;
@@ -1493,7 +1511,10 @@
   margin: 20px 0px !important;
 }
   .btn-filled {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
+  }
+  .btn-contained {
+    margin-bottom: 10px;
   }
   .width-140px{
     width: 100% !important;

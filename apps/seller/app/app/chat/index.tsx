@@ -396,16 +396,16 @@ const Message = () => {
 
                       <div>
                         <div className="input-group chat-box">
-                          <button className="input-group-buttons">
+                          {/* <button className="input-group-buttons">
                             <img
                               src={addIcon.src}
                               alt="add"
                               className="add-icon"
                             />
-                          </button>
+                          </button> */}
 
                           <Mention
-                            className=" card flex justify-content-center form-control chat-textbox mention_class"
+                            className=" card flex justify-content-center form-control chat-textbox mention_class ms-2"
                             value={value}
                             onChange={(e: ChangeEvent<HTMLInputElement>) => {
                               setValue(e.target.value);
