@@ -1,12 +1,40 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useMutation } from '@apollo/client';
+import { toast } from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
 import Image from 'next/image';
 import { Formik } from 'formik';
 import emailValidation from '../../validations/emailValidation';
+import { UPDATE_EMAIL } from '../../graphql/mutation';
 
 const UpdateEmailModal = (props: any) => {
+  const [updateEmail] = useMutation(UPDATE_EMAIL);
+  const [loading, setLoading] = useState(false);
+
+  const updateEmailHandler = async (values: any) => {
+    setLoading(true);
+    try {
+      const { data } = await updateEmail({
+        variables: {
+            email: values.email,
+        },
+      });
+      if (data?.updateEmail?.success) {
+        // toast.success(data?.updateEmail?.message);
+        props.onClose();
+        props.setEmail(values.email);
+        props.setOpenOtp(true);
+      } else toast.error(data?.updateEmail?.message);
+      setLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+
   return (
     <div>
       <div
@@ -50,9 +78,7 @@ const UpdateEmailModal = (props: any) => {
                     validationSchema={emailValidation}
                     onSubmit={(values, { setSubmitting }) => {
                       console.log('values', values);
-                      props.onClose();
-                      props.setEmail(values.email)
-                      props.setOpenOtp(true);
+                      updateEmailHandler(values);
                       //   submitForm(values);
                       // toast.success("Profile Created Successfully!")
                     }}
@@ -93,8 +119,19 @@ const UpdateEmailModal = (props: any) => {
                           )}
                         </div>
                         <div className="d-flex justify-content-center mt-7">
-                          <button type="submit" className="btn-filled w-40">
-                            Send OTP
+                          <button disabled={loading} type="submit" className="btn-filled w-40">
+                            {!loading ? (
+                              'Send OTP'
+                            ) : (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only"> Loading...</span>
+                              </>
+                            )}
                           </button>
                         </div>
                       </form>

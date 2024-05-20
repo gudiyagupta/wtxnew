@@ -20,13 +20,14 @@ const RequestForQuotation = (props: any) => {
   const totalItems = localStorage.getItem('itemUnit') || 1;
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
+  const [loading, setLoading] = useState(false);
 
-  const { data, loading } = useQuery(GET_PRODUCT, {
+  const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
   });
 
   const initialState = {
-    pickupDays: "",
+    pickupDays: '',
     details: '',
     date: '',
     specification: '',
@@ -58,6 +59,7 @@ const RequestForQuotation = (props: any) => {
 
   const handleRaiseRequest = async (values: any) => {
     try {
+      setLoading(true)
       const { data } = await createInvitedRFQ({
         variables: {
           input: {
@@ -66,17 +68,21 @@ const RequestForQuotation = (props: any) => {
             expiryDate: values?.date,
             productId: id,
             quantity: Number(count),
+            integrityTracker: values?.integrity_tracker === "Yes" ? true: false
           },
         },
       });
-      if (!data?.createInvitedRFQ?.success) toast.error(data?.createInvitedRFQ?.message);
+      if (!data?.createInvitedRFQ?.success)
+        toast.error(data?.createInvitedRFQ?.message);
       else {
         toast.success('Raise request for quotation added successfully!');
         router.push(`/product/${id}`);
       }
-    } catch (err:any) {
+      setLoading(false)
+    } catch (err: any) {
       toast.error(err.message);
       console.log('error', err);
+      setLoading(false)
     }
   };
 
@@ -333,9 +339,22 @@ const RequestForQuotation = (props: any) => {
                 <div className="text-center mt-5">
                   <button
                     type="submit"
+                    // disabled={loading}
+                    disabled={loading}
                     className="btn btn-dark mb-2 w-100 w-md-50 w-lg-50 w-xl-25"
                   >
-                    Raise Request for Quotation to Seller
+                    {!loading ? (
+                      'Raise Request for Quotation to Seller'
+                    ) : (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm loader-btn"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                        <span className="sr-only"> Loading...</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
@@ -349,105 +368,3 @@ const RequestForQuotation = (props: any) => {
 
 export default RequestForQuotation;
 
-const createQuote = /* GraphQL */ `
-  mutation CreateQuote(
-    $input: CreateQuoteInput!
-    $condition: ModelQuoteConditionInput
-  ) {
-    createQuote(input: $input, condition: $condition) {
-      id
-      productId
-      product {
-        id
-        code
-        name
-        description
-        image
-        images
-        documents
-        listPrice
-        unitPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        age
-        gender
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        age
-        gender
-        details
-        productDetails
-        industryId
-        businessId
-        createdAt
-        updatedAt
-        __typename
-      }
-      quantity
-      amount
-      media
-      details
-      status
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;

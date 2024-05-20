@@ -875,5 +875,31 @@ export const GET_SELLER_DETAILS =  gql`
   }
 `
 
+export const GET_PROFILE_INFO =  gql`
+  query GetBuyer($getBuyerId: String!) {
+    getBuyer(id: $getBuyerId) {
+      data {
+        fullName
+        phone
+        email
+        country
+        image
+        businessName
+        businessType
+        businessDescription
+        categories
+        mainMarket
+        active
+        verified
+        deleted
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`
+
+
+
 
 
