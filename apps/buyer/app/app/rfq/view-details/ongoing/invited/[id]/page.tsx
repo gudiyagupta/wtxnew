@@ -1,15 +1,16 @@
 'use client';
+import { useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
+import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
+
+import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
 import dropdown from '../../../../../../../assets/dropdown.png';
 import Reject from '../../../../../../../components/modal/reject-modal';
 import Request from '../../../../../../../components/modal/change-request-modal';
-import { useQuery } from '@apollo/client';
-import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
-import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 type Props = {
   params: { id: string };
 };

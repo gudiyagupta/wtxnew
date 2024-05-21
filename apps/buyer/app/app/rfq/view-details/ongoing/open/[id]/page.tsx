@@ -1,14 +1,14 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
-import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
-// Static imports
+import { useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from 'apps/buyer/graphql/queries';
-import { useQuery } from '@apollo/client';
 import moment from 'moment';
+
+import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
+import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
 
 type Props = {
   params: { id: string };
@@ -27,7 +27,6 @@ export default function Id({ params }: Props) {
     },
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
-  console.log('OnGoing_Rfq_Detail', OnGoing_Rfq_Detail);
   const getRaisedList = () => {
     const list = OnGoing_Rfq_Detail?.map((item: any) => {
       return {

@@ -1,16 +1,13 @@
 import React from 'react';
-
-// Static imports
-import Mango from '../../assets/Mango.png';
-import CloseIcon from '../../assets/Close.png';
 import Image from 'next/image';
+
+import CloseIcon from '../../assets/Close.png';
 interface CancelProps {
   detail?: any;
   setOpen: any;
 }
 
 const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
-  console.log('props', detail);
   return (
     <div>
       <div
@@ -47,9 +44,6 @@ const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
               >
                 <h2 className="header-main-2 text-center">View Details</h2>
                 <div className="">
-                  {/* <p className="font-size-14 color-black m-0 mt-2">
-                    Cancelled/Rejected By: <b>Buyer</b>
-                  </p> */}
                   <p className="font-size-14 color-black m-0">
                     Stage: <b>{detail?.[0]?.stage || 'N/A'}</b>
                   </p>

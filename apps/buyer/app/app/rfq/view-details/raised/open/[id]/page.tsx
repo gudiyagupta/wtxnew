@@ -2,14 +2,15 @@
 
 import { useQuery } from '@apollo/client';
 import { Formik } from 'formik';
+import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import 'react-datepicker/dist/react-datepicker.css';
+
 import dropdown from '../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
 import { GET_RAISED_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
-import { Spinner } from '@wtx/shared/ui';
 type Props = {
   params: { id: string };
 };

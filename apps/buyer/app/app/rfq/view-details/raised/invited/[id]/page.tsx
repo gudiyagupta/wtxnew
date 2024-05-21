@@ -1,18 +1,17 @@
 'use client';
-
+import { useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
-import Counter from "../../../../../../../components/cartCounter/cartCounter";
+import { Spinner } from '@wtx/shared/ui';
 import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../../../../assets/datepicker.png';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
-import { useQuery } from '@apollo/client';
 import { GET_RAISED_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
-import { Spinner } from '@wtx/shared/ui';
+import Counter from '../../../../../../../components/cartCounter/cartCounter';
 
 type Props = {
   params: { id: string };
@@ -39,11 +38,6 @@ export default function Id({ params }: Props) {
       .format('MM/DD/YYYY HH:mm')
       .toString(),
     specification: '',
-  };
-  const product = {
-    name: '',
-    id: '',
-    image: '',
   };
   return (
     <Spinner show={loading}>
@@ -89,9 +83,14 @@ export default function Id({ params }: Props) {
                   <div className="row">
                     <div className="col-4 col-md-2">
                       <img
+                        onError={({ currentTarget }) => {
+                          currentTarget.onerror = null; // prevents looping
+                          currentTarget.src =
+                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                        }}
                         src={
                           RaisedOpenDetail?.productImage ||
-                          'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-m23v7d0w8ye.png'
+                          'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                         }
                         alt={RaisedOpenDetail?.productName}
                         className="img-fluid rfq-image"

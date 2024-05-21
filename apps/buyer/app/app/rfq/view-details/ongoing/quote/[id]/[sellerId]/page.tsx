@@ -1,17 +1,17 @@
 'use client';
 
 import { useQuery } from '@apollo/client';
+import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-// Static imports
 import 'react-datepicker/dist/react-datepicker.css';
+
+import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
 import Reject from '../../../../../../../../components/modal/reject-modal';
 import Request from '../../../../../../../../components/modal/change-request-modal';
 import dropdown from '../../../../../../../../assets/dropdown.png';
-import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
-import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -22,7 +22,6 @@ export default function Id({ params }: Props) {
   const [requestOpen, setRequestOpen] = useState(false);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
-  console.log('RFQId', RfqId, QuoteId);
   const { loading, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
@@ -35,7 +34,6 @@ export default function Id({ params }: Props) {
 
   const Rfq_Quote_Detail = data?.getRFQDetails?.data;
   const QuoteDetail = data?.getRFQDetails?.data?.quote;
-  console.log('Rfq_Quote_Detail', Rfq_Quote_Detail);
   const handleDownload = (url: any) => {
     window.open(url);
   };

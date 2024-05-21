@@ -1,12 +1,13 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import RFQCard from '../../../components/cards/rfq-card-1';
-import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import { useQuery } from '@apollo/client';
 import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+
+import RFQCard from '../../../components/cards/rfq-card-1';
+import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 
 const CancelledRFQ = () => {
   const router = useRouter();
@@ -28,7 +29,6 @@ const CancelledRFQ = () => {
     );
     setDetail(FilterReason);
   };
-  console.log('detail', detail);
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getCancelledList = () => {
     const list = RaisedProduct?.map((item: any) => {

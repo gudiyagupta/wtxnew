@@ -1044,7 +1044,6 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       sellerName
       productId
       productName
-      integrityTracker
       productRating
       overallPrice
       createdAt
