@@ -7,6 +7,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import moment from 'moment';
+import { Spinner } from '@wtx/shared/ui';
 
 // Static imports
 import { GET_PRODUCTS } from '../../../../graphql/queries/product';
@@ -15,11 +16,10 @@ import article from '../../../../assets/article.png';
 import galleryBlack from '../../../../assets/galleryBlack.png';
 import pdfPic from '../../../../assets/picture_as_pdf.png';
 import download from '../../../../assets/Download.png';
-import library_books from '../../../../assets/library_books.png';
 import trash from '../../../../assets/trash.png';
 import { OPEN_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
 import { GET_OPEN_RFQ_LIST } from '../../../../graphql/queries/rfq';
-import { Spinner } from '@wtx/shared/ui';
+import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
 
 interface Product {
   productName: string;
@@ -99,7 +99,7 @@ const RfqOpenSendQuote = (props: any) => {
   }, [openRfqList]);
 
   const fetchDetails = () => {
-    setShowSpinner(true)
+    setShowSpinner(true);
     try {
       const res = openRfqList?.getOpenRFQList?.data;
       if (res) {
@@ -108,12 +108,12 @@ const RfqOpenSendQuote = (props: any) => {
         setBusinessDetails(matchedItem?.buyerData);
         setBusinessAddress(matchedItem?.buyerData?.address[0]);
       }
-      setShowSpinner(false)
+      setShowSpinner(false);
     } catch (error) {
       console.log(error);
-        setShowSpinner(false)
+      setShowSpinner(false);
     } finally {
-        setShowSpinner(false)
+      setShowSpinner(false);
     }
   };
 
@@ -222,7 +222,7 @@ const RfqOpenSendQuote = (props: any) => {
         measurementUnit: obj.dimension.unit,
         weight: parseFloat(obj.weight.noOfboxes),
         unit: obj.weight.unit,
-        boxCount:  parseFloat(obj.numberOfBoxes), 
+        boxCount: parseFloat(obj.numberOfBoxes),
       }));
 
       const input: any = {
@@ -508,7 +508,7 @@ const RfqOpenSendQuote = (props: any) => {
                       <Formik
                         initialValues={formData}
                         enableReinitialize
-                        // validationSchema={createProductValidation}
+                        validationSchema={openRfqFormValidation}
                         onSubmit={onSubmit}
                       >
                         {({
@@ -550,6 +550,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         </option>
                                       ))}
                                     </select>
+                                    {errors.product && touched.product && (
+                                      <p className="text-danger">
+                                        {errors.product}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -568,6 +573,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.category && touched.category && (
+                                      <p className="text-danger">
+                                        {errors.category}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -588,6 +598,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                     {errors.subCategory && touched.subCategory && (
+                                      <p className="text-danger">
+                                        {errors.subCategory}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -608,6 +623,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                      {errors.productQuotePrice && touched.productQuotePrice && (
+                                      <p className="text-danger">
+                                        {errors.productQuotePrice}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -629,6 +649,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                     {errors.estimatedPreparationTime && touched.estimatedPreparationTime && (
+                                      <p className="text-danger">
+                                        {errors.estimatedPreparationTime}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -647,6 +672,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                     {errors.hsnCode && touched.hsnCode && (
+                                      <p className="text-danger">
+                                        {errors.hsnCode}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
 
@@ -670,6 +700,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                     {errors.hsnCode && touched.hsnCode && (
+                                      <p className="text-danger">
+                                        {errors.hsnCode}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -1054,7 +1089,11 @@ const RfqOpenSendQuote = (props: any) => {
 
                             <div className="row mt-8 mb-15 submit_quote_btn">
                               <div className="col-12 col-12 p-0">
-                                <button  className="btn btn-submit" disabled={loading} type="submit">
+                                <button
+                                  className="btn btn-submit"
+                                  disabled={loading}
+                                  type="submit"
+                                >
                                   {!loading ? (
                                     'Submit Quote'
                                   ) : (
