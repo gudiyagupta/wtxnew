@@ -1,6 +1,6 @@
 'use client';
 import { useQuery } from '@apollo/client';
-import { GET_SELLER } from '../../../../../graphql/queries/index';
+import { GET_SELLER_DETAILS } from '../../../../../graphql/queries/index';
 import { useRouter } from 'next/navigation';
 import backImage from '../../../../../assets/backButton.png';
 import { useEffect, useState } from 'react';
@@ -18,8 +18,8 @@ export default function Id(props: Props) {
   const router = useRouter();
   const [spinner, setSpinner] = useState(false);
 
-  const { data, loading } = useQuery(GET_SELLER, {
-    variables: { getSellerId: sellerId },
+  const { data, loading } = useQuery(GET_SELLER_DETAILS, {
+    variables: { farmId: sellerId },
   });
 
   const product = data?.getSeller?.data;

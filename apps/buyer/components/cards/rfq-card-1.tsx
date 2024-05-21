@@ -3,7 +3,7 @@ import React from 'react';
 
 const RFQCard = (props: any) => {
   const { data } = props;
-
+  
   return (
     <div className="row rfq-container">
       <div

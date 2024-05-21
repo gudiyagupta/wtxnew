@@ -1,35 +1,39 @@
 'use client';
 
-import { GraphQLQuery } from '@aws-amplify/api';
 import { Formik } from 'formik';
-import { API } from 'aws-amplify';
 import { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
+import { useQuery, useMutation } from '@apollo/client';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../../assets/datepicker.png';
-import { GET_PRODUCTS } from '../../../../../graphql/queries';
+import { GET_PRODUCT } from '../../../../../graphql/queries';
+import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
+  const totalItems = localStorage.getItem('itemUnit') || 1;
+  const [count, setCount] = useState(totalItems);
+  const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
+  const [loading, setLoading] = useState(false);
+
+  const { data } = useQuery(GET_PRODUCT, {
+    variables: { getProductId: id },
+  });
 
   const initialState = {
-    quantity: 1,
+    pickupDays: '',
     details: '',
     date: '',
     specification: '',
-    integrity_tracker: 'No'
+    integrity_tracker: 'No',
   };
 
-  const { data } = useQuery(GET_PRODUCTS, {
-    variables: { getProductId: id },
-  });
   const product = data ? data.getProduct.data : {};
 
   const router = useRouter();
@@ -53,6 +57,35 @@ const RequestForQuotation = (props: any) => {
     router.push(`/product/${id}`);
   };
 
+  const handleRaiseRequest = async (values: any) => {
+    try {
+      setLoading(true)
+      const { data } = await createInvitedRFQ({
+        variables: {
+          input: {
+            additionalNotes: values?.details,
+            estimateTime: Number(values?.pickupDays),
+            expiryDate: values?.date,
+            productId: id,
+            quantity: Number(count),
+            integrityTracker: values?.integrity_tracker === "Yes" ? true: false
+          },
+        },
+      });
+      if (!data?.createInvitedRFQ?.success)
+        toast.error(data?.createInvitedRFQ?.message);
+      else {
+        toast.success('Raise request for quotation added successfully!');
+        router.push(`/product/${id}`);
+      }
+      setLoading(false)
+    } catch (err: any) {
+      toast.error(err.message);
+      console.log('error', err);
+      setLoading(false)
+    }
+  };
+
   return (
     <div className={`container-fluid custom-tab-container px-0 px-lg-7 py-5`}>
       <div className="container p-0 m-0 max-width-none">
@@ -74,8 +107,7 @@ const RequestForQuotation = (props: any) => {
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
           console.log('values', values);
-          toast.success('Raise request for quotation added successfully!');
-          router.push(`/product/${id}`);
+          handleRaiseRequest(values);
         }}
       >
         {({
@@ -96,25 +128,34 @@ const RequestForQuotation = (props: any) => {
                     Specify your purchase details and let the supplier know your
                     requirements.
                   </p>
-                  <p className="rfq-title2">Qingdao Yokid Foods CO.LTD</p>
+                  <p className="rfq-title2">
+                    {product?.seller?.registrationInformation?.businessName ||
+                      'N/A'}
+                  </p>
                 </div>
                 <div className="row">
                   <div className="col-4 col-md-1">
                     <img
+                      onError={({ currentTarget }) => {
+                        currentTarget.onerror = null; // prevents looping
+                        currentTarget.src =
+                          'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                      }}
                       src={
                         product?.image ||
-                        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-m23v7d0w8ye.png'
+                        'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                       }
                       alt={product?.name}
                       className="img-fluid rfq-image"
                     />
                   </div>
                   <div className="col-8 col-md-11">
-                    <h6 className="rfq-title4">
-                      {product?.name || 'Fresh Red Onion'}
-                    </h6>
+                    <h6 className="rfq-title4">{product?.name || 'N/A'}</h6>
                     <p className="rfq-title5">
-                      MOQ: <b>10 Metric Tons</b>
+                      MOQ:{' '}
+                      <b>
+                        {product?.minQuantity || 'N/A'} {product?.unitType}
+                      </b>
                     </p>
                   </div>
                 </div>
@@ -134,13 +175,39 @@ const RequestForQuotation = (props: any) => {
                         /> */}
                       </div>
                       <div className="col-md-7 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
-                        <h6 className="d-flex me-5 rfq-title3">
-                          USD 350.00{' '}
-                          <p className="rfq-title1 m-0">/ Metric Ton</p>
+                        <h6 className="d-flex align-items-center me-5 rfq-title3">
+                          USD{' '}
+                          {product?.discountedPrice
+                            ? product?.discountedPrice
+                            : product?.unitPrice}{' '}
+                          <p className="rfq-title1 m-0">
+                            / {product?.unitType}
+                          </p>
                         </h6>
-                        <Counter ProductID={product?.id} />
+                        <Counter
+                          price={
+                            product?.discountedPrice
+                              ? product?.discountedPrice
+                              : product?.unitPrice
+                          }
+                          count={Number(count)}
+                          setItemTotal={() => {
+                            //
+                          }}
+                          setCount={setCount}
+                          ProductID={product?.id}
+                        />
                         <h6 className="d-flex ms-5 me-5 rfq-title3">
-                          USD 4500.00
+                          USD{' '}
+                          {product?.discountedPrice
+                            ? parseFloat(
+                                (
+                                  product?.discountedPrice * Number(count)
+                                ).toString()
+                              ).toFixed(2)
+                            : parseFloat(
+                                (product?.unitPrice * Number(count)).toString()
+                              ).toFixed(2)}
                         </h6>
                       </div>
                     </div>
@@ -216,12 +283,13 @@ const RequestForQuotation = (props: any) => {
                         </label>
                         <input
                           type="number"
-                          id="quantity"
-                          name="quantity"
+                          id="pickupDays"
+                          name="pickupDays"
                           min={0}
+                          required
                           className="form-control"
-                          placeholder="Quantity"
-                          value={values.quantity}
+                          placeholder=""
+                          value={values.pickupDays}
                           onChange={handleChange}
                         />
                         {/* <span className="text-danger">
@@ -271,9 +339,22 @@ const RequestForQuotation = (props: any) => {
                 <div className="text-center mt-5">
                   <button
                     type="submit"
+                    // disabled={loading}
+                    disabled={loading}
                     className="btn btn-dark mb-2 w-100 w-md-50 w-lg-50 w-xl-25"
                   >
-                    Raise Request for Quotation to Seller
+                    {!loading ? (
+                      'Raise Request for Quotation to Seller'
+                    ) : (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm loader-btn"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                        <span className="sr-only"> Loading...</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
@@ -287,105 +368,3 @@ const RequestForQuotation = (props: any) => {
 
 export default RequestForQuotation;
 
-const createQuote = /* GraphQL */ `
-  mutation CreateQuote(
-    $input: CreateQuoteInput!
-    $condition: ModelQuoteConditionInput
-  ) {
-    createQuote(input: $input, condition: $condition) {
-      id
-      productId
-      product {
-        id
-        code
-        name
-        description
-        image
-        images
-        documents
-        listPrice
-        unitPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        createdAt
-        updatedAt
-        __typename
-      }
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        categories
-        rating
-        age
-        gender
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images
-        documents
-        rating
-        bank
-        age
-        gender
-        details
-        productDetails
-        industryId
-        businessId
-        createdAt
-        updatedAt
-        __typename
-      }
-      quantity
-      amount
-      media
-      details
-      status
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;

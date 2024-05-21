@@ -9,6 +9,7 @@ import Header from '../components/header/header';
 import Menu from '../components/menu/menu-variant';
 import { Toaster } from 'react-hot-toast';
 import { Provider } from "react-redux";
+import { toast } from 'react-hot-toast';
 import store from "../store";
 
 import {
@@ -16,8 +17,37 @@ import {
   InMemoryCache,
   ApolloProvider,
   HttpLink,
+  ApolloLink,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { onError } from '@apollo/client/link/error';
+
+// Function to handle logout
+const logout = () => {
+  // Perform logout actions: clear tokens, reset local state, etc.
+  // window.location.href = "/login";
+  // localStorage.clear();
+  // toast.error("Session Timeout! Please Login.");
+  
+};
+
+// Create an error link to handle authentication errors
+const errorLink = onError(({ graphQLErrors, networkError }) => {
+  if (graphQLErrors) {
+    graphQLErrors.forEach(({ message, extensions }) => {
+      // Check if the error is related to authentication
+      if (extensions?.code === 'UNAUTHENTICATED') {
+        // Perform logout when authentication error is detected
+        logout();
+      }
+    });
+  }
+  if (networkError) {
+    // Handle network errors if needed
+    console.log('Network error:', networkError);
+  }
+});
+
 
 const authLink = setContext((_, { headers }) => {
   const accessToken = localStorage.getItem("accessToken");
@@ -31,8 +61,11 @@ const authLink = setContext((_, { headers }) => {
 });
 const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
 
+// Combine links manually
+const combinedLink = ApolloLink.from([errorLink, authLink.concat(link)]);
+
 const client = new ApolloClient({
-  link: authLink.concat(link),
+  link: combinedLink,
   cache: new InMemoryCache({
     addTypename: false,
   }),
