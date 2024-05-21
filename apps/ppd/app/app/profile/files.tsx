@@ -16,7 +16,6 @@ const addStaticUrl = (url: string) => {
 };
 
 const Files = (props: any) => {
-  console.log('data', props?.data);
   const documentArray = props?.data?.documents;
   const imagesArray = props?.data?.images;
 

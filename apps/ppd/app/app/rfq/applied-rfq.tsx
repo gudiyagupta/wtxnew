@@ -76,62 +76,7 @@ const AppliedRFQ = (props: any) => {
     };
     newArray.push(newItem);
   });
-  //   {
-  //     title: 'PO ID:',
-  //     title_value: '#xxxxxx',
-  //     subtitle1: 'Dragon Fruit Fresh',
-  //     subtitle2: 'Sourcing Quantity: ',
-  //     subtitle2_value: '2 tons',
-  //     subtitle3: 'Posted On: ',
-  //     subtitle3_value: 'MM/DD/YYYY HH:MM',
-  //     subtitle4: 'Seller Name: ',
-  //     subtitle4_value: 'Rush Farms',
-  //     subtitle5: 'Overall Estimated Amount: ',
-  //     subtitle5_value: '$75',
-  //   },
-  //   {
-  //     title: 'PO ID:',
-  //     title_value: '#xxxxxx',
-  //     subtitle1: 'Fresh red onion price',
-  //     subtitle2: 'Quantity Ordered: ',
-  //     subtitle2_value: '13 units',
-  //     subtitle3: 'Posted On: ',
-  //     subtitle3_value: 'MM/DD/YYYY HH:MM',
-  //     subtitle4: 'Seller Name: ',
-  //     subtitle4_value: 'Amber Farms',
-  //     subtitle5: 'Overall Estimated Amount: ',
-  //     subtitle5_value: '$200',
-  //   },
-
-  //   {
-  //     title: 'PO ID:',
-  //     title_value: '#xxxxxx',
-  //     subtitle1: 'Dragon Fruit Fresh',
-  //     subtitle2: 'Sourcing Quantity: ',
-  //     subtitle2_value: '2 tons',
-  //     subtitle3: 'Posted On: ',
-  //     subtitle3_value: 'MM/DD/YYYY HH:MM',
-  //     subtitle4: 'Seller Name: ',
-  //     subtitle4_value: 'Rush Farms',
-  //     subtitle5: 'Overall Estimated Amount: ',
-  //     subtitle5_value: '$75',
-  //   },
-
-  //   {
-  //     title: 'PO ID:',
-  //     title_value: '#xxxxxx',
-  //     subtitle1: 'Fresh red onion price',
-  //     subtitle2: 'Quantity Ordered: ',
-  //     subtitle2_value: '13 units',
-  //     subtitle3: 'Posted On: ',
-  //     subtitle3_value: 'MM/DD/YYYY HH:MM',
-  //     subtitle4: 'Seller Name: ',
-  //     subtitle4_value: 'Amber Farms',
-  //     subtitle5: 'Overall Estimated Amount: ',
-  //     subtitle5_value: '$200',
-  //   },
-  // ];
-
+  
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">

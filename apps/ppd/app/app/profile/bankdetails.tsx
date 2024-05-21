@@ -35,14 +35,24 @@ const BankDetails = () => {
     }
   }, [error]);
 
+  const {
+    recipientName,
+    addressOfRecipient,
+    bankName,
+    bankCode,
+    branchName,
+    accountType,
+    accountNumber,
+  } = data?.getBankDetails?.data;
+
   const initialValues = {
-    recipientName: data?.getBankDetails?.data?.recipientName || '',
-    addressOfRecipient: data?.getBankDetails?.data?.addressOfRecipient || '',
-    bankName: data?.getBankDetails?.data?.bankName || '',
-    bankCode: data?.getBankDetails?.data?.bankCode || '',
-    branchName: data?.getBankDetails?.data?.branchName || '',
-    accountType: data?.getBankDetails?.data?.accountType || '',
-    accountNumber: data?.getBankDetails?.data?.accountNumber || '',
+    recipientName: recipientName || '',
+    addressOfRecipient: addressOfRecipient || '',
+    bankName: bankName || '',
+    bankCode: bankCode || '',
+    branchName: branchName || '',
+    accountType: accountType || '',
+    accountNumber: accountNumber || '',
   };
 
   // TODO: Edit Details Data Here
