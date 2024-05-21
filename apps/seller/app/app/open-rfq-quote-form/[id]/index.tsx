@@ -598,11 +598,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
-                                     {errors.subCategory && touched.subCategory && (
-                                      <p className="text-danger">
-                                        {errors.subCategory}
-                                      </p>
-                                    )}
+                                    {errors.subCategory &&
+                                      touched.subCategory && (
+                                        <p className="text-danger">
+                                          {errors.subCategory}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -623,11 +624,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
-                                      {errors.productQuotePrice && touched.productQuotePrice && (
-                                      <p className="text-danger">
-                                        {errors.productQuotePrice}
-                                      </p>
-                                    )}
+                                    {errors.productQuotePrice &&
+                                      touched.productQuotePrice && (
+                                        <p className="text-danger">
+                                          {errors.productQuotePrice}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -649,11 +651,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
-                                     {errors.estimatedPreparationTime && touched.estimatedPreparationTime && (
-                                      <p className="text-danger">
-                                        {errors.estimatedPreparationTime}
-                                      </p>
-                                    )}
+                                    {errors.estimatedPreparationTime &&
+                                      touched.estimatedPreparationTime && (
+                                        <p className="text-danger">
+                                          {errors.estimatedPreparationTime}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -672,7 +675,7 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
-                                     {errors.hsnCode && touched.hsnCode && (
+                                    {errors.hsnCode && touched.hsnCode && (
                                       <p className="text-danger">
                                         {errors.hsnCode}
                                       </p>
@@ -700,11 +703,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
-                                     {errors.hsnCode && touched.hsnCode && (
-                                      <p className="text-danger">
-                                        {errors.hsnCode}
-                                      </p>
-                                    )}
+                                    {errors.estimatedInvoiceAmount &&
+                                      touched.estimatedInvoiceAmount && (
+                                        <p className="text-danger">
+                                          {errors.estimatedInvoiceAmount}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                               </div>
@@ -728,6 +732,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.addressLine1 &&
+                                      touched.addressLine1 && (
+                                        <p className="text-danger">
+                                          {errors.addressLine1}
+                                        </p>
+                                      )}
                                     <input
                                       type="text"
                                       id="addressLine2"
@@ -742,6 +752,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.addressLine2 &&
+                                      touched.addressLine2 && (
+                                        <p className="text-danger">
+                                          {errors.addressLine2}
+                                        </p>
+                                      )}
                                     <input
                                       type="text"
                                       id="country"
@@ -756,6 +772,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.country && touched.country && (
+                                      <p className="text-danger">
+                                        {errors.country}
+                                      </p>
+                                    )}
                                     <input
                                       type="text"
                                       id="city"
@@ -770,7 +791,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
-
+                                    {errors.city && touched.city && (
+                                      <p className="text-danger">
+                                        {errors.city}
+                                      </p>
+                                    )}
                                     <input
                                       type="text"
                                       id="state"
@@ -785,6 +810,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.state && touched.state && (
+                                      <p className="text-danger">
+                                        {errors.state}
+                                      </p>
+                                    )}
                                     <input
                                       type="text"
                                       id="description"
@@ -799,6 +829,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.zipCode && touched.zipCode && (
+                                      <p className="text-danger">
+                                        {errors.zipCode}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               </div>
