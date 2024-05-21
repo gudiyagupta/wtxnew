@@ -74,12 +74,12 @@ const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [productList, setProductList] = useState<Product[]>();
-  const [furtherNegotiation, setFurtherNegotiation] = useState('');
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
+  const [error, setError] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
@@ -132,7 +132,7 @@ const RfqOpenSendQuote = (props: any) => {
     state: '',
     zipCode: '',
     additionalNotes: '',
-    furtherNegotiationPossible: false,
+    furtherNegotiationPossible: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -186,7 +186,10 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   const handleFurtherNegotiationChange = (e: any) => {
-    setFurtherNegotiation(e.target.value);
+    setFormData({
+      ...formData,
+      furtherNegotiationPossible: e.target.value,
+    });
   };
 
   useEffect(() => {
@@ -212,6 +215,20 @@ const RfqOpenSendQuote = (props: any) => {
   }, [productListData]);
 
   const onSubmit = async (e: any) => {
+    for (const pkg of packages) {
+      if (
+        !pkg.dimension.length ||
+        !pkg.dimension.height ||
+        !pkg.dimension.width ||
+        !pkg.dimension.unit ||
+        !pkg.weight.noOfboxes ||
+        !pkg.weight.unit ||
+        !pkg.numberOfBoxes
+      ) {
+        setError('All fields are required to enter');
+        return;
+      }
+    }
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
@@ -230,7 +247,8 @@ const RfqOpenSendQuote = (props: any) => {
         productQuotePrice: parseInt(formData.productQuotePrice),
         productId: formData.product,
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
-        furtherNegotiationPossible: furtherNegotiation === 'Yes' ? true : false,
+        furtherNegotiationPossible:
+          formData.furtherNegotiationPossible === 'Yes' ? true : false,
         estimateTime: formData.estimatedPreparationTime,
         categoryId: formData.category,
         HSNCode: formData.hsnCode,
@@ -268,6 +286,8 @@ const RfqOpenSendQuote = (props: any) => {
       }
     }
   };
+
+  console.log(error, 'error i recieved');
 
   return (
     <section className="">
@@ -310,7 +330,9 @@ const RfqOpenSendQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {rfqDetails?.productName}
+                                {rfqDetails?.productName
+                                  ? rfqDetails?.productName
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -333,7 +355,10 @@ const RfqOpenSendQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-1">
-                                {rfqDetails?.quantity} {rfqDetails?.unit}
+                                {rfqDetails?.quantity
+                                  ? rfqDetails?.quantity
+                                  : 'N/A'}{' '}
+                                {rfqDetails?.unit}
                               </p>
                             </div>
                           </div>
@@ -419,7 +444,9 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-2-a">
                                 {businessDetails?.name
                                   ? businessDetails?.name
-                                  : businessDetails?.fullName}
+                                  : businessDetails?.fullName
+                                  ? businessDetails?.fullName
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -455,8 +482,9 @@ const RfqOpenSendQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {businessAddress?.address_line1 &&
-                                  `${businessAddress.address_line1}, `}
+                                {businessAddress?.address_line1
+                                  ? `${businessAddress.address_line1},`
+                                  : 'N/A'}
                                 {businessAddress?.address_line2 &&
                                   `${businessAddress.address_line2}, `}
                                 {businessAddress?.city &&
@@ -478,7 +506,9 @@ const RfqOpenSendQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {businessDetails?.phone}
+                                {businessDetails?.phone
+                                  ? businessDetails?.phone
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -638,7 +668,7 @@ const RfqOpenSendQuote = (props: any) => {
                                       Estimated Preparation Time (Days)
                                     </label>
                                     <input
-                                      type="text"
+                                      type="number"
                                       id="estimatedPreparationTime"
                                       className="form-control custom-input"
                                       name="estimatedPreparationTime"
@@ -864,7 +894,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   L
                                                 </label>
                                                 <input
-                                                  type="text"
+                                                  type="number"
                                                   id="length"
                                                   className="form-control "
                                                   placeholder="L"
@@ -888,7 +918,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   W
                                                 </label>
                                                 <input
-                                                  type="text"
+                                                  type="number"
                                                   id="width"
                                                   className="form-control"
                                                   placeholder="W"
@@ -909,7 +939,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   H
                                                 </label>
                                                 <input
-                                                  type="text"
+                                                  type="number"
                                                   id="height"
                                                   className="form-control"
                                                   placeholder="H"
@@ -961,7 +991,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 className="d-flex flex-row"
                                               >
                                                 <input
-                                                  type="text"
+                                                  type="number"
                                                   id="weight"
                                                   className="form-control me-2 w-50"
                                                   placeholder=""
@@ -1053,6 +1083,7 @@ const RfqOpenSendQuote = (props: any) => {
                                               onClick={() =>
                                                 removePackage(index)
                                               }
+                                              className="cursor-pointer"
                                             />
                                           </div>
                                         </div>
@@ -1069,6 +1100,9 @@ const RfqOpenSendQuote = (props: any) => {
                                       </p>
                                     </div>
                                   </div>
+                                  {error && (
+                                    <p className="text-danger">{error}</p>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -1088,6 +1122,12 @@ const RfqOpenSendQuote = (props: any) => {
                                       }));
                                     }}
                                   ></textarea>
+                                  {errors.additionalNotes &&
+                                    touched.additionalNotes && (
+                                      <p className="text-danger">
+                                        {errors.additionalNotes}
+                                      </p>
+                                    )}
                                 </div>
                               </div>
                             </div>
@@ -1102,9 +1142,13 @@ const RfqOpenSendQuote = (props: any) => {
                                     <input
                                       type="radio"
                                       value="Yes"
-                                      checked={furtherNegotiation === 'Yes'}
+                                      checked={
+                                        formData.furtherNegotiationPossible ===
+                                        'Yes'
+                                      }
                                       onChange={handleFurtherNegotiationChange}
                                       className="mx-1"
+                                      name="furtherNegotiationPossible"
                                     />
                                     Yes
                                   </label>
@@ -1112,13 +1156,22 @@ const RfqOpenSendQuote = (props: any) => {
                                     <input
                                       type="radio"
                                       value="No"
-                                      checked={furtherNegotiation === 'No'}
+                                      name="furtherNegotiationPossible"
+                                      checked={
+                                        formData.furtherNegotiationPossible ===
+                                        'No'
+                                      }
                                       onChange={handleFurtherNegotiationChange}
                                       className="mx-1"
                                     />
                                     No
                                   </label>
                                 </div>
+                                {errors.furtherNegotiationPossible && touched.furtherNegotiationPossible && (
+                                  <p className="text-danger">
+                                    {errors.furtherNegotiationPossible}
+                                  </p>
+                                )}
                               </div>
                             </div>
 

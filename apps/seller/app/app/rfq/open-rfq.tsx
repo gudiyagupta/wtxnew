@@ -4,12 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-
+import toast from 'react-hot-toast';
 
 // statc imports
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
-import toast from 'react-hot-toast';
+
 
 const OpenRFQ = ({ formData }: any) => {
   const router = useRouter();

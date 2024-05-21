@@ -14,6 +14,31 @@ import { GET_ORDER_DETAIL } from '../../../../graphql/queries/order';
 import { useQuery } from '@apollo/client';
 import { jwtDecode } from 'jwt-decode';
 
+interface buyerProps {
+  name: string;
+  firstName: string;
+  lastName: string;
+  email:string;
+  phone:string;
+}
+
+interface fromDeliveryProps{
+  addressLine1: string,
+  addressLine2: string,
+  city: string,
+  state: string,
+  pincode: string,
+  country: string,
+}
+
+interface ordeProps{
+  id: string;
+  orderStatus: string | null,
+  orderDate: string,
+  orderTotal: string,
+  pickupDate:string;
+}
+
 export default function OrderDetails({ params }: any) {
   const orderStatusData = OrderDataListing;
   const { id } = useParams();
@@ -27,31 +52,16 @@ export default function OrderDetails({ params }: any) {
     deliveryTotal: 0,
     total: 0,
   });
-  const [buyerDetails, setBuyerDetails] = useState({
-    name: '',
-    email: '',
-    phone: '',
-  });
-  const [deliveryAddress, setDeliveryAddress] = useState({
-    address_line1: '',
-    address_line2: '',
-    city: '',
-    state: '',
-    postal_code: '',
-    country: '',
-  });
-  const [orderDetails, setOrderDetails] = useState({
-    orderId: '',
-    orderStatus: '',
-    orderDate: '',
-    orderTotal: '',
-  });
+  const [buyerDetails, setBuyerDetails] = useState<buyerProps>();
+  const [deliveryAddress, setDeliveryAddress] = useState<fromDeliveryProps>();
+  const [orderDetails, setOrderDetails] = useState<ordeProps>();
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState('');
   const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
     variables: {
-      sellerId: currentSellerId?.userId,
+      // sellerId: currentSellerId?.userId,
+      sellerId:'0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
       orderId: id,
     },
   });
@@ -65,19 +75,15 @@ export default function OrderDetails({ params }: any) {
   const fetchOrder = async () => {
     setIsLoading(true);
     try {
-      const res = orderDetailData;
+    console.log(orderDetailData, "orderDetailDataorderDetailData")      
       setOrderItems(
         orderDetailData?.getOrder?.items &&
           JSON.parse(orderDetailData?.getOrder?.items)
       );
-      setBuyerDetails(orderDetailData?.getOrder?.buyer);
+      setBuyerDetails(orderDetailData?.getOrderDetailsById?.data?.buyer);
       // setDeliveryAddress(JSON.parse(orderDetailData?.getOrder?.deliveryAddress ?? ''));
-      setOrderDetails({
-        orderId: orderDetailData?.getOrder?.code ?? '',
-        orderDate: orderDetailData?.getOrder?.orderDate ?? '',
-        orderStatus: orderDetailData?.getOrder?.orderStatus ?? '',
-        orderTotal: orderDetailData?.getOrder?.total ?? 0,
-      });
+      setDeliveryAddress(orderDetailData?.getOrderDetailsById?.data?.pickupAddress)
+      setOrderDetails(orderDetailData?.getOrderDetailsById?.data);
       setOrderCharges({
         subTotal: orderDetailData?.getOrder?.subTotal ?? 0,
         taxTotal: orderDetailData?.getOrder?.taxTotal ?? 0,
@@ -183,7 +189,7 @@ export default function OrderDetails({ params }: any) {
                       <div className="d-flex align-items-center mb-2 mb-md-0">
                         <div className="d-block">
                           <h2 className="mb-0">
-                            Order ID: {orderDetails.orderId}
+                            Order ID: {orderDetails?.id ? orderDetails?.id : ""}
                           </h2>
                           {/* Static data */}
                           <h6 className="m-auto mt-2">Ref. RFQ ID: ABCD1234</h6>
@@ -193,7 +199,7 @@ export default function OrderDetails({ params }: any) {
                             orderStatusData?.data?.find(
                               (data: any) =>
                                 data?.orderStatus ===
-                                  orderDetails.orderStatus && data?.order_css
+                                  orderDetails?.orderStatus && data?.order_css
                             )?.order_css
                           } ms-2 mb-6`}
                         >
@@ -201,7 +207,7 @@ export default function OrderDetails({ params }: any) {
                             orderStatusData?.data?.find(
                               (data: any) =>
                                 data?.orderStatus ===
-                                  orderDetails.orderStatus && data?.order_css
+                                  orderDetails?.orderStatus && data?.order_css
                             )?.search_value
                           }
                         </span>
@@ -245,7 +251,7 @@ export default function OrderDetails({ params }: any) {
                               Reject
                             </button>
                           </>
-                        )}
+                         )}
                       </div>
                       {/* button */}
                     </div>
@@ -256,7 +262,7 @@ export default function OrderDetails({ params }: any) {
                           <div className="mb-6">
                             <h6>Customer Details</h6>
                             <p className="mb-1 lh-lg">
-                              {buyerDetails?.name}
+                              {buyerDetails?.name ? buyerDetails?.name : buyerDetails?.firstName ? `${buyerDetails?.firstName} ${buyerDetails?.lastName}`: ""}
                               <br />
                               {buyerDetails?.email}
                               <br />
@@ -264,12 +270,12 @@ export default function OrderDetails({ params }: any) {
                             </p>
                           </div>
                         </div>
-                        {/* address */}
                         {/* Static data */}
                         <div className="col-lg-4 col-md-4 col-12">
                           <div className="mb-6">
                             <h6>Pickup By & From</h6>
                             <p className="mb-1 lh-lg">
+                              {/* need the ba update for these fields */}
                               PPD -{' '}
                               <span className="text-dark">Company Name</span>
                               <br />
@@ -278,15 +284,19 @@ export default function OrderDetails({ params }: any) {
                               <br />
                               Pick up Address -{' '}
                               <span className="text-dark">
-                                A/1234 Manas
-                                <br /> Newyork, USA
+                               {`${deliveryAddress?.addressLine1 ? deliveryAddress?.addressLine1 : "N/A"}
+                               ${deliveryAddress?.addressLine2 && deliveryAddress?.addressLine2}`}
+                                <br />{`${deliveryAddress?.city},${deliveryAddress?.state}, ${deliveryAddress?.country}`}
                                 <br />
-                                120412
+                               {deliveryAddress?.pincode ? deliveryAddress?.pincode : ""}
                               </span>
                               <br />
                               Pickup date & time -{' '}
                               <span className="text-dark">
-                                04/12/2024 15:00
+                                 {moment(orderDetails?.pickupDate)
+                                  .local()
+                                  .format('D-MMM-YY, HH:mm')
+                                  .toString()}
                               </span>
                               <br />
                             </p>
@@ -299,7 +309,7 @@ export default function OrderDetails({ params }: any) {
                             <p className="mb-1 lh-lg">
                               Order ID:{' '}
                               <span className="text-dark">
-                                {orderDetails.orderId}
+                                {/* {orderDetails.orderId} */}
                               </span>
                               <br />
                               Order Date:{' '}
@@ -312,7 +322,7 @@ export default function OrderDetails({ params }: any) {
                               <br />
                               Order Total:{' '}
                               <span className="text-dark">
-                                ${orderDetails.orderTotal}
+                                {/* ${orderDetails.orderTotal} */}
                               </span><br/>
                               Integrity Tracker Required:{' '}
                               <span className="text-dark">Yes</span>

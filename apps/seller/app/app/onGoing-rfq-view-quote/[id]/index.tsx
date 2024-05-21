@@ -13,7 +13,7 @@ import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import { GET_ONGOING_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import { ONGOING_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
-import { parse } from 'path';
+import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 
 interface RfqProps {
   id: string;
@@ -53,8 +53,7 @@ interface Package {
 const OngoingRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [sendForm] = useMutation(ONGOING_RFQ_SEND_QUOTE_FORM);
-
-  const [furtherNegotiation, setFurtherNegotiation] = useState('No');
+  const [error, setError] = useState('');
   const [showSpinner, setShowSpinner] = useState(false);
   const [loading, setLoading] = useState(false);
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
@@ -73,7 +72,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     state: '',
     zipCode: '',
     additionalNotes: '',
-    furtherNegotiationPossible: false,
+    furtherNegotiationPossible: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -127,7 +126,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
   };
 
   const handleFurtherNegotiationChange = (e: any) => {
-    setFurtherNegotiation(e.target.value);
+    setFormData({
+      ...formData,
+      furtherNegotiationPossible: e.target.value,
+    });
   };
 
   const router = useRouter();
@@ -163,24 +165,39 @@ const OngoingRfqSumbitQuote = (props: any) => {
   };
 
   const onSubmit = async (e: any) => {
-    setLoading(true);
+    for (const pkg of packages) {
+      if (
+        !pkg.dimension.length ||
+        !pkg.dimension.height ||
+        !pkg.dimension.width ||
+        !pkg.dimension.unit ||
+        !pkg.weight.noOfboxes ||
+        !pkg.weight.unit ||
+        !pkg.numberOfBoxes
+      ) {
+        setError('All fields are required to enter');
+        return;
+      }
+    }
     const toastId = toast.loading('Loading...');
 
-    const newPackageDimensions = packages.map((obj) => ({
-      length: parseFloat(obj.dimension.length),
-      height: parseFloat(obj.dimension.height),
-      width: parseFloat(obj.dimension.width),
-      measurementUnit: obj.dimension.unit,
-      weight: parseFloat(obj.weight.noOfboxes),
-      unit: obj.weight.unit,
-      boxCount:  parseFloat(obj.numberOfBoxes), 
-    }));
     try {
+      setLoading(true);
+      const newPackageDimensions = packages.map((obj) => ({
+        length: parseFloat(obj.dimension.length),
+        height: parseFloat(obj.dimension.height),
+        width: parseFloat(obj.dimension.width),
+        measurementUnit: obj.dimension.unit,
+        weight: parseFloat(obj.weight.noOfboxes),
+        unit: obj.weight.unit,
+        boxCount: parseFloat(obj.numberOfBoxes),
+      }));
       const input: any = {
         productQuotePrice: parseInt(formData.productQuotePrice),
         productId: formData.product,
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
-        furtherNegotiationPossible: furtherNegotiation === 'Yes' ? true : false,
+        furtherNegotiationPossible:
+          formData.furtherNegotiationPossible === 'Yes' ? true : false,
         estimateTime: formData.estimatedPreparationTime,
         additionalNotes: formData.additionalNotes,
         pickUpAddress: {
@@ -199,10 +216,14 @@ const OngoingRfqSumbitQuote = (props: any) => {
           input: input,
         },
       });
-      // setTimeout(() => {
-      //   window.location.href = '/app/rfq';
-      // }, 1000);
-      // toast.success(`Quote ${id} Sended successfully.`);
+      if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
+        toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
+      } else {
+        toast.success(data?.insertOngoingDiscussionRFQDetailsById?.message);
+      }
+      setTimeout(() => {
+        window.location.href = '/app/rfq';
+      }, 1000);
       setLoading(false);
     } catch (err: any) {
       toast.dismiss(toastId);
@@ -399,7 +420,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       <Formik
                         initialValues={formData}
                         enableReinitialize
-                        // validationSchema={createProductValidation}
+                        validationSchema={rfqQuoteFormValidation}
                         onSubmit={onSubmit}
                       >
                         {({
@@ -503,6 +524,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.productQuotePrice &&
+                                      touched.productQuotePrice && (
+                                        <p className="text-danger">
+                                          {errors.productQuotePrice}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -524,6 +551,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.estimatedInvoiceAmount &&
+                                      touched.estimatedInvoiceAmount && (
+                                        <p className="text-danger">
+                                          {errors.estimatedInvoiceAmount}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -545,6 +578,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.estimatedPreparationTime &&
+                                      touched.estimatedPreparationTime && (
+                                        <p className="text-danger">
+                                          {errors.estimatedPreparationTime}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                               </div>
@@ -568,6 +607,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.addressLine1 &&
+                                      touched.addressLine1 && (
+                                        <p className="text-danger">
+                                          {errors.addressLine1}
+                                        </p>
+                                      )}
                                     <input
                                       type="text"
                                       id="addressLine2"
@@ -582,6 +627,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.addressLine2 &&
+                                      touched.addressLine2 && (
+                                        <p className="text-danger">
+                                          {errors.addressLine2}
+                                        </p>
+                                      )}
                                     <input
                                       type="text"
                                       id="country"
@@ -596,6 +647,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.country && touched.country && (
+                                      <p className="text-danger">
+                                        {errors.country}
+                                      </p>
+                                    )}
                                     <input
                                       type="text"
                                       id="city"
@@ -610,6 +666,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.city && touched.city && (
+                                      <p className="text-danger">
+                                        {errors.city}
+                                      </p>
+                                    )}
                                     <input
                                       type="text"
                                       id="state"
@@ -624,6 +685,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.state && touched.state && (
+                                      <p className="text-danger">
+                                        {errors.state}
+                                      </p>
+                                    )}
                                     <input
                                       type="number"
                                       id="description"
@@ -638,6 +704,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {errors.zipCode && touched.zipCode && (
+                                      <p className="text-danger">
+                                        {errors.zipCode}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -857,6 +928,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                               onClick={() =>
                                                 removePackage(index)
                                               }
+                                              className="cursor-pointer"
                                             />
                                           </div>
                                         </div>
@@ -872,6 +944,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         Add another package
                                       </p>
                                     </div>
+                                    {error && (
+                                      <p className="text-danger">{error}</p>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -891,6 +966,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       }));
                                     }}
                                   ></textarea>
+                                  {errors.additionalNotes &&
+                                    touched.additionalNotes && (
+                                      <p className="text-danger">
+                                        {errors.additionalNotes}
+                                      </p>
+                                    )}
                                 </div>
                               </div>
                             </div>
@@ -904,8 +985,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   <label>
                                     <input
                                       type="radio"
+                                      name="furtherNegotiationPossible"
                                       value="Yes"
-                                      checked={furtherNegotiation === 'Yes'}
+                                      checked={
+                                        formData.furtherNegotiationPossible ===
+                                        'Yes'
+                                      }
                                       onChange={handleFurtherNegotiationChange}
                                       className="mx-1"
                                     />
@@ -915,13 +1000,23 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     <input
                                       type="radio"
                                       value="No"
-                                      checked={furtherNegotiation === 'No'}
+                                      name="furtherNegotiationPossible"
+                                      checked={
+                                        formData.furtherNegotiationPossible ===
+                                        'No'
+                                      }
                                       onChange={handleFurtherNegotiationChange}
                                       className="mx-1"
                                     />
                                     No
                                   </label>
                                 </div>
+                                {errors.furtherNegotiationPossible &&
+                                  touched.furtherNegotiationPossible && (
+                                    <p className="text-danger">
+                                      {errors.furtherNegotiationPossible}
+                                    </p>
+                                  )}
                               </div>
                             </div>
                             <div className="row mt-8 mb-15 submit_quote_btn">
