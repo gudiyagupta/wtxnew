@@ -1056,7 +1056,10 @@ width:800px!important;
 .status_pickup{
   color: #5E1AF0!important;
   background: #913AFF4D!important;
-
+}
+.status_returned{
+  color: rgb(255, 255, 255)!important;
+  background: rgb(222, 20, 20)!important;
 }
 .purchase-title{
 font-family: Inter;

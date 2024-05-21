@@ -125,7 +125,7 @@ const OrderList = () => {
                             className="link_button view-link"
                             onClick={() => {
                               router.push(
-                                `/app/orders/${product?.DeliveryStatus}`
+                                `/app/orders/${product?.id}`
                               );
                             }}
                           >

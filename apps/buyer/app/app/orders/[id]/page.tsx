@@ -2,11 +2,13 @@
 'use client';
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import { GET_ORDER } from '../../../../graphql/queries';
+import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
 import Link from 'next/link';
 import AddReview from '../add-review';
 import { useState } from 'react';
-import QRCodeModal from 'apps/buyer/components/modal/qr-code-modal';
+import QRCodeModal from '../../../../components/modal/qr-code-modal';
+import moment from 'moment';
+import { toast } from 'react-hot-toast';
 
 type Props = {
   params: { id: string };
@@ -17,21 +19,45 @@ export default function Id({ params }: Props) {
   const [openModal, SetOpenModel] = useState<any>(null);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const router = useRouter();
-  const DeliveryStatus: any = Number(params.id);
-  console.log('DeliveryStatus', typeof DeliveryStatus);
+  const orderId: any = Number(params.id);
   const productId = '1';
   const userId = '1';
 
-  const { data } = useQuery(GET_ORDER, {
+  const { data } = useQuery(GET_ORDER_DETAILS, {
     variables: {
-      getOrderId: DeliveryStatus,
+      getOrderId: orderId.toString(),
     },
   });
+
+  const order = data?.getOrder?.data;
+
+  const getOrderStatus = () => {
+    switch (order?.orderStatus) {
+      case 'OPEN':
+        return { name: 'Open', class: 'status_open' };
+      case 'READY_FOR_PICKUP_SELLER':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'IN_TRANSIT':
+        return { name: 'In transit', class: 'status_transnit' };
+      case 'PROCESSING':
+        return { name: 'Processing', class: 'status_open' };
+      case 'READY_FOR_PICKUP_PPD':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'DELIVERED':
+        return { name: 'Delivered', class: 'status_delivered' };
+      case 'RETURNED':
+        return { name: 'Returned', class: 'status_returned' };
+      case 'CANCELLED':
+        return { name: 'Cancelled', class: 'status_returned' };
+      default:
+        return ;
+    }
+  };
 
   return (
     <div className="container mt-4 mb-4 bg-white">
       <div className="h-100 pb-10">
-        <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
+        <div className="d-flex justify-content-between detail-top-box2 px-3">
           <div
             className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
             onClick={() => router.back()}
@@ -42,11 +68,9 @@ export default function Id({ params }: Props) {
             ></i>
             <h5 className="back-button m-0">Order Details</h5>
           </div>
-          {(DeliveryStatus === 2 ||
-            DeliveryStatus === 5 ||
-            DeliveryStatus === 4) && (
+          {(orderId === 2 || orderId === 5 || orderId === 4) && (
             <div className="d-flex align-items-center mt-3 gap-3">
-              {DeliveryStatus === 5 && (
+              {orderId === 5 && (
                 <div className="mt-4" onClick={() => SetOpenModel(true)}>
                   <p className="view-link cursor-pointer"> Review Product</p>
                 </div>
@@ -65,7 +89,7 @@ export default function Id({ params }: Props) {
                 </div>
                 <div>
                   {' '}
-                  <button className="btn-filter w-100">Refund Order</button>
+                  <button onClick={() => toast.success("Will be redirected to Zendesk")} className="btn-filter w-100">Refund Order</button>
                 </div>
               </div>
             </div>
@@ -73,30 +97,12 @@ export default function Id({ params }: Props) {
         </div>
         <div className="p-2">
           <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-            <div className="id-title">PO ID: #12342</div>
+            <div className="id-title">PO ID: {order?.sellerPo?.poId}</div>
 
             <span
-              className={`badge ms-2 ${
-                DeliveryStatus === 1
-                  ? 'status_open'
-                  : DeliveryStatus === 5
-                  ? 'status_delivered'
-                  : DeliveryStatus === 4
-                  ? 'status_transnit'
-                  : DeliveryStatus === 2
-                  ? 'status_pickup'
-                  : ''
-              }`}
+              className={`badge ms-2 ${getOrderStatus()?.class}`}
             >
-              {DeliveryStatus === 1
-                ? 'Open'
-                : DeliveryStatus === 2
-                ? 'Ready For Logistics'
-                : DeliveryStatus === 4
-                ? 'In Transnit'
-                : DeliveryStatus === 5
-                ? 'Delivered'
-                : ''}
+              {getOrderStatus()?.name}
             </span>
           </div>
 
@@ -109,31 +115,33 @@ export default function Id({ params }: Props) {
                   </h2>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">Seller Name</p>
                       </div>
-                      <div className="col-6">
-                        <p className="tit-7">John brooks</p>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {order?.seller?.businessName || 'N/A'}
+                        </p>
                       </div>
                     </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">Email ID</p>
                       </div>
-                      <div className="col-6">
-                        <p className="tit-7">ama@sol.com</p>
+                      <div className="col-8">
+                        <p className="tit-7">{order?.seller?.email || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">Phone Number</p>
                       </div>
-                      <div className="col-6">
-                        <p className="tit-7">7999868794</p>
+                      <div className="col-8">
+                        <p className="tit-7">{order?.seller?.phone || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -146,31 +154,35 @@ export default function Id({ params }: Props) {
                   </h2>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">PO ID</p>
                       </div>
-                      <div className="col-6">
-                        <p className="tit-7">#12345</p>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {order?.sellerPo?.poId || 'N/A'}
+                        </p>
                       </div>
                     </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">Order Date</p>
                       </div>
-                      <div className="col-6">
-                        <p className="tit-7">04-11-2024 </p>
+                      <div className="col-8">
+                        <p className="tit-7 text-left">
+                          {moment(order?.sellerPo?.date).format('lll') || 'N/A'}{' '}
+                        </p>
                       </div>
                     </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">Total Amount</p>
                       </div>
-                      <div className="col-6">
-                        <p className="tit-7">$1000</p>
+                      <div className="col-8">
+                        <p className="tit-7">{order?.total || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -183,20 +195,20 @@ export default function Id({ params }: Props) {
                   </h2>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">Current Owner</p>
                       </div>
-                      <div className="col-6">
-                        <p className="tit-7">Buyer</p>
+                      <div className="col-8">
+                        <p className="tit-7 ms-0">Buyer</p>
                       </div>
                     </div>
                   </div>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100 ">
-                      <div className="col-6">
+                      <div className="col-4">
                         <p className="tit-8">NFT card</p>
                       </div>
-                      <div className="col-6">
+                      <div className="col-8">
                         <p className="link_button view-link nft-card">
                           https://etherscan.iotoken/0xf4
                           ecc1c74d120649f6598c7a217abaffdf76cd4f
@@ -215,9 +227,9 @@ export default function Id({ params }: Props) {
             <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox table-order-detail">
               <thead>
                 <tr>
-                  <th className="w-25">
+                  {/* <th className="w-25">
                     <span>Product ID</span>
-                  </th>
+                  </th> */}
                   <th>
                     <span>Product</span>
                   </th>
@@ -231,36 +243,24 @@ export default function Id({ params }: Props) {
               </thead>
               <tbody>
                 <tr className="cursor-pointer">
-                  <td>#21332</td>
+                  {/* <td>#21332</td> */}
 
-                  <td>Fresh Onions</td>
-                  <td>$ 100</td>
-                  <td>10 Ton</td>
-                </tr>
-                <tr className="cursor-pointer">
-                  <td>#21332</td>
-
-                  <td>Fresh Onions</td>
-                  <td>$ 100</td>
-                  <td>10 Ton</td>
-                </tr>
-                <tr className="cursor-pointer">
-                  <td>#21332</td>
-
-                  <td>Fresh Onions</td>
-                  <td>$ 100</td>
-                  <td>10 Ton</td>
+                  <td>{order?.item?.name}</td>
+                  <td>${order?.item?.price}</td>
+                  <td>
+                    {order?.item?.quantity} {order?.item?.unit}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
-        <div className="mt-4 ">
+        <div className="mt-4 ms-3">
           <div className="d-flex align-items-center gap-9">
             <p className="purchase-title">Seller Purchase Order</p>
             <p>
               {' '}
-              <Link href="#" className="view-link">
+              <Link href="/app/rfq/view-details/accepted" className="view-link">
                 Click here to View
               </Link>
             </p>
@@ -269,13 +269,13 @@ export default function Id({ params }: Props) {
             <p className="purchase-title">PPD Purchase Order</p>
             <p>
               {' '}
-              <Link href="#" className="view-link">
+              <Link href="/app/rfq/view-details/ppd-po-received" className="view-link">
                 Click here to View
               </Link>
             </p>
           </div>
         </div>
-        {DeliveryStatus === 4 && (
+        {orderId === 4 && (
           <div className="d-flex align-items-center gap-5 mt-2">
             <button
               className="btn-filled w-25 ms-1"

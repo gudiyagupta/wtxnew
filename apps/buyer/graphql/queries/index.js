@@ -929,6 +929,126 @@ export const GET_ORDERS =  gql`
   }
 `
 
+export const GET_ORDER_DETAILS =  gql`
+  query GetOrder($getOrderId: String!) {
+    getOrder(id: $getOrderId) {
+      success
+      message
+      data {
+        id
+        createdAt
+        notes
+        currency
+        total
+        subTotal
+        taxTotal
+        deliveryTotal
+        changeLog {
+          userId
+          message
+          timestamp
+        }
+        rfqType
+        item {
+          name
+          price
+          unit
+          quantity
+        }
+        buyer {
+          firstName
+          lastName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            pincode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            pincode
+            longitude
+            latitude
+          }
+        }
+        ppd {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            pincode
+            longitude
+            latitude
+          }
+        }
+        transportedBy
+        orderStatus
+        pickupAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+          phone
+          pickupDate
+        }
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+          phone
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+        ppdPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+      }
+    }
+  }
+`
+
+
 
 
 
