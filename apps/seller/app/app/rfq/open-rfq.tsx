@@ -45,6 +45,7 @@ const OpenRFQ = ({ formData }: any) => {
   useEffect(() => {
     if (!loading) {
       const res = data?.getOpenRFQList?.data;
+    
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',
@@ -56,7 +57,7 @@ const OpenRFQ = ({ formData }: any) => {
         items: [
           {
             key: 'RFQ Posted By: ',
-            value: 'User Name',
+            value: `${item.buyerData?.name ? item.buyerData?.name: item?.buyerName ? item?.buyerName : "N/A" }`,
           },
         ],
         features: [

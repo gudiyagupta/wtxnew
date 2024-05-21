@@ -5,6 +5,7 @@ const createProductValidation = yup.object({
     productName: yup
     .string()
     .max(256, 'Must be of maximum 256 letters')
+    .matches(/^[^0-9]*$/, 'Product name cannot contain numbers.')
     .trim()
     .required('Product Name is required'),
     category: yup
@@ -27,8 +28,7 @@ const createProductValidation = yup.object({
     .required('Unit is required'),
     availableQuantity: yup
     .number()
-    .min(0, 'Must be at least 0')
-    .max(100, 'Must be at most 100')
+    .min(10, 'Must be at least 10')
     .required('Available Quantity is required'),
     actualPrice: yup
     .number()
@@ -38,10 +38,14 @@ const createProductValidation = yup.object({
     .required('Minimum Quantity is required'),
     minDuration:yup
     .number()
-    .required('Required'),
+    .required('Required')
+    .min(1, 'The hours should be at least 1')
+    .max(999, 'The hours should be below 999'),
     maxDuration:yup
     .number()
-    .required('Required'),
+    .required('Required')
+    .min(1, 'The hours should be at least 1')
+    .max(999, 'The hours should be below 999'),
 });
 
 

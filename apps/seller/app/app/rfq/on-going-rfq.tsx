@@ -35,6 +35,7 @@ const OnGoingRfq = ({ formData }: any) => {
         title: 'RFQ ID:',
         image: `${item.productImage ?? ''}`,
         title_value: `${item.id}`,
+        btn_value: `${item.status}`,
         subtitle1: `${item.productName}`,
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
@@ -44,8 +45,7 @@ const OnGoingRfq = ({ formData }: any) => {
         items: [
           {
             key: 'RFQ Posted By: ',
-            // static data
-            value: 'User Name',
+            value: `${item?.buyerName ? item?.buyerName : "N/A" }`,
           },
           {
             key: 'Send Quotation by: ',
@@ -56,8 +56,7 @@ const OnGoingRfq = ({ formData }: any) => {
         features: [
           {
             key: 'Expected Ready for pick up',
-            // static data
-            value: '2 days',
+            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
           },
           {
             key: 'RFQ Posted On',
@@ -69,7 +68,6 @@ const OnGoingRfq = ({ formData }: any) => {
       showSpinner(false);
     }
   }, [data, loading]);
-  console.log(newArray, 'new Array');
 
   return (
     <div>
@@ -84,7 +82,7 @@ const OnGoingRfq = ({ formData }: any) => {
                   key={item}
                   index={index}
                   onSendQuote={() =>
-                    router.push(`/app/onGoing-rfq-view-quote/${1}`)
+                    router.push(`/app/onGoing-rfq-view-quote/${item.id}`)
                   }
                 />
               ))}

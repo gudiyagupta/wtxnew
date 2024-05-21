@@ -1,12 +1,13 @@
 import React from 'react';
-
-// Static imports
-import Mango from '../../assets/Mango.png';
-import CloseIcon from '../../assets/Close.png';
 import Image from 'next/image';
 
-const DetailsModal = (props: any) => {
-  const { data } = props;
+import CloseIcon from '../../assets/Close.png';
+interface CancelProps {
+  detail?: any;
+  setOpen: any;
+}
+
+const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
   return (
     <div>
       <div
@@ -27,8 +28,9 @@ const DetailsModal = (props: any) => {
                 src={CloseIcon}
                 alt="close"
                 className="cursor-pointer"
-                onClick={props.onClose}
+                onClick={() => setOpen(false)}
               />
+            
             </div>
             <div
               className="modal-body col-12 col-md-12 col-xl-12 w-100"
@@ -42,27 +44,14 @@ const DetailsModal = (props: any) => {
               >
                 <h2 className="header-main-2 text-center">View Details</h2>
                 <div className="">
-                  <p className='font-size-14 color-black m-0 mt-2'>
-                    Cancelled/Rejected By: <b>Buyer</b>
+                  <p className="font-size-14 color-black m-0">
+                    Stage: <b>{detail?.[0]?.stage || 'N/A'}</b>
                   </p>
-                  <p className='font-size-14 color-black m-0'>
-                    Stage: <b>Open RFQ</b>
+                  <p className="font-size-14 color-black fw-bold m-0 mt-5">
+                    Reason to Cancel
                   </p>
-                  <p className='font-size-14 color-black fw-bold m-0 mt-5'>Reason to Cancel</p>
-                  <p className='font-size-12 color-black mt-1 text-justify'>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Elementum tortor, vitae tris Lorem ipsum dolor sit amet,
-                    consectetur adipiscing elit. Elementum tortor, vitae tris
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Elementum tortor, vitae tris....Lorem ipsum dolor sit amet,
-                    consectetur adipiscing elit. Elementum tortor, vitae
-                    tris....Lorem ipsum dolor sit amet, consectetur adipiscing
-                    elit. ipsum dolor sit amet, consectetur adipiscing elit.
-                    Elementum tortor, vitae tris....Loreipsum dolor sit amet,
-                    consectetur adipiscing elit. Elementum tortor, vitae
-                    tris....Loreipsum dolor sit amet, consectetur adipiscing
-                    elit. Elementum tortor, vitae tris....Lore Elementum tortor,
-                    vitae tris............
+                  <p className="font-size-12 color-black mt-1 text-justify">
+                    {detail?.[0]?.reason || 'N/A'}
                   </p>
                 </div>
               </div>

@@ -2,15 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
-import { API } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
 import moment from 'moment';
-import { Spinner } from '@wtx/shared/ui';
 
 // static imports
 import Star from '../../../components/star/star';
 import feesbackStatus from '../../../data/feedback.json';
-import fruit from '../../../assets/Mango.png';
 import ReviewView from '../../../components/modal/review-view';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { useQuery } from '@apollo/client';
@@ -88,8 +84,6 @@ const ReviewList = () => {
   const { data } = useQuery(GET_REVIEW_LIST, {
     variables: productInput,
   });
-
-  console.log(data, 'data of the review list');
 
   useEffect(() => {
     if (data) {
