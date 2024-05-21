@@ -29,7 +29,6 @@ const RejectedRfq = ({ formData }: any) => {
   useEffect(() => {
     if (!loading) {
       const res = data?.getRejectedRFQList?.data;
-      console.log(res, "response of rejected list")
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',

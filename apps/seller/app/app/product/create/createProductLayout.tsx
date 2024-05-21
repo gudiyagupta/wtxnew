@@ -332,7 +332,6 @@ const CreateProductLayout = () => {
     const productValue = attributes.find(
       (attr) => attr.label === 'value'
     );
-    console.log(attributeProduct, 'attribute roduct');
     const keywordsData = keywords;
 
     let manufacturerDateError = '';
@@ -672,9 +671,6 @@ const CreateProductLayout = () => {
 
     return `${today.getFullYear()}-${month}-${day}`;
   };
-
-  console.log(error, "Error of the product")
-
 
   return (
     <>

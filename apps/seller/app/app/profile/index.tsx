@@ -97,8 +97,6 @@ const UserProfile = () => {
     }
   };
 
-  console.log(data, 'data of the user');
-
   return (
     <section className="">
       <div className="container">
@@ -124,7 +122,6 @@ const UserProfile = () => {
                             className="btn-add cursor-pointer"
                             type="button"
                             onClick={() => {
-                              console.log('<<<<<<<<<<<<<<<<<<<<');
                               router.push('/app/edit-profile');
                             }}
                           >

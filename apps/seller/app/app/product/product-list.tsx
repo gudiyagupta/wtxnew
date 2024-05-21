@@ -90,8 +90,6 @@ const ProductList = () => {
     setIsLoading(true);
     try {
       if (data) {
-        // console.log(data, 'data in the list');
-        // console.log(data, "data in the list");
         setTotalOrders(data.getProductsBySellerId.data.length);
         if (searchParam === '') {
           const updatedProductList = data?.getProductsBySellerId?.data.map(

@@ -88,11 +88,6 @@ const ProductDetailLayout = () => {
   const params = useParams();
   const Id = params.id;
 
-console.log( moment("2024-05-16T11:20:35.721Z")
-.local()
-.format('HH')
-.toString(), "date received")
-
   useEffect(() => {
     // Decode the JWT token when the component mounts
     const getToken = window.localStorage.getItem('accessToken');
@@ -134,8 +129,6 @@ console.log( moment("2024-05-16T11:20:35.721Z")
       const productDetail = productDetailData;
       const res = productDetail?.getProductDetailsById?.data;
       const review_res = productReviewsData;
-      console.log(review_res, 'review resposne received');
-
       const seller_res = getSellerData;
       setProduct(res);
       setAttributes(res?.attributes || {});
