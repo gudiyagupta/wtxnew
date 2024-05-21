@@ -63,7 +63,9 @@ const CreateProductLayout = () => {
     expiryDate: '',
     productKeywords: '',
     discountedPrice: '',
-    quantity: ''
+    quantity: '',
+    attribute: '',
+    value: '',
   });
 
   const [formData, setFormData] = useState({
@@ -324,6 +326,13 @@ const CreateProductLayout = () => {
       (attr) => attr.label === 'manufacturerDate'
     );
     const expiryDate = attributes.find((attr) => attr.label === 'expiryDate');
+    const attributeProduct = attributes.find(
+      (attr) => attr.label === 'customAttributes'
+    );
+    const productValue = attributes.find(
+      (attr) => attr.label === 'value'
+    );
+    console.log(attributeProduct, 'attribute roduct');
     const keywordsData = keywords;
 
     let manufacturerDateError = '';
@@ -331,15 +340,17 @@ const CreateProductLayout = () => {
     let productKeywordsError = '';
     let discountedPriceError = '';
     let quantityError = '';
+    let attributeError = '';
+    let valueError = '';
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
     }
-    if (formData.discountedPrice >= formData.actualPrice) {
+    if (formData.discountedPrice > formData.actualPrice) {
       discountedPriceError =
         "Discounted Price can't be greater than actual price";
     }
-    if (formData.minimumQuantity >= formData.availableQuantity) {
+    if (formData.minimumQuantity > formData.availableQuantity) {
       quantityError =
         "Minimum quantity can't be greater than available quantity";
     }
@@ -352,15 +363,35 @@ const CreateProductLayout = () => {
     ) {
       productKeywordsError = 'Product Keywords are required';
     }
-
-    if (manufacturerDateError || expiryDateError || productKeywordsError || quantityError || discountedPriceError) {
+    if (
+      !keywordsData || !/^[a-zA-Z0-9,\s]*$/.test(keywordsData)
+    ) {
+      productKeywordsError = 'Product Keywords can only contain text or numbers.';
+    }
+    if (!attributeProduct || !/^[a-zA-Z0-9\s]*$/.test(attributeProduct.value)) {
+      attributeError = 'Attribute can only contain text or numbers.';
+    }
+    if (!productValue || !/^[a-zA-Z0-9\s]*$/.test(productValue.value)) {
+      valueError = 'Value can only contain text or numbers.';
+    }
+    if (
+      manufacturerDateError ||
+      expiryDateError ||
+      productKeywordsError ||
+      quantityError ||
+      discountedPriceError ||
+      attributeError || 
+      valueError
+    ) {
       setError({
         ...error,
         manufacturerDate: manufacturerDateError,
         expiryDate: expiryDateError,
         productKeywords: productKeywordsError,
         discountedPrice: discountedPriceError,
-        quantity: quantityError
+        quantity: quantityError,
+        attribute: attributeError,
+        value: valueError
       });
       return;
     }
@@ -383,8 +414,8 @@ const CreateProductLayout = () => {
           productCategoryId: formData?.category,
           farmId: formData?.farmName,
           description: formData?.description,
-          image: formData?.productImage, 
-          images:formData?.imageVideos,
+          image: formData?.productImage,
+          images: formData?.imageVideos,
         },
         tradeInfo: {
           documents: formData?.certificates ? formData?.certificates : '',
@@ -416,13 +447,12 @@ const CreateProductLayout = () => {
           variables: {
             input: input,
             sellerId: currentSellerId?.userId,
-            // sellerId: 'aec26a40-2d02-4bbd-9623-0966bd67c336',
           },
         });
       }
-      setTimeout(() => {
-        window.location.href = '/app/product';
-      }, 2000);
+      // setTimeout(() => {
+      //   window.location.href = '/app/product';
+      // }, 2000);
       toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
       setSubmit(false);
     } catch (err: any) {
@@ -458,7 +488,7 @@ const CreateProductLayout = () => {
 
   const { data: productCategoryData } = useQuery(GET_PRODUCT_CATEGORY, {
     variables: {
-      sellerId: currentSellerId?.userId,
+      // sellerId: currentSellerId?.userId,
     },
   });
 
@@ -466,23 +496,19 @@ const CreateProductLayout = () => {
     GET_PRODUCT_SUB_CATEGORIES,
     {
       variables: {
-        sellerId: currentSellerId?.userId,
+        // sellerId: currentSellerId?.userId,
       },
     }
   );
 
   const { data: productStorageData } = useQuery(GET_STORAGE_DETAILS, {
-    variables: {
-      sellerId: currentSellerId?.userId,
-    },
+    variables: {},
   });
 
   const { data: farmData, refetch: refetchFarmData } = useQuery(
     GET_FARM_DETAILS,
     {
-      variables: {
-        sellerId: currentSellerId?.userId,
-      },
+      variables: {},
     }
   );
 
@@ -526,16 +552,15 @@ const CreateProductLayout = () => {
     }
   }, [getProductDetails]);
 
-
   const getProductData = () => {
     showSpinner(true);
     try {
       const res = getProductDetails?.getProductDetailsById?.data;
       setFormData({
-        category: res?.productCategoryName,
+        category: res?.productCategoryId,
         subCategory: res?.productSubCategoryId,
         productName: res?.productName,
-        farmName: res?.farmName,
+        farmName: res?.farmId,
         productImage: res?.image,
         minimumQuantity: res?.minimumQuantity,
         unit: res?.unitPrice,
@@ -558,8 +583,8 @@ const CreateProductLayout = () => {
             ...attribute,
             value:
               label === 'storageTypeId'
-                ? res.attributes['storageType']
-                  ? res.attributes.storageType
+                ? res.attributes['storageTypeId']
+                  ? res.attributes.storageTypeId
                   : ''
                 : res.attributes[label],
           };
@@ -648,6 +673,9 @@ const CreateProductLayout = () => {
     return `${today.getFullYear()}-${month}-${day}`;
   };
 
+  console.log(error, "Error of the product")
+
+
   return (
     <>
       <Spinner show={spinner}>
@@ -707,7 +735,6 @@ const CreateProductLayout = () => {
                               )}
                             </div>
                           </div>
-
                           <div className="row">
                             <div className="col-lg-6">
                               <div className="form-group pb-3">
@@ -734,7 +761,7 @@ const CreateProductLayout = () => {
                                     <option
                                       value={item.id}
                                       key={index}
-                                      selected={item.name === selectedCategory}
+                                      selected={item.id === selectedCategory}
                                     >
                                       {item.name ? item.name : ''}
                                     </option>
@@ -1065,7 +1092,10 @@ const CreateProductLayout = () => {
                             <div className="col-lg-6 quantity_container">
                               <div className="form-group pb-3">
                                 <label className="form-label">
-                                  Minimum Quantity <span className='text-msg'>(In above selected Unit)</span>
+                                  Minimum Quantity{' '}
+                                  <span className="text-msg">
+                                    (In above selected Unit)
+                                  </span>
                                   <span className="text-danger">*</span>
                                 </label>
                                 <input
@@ -1086,7 +1116,7 @@ const CreateProductLayout = () => {
                                       {errors.minimumQuantity}
                                     </p>
                                   )}
-                                   {error.quantity && (
+                                {error.quantity && (
                                   <p className="text-danger">
                                     {error.quantity}
                                   </p>
@@ -1221,12 +1251,13 @@ const CreateProductLayout = () => {
                                   Expected Pick up duration (Hours){''}
                                   <span className="text-danger">*</span>
                                 </label>
-                                <div className="col-lg-3">
+                                <div className="col-lg-4">
                                   <div className="form-group pb-3">
                                     <div className="d-flex justify-content-center align-items-center">
                                       <input
                                         placeholder="4"
                                         className="form-control"
+                                        // maxLength={2}
                                         maxLength={2}
                                         type="number"
                                         name="minDuration"
@@ -1258,20 +1289,16 @@ const CreateProductLayout = () => {
                                     </div>
                                   </div>
                                 </div>
-                                {/* {errors.maxDuration &&
-                                  touched.maxDuration &&
-                                   (
-                                    <p className="text-danger">
-                                      {errors.maxDuration}
-                                    </p>
-                                  )}
-                                {
-                                  errors.minDuration &&
-                                  touched.minDuration && (
-                                    <p className="text-danger">
-                                      {errors.minDuration}
-                                    </p>
-                                  )} */}
+                                {(errors.minDuration && touched.minDuration) ||  (errors.maxDuration && touched.maxDuration) ? (
+                                  <p className="text-danger">
+                                    {errors.minDuration  || errors.maxDuration}
+                                  </p>
+                                ) : null}
+                                {/* {errors.maxDuration && touched.maxDuration && (
+                                  <p className="text-danger">
+                                    {errors.maxDuration}
+                                  </p>
+                                )} */}
                               </div>
                             </div>
                           </div>
@@ -1377,6 +1404,56 @@ const CreateProductLayout = () => {
                                           </option>
                                         ))}
                                       </select>
+                                    ) : item?.type === 'shelf_life' ? (
+                                      <input
+                                        placeholder={item.placeholder}
+                                        className="form-control"
+                                        type="number"
+                                        value={item?.value}
+                                        onChange={(e) => {
+                                          let temp = [...attributes];
+                                          temp[index].value = e.target.value;
+                                          setAttributes(temp);
+                                        }}
+                                      />
+                                    ) : item?.label === 'customAttributes' ? (
+                                      <>
+                                        <input
+                                          placeholder={item.placeholder}
+                                          className="form-control"
+                                          type="text"
+                                          value={item?.value}
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                        />
+                                        {error.attribute && (
+                                          <p className="text-danger">
+                                            {error.attribute}
+                                          </p>
+                                        )}
+                                      </>
+                                    ) : item?.label === 'value' ? (
+                                      <>
+                                        <input
+                                          placeholder={item.placeholder}
+                                          className="form-control"
+                                          type="text"
+                                          value={item?.value}
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                        />
+                                        {error.value && (
+                                          <p className="text-danger">
+                                            {error.value}
+                                          </p>
+                                        )}
+                                      </>
                                     ) : (
                                       <input
                                         placeholder={item.placeholder}
@@ -1433,7 +1510,7 @@ const CreateProductLayout = () => {
                               role="status"
                               aria-hidden="true"
                             ></span>
-                            <span className="sr-only">Loading...</span>
+                            <span className="sr-only px-3">Loading...</span>
                           </>
                         )}
                       </button>

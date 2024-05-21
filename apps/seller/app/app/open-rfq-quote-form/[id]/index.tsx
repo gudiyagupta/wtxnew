@@ -104,7 +104,6 @@ const RfqOpenSendQuote = (props: any) => {
       const res = openRfqList?.getOpenRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        console.log(matchedItem, 'matched item');
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
         setBusinessAddress(matchedItem?.buyerData?.address[0]);
@@ -216,36 +215,21 @@ const RfqOpenSendQuote = (props: any) => {
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
-      const convertWeight = (weight: string, unit: string) => {
-        const weightInKg = parseFloat(weight);
-        return `${weightInKg.toFixed(2)} ${unit}`;
-      };
-
-      const convertDimension = (
-        length: string,
-        width: string,
-        height: string,
-        unit: string
-      ) => {
-        return `${length}X${width}X${height} ${unit}`;
-      };
-
-      const outputArray = packages.map((obj) => ({
-        weight: convertWeight(obj.weight.noOfboxes, obj.weight.unit),
-        dimension: convertDimension(
-          obj.dimension.length,
-          obj.dimension.width,
-          obj.dimension.height,
-          obj.dimension.unit
-        ),
-        boxes: obj.numberOfBoxes,
+      const newPackageDimensions = packages.map((obj) => ({
+        length: parseFloat(obj.dimension.length),
+        height: parseFloat(obj.dimension.height),
+        width: parseFloat(obj.dimension.width),
+        measurementUnit: obj.dimension.unit,
+        weight: parseFloat(obj.weight.noOfboxes),
+        unit: obj.weight.unit,
+        boxCount:  parseFloat(obj.numberOfBoxes), 
       }));
 
       const input: any = {
         subCategoryId: formData.subCategory,
         productQuotePrice: parseInt(formData.productQuotePrice),
         productId: formData.product,
-        overallprice: parseInt(formData.estimatedInvoiceAmount),
+        overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible: furtherNegotiation === 'Yes' ? true : false,
         estimateTime: formData.estimatedPreparationTime,
         categoryId: formData.category,
@@ -259,7 +243,7 @@ const RfqOpenSendQuote = (props: any) => {
           addressLine2: formData.addressLine2,
           addressLine1: formData.addressLine1,
         },
-        packageDimensionsWeights: outputArray,
+        packageDimensions: newPackageDimensions,
       };
       const { data } = await sendForm({
         variables: {

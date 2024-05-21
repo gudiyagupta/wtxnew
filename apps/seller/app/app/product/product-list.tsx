@@ -224,9 +224,14 @@ const ProductList = () => {
                               <td>
                                 <Link href={`/app/product/${product?.id}`}>
                                   <img
+                                    onError={({ currentTarget }) => {
+                                      currentTarget.onerror = null; // prevents looping
+                                      currentTarget.src =
+                                        'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                                    }}
                                     src={
                                       product?.image ||
-                                      'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+                                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                                     }
                                     alt={product?.image}
                                     style={{ width: '50px', height: '50px' }}
@@ -239,8 +244,8 @@ const ProductList = () => {
                                   href={`/app/product/${product?.id}`}
                                   className="text-reset"
                                 >
-                                  {product?.productName
-                                    ? product?.productName
+                                  {product?.productName ? product?.productName.length > 100 ? 
+                                    `${product?.productName.slice(0, 30)}...` : product?.productName
                                     : 'n/a'}
                                 </Link>
                               </td>

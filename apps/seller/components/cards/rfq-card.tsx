@@ -21,12 +21,16 @@ const RFQCard = (props: any) => {
       >
         <div className="h-100 p-0">
           <img
-            className="p-image"
+            onError={({ currentTarget }) => {
+              currentTarget.onerror = null; // prevents looping
+              currentTarget.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+            }}
             src={
-              data?.image
-                ? data?.image
-                : 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png'
+              data?.image ||
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
+            className="p-image"
             alt="product"
           />
         </div>
@@ -50,42 +54,18 @@ const RFQCard = (props: any) => {
             <div className="status-btn">
               {type === 'on-going-rfq' ? (
                 <>
-                  {index < 1 ? (
-                    <>
-                      <>
-                        <button className="btn btn-danger ms-2">
-                          {data?.btn_value ? data?.btn_value : ''}
-                        </button>
-                        <button className="btn btn-info ms-1">
-                          New Updates
-                        </button>
-                      </>
-                    </>
-                  ) : index < 2 ? (
-                    <button className="btn btn-danger ms-2">
-                      {data?.btn_value ? data?.btn_value : ''}
+                   {data?.btn_value === 'Invited' ? (
+                    <button className="btn btn-danger mx-4">
+                      {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success ms-2">Open RFQ</button>
+                    <button className="btn btn-success mx-4">
+                      {data?.btn_value} RFQ
+                    </button>
                   )}
                 </>
               ) : type === 'accepted-rfq' ? (
                 <>
-                  {/* {index < 1 ? (
-                    <>
-                      <>
-                        <button className="btn btn-danger ms-2">
-                          {data?.btn_value ? data?.btn_value : ''}
-                        </button>
-                      </>
-                    </>
-                  ) : index < 2 ? (
-                    <button className="btn btn-danger mx-4">
-                      {data?.btn_value ? data?.btn_value : ''}
-                    </button>
-                  ) : (
-                    <button className="btn btn-success mx-4">Open RFQ</button>
-                  )} */}
                   {data?.btn_value === 'Invited' ? (
                     <button className="btn btn-danger mx-4">
                       {data?.btn_value} RFQ
