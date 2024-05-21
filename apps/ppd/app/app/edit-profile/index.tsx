@@ -1,9 +1,9 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Formik } from 'formik';
 
-import { TableHeader } from '@wtx/shared/ui';
+import { Spinner, TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import validationSchema from '../../../validations/editProfileValidationSchema';
 import { useMutation, useQuery } from '@apollo/client';
@@ -17,6 +17,7 @@ import ForgotPassword from '../../../components/modal/forgot-password';
 import NewPhoneNumber from '../../../components/modal/new-phone-number';
 import SecondStep from './secondStep';
 import dropdown from '../../../assets/dropdown.png';
+import { GET_USER_DATA } from '../../../../ppd/graphql/queries/index';
 // import OtpPage from 'apps/ppd/components/modal/otp';
 
 const EditProfileControl = () => {
@@ -31,13 +32,37 @@ const EditProfileControl = () => {
     new: false,
   });
   const [loading, setLoading] = useState(false);
+
+  const {
+    data: userData,
+    loading: userLoading,
+    error: userError,
+  } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: window?.localStorage?.getItem('userId'),
+    },
+  });
+
   const [initialValues, setInitialValues] = useState({
-    country: '',
-    name: '',
+    country:'',
+    name:  '',
     email: '',
-    mobileNumber: undefined,
+    mobileNumber: '',
     password: '',
   });
+
+  useEffect(() => {
+    if (userData) {
+      setInitialValues({
+        country: userData?.getUser?.data?.country || '',
+        name: userData?.getUser?.data?.fullName || '',
+        email: userData?.getUser?.data?.email || '',
+        mobileNumber: userData?.getUser?.data?.phoneNo || '',
+        password: '',
+      });
+    }
+  }, [userData]);
+
   const [showVerification, setShowVerification] = useState(false);
   const [options, setOptions] = useState([
     {
@@ -107,7 +132,8 @@ const EditProfileControl = () => {
     setOptions(updatedStatus);
   };
 
-  
+  console.log('editData', userData?.getUser?.data);
+
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
@@ -124,7 +150,7 @@ const EditProfileControl = () => {
         </div>
       </div>
 
-      <>
+      <Spinner show={userLoading ? true : false}>
         <div className="col-12 col-md-12 col-xl-12 edit_profile_container p-4">
           <div
             className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -217,8 +243,9 @@ const EditProfileControl = () => {
                               name="country"
                               onChange={handleChange}
                               // onBlur={handleBlur}
+                              // value={userData?.getUser?.data?.country}
                               value={values.country}
-                              required
+                              // defaultValue={userData?.getUser?.data?.country}
                             >
                               <option value="">Select</option>
                               {countriesList?.map((country) => (
@@ -236,7 +263,9 @@ const EditProfileControl = () => {
                           {errors.country &&
                             touched.country &&
                             errors.country && (
-                              <p className="text-danger">{errors?.country}</p>
+                              <p className="text-danger mt-2">
+                                {errors?.country}
+                              </p>
                             )}
                         </div>
                         <div className="mb-3">
@@ -254,11 +283,10 @@ const EditProfileControl = () => {
                               onChange={handleChange}
                               // onBlur={handleBlur}
                               value={values.name}
-                              required
                             />
                           </div>
                           {errors.name && touched.name && errors.name && (
-                            <p className="text-danger">{errors?.name}</p>
+                            <p className="text-danger mt-2">{errors?.name}</p>
                           )}
                         </div>
                         <div className="mb-3">
@@ -275,10 +303,9 @@ const EditProfileControl = () => {
                             onChange={handleChange}
                             // onBlur={handleBlur}
                             value={values.email}
-                            required
                           />
                           {errors.email && touched.email && errors.email && (
-                            <p className="text-danger">{errors?.email}</p>
+                            <p className="text-danger mt-2">{errors?.email}</p>
                           )}
                         </div>
                         <div className="mb-4 col-lg-12 d-flex custom-pinput">
@@ -307,7 +334,7 @@ const EditProfileControl = () => {
                             {errors.mobileNumber &&
                               touched.mobileNumber &&
                               errors.mobileNumber && (
-                                <p className="text-danger">
+                                <p className="text-danger mt-2">
                                   {errors?.mobileNumber}
                                 </p>
                               )}
@@ -364,7 +391,9 @@ const EditProfileControl = () => {
                           {errors.password &&
                             touched.password &&
                             errors.password && (
-                              <p className="text-danger">{errors?.password}</p>
+                              <p className="text-danger mt-2">
+                                {errors?.password}
+                              </p>
                             )}
                         </div>
                         <div className="text-right forgot-navigation">
@@ -405,9 +434,7 @@ const EditProfileControl = () => {
                   </Formik>
                 </div>
                 {updatePhoneOpen && (
-                   <NewPhoneNumber
-                   onClose={() => setUpdatePhoneOpen(false)}
-                 />
+                  <NewPhoneNumber number={userData?.getUser?.data?.phoneNo} onClose={() => setUpdatePhoneOpen(false)} />
                 )}
                 {forgotPasswordOpen && (
                   <ForgotPassword
@@ -416,13 +443,13 @@ const EditProfileControl = () => {
                 )}
               </>
             ) : page === 2 ? (
-              <SecondStep />
+              <SecondStep data={userData?.getUser?.data}/>
             ) : (
               ''
             )}
           </div>
         </div>
-      </>
+      </Spinner>
     </div>
   );
 };

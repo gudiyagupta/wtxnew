@@ -1,18 +1,24 @@
 'use client';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.getRfqList?.list;
-  if (props.error) {
-    toast.error(props?.error?.networkError?.result?.errors?.[0]?.message);
-  } else {
-    toast.success(props?.data?.getRfqList?.message);
-  }
+
+  useEffect(() => {
+    if (props.error) {
+      toast.error(props?.error?.networkError?.result?.errors?.[0]?.message);
+    } else if (props.selctedTabIndex === '0') {
+      toast.success(props?.data?.getRfqList?.message);
+    } else {
+      return;
+    }
+  }, []);
+
   const newArray: {
     title: string;
     title_value: string;
@@ -26,19 +32,19 @@ const OpenRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      image: `${item.productImage ?? ''}`,
-      title_value: `${item.id}`,
-      subtitle1: `${item.productName}`,
+      image: `${item?.productImage ?? ''}`,
+      title_value: `${item?.id}`,
+      subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} Units`,
+      subtitle2_value: `${item?.quantity} Units`,
       items: [
         {
           key: 'RFQ Posted By: ',
-          value: 'User Name',
+          value: `${item?.buyerName}`,
         },
         {
           key: 'Send Quotation By: ',
-          value: moment(item.expiryDate).format('DD/MM/YYYY'),
+          value: moment(item?.expiryDate).format('DD/MM/YYYY'),
         },
       ],
       features: [
@@ -85,7 +91,6 @@ const OpenRFQ = (props: any) => {
             }}
           />
         ))}
-        <Toaster position="top-center" reverseOrder={false} />
       </div>
     </div>
   );

@@ -53,12 +53,6 @@ const Filters = (props: any) => {
                             type="radio"
                             name="representative_yes"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"
@@ -72,14 +66,8 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="representative_yes"
-                            checked
+                            defaultChecked
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"
@@ -97,15 +85,9 @@ const Filters = (props: any) => {
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
+                            type="radio"
                             name="representative_yes"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"
@@ -117,15 +99,10 @@ const Filters = (props: any) => {
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
+                            type="radio"
                             name="representative_yes"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"
@@ -138,15 +115,10 @@ const Filters = (props: any) => {
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
+                            type="radio"
                             name="representative_yes"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"
@@ -159,15 +131,10 @@ const Filters = (props: any) => {
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
+                            type="radio"
                             name="representative_yes"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"
@@ -207,12 +174,6 @@ const Filters = (props: any) => {
                             type="checkbox"
                             name="self"
                             id="inlineRadio1"
-
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"
@@ -227,12 +188,6 @@ const Filters = (props: any) => {
                             type="checkbox"
                             name="logistics"
                             id="inlineRadio2"
-
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
                           />
                           <label
                             className="form-check-label-1"

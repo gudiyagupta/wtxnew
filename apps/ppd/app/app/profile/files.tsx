@@ -1,269 +1,149 @@
 'use client';
+import React from 'react';
 
-import { TableHeader } from '@wtx/shared/ui';
-import React, { useState } from 'react';
+const addStaticUrl = (url: string) => {
+  const baseUrl = 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/';
+  const pdfPlaceholderUrl =
+    'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ydlio9w8d5.png';
 
-// Static imports
-import Tabs from '../../../components/tabs';
-import Image from 'next/image';
+  if (url.includes('.pdf')) {
+    return pdfPlaceholderUrl;
+  }
+  if (url.startsWith('http')) {
+    return url;
+  }
+  return `${baseUrl}${url}`;
+};
 
-const Files = () => {
+const Files = (props: any) => {
+  console.log('data', props?.data);
+  const documentArray = props?.data?.documents;
+  const imagesArray = props?.data?.images;
+
+  const register_Image = imagesArray?.filter(
+    (register: any) => register?.desc === 'reg_certificate'
+  );
+  const gst_Image = documentArray?.filter(
+    (gst: any) => gst?.desc === 'gst_certificate'
+  );
+  const company_Image = imagesArray?.filter(
+    (logo: any) => logo?.desc === 'company_logo'
+  );
+  const company_Images_Videos = imagesArray?.filter(
+    (images: any) => images?.desc === 'company_images_videos'
+  );
+  const awards_Image = imagesArray?.filter(
+    (awards: any) => awards?.desc === 'awards_recognition'
+  );
+
+  const additional_Images = documentArray?.filter(
+    (add: any) => add?.desc === 'additional_certificate_document'
+  );
+
+  const identity_Document_Images = imagesArray?.filter(
+    (docs: any) =>
+      docs?.desc === 'id_document' || docs.desc === 'applicant_id_document'
+  );
+
   return (
     <div className="container">
       <div className="row">
         <h2 className="table-title1 mt-4">Business Registration Certificate</h2>
         <div className="h-100 image-container1 d-flex rfq-details2">
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
+          {register_Image?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <img
+                className="p-image1"
+                src={addStaticUrl(item?.url)}
+                alt="product"
+              />
+              <p className="text-center">{item?.desc}</p>
+            </div>
+          ))}
         </div>
         <h2 className="table-title1 mt-3">VAT/GST Certificate</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
+          {gst_Image?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <img
+                className="p-image1"
+                src={addStaticUrl(item?.url)}
+                alt="product"
+              />
+              <p className="text-center">{item?.desc}</p>
+            </div>
+          ))}
         </div>
         <h2 className="table-title1 mt-4">Company Logo</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
+          {company_Image?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <img
+                className="p-image1"
+                src={addStaticUrl(item?.url)}
+                alt="product"
+              />
+              <p className="text-center">{item?.desc}</p>
+            </div>
+          ))}
         </div>
         <h2 className="table-title1 mt-4">Company Images/Videos</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
+          {company_Images_Videos?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <img
+                className="p-image1"
+                src={addStaticUrl(item?.url)}
+                alt="product"
+              />
+              <p className="text-center">{item?.desc}</p>
+            </div>
+          ))}
         </div>
         <h2 className="table-title1 mt-4">Awards & Recognition</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
+          {awards_Image?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <img
+                className="p-image1"
+                src={addStaticUrl(item?.url)}
+                alt="product"
+              />
+              <p className="text-center">{item?.desc}</p>
+            </div>
+          ))}
         </div>
         <h2 className="table-title1 mt-4">Additional Certificate</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name<br/>ID Type</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-           <p className="text-center">File Name<br/>ID Type</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-           <p className="text-center">File Name<br/>ID Type</p>
-          </div>
+          {additional_Images?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <img
+                className="p-image1"
+                src={addStaticUrl(item?.url)}
+                alt="product"
+              />
+              <p className="">
+                {item?.desc}
+                <br />
+                ID Type
+              </p>
+            </div>
+          ))}
         </div>
-        <h2 className="table-title1 mt-4">Company Representative Identity Document</h2>
+        <h2 className="table-title1 mt-4">
+          Company Representative Identity Document
+        </h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
-          <div className="d-block">
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <p className="text-center">File Name</p>
-          </div>
+          {identity_Document_Images?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <img
+                className="p-image1"
+                src={addStaticUrl(item?.url)}
+                alt="product"
+              />
+              <p className="text-center">{item?.desc}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

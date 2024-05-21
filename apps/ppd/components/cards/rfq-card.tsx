@@ -1,4 +1,5 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import React from 'react';
 
 const RFQCard = (props: any) => {
@@ -21,6 +22,11 @@ const RFQCard = (props: any) => {
   } = props;
 
   console.log(id);
+  const router = useRouter();
+
+  const handleNavMessage = () => {
+    router.push('/app/message');
+  }
 
   return (
     <div className="row rfq-container">
@@ -247,7 +253,7 @@ const RFQCard = (props: any) => {
             {/* <button className="btn-internal-2" style={{ marginRight: '10px' }}>
               Send Quote
             </button> */}
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button
@@ -276,7 +282,7 @@ const RFQCard = (props: any) => {
             >
               Accept
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button className="btn-internal-1" onClick={onView}>
@@ -302,7 +308,7 @@ const RFQCard = (props: any) => {
             >
               Request Change
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button className="btn-internal-1" onClick={onView}>
@@ -321,7 +327,7 @@ const RFQCard = (props: any) => {
             <button className="btn-internal-2" style={{ marginRight: '10px' }}>
               Track Status
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button
@@ -341,7 +347,7 @@ const RFQCard = (props: any) => {
             >
               Available
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button className="btn-internal-1" onClick={onView}>
@@ -358,7 +364,7 @@ const RFQCard = (props: any) => {
             >
               Send Reminder
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button className="btn-internal-1">View Invoice</button>
@@ -366,7 +372,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'completed-payment' && (
           <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button className="btn-internal-1">View Invoice</button>
@@ -374,7 +380,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'outgoing-payment' && (
           <div className="h-50 d-flex justify-content-end">
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button className="btn-internal-1" onClick={onMakePayment}>
@@ -391,7 +397,7 @@ const RFQCard = (props: any) => {
             >
               View Quote
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button
@@ -408,7 +414,7 @@ const RFQCard = (props: any) => {
             <button className="btn-internal-2" style={{ marginRight: '10px' }}>
               Send Quote
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button
@@ -429,7 +435,7 @@ const RFQCard = (props: any) => {
             >
               View Received Quote
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button
@@ -488,6 +494,7 @@ const RFQCard = (props: any) => {
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
+              onClick={handleNavMessage}
               // onClick={onView}
             >
               Message
@@ -600,6 +607,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -621,6 +629,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -637,6 +646,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -658,6 +668,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -686,6 +697,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -720,6 +732,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -739,7 +752,7 @@ const RFQCard = (props: any) => {
                 Available
               </button>
               <button className="btn-internal-2 ms-2">Track Status</button>
-              <button className="btn-internal-1" style={{ margin: '0px 10px' }}>
+              <button className="btn-internal-1" style={{ margin: '0px 10px' }} onClick={handleNavMessage}>
                 Message
               </button>
               <button className="btn-internal-1" onClick={onView}>
@@ -757,7 +770,7 @@ const RFQCard = (props: any) => {
               <button className="btn-internal-2" style={{ color: '#00A162' }}>
                 Available
               </button>
-              <button className="btn-internal-1" style={{ margin: '0px 10px' }}>
+              <button className="btn-internal-1" style={{ margin: '0px 10px' }} onClick={handleNavMessage}>
                 Message
               </button>
               <button className="btn-internal-1" onClick={onView}>
@@ -780,6 +793,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -801,6 +815,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -824,6 +839,7 @@ const RFQCard = (props: any) => {
               <button
                 className="btn-internal-1"
                 style={{ marginRight: '10px' }}
+                onClick={handleNavMessage}
               >
                 Message
               </button>
@@ -922,7 +938,7 @@ const RFQCard = (props: any) => {
             >
               Previous Quotes
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" style={{ marginRight: '10px' }} onClick={handleNavMessage}>
               Message
             </button>
             <button className="btn-internal-1" style={{ marginRight: '10px' }}>

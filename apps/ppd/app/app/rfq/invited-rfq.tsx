@@ -1,14 +1,25 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import RejectInvitedRfq from '../../../components/modal/rejected-invited-rfq';
 import moment from 'moment';
+import toast from 'react-hot-toast';
 
 const InvitedRFQ = (props: any) => {
   const apiData = props?.data?.getRfqList?.list;
   const [rejectRfq, setRejectRfq] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    if (props.error) {
+      toast.error(props?.error?.networkError?.result?.errors?.[0]?.message);
+    } else if (props.selctedTabIndex === '1') {
+      toast.success(props?.data?.getRfqList?.message);
+    } else {
+      return;
+    }
+  }, []);
 
   const newArray: {
     title: string;
@@ -27,7 +38,7 @@ const InvitedRFQ = (props: any) => {
       title_value: `${item.id}`,
       subtitle1: `${item.productName}`,
       subtitle2: 'RFQ Posted By: ',
-      subtitle2_value: `User Name`,
+      subtitle2_value: `${item?.buyerName}`,
       change_request: `${item.changeRequest?.[0]?.message ?? ''}`,
       items: [
         {
@@ -73,7 +84,9 @@ const InvitedRFQ = (props: any) => {
             data={item}
             key={index}
             type="invite"
-            onView={() => router.push('/app/rfq-details/invited')}
+            onView={() =>
+              router.push(`/app/rfq-details/invited-${item.title_value}`)
+            }
             onReject={() => setRejectRfq(true)}
           />
         ))}

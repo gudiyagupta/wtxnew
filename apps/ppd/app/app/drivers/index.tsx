@@ -1,17 +1,26 @@
 'use client';
 
 import { useState } from 'react';
-import { TableHeader } from '@wtx/shared/ui';
+import { Spinner, TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@apollo/client';
+import { GET_DRIVER_LIST } from 'apps/ppd/graphql/queries';
 
 // Static imports
 import DriversList from './drivers_list';
-// import Filters from '../../../components/modal/filters';
 import Filters from '../../../components/modal/driver-filter';
 
 const RFQ = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const { data, loading, error } = useQuery(GET_DRIVER_LIST, {
+    variables: {
+      filters: {
+        vehicleType: null,
+      },
+    },
+  });
+
   return (
     <div className="table-tabs rounded">
       <div className="mt-1">
@@ -32,7 +41,9 @@ const RFQ = () => {
           // }}
           // handleChange={(e: any) => setSelectFilter(e.target.value)}
         />
-        <DriversList />
+        <Spinner show={loading ? true : false}>
+          <DriversList data={data} error={error} />
+        </Spinner>
         {open && <Filters onClose={() => setOpen(false)} />}
       </div>
     </div>

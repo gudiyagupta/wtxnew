@@ -17,7 +17,7 @@ import EditBusinessInfo from './editBusinessInfo';
 import EditAdditionalBusinessInfo from './editAdditionalBusinessInfo';
 import EditPersonalInfo from './editPersonalInfo';
 
-export default function SecondStep() {
+export default function SecondStep(props: any) {
   const [onBoardUser] = useMutation(ONBOARDING_USER);
   const [loading, setLoading] = useState(false);
   const [validate, setValidate] = useState(false);
@@ -42,31 +42,39 @@ export default function SecondStep() {
   const [step, setStep] = useState(1);
   const [initialValues, setInitialValues] = useState({
     // Business Information
-    farm_number: '',
+    farm_number: props?.data?.businessAssociationNumber || '',
     // Registration Information
-    business_name: '',
-    country: 'US',
-    address_line: '',
-    state: '',
-    city: '',
-    zipcode: '',
+    business_name: props?.data?.registrationInformation?.businessName || '',
+    country: props?.data?.registrationInformation?.country || 'US',
+    address_line: props?.data?.registrationInformation?.street || '',
+    state: props?.data?.registrationInformation?.state || '',
+    city: props?.data?.registrationInformation?.city || '',
+    zipcode: props?.data?.registrationInformation?.zipcode || '',
     reg_certificate: [],
-    reg_number: '',
+    reg_number:
+      props?.data?.registrationInformation?.businessRegistrationNo || '',
     // Tax Information
-    gst_yes: 'False',
-    gst_no: 'True',
-    gst_number: '',
+    gst_yes: props?.data?.taxInformation?.vatGstApplicable || 'NO',
+    gst_no: props?.data?.taxInformation?.vatGstApplicable || 'YES',
+    gst_number: props?.data?.taxInformation?.vatGstRegistrationNo || '',
     gst_certificate: [],
     // Additional Business Information
-    business_type: '',
-    industry_type: '',
-    business_email: '',
-    business_phone: '',
-    company_website: '',
-    company_description: '',
+    business_type:
+      props?.data?.additionalBusinessInformation?.typeOfBusiness || '',
+    industry_type:
+      props?.data?.additionalBusinessInformation?.typeOfIndustry || '',
+    business_email:
+      props?.data?.additionalBusinessInformation?.businessEmailId || '',
+    business_phone:
+      props?.data?.additionalBusinessInformation?.businessPhone || '',
+    company_website:
+      props?.data?.additionalBusinessInformation?.companyWebsite || '',
+    company_description:
+      props?.data?.additionalBusinessInformation?.aboutCompany || '',
     additional_certificate: '',
     additional_certificate_document: '',
-    certificate_number: '',
+    certificate_number:
+      props?.data?.additionalBusinessInformation?.certificateNo[0] || '',
     company_logo: '',
     company_images_videos: [],
     awards_recognition: [],
@@ -74,18 +82,23 @@ export default function SecondStep() {
     representative_yes: 'True',
     representative_no: 'False',
     // Company representative information
-    full_name: '',
-    position: '',
-    email_address: '',
+    full_name: props?.data?.representativeInformation?.fullName || '',
+    position: props?.data?.representativeInformation?.position || '',
+    email_address: props?.data?.representativeInformation?.email || '',
     id_document: [],
-    id_document_number: '',
+    id_document_number:
+      props?.data?.representativeInformation?.identityDocumentNo || '',
 
     //About You
-    applicant_full_name: '',
-    applicant_position: '',
-    applicant_email_address: '',
+    applicant_full_name:
+      props?.data?.aboutCompanyaboutYouInformation?.fullName || '',
+    applicant_position:
+      props?.data?.aboutCompanyaboutYouInformation?.position || '',
+    applicant_email_address:
+      props?.data?.aboutCompanyaboutYouInformation?.email || '',
     applicant_id_document: [],
-    applicant_id_document_number: '',
+    applicant_id_document_number:
+      props?.data?.aboutCompanyaboutYouInformation?.identityDocumentNo || '',
   });
 
   // To check whether we or on mobile view or Desktop view

@@ -8,39 +8,62 @@ import { Spinner, TableHeader } from '@wtx/shared/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import viewIcon from '../../../assets/eyeIcon.png';
-import Filters from 'apps/ppd/components/modal/order-history-filter';
+import Filters from '../../../components/modal/order-history-filter';
 import ExpandableContent from './expandable';
 import chevronUpIcon from '../../../assets/dropup.png';
 import chevronDownIcon from '../../../assets/dropdown.png';
 import { useQuery } from '@apollo/client';
-import { GET_ORDER_HISTORY } from 'apps/ppd/graphql/queries';
+import { GET_ORDER_HISTORY } from '../../../../ppd/graphql/queries';
 import moment from 'moment';
+import toast from 'react-hot-toast';
 
-interface Orders {
-  id: string;
-  buyer: {
-    name: string;
-  };
-  orderDate: string;
-  orderStatus: string;
-  total: number | string;
-  code: string;
-}
-
-interface OrdersProps {}
-
-function OrderHistory(props: OrdersProps) {
+function OrderHistory(props: any) {
   const router = useRouter();
-  const { data, loading, error } = useQuery(GET_ORDER_HISTORY);
+  const [isSearch, setSearch] = useState(null);
+  const [orderHistoryFilterData, setOrderHistoryFilterData] = useState({
+    sort: null,
+    customFromDate: null,
+    customToDate: null,
+    orderStatus: [],
+    transportedBy: null,
+    postedOn: null,
+  });
+
+  const { data, loading, error } = useQuery(GET_ORDER_HISTORY, {
+    variables: {
+      filter: {
+        customPostedOn: {
+          from: orderHistoryFilterData.customFromDate,
+          to: orderHistoryFilterData.customToDate,
+        },
+        orderStatus: orderHistoryFilterData.orderStatus,
+        postedOn: orderHistoryFilterData.postedOn,
+        transportedBy: orderHistoryFilterData.transportedBy,
+      },
+      sort: orderHistoryFilterData.sort,
+      search: isSearch,
+    },
+  });
   const [open, setOpen] = useState<boolean>(false);
-  const [currentSeller, setcurrentSeller] = useState<any>('');
+
   const [page, setPage] = useState(1);
-  const [orders, setOrders] = useState<Array<Orders>>();
   const [totalOrders, setTotalOrders] = useState<number>(
     data?.getOrderHistory?.data?.length === 0
       ? 0
       : data?.getOrderHistory?.data?.length
   );
+
+  useEffect(() => {
+    if (error) {
+      const networkError = error.networkError as any;
+      if (networkError?.result?.errors?.[0]?.message) {
+        toast.error(networkError.result.errors[0].message);
+      } else {
+        toast.error('An unknown error occurred.');
+      }
+    }
+  }, [error]);
+
   useEffect(() => {
     setTotalOrders(data?.getOrderHistory?.data?.length);
   }, [loading]);
@@ -114,6 +137,7 @@ function OrderHistory(props: OrdersProps) {
               onFilter={() => {
                 setOpen(true);
               }}
+              setSearch={setSearch}
             />
             {/* card body */}
             <Spinner
@@ -121,7 +145,7 @@ function OrderHistory(props: OrdersProps) {
             >
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-sm text-nowrap table-borderless mb-0">
+                  <table className="table table-sm table-borderless mb-0">
                     <thead className="tables-font-size">
                       <tr>
                         {newOrderData?.tableColumn?.map(
@@ -137,11 +161,11 @@ function OrderHistory(props: OrdersProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {data?.getOrderHistory?.data.map(
+                      {data?.getOrderHistory?.data?.map(
                         (order: any, index: number) => (
                           <>
                             <tr key={index} className="tables-font-size">
-                              <td>{order?.poId}</td>
+                              <td>{order?.ppdPo?.poId}</td>
                               <td
                                 className="text-truncate"
                                 data-toggle="tooltip"
@@ -184,8 +208,14 @@ function OrderHistory(props: OrdersProps) {
                                 )}
                               </td>
                               <td>
-                                {order?.orderStatus == 'readyForPickup'
+                                {order?.orderStatus === 'READY_FOR_PICKUP'
                                   ? 'Ready for Pickup (PPD)'
+                                  : order?.orderStatus === 'PROCESSING'
+                                  ? 'Processing'
+                                  : order?.orderStatus === 'IN_TRANSIT'
+                                  ? 'In Transit (PPD)'
+                                  : order?.orderStatus === 'DELIVERED'
+                                  ? 'Delivered (PPD)'
                                   : order?.orderStatus}
                               </td>
                               <td>
@@ -194,6 +224,7 @@ function OrderHistory(props: OrdersProps) {
                                     pathname: `app/order-history/${order.type}`,
                                     query: {
                                       status: order?.orderStatus?.toLowerCase(),
+                                      id: order?.id,
                                     },
                                   }}
                                 >
@@ -210,13 +241,19 @@ function OrderHistory(props: OrdersProps) {
                             {expandedRows.includes(index) && (
                               <ExpandableContent
                                 content={[
-                                  order.poId,
-                                  `$` + order.total,
+                                  order?.ppdPo?.poId,
+                                  `$` + order?.total,
                                   moment(order?.createdAt).format(
                                     'MM-DD-YYYY HH:mm'
                                   ),
-                                  order?.orderStatus == 'readyForPickup'
+                                  order?.orderStatus == 'READY_FOR_PICKUP'
                                     ? 'Ready for Pickup (PPD)'
+                                    : order?.orderStatus === 'PROCESSING'
+                                    ? 'Processing'
+                                    : order?.orderStatus === 'IN_TRANSIT'
+                                    ? 'In Transit (PPD)'
+                                    : order?.orderStatus === 'DELIVERED'
+                                    ? 'Delivered (PPD)'
                                     : order?.orderStatus,
                                 ]}
                               />
@@ -263,7 +300,13 @@ function OrderHistory(props: OrdersProps) {
           </div>
         </div>
 
-        {open && <Filters onClose={() => setOpen(false)} />}
+        {open && (
+          <Filters
+            onClose={() => setOpen(false)}
+            setOrderHistoryFilterData={setOrderHistoryFilterData}
+            orderHistoryFilterData={orderHistoryFilterData}
+          />
+        )}
       </div>
     </div>
   );

@@ -9,18 +9,42 @@ import OpenRFQ from './open-rfq';
 import InvitedRFQ from './invited-rfq';
 import CancelledRFQ from './cancelled-rfq';
 import AppliedRFQ from './applied-rfq';
-// import PostedRFQ from './posted-rfq';
 import Filters from '../../../components/modal/rfq-filter';
 import RFQDiscussionFilter from '../../../components/modal/rfq-discussion-filter';
 import { GET_RFQ_LIST } from '../../../graphql/queries/index';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+import RFQAcceptedFilter from 'apps/ppd/components/modal/rfq-accepted-filter';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
   const [open1, setOpen1] = useState(false);
+  const [open2, setOpen2] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
-  // const selctedTabIndex = localStorage.getItem("rfqTabIndex") || "0";
+  const [openSearch, setOpenSearch] = useState(null);
+  const [onDiscussSearch, setOnDiscussSearch] = useState(null);
+  const [acceptedSearch, setAcceptedSearch] = useState(null);
+
+  const [formOpenRfqData, setFormOpenRfqData] = useState({
+    sortBy: null,
+    deliveryDate: null,
+    customFromDate: null,
+    customToDate: null,
+  });
+
+  const [formOnDiscussRfqData, setFormOnDiscussRfqData] = useState({
+    sortBy: null,
+    deliveryDate: null,
+    customFromDate: null,
+    customToDate: null,
+  });
+
+  const [formAcceptedRfqData, setFormAcceptedRfqData] = useState({
+    sortBy: null,
+    deliveryDate: null,
+    customFromDate: null,
+    customToDate: null,
+  });
 
   const [options, setOptions] = useState([
     {
@@ -31,12 +55,7 @@ const RFQ = () => {
       name: 'On Going Discussion',
       status: false,
     },
-    // {
-    //   name: 'Cancelled RFQ',
-    //   status: false,
-    // },
     {
-      // name: 'Applied RFQ',
       name: 'Accepted',
       status: false,
     },
@@ -44,10 +63,6 @@ const RFQ = () => {
       name: 'Cancelled/ rejected',
       status: false,
     },
-    // {
-    //   name: 'Posted RFQ',
-    //   status: false,
-    // },
   ]);
 
   const updateOptions = (index: number) => {
@@ -66,17 +81,49 @@ const RFQ = () => {
 
   const variables =
     selctedTabIndex === '0'
-      ? { status: 'open' }
+      ? {
+          status: 'open',
+          search: openSearch,
+          filter: {
+            deliveryDate: formOpenRfqData.deliveryDate,
+            customDeliveryDate: {
+              from: formOpenRfqData.customFromDate,
+              to: formOpenRfqData.customToDate,
+            },
+          },
+          sort: formOpenRfqData.sortBy,
+        }
       : selctedTabIndex === '1'
-      ? { status: 'Ongoing' }
+      ? {
+          status: 'Ongoing',
+          search: onDiscussSearch,
+          filter: {
+            deliveryDate: formOnDiscussRfqData.deliveryDate,
+            customDeliveryDate: {
+              from: formOnDiscussRfqData.customFromDate,
+              to: formOnDiscussRfqData.customToDate,
+            },
+          },
+          sort: formOnDiscussRfqData.sortBy,
+        }
       : selctedTabIndex === '2'
-      ? { status: 'Accepted' }
-      : selctedTabIndex === '3'
-      ? { status: 'Rejected' }
+      ? {
+          status: 'Accepted',
+          search: acceptedSearch,
+          filter: {
+            deliveryDate: formOnDiscussRfqData.deliveryDate,
+            customDeliveryDate: {
+              from: formOnDiscussRfqData.customFromDate,
+              to: formOnDiscussRfqData.customToDate,
+            },
+          },
+          sort: formOnDiscussRfqData.sortBy,
+        }
       : {};
 
   const { data, loading, error } = useQuery(GET_RFQ_LIST, {
     variables,
+    skip: selctedTabIndex === '3',
   });
 
   return (
@@ -99,36 +146,68 @@ const RFQ = () => {
           onFilter2={() => {
             setOpen1(!open1);
           }}
+          onFilter3={() => {
+            setOpen2(!open2);
+          }}
           selctedTabIndex={selctedTabIndex}
           searchPlaceholder="Search"
-          // onChange={(e: any) => {
-          //   setSearchParam(e.target.value);
-          // }}
-          // handleChange={(e: any) => setSelectFilter(e.target.value)}
+          onChange={onchange}
+          setOnDiscussSearch={setOnDiscussSearch}
+          setOpenSearch={setOpenSearch}
+          setAcceptedSearch={setAcceptedSearch}
         />
         {(options[0]?.status || selctedTabIndex === '0') && (
           <Spinner show={loading ? true : false}>
-            <OpenRFQ data={data} error={error}/>
+            <OpenRFQ
+              data={data}
+              error={error}
+              selctedTabIndex={selctedTabIndex}
+            />
           </Spinner>
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
           <Spinner show={loading ? true : false}>
-            <InvitedRFQ data={data} />
+            <InvitedRFQ
+              data={data}
+              error={error}
+              selctedTabIndex={selctedTabIndex}
+            />
           </Spinner>
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
           <Spinner show={loading ? true : false}>
-            <AppliedRFQ data={data} />
+            <AppliedRFQ
+              data={data}
+              error={error}
+              selctedTabIndex={selctedTabIndex}
+            />
           </Spinner>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && (
-          <Spinner show={loading ? true : false}>
-            <CancelledRFQ data={data} />
-          </Spinner>
+          <CancelledRFQ selctedTabIndex={selctedTabIndex} />
         )}
-        {/* {(options[4]?.status  || selctedTabIndex === "4") && <PostedRFQ />} */}
-        {open && <Filters onClose={() => setOpen(false)} />}
-        {open1 && <RFQDiscussionFilter onClose={() => setOpen1(false)} />}
+        {open && (
+          <Filters
+            onClose={() => setOpen(false)}
+            setOpenFormData={setFormOpenRfqData}
+            openFormData={formOpenRfqData}
+          />
+        )}
+        {open1 && (
+          <RFQDiscussionFilter
+            onClose={() => setOpen1(false)}
+            setOnDiscussFormData={setFormOnDiscussRfqData}
+            onDiscussFormData={formOnDiscussRfqData}
+          />
+        )}
+
+        {open2 && (
+          <RFQAcceptedFilter
+            onClose={() => setOpen2(false)}
+            setAcceptedFormData={setFormAcceptedRfqData}
+            acceptedFormData={formAcceptedRfqData}
+          />
+        )}
       </div>
     </div>
   );

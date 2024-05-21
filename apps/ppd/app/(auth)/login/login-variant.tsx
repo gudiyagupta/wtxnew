@@ -119,6 +119,7 @@ export default function RegisterControl() {
       });
       if (data?.ppdSignin?.success) {
         toast.success('Logged in Successfully');
+        localStorage.setItem('userId', data?.ppdSignin?.userId);
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
