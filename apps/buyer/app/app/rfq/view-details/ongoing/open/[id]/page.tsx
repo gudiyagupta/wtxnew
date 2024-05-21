@@ -31,8 +31,7 @@ export default function Id({ params }: Props) {
     const list = OnGoing_Rfq_Detail?.map((item: any) => {
       return {
         successText: item?.quoteUpdated ? 'Quote updated!' : '',
-        image:
-          'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
+        image:item?.productImage,
         title: 'Quote ID: ',
         title_value: `# ${item?.id}` || 'N/A',
         items: [

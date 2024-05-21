@@ -1043,6 +1043,7 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       id
       sellerName
       productId
+      productImage
       productName
       productRating
       overallPrice
