@@ -899,6 +899,36 @@ export const GET_PROFILE_INFO =  gql`
   }
 `
 
+export const GET_ORDERS =  gql`
+  query SearchOrders($input: OrdersListInput!) {
+    searchOrders(input: $input) {
+      success
+      message
+      items {
+        id
+        item {
+          name
+        }
+        seller {
+          businessName
+          email
+          phone
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+        transportedBy
+        total
+        createdAt
+        orderStatus
+      }
+    }
+  }
+`
+
 
 
 
