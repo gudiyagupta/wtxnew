@@ -67,15 +67,6 @@ const VehiclesList = (props: any) => {
     newArray.push(newItem);
   });
 
-  // useEffect(() => {
-  //   if(apiData){
-  //     const data = JSON.stringify(apiData);
-  //     localStorage.setItem('vehicleList', data);
-  //   }
-  //   else{
-  //     localStorage.setItem('vehicleList', []);
-  //   }
-  // }, [apiData]);
 
   useEffect(() => {
     if (apiData) {
@@ -85,8 +76,6 @@ const VehiclesList = (props: any) => {
       localStorage.setItem('vehicleList', JSON.stringify([]));
     }
   }, [apiData]);
-
-  //   {
   //     title: "Vehicle Number:",
   //     title_value: "XX12YY5468",
   //     subtitle1: "Vehicle Type",

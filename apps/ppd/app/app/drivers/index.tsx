@@ -41,7 +41,7 @@ const RFQ = () => {
           // }}
           // handleChange={(e: any) => setSelectFilter(e.target.value)}
         />
-        <Spinner show={loading ? true : false}>
+        <Spinner show={loading}>
           <DriversList data={data} error={error} />
         </Spinner>
         {open && <Filters onClose={() => setOpen(false)} />}

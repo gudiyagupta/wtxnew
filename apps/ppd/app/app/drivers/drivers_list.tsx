@@ -69,7 +69,6 @@ const DriverList = (props: any) => {
     newArray.push(newItem);
   });
 
-  //   {
   //     title: 'Current Vehicle Number: ',
   //     title_value: 'XX12YY5468',
   //     subtitle1: 'Driver Name',

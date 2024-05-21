@@ -213,7 +213,7 @@ const RFQDetails = (props: any) => {
 
       {/* OPEN */}
       {params?.id == `open-rfq-${ids}` && (
-        <Spinner show={loading ? true : false}>
+        <Spinner show={loading}>
           <>
             <div className="mt-3 mb-3">
               <h4>RFQ Details</h4>
@@ -825,7 +825,7 @@ const RFQDetails = (props: any) => {
 
       {/* ON GOING DISCUSSION */}
       {params?.id == `invited-${ids}` && (
-        <Spinner show={loading ? true : false}>
+        <Spinner show={loading}>
           <>
             <div className="mt-3 mb-3">
               <h4>RFQ Details</h4>
@@ -1424,7 +1424,7 @@ const RFQDetails = (props: any) => {
       {/* ACCEPTED */}
 
       {params?.id === 'applied-0' && (
-        <Spinner show={isLoading ? true : false}>
+        <Spinner show={isLoading}>
           <div className="rounded rf-det-container position-relative mt-5">
             <div className="p-2">
               <div className="border-bottom-grey">

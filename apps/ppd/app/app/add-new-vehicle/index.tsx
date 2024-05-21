@@ -1,16 +1,16 @@
 'use client';
 
+import React, { useEffect, useState } from 'react';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import { CREATE_VEHICLE_MUTATION } from '../../../graphql/mutation/query/index';
 import { useMutation } from '@apollo/client';
+import 'react-datepicker/dist/react-datepicker.css';
 
 // Static imports
 import dropdown from '../../../assets/dropdown.png';
-import 'react-datepicker/dist/react-datepicker.css';
 import addVehicleValidation from '../../../validations/addVehicelValidation';
 
 const AddNewVehicle = (props: any) => {
@@ -27,9 +27,6 @@ const AddNewVehicle = (props: any) => {
       }
     }
   }, []);
-
-  //
-  // const data = storedData !== undefined ? JSON?.parse(storedData) : [];
 
   const [createVehicle] = useMutation(CREATE_VEHICLE_MUTATION, {
     onCompleted: () => {
@@ -71,7 +68,6 @@ const AddNewVehicle = (props: any) => {
         temp.url = ImageUrl;
         newState.push(temp);
         toast.success('Uploaded');
-        console.log('upload', newState);
         setFieldValue(type, newState);
         setIsLoading(false);
       } catch (error) {
@@ -83,8 +79,6 @@ const AddNewVehicle = (props: any) => {
       }
     }
   };
-
-  console.log(data);
 
   const router = useRouter();
   return (

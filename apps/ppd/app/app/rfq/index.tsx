@@ -156,7 +156,7 @@ const RFQ = () => {
           setAcceptedSearch={setAcceptedSearch}
         />
         {(options[0]?.status || selctedTabIndex === '0') && (
-          <Spinner show={loading ? true : false}>
+          <Spinner show={loading}>
             <OpenRFQ
               data={data}
               error={error}
@@ -165,7 +165,7 @@ const RFQ = () => {
           </Spinner>
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
-          <Spinner show={loading ? true : false}>
+          <Spinner show={loading}>
             <InvitedRFQ
               data={data}
               error={error}
@@ -174,7 +174,7 @@ const RFQ = () => {
           </Spinner>
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
-          <Spinner show={loading ? true : false}>
+          <Spinner show={loading}>
             <AppliedRFQ
               data={data}
               error={error}

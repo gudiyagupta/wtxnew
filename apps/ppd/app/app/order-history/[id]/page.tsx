@@ -346,7 +346,7 @@ const page = (props: any) => {
   };
 
   return (
-    <Spinner show={loading ? true : false}>
+    <Spinner show={loading}>
       {props?.searchParams?.status === 'delivered' && (
         <div className="card mt-5 p-4">
           <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">

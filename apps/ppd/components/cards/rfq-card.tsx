@@ -21,7 +21,6 @@ const RFQCard = (props: any) => {
     id
   } = props;
 
-  console.log(id);
   const router = useRouter();
 
   const handleNavMessage = () => {

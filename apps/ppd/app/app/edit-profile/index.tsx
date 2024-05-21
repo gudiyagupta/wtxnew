@@ -137,8 +137,6 @@ const EditProfileControl = () => {
     setOptions(updatedStatus);
   };
 
-  console.log('editData', userData?.getUser?.data);
-
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
@@ -155,7 +153,7 @@ const EditProfileControl = () => {
         </div>
       </div>
 
-      <Spinner show={userLoading ? true : false}>
+      <Spinner show={userLoading}>
         <div className="col-12 col-md-12 col-xl-12 edit_profile_container p-4">
           <div
             className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"

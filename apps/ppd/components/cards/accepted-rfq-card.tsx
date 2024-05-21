@@ -19,8 +19,6 @@ const AcceptedRFQCard = (props: any) => {
     router.push('/app/message');
   };
 
-  console.log(selctedTabIndex);
-
   return (
     <div
       className={`${

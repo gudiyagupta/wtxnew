@@ -51,7 +51,7 @@ const BankDetails = () => {
   };
 
   return (
-    <Spinner show={loading ? true : false}>
+    <Spinner show={loading}>
       <div className="container-fluid mt-5">
         <Formik
           initialValues={initialValues}

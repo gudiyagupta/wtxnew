@@ -40,41 +40,38 @@ export default function SecondStep(props: any) {
   ]);
   const router = useRouter();
   const [step, setStep] = useState(1);
+  const apiData = props?.data;
   const [initialValues, setInitialValues] = useState({
     // Business Information
-    farm_number: props?.data?.businessAssociationNumber || '',
+    farm_number: apiData?.businessAssociationNumber || '',
     // Registration Information
-    business_name: props?.data?.registrationInformation?.businessName || '',
-    country: props?.data?.registrationInformation?.country || 'US',
-    address_line: props?.data?.registrationInformation?.street || '',
-    state: props?.data?.registrationInformation?.state || '',
-    city: props?.data?.registrationInformation?.city || '',
-    zipcode: props?.data?.registrationInformation?.zipcode || '',
+    business_name: apiData?.registrationInformation?.businessName || '',
+    country: apiData?.registrationInformation?.country || 'US',
+    address_line: apiData?.registrationInformation?.street || '',
+    state: apiData?.registrationInformation?.state || '',
+    city: apiData?.registrationInformation?.city || '',
+    zipcode: apiData?.registrationInformation?.zipcode || '',
     reg_certificate: [],
-    reg_number:
-      props?.data?.registrationInformation?.businessRegistrationNo || '',
+    reg_number: apiData?.registrationInformation?.businessRegistrationNo || '',
     // Tax Information
-    gst_yes: props?.data?.taxInformation?.vatGstApplicable || 'NO',
-    gst_no: props?.data?.taxInformation?.vatGstApplicable || 'YES',
-    gst_number: props?.data?.taxInformation?.vatGstRegistrationNo || '',
+    gst_yes: apiData?.taxInformation?.vatGstApplicable || 'NO',
+    gst_no: apiData?.taxInformation?.vatGstApplicable || 'YES',
+    gst_number: apiData?.taxInformation?.vatGstRegistrationNo || '',
     gst_certificate: [],
     // Additional Business Information
-    business_type:
-      props?.data?.additionalBusinessInformation?.typeOfBusiness || '',
-    industry_type:
-      props?.data?.additionalBusinessInformation?.typeOfIndustry || '',
+    business_type: apiData?.additionalBusinessInformation?.typeOfBusiness || '',
+    industry_type: apiData?.additionalBusinessInformation?.typeOfIndustry || '',
     business_email:
-      props?.data?.additionalBusinessInformation?.businessEmailId || '',
-    business_phone:
-      props?.data?.additionalBusinessInformation?.businessPhone || '',
+      apiData?.additionalBusinessInformation?.businessEmailId || '',
+    business_phone: apiData?.additionalBusinessInformation?.businessPhone || '',
     company_website:
-      props?.data?.additionalBusinessInformation?.companyWebsite || '',
+      apiData?.additionalBusinessInformation?.companyWebsite || '',
     company_description:
-      props?.data?.additionalBusinessInformation?.aboutCompany || '',
+      apiData?.additionalBusinessInformation?.aboutCompany || '',
     additional_certificate: '',
     additional_certificate_document: '',
     certificate_number:
-      props?.data?.additionalBusinessInformation?.certificateNo[0] || '',
+      apiData?.additionalBusinessInformation?.certificateNo[0] || '',
     company_logo: '',
     company_images_videos: [],
     awards_recognition: [],
@@ -82,38 +79,32 @@ export default function SecondStep(props: any) {
     representative_yes: 'True',
     representative_no: 'False',
     // Company representative information
-    full_name: props?.data?.representativeInformation?.fullName || '',
-    position: props?.data?.representativeInformation?.position || '',
-    email_address: props?.data?.representativeInformation?.email || '',
+    full_name: apiData?.representativeInformation?.fullName || '',
+    position: apiData?.representativeInformation?.position || '',
+    email_address: apiData?.representativeInformation?.email || '',
     id_document: [],
     id_document_number:
-      props?.data?.representativeInformation?.identityDocumentNo || '',
+      apiData?.representativeInformation?.identityDocumentNo || '',
 
     //About You
     applicant_full_name:
-      props?.data?.aboutCompanyaboutYouInformation?.fullName || '',
+      apiData?.aboutCompanyaboutYouInformation?.fullName || '',
     applicant_position:
-      props?.data?.aboutCompanyaboutYouInformation?.position || '',
+      apiData?.aboutCompanyaboutYouInformation?.position || '',
     applicant_email_address:
-      props?.data?.aboutCompanyaboutYouInformation?.email || '',
+      apiData?.aboutCompanyaboutYouInformation?.email || '',
     applicant_id_document: [],
     applicant_id_document_number:
-      props?.data?.aboutCompanyaboutYouInformation?.identityDocumentNo || '',
+      apiData?.aboutCompanyaboutYouInformation?.identityDocumentNo || '',
   });
 
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 600); // Adjust the threshold based on your design
+      setIsMobile(window.innerWidth < 600);
     };
-
-    // Initial check on component mount
     handleResize();
-
-    // Listen for window resize events
     window.addEventListener('resize', handleResize);
-
-    // Clean up the event listener when the component unmounts
     return () => {
       window.removeEventListener('resize', handleResize);
     };
@@ -322,7 +313,6 @@ export default function SecondStep(props: any) {
         </div>
       )}
       <div>
-        {/* <h5 className="step-label d-sm-none">Step {step} of 3</h5> */}
         <div className="stepper-container d-sm-none">
           <div
             className={`stepper-grey ${step >= 1 && 'stepper-active'}`}
