@@ -748,7 +748,6 @@ const CreateProductLayout = () => {
                                     }));
                                   }}
                                   // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
-                                  name="category"
                                   // selected={selectedCategory}
                                   defaultValue={selectedCategory}
                                 >

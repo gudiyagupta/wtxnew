@@ -342,6 +342,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 className="form-control custom-input"
                                 name="description"
                                 value="$110"
+                                disabled
                               />
                             </div>
                           </div>
@@ -356,6 +357,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 className="form-control custom-input"
                                 name="description"
                                 value="$150"
+                                disabled
                               />
                             </div>
                           </div>
@@ -370,6 +372,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 className="form-control custom-input"
                                 name="description"
                                 value="Ready for Pick-up"
+                                disabled
                               />
                             </div>
                           </div>
@@ -386,25 +389,29 @@ const RejectedRfqViewQuote = (props: any) => {
                                 className="form-control custom-input"
                                 name="description"
                                 value="4C-806, Kalpataru Serenity"
-                              />
+                                disabled
+                                />
                               <input
                                 type="text"
                                 id="description"
                                 className="form-control custom-input mt-3"
                                 name="description"
                                 value="India"
+                                disabled
                               />
                               <input
                                 type="text"
                                 id="description"
                                 className="form-control custom-input mt-3"
                                 value="Pune"
+                                disabled
                               />
                               <input
                                 type="text"
                                 id="description"
                                 className="form-control custom-input mt-3"
                                 value="Hadapsar"
+                                disabled
                               />
                               <input
                                 type="text"
@@ -412,6 +419,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 className="form-control custom-input mt-3"
                                 name="description"
                                 value="Maharashtra"
+                                disabled
                               />
                               <input
                                 type="text"
@@ -419,6 +427,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 className="form-control custom-input mt-3"
                                 name="description"
                                 value="123456"
+                                disabled
                               />
                             </div>
                           </div>
@@ -452,6 +461,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                             id="length"
                                             className="form-control "
                                             placeholder="L"
+                                            disabled
                                           />
                                         </div>
                                         <div className="d-flex align-items-center input-group me-1">
@@ -466,6 +476,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                             id="width"
                                             className="form-control"
                                             placeholder=""
+                                            disabled
                                           />
                                         </div>
                                         <div className="d-flex align-items-center input-group me-1">
@@ -480,11 +491,13 @@ const RejectedRfqViewQuote = (props: any) => {
                                             id="height"
                                             className="form-control"
                                             placeholder="H"
+                                            disabled
                                           />
                                         </div>
                                         <select
                                           className="input-group-text"
                                           id="lengthUnit"
+                                          disabled
                                         >
                                           <option
                                             value="cm"
@@ -518,10 +531,12 @@ const RejectedRfqViewQuote = (props: any) => {
                                             id="weight"
                                             className="form-control me-2 w-50"
                                             placeholder=""
+                                            disabled
                                           />
                                           <select
                                             className="input-group-text w-50"
                                             id="weightUnit"
+                                            disabled
                                           >
                                             <option
                                               value="kg"
@@ -552,39 +567,13 @@ const RejectedRfqViewQuote = (props: any) => {
                                           type="number"
                                           id="boxes"
                                           className="form-control"
+                                          disabled
                                         />
                                       </div>
-                                    </div>
-                                    {/* Put delete and other icon here...  */}
-                                    {/* This one is for smaller devices... */}
-                                    <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                      <img
-                                        src={trash.src}
-                                        onClick={() => removePackage(index)}
-                                        className="cursor-pointer"
-                                      />
-                                    </div>
-                                    {/* This one is for bigger screens... */}
-                                    <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                      <img
-                                        src={trash.src}
-                                        alt="del icon"
-                                        onClick={() => removePackage(index)}
-                                      />
                                     </div>
                                   </div>
                                 </>
                               ))}
-                              <div
-                                className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                                onClick={() => addPackage()}
-                              >
-                                <i className="bi bi-plus mx-2 add_package_icon"></i>
-                                <p className="mb-0 mt-1">
-                                  {' '}
-                                  Add another package
-                                </p>
-                              </div>
                             </div>
                           </div>
                         </div>
@@ -621,6 +610,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 checked={furtherNegotiation === 'Yes'}
                                 onChange={handleFurtherNegotiationChange}
                                 className="mx-1"
+                                disabled
                               />
                               Yes
                             </label>
@@ -631,6 +621,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 checked={furtherNegotiation === 'No'}
                                 onChange={handleFurtherNegotiationChange}
                                 className="mx-1"
+                                disabled
                               />
                               No
                             </label>
