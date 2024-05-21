@@ -1,16 +1,72 @@
 /* eslint-disable  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
 import moment from 'moment';
 // @ts-ignore
 import Stepper from 'react-stepper-horizontal';
 import mango from '../../assets/Mango.png';
+import { useQuery } from '@apollo/client';
+import { GET_PAYMENT_DETAILS_BY_ID } from '../../graphql/queries/payment';
+import data from 'apps/seller/data/admin_menu';
+
+interface BuyerInfo {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+}
+
+interface OrderInfo{
+  id: string;
+  date: string;
+  totalAmount?: string;
+}
+
+interface ProductInfo{
+  coverImage:string;
+  price:string;
+  quantity:string;
+  unit:string;
+  total:string;
+  productName:string;
+}
+
+interface PaymentInfo{
+  updatedAt:string;
+  status:string;
+}
 
 const PaymentHistory = (props: any) => {
+
   const orderDetails = props.selectedPaymentData;
+  const orderId = orderDetails?.id;
+  const sellerID = props?.sellerId?.userId;
+  const [buyerInfo, setBuyerInfo] = useState<BuyerInfo>();
+  const [orderInfo, setOrderInfo] = useState<OrderInfo>();
+  const [paymentInfo, setPaymentInfo] = useState<PaymentInfo>();
+  const [productInfo, setProductInfo] = useState<ProductInfo>();
+
+
+
+  const { data: paymentData } = useQuery(GET_PAYMENT_DETAILS_BY_ID, {
+    variables: {
+      sellerId: sellerID,
+      paymentId: orderId,
+    },
+  });
+  useEffect(() => {
+    if (paymentData) {
+      const orderDatadyID = paymentData?.getPaymentDetailsById?.data[0];
+      setBuyerInfo(orderDatadyID?.buyer)
+      setOrderInfo(orderDatadyID?.order)
+      setPaymentInfo(orderDatadyID?.payment)
+      setProductInfo(orderDatadyID?.product)
+    }
+  }, [paymentData]);
 
   const steps = [
-    { title: 'Payment Initiated', showText: '04/12/2024 14:24' },
+    { title: paymentInfo?.status === "INITIATED" ?'Payment Initiated' : "Payment Initiated" 
+    , showText: paymentInfo?.updatedAt ? moment(paymentInfo?.updatedAt).local().format('D-MMM-YY, HH:mm').toString() : "N/A"},
     { title: 'Payment Processing', showText: '04/12/2024 14:24' },
     { title: 'Payment in Escrow', showText: '04/12/2024 14:24' },
     { title: 'Payment Completed', showText: '04/12/2024 14:24' },
@@ -65,12 +121,12 @@ const PaymentHistory = (props: any) => {
                         <div className="mb-6">
                           <h6>Customer Details</h6>
                           <p className="mb-1 lh-lg">
-                            {orderDetails?.user?.name}
+                            {buyerInfo?.name}
                             <br />
                             {/* Static Data */}
-                            test@solulab.co
+                           {buyerInfo?.email}
                             <br />
-                            +919167512392
+                            +{buyerInfo?.phone}
                           </p>
                         </div>
                       </div>
@@ -82,12 +138,12 @@ const PaymentHistory = (props: any) => {
                           <p className="mb-1 lh-lg">
                             Order ID:{' '}
                             <span className="text-dark">
-                              {orderDetails.id.slice(0, 10)}
+                              {orderInfo?.id.slice(0, 10)}
                             </span>
                             <br />
                             Order Date:{' '}
                             <span className="text-dark">
-                              {moment(orderDetails?.orders?.items[0]?.orderDate)
+                              {moment(orderInfo?.date)
                                 .local()
                                 .format('D-MMM-YY, HH:mm')
                                 .toString()}
@@ -95,7 +151,7 @@ const PaymentHistory = (props: any) => {
                             <br />
                             Order Total:{' '}
                             <span className="text-dark">
-                              ${orderDetails.amount}
+                              {orderInfo && orderInfo.totalAmount ? `$${orderInfo.totalAmount}` : "N/A"}
                             </span>
                           </p>
                         </div>
@@ -123,19 +179,22 @@ const PaymentHistory = (props: any) => {
                             <a href="#" className="text-inherit">
                               <div className="d-flex align-items-center">
                                 <div>
-                                  <img src={mango.src} className="icon-shape icon-lg" />
+                                  <img
+                                    src={productInfo?.coverImage ? productInfo?.coverImage : ""}
+                                    className="icon-shape icon-lg"
+                                  />
                                 </div>
                                 <div className="ms-lg-4 mt-2 mt-lg-0">
-                                  <h5 className="mb-0 h6">Mango</h5>
+                                  <h5 className="mb-0 h6">{productInfo?.productName ? productInfo?.productName : ""}</h5>
                                 </div>
                               </div>
                             </a>
                           </td>
                           <td>
-                            <span className="text-body">$90.00</span>
+                            <span className="text-body">{productInfo?.price ? productInfo?.price : "N/A"}</span>
                           </td>
-                          <td> 1KG</td>
-                          <td>$90.00</td>
+                          <td> {productInfo?.quantity ? productInfo?.quantity : "N/A"}{productInfo?.unit ? productInfo?.unit : ""}</td>
+                          <td>{productInfo?.total ? productInfo?.total : "N/A"}</td>
                         </tr>
                       </tbody>
                     </table>

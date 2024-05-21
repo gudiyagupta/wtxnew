@@ -1,14 +1,16 @@
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
-import paymentJson from '../../../data/paymentList.json';
-import { Spinner, TableHeader } from '@wtx/shared/ui';
-import VerifySeller from '../../../components/verify-seller/verify-seller';
+import { Spinner} from '@wtx/shared/ui';
 import { jwtDecode } from 'jwt-decode';
+import { useQuery } from '@apollo/client';
+import moment from 'moment';
+
+//static imports
+import paymentJson from '../../../data/paymentList.json';
 import PaymentHistory from '../../../components/modal/payment-history';
 import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
-import { useQuery } from '@apollo/client';
+import TableHeader from '../../../components/table-header/TableHeader';
+
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -50,14 +52,14 @@ const PaymentList = () => {
   };
 
   const numberOfOrders = async (token: string | null) => {
-    const res = await API.graphql<any>({
-      query: searchPayments,
-      variables: { limit: 1000, nextToken: token },
-    });
-    return {
-      count: res?.data?.searchPayments?.items?.length,
-      nextToken: res?.data?.searchPayments?.nextToken,
-    };
+    // const res = await API.graphql<any>({
+    //   query: searchPayments,
+    //   variables: { limit: 1000, nextToken: token },
+    // });
+    // return {
+    //   count: res?.data?.searchPayments?.items?.length,
+    //   nextToken: res?.data?.searchPayments?.nextToken,
+    // };
   };
 
   const sortTable = (keyName: string) => {
@@ -77,38 +79,6 @@ const PaymentList = () => {
   const gotoNextPage = (index: number) => {
     setPage(index);
     fetchPayments(null, index);
-  };
-
-  const fetchPayments = async (params: any, pageCount: any) => {
-    showSpinner(true);
-    let filter: any = {};
-    try {
-      if (selectFilter) {
-        const status: any = paymentJson?.data.filter((data: any) => {
-          const returnData =
-            data?.search_value === selectFilter && data?.search_value;
-          return returnData;
-        });
-        if (selectFilter !== 'All') {
-          filter = { status: { eq: status[0]?.value } };
-        }
-      }
-      const paymentList = await API.graphql<GraphQLQuery<any>>({
-        query: searchPayments,
-        variables: {
-          limit,
-          from: (pageCount ? pageCount - 1 : page - 1) * limit,
-          filter,
-          sort: params ? params : sortingParam,
-        },
-      });
-      setListPayments(paymentList?.data?.searchPayments?.items);
-      setTotalPayments(paymentList.data?.searchPayments?.total ?? 0);
-      showSpinner(false);
-    } catch (err) {
-      console.log(err);
-      showSpinner(false);
-    }
   };
 
   const handleClose = () => {
@@ -143,26 +113,52 @@ const PaymentList = () => {
     productInput = {
       ...productInput,
       filter: {
-        status: selectFilter,
+        status: selectFilter.toUpperCase(),
       },
     };
   }
 
-  const { data } = useQuery(GET_PAYMENT_DETAILS, {
+  const { data, loading } = useQuery(GET_PAYMENT_DETAILS, {
     variables: productInput,
   });
-  const currentSellerData = data;
-
-  console.log(currentSellerData, 'current seller data');
 
   useEffect(() => {
-    if (currentSellerData) {
+    if (data) {
       const timer = setTimeout(() => {
         fetchPayments(null, null);
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [from, selectFilter, currentSellerData]);
+  }, [from, selectFilter, data]);
+
+  const fetchPayments = async (params: any, pageCount: any) => {
+    showSpinner(true);
+
+    try {
+      if (data) {
+        setTotalPayments(data.getPaymentDetailsBySellerId.data.length);
+        const updatedProductList = data?.getPaymentDetailsBySellerId?.data.map(
+          (item: any) => {
+            if (item?.createdAt) {
+              return {
+                ...item,
+                createdAt: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm'),
+              };
+            } else {
+              return item;
+            }
+          }
+        );
+        showSpinner(false);
+        setListPayments(updatedProductList);
+      }
+    } catch (error) {
+      console.log(error);
+      showSpinner(false);
+    }
+  };
 
   // 34 entries count
   useEffect(() => {
@@ -189,10 +185,11 @@ const PaymentList = () => {
   //   onPageChange(page);
   // };
 
+
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
-        <div className="card h-100 card-lg">
+        <div className="card h-100 card-lg py-3">
           <TableHeader
             dropdown={true}
             statusOptions={
@@ -200,7 +197,7 @@ const PaymentList = () => {
             }
             handleChange={(e: any) => setSelectFilter(e.target.value)}
           />
-          <div className="card-body p-0">
+          <div className="card-body pt-2">
             <div className="table-responsive">
               <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                 <Spinner show={spinner}>
@@ -288,9 +285,7 @@ const PaymentList = () => {
                   <nav aria-label="Page navigation">
                     <ul className="pagination">
                       <li
-                        className={`page-item ${
-                          page === 1 ? 'disabled' : ''
-                        }`}
+                        className={`page-item ${page === 1 ? 'disabled' : ''}`}
                       >
                         <button
                           className="page-link pagination_btn"
@@ -317,7 +312,7 @@ const PaymentList = () => {
                       ))}
                       <li
                         className={`page-item pagination_btn ${
-                          pageNumbers.length === 0  ? 'disabled' : ''
+                          pageNumbers.length === 0 ? 'disabled' : ''
                         }`}
                       >
                         <button
@@ -365,6 +360,7 @@ const PaymentList = () => {
           <PaymentHistory
             onClose={handleClose}
             selectedPaymentData={selectedPayment}
+            sellerId={currentSeller}
           />
         )}
       </div>
@@ -373,66 +369,3 @@ const PaymentList = () => {
 };
 
 export default PaymentList;
-
-const searchPayments = /* GraphQL */ `
-  query SearchPayments(
-    $filter: SearchablePaymentFilterInput
-    $sort: [SearchablePaymentSortInput]
-    $limit: Int
-    $nextToken: String
-    $from: Int
-    $aggregates: [SearchablePaymentAggregationInput]
-  ) {
-    searchPayments(
-      filter: $filter
-      sort: $sort
-      limit: $limit
-      nextToken: $nextToken
-      from: $from
-      aggregates: $aggregates
-    ) {
-      items {
-        id
-        buyerId
-        userId
-        amount
-        currency
-        status
-        paymentIntentId
-        paymentIntent
-        createdAt
-        user {
-          name
-        }
-        orders {
-          items {
-            code
-            currency
-            orderDate
-          }
-        }
-        updatedAt
-        __typename
-      }
-      nextToken
-      total
-      aggregateItems {
-        name
-        result {
-          ... on SearchableAggregateScalarResult {
-            value
-          }
-          ... on SearchableAggregateBucketResult {
-            buckets {
-              key
-              doc_count
-              __typename
-            }
-          }
-        }
-        __typename
-      }
-      __typename
-    }
-  }
-`;

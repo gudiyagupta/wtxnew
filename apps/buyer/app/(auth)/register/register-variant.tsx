@@ -137,6 +137,7 @@ export default function RegisterControl() {
           localStorage.setItem("accessToken", accessToken )
           localStorage.setItem("idToken", accessToken)
           localStorage.setItem("refreshToken", accessToken)
+          localStorage.setItem("userId", data?.verifySocialLogin?.userId)
           if(data?.verifySocialLogin?.onboardedStatus === "false")
             window.location.href = '/onboarding';
           else
@@ -503,6 +504,7 @@ export default function RegisterControl() {
             backButton={backToSignup}
             email={initialValues?.email}
             successHandler={successHandler}
+            type=''
           />
         )}
       </div>

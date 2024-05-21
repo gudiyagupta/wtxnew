@@ -1,211 +1,174 @@
 'use client';
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useQuery } from '@apollo/client';
+import moment from 'moment';
 import { toast } from 'react-hot-toast';
+import { Spinner } from '@wtx/shared/ui';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
+import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
 
 const RaisedRFQ = () => {
   const router = useRouter();
+  const [data, setData] = useState([]);
   const [open, setOpen] = useState(false);
-  const data = [
-    {
-      title: 'RFQ ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Product Name',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      items: [
-        {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Cancel RFQ',
-          handler: () => {
-            setOpen(true);
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            router.push('/app/rfq/view-details/raised');
-          },
-        },
-      ],
-      labels: [
-        {
-          name: 'Open RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Active',
-          type: 'success',
-        },
-      ],
+  const currentDate = new Date();
+  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+    variables: {
+      input: {
+        sort: 'NEW_TO_OLD',
+        status: 'Raised',
+      },
     },
-    {
-      title: 'RFQ ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Fresh Red Onion Price',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      items: [
-        {
-          key: 'Quantity Ordered: ',
-          value: '13 Units',
-          index: 0,
-        },
-        {
-          key: 'Amount: ',
-          value: '$4550',
-          index: 0,
-        },
-        {
-          key: 'Sent to: ',
-          value: 'Amber Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'RFQ Expiry Date: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-      ],
-      labels: [
-        {
-          name: 'Invited RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Active',
-          type: 'success',
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Message',
-          handler: () => {
-            //
+  });
+  const RaisedProduct = RaisedData?.searchRFQ?.items;
+  const getRaisedList = () => {
+    const list = RaisedProduct?.map((item: any) => {
+      return {
+        title: 'RFQ ID:',
+        title_value: `# ${item?.id}`,
+        subtitle1: item?.productName,
+        subtitle2: 'Quantity Ordered: ',
+        subtitle2_value: `${item?.quantity} ${item?.unit}`,
+        items: item?.openRFQ
+          ? [
+              {
+                key: 'Sourcing Quantity: ',
+                value: `${item?.quantity} ${item?.unit}`,
+                index: 0,
+              },
+              {
+                key: 'Posted on: ',
+                value: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm')
+                  .toString(),
+                index: 1,
+              },
+            ]
+          : [
+              {
+                key: 'Quantity Ordered: ',
+                value: `${item?.quantity} ${item?.unit}`,
+                index: 0,
+              },
+              {
+                key: 'Amount: ',
+                value: Math.round(item?.productUnitPrice * item?.quantity),
+                index: 0,
+              },
+              {
+                key: 'Sent to: ',
+                value: item?.sellerName,
+                index: 0,
+              },
+              {
+                key: 'Posted on: ',
+                value: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm')
+                  .toString(),
+                index: 1,
+              },
+              {
+                key: 'RFQ Expiry Date: ',
+                value: moment(item?.expiryDate)
+                  .local()
+                  .format('D-MMM-YY, HH:mm')
+                  .toString(),
+                index: 1,
+              },
+            ],
+
+        actions: item?.openRFQ
+          ? [
+              {
+                type: 'outlined',
+                name: 'Cancel RFQ',
+                handler: () => {
+                  setOpen(true);
+                },
+              },
+              {
+                type: 'outlined',
+                name: 'View Details',
+                handler: () => {
+                  router.push(`/app/rfq/view-details/raised/open/${item?.id}`);
+                },
+              },
+            ]
+          : [
+              {
+                type:
+                  currentDate > new Date(item?.expiryDate) ? '' : 'outlined',
+                name: 'Message',
+                handler: () => {
+                  //
+                },
+              },
+              {
+                type: 'outlined',
+                name:
+                  currentDate > new Date(item?.expiryDate)
+                    ? 'Raised Again'
+                    : 'Cancel RFQ',
+                handler: () => {
+                  setOpen(true);
+                },
+              },
+              {
+                type: 'outlined',
+                name: 'View Details',
+                handler: () => {
+                  router.push(`/app/rfq/view-details/raised/invited/${item?.id}`);
+                },
+              },
+            ],
+
+        labels: [
+          {
+            name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
+            type: 'basic',
           },
-        },
-        {
-          type: 'outlined',
-          name: 'Cancel RFQ',
-          handler: () => {
-            setOpen(true);
+          {
+            name: 'Seller',
+            type: 'basic',
           },
-        },
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            router.push('/app/rfq/view-details/invited');
+          {
+            name:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'Expired'
+                : 'Active',
+            type:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'error'
+                : 'success',
           },
-        },
-      ],
-    },
-    {
-      title: 'RFQ ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Fresh Mangos',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      items: [
-        {
-          key: 'Quantity Ordered: ',
-          value: '13 Units',
-          index: 0,
-        },
-        {
-          key: 'Amount: ',
-          value: '$4550',
-          index: 0,
-        },
-        {
-          key: 'Sent to: ',
-          value: 'Amber Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'RFQ Expiry Date: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-      ],
-      labels: [
-        {
-          name: 'Invited RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Expired',
-          type: 'error',
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Raise Again',
-          handler: () => {
-            router.push('/app/rfq/raise-again');
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            router.push('/app/rfq/view-details/invited');
-          },
-        },
-      ],
-    },
-  ];
+        ],
+      };
+    });
+    setData(list);
+  };
+  useEffect(() => {
+    getRaisedList();
+  }, [RaisedProduct]);
+ 
   return (
-    <div>
+    <Spinner show={loading}>
       <div className="container rfq-container1 p-0 m-0">
-        {data?.map((item) => (
-          <RFQCard
-            data={item}
-            type="open"
-            key={item}
-            onView={() => router.push('/app/rfq-details/open-rfq')}
-          />
-        ))}
+        {data &&
+          data?.map((item: any) => (
+            <RFQCard
+              data={item}
+              type="open"
+              key={item}
+              onView={() => router.push('/app/rfq-details/open-rfq')}
+            />
+          ))}
       </div>
       {open && (
         <ConfirmationModal
@@ -220,7 +183,7 @@ const RaisedRFQ = () => {
           }}
         />
       )}
-    </div>
+    </Spinner>
   );
 };
 

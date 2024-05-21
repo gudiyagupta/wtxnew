@@ -1,9 +1,11 @@
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from '@wtx/shared/ui';
-import { API, Amplify, Auth } from 'aws-amplify';
 import { useEffect, useState } from 'react';
-import awsmobile from 'src/aws-exports';
+import { useRouter } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
+import { useQuery } from '@apollo/client';
+
+// static imports
 import dummyUser from '../../../assets/dummyUser.jpg';
 import verifiedTag from '../../../assets/verifiedTag.png';
 import Gallery from '../../../assets/Gallery.png';
@@ -11,86 +13,88 @@ import trash from '../../../assets/trash.png';
 import companyLogo from '../../../assets/companyLogo.png';
 import AddFarm from '../../../components/modal/add-farm';
 import ForgotPassword from '../../../components/modal/change-password';
-import { useRouter } from 'next/navigation';
-const customGetUser = /* GraphQL */ `
-  query GetUser($id: ID!) {
-    getUser(id: $id) {
-      id
-      name
-      photo
-      phone
-      email
-      role
-      deleted
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
+import { GET_USER_DETAILS } from '../../../graphql/queries/profile';
 
-interface UserDataProps {
-  id?: string;
-  name?: string;
-  photo?: string | null;
-  phone?: string | null;
-  email: string;
-  role: string | null;
-  deleted?: boolean | null;
+interface CompanyProps {
+  emailid: string;
+  fullname: string;
+  identityDocument: string;
+  position: string;
+  registerdon: string;
+}
+
+interface BusinessProp {
+  businessContactNumber: string | null;
+  businessEmail: string | null;
+  companyWebsite: string;
+  name: string | null;
+  registeredAddress: string | null;
+  registeredNumber: string | null;
+  typeOfBusiness: string;
+  typeOfIndustry: string;
 }
 interface UserProps {
-  getUser: UserDataProps;
+  aboutCompany: string | null;
 }
 
 const UserProfile = () => {
   const [spinner, showSpinner] = useState<boolean>(true);
-  const [profile, setProfile] = useState<UserDataProps>();
+  const [companyDetails, setCompanyDetails] = useState<CompanyProps>();
+  const [businessDetails, setBusinessDetails] = useState<BusinessProp>();
+  const [additionalCertificate, setAdditionalCertificate] = useState([]);
+  const [comapniesLogo, setCompaniesLogo] = useState([]);
+  const [registrationCertificate, setRegistartionCertificate] = useState([]);
+  const [imagesVideos, setImagesVideos] = useState([]);
+  const [awardsRecognition, setAwardsRecongnition] = useState([]);
+  const [userInfo, setUserInfo] = useState<UserProps>();
   const [addOpenFarm, setAddOpenFarm] = useState<boolean>(false);
+  const [farmDetails, setFarmDetails] = useState([])
+  const [bankDetails, setBankDetails] = useState()
+
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const router = useRouter();
-  // useEffect(() => {
-  //     Amplify.configure(awsmobile)
-  //     handleGetUser()
-  // }, [])
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
-  // const handleGetUser = async () => {
-  //     try {
-  //         showSpinner(true)
-  //     let user: any = await Auth.currentAuthenticatedUser()
-  //     const currentUser = await API.graphql<GraphQLQuery<UserProps>>({
-  //         query: customGetUser,
-  //         variables: {
-  //             id: user?.username
-  //         }
-  //     })
-  //     if(currentUser?.data?.getUser === null){
-  //         window.location.href = "/"
-  //     }
-  //     setProfile({
-  //         name: currentUser.data?.getUser?.name ? currentUser.data?.getUser?.name : '',
-  //         photo: currentUser?.data?.getUser?.photo ? currentUser?.data?.getUser?.photo : '',
-  //         email: currentUser?.data?.getUser?.email ? currentUser?.data?.getUser?.email :'',
-  //         role: currentUser?.data?.getUser?.role ? currentUser?.data?.getUser?.role : null,
-  //     })
-  //     } catch (error) {
-  //         console.log(error)
-  //         window.location.href = "/"
-  //     }finally{showSpinner(false)}
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
 
-  // }
+  const { data } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSeller?.userId,
+    },
+  });
 
-  // async function handleLogout() {
-  //     try {
-  //         await Auth.signOut()
-  //         window.localStorage.clear()
-  //         window.location.href = "/"
-  //     } catch (error) {
-  //         console.log(error)
-  //     }
-  // }
+  useEffect(() => {
+    if (data) {
+      handleGetUser();
+    }
+  }, [data]);
 
-  const handleGoBack = () => {
-    history.go(-1);
+  const handleGetUser = async () => {
+    showSpinner(true);
+    try {
+      const res = data?.getSellerDetailsById?.data[0];
+      setCompanyDetails(res?.companyDetails);
+      setBusinessDetails(res?.businessDetails);
+      setUserInfo(res);
+      setAdditionalCertificate(res?.additionalCertificates);
+      setCompaniesLogo(res?.companyLogo);
+      setRegistartionCertificate(res?.companyRegistrationCertificate);
+      setImagesVideos(res?.companyImagesVideos);
+      setAwardsRecongnition(res?.awardsAndRecognition);
+      showSpinner(false);
+    } catch (error) {
+      console.log(error);
+      // window.location.href = '/';
+      showSpinner(false);
+    } finally {
+      showSpinner(false);
+    }
   };
 
   return (
@@ -118,7 +122,6 @@ const UserProfile = () => {
                             className="btn-add cursor-pointer"
                             type="button"
                             onClick={() => {
-                              console.log('<<<<<<<<<<<<<<<<<<<<');
                               router.push('/app/edit-profile');
                             }}
                           >
@@ -148,7 +151,9 @@ const UserProfile = () => {
                       </div>
                       <div className="col-md-6 col-6 col-lg-6">
                         <p className="tit-2-a">
-                          Rush Farms{' '}
+                          {companyDetails?.fullname
+                            ? companyDetails?.fullname
+                            : 'N/A'}{' '}
                           <img
                             src={verifiedTag.src}
                             className="img-fluid"
@@ -164,7 +169,11 @@ const UserProfile = () => {
                         <p className="tit-8">Email ID</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-6">
-                        <p className="tit-2-a">wyfive.socam.me</p>
+                        <p className="tit-2-a">
+                          {companyDetails?.emailid
+                            ? companyDetails?.emailid
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -172,7 +181,11 @@ const UserProfile = () => {
                         <p className="tit-8">Position</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-6">
-                        <p className="tit-2-a">Manager</p>
+                        <p className="tit-2-a">
+                          {companyDetails?.position
+                            ? companyDetails?.position
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -180,7 +193,11 @@ const UserProfile = () => {
                         <p className="tit-8">Registered On</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-6">
-                        <p className="tit-2-a">17th March, 2024</p>
+                        <p className="tit-2-a">
+                          {companyDetails?.registerdon
+                            ? companyDetails?.registerdon
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -188,7 +205,8 @@ const UserProfile = () => {
                         <p className="tit-8">Identity Document</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-6">
-                        <p className="tit-11">
+                        {/* when the data in the api available will dipslay it accrdingly */}
+                        {/* <p className="tit-11">
                           <img
                             src={Gallery.src}
                             className="img-fluid"
@@ -205,7 +223,10 @@ const UserProfile = () => {
                             data-aos-delay="100"
                           />
                           Passport Back{' '}
-                        </p>
+                        </p> */}
+                        {companyDetails?.identityDocument
+                          ? companyDetails?.identityDocument
+                          : 'N/A'}
                       </div>
                     </div>
                   </div>
@@ -216,7 +237,11 @@ const UserProfile = () => {
                         <p className="tit-8">Business Name</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-5">
-                        <p className="tit-2-a">Test Company</p>
+                        <p className="tit-2-a">
+                          {businessDetails?.name
+                            ? businessDetails?.name
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -224,6 +249,7 @@ const UserProfile = () => {
                         <p className="tit-8">USDA (FSA) Farm Number</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-5">
+                        {/* static data */}
                         <p className="tit-2-a">123456789</p>
                       </div>
                     </div>
@@ -233,8 +259,9 @@ const UserProfile = () => {
                       </div>
                       <div className="col-md-6 col-6 col-lg-5">
                         <p className="tit-2-a">
-                          New York-New York Hotel & Casino 3790,1red street, Las
-                          Vegas,891091
+                          {businessDetails?.registeredAddress
+                            ? businessDetails?.registeredAddress
+                            : 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -243,7 +270,11 @@ const UserProfile = () => {
                         <p className="tit-8">Type Of Business</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-5">
-                        <p className="tit-2-a">Proprietorship</p>
+                        <p className="tit-2-a">
+                          {businessDetails?.typeOfBusiness
+                            ? businessDetails?.typeOfBusiness
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -251,7 +282,11 @@ const UserProfile = () => {
                         <p className="tit-8">Type of Industry</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-5">
-                        <p className="tit-1">Corps dealer</p>
+                        <p className="tit-1">
+                          {businessDetails?.typeOfIndustry
+                            ? businessDetails?.typeOfIndustry
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -259,7 +294,11 @@ const UserProfile = () => {
                         <p className="tit-8">Business Email</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-5">
-                        <p className="tit-1">test@yopmail.com</p>
+                        <p className="tit-1">
+                          {businessDetails?.businessEmail
+                            ? businessDetails?.businessEmail
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -267,7 +306,11 @@ const UserProfile = () => {
                         <p className="tit-8">Business Contact Number</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-5">
-                        <p className="tit-1">+91 **********</p>
+                        <p className="tit-1">
+                          {businessDetails?.businessContactNumber
+                            ? businessDetails?.businessContactNumber
+                            : 'N/A'}
+                        </p>
                       </div>
                     </div>
                     <div className="row">
@@ -275,120 +318,157 @@ const UserProfile = () => {
                         <p className="tit-8">Company Website</p>
                       </div>
                       <div className="col-md-6 col-6 col-lg-6">
-                        <p className="tit-1">www.testcompany.com</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="row py-5 px-5">
-                  <div className="col-md-12">
-                    <div className="d-block">
-                      <div className="">
-                        <h4>About Company</h4>
-                      </div>
-                      <div className="px-4 profile_descp">
-                        <p>
-                          Lorem ipsum dolor sit amet, consectetur adipisicing
-                          elit, sed do eiusmod tempor incididunt ut labore et
-                          dolore magna aliqua. Ut enim ad minim veniam, quis
-                          nostrud exercitation ullamco laboris nisi ut aliquip
-                          ex ea commodo consequat. Duis aute irure dolor in
-                          reprehenderit in voluptate velit esse cillum dolore eu
-                          fugiat nulla pariatur. Excepteur sint occaecat
-                          cupidatat non proident, sunt in culpa qui ofcia
-                          deserunt mollit anim
+                        <p className="tit-1">
+                          {businessDetails?.companyWebsite
+                            ? businessDetails?.companyWebsite
+                            : 'N/A'}
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
+                {userInfo?.aboutCompany ? (
+                  <div className="row py-5 px-5">
+                    <div className="col-md-12">
+                      <div className="d-block">
+                        <div className="">
+                          <h4>About Company</h4>
+                        </div>
+                        <div className="px-4 profile_descp">
+                          <p>{userInfo?.aboutCompany}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  ''
+                )}
                 <div className="row py-5 px-5">
-                  <h4 className="table-title1 mt-4">Company Logo</h4>
-                  <div className="h-100  image-container1 d-flex rfq-details2">
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                  </div>
-                  <h4 className="table-title1 mt-4">Company Registration Certificate</h4>
-                  <div className="h-100  image-container1 d-flex rfq-details2">
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                  </div>
-                  <h4 className="table-title1 mt-4">Company Images/Videos</h4>
-                  <div className="h-100  image-container1 d-flex rfq-details2">
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                  </div>
-                  <h4 className="table-title1 mt-4">Awards & Recognition</h4>
-                  <div className="h-100  image-container1 d-flex rfq-details2">
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                  </div>
-                  <h4 className="table-title1 mt-4">Additional Certificate</h4>
-                  <div className="h-100  image-container1 d-flex rfq-details2">
-                    <div className="d-block">
-                      <img
-                        className="company_profile_images"
-                        src={companyLogo.src}
-                        alt="product"
-                      />
-                    </div>
-                  </div>
+                  {comapniesLogo?.length > 0 ? (
+                    <>
+                      <h4 className="table-title1 mt-4">Company Logo</h4>
+                      <div className="h-100  image-container1 d-flex rfq-details2">
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                  {registrationCertificate?.length > 0 ? (
+                    <>
+                      <h4 className="table-title1 mt-4">
+                        Company Registration Certificate
+                      </h4>
+                      <div className="h-100  image-container1 d-flex rfq-details2">
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                  {imagesVideos?.length > 0 ? (
+                    <>
+                      <h4 className="table-title1 mt-4">
+                        Company Images/Videos
+                      </h4>
+                      <div className="h-100  image-container1 d-flex rfq-details2">
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                  {awardsRecognition?.length > 0 ? (
+                    <>
+                      <h4 className="table-title1 mt-4">
+                        Awards & Recognition
+                      </h4>
+                      <div className="h-100  image-container1 d-flex rfq-details2">
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    ''
+                  )}
+                  {additionalCertificate?.length > 0 ? (
+                    <>
+                      <h4 className="table-title1 mt-4">
+                        Additional Certificate
+                      </h4>
+                      <div className="h-100  image-container1 d-flex rfq-details2">
+                        <div className="d-block">
+                          <img
+                            className="company_profile_images"
+                            src={companyLogo.src}
+                            alt="product"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    ''
+                  )}
                 </div>
+                 {/* static data */}
                 <div className="row py-5 px-5 mb-7">
                   <div className="col-md-12">
                     <div className="row">

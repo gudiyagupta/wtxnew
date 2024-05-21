@@ -122,3 +122,40 @@ mutation CreateMessage($input: CreateMessageInput!) {
     }
   }
 }`
+
+
+export const CREATE_INVITED_RFQ = gql`
+mutation CreateInvitedRFQ($input: CreateInvitedRFQInput!) {
+  createInvitedRFQ(input: $input) {
+    message
+    success
+  }
+}
+`
+
+export const UPDATE_EMAIL = gql`
+  mutation UpdateEmail($email: String!) {
+    updateEmail(email: $email) {
+      message
+      success
+    }
+  }
+`
+
+export const VALIDATE_EMAIL = gql`
+  mutation ValidateEmail($otp: String!) {
+    validateEmail(otp: $otp) {
+      message
+      success
+    }
+  }
+`
+
+export const UPDATE_BUYER = gql`
+  mutation UpdateBuyer($input: BuyerUpdateInput!) {
+    updateBuyer(input: $input) {
+      message
+      success
+    }
+  }
+`

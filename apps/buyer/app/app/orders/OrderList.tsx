@@ -1,17 +1,19 @@
 /* eslint-disable*/
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
 import { useEffect, useState } from 'react';
-import { API, Auth } from 'aws-amplify';
-import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
+import productListData from '../../../data/buyer-order.json';
 import { SEARCH_ORDER } from '../../../graphql/queries';
+import TableHeader from 'apps/buyer/components/table-header/TableHeader';
+import Filters from 'apps/buyer/components/modal/buyer-order-filter';
 
 const OrderList = () => {
+  const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
   const [spinner, setSpinner] = useState(false);
   const [selectFilter, setSelectFilter] = useState<any>('ALL');
   const [userDetails, setUserDetails] = useState<any>(null);
@@ -24,8 +26,6 @@ const OrderList = () => {
       setUserDetails(decoded);
     }
   }, []);
-
-
 
   let sort = { field: 'createdAt', direction: 'desc' };
   let filter: any = {
@@ -59,114 +59,186 @@ const OrderList = () => {
       setSpinner(false);
     }
   }, [loading]);
-
+  const [productList, setProductList] = useState([
+    {
+      id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
+      productId: 1,
+      pruductName: 'Mango',
+      sellerName: 'james Powell',
+      transportedBy: 'PPd',
+      totalAmount: 1000,
+      createdAt: '04-11-2024 13:00',
+      DeliveryStatus: 1,
+      Status: 'Open',
+    },
+    {
+      id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
+      productId: 2,
+      pruductName: 'Mango',
+      sellerName: 'james Powell',
+      transportedBy: 'PPd',
+      totalAmount: 1000,
+      createdAt: '04-11-2024 13:00',
+      DeliveryStatus: 2,
+    },
+    {
+      id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
+      productId: 3,
+      pruductName: 'Mango',
+      sellerName: 'james Powell',
+      transportedBy: 'PPd',
+      totalAmount: 1000,
+      createdAt: '04-11-2024 13:00',
+      DeliveryStatus: 3,
+    },
+    {
+      id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
+      productId: 4,
+      pruductName: 'Mango',
+      sellerName: 'james Powell',
+      transportedBy: 'PPd',
+      totalAmount: 1000,
+      createdAt: '04-11-2024 13:00',
+      DeliveryStatus: 4,
+    },
+    {
+      id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
+      productId: 5,
+      pruductName: 'Mango',
+      sellerName: 'james Powell',
+      transportedBy: 'PPd',
+      totalAmount: 1000,
+      createdAt: '04-11-2024 13:00',
+      DeliveryStatus: 5,
+    },
+    {
+      id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
+      productId: 6,
+      pruductName: 'Mango',
+      sellerName: 'james Powell',
+      transportedBy: 'PPd',
+      totalAmount: 1000,
+      createdAt: '04-11-2024 13:00',
+      DeliveryStatus: 6,
+    },
+    {
+      id: 'ff54cb26-79b5-4819-b4ca-92c796f10c01',
+      productId: 7,
+      pruductName: 'Mango',
+      sellerName: 'james Powell',
+      transportedBy: 'PPd',
+      totalAmount: 1000,
+      createdAt: '04-11-2024 13:00',
+      DeliveryStatus: 7,
+    },
+  ]);
   return (
     <Spinner show={spinner}>
-      <div className="container">
-        <div className="row mt-10">
-          <div className="col-md-12">
-            <h2>Your Orders</h2>
-          </div>
-        </div>
-        <div className="h-100 ">
-          <div className="row justify-content-between mb-5">
-            {/* <div className="col-md-4 col-12 mb-2 mb-md-0">
-            <form className="d-flex" role="search">
-              <input className="form-control" type="search" placeholder="Search" aria-label="Search" />
-            </form>
-          </div> */}
-            <div className="col-lg-2 col-md-4 col-12 ms-auto">
-              <select
-                className="form-select"
-                value={selectFilter}
-                onChange={(e) => setSelectFilter(e.target.value)}
-              >
-                <option value="ALL">ALL</option>
-                <option value="DELIVERED">DELIVERED</option>
-                <option value="OPEN">OPEN</option>
-                <option value="IN_TRANSIT">IN_TRANSIT</option>
-                <option value="READY_FOR_PICKUP">READY_FOR_PICKUP</option>
-                <option value="CANCELLED">CANCELLED</option>
-                <option value="CLOSED">CLOSED</option>
-                <option value="RETURN_ACCEPTED">RETURN_ACCEPTED</option>
-                <option value="RETURNED">RETURNED</option>
-              </select>
+      <div className="container mt-4 mb-4 bg-white">
+        <div>
+          <div className="d-flex justify-content-between align-items-center">
+            <div>
+              <div className="tb-title">Order History</div>
+            </div>
+
+            <div className="w-100 w-sm-75">
+              <TableHeader
+                isCalendar={false}
+                customFilter
+                statusOptions={['Filter 1']}
+                onFilter={() => {
+                  setOpen(!open);
+                }}
+                searchPlaceholder="Search"
+              />
             </div>
           </div>
-          <div className="table-responsive-xxl border-0">
-            <table className="table mb-0 text-nowrap table-centered ">
-              <thead className="bg-light">
-                <tr>
-                  <th>Order Id</th>
-                  <th>Date</th>
-                  <th>Items</th>
-                  <th>Status</th>
-                  <th>Amount</th>
-                  <th>View</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders?.length ? (
-                  orders?.map((item: any, index) => {
-                    return (
-                      <tr key={index}>
-                        <td className="align-middle border-top-0">
-                          <Link
-                            href={`/app/orders/${item?.id}`}
-                            className="text-inherit text-uppercase"
-                          >
-                            #{item?.id?.split('-')[0]}
-                          </Link>
-                        </td>
-                        <td className="align-middle border-top-0">
-                          {moment(item?.createdAt).format('DD-MM-yyyy')}
-                        </td>
-                        <td className="align-middle border-top-0">
-                          {/* {JSON.parse(item?.items).length} */}
-                          {(item?.items).length}
-                        </td>
-                        <td className="align-middle border-top-0">
-                          <span className="badge bg-warning">
-                            {item?.orderStatus}
-                          </span>
-                        </td>
-                        <td className="align-middle border-top-0">
-                          ${item.total}
-                        </td>
-                        <td className="text-muted align-middle border-top-0">
-                          <Link
-                            href={`/app/orders/${item?.id}`}
-                            className="text-inherit"
-                            data-bs-toggle="tooltip"
-                            data-bs-placement="top"
-                            data-bs-title="View"
-                          >
-                            <i className="feather-icon icon-eye" />
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
+
+          <hr />
+
+          <div className="card-body p-0 pb-4">
+            <div className="table-responsive">
+              <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
+                <thead className="">
                   <tr>
-                    <td>No Orders</td>
+                    {productListData?.data[
+                      productListData?.data?.length - 1
+                    ].tableColumn?.map((column: any) => (
+                      <th key={column?.name}>
+                        <span>{column?.name}</span>
+                        <span
+                          className={`${
+                            !column?.status && 'd-none '
+                          } cursor-pointer ml-5`}
+                          
+                          // onClick={() => sortTable(column?.key)}
+                        >
+                          <i className="fa fa-fw fa-sort"></i>
+                        </span>
+                      </th>
+                    ))}
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {productList.length !== 0 ? (
+                    productList.map((product: any) => {
+                      return (
+                        <tr
+                          key={product?.id}
+                          /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
+                        >
+                          <td>{product?.productId}</td>
+                          <td>{product?.pruductName}</td>
+                          <td>{product?.sellerName}</td>
+                          <td>{product?.transportedBy}</td>
+                          <td>{`$ ${product?.totalAmount}`}</td>
+                          <td>{product?.createdAt}</td>
+                          <td>
+                            {product?.DeliveryStatus === 1
+                              ? 'Open'
+                              : product?.DeliveryStatus === 2
+                              ? 'Ready For Logistics'
+                              : product?.DeliveryStatus === 3
+                              ? 'Processing'
+                              : product?.DeliveryStatus === 4
+                              ? 'In Transnit'
+                              : product?.DeliveryStatus === 5
+                              ? 'Delivered'
+                              : product?.DeliveryStatus === 6
+                              ? 'Returned'
+                              : product?.DeliveryStatus === 7
+                              ? 'Cancelled'
+                              : ''}
+                          </td>
+                          <td
+                            className="link_button view-link"
+                            onClick={() => {
+                              router.push(
+                                `/app/orders/${product?.DeliveryStatus}`
+                              );
+                            }}
+                          >
+                            View
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr className="text-center py-3">
+                      <td colSpan={9}>
+                        <h3 className="m-0 text-muted py-4">
+                          <i className="fa fa-warning me-2" />
+                          No Products Available
+                        </h3>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          {/* <div className="border-top d-md-flex justify-content-between align-items-center p-6">
-          <span>Showing 1 to 8 of 12 entries</span>
-          <nav className="mt-2 mt-md-0">
-          <ul className="pagination mb-0 ">
-          <li className="page-item disabled"><a className="page-link " href="#!">Previous</a></li>
-          <li className="page-item"><a className="page-link active" href="#!">1</a></li>
-              <li className="page-item"><a className="page-link" href="#!">2</a></li>
-              <li className="page-item"><a className="page-link" href="#!">3</a></li>
-              <li className="page-item"><a className="page-link" href="#!">Next</a></li>
-            </ul>
-          </nav>
-        </div> */}
+
+          {open && <Filters onClose={() => setOpen(false)} />}
         </div>
       </div>
     </Spinner>

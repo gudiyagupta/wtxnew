@@ -3,59 +3,17 @@
 
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
-import moment from 'moment';
-import { useEffect, useState } from 'react';
-import orderStatusData from '../../../data/order_status.json';
-import { TableHeader } from '@wtx/shared/ui';
-import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
+import moment from 'moment';
+import { useEffect, useState } from 'react';
+
+// static imports
+import orderStatusData from '../../../data/order_status.json';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
-
-// QUERIES START
-const searchOrders = /* GraphQL */ `
-  query SearchOrders(
-    $filter: SearchableOrderFilterInput
-    $sort: [SearchableOrderSortInput]
-    $limit: Int
-    $nextToken: String
-    $from: Int
-    $aggregates: [SearchableOrderAggregationInput]
-  ) {
-    searchOrders(
-      filter: $filter
-      sort: $sort
-      limit: $limit
-      nextToken: $nextToken
-      from: $from
-      aggregates: $aggregates
-    ) {
-      items {
-        id
-        buyer {
-          name
-        }
-        orderDate
-        orderStatus
-        total
-        code
-      }
-      total
-      nextToken
-    }
-  }
-`;
-
-// QUERIES END
-interface SearchOrdersQuery {
-  searchOrders?: {
-    items: Array<Orders>;
-    total?: number;
-    nextToken: String | null;
-  } | null;
-}
+import TableHeader from '../../../components/table-header/TableHeader';
 
 interface Orders {
   id: string;
@@ -129,8 +87,7 @@ function OrderList(props: OrdersProps) {
   const { data } = useQuery(GET_ORDER_LIST, {
     variables: productInput,
   });
-  console.log(data, 'data of the orders');
-
+  
   const currentSellerData = data;
 
   useEffect(() => {
@@ -151,7 +108,6 @@ function OrderList(props: OrdersProps) {
     setIsLoading(true);
     try {
       if (data) {
-        // console.log(data, "data in the list");
         setTotalOrders(data.getOrderListBySellerId.data.length);
         if (searchParam === '') {
           const updatedProductList = data?.getOrderListBySellerId?.data.map(
@@ -206,32 +162,32 @@ function OrderList(props: OrdersProps) {
   };
 
   const numberOfOrders = async (token: string | null) => {
-    const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
-      query: searchOrders,
-      variables: {
-        limit: 1000,
-        nextToken: token,
-        filter: { sellerId: { eq: currentSeller?.sellerId } },
-      },
-    });
-    return {
-      count: res?.data?.searchOrders?.items?.length,
-      nextToken: res?.data?.searchOrders?.nextToken,
-    };
-  };
+  //   const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
+  //     query: searchOrders,
+  //     variables: {
+  //       limit: 1000,
+  //       nextToken: token,
+  //       filter: { sellerId: { eq: currentSeller?.sellerId } },
+  //     },
+  //   });
+  //   return {
+  //     count: res?.data?.searchOrders?.items?.length,
+  //     nextToken: res?.data?.searchOrders?.nextToken,
+  //   };
+  // };
 
-  const prevPage = () => {
-    if (from - limit > 0) {
-      setFrom(from - limit);
-    } else {
-      setFrom(0);
-    }
-  };
+  // const prevPage = () => {
+  //   if (from - limit > 0) {
+  //     setFrom(from - limit);
+  //   } else {
+  //     setFrom(0);
+  //   }
+  // };
 
-  const nextPage = () => {
-    if (from + limit < totalOrders) {
-      setFrom(from + limit);
-    }
+  // const nextPage = () => {
+  //   if (from + limit < totalOrders) {
+  //     setFrom(from + limit);
+  //   }
   };
 
   const indexOfLastItem = page * limit;
@@ -251,7 +207,7 @@ function OrderList(props: OrdersProps) {
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
-        <div className="card h-100 card-lg">
+        <div className="card h-100 card-lg py-3">
           <TableHeader
             dropdown={true}
             statusOptions={
@@ -272,7 +228,7 @@ function OrderList(props: OrdersProps) {
               <div className="spinner-border primary" role="status"></div>
             </div>
           ) : (
-            <div className="card-body p-0">
+            <div className="card-body pt-2">
               <div className="table-responsive">
                 <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                   <thead className="bg-primary-subtle">

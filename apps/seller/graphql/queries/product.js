@@ -1,11 +1,14 @@
 import { gql } from '@apollo/client';
 export const GET_FARM_DETAILS = gql`
-  query GetFarmDetails($sellerId: ID!) {
-    getFarmDetails(sellerId: $sellerId) {
+  query GetFarmDetails {
+    getFarmDetails {
+      success
+      message
       data {
-        farmName
-        id
-        description
+        contactInfo {
+          email
+          phone
+        }
         location {
           addressLine1
           addressLine2
@@ -14,13 +17,12 @@ export const GET_FARM_DETAILS = gql`
           state
           zipCode
         }
-        contactInfo {
-          email
-          phone
-        }
+        farmName
+        sellerId
+        createdAt
+        description
+        id
       }
-      message
-      success
     }
   }
 `;
@@ -40,7 +42,7 @@ export const GET_PRODUCTS = gql`
     ) {
       data {
         id
-        coverImage
+        image
         productName
         stock
         unitPrice
@@ -93,6 +95,28 @@ export const GET_PRODUCT_SUB_CATEGORIES = gql`
   }
 `;
 
+export const GET_STORAGE_DETAILS = gql`
+  query GetStorageDetails {
+    getStorageDetails {
+      success
+      message
+      data {
+        id
+        accessibility
+        availability
+        capacity
+        createdAt
+        description
+        humidity
+        location
+        securityLevel
+        temperature
+        type
+      }
+    }
+  }
+`;
+
 export const GET_PRODUCT_DETAILS = gql`
   query GetProductDetailsById($sellerId: ID!, $productId: ID!) {
     getProductDetailsById(sellerId: $sellerId, productId: $productId) {
@@ -110,12 +134,15 @@ export const GET_PRODUCT_DETAILS = gql`
           productType
           sku
           variety
-          storageType
-          storage
+          storageTypeId
           value
         }
+        pickupTime {
+          minimum
+          maximum
+        }
         id
-        coverImage
+        image
         sellerId
         productName
         productCategoryId
@@ -135,6 +162,8 @@ export const GET_PRODUCT_DETAILS = gql`
           url
         }
         unitType
+        discountedPrice
+        minimumQuantity
         unitPrice
         stock
         createdAt

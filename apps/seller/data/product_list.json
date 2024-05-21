@@ -2,12 +2,12 @@
     "data": [
       {
         "label": "Active",
-        "search_value":"ACTIVE",
+        "search_value":"active",
         "value": true
     },
     {
         "label": "Inactive",
-        "search_value":"INACTIVE",
+        "search_value":"inactive",
         "value": false
     },
       {

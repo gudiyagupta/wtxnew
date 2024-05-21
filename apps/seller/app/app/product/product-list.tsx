@@ -1,15 +1,16 @@
 'use client';
 import { API } from 'aws-amplify';
 import React, { useEffect, useState } from 'react';
-import productListData from '../../../data/product_list.json';
-import moment from 'moment';
-import { TableHeader } from '@wtx/shared/ui';
-import VerifySeller from '../../../components/verify-seller/verify-seller';
 import { AdminPageHeader } from '@wtx/shared/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
+
+// static imports
+import productListData from '../../../data/product_list.json';
+import moment from 'moment';
+import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 
 const ProductList = () => {
@@ -32,7 +33,7 @@ const ProductList = () => {
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(15);
   const [page, setPage] = useState(1);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>('');
@@ -40,18 +41,11 @@ const ProductList = () => {
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
 
-  console.log(
-    currentSeller?.userId,
-    'currentSeller?.userIdcurrentSeller?.userId'
-  );
-
   let productInput: any = {
     sellerId: currentSeller?.userId,
     limit: limit,
     page: page,
   };
-
-  console.log(page, 'page number check');
 
   const sortTable = (keyName: string) => {
     const params = {
@@ -69,10 +63,11 @@ const ProductList = () => {
     productInput = {
       ...productInput,
       filter: {
-        status: selectFilter.toUpperCase(),
+        status: selectFilter,
       },
     };
   }
+  
   if (keyName !== '') {
     productInput = {
       ...productInput,
@@ -95,8 +90,6 @@ const ProductList = () => {
     setIsLoading(true);
     try {
       if (data) {
-        // console.log(data, 'data in the list');
-        // console.log(data, "data in the list");
         setTotalOrders(data.getProductsBySellerId.data.length);
         if (searchParam === '') {
           const updatedProductList = data?.getProductsBySellerId?.data.map(
@@ -145,10 +138,6 @@ const ProductList = () => {
     pageNumbers.push(i);
   }
 
-  // Change page
-
-  console.log(page, 'paginate');
-  console.log(currentItems, 'current items present');
 
   useEffect(() => {
     if (currentSellerData) {
@@ -168,7 +157,7 @@ const ProductList = () => {
       />
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
-          <div className="card h-100 card-lg">
+          <div className="card h-100 card-lg py-3">
             <TableHeader
               dropdown={true}
               statusOptions={
@@ -190,7 +179,7 @@ const ProductList = () => {
                 <div className="spinner-border primary" role="status"></div>
               </div>
             ) : (
-              <div className="card-body p-0">
+              <div className="card-body pt-2">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
                     <thead className="bg-primary-subtle">
@@ -233,11 +222,16 @@ const ProductList = () => {
                               <td>
                                 <Link href={`/app/product/${product?.id}`}>
                                   <img
+                                    onError={({ currentTarget }) => {
+                                      currentTarget.onerror = null; // prevents looping
+                                      currentTarget.src =
+                                        'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                                    }}
                                     src={
-                                      product?.coverImage ||
-                                      'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+                                      product?.image ||
+                                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                                     }
-                                    alt={product?.coverImage}
+                                    alt={product?.image}
                                     style={{ width: '50px', height: '50px' }}
                                     className="img-fluid"
                                   />
@@ -248,8 +242,8 @@ const ProductList = () => {
                                   href={`/app/product/${product?.id}`}
                                   className="text-reset"
                                 >
-                                  {product?.productName
-                                    ? product?.productName
+                                  {product?.productName ? product?.productName.length > 100 ? 
+                                    `${product?.productName.slice(0, 30)}...` : product?.productName
                                     : 'n/a'}
                                 </Link>
                               </td>
@@ -310,89 +304,6 @@ const ProductList = () => {
                 </div>
               </div>
             )}
-            {/* <div className="border-top">
-              {
-                !isLoading && (
-                  <>
-                    <div className="row">
-                      <div className="col-md-12 d-flex justify-content-end my-3">
-                        <button
-                          className={`btn pagination_btn ${
-                            page === 1 ? 'disabled' : ''
-                          }`}
-                          onClick={() => setPage(page - 1)}
-                        >
-                          Prev
-                        </button>
-                        <button
-                          className={`btn pagination_btn mx-2 me-4 ${
-                            pageNumbers.length === 0 ? 'disabled' : ''
-                          }`}
-                          onClick={() => setPage(page + 1)}
-                        >
-                          Next
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                )
-              }
-            </div> */}
-            <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-              {count !== 0 && !isLoading && (
-                <>
-                  <span>
-                    Showing {(page - 1) * limit + 1} to{' '}
-                    {page * limit}{' '}
-                    of {count} entries
-                  </span>
-
-                  <nav aria-label="Page navigation">
-                    <ul className="pagination">
-                      <li
-                        className={`page-item ${page === 1 ? 'disabled' : ''}`}
-                      >
-                        <button
-                          className="page-link pagination_btn"
-                          // onClick={() => handlePageChange(page - 1)}
-                          onClick={() => setPage(page - 1)}
-                        >
-                          Previous
-                        </button>
-                      </li>
-                      {[...Array(totalPages).keys()].map((page) => (
-                        <li
-                          key={page}
-                          className={`page-item ${
-                            page === page + 1 ? 'active' : ''
-                          }`}
-                        >
-                          <button
-                            className="page-link"
-                            // onClick={() => handlePageChange(page + 1)}
-                          >
-                            {page + 1}
-                          </button>
-                        </li>
-                      ))}
-                      <li
-                        className={`page-item pagination_btn ${
-                          pageNumbers.length === 0 ? 'disabled' : ''
-                        }`}
-                      >
-                        <button
-                          className="page-link"
-                          onClick={() => setPage(page + 1)}
-                          // onClick={() => handlePageChange(page + 1)}
-                        >
-                          Next
-                        </button>
-                      </li>
-                    </ul>
-                  </nav>
-                </>
-              )}
-            </div>
           </div>
         </div>
       </div>

@@ -17,14 +17,16 @@ const AddNewVehicle = (props: any) => {
   const { params } = props;
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
-  const storedData = localStorage?.getItem('vehicleList');
 
   useEffect(() => {
-    if (storedData) {
-      const vehicleData = JSON.parse(storedData);
-      setData(vehicleData);
+    if (typeof window !== 'undefined') {
+      const storedData = window.localStorage.getItem('vehicleList');
+      if (storedData) {
+        const vehicleData = JSON.parse(storedData);
+        setData(vehicleData);
+      }
     }
-  }, [storedData]);
+  }, []);
 
   //
   // const data = storedData !== undefined ? JSON?.parse(storedData) : [];

@@ -1,12 +1,9 @@
 /* eslint-disable*/
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Storage } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import AsyncSelect from 'react-select/async';
-import CreatableSelect from 'react-select/creatable';
 import { jwtDecode } from 'jwt-decode';
 import AddFarm from '../../../../components/modal/add-farm';
 import {
@@ -14,6 +11,7 @@ import {
   GET_PRODUCT_CATEGORY,
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_SUB_CATEGORIES,
+  GET_STORAGE_DETAILS,
 } from '../../../../graphql/queries/product';
 import { useMutation, useQuery } from '@apollo/client';
 import dropdown from '../../../../assets/dropdown.png';
@@ -23,41 +21,51 @@ import {
   CREATE_PRODUCT,
   UPDATE_PRODCUT,
 } from '../../../../graphql/mutation/product';
+import { Spinner } from '@wtx/shared/ui';
 
 interface Category {
   name: string;
-  // Add other properties if necessary
-  id:string;
+  id: string;
 }
 interface subCategory {
   name: string;
-  // Add other properties if necessary
-  id:string;
+  id: string;
+}
+interface Storage {
+  name: string;
+  id: string;
+  type: string;
 }
 interface farm {
   farmName: string;
-  id:string;
-  // Add other properties if necessary
+  id: string;
 }
 const CreateProductLayout = () => {
   const { id } = useParams();
   const [createProduct] = useMutation(CREATE_PRODUCT);
   const [updateProduct] = useMutation(UPDATE_PRODCUT);
   const [loading, setLoading] = useState(id ? true : false);
+  const [spinner, showSpinner] = useState<boolean>(false);
   const [submit, setSubmit] = useState(false);
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
   const [farmDetail, setFarmDetail] = useState<farm[]>([]);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [subCategoryList, setSubCategoryList] = useState<subCategory[]>([]);
+  const [storageList, setStorageList] = useState<Storage[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
+  const [selectedStorageType, setSelectedStorageType] = useState('');
   const [error, setError] = useState({
     manufacturerDate: '',
     expiryDate: '',
     productKeywords: '',
+    discountedPrice: '',
+    quantity: '',
+    attribute: '',
+    value: '',
   });
 
   const [formData, setFormData] = useState({
@@ -75,7 +83,6 @@ const CreateProductLayout = () => {
     discountedPrice: '',
     farmName: '',
     certificates: [],
-    dispatchTime: '',
     minDuration: '',
     maxDuration: '',
   });
@@ -303,45 +310,94 @@ const CreateProductLayout = () => {
         }
       } else {
         if (e.target.name === 'productImage') {
-          setFormData((prev: any) => ({ ...prev, productImage: '' }));
+          setFormData((prev: any) => ({
+            ...prev,
+            productImage: formData.productImage,
+          }));
         }
       }
     }
   };
 
   const onSubmit = async (e: any) => {
+    // setLoading(true);
+
     const manufacturedDate = attributes.find(
       (attr) => attr.label === 'manufacturerDate'
     );
     const expiryDate = attributes.find((attr) => attr.label === 'expiryDate');
+    const attributeProduct = attributes.find(
+      (attr) => attr.label === 'customAttributes'
+    );
+    const productValue = attributes.find(
+      (attr) => attr.label === 'value'
+    );
     const keywordsData = keywords;
 
     let manufacturerDateError = '';
     let expiryDateError = '';
     let productKeywordsError = '';
+    let discountedPriceError = '';
+    let quantityError = '';
+    let attributeError = '';
+    let valueError = '';
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
     }
+    if (formData.discountedPrice > formData.actualPrice) {
+      discountedPriceError =
+        "Discounted Price can't be greater than actual price";
+    }
+    if (formData.minimumQuantity > formData.availableQuantity) {
+      quantityError =
+        "Minimum quantity can't be greater than available quantity";
+    }
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
     }
-    if (!keywordsData || !keywordsData.trim()) {
+    if (
+      !keywordsData ||
+      (typeof keywordsData === 'string' && !keywordsData.trim())
+    ) {
       productKeywordsError = 'Product Keywords are required';
     }
-
-    if (manufacturerDateError || expiryDateError || productKeywordsError) {
+    if (
+      !keywordsData || !/^[a-zA-Z0-9,\s]*$/.test(keywordsData)
+    ) {
+      productKeywordsError = 'Product Keywords can only contain text or numbers.';
+    }
+    if (!attributeProduct || !/^[a-zA-Z0-9\s]*$/.test(attributeProduct.value)) {
+      attributeError = 'Attribute can only contain text or numbers.';
+    }
+    if (!productValue || !/^[a-zA-Z0-9\s]*$/.test(productValue.value)) {
+      valueError = 'Value can only contain text or numbers.';
+    }
+    if (
+      manufacturerDateError ||
+      expiryDateError ||
+      productKeywordsError ||
+      quantityError ||
+      discountedPriceError ||
+      attributeError || 
+      valueError
+    ) {
       setError({
         ...error,
         manufacturerDate: manufacturerDateError,
         expiryDate: expiryDateError,
         productKeywords: productKeywordsError,
+        discountedPrice: discountedPriceError,
+        quantity: quantityError,
+        attribute: attributeError,
+        value: valueError
       });
       return;
     }
-    setSubmit(true);
     const toastId = toast.loading('Loading...');
     try {
+      setSubmit(true);
+
       const newData: { [key: string]: string } = {};
       attributes.forEach((attribute) => {
         const { label, value } = attribute;
@@ -349,6 +405,7 @@ const CreateProductLayout = () => {
           newData[label] = value;
         }
       });
+
       let input: any = {
         productInfo: {
           productName: formData?.productName,
@@ -356,16 +413,20 @@ const CreateProductLayout = () => {
           productCategoryId: formData?.category,
           farmId: formData?.farmName,
           description: formData?.description,
-          coverImage: formData?.productImage,
-          imagesAndVideos: formData?.imageVideos ? formData?.imageVideos : '',
+          image: formData?.productImage,
+          images: formData?.imageVideos,
         },
         tradeInfo: {
           documents: formData?.certificates ? formData?.certificates : '',
-          actualPrice: formData?.actualPrice,
-          discountedPrice: formData?.discountedPrice,
-          minimumQuantity: formData?.minimumQuantity,
-          stock: formData?.availableQuantity,
-          unitType: formData?.unit,
+          unitPrice: parseInt(formData?.actualPrice),
+          discountedPrice: parseInt(formData?.discountedPrice),
+          minimumQuantity: parseInt(formData?.minimumQuantity),
+          stock: parseInt(formData?.availableQuantity),
+          unitType: formData?.unitType.toLowerCase(),
+          pickupTime: {
+            minimum: parseInt(formData?.minDuration),
+            maximum: parseInt(formData?.maxDuration),
+          },
         },
         keySpecification: {
           ...newData,
@@ -376,7 +437,7 @@ const CreateProductLayout = () => {
         const { data } = await updateProduct({
           variables: {
             input: input,
-            sellerId: currentSellerId?.userId,
+            // sellerId: currentSellerId?.userId,
             productId: id,
           },
         });
@@ -388,14 +449,16 @@ const CreateProductLayout = () => {
           },
         });
       }
-      setTimeout(() => {
-        window.location.href = '/app/product';
-      }, 2000);
+      // setTimeout(() => {
+      //   window.location.href = '/app/product';
+      // }, 2000);
       toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
-    } catch (error) {
+      setSubmit(false);
+    } catch (err: any) {
       toast.dismiss(toastId);
-      toast.error('Something went wrong !');
-      console.log(error);
+      toast.error(err?.networkError?.result?.errors?.[0]?.message);
+      console.log(err);
+      setSubmit(false);
     } finally {
       {
         toast.dismiss(toastId);
@@ -417,13 +480,14 @@ const CreateProductLayout = () => {
   const { data: getProductDetails } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
       sellerId: currentSellerId?.userId,
+      // sellerId: 'aec26a40-2d02-4bbd-9623-0966bd67c336',
       productId: id,
     },
   });
 
   const { data: productCategoryData } = useQuery(GET_PRODUCT_CATEGORY, {
     variables: {
-      sellerId: currentSellerId?.userId,
+      // sellerId: currentSellerId?.userId,
     },
   });
 
@@ -431,17 +495,19 @@ const CreateProductLayout = () => {
     GET_PRODUCT_SUB_CATEGORIES,
     {
       variables: {
-        sellerId: currentSellerId?.userId,
+        // sellerId: currentSellerId?.userId,
       },
     }
   );
 
+  const { data: productStorageData } = useQuery(GET_STORAGE_DETAILS, {
+    variables: {},
+  });
+
   const { data: farmData, refetch: refetchFarmData } = useQuery(
     GET_FARM_DETAILS,
     {
-      variables: {
-        sellerId: currentSellerId?.userId,
-      },
+      variables: {},
     }
   );
 
@@ -449,16 +515,23 @@ const CreateProductLayout = () => {
   const productCategoryList = productCategoryData?.listProductCategories?.data;
   const productSubCategoryList =
     productSubCategoryData?.listProductSubCategories?.data;
+  const storageDataList = productStorageData?.getStorageDetails?.data;
 
   const handleGetData = () => {
     setFarmDetail(farmDataList);
     setCategoryList(productCategoryList);
     setSubCategoryList(productSubCategoryList);
+    setStorageList(storageDataList);
   };
 
   useEffect(() => {
     handleGetData();
-  }, [farmDataList, productCategoryList, productSubCategoryList]);
+  }, [
+    farmDataList,
+    productCategoryList,
+    productSubCategoryList,
+    storageDataList,
+  ]);
 
   useEffect(() => {
     if (getProductDetails) {
@@ -467,66 +540,63 @@ const CreateProductLayout = () => {
     }
   }, [getProductDetails]);
 
+  useEffect(() => {
+    if (getProductDetails && getProductDetails.getProductDetailsById) {
+      const productDetails = getProductDetails.getProductDetailsById.data;
+      setSelectedCategory(productDetails?.productCategoryId);
+      setSelectedSubCategory(productDetails?.productSubCategoryId);
+      setSelectedFarmName(productDetails?.farmId);
+      setSelectedUnitType(productDetails?.unitType);
+      setSelectedStorageType(productDetails?.attributes?.storageTypeId);
+    }
+  }, [getProductDetails]);
+
   const getProductData = () => {
+    showSpinner(true);
     try {
       const res = getProductDetails?.getProductDetailsById?.data;
       setFormData({
-        category: res?.productCategoryName,
+        category: res?.productCategoryId,
         subCategory: res?.productSubCategoryId,
         productName: res?.productName,
-        farmName: res?.farmName,
-        productImage: res?.coverImage,
-        minimumQuantity: '',
+        farmName: res?.farmId,
+        productImage: res?.image,
+        minimumQuantity: res?.minimumQuantity,
         unit: res?.unitPrice,
         imageVideos: res?.images ? res?.images : [],
         description: res?.description,
         unitType: res?.unitType,
         availableQuantity: res?.stock,
         actualPrice: res?.unitPrice,
-        discountedPrice: '',
-        certificates: [],
-        dispatchTime: '',
-        minDuration: '',
-        maxDuration: '',
+        discountedPrice: res?.discountedPrice,
+        certificates: res?.documents ? res?.documents : [],
+        minDuration: res?.pickupTime?.minimum,
+        maxDuration: res?.pickupTime?.maximum,
       });
-      if (productCategoryList) {
-        const filteredCategoryList = categoryList?.filter((item) => {
-          return item.name === res?.productCategoryName;
-        });
-        setSelectedCategory(filteredCategoryList[0]?.name);
-      }
-      if (productSubCategoryData) {
-        const filteredSubCategoryList = subCategoryList?.filter((item) => {
-          return item.name === res?.productSubCategoryId;
-        });
-        setSelectedSubCategory(filteredSubCategoryList[0]?.name);
-      }
-      if (farmDataList) {
-        const filteredFarmName = farmDetail?.filter((item) => {
-          return item.farmName === res?.farmName;
-        });
-        setSelectedFarmName(filteredFarmName[0]?.farmName);
-      }
-      if (unitData) {
-        const filteredUnitData = unitData?.filter((item) => {
-          return item.value === res?.unitType;
-        });
-        setSelectedUnitType(filteredUnitData[0]?.name);
-      }
+
       const updatedAttributes = attributes.map((attribute) => {
         const { label } = attribute;
-        if (res.attributes.hasOwnProperty(label)) {
+
+        if (label === 'storageTypeId' || res.attributes.hasOwnProperty(label)) {
           return {
             ...attribute,
-            value: res.attributes[label],
+            value:
+              label === 'storageTypeId'
+                ? res.attributes['storageTypeId']
+                  ? res.attributes.storageTypeId
+                  : ''
+                : res.attributes[label],
           };
         }
         return attribute;
       });
       setAttributes(updatedAttributes);
       setKeywords(res.keywords);
+      showSpinner(false);
     } catch (error) {
       console.log(error);
+      showSpinner(false);
+      setLoading(false);
     } finally {
       setLoading(false);
     }
@@ -543,19 +613,19 @@ const CreateProductLayout = () => {
   const unitData = [
     {
       name: 'Tons',
-      value: 'Tons',
+      value: 'tons',
     },
     {
       name: 'Kilogram',
-      value: 'Kilogram',
+      value: 'kilograms',
     },
     {
       name: 'Meters',
-      value: 'Meters',
+      value: 'meters',
     },
     {
       name: 'Units',
-      value: 'Units',
+      value: 'units',
     },
   ];
 
@@ -604,280 +674,244 @@ const CreateProductLayout = () => {
 
   return (
     <>
-      <div className="container-fluid">
-        <div className="row">
-          <div className="col-md-12 mx-auto">
-            <div className="row mb-8">
-              <div className="col-md-12">
-                <div className="d-md-flex justify-content-between align-items-center">
-                  <div>
-                    <h2>{id ? 'Edit' : 'Add New'} Product</h2>
+      <Spinner show={spinner}>
+        <div className="container-fluid">
+          <div className="row">
+            <div className="col-md-12 mx-auto">
+              <div className="row mb-8">
+                <div className="col-md-12">
+                  <div className="d-md-flex justify-content-between align-items-center">
+                    <div>
+                      <h2>{id ? 'Edit' : 'Add New'} Product</h2>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <Formik
-              initialValues={formData}
-              enableReinitialize
-              validationSchema={createProductValidation}
-              onSubmit={onSubmit}
-            >
-              {({
-                values,
-                errors,
-                touched,
-                handleChange,
-                handleSubmit,
-                /* and other goodies */
-              }) => (
-                <form onSubmit={handleSubmit}>
-                  <div className="row">
-                    <div className="col-lg-7">
-                      <div className="card p-5">
-                        <div className="col-lg-12">
-                          <h4 className="mb-4">Product Information</h4>
-                          <div className="form-group pb-3">
-                            <label className="form-label">
-                              Product Name{' '}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              className="form-control "
-                              type="text"
-                              name="productName"
-                              value={formData?.productName}
-                              onChange={(e) => {
-                                setFormData((prev: any) => ({
-                                  ...prev,
-                                  productName: e.target.value,
-                                }));
-                              }}
-                            />
-                            {errors.productName && touched.productName && (
-                              <p className="text-danger">
-                                {errors.productName}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="row">
-                          <div className="col-lg-6">
+              <Formik
+                initialValues={formData}
+                enableReinitialize
+                validationSchema={createProductValidation}
+                onSubmit={onSubmit}
+              >
+                {({
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleSubmit,
+                  /* and other goodies */
+                }) => (
+                  <form onSubmit={handleSubmit}>
+                    <div className="row">
+                      <div className="col-lg-7">
+                        <div className="card p-5">
+                          <div className="col-lg-12">
+                            <h4 className="mb-4">Product Information</h4>
                             <div className="form-group pb-3">
                               <label className="form-label">
-                                Category <span className="text-danger">*</span>
-                              </label>
-                              <select
-                                className="form-select"
-                                aria-label="Default select example"
-                                onChange={(e) => {
-                                  setFormData((prev: any) => ({
-                                    ...prev,
-                                    category: e.target.value,
-                                  }));
-                                }}
-                                // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
-                                name="category"
-                                // selected={selectedCategory}
-                              >
-                                <option value=""></option>
-                                {categoryList?.map((item, index) => (
-                                  <option
-                                    value={item.id}
-                                    key={index}
-                                    selected={item.name === selectedCategory}
-                                  >
-                                    {item.name ? item.name : ''}
-                                  </option>
-                                ))}
-                              </select>
-                              {errors.category && touched.category && (
-                                <p className="text-danger">{errors.category}</p>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="col-lg-6">
-                            <div className="form-group pb-3">
-                              <label className="form-label">
-                                Subcategory{' '}
+                                Product Name{' '}
                                 <span className="text-danger">*</span>
                               </label>
-
-                              <select
-                                className="form-select"
-                                aria-label="Default select example"
-                                name="subCategory"
-                                onChange={(e) => {
-                                  setFormData((prev: any) => ({
-                                    ...prev,
-                                    subCategory: e.target.value,
-                                  }));
-                                }}
-                                // defaultValue={formData?.subCategory && formData?.subCategory}
-                              >
-                                {selectedSubCategory !== '' ? (
-                                  ''
-                                ) : (
-                                  <option value=""></option>
-                                )}
-                               
-                                {subCategoryList?.map((item, index) => (
-                                  <option
-                                    value={item.id}
-                                    key={index}
-                                    // selected={item.name === selectedSubCategory}
-                                  >
-                                    {item.name ? item.name : ''}
-                                  </option>
-                                ))}
-                              </select>
-
-                              {errors.subCategory && touched.subCategory && (
-                                <p className="text-danger">
-                                  {errors.subCategory}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-lg-6">
-                            <div className="form-group pb-3">
-                              <label className="form-label">
-                                Farm Name<span className="text-danger">*</span>
-                              </label>
-                              <select
-                                className="form-select"
-                                aria-label="Default select example"
-                                onChange={(e) => {
-                                  handleSelectFarm(e);
-                                }}
-                                id="farmName"
-                                // defaultValue={getProductDetails?.getProductDetailsById?.data?.farmName}
-                                name="farmName"
-                              >
-                                <option value="">Select your farm</option>
-                                {farmDetail?.map((item, index) => (
-                                  <option
-                                    value={item.id}
-                                    key={index}
-                                    selected={
-                                      item.farmName === selectedFarmName
-                                    }
-                                  >
-                                    {item.farmName ? item.farmName : ''}
-                                  </option>
-                                ))}
-                                <option value="Add Farm">Add New Farm</option>
-                              </select>
-                              {errors.farmName && touched.farmName && (
-                                <p className="text-danger">{errors.farmName}</p>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="col-lg-6">
-                            <div className="form-group pb-3">
-                              <label className="form-label">
-                                Product Description{' '}
-                                <span className="text-danger">*</span>
-                              </label>
-                              <textarea
+                              <input
                                 className="form-control "
-                                name="description"
-                                value={formData?.description}
+                                type="text"
+                                name="productName"
+                                value={formData?.productName}
                                 onChange={(e) => {
                                   setFormData((prev: any) => ({
                                     ...prev,
-                                    description: e.target.value,
+                                    productName: e.target.value,
                                   }));
                                 }}
-                              ></textarea>
-                              {errors.description && touched.description && (
+                              />
+                              {errors.productName && touched.productName && (
                                 <p className="text-danger">
-                                  {errors.description}
+                                  {errors.productName}
                                 </p>
                               )}
                             </div>
                           </div>
-                        </div>
-
-                        <div className="col-lg-12">
-                          <div className="form-group pb-3">
-                            <label className="form-label">
-                              Product Cover Image{' '}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              className="form-control file_choose"
-                              type="file"
-                              name="productImage"
-                              accept="image/*"
-                              onChange={handleChangeImage}
-                            />
-                            {errors.productImage && touched.productImage && (
-                              <p className="text-danger">
-                                {errors.productImage}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
-                          {formData?.productImage && (
-                            <div className="position-relative ">
-                              <a href={formData?.productImage} target="_blank">
-                                <img
-                                  alt="product_image"
-                                  src={formData?.productImage}
-                                  height={100}
-                                  width={160}
-                                  style={{
-                                    cursor: 'pointer',
-                                    objectFit: 'cover',
-                                    borderRadius: 7,
-                                  }}
-                                />
-                              </a>
-                              {formData.productImage && (
-                                <i
-                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                  // key={item?.id}
-                                  onClick={() => {
-                                    setFormData((prevFormData: any) => ({
-                                      ...prevFormData,
-                                      productImage: null,
+                          <div className="row">
+                            <div className="col-lg-6">
+                              <div className="form-group pb-3">
+                                <label className="form-label">
+                                  Category{' '}
+                                  <span className="text-danger">*</span>
+                                </label>
+                                <select
+                                  className="form-select"
+                                  aria-label="Default select example"
+                                  onChange={(e) => {
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      category: e.target.value,
                                     }));
                                   }}
-                                ></i>
+                                  // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
+                                  // selected={selectedCategory}
+                                  defaultValue={selectedCategory}
+                                >
+                                  <option value=""></option>
+                                  {categoryList?.map((item, index) => (
+                                    <option
+                                      value={item.id}
+                                      key={index}
+                                      selected={item.id === selectedCategory}
+                                    >
+                                      {item.name ? item.name : ''}
+                                    </option>
+                                  ))}
+                                </select>
+                                {errors.category && touched.category && (
+                                  <p className="text-danger">
+                                    {errors.category}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="col-lg-6">
+                              <div className="form-group pb-3">
+                                <label className="form-label">
+                                  Subcategory{' '}
+                                  <span className="text-danger">*</span>
+                                </label>
+
+                                <select
+                                  className="form-select"
+                                  aria-label="Default select example"
+                                  name="subCategory"
+                                  onChange={(e) => {
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      subCategory: e.target.value,
+                                    }));
+                                  }}
+                                  defaultValue={selectedSubCategory}
+                                  // defaultValue={formData?.subCategory && formData?.subCategory}
+                                >
+                                  {selectedSubCategory !== '' ? (
+                                    ''
+                                  ) : (
+                                    <option value=""></option>
+                                  )}
+
+                                  {subCategoryList?.map((item, index) => (
+                                    <option
+                                      value={item.id}
+                                      key={index}
+                                      selected={
+                                        item.name === selectedSubCategory
+                                      }
+                                    >
+                                      {item.name ? item.name : ''}
+                                    </option>
+                                  ))}
+                                </select>
+
+                                {errors.subCategory && touched.subCategory && (
+                                  <p className="text-danger">
+                                    {errors.subCategory}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-lg-6">
+                              <div className="form-group pb-3">
+                                <label className="form-label">
+                                  Farm Name
+                                  <span className="text-danger">*</span>
+                                </label>
+                                <select
+                                  className="form-select"
+                                  aria-label="Default select example"
+                                  onChange={(e) => {
+                                    handleSelectFarm(e);
+                                  }}
+                                  id="farmName"
+                                  // defaultValue={getProductDetails?.getProductDetailsById?.data?.farmName}
+                                  name="farmName"
+                                  defaultValue={selectedFarmName}
+                                >
+                                  <option value="">Select your farm</option>
+                                  {farmDetail?.map((item, index) => (
+                                    <option
+                                      value={item.id}
+                                      key={index}
+                                      selected={item.id === selectedFarmName}
+                                    >
+                                      {item.farmName ? item.farmName : ''}
+                                    </option>
+                                  ))}
+                                  <option value="Add Farm">Add New Farm</option>
+                                </select>
+                                {errors.farmName && touched.farmName && (
+                                  <p className="text-danger">
+                                    {errors.farmName}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="col-lg-6">
+                              <div className="form-group pb-3">
+                                <label className="form-label">
+                                  Product Description{' '}
+                                  <span className="text-danger">*</span>
+                                </label>
+                                <textarea
+                                  className="form-control "
+                                  name="description"
+                                  value={formData?.description}
+                                  onChange={(e) => {
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      description: e.target.value,
+                                    }));
+                                  }}
+                                ></textarea>
+                                {errors.description && touched.description && (
+                                  <p className="text-danger">
+                                    {errors.description}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="col-lg-12">
+                            <div className="form-group pb-3">
+                              <label className="form-label">
+                                Product Cover Image{' '}
+                                <span className="text-danger">*</span>
+                              </label>
+                              <input
+                                className="form-control file_choose"
+                                type="file"
+                                name="productImage"
+                                accept="image/*"
+                                onChange={handleChangeImage}
+                              />
+                              {errors.productImage && touched.productImage && (
+                                <p className="text-danger">
+                                  {errors.productImage}
+                                </p>
                               )}
                             </div>
-                          )}
-                        </div>
-                        <div className="col-lg-12">
-                          <div className="form-group pb-3">
-                            <label className="form-label">
-                              Other Images and Videos
-                            </label>
-                            <input
-                              className="form-control file_choose"
-                              type="file"
-                              accept="image/*,video/*"
-                              name="imageVideos"
-                              onChange={handleChangeImage}
-                            />
                           </div>
-                        </div>
 
-                        <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
-                          {formData?.imageVideos?.map((item: any, index: any) =>
-                            item?.type === 'image' ? (
-                              <div key={index} className="position-relative ">
-                                <a href={item?.url} target="_blank">
+                          <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
+                            {formData?.productImage && (
+                              <div className="position-relative ">
+                                <a
+                                  href={formData?.productImage}
+                                  target="_blank"
+                                >
                                   <img
                                     alt="product_image"
-                                    src={item?.url}
+                                    src={formData?.productImage}
                                     height={100}
                                     width={160}
                                     style={{
@@ -887,141 +921,138 @@ const CreateProductLayout = () => {
                                     }}
                                   />
                                 </a>
-                                <i
-                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                  onClick={() => removeImageVideo(item)}
-                                ></i>
+                                {formData.productImage && (
+                                  <i
+                                    className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                    // key={item?.id}
+                                    onClick={() => {
+                                      setFormData((prevFormData: any) => ({
+                                        ...prevFormData,
+                                        productImage: null,
+                                      }));
+                                    }}
+                                  ></i>
+                                )}
                               </div>
-                            ) : (
-                              <div key={index} className="position-relative">
-                                <a href={item?.url} target="_blank" key={index}>
-                                  <video
-                                    autoPlay
-                                    muted
-                                    loop
-                                    className="d-block "
-                                    style={{ width: '160px', height: '100px' }}
-                                  >
-                                    <source src={item?.url} type="video/mp4" />
-                                  </video>
-                                </a>
-                                <i
-                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                  onClick={() => removeImageVideo(item)}
-                                ></i>
-                              </div>
-                            )
-                          )}
-                        </div>
+                            )}
+                          </div>
+                          <div className="col-lg-12">
+                            <div className="form-group pb-3">
+                              <label className="form-label">
+                                Other Images and Videos
+                              </label>
+                              <input
+                                className="form-control file_choose"
+                                type="file"
+                                accept="image/*,video/*"
+                                name="imageVideos"
+                                onChange={handleChangeImage}
+                              />
+                            </div>
+                          </div>
 
-                        <div className="row mt-3">
-                          <h4>Trade Information</h4>
-                          <div className="col-lg-6">
-                            <div className="form-group pb-3">
-                              <label className="form-label">
-                                Unit<span className="text-danger">*</span>
-                              </label>
-                              <div className="custom-select-dropdown">
-                                <select
-                                  className="form-control"
-                                  name="unit"
-                                  onChange={(e) => {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      unit: e.target.value,
-                                    }));
-                                  }}
-                                >
-                                  <option value="">Select Unit</option>
-                                  {unitData?.map((item, index) => (
-                                    <option
-                                      value={item.name}
+                          <div className="col-lg-12 pb-3 d-flex flex-wrap gap-2">
+                            {formData?.imageVideos?.map(
+                              (item: any, index: any) =>
+                                item?.type === 'image' ? (
+                                  <div
+                                    key={index}
+                                    className="position-relative "
+                                  >
+                                    <a href={item?.url} target="_blank">
+                                      <img
+                                        alt="product_image"
+                                        src={item?.url}
+                                        height={100}
+                                        width={160}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'cover',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    </a>
+                                    <i
+                                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                      onClick={() => removeImageVideo(item)}
+                                    ></i>
+                                  </div>
+                                ) : (
+                                  <div
+                                    key={index}
+                                    className="position-relative"
+                                  >
+                                    <a
+                                      href={item?.url}
+                                      target="_blank"
                                       key={index}
-                                      selected={item.name === selectedUnitType}
                                     >
-                                      {item.name ? item.name : ''}
-                                    </option>
-                                  ))}
-                                </select>
-                                <img
-                                  src={dropdown.src}
-                                  className="dropdown-icon"
-                                  alt="dropdown"
-                                />
-                              </div>
-                              {errors.unit && touched.unit && (
-                                <p className="text-danger">{errors.unit}</p>
-                              )}
-                            </div>
+                                      <video
+                                        autoPlay
+                                        muted
+                                        loop
+                                        className="d-block "
+                                        style={{
+                                          width: '160px',
+                                          height: '100px',
+                                        }}
+                                      >
+                                        <source
+                                          src={item?.url}
+                                          type="video/mp4"
+                                        />
+                                      </video>
+                                    </a>
+                                    <i
+                                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                      onClick={() => removeImageVideo(item)}
+                                    ></i>
+                                  </div>
+                                )
+                            )}
                           </div>
-                          <div className="col-lg-6">
-                            <div className="form-group pb-3">
-                              <label className="form-label">
-                                Available Quantity{' '}
-                                <span className="text-danger">*</span>
-                              </label>
-                              <input
-                                placeholder="e.g. 0 to 100"
-                                className="form-control"
-                                type="number"
-                                name="availableQuantity"
-                                value={formData?.availableQuantity}
-                                onChange={(e) => {
-                                  setFormData((prev: any) => ({
-                                    ...prev,
-                                    availableQuantity: e.target.value,
-                                  }));
-                                }}
-                              />
-                              {errors.availableQuantity &&
-                                touched.availableQuantity && (
-                                  <p className="text-danger">
-                                    {errors.availableQuantity}
-                                  </p>
-                                )}
-                            </div>
-                          </div>
-                          <div className="col-lg-6 quantity_container">
-                            <div className="form-group pb-3">
-                              <label className="form-label">
-                                Minimum Quantity (In above selected Unit)
-                              </label>
-                              <input
-                                className="form-control"
-                                type="number"
-                                name="availableQuantity"
-                                value={formData?.minimumQuantity}
-                                onChange={(e) => {
-                                  setFormData((prev: any) => ({
-                                    ...prev,
-                                    minimumQuantity: e.target.value,
-                                  }));
-                                }}
-                              />
-                            </div>
-                          </div>
-                          <>
+
+                          <div className="row mt-3">
+                            <h4>Trade Information</h4>
                             <div className="col-lg-6">
                               <div className="form-group pb-3">
                                 <label className="form-label">
-                                  Actual Price{' '}
-                                  <span className="text-danger">*</span>
+                                  Unit<span className="text-danger">*</span>
                                 </label>
-                                <input
-                                  className="form-control"
-                                  type="number"
-                                  name="actualPrice"
-                                  value={formData?.actualPrice}
-                                  onChange={(e) => {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      actualPrice: e.target.value,
-                                    }));
-                                  }}
-                                />
-                                {errors.actualPrice && touched.actualPrice && (
+                                <div className="custom-select-dropdown">
+                                  <select
+                                    className="form-control"
+                                    name="unitType"
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        unitType: e.target.value,
+                                      }));
+                                    }}
+                                    defaultValue={selectedUnitType}
+                                  >
+                                    <option value="">Select Unit</option>
+                                    {unitData?.map((item, index) => (
+                                      <option
+                                        value={item.value}
+                                        key={index}
+                                        selected={
+                                          item.value === selectedUnitType
+                                        }
+                                      >
+                                        {item.name ? item.name : ''}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <img
+                                    src={dropdown.src}
+                                    className="dropdown-icon"
+                                    alt="dropdown"
+                                  />
+                                </div>
+                                {errors.unitType && touched.unitType && (
                                   <p className="text-danger">
-                                    {errors.actualPrice}
+                                    {errors.unitType}
                                   </p>
                                 )}
                               </div>
@@ -1029,310 +1060,465 @@ const CreateProductLayout = () => {
                             <div className="col-lg-6">
                               <div className="form-group pb-3">
                                 <label className="form-label">
-                                  Discounted Price{' '}
+                                  Available Quantity{' '}
                                   <span className="text-danger">*</span>
                                 </label>
                                 <input
+                                  placeholder="e.g. 0 to 100"
                                   className="form-control"
                                   type="number"
-                                  name="discountedPrice"
-                                  value={formData?.discountedPrice}
+                                  name="availableQuantity"
+                                  value={formData?.availableQuantity}
                                   onChange={(e) => {
                                     setFormData((prev: any) => ({
                                       ...prev,
-                                      discountedPrice: e.target.value,
+                                      availableQuantity: e.target.value,
                                     }));
                                   }}
                                 />
-                                {errors.discountedPrice &&
-                                  touched.discountedPrice && (
+                                {errors.availableQuantity &&
+                                  touched.availableQuantity && (
                                     <p className="text-danger">
-                                      {errors.discountedPrice}
+                                      {errors.availableQuantity}
                                     </p>
                                   )}
                               </div>
                             </div>
-                          </>
-                        </div>
-
-                        <div className="col-lg-12 mt-4">
-                          <div className="form-group pb-3">
-                            <label className="form-label">
-                              Product Certificates
-                            </label>
-                            <input
-                              className="form-control file_choose"
-                              type="file"
-                              accept="image/*,.pdf"
-                              name="certificates"
-                              onChange={handleChangeImage}
-                            />
-                          </div>
-                        </div>
-                        <div className="col-lg-12 pb-3 d-flex gap-1">
-                          {formData?.certificates?.map((item: any, i: any) => (
-                            <div key={i}>
-                              {item?.type === 'image' ? (
-                                <div className="position-relative ">
-                                  <a href={item?.url} target="_blank">
-                                    <img
-                                      alt="docx"
-                                      src={item?.url}
-                                      height={50}
-                                      width={80}
-                                      style={{
-                                        cursor: 'pointer',
-                                        objectFit: 'cover',
-                                        borderRadius: 7,
-                                      }}
-                                    />
-                                  </a>
-                                  <i
-                                    className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                    onClick={() => removeCertificate(item)}
-                                  ></i>
-                                </div>
-                              ) : (
-                                <div className="position-relative ">
-                                  <a href={item?.url} target="_blank">
-                                    <img
-                                      alt="docx"
-                                      src={
-                                        'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                      }
-                                      height={50}
-                                      width={50}
-                                      style={{
-                                        cursor: 'pointer',
-                                        objectFit: 'contain',
-                                        borderRadius: 7,
-                                      }}
-                                    />
-                                  </a>
-                                  <i
-                                    className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                    onClick={() => removeCertificate(item)}
-                                  ></i>
-                                </div>
-                              )}
+                            <div className="col-lg-6 quantity_container">
+                              <div className="form-group pb-3">
+                                <label className="form-label">
+                                  Minimum Quantity{' '}
+                                  <span className="text-msg">
+                                    (In above selected Unit)
+                                  </span>
+                                  <span className="text-danger">*</span>
+                                </label>
+                                <input
+                                  className="form-control"
+                                  type="number"
+                                  name="availableQuantity"
+                                  value={formData?.minimumQuantity}
+                                  onChange={(e) => {
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      minimumQuantity: e.target.value,
+                                    }));
+                                  }}
+                                />
+                                {errors.minimumQuantity &&
+                                  touched.minimumQuantity && (
+                                    <p className="text-danger">
+                                      {errors.minimumQuantity}
+                                    </p>
+                                  )}
+                                {error.quantity && (
+                                  <p className="text-danger">
+                                    {error.quantity}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                          ))}
-                        </div>
+                            <>
+                              <div className="col-lg-6">
+                                <div className="form-group pb-3">
+                                  <label className="form-label">
+                                    Actual Price{' '}
+                                    <span className="text-danger">*</span>
+                                  </label>
+                                  <input
+                                    className="form-control"
+                                    type="number"
+                                    name="actualPrice"
+                                    value={formData?.actualPrice}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        actualPrice: e.target.value,
+                                      }));
+                                    }}
+                                  />
+                                  {errors.actualPrice &&
+                                    touched.actualPrice && (
+                                      <p className="text-danger">
+                                        {errors.actualPrice}
+                                      </p>
+                                    )}
+                                </div>
+                              </div>
+                              <div className="col-lg-6">
+                                <div className="form-group pb-3">
+                                  <label className="form-label">
+                                    Discounted Price{' '}
+                                  </label>
+                                  <input
+                                    className="form-control"
+                                    type="number"
+                                    name="discountedPrice"
+                                    value={formData?.discountedPrice}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        discountedPrice: e.target.value,
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                                {error.discountedPrice && (
+                                  <p className="text-danger">
+                                    {error.discountedPrice}
+                                  </p>
+                                )}
+                              </div>
+                            </>
+                          </div>
 
-                        <div className="row mt-3">
-                          <h4>Logistics Information</h4>
-                          <div className="col-lg-12">
+                          <div className="col-lg-12 mt-4">
                             <div className="form-group pb-3">
                               <label className="form-label">
-                                Expected Pick up duration (Hours)
+                                Product Certificates
                               </label>
-                              <div className="col-lg-3">
-                                <div className="form-group pb-3">
-                                  <div className="d-flex justify-content-center align-items-center">
-                                    <input
-                                      placeholder="4"
-                                      className="form-control"
-                                      type="number"
-                                      name="minDuration"
-                                      value={formData?.minDuration}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          minDuration: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    <p className="m-4"> To</p>
-                                    <input
-                                      placeholder="8"
-                                      className="form-control"
-                                      type="number"
-                                      name="maxDuration"
-                                      value={formData?.maxDuration}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          maxDuration: e.target.value,
-                                        }));
-                                      }}
-                                    />
+                              <input
+                                className="form-control file_choose"
+                                type="file"
+                                accept="image/*,.pdf"
+                                name="certificates"
+                                onChange={handleChangeImage}
+                              />
+                            </div>
+                          </div>
+                          <div className="col-lg-12 pb-3 d-flex gap-1">
+                            {formData?.certificates?.map(
+                              (item: any, i: any) => (
+                                <div key={i}>
+                                  {item?.type === 'image' ? (
+                                    <div className="position-relative ">
+                                      <a href={item?.url} target="_blank">
+                                        <img
+                                          alt="docx"
+                                          src={item?.url}
+                                          height={50}
+                                          width={80}
+                                          style={{
+                                            cursor: 'pointer',
+                                            objectFit: 'cover',
+                                            borderRadius: 7,
+                                          }}
+                                        />
+                                      </a>
+                                      <i
+                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                        onClick={() => removeCertificate(item)}
+                                      ></i>
+                                    </div>
+                                  ) : (
+                                    <div className="position-relative ">
+                                      <a href={item?.url} target="_blank">
+                                        <img
+                                          alt="docx"
+                                          src={
+                                            'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                          }
+                                          height={50}
+                                          width={50}
+                                          style={{
+                                            cursor: 'pointer',
+                                            objectFit: 'contain',
+                                            borderRadius: 7,
+                                          }}
+                                        />
+                                      </a>
+                                      <i
+                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                        onClick={() => removeCertificate(item)}
+                                      ></i>
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            )}
+                          </div>
+
+                          <div className="row mt-3">
+                            <h4>Logistics Information</h4>
+                            <div className="col-lg-12">
+                              <div className="form-group pb-3">
+                                <label className="form-label">
+                                  Expected Pick up duration (Hours){''}
+                                  <span className="text-danger">*</span>
+                                </label>
+                                <div className="col-lg-4">
+                                  <div className="form-group pb-3">
+                                    <div className="d-flex justify-content-center align-items-center">
+                                      <input
+                                        placeholder="4"
+                                        className="form-control"
+                                        // maxLength={2}
+                                        maxLength={2}
+                                        type="number"
+                                        name="minDuration"
+                                        value={formData?.minDuration}
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            minDuration: e.target.value,
+                                          }));
+                                        }}
+                                        required
+                                      />
+                                      <p className="m-4"> To</p>
+                                      <input
+                                        placeholder="8"
+                                        className="form-control"
+                                        type="number"
+                                        name="maxDuration"
+                                        maxLength={2}
+                                        value={formData?.maxDuration}
+                                        onChange={(e) => {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            maxDuration: e.target.value,
+                                          }));
+                                        }}
+                                        required
+                                      />
+                                    </div>
                                   </div>
                                 </div>
+                                {(errors.minDuration && touched.minDuration) ||  (errors.maxDuration && touched.maxDuration) ? (
+                                  <p className="text-danger">
+                                    {errors.minDuration  || errors.maxDuration}
+                                  </p>
+                                ) : null}
+                                {/* {errors.maxDuration && touched.maxDuration && (
+                                  <p className="text-danger">
+                                    {errors.maxDuration}
+                                  </p>
+                                )} */}
                               </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="col-lg-5">
+                        <div className="card p-5">
+                          <div className="col-lg-12">
+                            <div className="row">
+                              {attributes?.map((item: any, index: any) => (
+                                <div className="col-lg-6 mt-4" key={index}>
+                                  <div className="form-group  pb-3">
+                                    <label className="form-label">
+                                      {item?.name}{' '}
+                                      {item?.name === 'Shelf Life'
+                                        ? '(days)'
+                                        : ' '}{' '}
+                                      {item?.type === 'date' && (
+                                        <span className="text-danger">*</span>
+                                      )}{' '}
+                                    </label>
+                                    {item?.type === 'date' ? (
+                                      <>
+                                        {item?.name === 'Manufactured Date' ? (
+                                          <>
+                                            <input
+                                              className="form-control cursor-pointer"
+                                              // required
+                                              type="date"
+                                              value={item.value}
+                                              max={getCurrentDate()}
+                                              onChange={(e) => {
+                                                let temp = [...attributes];
+                                                temp[index].value =
+                                                  e.target.value;
+                                                setAttributes(temp);
+                                              }}
+                                            />
+                                            {error.manufacturerDate && (
+                                              <p className="text-danger">
+                                                {error.manufacturerDate}
+                                              </p>
+                                            )}
+                                          </>
+                                        ) : item?.name === 'Expiry Date' ? (
+                                          <>
+                                            <input
+                                              className="form-control cursor-pointer"
+                                              type="date"
+                                              min={getCurrentDate()}
+                                              value={item.value}
+                                              onChange={(e) => {
+                                                let temp = [...attributes];
+                                                temp[index].value =
+                                                  e.target.value;
+                                                setAttributes(temp);
+                                              }}
+                                              name="expiryDate"
+                                            />
+                                            {error.expiryDate && (
+                                              <p className="text-danger">
+                                                {error.expiryDate}
+                                              </p>
+                                            )}
+                                          </>
+                                        ) : (
+                                          ''
+                                        )}
+                                      </>
+                                    ) : item?.type === 'storage_type' ? (
+                                      <select
+                                        className="form-select"
+                                        aria-label="Default select example"
+                                        onChange={(selectedOption) => {
+                                          let temp = [...attributes];
+                                          if (
+                                            selectedOption &&
+                                            typeof selectedOption.target
+                                              .value === 'string'
+                                          ) {
+                                            temp[index].value =
+                                              selectedOption.target.value;
+                                            setAttributes(temp);
+                                          }
+                                        }}
+                                        id="storageType"
+                                        name="storageType"
+                                        defaultValue={selectedStorageType}
+                                      >
+                                        <option value="">
+                                          Select Storage Type
+                                        </option>
+                                        {storageList?.map((item, index) => (
+                                          <option
+                                            value={item.name}
+                                            key={index}
+                                            selected={
+                                              item.name === selectedStorageType
+                                            }
+                                          >
+                                            {item.type ? item.type : ''}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    ) : item?.type === 'shelf_life' ? (
+                                      <input
+                                        placeholder={item.placeholder}
+                                        className="form-control"
+                                        type="number"
+                                        value={item?.value}
+                                        onChange={(e) => {
+                                          let temp = [...attributes];
+                                          temp[index].value = e.target.value;
+                                          setAttributes(temp);
+                                        }}
+                                      />
+                                    ) : item?.label === 'customAttributes' ? (
+                                      <>
+                                        <input
+                                          placeholder={item.placeholder}
+                                          className="form-control"
+                                          type="text"
+                                          value={item?.value}
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                        />
+                                        {error.attribute && (
+                                          <p className="text-danger">
+                                            {error.attribute}
+                                          </p>
+                                        )}
+                                      </>
+                                    ) : item?.label === 'value' ? (
+                                      <>
+                                        <input
+                                          placeholder={item.placeholder}
+                                          className="form-control"
+                                          type="text"
+                                          value={item?.value}
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                        />
+                                        {error.value && (
+                                          <p className="text-danger">
+                                            {error.value}
+                                          </p>
+                                        )}
+                                      </>
+                                    ) : (
+                                      <input
+                                        placeholder={item.placeholder}
+                                        className="form-control"
+                                        type="text"
+                                        value={item?.value}
+                                        onChange={(e) => {
+                                          let temp = [...attributes];
+                                          temp[index].value = e.target.value;
+                                          setAttributes(temp);
+                                        }}
+                                      />
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="col-lg-12">
+                            <div className="form-group mt-2">
+                              <label className="form-label">
+                                Product Keywords{' '}
+                                <span className="text-danger">*</span>
+                              </label>
+                              <input
+                                type="text"
+                                onChange={(e) => setKeywords(e.target.value)}
+                                className="form-control"
+                                value={keywords}
+                              />
+                              {error.productKeywords && (
+                                <p className="text-danger">
+                                  {error.productKeywords}
+                                </p>
+                              )}
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="col-lg-5">
-                      <div className="card p-5">
-                        <div className="col-lg-12">
-                          <h4>Key Specification</h4>
-                          <p style={{ fontSize: '15px' }}>
-                            Product attributes are quantifiable or descriptive
-                            aspects of a product (such as, color). For example,
-                            if you were to create an attribute for color, with
-                            the values of blue, green, yellow, and so on, you
-                            may want to apply this attribute to shirts, which
-                            you sell in various colors (you can adjust a price
-                            or weight for any of existing attribute values). You
-                            can add attribute for your product using existing
-                            list of attributes, or if you need to create a new
-                            one.
-                          </p>
-                          <div className="row">
-                            {attributes?.map((item: any, index: any) => (
-                              <div className="col-lg-6 mt-4" key={index}>
-                                <div className="form-group  pb-3">
-                                  <label className="form-label">
-                                    {item?.name}{' '}
-                                    {item?.name === 'Shelf Life'
-                                      ? '(days)'
-                                      : ' '}{' '}
-                                    {item?.type === 'date' && (
-                                      <span className="text-danger">*</span>
-                                    )}{' '}
-                                  </label>
-                                  {item?.type === 'date' ? (
-                                    <>
-                                      {item?.name === 'Manufactured Date' ? (
-                                        <>
-                                          <input
-                                            className="form-control cursor-pointer"
-                                            // required
-                                            type="date"
-                                            value={item.value}
-                                            max={getCurrentDate()}
-                                            onChange={(e) => {
-                                              let temp = [...attributes];
-                                              temp[index].value =
-                                                e.target.value;
-                                              setAttributes(temp);
-                                            }}
-                                          />
-                                          {error.manufacturerDate && (
-                                            <p className="text-danger">
-                                              {error.manufacturerDate}
-                                            </p>
-                                          )}
-                                        </>
-                                      ) : item?.name === 'Expiry Date' ? (
-                                        <>
-                                          <input
-                                            className="form-control cursor-pointer"
-                                            type="date"
-                                            min={getCurrentDate()}
-                                            value={item.value}
-                                            onChange={(e) => {
-                                              let temp = [...attributes];
-                                              temp[index].value =
-                                                e.target.value;
-                                              setAttributes(temp);
-                                            }}
-                                            name="expiryDate"
-                                          />
-                                          {error.expiryDate && (
-                                            <p className="text-danger">
-                                              {error.expiryDate}
-                                            </p>
-                                          )}
-                                        </>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </>
-                                  ) : // Static data
-                                  item?.type === 'storage_type' ? (
-                                    <select
-                                      className="form-select"
-                                      aria-label="Default select example"
-                                      onChange={(selectedOption) => {
-                                        let temp = [...attributes];
-                                        if (
-                                          selectedOption &&
-                                          typeof selectedOption.target.value ===
-                                            'string'
-                                        ) {
-                                          temp[index].value =
-                                            selectedOption.target.value;
-                                          setAttributes(temp);
-                                        }
-                                      }}
-                                    >
-                                      <option value="">
-                                        Select Storage Type
-                                      </option>
-                                      <option value="cold-storage">
-                                        Cold Storage
-                                      </option>
-                                    </select>
-                                  ) : (
-                                    <input
-                                      placeholder={item.placeholder}
-                                      className="form-control"
-                                      type="text"
-                                      value={item?.value}
-                                      onChange={(e) => {
-                                        let temp = [...attributes];
-                                        temp[index].value = e.target.value;
-                                        setAttributes(temp);
-                                      }}
-                                    />
-                                  )}
-                                  {/* {index > 10 && (
-                              <div className='text-end text-danger cursor-pointer' onClick={() => {
-                                let temp = [...attributes]
-                                temp = temp.filter((x: any, idx: number) => idx !== index)
-                                setAttributes(temp)
-                              }}><i className="bi bi-trash"></i></div>
-                            )} */}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="col-lg-12">
-                          <div className="form-group mt-2">
-                            <label className="form-label">
-                              Product Keywords{' '}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              onChange={(e) => setKeywords(e.target.value)}
-                              className="form-control"
-                              value={keywords}
-                            />
-                            {error.productKeywords && (
-                              <p className="text-danger">
-                                {error.productKeywords}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                    <div className="d-flex justify-content-center mt-5">
+                      <button
+                        className="btn btn-dark"
+                        disabled={submit}
+                        type="submit"
+                      >
+                        {!submit ? (
+                          `${id ? 'Update' : 'Create'} Product`
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only px-3">Loading...</span>
+                          </>
+                        )}
+                      </button>
                     </div>
-                  </div>
-
-                  <div className="d-flex justify-content-center mt-5">
-                    <button
-                      className="btn btn-dark"
-                      disabled={submit}
-                      type="submit"
-                    >
-                      {id ? 'Update' : 'Create'} Product
-                    </button>
-                  </div>
-                </form>
-              )}
-            </Formik>
+                  </form>
+                )}
+              </Formik>
+            </div>
           </div>
         </div>
-      </div>
+      </Spinner>
       {showFarmModal && (
         <AddFarm
-          // onClose={handleClose}
           onClose={handleCloseModal}
           handleGetFarmData={farmDataList}
           setShowFarmModal={setShowFarmModal}

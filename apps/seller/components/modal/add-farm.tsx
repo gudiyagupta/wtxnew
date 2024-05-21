@@ -23,9 +23,16 @@ const center = {
 };
 
 const AddFarm = (props: any) => {
-  const [addFarm] = useMutation(ADD_NEW_FARM);
+  const [addFarm, { error }] = useMutation(ADD_NEW_FARM);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [coordinates, setCoordinates] = useState(center);
+  const [loading, setLoading] = useState(false);
+  const [newErrors, setNewErrors] = useState({
+    country: '',
+    state: '',
+    city:'',
+  });
+  
 
   const handleMapClick = (event: any) => {
     // event.stopPropagation()
@@ -59,33 +66,70 @@ const AddFarm = (props: any) => {
   }
 
   const handleAddNewFarm = async (values: any) => {
-    const FarmInput = {
-      ...values,
-      farmNumber: values.farmNumber.toString(),
-      location: {
-        ...values.location,
-        zipCode: values.location.zipCode.toString(),
-        longitude: coordinates.lat,
-        latitude: coordinates.lng,
-      },
-    };
-    if (
-      FarmInput.location.latitude === 80.6337262 &&
-      FarmInput.location.longitude === 7.2905715
-    ) {
-      toast.error('Please choose a location on the map!');
+    let countryError = '';
+    let stateError = ''
+    let cityError = ''
+   
+    if (!values.location.country || /[0-9]/.test(values.location.country)) {
+      countryError = 'Country name cant contain numbers';
+    }
+    if (!values.location.state || /[0-9]/.test(values.location.state)) {
+      stateError = 'State name cant contain numbers';
+    }
+    if (!values.location.city || /[0-9]/.test(values.location.city)) {
+      cityError = 'City name cant contain numbers';
+    }
+    if (countryError || stateError || cityError) {
+      setNewErrors({
+        ...newErrors,
+        country: countryError,
+        state :stateError,
+        city: cityError
+      });
       return;
     }
+    const toastId = toast.loading('Loading...');
+    try {
+    setLoading(true);
 
-    const { data } = await addFarm({
-      variables: {
-        input: FarmInput,
-        sellerId: currentSeller?.userId,
-      },
-    });
-    toast.success('Farm Added Successfully');
-    props.onClose();
-    props.setShowFarmModal(false);
+      const FarmInput = {
+        ...values,
+        farmNumber: values.farmNumber.toString(),
+        location: {
+          ...values.location,
+          zipCode: values.location.zipCode.toString(),
+          longitude: coordinates.lat,
+          latitude: coordinates.lng,
+        },
+      };
+      if (
+        FarmInput.location.latitude === 80.6337262 &&
+        FarmInput.location.longitude === 7.2905715
+      ) {
+        toast.error('Please choose a location on the map!');
+        return;
+      }
+
+      const { data } = await addFarm({
+        variables: {
+          input: FarmInput,
+          sellerId: currentSeller?.userId,
+        },
+      });
+      toast.success('Farm Added Successfully');
+      props.onClose();
+      // props.setShowFarmModal(false);
+      setLoading(false);
+    } catch (err: any) {
+      toast.error(err?.networkError?.result?.errors?.[0]?.message);
+      toast.dismiss(toastId);
+      setLoading(false);
+    } finally {
+      {
+        toast.dismiss(toastId);
+        setLoading(false);
+      }
+    }
   };
 
   return (
@@ -146,7 +190,8 @@ const AddFarm = (props: any) => {
                 <form onSubmit={handleSubmit}>
                   <div className="modal-header p-6 pb-2">
                     <h5 className="mt-9" id="exampleModalLongTitle">
-                      Farm Name
+                      Farm Name{' '}
+                              <span className="text-danger">*</span>
                     </h5>
                     <div className="">
                       <h5 className="" id="exampleModalLongTitle">
@@ -207,7 +252,8 @@ const AddFarm = (props: any) => {
                             htmlFor="name"
                           >
                             <span className="form-label-custom">
-                              USDA (FSA) Farm Number
+                              USDA (FSA) Farm Number{' '}
+                              <span className="text-danger">*</span>
                             </span>
                           </label>
                           <p className="m-0 p-0 modal_desc">
@@ -237,7 +283,8 @@ const AddFarm = (props: any) => {
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
-                              Address Line 1
+                              Address Line 1{' '}
+                              <span className="text-danger">*</span>
                             </span>
                           </label>
                         </div>
@@ -265,7 +312,8 @@ const AddFarm = (props: any) => {
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
-                              Address Line 2
+                              Address Line 2{' '}
+                              <span className="text-danger">*</span>
                             </span>
                           </label>
                         </div>
@@ -292,7 +340,8 @@ const AddFarm = (props: any) => {
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">Country</span>
+                            <span className="form-label-custom">Country{' '}
+                              <span className="text-danger">*</span></span>
                           </label>
                         </div>
                         <div className="col-6">
@@ -313,12 +362,16 @@ const AddFarm = (props: any) => {
                                 {errors?.location?.country}
                               </p>
                             )}
+                            {newErrors.country &&  <p className="text-danger">
+                                {newErrors.country}
+                              </p> }
                         </div>
                       </div>
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">City</span>
+                            <span className="form-label-custom">City{' '}
+                              <span className="text-danger">*</span></span>
                           </label>
                         </div>
                         <div className="col-6">
@@ -339,12 +392,16 @@ const AddFarm = (props: any) => {
                                 {errors?.location?.city}
                               </p>
                             )}
+                            {newErrors.city &&  <p className="text-danger">
+                                {newErrors.city}
+                              </p> }
                         </div>
                       </div>
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">State</span>
+                            <span className="form-label-custom">State{' '}
+                              <span className="text-danger">*</span></span>
                           </label>
                         </div>
                         <div className="col-6">
@@ -365,17 +422,21 @@ const AddFarm = (props: any) => {
                                 {errors?.location?.state}
                               </p>
                             )}
+                            {newErrors.state &&  <p className="text-danger">
+                                {newErrors.state}
+                              </p> }
                         </div>
                       </div>
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">Zip Code</span>
+                            <span className="form-label-custom">Zip Code{' '}
+                              <span className="text-danger">*</span></span>
                           </label>
                         </div>
                         <div className="col-6">
                           <input
-                            type="text"
+                            type="number"
                             id="zipCode"
                             className="form-control"
                             name="location.zipCode"
@@ -394,12 +455,31 @@ const AddFarm = (props: any) => {
                         </div>
                       </div>
                       <div className="d-flex justify-content-center align-items-center">
-                        <button
+                        {/* <button
                           type="submit"
                           className="btn-custom mt-6 w-30 "
                           data-dismiss="modal"
                         >
                           Save
+                        </button> */}
+                        <button
+                          type="submit"
+                          className="btn-custom mt-6 w-30 "
+                          data-dismiss="modal"
+                          disabled={loading}
+                        >
+                          {!loading ? (
+                            'Save Changes'
+                          ) : (
+                            <>
+                              <span
+                                className="spinner-border spinner-border-sm loader-btn"
+                                role="status"
+                                aria-hidden="true"
+                              ></span>
+                              <span className="sr-only"> Loading...</span>
+                            </>
+                          )}
                         </button>
                       </div>
                     </div>

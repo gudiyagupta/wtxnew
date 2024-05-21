@@ -1,7 +1,7 @@
 'use client';
 
 import { TableHeader } from '@wtx/shared/ui';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 // Static imports
@@ -13,6 +13,7 @@ import { GET_USER_DATA } from '../../../graphql/queries/index';
 
 const ProfileControl = () => {
   const router = useRouter();
+  const [userId, setUserId] = useState<string | null>(null);
   const [options, setOptions] = useState([
     {
       name: 'Personal Details',
@@ -32,10 +33,17 @@ const ProfileControl = () => {
     },
   ]);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setUserId(window.localStorage.getItem('userId'));
+    }
+  }, []);
+
   const { data, loading, error } = useQuery(GET_USER_DATA, {
     variables: {
-      getUserId: localStorage.getItem('userId'),
+      getUserId: userId,
     },
+    skip: !userId,
   });
 
   const updateOptions = (index: number) => {

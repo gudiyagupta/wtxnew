@@ -2,11 +2,18 @@
 import React from 'react';
 
 const RFQCard = (props: any) => {
-  const { onView, onReject, data, type, onSendQuote, index, onSubmitInvitedQuote } = props;
-
+  const {
+    onView,
+    onReject,
+    data,
+    type,
+    onSendQuote,
+    index,
+    onSubmitInvitedQuote,
+  } = props;
 
   return (
-    <div className={`${index < 1 ? "card_first_item" : ""} row rfq-container` }>
+    <div className={`${index < 1 ? 'card_first_item' : ''} row rfq-container`}>
       <div
         className={`col-sm-12 col-md-12 ${
           type === 'cancel' ? 'col-lg-8' : 'col-lg-6'
@@ -14,17 +21,21 @@ const RFQCard = (props: any) => {
       >
         <div className="h-100 p-0">
           <img
-            className="p-image"
+            onError={({ currentTarget }) => {
+              currentTarget.onerror = null; // prevents looping
+              currentTarget.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+            }}
             src={
-              data?.image
-                ? data?.image
-                : 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png'
+              data?.image ||
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
+            className="p-image"
             alt="product"
           />
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100">
-          <div className='d-flex'>
+          <div className="d-flex">
             <span
               className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
                 data.title === 'none' ? 'd-none' : ''
@@ -40,65 +51,59 @@ const RFQCard = (props: any) => {
               {' '}
               {data?.title_value ? data?.title_value : '#xxxxxx'}
             </span>
-            <div className='status-btn'>
+            <div className="status-btn">
               {type === 'on-going-rfq' ? (
                 <>
-                  {index < 1 ? (
-                    <>
-                      <>  
-                    
-                        <button className="btn btn-danger ms-2">
-                          {data?.btn_value ? data?.btn_value : ''}
-                        </button>
-                        <button className="btn btn-info ms-1">
-                          New Updates
-                        </button>
-                      </>
-                    </>
-                  ) : index < 2 ? (
-                    <button className="btn btn-danger ms-2">
-                      {data?.btn_value ? data?.btn_value : ''}
+                   {data?.btn_value === 'Invited' ? (
+                    <button className="btn btn-danger mx-4">
+                      {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success ms-2">Open RFQ</button>
+                    <button className="btn btn-success mx-4">
+                      {data?.btn_value} RFQ
+                    </button>
                   )}
                 </>
               ) : type === 'accepted-rfq' ? (
                 <>
-                  {index < 1 ? (
-                    <>
-                      <>
-                        <button className="btn btn-danger ms-2">
-                          {data?.btn_value ? data?.btn_value : ''}
-                        </button>
-                        <button className="btn btn-internal-6 ms-1">
-                          PO Received
-                        </button>
-                      </>
-                    </>
-                  ) : index < 2 ? (
+                  {data?.btn_value === 'Invited' ? (
                     <button className="btn btn-danger mx-4">
-                      {data?.btn_value ? data?.btn_value : ''}
+                      {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">Open RFQ</button>
+                    <button className="btn btn-success mx-4">
+                      {data?.btn_value} RFQ
+                    </button>
                   )}
                 </>
               ) : type === 'rejected-rfq' ? (
                 <>
-                  {index < 2 ? (
+                  {/* {index < 2 ? (
                     <button className="btn btn-danger mx-4">
                       {data?.btn_value ? data?.btn_value : ''}
                     </button>
                   ) : (
                     <button className="btn btn-success mx-4">Open RFQ</button>
+                  )} */}
+                  {data?.btn_value === 'Invited' ? (
+                    <button className="btn btn-danger mx-4">
+                      {data?.btn_value} RFQ
+                    </button>
+                  ) : (
+                    <button className="btn btn-success mx-4">
+                      {data?.btn_value} RFQ
+                    </button>
                   )}
                 </>
-              ) :
-              ' '}
+              ) : (
+                ' '
+              )}
             </div>
           </div>
-          {type === 'invited-rfq' || type === 'on-going-rfq' || type === 'accepted-rfq' || type === 'rejected-rfq' ? (
+          {type === 'invited-rfq' ||
+          type === 'on-going-rfq' ||
+          type === 'accepted-rfq' ||
+          type === 'rejected-rfq' ? (
             <>
               <p className="tit-3">
                 {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
@@ -167,15 +172,11 @@ const RFQCard = (props: any) => {
             <button
               className="btn-internal-2"
               style={{ marginRight: '10px' }}
-              onClick={() => {onSendQuote(1)}}>
-              Send Quote
-            </button>
-            <button
-              className="btn-internal-1"
-              style={{ marginRight: '10px' }}
-              onClick={onReject}
+              onClick={() => {
+                onSendQuote(1);
+              }}
             >
-              Message
+              Send Quote
             </button>
           </div>
         )}
@@ -233,7 +234,7 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
-         {type === 'rejected-rfq' && (
+        {type === 'rejected-rfq' && (
           <div className="h-50 d-flex justify-content-end">
             <button
               className="btn-internal-1"
@@ -279,16 +280,10 @@ const RFQCard = (props: any) => {
               className="btn-internal-2"
               style={{ marginRight: '10px' }}
               onClick={() => {
-                onSendQuote(1)}}
+                onSendQuote(1);
+              }}
             >
               Send Quote
-            </button>
-            <button
-              className="btn-internal-1"
-              style={{ marginRight: '10px' }}
-              onClick={onReject}
-            >
-              Message
             </button>
           </div>
         )}
@@ -310,7 +305,7 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
-          {type === 'on-going-rfq' && (
+        {type === 'on-going-rfq' && (
           <div className="h-50 d-flex justify-content-end">
             <button
               className="btn-internal-1"
@@ -328,7 +323,7 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )}
-         {type === 'accepted-rfq' && (
+        {type === 'accepted-rfq' && (
           <div className="h-50 d-flex justify-content-end">
             <button
               className="btn-internal-1"

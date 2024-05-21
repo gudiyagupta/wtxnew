@@ -18,10 +18,14 @@ import validationSchema from '../../../validations/loginValidation';
 export default function RegisterControl() {
   const router = useRouter();
   const [loginUser] = useMutation(LOGIN_USER);
-  const [accessToken, setAccessToken] = useState("")
+  const [accessToken, setAccessToken] = useState({
+    accessToken: "",
+    idToken: "",
+    refreshToken: ""
+  })
   const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
-      token: accessToken
+      token: accessToken?.accessToken
     },
   });
   const [loading, setLoading] = useState(false)
@@ -48,9 +52,10 @@ export default function RegisterControl() {
       }
         else {
           toast.success("Logged in Successfully");
-          localStorage.setItem("accessToken", accessToken )
-          localStorage.setItem("idToken", accessToken)
-          localStorage.setItem("refreshToken", accessToken)
+          localStorage.setItem("accessToken", accessToken?.accessToken )
+          localStorage.setItem("idToken", accessToken?.idToken)
+          localStorage.setItem("refreshToken", accessToken?.refreshToken)
+          localStorage.setItem("userId", data?.verifySocialLogin?.userId)
           if(data?.verifySocialLogin?.onboardedStatus === "false")
            {
              window.location.href = '/onboarding';
@@ -60,7 +65,11 @@ export default function RegisterControl() {
               window.location.href = '/app/dashboard';
             }
         }
-      setAccessToken("")
+      setAccessToken({
+        accessToken: "",
+        idToken: "",
+        refreshToken: ""
+      })
     }catch(err){
       console.log("err", err);
       
@@ -68,7 +77,7 @@ export default function RegisterControl() {
   }
 
   useEffect(() => {
-    if(data?.verifySocialLogin?.success && accessToken.length){
+    if(data?.verifySocialLogin?.success && accessToken.accessToken.length){
       verifySignInWithSocials()
     }
   }, [data])
@@ -125,6 +134,7 @@ export default function RegisterControl() {
         localStorage.setItem("accessToken", data?.buyerSignin?.accessToken )
         localStorage.setItem("idToken", data?.buyerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
+        localStorage.setItem("userId", data?.buyerSignin?.userId)
         if(data?.buyerSignin?.onboardedStatus)
           {window.location.href = '/app/dashboard';}
         else
@@ -249,7 +259,12 @@ export default function RegisterControl() {
                         try{
                           e.preventDefault();
                           signInWithPopup(auth, provider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
+                            // console.log("dtaa", data);
+                            setAccessToken({
+                              accessToken: data.user.accessToken,
+                              idToken: data._tokenResponse.idToken,
+                              refreshToken: data._tokenResponse.refreshToken
+                            })
                             // console.log("data from firebase", data);
                             // verifySignInWithSocials(data);
 
@@ -274,7 +289,11 @@ export default function RegisterControl() {
                         try{
                           e.preventDefault();
                           signInWithPopup(auth, appleProvider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
+                            setAccessToken({
+                              accessToken: data.user.accessToken,
+                              idToken: data._tokenResponse.idToken,
+                              refreshToken: data._tokenResponse.refreshToken
+                            })
                           }).catch(error => {
                             console.log(error.message);
                           });
@@ -319,6 +338,7 @@ export default function RegisterControl() {
               backButton={backToSignup}
               email={initialValues?.email}
               successHandler={successHandler}
+              type=""
             />
           )}
       </div>

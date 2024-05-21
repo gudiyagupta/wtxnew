@@ -225,10 +225,8 @@ const NewPhoneNumber = (props: any) => {
                         onBlur={formik.handleBlur}
                       />
                       {formik.touched.phoneNumber &&
-                      formik.errors.phoneNumber ? (
-                        <div className={`text-danger ${
-                          formik.errors.phoneNumber ? 'pt-2 pb-2': ''
-                        }`}>
+                      typeof formik.errors.phoneNumber === 'string' ? (
+                        <div className="text-danger pt-2 pb-2">
                           {formik.errors.phoneNumber}
                         </div>
                       ) : null}

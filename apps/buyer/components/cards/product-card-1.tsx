@@ -15,7 +15,15 @@ export const ProductCard1 = (props: any) => {
         <div className="card card-product card-1">
           <div className="card-body text-center py-3 text-center bg-transparent">
             <img
-              src={item?.image || 'https://img.freepik.com/premium-photo/shopping-bag-full-fresh-fruits-vegetables-with-assorted-ingredients_8087-2232.jpg'}
+              onError={({ currentTarget }) => {
+                currentTarget.onerror = null; // prevents looping
+                currentTarget.src =
+                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              }}
+              src={
+                item?.image ||
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+              }
               alt="Grocery Ecommerce Template"
               className="mb-3 img-fluid card-1-image"
             />
@@ -29,11 +37,22 @@ export const ProductCard1 = (props: any) => {
               <p className="text-truncate card-1-label1 w-100 text-left">
                 {item?.name || 'Product Name'}
               </p>
-              <p className="card-1-label">
-                {item?.listPrice
-                  ? `Price: $${item?.listPrice}`
-                  : 'Price: $200.00'}
-              </p>
+              {item?.discountedPrice ? (
+                <p className="card-1-label">
+                  Price:{' '}
+                  <span className="text-strike-through">
+                    ${item?.unitPrice}
+                  </span>
+                  <span className="ms-2 fw-bold">${item?.discountedPrice}</span>
+                </p>
+              ) : (
+                <p className="card-1-label">
+                  {item?.unitPrice
+                    ? `Price: $${item?.unitPrice}`
+                    : 'Price: N/A'}
+                </p>
+              )}
+
               <p className="mb-0 font-size-14">
                 Min. Order : {item?.minQuantity || 'N/A'}{' '}
               </p>

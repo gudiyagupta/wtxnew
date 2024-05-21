@@ -151,7 +151,6 @@ const RFQ = () => {
           }}
           selctedTabIndex={selctedTabIndex}
           searchPlaceholder="Search"
-          onChange={onchange}
           setOnDiscussSearch={setOnDiscussSearch}
           setOpenSearch={setOpenSearch}
           setAcceptedSearch={setAcceptedSearch}
