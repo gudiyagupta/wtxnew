@@ -1,11 +1,14 @@
 import { gql } from '@apollo/client';
 export const GET_FARM_DETAILS = gql`
-  query GetFarmDetails($sellerId: ID!) {
-    getFarmDetails(sellerId: $sellerId) {
+  query GetFarmDetails {
+    getFarmDetails {
+      success
+      message
       data {
-        farmName
-        id
-        description
+        contactInfo {
+          email
+          phone
+        }
         location {
           addressLine1
           addressLine2
@@ -14,13 +17,12 @@ export const GET_FARM_DETAILS = gql`
           state
           zipCode
         }
-        contactInfo {
-          email
-          phone
-        }
+        farmName
+        sellerId
+        createdAt
+        description
+        id
       }
-      message
-      success
     }
   }
 `;
@@ -94,25 +96,26 @@ export const GET_PRODUCT_SUB_CATEGORIES = gql`
 `;
 
 export const GET_STORAGE_DETAILS = gql`
-query GetStorageDetails($sellerId: ID!) {
-  getStorageDetails(sellerId: $sellerId) {
-    success
-    message
-    data {
-      id
-      accessibility
-      availability
-      capacity
-      createdAt
-      description
-      humidity
-      location
-      securityLevel
-      temperature
-      type
+  query GetStorageDetails {
+    getStorageDetails {
+      success
+      message
+      data {
+        id
+        accessibility
+        availability
+        capacity
+        createdAt
+        description
+        humidity
+        location
+        securityLevel
+        temperature
+        type
+      }
     }
   }
-}`
+`;
 
 export const GET_PRODUCT_DETAILS = gql`
   query GetProductDetailsById($sellerId: ID!, $productId: ID!) {
@@ -131,8 +134,7 @@ export const GET_PRODUCT_DETAILS = gql`
           productType
           sku
           variety
-          storageType
-          storage
+          storageTypeId
           value
         }
         pickupTime {

@@ -1037,6 +1037,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .quantity_container .text-msg {
   font-size: 10px !important;
 }
+.input[type="radio" i]:disabled {
+  color: red !important;
+}
 @media (min-width: 600px) and (max-width: 1000px) {
   .p-image {
     height: 100px;

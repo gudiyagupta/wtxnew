@@ -44,8 +44,9 @@ const InvitedRfq = ({ formData }: any) => {
         items: [
           {
             key: 'RFQ Posted By: ',
-            // static data
-            value: 'User Name',
+            value: item?.buyerName 
+            ? `${item.buyerName.slice(0, 20)}${item.buyerName.length > 50 ? '...' : ''}` 
+            : "N/A"
           },
           {
             key: 'Send Quotation by: ',
@@ -56,8 +57,7 @@ const InvitedRfq = ({ formData }: any) => {
         features: [
           {
             key: 'Expected Ready for pick up',
-            // static data
-            value: '2 days',
+            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
           },
           {
             key: 'RFQ Posted On',
@@ -74,7 +74,7 @@ const InvitedRfq = ({ formData }: any) => {
     <div>
       <div className="container rfq-container1 p-0 m-0">
         <Spinner show={spinner}>
-          {newArray.length > 0 ? (
+          {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (
                 <RFQCard

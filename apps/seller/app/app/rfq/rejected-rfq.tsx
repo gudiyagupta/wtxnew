@@ -30,6 +30,7 @@ const RejectedRfq = ({ formData }: any) => {
     if (!loading) {
       const res = data?.getRejectedRFQList?.data;
       const updatedArray = res?.map((item: any) => ({
+        id: `${item.id}`,
         title: 'RFQ ID:',
         image: `${item.productImage ?? ''}`,
         title_value: `${item.id}`,
@@ -43,8 +44,13 @@ const RejectedRfq = ({ formData }: any) => {
         items: [
           {
             key: 'RFQ Posted By: ',
-            // static data
-            value: 'User Name',
+            value: `${
+              item.buyerData?.name
+                ? item.buyerData?.name
+                : item?.buyerName
+                ? item?.buyerName
+                : 'N/A'
+            }`,
           },
           {
             key: 'Send Quotation by: ',
@@ -55,8 +61,7 @@ const RejectedRfq = ({ formData }: any) => {
         features: [
           {
             key: 'Expected Ready for pick up',
-            // static data
-            value: '2 days',
+            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
           },
           {
             key: 'RFQ Posted On',
@@ -87,7 +92,7 @@ const RejectedRfq = ({ formData }: any) => {
                   key={item}
                   index={index}
                   onSendQuote={() =>
-                    router.push(`/app/rejected-rfq-view-quote/${1}`)
+                    router.push(`/app/rejected-rfq-view-quote/${item.id}`)
                   }
                 />
               ))}
