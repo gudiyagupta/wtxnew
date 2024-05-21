@@ -12,13 +12,17 @@ const RFQCard = (props: any) => {
       >
         <div className="h-100 p-0">
           <img
-            className="p-image"
+            onError={({ currentTarget }) => {
+              currentTarget.onerror = null; // prevents looping
+              currentTarget.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+            }}
             src={
-              data?.image
-                ? data?.image
-                : 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png'
+              data?.image ||
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
-            alt="product"
+            alt="Grocery Ecommerce Template"
+            className="p-image"
           />
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100 p-image w-100 ms-5">
@@ -90,7 +94,10 @@ const RFQCard = (props: any) => {
               {data?.items
                 ?.filter((item1: any) => item1.index === 0)
                 .map((item: any) => (
-                  <div className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0" key={item.key}>
+                  <div
+                    className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0"
+                    key={item.key}
+                  >
                     <p className="tit-5">
                       {item?.key}
                       {item.key === 'Product Rating: ' ? (
@@ -115,7 +122,10 @@ const RFQCard = (props: any) => {
               {data?.items
                 ?.filter((item1: any) => item1.index === 1)
                 .map((item: any) => (
-                  <div className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0" key={item.key}>
+                  <div
+                    className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0"
+                    key={item.key}
+                  >
                     <p className="tit-5">
                       {item?.key}
                       <b>{item.value}</b>
@@ -129,11 +139,14 @@ const RFQCard = (props: any) => {
               {data?.items
                 ?.filter((item1: any) => item1.index === 2)
                 .map((item: any) => (
-                  <div className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0" key={item.key}>
+                  <div
+                    className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0"
+                    key={item.key}
+                  >
                     <p className="tit-5 d-flex align-items-center">
                       {item?.key}
                       {item.key === 'Product Rating: ' ? (
-                        <p className='font-size-16 p-0 m-0'>
+                        <p className="font-size-16 p-0 m-0">
                           <Star rating={3} maxRating={5} />
                         </p>
                       ) : (
