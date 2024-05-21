@@ -1,131 +1,264 @@
 import { gql } from '@apollo/client';
 
 export const GET_OPEN_RFQ_LIST = gql`
-query GetOpenRFQList($filter: RFQFilter) {
-  getOpenRFQList(filter: $filter) {
-    success
-    message
-    data {
-      id
-      buyerId
-      createdAt
-      detailRequirements
-      expiryDate
-      productImage
-      productName
-      quantity
-      status
-      unit
-      updatedAt
-      buyerName
-      buyerData {
-        name
-        fullName
-        businessName
-        businessType
-        createdAt
-        address {
-          address_line1
-          address_line2
-          city
-          country
-          country_code
-          label
-          latitude
-          location
-          longitude
-          postal_code
-          state
-          state_code
-        }
-        phone
-        registeredEmail
-        userStatus
-        updatedAt
-        onboardedStatus
-      }
-    }
-  }
-}
-`;
-
-export const GET__INVITED_RFQ_LIST = gql`
-  query GetInvitedRFQList($filter: RFQFilter) {
-    getInvitedRFQList(filter: $filter) {
+  query Query($filter: RFQFilter) {
+    getOpenRFQList(filter: $filter) {
       success
       message
       data {
-        unit
-        subCategoryId
         id
-        estimateTime
+        buyerId
         createdAt
+        detailRequirements
+        expiryDate
+        productImage
         productName
         quantity
-        productImage
+        status
         unit
+        updatedAt
+        buyerName
+        buyerData {
+          name
+        }
+      }
+    }
+  }
+`;
+
+export const GET__INVITED_RFQ_LIST = gql`
+  query GetInvitedRFQList {
+    getInvitedRFQList {
+      success
+      message
+      data {
+        id
+        additionalNotes
+        buyerId
+        buyerName
+        categoryId
+        createdAt
+        deleted
+        expiryDate
+        HSNCode
+        integrityTracker
+        minOrderQuantity
+        productId
+        productImage
+        productName
+        productUnitPrice
+        quantity
+        quoteId
+        reason
+        sellerId
+        sellerName
+        sellerPoId
+        stage
+        status
+        estimateTime
+        subCategoryId
+        unit
+        updatedAt
+        updateType
       }
     }
   }
 `;
 
 export const GET_ONGOING_RFQ_LIST = gql`
-  query GetOngoingDiscussionRFQList($filter: RFQFilter) {
-    getOngoingDiscussionRFQList(filter: $filter) {
+  query GetOngoingDiscussionRFQList {
+    getOngoingDiscussionRFQList {
       success
       message
       data {
-        productName
-        productImage
         id
-        quantity
-        unit
-        updatedDate
-        updatedAt
+        buyerId
         createdAt
-        productQuotePrice
+        detailRequirements
+        expiryDate
+        productImage
+        productName
+        quantity
+        status
+        unit
+        updatedAt
+        buyerName
+        buyerData {
+          name
+          fullName
+          businessName
+          businessType
+          createdAt
+          address {
+            address_line1
+            address_line2
+            city
+            country
+            country_code
+            label
+            latitude
+            location
+            longitude
+            postal_code
+            state
+            state_code
+          }
+          phone
+          registeredEmail
+          userStatus
+          updatedAt
+          onboardedStatus
+        }
+        additionalNotes
+        categoryId
+        deleted
+        estimateTime
+        HSNCode
+        integrityTracker
+        minOrderQuantity
+        productId
+        productUnitPrice
+        quoteId
+        reason
+        sellerId
+        sellerName
+        sellerPoId
+        stage
+        subCategoryId
+        updateType
       }
     }
   }
 `;
 
 export const GET_ACCEPTED_RFQ_LIST = gql`
-  query GetAcceptedRFQList($filter: RFQFilter) {
-    getAcceptedRFQList(filter: $filter) {
+  query GetAcceptedRFQList {
+    getAcceptedRFQList {
       success
       message
       data {
-        updatedDate
-        updatedAt
-        unit
-        quantity
-        productName
-        productImage
-        productQuotePrice
         id
-        estimateTime
+        buyerId
         createdAt
+        detailRequirements
+        expiryDate
+        productImage
+        productName
+        quantity
         status
+        unit
+        updatedAt
+        buyerName
+        buyerData {
+          name
+          fullName
+          businessName
+          businessType
+          createdAt
+          address {
+            address_line1
+            address_line2
+            city
+            country
+            country_code
+            label
+            latitude
+            location
+            longitude
+            postal_code
+            state
+            state_code
+          }
+          phone
+          registeredEmail
+          userStatus
+          updatedAt
+          onboardedStatus
+        }
+        additionalNotes
+        categoryId
+        deleted
+        estimateTime
+        HSNCode
+        integrityTracker
+        minOrderQuantity
+        productId
+        productUnitPrice
+        quoteId
+        reason
+        sellerId
+        sellerName
+        sellerPoId
+        stage
+        subCategoryId
+        updateType
       }
     }
   }
 `;
 
 export const GET_REJECTED_RFQ_LIST = gql`
-query GetRejectedRFQList($filter: RFQFilter) {
-  getRejectedRFQList(filter: $filter) {
-    success
-    message
-    data {
-      updatedDate
-      updatedAt
-      unit
-      status
-      quantity
-      productImage
-      productName
-      id
-      createdAt
+  query GetRejectedRFQList {
+    getRejectedRFQList {
+      success
+      message
+      data {
+        id
+        buyerId
+        createdAt
+        detailRequirements
+        expiryDate
+        productImage
+        productName
+        quantity
+        status
+        unit
+        updatedAt
+        buyerName
+        buyerData {
+          name
+          fullName
+          businessName
+          businessType
+          createdAt
+          address {
+            address_line1
+            address_line2
+            city
+            country
+            country_code
+            label
+            latitude
+            location
+            longitude
+            postal_code
+            state
+            state_code
+          }
+          phone
+          registeredEmail
+          userStatus
+          updatedAt
+          onboardedStatus
+        }
+        additionalNotes
+        categoryId
+        deleted
+        estimateTime
+        HSNCode
+        integrityTracker
+        minOrderQuantity
+        productId
+        productUnitPrice
+        quoteId
+        reason
+        sellerId
+        sellerName
+        sellerPoId
+        stage
+        subCategoryId
+        updateType
+      }
     }
   }
-}`
+`;

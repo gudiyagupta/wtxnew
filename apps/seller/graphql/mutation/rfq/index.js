@@ -17,3 +17,11 @@ mutation InsertInviteRFQQuote($rfqId: ID!, $input: RFQInput!) {
     }
   }
 `
+
+export const ONGOING_RFQ_SEND_QUOTE_FORM = gql`
+mutation InsertOngoingDiscussionRFQDetailsById($rfqId: ID!, $input: RFQInput!) {
+  insertOngoingDiscussionRFQDetailsById(rfqId: $rfqId, input: $input) {
+    success
+    message
+  }
+}`
