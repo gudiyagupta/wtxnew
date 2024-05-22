@@ -3,17 +3,25 @@
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
-import 'react-quill/dist/quill.snow.css';
-import companyImage from '../../../../assets/company_logo.png';
 import { useQuery } from '@apollo/client';
-import { GET_RFQ_VIEW_DETAIL } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
+
+// Static Imports
+import {
+  GET_RFQ_VIEW_DETAIL,
+  VIEW_RFQ_ORDER_HISTORY,
+} from '../../../../graphql/queries/index';
 import { Spinner } from '@wtx/shared/ui';
+import 'react-quill/dist/quill.snow.css';
+import Filters from '../../../../components/modal/view-full-screen';
 
 const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
 const RFQDetails = (props: any) => {
   const { params } = props;
+  const [open, setOpen] = useState<boolean>(false);
+  const [open1, setOpen1] = useState<boolean>(false);
+
   const defaultContent =
     '<p className="fw-bold text-dark">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. </p>';
 
@@ -54,32 +62,50 @@ const RFQDetails = (props: any) => {
 
   const router = useRouter();
 
-  // console.log("data", props)
-  const ids = params?.id.split('-')[2];
+  const ids =
+    params?.id === `invited-${params?.id?.split('-')[1]}`
+      ? params?.id.split('-')[1]
+      : params?.id === `applied-0`
+      ? params?.id.split('-')[1]
+      : params?.id.split('-')[2];
+
   const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
     variables: {
       input: {
         id: ids,
       },
     },
+    errorPolicy: 'all',
   });
 
-  console.log('apiData', data?.getRfqViewDetail?.data);
+  const {
+    data: acceptedData,
+    loading: isLoading,
+    error: isError,
+  } = useQuery(VIEW_RFQ_ORDER_HISTORY, {
+    variables: {
+      viewOrderHistoryId: '0',
+    },
+    errorPolicy: 'all',
+  });
+
+  const handleNavToMessage = () => {
+    router.push('/app/message');
+  };
 
   return (
     <div className="table-tabs rounded rf-det-container">
       <div
         className={`${
-          params?.id === 'invited' ? '' : 'd-flex'
+          params?.id === `invited-${ids}` ? '' : 'd-flex'
         }  justify-content-between detail-top-box`}
       >
         <div
           className={`${
-            params?.id === 'invited' ? '' : 'd-flex'
-          }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1`}
-          onClick={() => router.back()}
+            params?.id === `invited-${ids}` ? '' : 'd-flex'
+          }  align-items-center back-arrow-container mt-1 mb-1`}
         >
-          {params?.id === 'invited' ? (
+          {params?.id === `invited-${ids}` ? (
             ''
           ) : (
             <i
@@ -89,15 +115,18 @@ const RFQDetails = (props: any) => {
             ></i>
           )}
 
-          <h5 className="back-button m-0">
+          <h5
+            className="back-button m-0 cursor-pointer"
+            onClick={() => router.back()}
+          >
             {params?.id === `open-rfq-${ids}` ? 'Open RFQ' : ''}
           </h5>
-          {params?.id === 'invited' && (
+          {params?.id === `invited-${ids}` && (
             <>
               <div className="d-flex flex-grow-1 justify-content-between align-items-center">
                 <div
                   className={`${
-                    params?.id === 'invited' ? 'd-flex' : ''
+                    params?.id === `invited-${ids}` ? 'd-flex' : ''
                   }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1`}
                 >
                   <i
@@ -111,28 +140,39 @@ const RFQDetails = (props: any) => {
                     onClick={() => router.back()}
                   ></i>
                   <h5 className="back-button m-0">
-                    {params?.id === 'invited' ? 'On Going Discussion' : ''}
+                    {params?.id === `invited-${ids}`
+                      ? 'On Going Discussion'
+                      : ''}
                   </h5>
                 </div>
 
                 <div className="d-flex mr-3 text-right align-items-center">
                   <p className="m-0 add_package_div_css me-3">
-                    Current Bid: 29
+                    Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
                   <button className="btn-assign btn-sm me-3">
                     Update Quote
                   </button>
-                  <button className="add-vehicle-update-btn btn-sm">
+                  <button
+                    className="add-vehicle-update-btn btn-sm"
+                    onClick={handleNavToMessage}
+                  >
                     Message
                   </button>
                 </div>
               </div>
             </>
           )}
-          <h5 className="back-button m-0">
-            {params?.id === 'applied' ? 'Accepted' : ''}
+          <h5
+            className="back-button m-0 cursor-pointer"
+            onClick={() => router.back()}
+          >
+            {params?.id === 'applied-0' ? 'Accepted' : ''}
           </h5>
-          <h5 className="back-button m-0">
+          <h5
+            className="back-button m-0 cursor-pointer"
+            onClick={() => router.back()}
+          >
             {params?.id === 'cancel' ? 'Cancelled' : ''}
           </h5>
         </div>
@@ -140,7 +180,7 @@ const RFQDetails = (props: any) => {
 
       {/* OPEN */}
       {params?.id == `open-rfq-${ids}` && (
-        <Spinner show={loading ? true : false}>
+        <Spinner show={loading}>
           <>
             <div className="mt-3 mb-3">
               <h4>RFQ Details</h4>
@@ -153,31 +193,6 @@ const RFQDetails = (props: any) => {
                   src={data?.getRfqViewDetail?.data?.productImage}
                   alt="product"
                 />
-                {/* <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                /> */}
               </div>
 
               <hr />
@@ -328,7 +343,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 1</p>
                         </div>
                         <div className="col-8">
-                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
                           null ? (
                             <p className="titles-7">
                               Address 1, Address 2, Country, State, <br />
@@ -377,7 +392,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 2</p>
                         </div>
                         <div className="col-8">
-                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
                           null ? (
                             <p className="titles-7">
                               Address 1, Address 2, Country, State, <br />
@@ -426,7 +441,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 3</p>
                         </div>
                         <div className="col-8">
-                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
                           null ? (
                             <p className="titles-7">
                               Address 1, Address 2, Country, State, <br />
@@ -578,7 +593,10 @@ const RFQDetails = (props: any) => {
                     </p>
                   </div>
                   <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
-                    <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
+                    <button
+                      className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                      onClick={() => setOpen(true)}
+                    >
                       View on Full Screen
                     </button>
                   </div>
@@ -616,7 +634,10 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Business Name</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.businessName}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.registeredBusinessName
+                              }
                             </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
@@ -736,7 +757,6 @@ const RFQDetails = (props: any) => {
                   <textarea
                     className="form-control addition-info-textarea"
                     id="exampleFormControlInput1"
-                    // defaultValue="Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
                     defaultValue={data?.getRfqViewDetail?.data?.additionalNotes}
                   />
                 </div>
@@ -771,37 +791,18 @@ const RFQDetails = (props: any) => {
       )}
 
       {/* ON GOING DISCUSSION */}
-      {params?.id == 'invited' && (
-        <>
-          <div className="mt-3 mb-3">
-            <h4>RFQ Details</h4>
-          </div>
-          <div className="mt-5 rfq-details2">
-            <div className="">
+      {params?.id == `invited-${ids}` && (
+        <Spinner show={loading}>
+          <>
+            <div className="mt-3 mb-3">
+              <h4>RFQ Details</h4>
+            </div>
+
+            <div className="mt-5 rfq-details2">
               <div className="h-100 image-container1 d-flex">
                 <img
                   className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
-                  alt="product"
-                />
-                <img
-                  className="p-image1"
-                  src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png"
+                  src={data?.getRfqViewDetail?.data?.productImage}
                   alt="product"
                 />
               </div>
@@ -818,7 +819,9 @@ const RFQDetails = (props: any) => {
                           <p className="titles-8">RFQ ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">#xxxxx</p>
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.id}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -828,7 +831,9 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quotation ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">#xxxxx</p>
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.quoteId}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -838,7 +843,9 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Product Name</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">Name of the product</p>
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.productName}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -848,7 +855,9 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Category</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">Plant Seed</p>
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.category}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -858,7 +867,9 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Sub-Category</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">Flower Seeds</p>
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.subCategory}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -870,7 +881,11 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Posted On</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">26/02/2024</p>
+                          <p className="titles-7">
+                            {moment(
+                              data?.getRfqViewDetail?.data?.createdAt
+                            ).format('DD/MM/YYYY')}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -883,10 +898,45 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Pickup Location</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -905,10 +955,45 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 1</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -919,10 +1004,45 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 2</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -933,10 +1053,45 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Address Details 3</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
-                          </p>
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -949,7 +1104,13 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">12 x 22 x 55 cm</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">4 Boxes</p>
+                          <p className="titles-7 text-end">
+                            {
+                              data?.getRfqViewDetail?.data?.packageDimensions[0]
+                                ?.boxCount
+                            }{' '}
+                            Boxes
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -959,7 +1120,13 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">22 x 15 x 45 cm</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">1 Box</p>
+                          <p className="titles-7 text-end">
+                            {
+                              data?.getRfqViewDetail?.data?.packageDimensions[0]
+                                ?.boxCount
+                            }{' '}
+                            Box
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -970,7 +1137,13 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Total Weight</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">120 Kg</p>
+                          <p className="titles-7 text-end">
+                            {
+                              data?.getRfqViewDetail?.data?.packageDimensions[0]
+                                ?.weigth
+                            }{' '}
+                            Kg
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -1014,7 +1187,9 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Amount</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">$12,000</p>
+                          <p className="titles-7 text-end">
+                            ${data?.getRfqViewDetail?.data?.expectedPrice}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -1030,7 +1205,10 @@ const RFQDetails = (props: any) => {
                     </p>
                   </div>
                   <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
-                    <button className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4">
+                    <button
+                      className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                      onClick={() => setOpen1(true)}
+                    >
                       View on Full Screen
                     </button>
                   </div>
@@ -1061,34 +1239,49 @@ const RFQDetails = (props: any) => {
                         <div className="col-md-6 col-xs-12 ps-0">
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Full Name</p>
-                            <p className="fw-bold text-dark">John Doe</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.buyerName}
+                            </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Business Name</p>
                             <p className="fw-bold text-dark">
-                              Century Agro Pvt. Ltd
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.registeredBusinessName
+                              }
                             </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Joined WorldTradeX</p>
-                            <p className="fw-bold text-dark">2024</p>
+                            <p className="fw-bold text-dark">
+                              {moment(
+                                data?.getRfqViewDetail?.data?.since
+                              ).format('YYYY')}
+                            </p>
                           </div>
                         </div>
 
                         <div className="col-md-6 col-xs-12 user-right">
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Business Contact No.</p>
-                            <p className="fw-bold text-dark">+91 **********</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.phoneNo}
+                            </p>
                           </div>
 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Business Type</p>
-                            <p className="fw-bold text-dark">Reseller</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.businessType}
+                            </p>
                           </div>
 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
-                            <p className="fw-bold text-dark">25</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -1117,7 +1310,7 @@ const RFQDetails = (props: any) => {
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          defaultValue="$150"
+                          defaultValue={`$${data?.getRfqViewDetail?.data?.overallPrice}`}
                         />
                       </div>
                       <p className="fs-5 text-dark fw-bold">
@@ -1176,7 +1369,7 @@ const RFQDetails = (props: any) => {
                   <textarea
                     className="form-control addition-info-textarea"
                     id="exampleFormControlInput1"
-                    defaultValue="Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+                    defaultValue={data?.getRfqViewDetail?.data?.additionalNotes}
                   />
                 </div>
 
@@ -1191,255 +1384,350 @@ const RFQDetails = (props: any) => {
                 </div>
               </div>
             </div>
-          </div>
-        </>
+          </>
+        </Spinner>
       )}
 
       {/* ACCEPTED */}
-      {params?.id === 'applied' && (
-        <div className="purchase-order-card card mt-5">
-          <h3 className="text-center py-5 fw-bold">Purchase Order</h3>
-          <div className="ms-5 mb-10">
-            <img src={companyImage?.src} alt="company_logo" />
-          </div>
 
-          <div className="container mb-5">
-            <div className="row">
-              <div className="col-md-4 col-sm-12 col-xs-12">
+      {params?.id === 'applied-0' && (
+        <Spinner show={isLoading}>
+          <div className="rounded rf-det-container position-relative mt-5">
+            <div className="p-2">
+              <div className="border-bottom-grey">
+                <h2 className="table-title1 mt-2 mb-5 text-center fs-3">
+                  Purchase Order
+                </h2>
+                <img
+                  src={acceptedData?.viewOrderHistory?.data?.item?.image}
+                  alt="product"
+                  className="purchase-order-img"
+                />
+              </div>
+              <div className="container max-width-none mt-5">
                 <div className="row">
-                  <div className="col-md-6 col-xs-12">
-                    <h5 className="fw-bold">Purchase Order</h5>
-
-                    <div className="d-flex justify-content-between">
-                      <p>PO ID</p>
-                      <p>#xxxxxxxx</p>
-                    </div>
-
-                    <div className="d-flex justify-content-between">
-                      <p>PO Date</p>
-                      <p>dd/mm/yyyy</p>
-                    </div>
-
-                    <div className="d-flex justify-content-between">
-                      <p>RFQ ID</p>
-                      <p>#xxxxxxxx</p>
-                    </div>
-
-                    <div className="d-flex justify-content-between">
-                      <p>Quote ID</p>
-                      <p>#xxxxxxxx</p>
+                  <div className="col-lg-4">
+                    <div className="w-100">
+                      <h2 className="table-title1 mt-n-15 p-0 ">
+                        Purchase Order
+                      </h2>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="titles-8">PO ID</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">
+                              {
+                                acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  ?.poId
+                              }
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">PO Date</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">
+                              {moment(
+                                acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  ?.date
+                              ).format('DD/MM/YYYY')}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">RFQ ID</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">
+                              {
+                                acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  ?.rfqId
+                              }
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Quote ID</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">
+                              {
+                                acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  ?.quoteId
+                              }
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="col-md-4 col-sm-12 col-xs-12">
-                <div className="row">
-                  <div className="col-md-10 col-xs-12">
-                    <h5 className="fw-bold">To</h5>
-                    <p className="applied-names">PPD Services Pvt. Ltd.</p>
-                    <p>3269 Evergreen Lane, South Gate, CA, USA 90280</p>
-                    <div className="d-flex justify-content-between">
-                      <p>Phone Number</p>
-                      <p>+1 760-899-8229</p>
-                    </div>
-
-                    <div className="d-flex justify-content-between">
-                      <p>Email Address</p>
-                      <p>lacey.w@gmail.com</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-md-4 col-sm-12 col-xs-12">
-                <div className="row">
-                  <div className="col-md-10 col-xs-12">
-                    <h5 className="fw-bold">From</h5>
-
-                    <p className="applied-names">Willie G. Schneider</p>
-                    <p>
-                      4458 Pratt Avenue, Portland, WA <br />
-                      97232
-                    </p>
-                    <div className="d-flex justify-content-between">
-                      <p>Phone Number</p>
-                      <p>+1 360-909-9355</p>
-                    </div>
-
-                    <div className="d-flex justify-content-between">
-                      <p>Email Address</p>
-                      <p>willie.s@gmail.com</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="container mt-5 mb-5">
-            <div className="row">
-              <div className="col-md-2 col-xs-12">
-                <h5>Sr. No</h5>
-                <p className="mt-5">01</p>
-              </div>
-
-              <div className="col-md-2 col-xs-12">
-                <h5>Product ID</h5>
-                <p className="mt-5">WTXFP0134</p>
-              </div>
-
-              <div className="col-md-2 col-xs-12">
-                <h5>Product Name</h5>
-                <p className="mt-5">Dragon Fruits</p>
-              </div>
-
-              <div className="col-md-2 col-xs-12">
-                <h5>HSN Code</h5>
-                <p className="mt-5">123456789</p>
-              </div>
-
-              <div className="col-md-2 col-xs-12">
-                <h5>QTY</h5>
-                <p className="mt-5">50 Boxes</p>
-              </div>
-
-              <div className="col-md-2 col-xs-12"></div>
-            </div>
-          </div>
-
-          <div className="container mt-5">
-            <div className="row justify-content-center ps-5 pe-5">
-              <div className="col-md-10 col-xs-12">
-                <div className="row">
-                  <div className="col-md-3">
-                    <h5>Delivery address:-</h5>
-                  </div>
-                  <div className="col-md-8">
-                    <div className="d-flex justify-content-between">
-                      <p>Address details 1</p>
-                      <p>
-                        Address line 1, Address line 2, Country, State, City,
-                        Zipcode
+                  <div className="col-lg-4">
+                    <div className="mt-n-15">
+                      <h2 className="table-title1 p-0">To</h2>
+                      <p className="tit-7 m-0">PPD Services Pvt. Ltd.</p>
+                      <p className="tit-7 m-0 mb-3 mt-1">
+                        3269 Evergreen Lane, South Gate, CA, USA 90280
                       </p>
                     </div>
-
-                    <div className="d-flex justify-content-between">
-                      <p>Address details 1</p>
-                      <p>
-                        Address line 1, Address line 2, Country, State, City,
-                        Zipcode
+                    <div className="w-100">
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Phone Number</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">+1 760-899-8229</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Email Address</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">lacey.w@gmail.com</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-lg-4">
+                    <div className="mt-n-15">
+                      <h2 className="table-title1 p-0">From</h2>
+                      <p className="tit-7 m-0">Willie G. Schneider</p>
+                      <p className="tit-7 m-0 mb-3 mt-1">
+                        4458 Pratt Avenue, Portland, WA 97232
                       </p>
                     </div>
-
-                    <div className="d-flex justify-content-between">
-                      <p>Address details 1</p>
-                      <p>
-                        Address line 1, Address line 2, Country, State, City,
-                        Zipcode
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mb-4">
-                    <div className="col-md-3">
-                      <h5>Billing Details</h5>
-                    </div>
-                    <div className="col-md-9">
-                      <div className="d-flex justify-content-between mt-5">
-                        <p>Overall Amount Paid*:</p>
-                        <p>983.28</p>
-                      </div>
-
-                      <div className="d-flex justify-content-between">
-                        <p>Total Amount (In Words)</p>
-                        <p className="fw-bold text-end">
-                          Nine Hundred and Eighty Three Dollars And <br />
-                          Twenty Eight Cents only
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="col-md-5">
-                    <h5 className="mb-5">Payment Details</h5>
-
-                    <div>
-                      <div className="row">
-                        <div className="col-md-6">
-                          <p>Payment Terms</p>
-                        </div>
-                        <div className="col-md-6">
-                          <p>Full Payment</p>
+                    <div className="w-100">
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Phone Number</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">+1 360-909-9355</p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-
-                    <div>
-                      <div className="row">
-                        <div className="col-md-6">
-                          <p>Payment Method</p>
-                        </div>
-                        <div className="col-md-6">
-                          <p>Online</p>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Email Address</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">willie.s@gmail.com</p>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-4">
-                    <h5>Pickup Details</h5>
-                    <div className="d-flex me-4 mt-5">
-                      <p>Seller Name:</p>
-                      <p className="ms-3">Willie G. Schneider</p>
+                </div>
+              </div>
+              <div className="container max-width-none mt-10">
+                <div className="row">
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">Sr. No</h2>
+                      <p className="tit-8 m-0">01</p>
                     </div>
-                    <p>3225 Candlelight Drive Houston, TX 77063</p>
-
-                    <div className="d-flex me-4 mt-2 justify-content-between">
-                      <p>Phone Number</p>
-                      <p>+1 360-909-9355</p>
+                  </div>
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">Product ID</h2>
+                      <p className="tit-8 m-0">WTXFP0134</p>
                     </div>
-
-                    <div className="d-flex me-4 justify-content-between">
-                      <p>Ready for Pickup Date</p>
-                      <p>04/04/2024</p>
+                  </div>
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">Product Name</h2>
+                      <p className="tit-8 m-0">Dragon Fruits</p>
+                    </div>
+                  </div>
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">HSN Code</h2>
+                      <p className="tit-8 m-0">123456789</p>
+                    </div>
+                  </div>
+                  <div className="col-xl-2-3 p-0 m-0">
+                    <div className="">
+                      <h2 className="table-title1 p-0">QTY</h2>
+                      <p className="tit-8 m-0">50 Boxes</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5">
-                <h5>Packaging Requirements and Additional Notes</h5>
+              {/* add delievery details */}
+              <div className="container mt-12">
+                <div className="row justify-content-center ps-5 pe-5">
+                  <div className="col-md-12 col-xs-12">
+                    <div className="row">
+                      <div className="col-md-3">
+                        <h5>Delivery address:-</h5>
+                      </div>
+                      <div className="col-md-8">
+                        <div className="d-flex justify-content-between">
+                          <p>Address details 1</p>
+                          <p>
+                            Address line 1, Address line 2, Country, State,
+                            City, Zipcode
+                          </p>
+                        </div>
 
-                <div className="mt-3 col-md-6 col-xs-12">
-                  <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-                    libero. Aliquam ipsum neque, vehicula id purus ut, vehicula
-                    porttitor eros. Nunc at sem sit amet enim hendrerit mattis.
-                    Sed sit amet maximus nibh. Ut tempor urna at purus
-                    condimentum, at accumsan erat mollis. Nunc porta, sem non
-                    sodales iaculis, est felis tempus augue, eu sodales mi arcu
-                    quis arcu. Integer ut magna sit amet urna aliquam lobortis.
-                    Vivamus sed sapien a mi tincidunt auctor. Aliquam laoreet
-                    massa nec nibh euismod, ut ultrices dolor lacinia
+                        <div className="d-flex justify-content-between">
+                          <p>Address details 1</p>
+                          <p>
+                            Address line 1, Address line 2, Country, State,
+                            City, Zipcode
+                          </p>
+                        </div>
+
+                        <div className="d-flex justify-content-between">
+                          <p>Address details 1</p>
+                          <p>
+                            Address line 1, Address line 2, Country, State,
+                            City, Zipcode
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="container max-width-none mt-7">
+                <div className="row">
+                  <div className="col-12">
+                    <h2 className="table-title1 p-0 mt-n-15">
+                      Billing Details
+                    </h2>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-6">
+                          <p className="tit-8">Overall Amount Paid*</p>
+                        </div>
+                        <div className="col-6">
+                          <p className="tit-7 d-flex justify-content-end">
+                            983.28
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-6">
+                          <p className="tit-8">Total Amount (In Words)</p>
+                        </div>
+                        <div className="col-6 d-flex justify-content-end">
+                          <p className="tit-7 text-end">
+                            Nine Hundred and Eighty Three Dollars And Twenty
+                            Eight Cents only
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="container max-width-none mt-7">
+                <div className="row">
+                  <div className="col-lg-4">
+                    <div className="w-100">
+                      <h2 className="table-title1 mt-n-15 p-0">
+                        Payment Details
+                      </h2>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Payment Terms</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">Full Payment</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Payment Method</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">Online</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-lg-4">
+                    <div className="mt-n-15">
+                      <h2 className="table-title1 p-0">Pickup Details</h2>
+                    </div>
+                    <div className="w-100">
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Seller Name</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">Willie G. Schneider</p>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="tit-7 mt-n-15 mt-1">
+                        3225 Candlelight Drive Houston, TX 77063
+                      </p>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Phone Number</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">+1 360-909-9355</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-4">
+                            <p className="tit-8">Ready for Pickup Date</p>
+                          </div>
+                          <div className="col-8">
+                            <p className="tit-7">04/04/2024</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="container max-width-none">
+                <div className="row">
+                  <h2 className="table-title1 mt-10 p-0">
+                    Packaging Requirements and Additional Notes
+                  </h2>
+                  <p className="tit-8 mt-n-15 mt-2">
+                    {acceptedData?.viewOrderHistory?.data?.notes}
                   </p>
-                  <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-                    libero. Aliquam ipsum neque, vehicula id purus ut, vehicula
-                    porttitor eros. Nunc at sem sit amet enim hendrerit mattis.
-                    Sed sit amet maximus nibh. Ut tempor urna at purus
-                    condimentum, at accumsan erat mollis. Nunc porta, sem non
-                    sodales iaculis, est felis tempus augue, eu sodales mi arcu
-                    quis arcu. Integer ut magna sit amet urna aliquam lobortis.
-                    Vivamus sed sapien a mi tincidunt auctor. Aliquam laoreet
-                    massa nec nibh euismod,
-                  </p>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </Spinner>
       )}
 
       {/* CANCELLED  */}
@@ -1716,6 +2004,24 @@ const RFQDetails = (props: any) => {
           </div>
         </>
       )}
+
+      {/* VIEW FULL SCREEN MODDAL */}
+      {open && (
+        <Filters
+          onClose={() => setOpen(false)}
+          content={content}
+          setContent={setContent}
+        />
+      )}
+
+      {open1 && (
+        <Filters
+          onClose={() => setOpen1(false)}
+          content={content}
+          setContent={setContent}
+        />
+      )}
+      {/* VIEW FULL SCREEN MODDAL */}
     </div>
   );
 };

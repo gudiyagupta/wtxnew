@@ -1,9 +1,9 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Formik } from 'formik';
 
-import { TableHeader } from '@wtx/shared/ui';
+import { Spinner, TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import validationSchema from '../../../validations/editProfileValidationSchema';
 import { useMutation, useQuery } from '@apollo/client';
@@ -11,12 +11,12 @@ import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
 import countriesList from '../../../data/countries.json';
 // Static imports
-import Tabs from '../../../components/tabs';
 import PhoneInput from 'react-phone-number-input/input';
 import ForgotPassword from '../../../components/modal/forgot-password';
 import NewPhoneNumber from '../../../components/modal/new-phone-number';
 import SecondStep from './secondStep';
 import dropdown from '../../../assets/dropdown.png';
+import { GET_USER_DATA } from '../../../../ppd/graphql/queries/index';
 // import OtpPage from 'apps/ppd/components/modal/otp';
 
 const EditProfileControl = () => {
@@ -24,20 +24,55 @@ const EditProfileControl = () => {
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [next, setNext] = useState(false);
-  const [signupUser] = useMutation(SIGNUP_USER);
+  const [signupUser] = useMutation(SIGNUP_USER, {
+    errorPolicy: 'all',
+  });
   const [updatePhoneOpen, setUpdatePhoneOpen] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [show, setShow] = useState({
     old: false,
     new: false,
   });
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setUserId(window.localStorage.getItem('userId'));
+    }
+  }, []);
+
+  const {
+    data: userData,
+    loading: userLoading,
+    error: userError,
+  } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+    errorPolicy: 'all',
+  });
+
   const [initialValues, setInitialValues] = useState({
     country: '',
     name: '',
     email: '',
-    mobileNumber: undefined,
+    mobileNumber: '',
     password: '',
   });
+
+  useEffect(() => {
+    if (userData) {
+      setInitialValues({
+        country: userData?.getUser?.data?.country || '',
+        name: userData?.getUser?.data?.fullName || '',
+        email: userData?.getUser?.data?.email || '',
+        mobileNumber: userData?.getUser?.data?.phoneNo || '',
+        password: '',
+      });
+    }
+  }, [userData]);
+
   const [showVerification, setShowVerification] = useState(false);
   const [options, setOptions] = useState([
     {
@@ -85,8 +120,6 @@ const EditProfileControl = () => {
         toast.error(data?.ppdSignup?.message);
         setLoading(false);
       } else {
-        // toast.success(data?.ppdSignup?.message);
-        // showOtpModal(values)
         toast.success('Otp sent succesfully!');
         setLoading(false);
         setShowVerification(true);
@@ -107,7 +140,6 @@ const EditProfileControl = () => {
     setOptions(updatedStatus);
   };
 
-  
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
@@ -124,7 +156,7 @@ const EditProfileControl = () => {
         </div>
       </div>
 
-      <>
+      <Spinner show={userLoading}>
         <div className="col-12 col-md-12 col-xl-12 edit_profile_container p-4">
           <div
             className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -173,7 +205,7 @@ const EditProfileControl = () => {
                 >
                   Professional Details
                 </div>
-                {/* <div className="md-step-title">Professional Details</div> */}
+
                 <div className="md-step-bar-left"></div>
                 <div className="md-step-bar-right"></div>
               </div>
@@ -189,7 +221,6 @@ const EditProfileControl = () => {
                     validationSchema={validationSchema}
                     onSubmit={(values, { setSubmitting }) => {
                       setPage(2);
-                      // submitForm(values);
                     }}
                   >
                     {({
@@ -216,9 +247,7 @@ const EditProfileControl = () => {
                               className="form-control"
                               name="country"
                               onChange={handleChange}
-                              // onBlur={handleBlur}
                               value={values.country}
-                              required
                             >
                               <option value="">Select</option>
                               {countriesList?.map((country) => (
@@ -236,7 +265,9 @@ const EditProfileControl = () => {
                           {errors.country &&
                             touched.country &&
                             errors.country && (
-                              <p className="text-danger">{errors?.country}</p>
+                              <p className="text-danger mt-2">
+                                {errors?.country}
+                              </p>
                             )}
                         </div>
                         <div className="mb-3">
@@ -246,19 +277,15 @@ const EditProfileControl = () => {
                           </label>
                           <div className="input-group flex-nowrap">
                             <input
-                              // type={`${!show?.new ? 'password' : 'text'}`}
                               id="name"
                               className="form-control custom-input"
-                              // placeholder="email@example.com"
                               name="name"
                               onChange={handleChange}
-                              // onBlur={handleBlur}
                               value={values.name}
-                              required
                             />
                           </div>
                           {errors.name && touched.name && errors.name && (
-                            <p className="text-danger">{errors?.name}</p>
+                            <p className="text-danger mt-2">{errors?.name}</p>
                           )}
                         </div>
                         <div className="mb-3">
@@ -271,14 +298,11 @@ const EditProfileControl = () => {
                             id="email"
                             className="form-control custom-input"
                             name="email"
-                            //   disabled={user?.email ? true : false}
                             onChange={handleChange}
-                            // onBlur={handleBlur}
                             value={values.email}
-                            required
                           />
                           {errors.email && touched.email && errors.email && (
-                            <p className="text-danger">{errors?.email}</p>
+                            <p className="text-danger mt-2">{errors?.email}</p>
                           )}
                         </div>
                         <div className="mb-4 col-lg-12 d-flex custom-pinput">
@@ -307,13 +331,10 @@ const EditProfileControl = () => {
                             {errors.mobileNumber &&
                               touched.mobileNumber &&
                               errors.mobileNumber && (
-                                <p className="text-danger">
+                                <p className="text-danger mt-2">
                                   {errors?.mobileNumber}
                                 </p>
                               )}
-                            {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
-                    <p className="text-danger">Mobile Number not verified!</p>
-                  )} */}
                           </div>
                         </div>
 
@@ -321,11 +342,7 @@ const EditProfileControl = () => {
                           className="forgot-navigation"
                           onClick={() => setUpdatePhoneOpen(true)}
                         >
-                          <a
-                            href="#"
-                            className="label"
-                            // style={{ color: '#1A96F0' }}
-                          >
+                          <a href="#" className="label">
                             Update Phone Number{' '}
                           </a>{' '}
                         </p>
@@ -333,17 +350,14 @@ const EditProfileControl = () => {
                         <div className="mb-3">
                           <label className="form-label-custom" htmlFor="email">
                             <span className="form-label-custom">Password</span>
-                            {/* <span className="form-label-required">*</span> */}
                           </label>
                           <div className="input-group flex-nowrap">
                             <input
                               type={`${!show?.old ? 'password' : 'text'}`}
                               id="password"
                               className="form-control custom-input  border-end-0"
-                              // placeholder="email@example.com"
                               name="password"
                               onChange={handleChange}
-                              // onBlur={handleBlur}
                               value={values.password}
                             />
                             <span
@@ -364,7 +378,9 @@ const EditProfileControl = () => {
                           {errors.password &&
                             touched.password &&
                             errors.password && (
-                              <p className="text-danger">{errors?.password}</p>
+                              <p className="text-danger mt-2">
+                                {errors?.password}
+                              </p>
                             )}
                         </div>
                         <div className="text-right forgot-navigation">
@@ -372,11 +388,7 @@ const EditProfileControl = () => {
                             className="forgot-navigation"
                             onClick={() => setForgotPasswordOpen(true)}
                           >
-                            <a
-                              href="#"
-                              className="label"
-                              // style={{ color: '#1A96F0' }}
-                            >
+                            <a href="#" className="label">
                               Forgot Password?{' '}
                             </a>{' '}
                           </p>
@@ -405,9 +417,10 @@ const EditProfileControl = () => {
                   </Formik>
                 </div>
                 {updatePhoneOpen && (
-                   <NewPhoneNumber
-                   onClose={() => setUpdatePhoneOpen(false)}
-                 />
+                  <NewPhoneNumber
+                    number={userData?.getUser?.data?.phoneNo}
+                    onClose={() => setUpdatePhoneOpen(false)}
+                  />
                 )}
                 {forgotPasswordOpen && (
                   <ForgotPassword
@@ -416,13 +429,13 @@ const EditProfileControl = () => {
                 )}
               </>
             ) : page === 2 ? (
-              <SecondStep />
+              <SecondStep data={userData?.getUser?.data} />
             ) : (
               ''
             )}
           </div>
         </div>
-      </>
+      </Spinner>
     </div>
   );
 };

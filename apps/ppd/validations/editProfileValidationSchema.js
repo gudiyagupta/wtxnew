@@ -4,6 +4,7 @@ import * as yup from 'yup';
 import {
   COUNTRY_REQUIRED,
   EMAIL_VALID,
+  FULL_NAME_REQUIRED,
   EMAIL_REQUIRED,
   PHONE_REQUIRED,
   PHONE_VALID,
@@ -16,7 +17,7 @@ const EditProfileValidationSchema = yup.object({
     .string()
     .max(256, 'Must be of maximum 256 letters')
     .trim()
-    .required(NAME_REQUIRED),
+    .required(FULL_NAME_REQUIRED),
   email: yup
     .string()
     .matches(

@@ -1,4 +1,5 @@
 import React from 'react';
+import Webcam from 'react-webcam';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
@@ -30,11 +31,10 @@ const OpenCameraModal = (props: any) => {
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle"></h5>
             </div>
-            <div
-              className="modal-body open-camera-modal"
-            >
-              
-              <h4 className='text-center'>Camera opens</h4>
+            <div className="modal-body">
+              <h4 className="text-center">
+                <Webcam className="w-100 h-100" audio={false} />
+              </h4>
             </div>
           </div>
         </div>
