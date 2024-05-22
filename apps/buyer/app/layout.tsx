@@ -34,7 +34,10 @@ const logout = () => {
 // Create an error link to handle authentication errors
 const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions }) => {
+    graphQLErrors.forEach(({ message, extensions,  locations, path }) => {
+      console.log(
+        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
+      )
       // Check if the error is related to authentication
       if (extensions?.code === 'UNAUTHENTICATED') {
         // Perform logout when authentication error is detected
@@ -114,7 +117,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>
             {children}
           </main>
-          <Toaster />
+          <Toaster containerStyle={{zIndex: 9999999999}} />
           { !pathname.includes("/app") && <Footer /> }
           </ApolloProvider>
         </Provider>
