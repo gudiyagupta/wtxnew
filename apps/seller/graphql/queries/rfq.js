@@ -18,8 +18,39 @@ export const GET_OPEN_RFQ_LIST = gql`
         unit
         updatedAt
         buyerName
+        currentBids
+        integrityTracker
         buyerData {
+          address {
+            address_line1
+            address_line2
+            city
+            country
+            country_code
+            label
+            latitude
+            location
+            longitude
+            postal_code
+            state
+            state_code
+          }
+          businessName
+          businessType
+          createdAt
+          fullName
           name
+          onboardedStatus
+          phone
+          registeredEmail
+          updatedAt
+          userStatus
+        }
+        attachments {
+          id
+          name
+          type
+          url
         }
       }
     }

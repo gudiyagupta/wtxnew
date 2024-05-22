@@ -51,7 +51,7 @@ const InvitedRfq = ({ formData }: any) => {
           {
             key: 'Send Quotation by: ',
             // static data
-            value: 'dd/mm/yyyy',
+            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
         features: [

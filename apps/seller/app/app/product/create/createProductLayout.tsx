@@ -345,7 +345,7 @@ const CreateProductLayout = () => {
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
     }
-    if (formData.discountedPrice > formData.actualPrice) {
+    if (formData.actualPrice < formData.discountedPrice  ) {
       discountedPriceError =
         "Discounted Price can't be greater than actual price";
     }
@@ -449,9 +449,9 @@ const CreateProductLayout = () => {
           },
         });
       }
-      // setTimeout(() => {
-      //   window.location.href = '/app/product';
-      // }, 2000);
+      setTimeout(() => {
+        window.location.href = '/app/product';
+      }, 2000);
       toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
       setSubmit(false);
     } catch (err: any) {
@@ -507,7 +507,9 @@ const CreateProductLayout = () => {
   const { data: farmData, refetch: refetchFarmData } = useQuery(
     GET_FARM_DETAILS,
     {
-      variables: {},
+      variables: {
+        sellerId: currentSellerId?.userId,
+      },
     }
   );
 
