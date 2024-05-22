@@ -29,8 +29,8 @@ const RFQCard = (props: any) => {
               </span>
             </p>
             <div className="ms-5">
-              {data?.labels.map((item2: any) => {
-                switch (item2.type) {
+              {data?.labels?.map((item2: any) => {
+                switch (item2?.type) {
                   case 'basic':
                     return (
                       <button
