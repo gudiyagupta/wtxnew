@@ -221,7 +221,7 @@ export const GET_DRIVER_LIST = gql`
       data {
         id
         status
-        createdAtkjsdahjdhasjhdjksahdakjhd
+        createdAt
         firstName
         lastName
         email

@@ -255,8 +255,6 @@ const page = (props: any) => {
     });
   };
 
-  console.log('POST API RESPONSE:', saveVehicleData);
-
   // console.log(vehicle);
   // console.log(driver);
 
