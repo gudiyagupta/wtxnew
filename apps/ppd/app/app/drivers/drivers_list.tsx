@@ -1,23 +1,11 @@
 'use client';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import toast from 'react-hot-toast';
 import moment from 'moment';
 
 const DriverList = (props: any) => {
   const router = useRouter();
-  useEffect(() => {
-    if (props?.error) {
-      const networkError = props?.error.networkError as any;
-      if (networkError?.result?.errors?.[0]?.message) {
-        toast.error(networkError.result.errors[0].message);
-      } else {
-        toast.error('An unknown error occurred.');
-      }
-    }
-  }, [props?.error]);
-
   const apiData = props?.data?.getDriversList?.data;
 
   const newArray: {
@@ -69,113 +57,6 @@ const DriverList = (props: any) => {
     newArray.push(newItem);
   });
 
-  //     title: 'Current Vehicle Number: ',
-  //     title_value: 'XX12YY5468',
-  //     subtitle1: 'Driver Name',
-  //     subtitle2: 'Driver Phone: ',
-  //     subtitle2_value: '+1 123 456 7890',
-  //     type: 'Assigned',
-  //     image:
-  //       'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
-  //     items: [
-  //       {
-  //         key: 'Email: ',
-  //         value: 'username@email.com',
-  //       },
-  //       {
-  //         key: 'License Number: ',
-  //         value: 'ST XX EP XXXX',
-  //       },
-  //     ],
-  //     features: [
-  //       {
-  //         key: 'Added Date',
-  //         value: '10/01/24',
-  //       },
-  //     ],
-  //   },
-
-  //   {
-  //     title: 'Current Vehicle Number: ',
-  //     title_value: 'XX12YY5468',
-  //     subtitle1: 'Driver Name',
-  //     subtitle2: 'Driver Phone: ',
-  //     subtitle2_value: '+1 123 456 7890',
-  //     type: 'Free',
-  //     image:
-  //       'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
-  //     items: [
-  //       {
-  //         key: 'Email: ',
-  //         value: 'username@email.com',
-  //       },
-  //       {
-  //         key: 'License Number: ',
-  //         value: 'ST XX EP XXXX',
-  //       },
-  //     ],
-  //     features: [
-  //       {
-  //         key: 'Added Date',
-  //         value: '10/01/24',
-  //       },
-  //     ],
-  //   },
-
-  //   {
-  //     title: 'Current Vehicle Number: ',
-  //     title_value: 'XX12YY5468',
-  //     subtitle1: 'Driver Name',
-  //     subtitle2: 'Driver Phone: ',
-  //     subtitle2_value: '+1 123 456 7890',
-  //     type: 'Assigned',
-  //     image:
-  //       'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
-  //     items: [
-  //       {
-  //         key: 'Email: ',
-  //         value: 'username@email.com',
-  //       },
-  //       {
-  //         key: 'License Number: ',
-  //         value: 'ST XX EP XXXX',
-  //       },
-  //     ],
-  //     features: [
-  //       {
-  //         key: 'Added Date',
-  //         value: '10/01/24',
-  //       },
-  //     ],
-  //   },
-
-  //   {
-  //     title: 'Current Vehicle Number: ',
-  //     title_value: 'XX12YY5468',
-  //     subtitle1: 'Driver Name',
-  //     subtitle2: 'Driver Phone: ',
-  //     subtitle2_value: '+1 123 456 7890',
-  //     type: 'Free',
-  //     image:
-  //       'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
-  //     items: [
-  //       {
-  //         key: 'Email: ',
-  //         value: 'username@email.com',
-  //       },
-  //       {
-  //         key: 'License Number: ',
-  //         value: 'ST XX EP XXXX',
-  //       },
-  //     ],
-  //     features: [
-  //       {
-  //         key: 'Added Date',
-  //         value: '10/01/24',
-  //       },
-  //     ],
-  //   },
-  // ];
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">

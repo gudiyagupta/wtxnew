@@ -1,25 +1,14 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import RejectInvitedRfq from '../../../components/modal/rejected-invited-rfq';
 import moment from 'moment';
-import toast from 'react-hot-toast';
 
 const InvitedRFQ = (props: any) => {
   const apiData = props?.data?.getRfqList?.list;
   const [rejectRfq, setRejectRfq] = useState(false);
   const router = useRouter();
-
-  useEffect(() => {
-    if (props.error) {
-      toast.error(props?.error?.networkError?.result?.errors?.[0]?.message);
-    } else if (props.selctedTabIndex === '1') {
-      toast.success(props?.data?.getRfqList?.message);
-    } else {
-      return;
-    }
-  }, []);
 
   const newArray: {
     title: string;

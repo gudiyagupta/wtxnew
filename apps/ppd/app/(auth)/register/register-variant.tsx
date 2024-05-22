@@ -18,8 +18,12 @@ import 'react-slider-verify/dist/index.css';
 import dropdown from '../../../assets/dropdown.png';
 
 export default function RegisterControl() {
-  const [signupUser] = useMutation(SIGNUP_USER);
-  const [sendOtp] = useMutation(SEND_OTP);
+  const [signupUser] = useMutation(SIGNUP_USER, {
+    errorPolicy: 'all',
+  });
+  const [sendOtp] = useMutation(SEND_OTP, {
+    errorPolicy: 'all',
+  });
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const ref = useRef({} as any);
@@ -35,6 +39,7 @@ export default function RegisterControl() {
     variables: {
       token: accessToken,
     },
+    errorPolicy: 'all',
   });
   const [initialValues, setInitialValues] = useState({
     business_name: '',

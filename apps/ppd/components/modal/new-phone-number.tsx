@@ -13,7 +13,9 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 
 const NewPhoneNumber = (props: any) => {
-  const [sendOtp] = useMutation(SEND_OTP);
+  const [sendOtp] = useMutation(SEND_OTP, {
+    errorPolicy: 'all',
+  });
   const [otp, setOtp] = useState('');
   const [error, setError] = useState(false);
   const [timer, setTimer] = useState(30);

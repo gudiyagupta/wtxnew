@@ -6,7 +6,7 @@ import mapsIcon from '../../../../assets/mapsIcon.png';
 import OpenCameraModal from '../../../../components/modal/open-camera-modal';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import Link from 'next/link';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_BUYER_VEHICLE_LIST,
   GET_DRIVER_LIST,
@@ -15,6 +15,7 @@ import {
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+import { ASSIGN_VEHICLE_FOR_ORDER } from '../../../../graphql/mutation/query/index';
 
 const page = (props: any) => {
   const [open, setOpen] = useState<boolean>(false);
@@ -43,6 +44,10 @@ const page = (props: any) => {
   const [opendriver, setOpenDriver] = useState<string>('');
   const [openisDataShow, setOpenIsDataShow] = useState<boolean>(false);
 
+  // VARIABLES FOR MUTATION: READY FOR PICKUP SELLER
+  const [driverId, setDriverId] = useState<string>('');
+  const [vehicleId, setVehicleId] = useState<string>('');
+
   // ORDER STATUS: PROCESSING
   const [processingVehicleNumbers, setProcessingVehicleNumbers] = useState<
     string[]
@@ -62,6 +67,7 @@ const page = (props: any) => {
     variables: {
       viewOrderHistoryId: props?.searchParams?.id,
     },
+    errorPolicy: 'all',
   });
 
   const {
@@ -74,6 +80,7 @@ const page = (props: any) => {
         vehicleType: vehicleType == '' ? null : vehicleType,
       },
     },
+    errorPolicy: 'all',
   });
 
   const {
@@ -86,6 +93,7 @@ const page = (props: any) => {
         vehicleType: vehicleType == '' ? null : vehicleType,
       },
     },
+    errorPolicy: 'all',
   });
 
   const {
@@ -98,6 +106,7 @@ const page = (props: any) => {
         vehicleType: vehicleType1 == '' ? null : vehicleType1,
       },
     },
+    errorPolicy: 'all',
   });
 
   const {
@@ -110,6 +119,7 @@ const page = (props: any) => {
         vehicleType: vehicleType1 == '' ? null : vehicleType1,
       },
     },
+    errorPolicy: 'all',
   });
 
   const {
@@ -122,6 +132,7 @@ const page = (props: any) => {
         vehicleType: vehicleType2 == '' ? null : vehicleType2,
       },
     },
+    errorPolicy: 'all',
   });
 
   const {
@@ -134,18 +145,19 @@ const page = (props: any) => {
         vehicleType: vehicleType2 == '' ? null : vehicleType2,
       },
     },
+    errorPolicy: 'all',
   });
 
-  useEffect(() => {
-    if (error) {
-      const networkError = error.networkError as any;
-      if (networkError?.result?.errors?.[0]?.message) {
-        toast.error(networkError.result.errors[0].message);
-      } else {
-        toast.error('An unknown error occurred.');
-      }
-    }
-  }, [error]);
+  const [
+    assignVehicleForOrder,
+    {
+      data: saveVehicleData,
+      loading: saveVehicleLoading,
+      error: saveVehicleError,
+    },
+  ] = useMutation(ASSIGN_VEHICLE_FOR_ORDER, {
+    errorPolicy: 'all',
+  });
 
   const apiData = data?.viewOrderHistory?.data;
   const vehicleAPIData = vehicleData?.getAllVehiclesList?.data;
@@ -199,6 +211,7 @@ const page = (props: any) => {
   // ORDER STATUS: Ready for Pick Up
   const handleVehicleTypeChange = (e: any) => {
     const selectedType = e.target.value;
+    console.log(e.target);
     if (selectedType == '') {
       setVehicleNumbers([]);
       setDrivers([]);
@@ -206,7 +219,48 @@ const page = (props: any) => {
     setVehicleType2(selectedType);
   };
 
-  console.log('vehicleType2', vehicleType2);
+  const handleVehicleNumberChange = (e: any) => {
+    setVehicle(e.target.value);
+    const index = e.target.selectedIndex;
+    const el = e.target.childNodes[index];
+    const option = el.getAttribute('id');
+    setVehicleId(option);
+  };
+
+  const handleDriverChange = (e: any) => {
+    setDriver(e.target.value);
+    const index = e.target.selectedIndex;
+    const el = e.target.childNodes[index];
+    const option = el.getAttribute('id');
+    setDriverId(option);
+  };
+
+  const addressIndex = apiData?.deliveryAddress?.length - 1;
+
+  const handleSubmit = () => {
+    setIsDataShow(true);
+    assignVehicleForOrder({
+      variables: {
+        input: {
+          assignes: [
+            {
+              addressIndex: addressIndex,
+              driverId: driverId,
+              vehicleId: vehicleId,
+            },
+          ],
+          orderId: apiData?.ppdPo?.poId,
+        },
+      },
+    });
+  };
+
+  console.log('POST API RESPONSE:', saveVehicleData);
+
+  // console.log(vehicle);
+  // console.log(driver);
+
+  // console.log('vehicleType2', vehicleType2);
 
   // ORDER STATUS: PROCESSING
   const handleVehicleTypeChangeProcessing1 = (e: any) => {
@@ -1511,15 +1565,6 @@ const page = (props: any) => {
                         {vehicle.vehicleType}
                       </option>
                     ))}
-
-                    {/* <option value="53' Dry Van">53' Dry Van </option>
-                    <option value="48' Flatbed">48' Flatbed </option>
-                    <option value="48' Conestoga">48' Conestoga </option>
-                    <option value="48' Step Deck">48' Step Deck </option>
-                    <option value="53' Reefer">53' Reefer </option>
-                    <option value="53' Flatbed">53' Flatbed </option>
-                    <option value="53' Conestoga">53' Conestoga </option>
-                    <option value="53' Step Deck">53' Step Deck </option> */}
                   </select>
                 </div>
                 <div className="col-md-3 col-xs-12">
@@ -1528,12 +1573,16 @@ const page = (props: any) => {
                     aria-label="Disabled select example"
                     required
                     disabled={vehicleType2 !== '' ? false : true}
-                    onChange={(e: any) => setVehicle(e.target.value)}
+                    onChange={handleVehicleNumberChange}
                   >
                     <option value="">Select Vehicle</option>
 
                     {vehicleNumbers?.map((number: any, index: number) => (
-                      <option key={index} value={number.vehicleNumber}>
+                      <option
+                        key={index}
+                        value={number.vehicleNumber}
+                        id={number.id}
+                      >
                         {number.vehicleNumber}
                       </option>
                     ))}
@@ -1545,12 +1594,16 @@ const page = (props: any) => {
                     aria-label="Disabled select example"
                     required
                     disabled={vehicleType2 !== '' ? false : true}
-                    onChange={(e: any) => setDriver(e.target.value)}
+                    onChange={handleDriverChange}
                   >
                     <option value="">Select Driver</option>
 
                     {drivers?.map((driver: any, index: number) => (
-                      <option key={index} value={driver.assignedVehicleNumber}>
+                      <option
+                        key={index}
+                        value={driver.assignedVehicleNumber}
+                        id={driver.id}
+                      >
                         {driver.firstName} {driver.lastName}
                       </option>
                     ))}
@@ -1572,7 +1625,7 @@ const page = (props: any) => {
                       <div className="col-md-3 col-xs-12">
                         <button
                           className="status-box ps-3 pe-3"
-                          onClick={() => setIsDataShow(true)}
+                          onClick={handleSubmit}
                         >
                           Save
                         </button>

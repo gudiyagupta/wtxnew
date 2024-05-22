@@ -1,10 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useQuery } from '@apollo/client';
-import toast from 'react-hot-toast';
 import moment from 'moment';
 
 // Static Imports
@@ -76,6 +75,7 @@ const RFQDetails = (props: any) => {
         id: ids,
       },
     },
+    errorPolicy: 'all',
   });
 
   const {
@@ -86,41 +86,8 @@ const RFQDetails = (props: any) => {
     variables: {
       viewOrderHistoryId: '0',
     },
+    errorPolicy: 'all',
   });
-
-  useEffect(() => {
-    if (error) {
-      const networkError = error.networkError as any;
-      if (networkError?.result?.errors?.[0]?.message) {
-        toast.error(networkError.result.errors[0].message);
-      } else {
-        toast.error('An unknown error occurred.');
-      }
-    }
-  }, [error]);
-
-  useEffect(() => {
-    const getErrorMessage = (error: any) => {
-      const networkError = error?.networkError as any;
-      return networkError?.result?.errors?.[0]?.message;
-    };
-
-    if (isError) {
-      const errorMessage = getErrorMessage(isError);
-      if (errorMessage) {
-        toast.error(errorMessage);
-      }
-    } else if (error) {
-      const errorMessage = getErrorMessage(error);
-      if (errorMessage) {
-        toast.error(errorMessage, {
-          duration: 1000,
-        });
-      }
-    } else if (data?.getRfqViewDetail?.message) {
-      toast.success(data.getRfqViewDetail.message);
-    }
-  }, [error, isError, params?.id, data]);
 
   const handleNavToMessage = () => {
     router.push('/app/message');

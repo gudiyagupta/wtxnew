@@ -24,7 +24,9 @@ const EditProfileControl = () => {
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [next, setNext] = useState(false);
-  const [signupUser] = useMutation(SIGNUP_USER);
+  const [signupUser] = useMutation(SIGNUP_USER, {
+    errorPolicy: 'all',
+  });
   const [updatePhoneOpen, setUpdatePhoneOpen] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [show, setShow] = useState({
@@ -48,6 +50,7 @@ const EditProfileControl = () => {
       getUserId: userId,
     },
     skip: !userId,
+    errorPolicy: 'all',
   });
 
   const [initialValues, setInitialValues] = useState({

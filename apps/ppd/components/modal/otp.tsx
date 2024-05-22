@@ -15,8 +15,12 @@ interface IProps {
   
 
 const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
-    const [verifyOtp] = useMutation(VERIFY_OTP);
-    const [sendOtp] = useMutation(SEND_OTP);
+    const [verifyOtp] = useMutation(VERIFY_OTP, {
+      errorPolicy: 'all',
+    });
+    const [sendOtp] = useMutation(SEND_OTP, {
+      errorPolicy: 'all',
+    });
     const [loading, setLoading] = useState(false)
     const [otp, setOtp] = useState("");
     const [show, setShow] = useState(false);

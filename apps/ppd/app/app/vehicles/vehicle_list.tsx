@@ -5,7 +5,6 @@ import RFQCard from '../../../components/cards/rfq-card';
 import { useQuery } from '@apollo/client';
 import { GET_VEHICLE_LIST } from '../../../graphql/queries/index';
 import moment from 'moment';
-import toast from 'react-hot-toast';
 
 const VehiclesList = (props: any) => {
   const router = useRouter();
@@ -15,19 +14,9 @@ const VehiclesList = (props: any) => {
         vehicleType: null,
       },
     },
+    errorPolicy: 'all',
   });
   const apiData = data?.getAllVehiclesList?.data;
-
-  useEffect(() => {
-    if (error) {
-      const networkError = error.networkError as any;
-      if (networkError?.result?.errors?.[0]?.message) {
-        toast.error(networkError.result.errors[0].message);
-      } else {
-        toast.error('An unknown error occurred.');
-      }
-    }
-  }, [error]);
 
   const newArray: {
     title: string;

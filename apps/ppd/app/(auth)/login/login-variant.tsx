@@ -17,8 +17,12 @@ import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 
 export default function RegisterControl() {
   const router = useRouter();
-  const [sendOtp] = useMutation(SEND_OTP);
-  const [loginUser] = useMutation(LOGIN_USER);
+  const [sendOtp] = useMutation(SEND_OTP, {
+    errorPolicy: 'all',
+  });
+  const [loginUser] = useMutation(LOGIN_USER, {
+    errorPolicy: 'all',
+  });
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -34,6 +38,7 @@ export default function RegisterControl() {
     variables: {
       token: accessToken
     },
+    errorPolicy: 'all',
   });
 
   const verifySignInWithSocials = async() => {

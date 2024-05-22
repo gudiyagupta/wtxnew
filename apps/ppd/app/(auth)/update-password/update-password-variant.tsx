@@ -11,7 +11,9 @@ import toast from 'react-hot-toast';
 import OtpPage from '../../../components/modal/success-modal';
 
 export default function RegisterControl() {
-  const [updatePassword] = useMutation(CONFIRM_NEW_PASSWORD)
+  const [updatePassword] = useMutation(CONFIRM_NEW_PASSWORD, {
+    errorPolicy: 'all',
+  })
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState({

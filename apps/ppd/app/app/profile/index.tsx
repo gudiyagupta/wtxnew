@@ -44,6 +44,7 @@ const ProfileControl = () => {
       getUserId: userId,
     },
     skip: !userId,
+    errorPolicy: 'all',
   });
 
   const updateOptions = (index: number) => {

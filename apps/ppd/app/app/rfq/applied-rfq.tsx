@@ -3,21 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AcceptedRFQCard from '../../../components/cards/accepted-rfq-card';
 import moment from 'moment';
-import toast from 'react-hot-toast';
 
 const AppliedRFQ = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.getRfqList?.list;
-
-  useEffect(() => {
-    if (props.error) {
-      toast.error(props?.error?.networkError?.result?.errors?.[0]?.message);
-    } else if (props.selctedTabIndex === '2') {
-      toast.success(props?.data?.getRfqList?.message);
-    } else {
-      return;
-    }
-  }, []);
 
   const newArray: {
     title: string;
@@ -76,7 +65,7 @@ const AppliedRFQ = (props: any) => {
     };
     newArray.push(newItem);
   });
-  
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">

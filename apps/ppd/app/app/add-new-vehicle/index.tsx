@@ -29,13 +29,11 @@ const AddNewVehicle = (props: any) => {
   }, []);
 
   const [createVehicle] = useMutation(CREATE_VEHICLE_MUTATION, {
+    errorPolicy: 'all',
     onCompleted: () => {
-      toast.success('Vehicle added successfully!');
+      toast.success('Vehicle added succesfully');
       router.back();
-    },
-    onError: (error) => {
-      toast.error(`Failed to add vehicle: ${error.message}`);
-    },
+    }
   });
 
   const handleUploadDocx = async (

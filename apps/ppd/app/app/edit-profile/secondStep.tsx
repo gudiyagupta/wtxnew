@@ -18,7 +18,9 @@ import EditAdditionalBusinessInfo from './editAdditionalBusinessInfo';
 import EditPersonalInfo from './editPersonalInfo';
 
 export default function SecondStep(props: any) {
-  const [onBoardUser] = useMutation(ONBOARDING_USER);
+  const [onBoardUser] = useMutation(ONBOARDING_USER, {
+    errorPolicy: 'all',
+  });
   const [loading, setLoading] = useState(false);
   const [validate, setValidate] = useState(false);
   const [personal, setPersonal] = useState(true);

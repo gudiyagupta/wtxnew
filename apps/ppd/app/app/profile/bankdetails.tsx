@@ -1,15 +1,15 @@
 'use client';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useQuery } from '@apollo/client';
 import { GET_BANK_DETAILS } from '../../../graphql/queries/index';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 
 const BankDetails = () => {
   const { data, loading, error } = useQuery(GET_BANK_DETAILS, {
     variables: { ppdId: '0' },
+    errorPolicy: 'all',
   });
 
   const validationSchema = Yup.object().shape({
@@ -23,17 +23,6 @@ const BankDetails = () => {
     accountType: Yup.string().required('Account type is required!'),
     accountNumber: Yup.string().required('Account number is required!'),
   });
-
-  useEffect(() => {
-    if (error) {
-      const networkError = error.networkError as any;
-      if (networkError?.result?.errors?.[0]?.message) {
-        toast.error(networkError.result.errors[0].message);
-      } else {
-        toast.error('An unknown error occurred.');
-      }
-    }
-  }, [error]);
 
   const {
     recipientName,

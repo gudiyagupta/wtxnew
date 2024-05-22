@@ -12,7 +12,9 @@ import toast from 'react-hot-toast';
 
 export function PublicHeader() {
   const [loggedIn,setLoggedIn] = useState(false)
-  const [logoutUser] = useMutation(LOGOUT_USER)
+  const [logoutUser] = useMutation(LOGOUT_USER, {
+    errorPolicy: 'all',
+  })
   const [show,setShow] = useState(false)
   const [cognitoData,setCognitoData] = useState<any>({})
 

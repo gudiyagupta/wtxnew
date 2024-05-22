@@ -124,6 +124,7 @@ const RFQ = () => {
   const { data, loading, error } = useQuery(GET_RFQ_LIST, {
     variables,
     skip: selctedTabIndex === '3',
+    errorPolicy: 'all',
   });
 
   return (

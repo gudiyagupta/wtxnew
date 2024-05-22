@@ -15,7 +15,6 @@ import chevronDownIcon from '../../../assets/dropdown.png';
 import { useQuery } from '@apollo/client';
 import { GET_ORDER_HISTORY } from '../../../../ppd/graphql/queries';
 import moment from 'moment';
-import toast from 'react-hot-toast';
 
 function OrderHistory(props: any) {
   const router = useRouter();
@@ -29,7 +28,7 @@ function OrderHistory(props: any) {
     postedOn: null,
   });
 
-  const { data, loading, error } = useQuery(GET_ORDER_HISTORY, {
+  const { data, loading } = useQuery(GET_ORDER_HISTORY, {
     variables: {
       filter: {
         customPostedOn: {
@@ -43,6 +42,7 @@ function OrderHistory(props: any) {
       sort: orderHistoryFilterData.sort,
       search: isSearch,
     },
+    errorPolicy: 'all',
   });
   const [open, setOpen] = useState<boolean>(false);
 
@@ -52,17 +52,6 @@ function OrderHistory(props: any) {
       ? 0
       : data?.getOrderHistory?.data?.length
   );
-
-  useEffect(() => {
-    if (error) {
-      const networkError = error.networkError as any;
-      if (networkError?.result?.errors?.[0]?.message) {
-        toast.error(networkError.result.errors[0].message);
-      } else {
-        toast.error('An unknown error occurred.');
-      }
-    }
-  }, [error]);
 
   useEffect(() => {
     setTotalOrders(data?.getOrderHistory?.data?.length);

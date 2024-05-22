@@ -13,18 +13,18 @@ import Filters from '../../../components/modal/driver-filter';
 const RFQ = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { data, loading, error } = useQuery(GET_DRIVER_LIST, {
+  const { data, loading } = useQuery(GET_DRIVER_LIST, {
     variables: {
       filters: {
         vehicleType: null,
       },
     },
+    errorPolicy: 'all',
   });
 
   return (
     <div className="table-tabs rounded">
       <div className="mt-1">
-        {/* <h2 className="table-title">Driver List </h2> */}
         <TableHeader
           isCalendar={false}
           dropdown={false}
@@ -36,13 +36,9 @@ const RFQ = () => {
           searchPlaceholder="Search"
           add="New Driver"
           onAdd={() => router.push('/app/add-new-driver')}
-          // onChange={(e: any) => {
-          //   setSearchParam(e.target.value);
-          // }}
-          // handleChange={(e: any) => setSelectFilter(e.target.value)}
         />
         <Spinner show={loading}>
-          <DriversList data={data} error={error} />
+          <DriversList data={data} />
         </Spinner>
         {open && <Filters onClose={() => setOpen(false)} />}
       </div>
