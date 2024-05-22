@@ -230,7 +230,7 @@ const page = (props: any) => {
     }
   }, [apiData, vehicleNumbers, uniqueData]);
 
-  console.log('apiAssignedVehicleType', apiAssignedVehicleType);
+  // console.log('apiAssignedVehicleType', apiAssignedVehicleType);
 
   // console.log('api data: ', apiData);
   // console.log('vehicleData:', vehicleAPIData);
