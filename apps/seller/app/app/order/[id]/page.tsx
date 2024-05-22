@@ -75,7 +75,6 @@ export default function OrderDetails({ params }: any) {
   const fetchOrder = async () => {
     setIsLoading(true);
     try {
-    console.log(orderDetailData, "orderDetailDataorderDetailData")      
       setOrderItems(
         orderDetailData?.getOrder?.items &&
           JSON.parse(orderDetailData?.getOrder?.items)

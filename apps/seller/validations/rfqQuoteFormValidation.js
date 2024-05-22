@@ -1,8 +1,13 @@
 /* eslint-disable no-useless-escape */
 import * as yup from 'yup';
 
+const validNumber = yup
+  .number()
+  .typeError('Must be a valid number')
+  .test('is-decimal', 'Invalid number', (value) => !isNaN(value) && !/e/i.test(value));
+
 const rfqQuoteFormValidation = yup.object().shape({
-    productQuotePrice:yup.number()
+    productQuotePrice:validNumber
     .required('Product quote price is required'),
     estimatedInvoiceAmount:yup.number()
     .required('Estimation Amount is required'),

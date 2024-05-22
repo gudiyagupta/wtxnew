@@ -1,17 +1,13 @@
 /* eslint-disable no-useless-escape */
 import * as yup from 'yup';
 
+const validNumber = yup
+  .number()
+  .typeError('Must be a valid number')
+  .test('is-decimal', 'Invalid number, please enter a valid number', (value) => value === undefined || value === null || (!isNaN(value) && !/e/i.test(value)));
+
 const openRfqFormValidation = yup.object().shape({
-    product: yup 
-    .string()
-    .required('Product is required'),
-    category: yup 
-    .string()
-    .required('Catgeory is required'),
-    subCategory: yup 
-    .string()
-    .required('Sub category is required'),
-    productQuotePrice:yup.number()
+    productQuotePrice:validNumber
     .required('Product quote price is required')
     .typeError('Product quote price must be a number'),
     estimatedPreparationTime:yup.number()

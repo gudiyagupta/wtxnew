@@ -152,7 +152,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
       const res = OnGoingRfqList?.getOngoingDiscussionRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        console.log(matchedItem, 'metched item');
         setRfqDetails(matchedItem);
         setShowSpinner(false);
       }

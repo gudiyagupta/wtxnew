@@ -45,7 +45,6 @@ const OpenRFQ = ({ formData }: any) => {
   useEffect(() => {
     if (!loading) {
       const res = data?.getOpenRFQList?.data;
-    
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',

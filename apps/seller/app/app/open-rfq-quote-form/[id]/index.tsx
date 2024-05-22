@@ -10,7 +10,7 @@ import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
 // Static imports
-import { GET_PRODUCTS } from '../../../../graphql/queries/product';
+import { GET_FARM_DETAILS, GET_PRODUCTS, GET_PRODUCT_CATEGORY, GET_PRODUCT_DETAILS, GET_PRODUCT_SUB_CATEGORIES } from '../../../../graphql/queries/product';
 import backButton from '../../../../assets/Chevron-left.png';
 import article from '../../../../assets/article.png';
 import galleryBlack from '../../../../assets/galleryBlack.png';
@@ -51,6 +51,7 @@ interface RfqProps {
   quantity: string;
   unit: string;
   detailRequirements: string;
+  integrityTracker:boolean;
 }
 interface businessAddressProps {
   address_line1: string;
@@ -76,6 +77,12 @@ const RfqOpenSendQuote = (props: any) => {
   const [productList, setProductList] = useState<Product[]>();
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
+  const [productId, setProductId] = useState("")
+  const [selectedProduct, setSelectedProduct] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState("")
+  const [selectedSubCategory, setSelectedSubCategory] = useState("")
+  const [hsnCode, setHsnCode] = useState("")
+  const [selectedFarm, setselectedFarm] = useState("")
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
@@ -243,14 +250,13 @@ const RfqOpenSendQuote = (props: any) => {
       }));
 
       const input: any = {
-        subCategoryId: formData.subCategory,
+        subCategoryId: selectedCategory,
         productQuotePrice: parseInt(formData.productQuotePrice),
-        productId: formData.product,
+        productId: productId,
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
-        furtherNegotiationPossible:
-          formData.furtherNegotiationPossible === 'Yes' ? true : false,
+        furtherNegotiationPossible:formData.furtherNegotiationPossible === 'Yes' ? true : false,
         estimateTime: formData.estimatedPreparationTime,
-        categoryId: formData.category,
+        categoryId: selectedCategory,
         HSNCode: formData.hsnCode,
         additionalNotes: formData.additionalNotes,
         pickUpAddress: {
@@ -269,9 +275,9 @@ const RfqOpenSendQuote = (props: any) => {
           input: input,
         },
       });
-      setTimeout(() => {
-        window.location.href = '/app/rfq';
-      }, 1000);
+      // setTimeout(() => {
+      //   window.location.href = '/app/rfq';
+      // }, 1000);
       toast.success(`Quote ${id} Sended successfully.`);
       setLoading(false);
     } catch (err: any) {
@@ -287,7 +293,71 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
-  console.log(error, 'error i recieved');
+  const { data: productDetailData, loading: productInfoLoading } = useQuery(GET_PRODUCT_DETAILS, {
+    variables: {
+      sellerId: currentSeller?.userId,
+      productId: productId
+    },
+  });
+
+  const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
+    variables: {
+      sellerId: currentSeller?.userId,
+      productId: productId
+    },
+  });
+
+  const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
+    variables: {
+      sellerId: currentSeller?.userId,
+      productId: productId
+    },
+  });
+
+  const { data: farmData } = useQuery(GET_FARM_DETAILS, {
+    variables: {
+      sellerId: currentSeller?.userId,
+      productId: productId
+    },
+  });
+
+  useEffect(() => {
+    if(productDetailData){
+      fetchProductInfo()
+    }
+  },[productDetailData])
+
+  const fetchProductInfo = () => {
+    setShowSpinner(true);
+    try {
+      const res = productDetailData?.getProductDetailsById?.data;
+      if (res) {
+        const matchedCategory = categoryData?.listProductCategories?.data.find((item: any) => item.id === res?.productCategoryId);
+        const matchedSubCategory = subCategoryData?.listProductSubCategories?.data.find((item: any) => item.id === res?.productSubCategoryId);
+        const matchedFarm = farmData?.getFarmDetails?.data.find((item: any) => item.id === res?.farmId);
+        setSelectedProduct(res?.id)
+        setSelectedCategory(matchedCategory?.name)
+        setSelectedSubCategory(matchedSubCategory?.name)
+        setFormData({
+          ...formData,
+          addressLine1:matchedFarm?.location?.addressLine1,
+          addressLine2:matchedFarm?.location?.addressLine2,
+          country:matchedFarm?.location?.country,
+          city:matchedFarm?.location?.city,
+          state:matchedFarm?.location?.state,
+          zipCode:matchedFarm?.location?.zipCode,
+          hsnCode:res?.attributes?.hsnCode,
+        })
+        setHsnCode(res?.attributes?.hsnCode)
+      }
+      setShowSpinner(false);
+    } catch (error) {
+      console.log(error);
+      setShowSpinner(false);
+    } finally {
+      setShowSpinner(false);
+    }
+  }
 
   return (
     <section className="">
@@ -296,7 +366,7 @@ const RfqOpenSendQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner}>
+                <Spinner show={showSpinner || productInfoLoading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center">
                       <img
@@ -321,7 +391,7 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-8"> RFQ ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.id}</p>
+                              <p className="tit-2-a">{rfqDetails?.id ? rfqDetails?.id : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -343,9 +413,9 @@ const RfqOpenSendQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {' '}
-                                {moment(data?.createdAt).format(
+                                { rfqDetails?.createdAt ? moment(rfqDetails?.createdAt).format(
                                   'MM/DD/YYYY HH:mm:ss'
-                                )}
+                                ) : "N/A"}
                               </p>
                             </div>
                           </div>
@@ -370,7 +440,7 @@ const RfqOpenSendQuote = (props: any) => {
                               </p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-1">Yes</p>
+                              <p className="tit-1">{rfqDetails?.integrityTracker === false ? "No" : rfqDetails?.integrityTracker === true ? "Yes" :"N/A" }</p>
                             </div>
                           </div>
                         </div>
@@ -568,12 +638,14 @@ const RfqOpenSendQuote = (props: any) => {
                                           ...prev,
                                           product: e.target.value,
                                         }));
+                                        setProductId(e.target.value)
                                       }}
                                       name="product"
+
                                     >
-                                      <option value="">Select Category</option>
+                                      <option>Select Product</option>
                                       {productList?.map((item, index) => (
-                                        <option value={item.id} key={index}>
+                                        <option value={item.id} key={index} selected={item.id === selectedProduct}>
                                           {item.productName
                                             ? item.productName
                                             : ''}
@@ -595,19 +667,9 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="category"
                                       className="form-control custom-input"
                                       name="category"
-                                      value={formData?.category}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          category: e.target.value,
-                                        }));
-                                      }}
+                                      value={selectedCategory}
+                                      disabled={selectedCategory ? true : false}
                                     />
-                                    {errors.category && touched.category && (
-                                      <p className="text-danger">
-                                        {errors.category}
-                                      </p>
-                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -620,20 +682,9 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="subCategory"
                                       className="form-control custom-input"
                                       name="subCategory"
-                                      value={formData?.subCategory}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          subCategory: e.target.value,
-                                        }));
-                                      }}
+                                      value={selectedSubCategory}
+                                      disabled={selectedSubCategory ? true : false}
                                     />
-                                    {errors.subCategory &&
-                                      touched.subCategory && (
-                                        <p className="text-danger">
-                                          {errors.subCategory}
-                                        </p>
-                                      )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -646,6 +697,11 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="productQuotePrice"
                                       className="form-control custom-input"
                                       name="productQuotePrice"
+                                      onKeyDown={event => {
+                                        if (event.key == "." || event.key === "-") {
+                                          event.preventDefault();
+                                        }
+                                      }}
                                       value={formData?.productQuotePrice}
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
@@ -693,11 +749,12 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">HSN Code</label>
                                     <input
-                                      type="number"
+                                      type={hsnCode  ? "text" : "number"}
                                       id="hsnCode"
                                       className="form-control custom-input"
                                       name="hsnCode"
                                       value={formData?.hsnCode}
+                                      disabled={formData?.hsnCode ? true : false}
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
                                           ...prev,

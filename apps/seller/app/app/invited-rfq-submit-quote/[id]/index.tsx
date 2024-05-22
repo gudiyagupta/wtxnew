@@ -514,6 +514,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                     />
+                                    {console.log(errors.productQuotePrice, "error i am getting")}
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
                                         <p className="text-danger">

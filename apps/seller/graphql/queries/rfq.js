@@ -18,6 +18,8 @@ export const GET_OPEN_RFQ_LIST = gql`
         unit
         updatedAt
         buyerName
+        currentBids
+        integrityTracker
         buyerData {
           name
         }
