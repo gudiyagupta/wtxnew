@@ -97,7 +97,7 @@ const ProductDetailLayout = () => {
     }
   }, []);
 
-  const { data: productDetailData } = useQuery(GET_PRODUCT_DETAILS, {
+  const { data: productDetailData, loading } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
       sellerId: currentSellerId?.userId,
       productId: Id,
@@ -124,18 +124,16 @@ const ProductDetailLayout = () => {
   }, [productDetailData, productReviewsData, getSellerData]);
 
   const fetchProduct = async () => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
       const productDetail = productDetailData;
       const res = productDetail?.getProductDetailsById?.data;
+      console.log(res, "response of the product")
       const review_res = productReviewsData;
       const seller_res = getSellerData;
       setProduct(res);
       setAttributes(res?.attributes || {});
-
-      // // setAttributes(res?.data?.getProduct?.attributes);
       setSeller(seller_res?.getSellerDetailsForProduct?.data);
-      // setSellerAddress(res?.data?.getProduct?.seller);
       setSellerAddress(
         seller_res?.getSellerDetailsForProduct?.data?.address ?? ''
       );
@@ -147,48 +145,7 @@ const ProductDetailLayout = () => {
     }
   };
 
-  const reviewData = [
-    {
-      title: 'Best Product in this range!!',
-      estdTime: '1 hr',
-      reviewerName: 'John Smith',
-      rating: 1,
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
-    },
-    {
-      title: 'Best Product in this range!!',
-      estdTime: '1 hr',
-      reviewerName: 'John Smith',
-      rating: 3,
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
-    },
-    {
-      title: 'Best Product in this range!!',
-      estdTime: '1 hr',
-      reviewerName: 'John Smith',
-      rating: 3,
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
-    },
-    {
-      title: 'Best Product in this range!!',
-      estdTime: '1 hr',
-      reviewerName: 'John Smith',
-      rating: 3,
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
-    },
-    {
-      title: 'Best Product in this range!!',
-      estdTime: '1 hr',
-      reviewerName: 'John Smith',
-      rating: 3,
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. incididunt ut labore et dolore magna aliqua. Ut',
-    },
-  ];
+  console.log(isLoading, "is loading")
 
   return (
     <>
@@ -200,7 +157,7 @@ const ProductDetailLayout = () => {
           subButton="Publish Product"
         />
       </div>
-      <Spinner show={isLoading}>
+      <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">
           <div className="card col">
             <div className="card-body ">
@@ -334,41 +291,49 @@ const ProductDetailLayout = () => {
                     )}
                   </div>
                   <div className="col-1"></div>
+
                   <div className="col-5">
                     <h5 className="mt-5">Reviews</h5>
-
-                    <div
-                      className="review_container"
-                      style={{ maxHeight: '592px', overflowY: 'auto' }}
-                    >
-                      {sellerRating?.map((item, index) => (
-                        <div className="row" key={index}>
-                          <div className="d-flex justify-content-between mt-3">
-                            <h5>Best Product in this range!!</h5>
-                            <p>
-                              {item?.updatedAt
-                                ? moment(item?.updatedAt).format('HH')
-                                : moment(item?.createdAt)
-                                    .local()
-                                    .format('HH')
-                                    .toString()} hr
-                            </p>
-                          </div>
-                          <div>
-                            <p className="reviewer_name pb-0 mb-0">
-                              {item?.buyerName}
-                            </p>
-                          </div>
-                          <div className="d-flex mt-4">
-                            <p className="mb-0">Product Rating</p>
-                            <div className="mx-5">
-                              <Star rating={item?.rating || 3} maxRating={5} />
+                    {sellerRating && sellerRating?.length > 0 ? (
+                      <div
+                        className="review_container"
+                        style={{ maxHeight: '592px', overflowY: 'auto' }}
+                      >
+                        {sellerRating?.map((item, index) => (
+                          <div className="row" key={index}>
+                            <div className="d-flex justify-content-between mt-3">
+                              <h5>Best Product in this range!!</h5>
+                              <p>
+                                {item?.updatedAt
+                                  ? moment(item?.updatedAt).format('HH')
+                                  : moment(item?.createdAt)
+                                      .local()
+                                      .format('HH')
+                                      .toString()}{' '}
+                                hr
+                              </p>
                             </div>
+                            <div>
+                              <p className="reviewer_name pb-0 mb-0">
+                                {item?.buyerName}
+                              </p>
+                            </div>
+                            <div className="d-flex mt-4">
+                              <p className="mb-0">Product Rating</p>
+                              <div className="mx-5">
+                                <Star
+                                  rating={item?.rating || 3}
+                                  maxRating={5}
+                                />
+                              </div>
+                            </div>
+                            <div className="col-12 mt-2">{item?.comment}</div>
                           </div>
-                          <div className="col-12 mt-2">{item?.comment}</div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    ) : (
+                      'No Rating Found'
+                    )}
                   </div>
                 </div>
               </>

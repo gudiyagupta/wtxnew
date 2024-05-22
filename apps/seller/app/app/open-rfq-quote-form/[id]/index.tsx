@@ -275,9 +275,9 @@ const RfqOpenSendQuote = (props: any) => {
           input: input,
         },
       });
-      // setTimeout(() => {
-      //   window.location.href = '/app/rfq';
-      // }, 1000);
+      setTimeout(() => {
+        window.location.href = '/app/rfq';
+      }, 1000);
       toast.success(`Quote ${id} Sended successfully.`);
       setLoading(false);
     } catch (err: any) {
