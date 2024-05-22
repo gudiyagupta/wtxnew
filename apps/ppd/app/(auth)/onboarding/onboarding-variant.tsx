@@ -18,7 +18,9 @@ import AdditionalBusinessInfo from '../../app/onboarding/additional_business_inf
 import PersonalInfo from '../../app/onboarding/personal_info';
 
 export default function RegisterControl() {
-  const [onBoardUser] = useMutation(ONBOARDING_USER);
+  const [onBoardUser] = useMutation(ONBOARDING_USER, {
+    errorPolicy: 'all',
+  });
   const [loading, setLoading] = useState(false);
   const [validate, setValidate] = useState(false);
   const [personal, setPersonal] = useState(true);
@@ -208,7 +210,7 @@ export default function RegisterControl() {
         (cert: any) => cert.certificate_number
       );
       const body = {
-        usdaNumber: farm_number,
+        businessAssociationNumber: farm_number,
         images: [
           ...companyLogos,
           ...regCertificates,
@@ -227,6 +229,7 @@ export default function RegisterControl() {
           zipcode: zipcode.toString(),
           businessRegistrationNo: reg_number,
         },
+        serviceProvidedIn: 'ppd',
         taxInformation: {
           vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
           vatGstRegistrationNo: gst_number,

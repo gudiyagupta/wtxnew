@@ -1,14 +1,15 @@
-/* eslint-disable react/no-unescaped-entities */
 'use client';
+import { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
 import Link from 'next/link';
-import AddReview from '../add-review';
-import { useState } from 'react';
-import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
+
+// Static imports
+import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
+import AddReview from '../add-review';
+import QRCodeModal from '../../../../components/modal/qr-code-modal';
 
 type Props = {
   params: { id: string };
@@ -20,14 +21,12 @@ export default function Id({ params }: Props) {
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const router = useRouter();
   const orderId: any = Number(params.id);
-  const productId = '1';
-  const userId = '1';
 
   const { data } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
     },
-  });
+  });  
 
   const order = data?.getOrder?.data;
 
@@ -293,8 +292,7 @@ export default function Id({ params }: Props) {
 
       {openModal && (
         <AddReview
-          productId={productId}
-          userId={userId}
+          productId={order?.item?.id}
           openModal={openModal}
           SetOpenModel={SetOpenModel}
         />

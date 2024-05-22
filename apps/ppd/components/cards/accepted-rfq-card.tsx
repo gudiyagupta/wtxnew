@@ -1,3 +1,4 @@
+import { useRouter } from 'next/navigation';
 import React from 'react';
 
 const AcceptedRFQCard = (props: any) => {
@@ -12,12 +13,18 @@ const AcceptedRFQCard = (props: any) => {
     onViewRaiseRFQ,
   } = props;
 
+  const router = useRouter();
+
+  const handleNavMessage = () => {
+    router.push('/app/message');
+  };
+
   return (
     <div
       className={`${
-        index == 0
+        selctedTabIndex === '0'
           ? 'row rfq-container pb-1 apply-rfq-no-border'
-          : 'row rfq-container pb-1'
+          : 'row pb-3'
       }`}
     >
       {(options[0]?.status || selctedTabIndex === '0') && (
@@ -110,6 +117,7 @@ const AcceptedRFQCard = (props: any) => {
                 <button
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
+                  onClick={handleNavMessage}
                 >
                   Message
                 </button>
@@ -126,52 +134,7 @@ const AcceptedRFQCard = (props: any) => {
         </>
       )}
 
-      {(options[1]?.status || selctedTabIndex === '1') && (
-        <div
-          className={`col-sm-12 col-md-12 ${
-            type === 'cancel' ? 'col-lg-8' : 'col-lg-5'
-          } right-grid1 d-flex`}
-        >
-          <div className="h-100 p-0">
-            <img
-              className="p-image"
-              src={
-                data?.image
-                  ? data?.image
-                  : 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png'
-              }
-              alt="product"
-            />
-          </div>
-          <div className="d-flex flex-column prod-detail position-relative h-100">
-            <p>
-              <span
-                className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
-                  data.title === 'none' ? 'd-none' : ''
-                }`}
-              >
-                {data?.title ? data?.title : 'RFQ ID: '}{' '}
-              </span>
-              <span
-                className={`tit-2 ${
-                  data?.title_value ? 'visible' : 'invisible'
-                } ${data.title_value === 'none' ? 'd-none' : ''}`}
-              >
-                {' '}
-                {data?.title_value ? data?.title_value : '#xxxxxx'}
-              </span>
-            </p>
-
-            <p className="tit-3">
-              {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-            </p>
-            <p className="tit-4">
-              {data?.subtitle2 ? data?.subtitle2 : ''}
-              {data?.subtitle2_value ? data?.subtitle2_value : ''}
-            </p>
-          </div>
-        </div>
-      )}
+      {(options[1]?.status || selctedTabIndex === '1') && <div></div>}
     </div>
   );
 };

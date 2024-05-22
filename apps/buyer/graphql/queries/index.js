@@ -954,10 +954,11 @@ export const GET_ORDER_DETAILS =  gql`
           price
           unit
           quantity
+          id
+          HSNCode
         }
         buyer {
-          firstName
-          lastName
+          fullName
           email
           phone
           address {

@@ -2,53 +2,59 @@
 import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
+import moment from 'moment';
+
+// Static imports
 import productListData from '../../../data/buyer-order.json';
 import { GET_ORDERS } from '../../../graphql/queries';
 import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
-import moment from 'moment';
 
 const OrderList = () => {
   const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
-  const [userId, setUserId] = useState("")
+  const [userId, setUserId] = useState('');
   const [open, setOpen] = useState(false);
-  const [selectFilter, setSelectFilter] = useState<any>('ALL');
-  const [userDetails, setUserDetails] = useState<any>(null);
+  const [selectFilter, setSelectFilter] = useState<any>({
+    sortBy: 'oldest_to_latest',
+    postedOn: '',
+    transportedBy: [],
+    status: [],
+    fromDate: null,
+    toDate: null,
+  });
 
   useEffect(() => {
-    // Decode the JWT token when the component mounts
-    const getToken = window.localStorage.getItem('accessToken');
-    const userid = window.localStorage.getItem('userId') || "";
-    setUserId(userid)
-    if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setUserDetails(decoded);
-    }
+    // Fetch userid
+    const userid = window.localStorage.getItem('userId') || '';
+    setUserId(userid);
   }, []);
 
-  const sort = { field: 'createdAt', direction: 'desc' };
-  let filter: any = {
-    buyerId: userDetails?.userId ? userDetails?.userId : userDetails?.user_id,
+  console.log("selected filter", selectFilter);
+  
+
+  const filter: any = {
+    buyerId: userId,
+    ...(selectFilter?.toDate &&
+      selectFilter?.fromDate && {
+        dateFilter: {
+          endDate: selectFilter?.toDate,
+          startDate: selectFilter?.fromDate,
+        },
+      }),
+    asc: selectFilter.sortBy === 'oldest_to_latest' ? true : false,
+    orderStatus: selectFilter?.status?.length ? selectFilter?.status : null,
+    transportedBy: selectFilter.transportedBy?.length
+      ? selectFilter.transportedBy
+      : null,
   };
-  if (selectFilter !== 'ALL') {
-    filter = { ...filter, orderStatus: selectFilter };
-  }
   const { data, loading } = useQuery(GET_ORDERS, {
     variables: {
-      input: {
-        buyerId: userId,
-        asc: true
-        // sort: sort,
-        // filter: filter,
-        // limit: 5,
-      },
+      input: filter,
     },
   });
-  
-  
+
   const getData = data?.searchOrders?.items;
 
   useEffect(() => {
@@ -60,7 +66,7 @@ const OrderList = () => {
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
-        <div className='w-100'>
+        <div className="w-100">
           <div className="d-flex justify-content-between align-items-center w-100">
             <div>
               <div className="tb-title">Order History</div>
@@ -89,13 +95,13 @@ const OrderList = () => {
                     {productListData?.data[
                       productListData?.data?.length - 1
                     ].tableColumn?.map((column: any) => (
-                      <th key={column?.name} style={{ width: "5%"}}>
+                      <th key={column?.name} style={{ width: '5%' }}>
                         <span>{column?.name}</span>
                         <span
                           className={`${
                             !column?.status && 'd-none '
                           } cursor-pointer ml-5`}
-                          
+
                           // onClick={() => sortTable(column?.key)}
                         >
                           <i className="fa fa-fw fa-sort"></i>
@@ -112,21 +118,19 @@ const OrderList = () => {
                           key={product?.id}
                           /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                         >
-                          <td>{product?.sellerPo?.poId || "N/A"}</td>
-                          <td className='text-truncate'>{product?.item?.name || "N/A"}</td>
-                          <td>{product?.seller?.businessName || "N/A"}</td>
-                          <td>{product?.transportedBy || "N/A"}</td>
+                          <td>{product?.sellerPo?.poId || 'N/A'}</td>
+                          <td className="text-truncate">
+                            {product?.item?.name || 'N/A'}
+                          </td>
+                          <td>{product?.seller?.businessName || 'N/A'}</td>
+                          <td>{product?.transportedBy || 'N/A'}</td>
                           <td>{`$ ${product?.total}`}</td>
                           <td>{moment(product?.createdAt).format('lll')}</td>
-                          <td>
-                            {product?.orderStatus || "N/A" }
-                          </td>
+                          <td>{product?.orderStatus || 'N/A'}</td>
                           <td
                             className="link_button view-link"
                             onClick={() => {
-                              router.push(
-                                `/app/orders/${product?.id}`
-                              );
+                              router.push(`/app/orders/${product?.id}`);
                             }}
                           >
                             View
@@ -149,7 +153,13 @@ const OrderList = () => {
             </div>
           </div>
 
-          {open && <Filters onClose={() => setOpen(false)} />}
+          {open && (
+            <Filters
+              selectFilter={selectFilter}
+              setSelectFilter={setSelectFilter}
+              onClose={() => setOpen(false)}
+            />
+          )}
         </div>
       </div>
     </Spinner>

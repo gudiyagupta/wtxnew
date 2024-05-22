@@ -8,6 +8,7 @@ export const PASSWORD_VALIDATION =
 export const CONFIRM_PASSWORD_REQUIRED = "Confirm password is required.";
 export const SET_PASSWORDS_NOT_MATCH = "Password and Confirm password doesn't match.";
 export const NAME_REQUIRED = "Name is required.";
+export const FULL_NAME_REQUIRED = "Full Name is required.";
 export const FIRSTNAME_REQUIRED = "First name is required.";
 export const USERNAME_LENGTH = "Name should not exceed 256 characters";
 export const LASTNAME_REQUIRED = "Last name is required.";

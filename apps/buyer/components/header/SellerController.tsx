@@ -253,7 +253,7 @@ const SellerController = () => {
                     <Link
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      href="#"
+                      href="/app/orders"
                     >
                       Orders
                     </Link>

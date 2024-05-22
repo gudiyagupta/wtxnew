@@ -15,14 +15,51 @@ export interface TableHeaderProps {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   isCalendar: boolean;
   selctedTabIndex: number | string;
+  setOpenSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  setOnDiscussSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  setAcceptedSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
 }
 
 export function TableHeader(props: any) {
   const [startDate, setStartDate] = useState(new Date());
   const [open1, setOpen1] = useState(false);
 
+  const handleOnChange0 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    props.setOpenSearch(event.target.value);
+    if (props.onChange) {
+      props.onChange(event);
+    }
+  };
+
+  const handleOnChange1 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    props.setOnDiscussSearch(event.target.value);
+    if (props.onChange) {
+      props.onChange(event);
+    }
+  };
+
+  const handleOnChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    props.setAcceptedSearch(event.target.value);
+    if (props.onChange) {
+      props.onChange(event);
+    }
+  };
+
+  const handleFormSubmit0 = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  };
+
+  const handleFormSubmit1 = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  };
+
+  const handleFormSubmit2 = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  };
+
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (props.onChange) {
+      props.setSearch(event.target.value);
       props.onChange(event);
     }
   };
@@ -36,6 +73,8 @@ export function TableHeader(props: any) {
     event.preventDefault();
   };
 
+  // console.log('tabIndex', props);
+
   return (
     <div className="w-100">
       <div className="px-6 py-3 pe-sm-0">
@@ -44,19 +83,69 @@ export function TableHeader(props: any) {
           {props?.searchPlaceholder && (
             <div className=" mb-2 mb-lg-0 col-xs-12">
               {/* <div className="col-lg-3 col-md-4  mb-2 mb-lg-0 col-xs-12"> */}
-              <form
-                className="d-flex"
-                role="search"
-                onSubmit={handleFormSubmit}
-              >
-                <input
-                  className="form-control cursor-pointer"
-                  type="search"
-                  placeholder={props.searchPlaceholder}
-                  aria-label="Search"
-                  onChange={handleOnChange}
-                />
-              </form>
+              {props.selctedTabIndex === '0' && (
+                <form
+                  className="d-flex"
+                  role="search"
+                  onSubmit={handleFormSubmit0}
+                >
+                  <input
+                    className="form-control cursor-pointer"
+                    type="search"
+                    placeholder={props.searchPlaceholder}
+                    aria-label="Search"
+                    onChange={handleOnChange0}
+                  />
+                </form>
+              )}
+
+              {props.selctedTabIndex === '1' && (
+                <form
+                  className="d-flex"
+                  role="search"
+                  onSubmit={handleFormSubmit1}
+                >
+                  <input
+                    className="form-control cursor-pointer"
+                    type="search"
+                    placeholder={props.searchPlaceholder}
+                    aria-label="Search"
+                    onChange={handleOnChange1}
+                  />
+                </form>
+              )}
+
+              {props.selctedTabIndex === '2' && (
+                <form
+                  className="d-flex"
+                  role="search"
+                  onSubmit={handleFormSubmit2}
+                >
+                  <input
+                    className="form-control cursor-pointer"
+                    type="search"
+                    placeholder={props.searchPlaceholder}
+                    aria-label="Search"
+                    onChange={handleOnChange2}
+                  />
+                </form>
+              )}
+
+              {props?.selctedTabIndex === undefined && (
+                  <form
+                    className="d-flex"
+                    role="search"
+                    onSubmit={handleFormSubmit}
+                  >
+                    <input
+                      className="form-control cursor-pointer"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange}
+                    />
+                  </form>
+                )}
             </div>
           )}
           {/* select option */}

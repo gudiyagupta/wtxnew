@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
 import PhoneInput from 'react-phone-number-input';
@@ -7,10 +9,13 @@ import { SEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import { useRouter } from 'next/navigation';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
 
 const NewPhoneNumber = (props: any) => {
-  const [value, setValue] = useState(undefined);
-  const [sendOtp] = useMutation(SEND_OTP);
+  const [sendOtp] = useMutation(SEND_OTP, {
+    errorPolicy: 'all',
+  });
   const [otp, setOtp] = useState('');
   const [error, setError] = useState(false);
   const [timer, setTimer] = useState(30);
@@ -18,6 +23,19 @@ const NewPhoneNumber = (props: any) => {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  const formik = useFormik({
+    initialValues: {
+      phoneNumber: props?.number || '',
+    },
+    validationSchema: Yup.object({
+      phoneNumber: Yup.string().required('Phone number is required'),
+    }),
+    onSubmit: (values) => {
+      setShow(true);
+      handleSendOTP();
+    },
+  });
 
   const backButton = () => {
     setShow(false);
@@ -81,7 +99,7 @@ const NewPhoneNumber = (props: any) => {
         <div
           className="modal show d-block"
           style={{
-            background: '#00000080',
+            background: ' #00000080',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -194,37 +212,43 @@ const NewPhoneNumber = (props: any) => {
                 ) : (
                   <>
                     <h4 className="text-center mb-10">New Phone Number</h4>
-                    <label>Phone Number</label>
-                    <PhoneInput
-                      className="mb-10"
-                      international={true}
-                      defaultCountry="US"
-                      value={value}
-                      onChange={(e: any) => setValue(e?.target?.value)}
-                    />
+                    <form onSubmit={formik.handleSubmit}>
+                      <label>Phone Number</label>
+                      <PhoneInput
+                        className="mb-10"
+                        international={true}
+                        defaultCountry="US"
+                        name="phoneNumber"
+                        id="phoneNumber"
+                        value={formik.values.phoneNumber}
+                        onChange={(value) =>
+                          formik.setFieldValue('phoneNumber', value)
+                        }
+                        onBlur={formik.handleBlur}
+                      />
+                      {formik.touched.phoneNumber &&
+                      typeof formik.errors.phoneNumber === 'string' ? (
+                        <div className="text-danger pt-2 pb-2">
+                          {formik.errors.phoneNumber}
+                        </div>
+                      ) : null}
 
-                    <div
-                      className="w-100 d-flex"
-                      style={{ justifyContent: 'space-between' }}
-                    >
-                      <button
-                        type="submit"
-                        className="btn-internal-4 mb-8"
-                        onClick={props.onClose}
+                      <div
+                        className="w-100 d-flex"
+                        style={{ justifyContent: 'space-between' }}
                       >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        className="btn-internal-5 mb-8"
-                        onClick={() => {
-                          setShow(true);
-                          handleSendOTP();
-                        }}
-                      >
-                        Send OTP
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          className="btn-internal-4 mb-8"
+                          onClick={props.onClose}
+                        >
+                          Cancel
+                        </button>
+                        <button type="submit" className="btn-internal-5 mb-8">
+                          Send OTP
+                        </button>
+                      </div>
+                    </form>
                   </>
                 )}
               </div>

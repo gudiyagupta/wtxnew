@@ -27,7 +27,7 @@ const InvitedRFQ = (props: any) => {
       title_value: `${item.id}`,
       subtitle1: `${item.productName}`,
       subtitle2: 'RFQ Posted By: ',
-      subtitle2_value: `User Name`,
+      subtitle2_value: `${item?.buyerName}`,
       change_request: `${item.changeRequest?.[0]?.message ?? ''}`,
       items: [
         {
@@ -73,7 +73,9 @@ const InvitedRFQ = (props: any) => {
             data={item}
             key={index}
             type="invite"
-            onView={() => router.push('/app/rfq-details/invited')}
+            onView={() =>
+              router.push(`/app/rfq-details/invited-${item.title_value}`)
+            }
             onReject={() => setRejectRfq(true)}
           />
         ))}

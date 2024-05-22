@@ -11,100 +11,367 @@ export const VERIFY_SOCIAL_LOGIN = gql`
 `;
 
 export const GET_RFQ_LIST = gql`
-query GetRfqList($status: RfqStatus!) {
-  getRfqList(status: $status) {
-    list {
-      id
-      productId
-      productImage
-      productName
-      quantity
-      createdAt
-      currentBids
-      estimateTime
-      expectedPrice
-      deliveryAddress
-      expiryDate
-      status
-      pickUpAddress
-      changeRequest {
-        message
+  query GetRfqList(
+    $status: RfqStatus!
+    $search: String
+    $filter: RfqFilter
+    $sort: SortingKey
+  ) {
+    getRfqList(status: $status, search: $search, filter: $filter, sort: $sort) {
+      list {
+        id
+        productId
+        productImage
+        productName
+        quantity
+        createdAt
+        currentBids
+        estimateTime
+        expectedPrice
+        deliveryAddress
+        expiryDate
+        status
+        pickUpAddress
+        changeRequest {
+          message
+        }
+        poId
+        sellerName
+        buyerName
       }
+      success
+      message
     }
-    success
-    message
   }
-}
 `;
 
 export const GET_ORDER_HISTORY = gql`
-query GetOrderHistory {
-  getOrderHistory {
-    data {
-      id
-      createdAt
-      orderStatus
-      poId
-      total
-      ppdPo {
-        poId
+  query GetOrderHistory(
+    $filter: OrderFilter
+    $sort: SortingKey
+    $search: String
+  ) {
+    getOrderHistory(filter: $filter, sort: $sort, search: $search) {
+      data {
+        id
+        createdAt
+        orderStatus
+        total
+        ppdPo {
+          poId
+        }
+        seller {
+          businessName
+          email
+        }
+        item {
+          name
+        }
+        deliveryAddress {
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleId
+        }
+        transportedBy
       }
-      seller {
-        businessName
-        email
-      }
-      item {
-        name
-      }
-      transportedBy
+      success
+      message
     }
-    success
-    message
   }
-}
 `;
 
 export const GET_RFQ_VIEW_DETAIL = gql`
-query GetRFQViewDetail($input: GetRfqDetail!) {
-  getRfqViewDetail(input: $input) {
-    data {
-      deliveryAddress
-      id
-      productName
-      quoteAdditionalNotes
-      productImage
-      category
-      subCategory
-      detailRequirements
-      buyerName
-      businessName
-      businessType
-      phoneNo
-      since
-      ordersPerYear
-      expectedPrice
-      estimatedDeliveryTime {
-        address1
-        address2
-        address3
+  query GetRFQViewDetail($input: GetRfqDetail!) {
+    getRfqViewDetail(input: $input) {
+      data {
+        deliveryAddress
+        id
+        productName
+        quoteAdditionalNotes
+        productImage
+        category
+        subCategory
+        detailRequirements
+        buyerName
+        businessName
+        businessType
+        phoneNo
+        since
+        ordersPerYear
+        expectedPrice
+        estimatedDeliveryTime {
+          address1
+          address2
+          address3
+        }
+        createdAt
+        packageDimensions {
+          boxCount
+          height
+          length
+          measurementUnit
+          unit
+          weigth
+          width
+        }
+        quoteId
+        additionalNotes
+        overallPrice
+        currentBids
+        sellerName
       }
-      createdAt
-      packageDimensions {
-        boxCount
-        height
-        length
-        measurementUnit
-        unit
-        weigth
-        width
-      }
-      quoteId
-      additionalNotes
-      overallPrice
+
+      message
+      success
     }
-    
-    message
-    success
   }
-}
+`;
+
+export const VIEW_RFQ_ORDER_HISTORY = gql`
+  query ViewOrderHistory($viewOrderHistoryId: String!) {
+    viewOrderHistory(id: $viewOrderHistoryId) {
+      message
+      success
+      data {
+        id
+        buyer {
+          address {
+            addressLine1
+            addressLine2
+            city
+            country
+            phone
+            state
+          }
+        }
+        buyerId
+        createdAt
+        currency
+        deliveryTotal
+        item {
+          farmId
+          image
+          name
+          price
+          quantity
+          unit
+        }
+        notes
+        orderStatus
+        paymentId
+        ppd {
+          registeredBusinessName
+          email
+          phone
+        }
+        ppdPo {
+          date
+          poId
+          rfqId
+          date
+        }
+        rfqType
+        seller {
+          address {
+            addressLine1
+            addressLine2
+            city
+            country
+            state
+          }
+        }
+        sellerId
+        sellerPo {
+          poId
+          quoteId
+          rfqId
+          date
+        }
+        subTotal
+        taxTotal
+        total
+        transportedBy
+        updatedAt
+        ppdId
+      }
+    }
+  }
+`;
+
+export const GET_VEHICLE_LIST = gql`
+  query ExampleQuery($filter: FilterInputs) {
+    getAllVehiclesList(filter: $filter) {
+      data {
+        id
+        vehicleType
+        vehicleNumber
+        createdAt
+        assignedDriverId
+        driverName
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_DRIVER_LIST = gql`
+  query GetDriverList($filter: FilterInputs) {
+    getDriversList(filter: $filter) {
+      data {
+        id
+        status
+        createdAt
+        firstName
+        lastName
+        email
+        mobileNumber
+        licenseNumber
+        vehicleType
+        assignedVehicleNumber
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const VIEW_ORDER_HISTORY = gql`
+  query ViewOrderHistory($viewOrderHistoryId: String!) {
+    viewOrderHistory(id: $viewOrderHistoryId) {
+      data {
+        id
+        seller {
+          businessName
+          email
+          phone
+        }
+        orderStatus
+        createdAt
+        total
+        ppd {
+          registeredBusinessName
+        }
+        ppdPo {
+          poId
+        }
+        item {
+          id
+          name
+          price
+          unit
+        }
+        deliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleId
+        }
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_BUYER_VEHICLE_LIST = gql`
+  query GetAllVehiclesList($filter: FilterInputs) {
+    getAllVehiclesList(filter: $filter) {
+      data {
+        id
+        vehicleType
+        vehicleNumber
+        driverName
+        assignedDriverId
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_BANK_DETAILS = gql`
+  query GetBankDetails($ppdId: ID!) {
+    getBankDetails(ppdId: $ppdId) {
+      data {
+        recipientName
+        addressOfRecipient
+        bankName
+        bankCode
+        branchName
+        accountType
+        accountNumber
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_USER_DATA = gql`
+  query GetUser($getUserId: String!) {
+    getUser(id: $getUserId) {
+      data {
+        aboutYouInformation {
+          fullName
+          email
+          identityDocumentNo
+          position
+        }
+        additionalBusinessInformation {
+          additionalCertificate
+          aboutCompany
+          businessEmailId
+          businessPhone
+          certificateNo
+          companyWebsite
+          typeOfBusiness
+          typeOfIndustry
+        }
+        businessAssociationNumber
+        businessName
+        companywebsite
+        country
+        documents {
+          url
+          desc
+        }
+        email
+        id
+        fullName
+        images {
+          url
+          desc
+        }
+        legalRepresentation
+        password
+        phoneNo
+        registrationInformation {
+          businessName
+          country
+          state
+          city
+          street
+          zipcode
+          businessRegistrationNo
+        }
+        representativeInformation {
+          fullName
+          position
+          email
+          identityDocumentNo
+        }
+        serviceProvidedIn
+        taxInformation {
+          vatGstApplicable
+          vatGstRegistrationNo
+        }
+      }
+    }
+  }
 `;

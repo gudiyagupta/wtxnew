@@ -1,33 +1,13 @@
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { API } from 'aws-amplify';
+import { useMutation } from '@apollo/client';
 import React, { useState } from 'react';
-import CloseIcon from '../../../assets/Close.png';
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { Storage } from 'aws-amplify';
 import 'react-datepicker/dist/react-datepicker.css';
+import CloseIcon from '../../../assets/Close.png';
+import { ADD_RATING } from '../../../graphql/mutation';
 
-const createProductFeedback = /* GraphQL */ `
-  mutation CreateProductFeedback(
-    $input: CreateProductFeedbackInput!
-    $condition: ModelProductFeedbackConditionInput
-  ) {
-    createProductFeedback(input: $input, condition: $condition) {
-      id
-      productId
-      buyerUserId
-      comment
-      isVerified
-      rating
-      media
-      createdAt
-      updatedAt
-      productFeedbackSellerId
-      __typename
-    }
-  }
-`;
 interface AddReviewProps {
   userId?: string;
   productId: string;
@@ -36,13 +16,12 @@ interface AddReviewProps {
 }
 const AddReview: React.FC<AddReviewProps> = ({
   productId,
-  userId,
-  openModal,
   SetOpenModel,
 }) => {
+  const [addReview] = useMutation(ADD_RATING);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
-  const [comments, setComments] = useState<string>('');
+  const [loading, setLoading] = useState(false);
   const handleStarClick = (selectedRating: number) => {
     setRating(selectedRating);
   };
@@ -71,6 +50,7 @@ const AddReview: React.FC<AddReviewProps> = ({
 
     return stars;
   };
+
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -103,6 +83,8 @@ const AddReview: React.FC<AddReviewProps> = ({
         temp.url = ImageUrl;
         // newState[idx].medias.pop()
         newState.push(temp);
+        console.log('aa', newState);
+
         toast.success('Uploaded');
 
         setFieldValue('reg_certificate', newState);
@@ -115,23 +97,39 @@ const AddReview: React.FC<AddReviewProps> = ({
       }
     }
   };
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
-    SetOpenModel(false);
-    setRating(null);
-    setComments('');
+  const handleSubmit = async (values: any) => {
+    setLoading(true);
 
-    const data = {
-      buyerUserId: userId,
+    const body = {
+      comment: values?.description,
+      ...(values?.reg_certificate?.length && {
+        media: values?.reg_certificate,
+      }),
       productId: productId,
-      comment: comments,
       rating: rating,
     };
 
-    await API.graphql<GraphQLQuery<any>>({
-      query: createProductFeedback,
-      variables: { input: data },
-    });
+    try {
+      const { data } = await addReview({
+        variables: {
+          input: body,
+        },
+      });
+      if (data?.addFeedback?.success) {
+        SetOpenModel(false);
+        setRating(null);
+        toast.success('Review Added Successfully');
+      } else {
+        SetOpenModel(false);
+        setRating(null);
+        toast.error(data?.addFeedback?.message);
+      }
+      setLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
   };
 
   return (
@@ -164,16 +162,12 @@ const AddReview: React.FC<AddReviewProps> = ({
             <div className="modal-body m-body">
               <Formik
                 initialValues={{
-                  name: '',
-                  quantity: '',
-                  details: ``,
-                  unit: '',
+                  description: '',
                   reg_certificate: [],
                 }}
                 enableReinitialize
                 onSubmit={(values) => {
-                  toast.success('Review Added Successfully');
-                  SetOpenModel(true);
+                  handleSubmit(values);
                 }}
               >
                 {({
@@ -207,10 +201,11 @@ const AddReview: React.FC<AddReviewProps> = ({
                         className="form-control"
                         id="validationTextarea"
                         placeholder=""
+                        name="description"
                         rows={6}
                         required
-                        value={comments}
-                        onChange={(e: any) => setComments(e.target.value)}
+                        value={values.description}
+                        onChange={handleChange}
                       />
                     </div>
                     <div className="mb-3 mt-2">
@@ -341,8 +336,20 @@ const AddReview: React.FC<AddReviewProps> = ({
                         type="submit"
                         className="btn-internal-5 w-100 mb-8"
                         data-dismiss="modal"
+                        disabled={loading}
                       >
-                        Submit
+                        {!loading ? (
+                          'Submit'
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only"> Loading...</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </form>

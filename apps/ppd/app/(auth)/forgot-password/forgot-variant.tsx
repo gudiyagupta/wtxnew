@@ -12,7 +12,9 @@ import { useState, useEffect } from 'react';
 export default function RegisterControl() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [sendOtp] = useMutation(FORGOT_PASSWORD)
+  const [sendOtp] = useMutation(FORGOT_PASSWORD, {
+    errorPolicy: 'all',
+  })
   const [initialValues, setInitialValues] = useState({
     email: '',
   });
