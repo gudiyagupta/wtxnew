@@ -57,7 +57,7 @@ const EditProfileControl = () => {
     country: '',
     name: '',
     email: '',
-    mobileNumber: '',
+    mobileNumber: undefined,
     password: '',
   });
 

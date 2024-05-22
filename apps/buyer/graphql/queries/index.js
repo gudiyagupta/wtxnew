@@ -1221,6 +1221,7 @@ query GetPoById($poId: String!) {
       rfqType
       item {
         name
+        id
         HSNCode
         price
         unit
@@ -1306,6 +1307,7 @@ query GetPoById($poId: String!) {
         poId
       }
       total
+      notes
       paymentMethod
       integrityTracker
       packageDimensions {
@@ -1327,7 +1329,45 @@ query GetPoById($poId: String!) {
   }
 }
 `
-
+export const GET_RFQ_PPD_QUOTE_DETAIL=gql`
+query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getPPDRFQDetails(input: $input) {
+    message
+    success
+    data {
+      additionalNotes
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        pincode
+        state
+      }
+      estimateTime
+      expectedPrice
+      overallPrice
+      packageDimensions {
+        boxCount
+        height
+        length
+        weigth
+        width
+        measurementUnit
+        unit
+      }
+      productName
+      quote {
+        additionalNotes
+        estimateTime
+        overallPrice
+      }
+      sellerPoId
+      createdAt
+    }
+  }
+}
+`
 
 
 

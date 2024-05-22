@@ -83,6 +83,7 @@ const CancelledRFQ = () => {
             name: 'Seller',
             type: 'basic',
           },
+          item?.stage &&
           {
             name: item?.stage,
             type: 'basic',

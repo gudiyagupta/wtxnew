@@ -81,7 +81,7 @@ const AcceptedActionNeeded = () => {
             type: 'outlined',
             name: 'View Details',
             handler: () => {
-              router.push(`/app/rfq/view-details/accepted/${item?.sellerPoId}`);
+              router.push(`/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`);
             },
           },
         ],

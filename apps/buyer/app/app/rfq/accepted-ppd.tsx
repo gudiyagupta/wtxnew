@@ -7,7 +7,6 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
-import ViewDetailsCard from '../../../components/cards/rfq-card';
 
 const AcceptedPPD = (props: any) => {
   const { viewDetails, setViewDetails } = props;
@@ -25,169 +24,99 @@ const AcceptedPPD = (props: any) => {
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
     const list = RaisedProduct?.map((item: any) => {
-      return {
-        successText: item?.updateType,
-        title: 'PO ID:',
-        title_value: `# ${item?.ppdPoId}`,
-        subtitle1: item?.productName || 'N/A',
-        items: [
-          {
-            key: 'Sourcing Quantity: ',
-            value: `${item?.quantity} ${item?.unit}`,
-            index: 0,
-          },
-          {
-            key: 'Seller Name: ',
-            value: item?.sellerName,
-            index: 0,
-          },
-          {
-            key: 'Posted on: ',
-            value: moment(item?.createdAt)
-              .local()
-              .format('D-MMM-YY, HH:mm')
-              .toString(),
-            index: 1,
-          },
-          {
-            key: 'Overall Estimated Amount: ',
-            value: `$ ${Math.round(item?.productUnitPrice * item?.quantity)}`,
-            index: 1,
-          },
-        ],
-
-        actions: [
-          {
-            type: 'outlined',
-            name: 'Message',
-            handler: () => {
-              //
+      if (item?.ppdRFQId || item?.ppdPoId) {
+        return {
+          successText: item?.updateType,
+          title: 'PO ID:',
+          title_value: `# ${item?.ppdPoId}`,
+          subtitle1: item?.productName || 'N/A',
+          items: [
+            {
+              key: 'Sourcing Quantity: ',
+              value: `${item?.quantity} ${item?.unit}`,
+              index: 0,
             },
-          },
-          {
-            type: 'outlined',
-            name: 'View Details',
-            handler: () => {
-              router.push('/app/rfq/view-details/ppd-po-received');
+            {
+              key: 'Seller Name: ',
+              value: item?.sellerName,
+              index: 0,
             },
-          },
-        ],
+            {
+              key: 'Posted on: ',
+              value: moment(item?.createdAt)
+                .local()
+                .format('D-MMM-YY, HH:mm')
+                .toString(),
+              index: 1,
+            },
+            {
+              key: 'Overall Estimated Amount: ',
+              value: `$ ${Math.round(item?.productUnitPrice * item?.quantity)}`,
+              index: 1,
+            },
+          ],
 
-        labels: [
-          {
-            name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
-            type: 'basic',
-          },
-          {
-            name: 'Seller',
-            type: 'basic',
-          },
-          {
-            name: 'Seller PO Received',
-            type: 'basic',
-          },
-          item?.ppdRFQId && {
-            name: 'PPD RFQ Raised',
-            type: 'basic',
-          },
-          item?.ppdPoId && {
-            name: 'PPD PO Received',
-            type: 'basic',
-          },
+          actions: [
+            {
+              type: 'outlined',
+              name: 'Message',
+              handler: () => {
+                //
+              },
+            },
+            {
+              type: 'outlined',
+              name: 'View Details',
+              handler: () => {
+                item?.ppdRFQId && !item?.ppdPoId
+                  ? router.push(
+                      `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                    )
+                  : item?.ppdRFQId && item?.ppdPoId
+                  ? router.push(
+                      `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                    )
+                  : item?.ppdPoId
+                  ? router.push(
+                      `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                    )
+                  : '';
+              },
+            },
+          ],
 
-          ,
-        ],
-      };
-    });
+          labels: [
+            {
+              name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
+              type: 'basic',
+            },
+            {
+              name: 'Seller',
+              type: 'basic',
+            },
+            {
+              name: 'Seller PO Received',
+              type: 'basic',
+            },
+            item?.ppdRFQId && {
+              name: 'PPD RFQ Raised',
+              type: 'basic',
+            },
+            item?.ppdPoId && {
+              name: 'PPD PO Received',
+              type: 'basic',
+            },
+          ],
+        };
+      }
+      return null;
+    }).filter((item: any) => item !== null);
+
     setData(list);
   };
   useEffect(() => {
     getRaisedList();
   }, [RaisedProduct]);
-
-  const data1 = [
-    {
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      successText: 'Quote updated!',
-      title: 'Quote ID: ',
-      title_value: '#xxxxxx',
-      items: [
-        {
-          key: 'Sent By: ',
-          value: 'Hush Packers',
-          index: 0,
-        },
-        {
-          key: 'Sent Date: ',
-          value: 'dd/mm/yy',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 2,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Message',
-          handler: () => {
-            //
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Quote',
-          handler: () => {
-            router.push('/app/rfq/view-details/quote');
-          },
-        },
-      ],
-    },
-    {
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      successText: 'Quote updated!',
-      title: 'Quote ID: ',
-      title_value: '#xxxxxx',
-      // subtitle1: 'Dragon Fruit Fresh',
-      items: [
-        {
-          key: 'Sent By: ',
-          value: 'Hush Packers',
-          index: 0,
-        },
-        {
-          key: 'Sent Date: ',
-          value: 'dd/mm/yy',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 2,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Message',
-          handler: () => {
-            //
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Quote',
-          handler: () => {
-            router.push('/app/rfq/view-details/quote');
-          },
-        },
-      ],
-    },
-  ];
   return (
     <Spinner show={loading}>
       <div className="">
@@ -220,17 +149,7 @@ const AcceptedPPD = (props: any) => {
                 onView={() => router.push('/app/rfq-details/open-rfq')}
               />
             ))}
-          {viewDetails &&
-            data1?.map((item) => (
-              <>
-                <ViewDetailsCard
-                  data={item}
-                  type="open"
-                  key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
-                />
-              </>
-            ))}
+          
         </div>
       </div>
     </Spinner>
