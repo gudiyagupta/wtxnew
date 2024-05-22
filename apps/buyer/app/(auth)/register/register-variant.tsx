@@ -93,7 +93,7 @@ export default function RegisterControl() {
         values;
       const body = {
         fullName: name,
-        phoneNo: mobileNumber,
+        phone: mobileNumber,
         businessName: business_name,
         email,
         password,
