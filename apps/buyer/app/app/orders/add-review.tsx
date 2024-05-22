@@ -16,14 +16,11 @@ interface AddReviewProps {
 }
 const AddReview: React.FC<AddReviewProps> = ({
   productId,
-  userId,
-  openModal,
   SetOpenModel,
 }) => {
   const [addReview] = useMutation(ADD_RATING);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
-  const [comments, setComments] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const handleStarClick = (selectedRating: number) => {
     setRating(selectedRating);
@@ -121,12 +118,10 @@ const AddReview: React.FC<AddReviewProps> = ({
       if (data?.addFeedback?.success) {
         SetOpenModel(false);
         setRating(null);
-        setComments('');
         toast.success('Review Added Successfully');
       } else {
         SetOpenModel(false);
         setRating(null);
-        setComments('');
         toast.error(data?.addFeedback?.message);
       }
       setLoading(false);

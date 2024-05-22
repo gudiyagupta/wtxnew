@@ -117,7 +117,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>
             {children}
           </main>
-          <Toaster />
+          <Toaster containerStyle={{zIndex: 9999999999}} />
           { !pathname.includes("/app") && <Footer /> }
           </ApolloProvider>
         </Provider>
