@@ -159,3 +159,12 @@ export const UPDATE_BUYER = gql`
     }
   }
 `
+
+export const ADD_RATING = gql`
+  mutation AddFeedback($input: FeedbackInputs!) {
+    addFeedback(input: $input) {
+      message
+      success
+    }
+  }
+`

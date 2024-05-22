@@ -2,122 +2,65 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
+import moment from 'moment';
 
-const VehiclesList = () => {
+const DriverList = (props: any) => {
   const router = useRouter();
-  const data = [
-    {
-      title: 'Current Vehicle Number: ',
-      title_value: 'XX12YY5468',
-      subtitle1: 'Driver Name',
-      subtitle2: 'Driver Phone: ',
-      subtitle2_value: '+1 123 456 7890',
-      type: 'Assigned',
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
-      items: [
-        {
-          key: 'Email: ',
-          value: 'username@email.com',
-        },
-        {
-          key: 'License Number: ',
-          value: 'ST XX EP XXXX',
-        },
-      ],
-      features: [
-        {
-          key: 'Added Date',
-          value: '10/01/24',
-        },
-      ],
-    },
+  const apiData = props?.data?.getDriversList?.data;
 
-    {
-      title: 'Current Vehicle Number: ',
-      title_value: 'XX12YY5468',
-      subtitle1: 'Driver Name',
-      subtitle2: 'Driver Phone: ',
-      subtitle2_value: '+1 123 456 7890',
-      type: 'Free',
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
-      items: [
-        {
-          key: 'Email: ',
-          value: 'username@email.com',
-        },
-        {
-          key: 'License Number: ',
-          value: 'ST XX EP XXXX',
-        },
-      ],
-      features: [
-        {
-          key: 'Added Date',
-          value: '10/01/24',
-        },
-      ],
-    },
+  const newArray: {
+    title: string;
+    title_value: string;
+    subtitle1: string;
+    subtitle2: string;
+    subtitle2_value: string;
+    type: string;
+    image: string;
+    items: {
+      key: string;
+      value: string;
+    }[];
+    features: {
+      key: string;
+      value: string;
+    }[];
+  }[] = [];
 
-    {
+  apiData?.forEach((item: any) => {
+    const newItem = 
+      {
       title: 'Current Vehicle Number: ',
-      title_value: 'XX12YY5468',
-      subtitle1: 'Driver Name',
+      title_value: `${item?.assignedVehicleNumber}`,
+      subtitle1: `${item?.firstName} ${item?.lastName}`,
       subtitle2: 'Driver Phone: ',
-      subtitle2_value: '+1 123 456 7890',
-      type: 'Assigned',
+      subtitle2_value: `${item?.mobileNumber}`,
+      type: `${item?.status ==='active' ? 'Assigned' : 'Free'}`,
       image:
         'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
       items: [
         {
           key: 'Email: ',
-          value: 'username@email.com',
+          value: `${item?.email}`,
         },
         {
           key: 'License Number: ',
-          value: 'ST XX EP XXXX',
+          value: `${item?.licenseNumber}`,
         },
       ],
       features: [
         {
           key: 'Added Date',
-          value: '10/01/24',
+          value: `${moment(item?.createdAt).format('DD/MM/YY')}`,
         },
       ],
-    },
+    };
+    newArray.push(newItem);
+  });
 
-    {
-      title: 'Current Vehicle Number: ',
-      title_value: 'XX12YY5468',
-      subtitle1: 'Driver Name',
-      subtitle2: 'Driver Phone: ',
-      subtitle2_value: '+1 123 456 7890',
-      type: 'Free',
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
-      items: [
-        {
-          key: 'Email: ',
-          value: 'username@email.com',
-        },
-        {
-          key: 'License Number: ',
-          value: 'ST XX EP XXXX',
-        },
-      ],
-      features: [
-        {
-          key: 'Added Date',
-          value: '10/01/24',
-        },
-      ],
-    },
-  ];
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {data?.map((item: any, index: number) => (
+        {newArray?.map((item: any, index: number) => (
           <RFQCard
             data={item}
             type="drivers_list"
@@ -132,4 +75,4 @@ const VehiclesList = () => {
   );
 };
 
-export default VehiclesList;
+export default DriverList;

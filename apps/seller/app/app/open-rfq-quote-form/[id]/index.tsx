@@ -331,6 +331,7 @@ const RfqOpenSendQuote = (props: any) => {
     setShowSpinner(true);
     try {
       const res = productDetailData?.getProductDetailsById?.data;
+      console.log(res, "resres")
       if (res) {
         const matchedCategory = categoryData?.listProductCategories?.data.find((item: any) => item.id === res?.productCategoryId);
         const matchedSubCategory = subCategoryData?.listProductSubCategories?.data.find((item: any) => item.id === res?.productSubCategoryId);

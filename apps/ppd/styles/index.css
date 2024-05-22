@@ -795,6 +795,213 @@
   text-align: center;
 }
 
+
+.border-bottom-grey{
+  padding-bottom: 15px;
+  border-bottom: 1px solid #E0E0E0;
+}
+
+.rf-det-container {
+  /* padding-left: 20px; */
+  padding-bottom: 20px;
+}
+
+.purchase-order-img{
+  background-color: #F4F4F4;
+  height: 120px;
+  width: 120px;
+  padding: 5px;
+}
+
+.max-width-none{
+  max-width: none !important;
+}
+
+.mt-n-15{
+  margin-left: -15px !important;
+}
+
+.col-xl-2-3{
+  width: 20% !important;
+}
+
+@media (max-width: 1200px) {
+  .card-3{
+      height: 300px !important;
+  }
+  .messageIcon {
+      /* padding: 0 10px 8px 10px; */
+    }
+  .col-xl-2-3{
+      width: 33% !important;
+  }
+  .card-2-label{
+      font-size: 13px;
+  }
+
+  .card-2-container{
+      margin: 0px 5px;
+  }
+  
+}
+
+
+@media (max-width: 600px) {
+  .product-link{
+    right: 0px;
+    top: 0px;
+    cursor: pointer;
+  }
+  
+  .filter-modal{
+    width: auto !important;
+    max-width: none !important;
+  }
+  .btn-relative{
+    height: 45px;
+  }
+  .form-check-inline {
+    margin-top: 9px !important;
+ }
+  .rfq-image{
+    height: 100px;
+    width: 100px;
+}
+.rfq-title3{
+  margin: 20px 0px !important;
+}
+  .btn-filled {
+    margin-bottom: 20px;
+  }
+  .width-140px{
+    width: 100% !important;
+    margin-bottom: 20px;
+  }
+    .btn-filter {
+        width: 100%;
+        height: 42px;
+        margin-left: 0;
+        margin-top: 0px;
+      }
+    .rfq-container{
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+      }
+    .rfq-container1 p {
+        margin-bottom: 0px !important;
+        /* margin-top: -5px !important; */
+      }
+    .btn-internal-2, .btn-internal-3 {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+    .tit-1 {
+        font-size: 13px;
+        margin-bottom: 0px;
+      }
+    
+      .tit-2 {
+        font-size: 13px;
+        margin-bottom: 0px;
+      }
+      .tit-3 {
+        margin-top: 0px;
+        font-size: 16px;
+      }
+    
+      .tit-4 {
+        margin-top: -3px;
+        font-size: 12px;
+      }
+    
+      .tit-5 {
+        margin-top: 0px !important;
+        font-size: 12px;
+      }
+      .tit-6 {
+        font-size: 10px;
+      }
+      .tit-7,  .tit-7-b {
+        font-size: 12px;
+        text-align: left;
+      }
+      .tit-8 {
+        font-size: 12px;
+      }
+    .p-image {
+        height: 100px;
+        width: 100px;
+      }
+    .right-grid1 {
+        height: auto;
+      }
+
+    .rfq-title1{
+        /* color: black; */
+        font-size: 11px !important;
+        font-weight: 400;
+    }
+    
+    .rfq-title2{
+        /* color: black; */
+        font-size: 14px !important;
+        font-weight: 400;
+    }
+
+    .rfq-title3{
+        font-size: 14px
+    }
+
+
+    .counter-container{
+        flex-direction: column;
+        justify-content: space-around;
+        height: 230px;
+    }
+
+    .top-banner-sub-category{
+        min-height: 110px;
+        max-height: 160px;
+        height: auto;
+    }
+
+    .top-banner-sub-category-title{
+        font-size: 25px;
+    }
+
+    .top-banner-sub-category-title1{
+        font-size: 16px;
+    }
+
+    .no-data-found{
+        height: 200px;
+        width: 250px;
+    }
+    .card-3{
+        margin: 10px 0px;
+    }
+    .nots-menu {
+        width: 315px !important;
+        right: -80px !important;
+        height: auto !important;
+    }
+    .main-banner-title{
+        font-size: 30px;
+        color: black;
+        font-weight: bold;
+    }
+    
+    .search-container1{
+        margin-top: 50px;
+        margin-bottom: 50px;
+    }
+    .col-xl-2-3{
+        width: 100% !important;
+    }
+    
+}
+
+
 /* 09-04-2024 - Akshay CSS ENDS */
 
 .PhoneInputInput {
@@ -1384,7 +1591,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   padding-bottom: 5px;
 }
 .tit-6 {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   text-align: center;
   /* margin-top: -15px; */
@@ -1394,7 +1601,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   margin-bottom: 0px;
 }
 .tit-7 {
-  font-size: 14px;
+  font-size: 13px;
   text-align: left;
   font-weight: 500;
   margin-left: 30px;
@@ -1417,7 +1624,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .tit-7-a {
-  font-size: 14px;
+  font-size: 13px;
   text-align: left;
   font-weight: 500;
   /* margin-top: -15px; */
@@ -1428,7 +1635,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .tit-8 {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 17px;
   margin-top: 5px;

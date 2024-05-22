@@ -1,21 +1,41 @@
 'use client';
 
+import React, { useEffect, useState } from 'react';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import dropdown from '../../../assets/dropdown.png'
+import { CREATE_VEHICLE_MUTATION } from '../../../graphql/mutation/query/index';
+import { useMutation } from '@apollo/client';
+import 'react-datepicker/dist/react-datepicker.css';
 
 // Static imports
-import 'react-datepicker/dist/react-datepicker.css';
+import dropdown from '../../../assets/dropdown.png';
 import addVehicleValidation from '../../../validations/addVehicelValidation';
 
 const AddNewVehicle = (props: any) => {
   const { params } = props;
   const [isLoading, setIsLoading] = useState(false);
+  const [data, setData] = useState<any[]>([]);
 
-  // Upload vehicle documents & images
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedData = window.localStorage.getItem('vehicleList');
+      if (storedData) {
+        const vehicleData = JSON.parse(storedData);
+        setData(vehicleData);
+      }
+    }
+  }, []);
+
+  const [createVehicle] = useMutation(CREATE_VEHICLE_MUTATION, {
+    errorPolicy: 'all',
+    onCompleted: () => {
+      toast.success('Vehicle added succesfully');
+      router.back();
+    }
+  });
+
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -46,13 +66,12 @@ const AddNewVehicle = (props: any) => {
         temp.url = ImageUrl;
         newState.push(temp);
         toast.success('Uploaded');
-        console.log('upload', newState);
         setFieldValue(type, newState);
         setIsLoading(false);
       } catch (error) {
         console.log(error);
         setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
+        toast.error('Failed to upload! Try again.');
       } finally {
         toast.dismiss(toastId);
       }
@@ -78,21 +97,38 @@ const AddNewVehicle = (props: any) => {
       <Formik
         initialValues={{
           type: '',
-          maker: '',
-          model: '',
           number: '',
-          fuel_type: '',
-          reg_date: '',
-          capacity: '',
-          rate: '',
           documents: [],
           images: [],
         }}
         enableReinitialize
         validationSchema={addVehicleValidation}
-        onSubmit={(values) => {
-          console.log('values', values);
-          toast.success('Vehicle Added successfully!');
+        onSubmit={(values, { setSubmitting }) => {
+          setSubmitting(true);
+          const mappedDocuments = values.documents.map((doc: any) => ({
+            desc: doc?.name,
+            url: doc?.url,
+          }));
+
+          const mappedImages = values.images.map((image: any) => ({
+            desc: image?.name,
+            url: image?.url,
+          }));
+
+          const input = {
+            vehicleDocuments: mappedDocuments,
+            vehicleImages: mappedImages,
+            vehicleType: values.type,
+            vehicleNumber: values.number,
+          };
+          createVehicle({ variables: { input } })
+            .then(() => {
+              setSubmitting(false);
+            })
+            .catch((error) => {
+              console.error('Error creating vehicle:', error);
+              setSubmitting(false);
+            });
         }}
       >
         {({
@@ -104,7 +140,7 @@ const AddNewVehicle = (props: any) => {
           handleSubmit,
           isValid,
           dirty,
-          /* and other goodies */
+          isSubmitting,
         }) => (
           <>
             <form onSubmit={handleSubmit}>
@@ -122,11 +158,16 @@ const AddNewVehicle = (props: any) => {
                           name="type"
                           onChange={handleChange}
                           value={values.type}
-                          required
                         >
                           <option value="">Select</option>
-                          <option value="V1">Vehicle1</option>
-                          <option value="V2">Vehicle2</option>
+                          {data?.map((items: any) => (
+                            <option
+                              key={items.id}
+                              value={`${items.vehicleType}`}
+                            >
+                              {items.vehicleType}
+                            </option>
+                          ))}
                         </select>
                         <img
                           src={dropdown.src}
@@ -139,7 +180,7 @@ const AddNewVehicle = (props: any) => {
                         <p className="text-danger">{errors?.type}</p>
                       )}
                     </div>
-                  
+
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">
@@ -159,7 +200,7 @@ const AddNewVehicle = (props: any) => {
                         <p className="text-danger">{errors?.number}</p>
                       )}
                     </div>
-                   
+
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
                         <span className="form-label-custom">
@@ -393,6 +434,7 @@ const AddNewVehicle = (props: any) => {
                   type="submit"
                   className="btn-absol"
                   style={{ background: '#183B59' }}
+                  disabled={isSubmitting}
                 >
                   Save
                 </button>

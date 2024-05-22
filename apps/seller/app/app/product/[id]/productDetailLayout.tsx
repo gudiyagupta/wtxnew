@@ -128,7 +128,6 @@ const ProductDetailLayout = () => {
     try {
       const productDetail = productDetailData;
       const res = productDetail?.getProductDetailsById?.data;
-      console.log(res, "response of the product")
       const review_res = productReviewsData;
       const seller_res = getSellerData;
       setProduct(res);
@@ -144,8 +143,6 @@ const ProductDetailLayout = () => {
       setIsLoading(false);
     }
   };
-
-  console.log(isLoading, "is loading")
 
   return (
     <>

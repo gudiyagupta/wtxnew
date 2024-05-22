@@ -207,8 +207,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  console.log(error, "errro")
-
   const { data: invitedRfqList } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
       filter: {},

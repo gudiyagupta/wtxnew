@@ -10,7 +10,6 @@ import toast from 'react-hot-toast';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 
-
 const OpenRFQ = ({ formData }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
@@ -24,23 +23,11 @@ const OpenRFQ = ({ formData }: any) => {
     };
   }
 
-  const { data, loading, error } = useQuery(GET_OPEN_RFQ_LIST, {
+  const { data, loading } = useQuery(GET_OPEN_RFQ_LIST, {
     variables: {
       filter: filter,
     },
   });
-
-
-  useEffect(() => {
-    if (error) {
-      const networkError = error.networkError as any;
-      if (networkError?.result?.errors?.[0]?.message) {
-        toast.error(networkError.result.errors[0].message);
-      } else {
-        toast.error('An unknown error occurred.');
-      }
-    }
-  }, [error]);
 
   useEffect(() => {
     if (!loading) {

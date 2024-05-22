@@ -899,6 +899,156 @@ export const GET_PROFILE_INFO =  gql`
   }
 `
 
+export const GET_ORDERS =  gql`
+  query SearchOrders($input: OrdersListInput!) {
+    searchOrders(input: $input) {
+      success
+      message
+      items {
+        id
+        item {
+          name
+        }
+        seller {
+          businessName
+          email
+          phone
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+        transportedBy
+        total
+        createdAt
+        orderStatus
+      }
+    }
+  }
+`
+
+export const GET_ORDER_DETAILS =  gql`
+  query GetOrder($getOrderId: String!) {
+    getOrder(id: $getOrderId) {
+      success
+      message
+      data {
+        id
+        createdAt
+        notes
+        currency
+        total
+        subTotal
+        taxTotal
+        deliveryTotal
+        changeLog {
+          userId
+          message
+          timestamp
+        }
+        rfqType
+        item {
+          name
+          price
+          unit
+          quantity
+          id
+          HSNCode
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            pincode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            pincode
+            longitude
+            latitude
+          }
+        }
+        ppd {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            pincode
+            longitude
+            latitude
+          }
+        }
+        transportedBy
+        orderStatus
+        pickupAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+          phone
+          pickupDate
+        }
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+          phone
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+        ppdPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+      }
+    }
+  }
+`
+
 // aman 
 
 export const BUYER_GET_RFQ_LIST=gql`
@@ -920,6 +1070,10 @@ query Items($input: SearchRFQInput!) {
       productUnitPrice
       minOrderQuantity
       expiryDate
+      ppdRFQId
+      ppdPoId
+      updateType
+      sellerPoId
     }
     message
     success
@@ -1056,8 +1210,164 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
   }
 }
 `;
-
-
+export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL=gql`
+query GetPoById($poId: String!) {
+  getPoById(poId: $poId) {
+    message
+    success
+    data {
+      id
+      poType
+      rfqType
+      item {
+        name
+        id
+        HSNCode
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+      }
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        pincode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        pincode
+        longitude
+        latitude
+        phone
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      total
+      notes
+      paymentMethod
+      integrityTracker
+      packageDimensions {
+        boxCount
+        height
+        length
+        weigth
+        width
+        measurementUnit
+        unit
+      }
+      ppdPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+    }
+  }
+}
+`
+export const GET_RFQ_PPD_QUOTE_DETAIL=gql`
+query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getPPDRFQDetails(input: $input) {
+    message
+    success
+    data {
+      additionalNotes
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        pincode
+        state
+      }
+      estimateTime
+      expectedPrice
+      overallPrice
+      packageDimensions {
+        boxCount
+        height
+        length
+        weigth
+        width
+        measurementUnit
+        unit
+      }
+      productName
+      quote {
+        additionalNotes
+        estimateTime
+        overallPrice
+      }
+      sellerPoId
+      createdAt
+    }
+  }
+}
+`
 
 
 
