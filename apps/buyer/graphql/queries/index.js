@@ -767,8 +767,7 @@ export const GET_PRODUCT = gql`
           }
           rating
           buyer {
-            firstName
-            lastName
+            fullName
             image
             address {
               country
