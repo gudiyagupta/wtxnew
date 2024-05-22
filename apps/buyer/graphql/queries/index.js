@@ -1069,6 +1069,10 @@ query Items($input: SearchRFQInput!) {
       productUnitPrice
       minOrderQuantity
       expiryDate
+      ppdRFQId
+      ppdPoId
+      updateType
+      sellerPoId
     }
     message
     success
@@ -1205,7 +1209,123 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
   }
 }
 `;
-
+export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL=gql`
+query GetPoById($poId: String!) {
+  getPoById(poId: $poId) {
+    message
+    success
+    data {
+      id
+      poType
+      rfqType
+      item {
+        name
+        HSNCode
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+      }
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        pincode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        pincode
+        longitude
+        latitude
+        phone
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      total
+      paymentMethod
+      integrityTracker
+      packageDimensions {
+        boxCount
+        height
+        length
+        weigth
+        width
+        measurementUnit
+        unit
+      }
+      ppdPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+    }
+  }
+}
+`
 
 
 
