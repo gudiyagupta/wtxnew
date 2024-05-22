@@ -20,14 +20,13 @@ export default function Id({ params }: Props) {
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const router = useRouter();
   const orderId: any = Number(params.id);
-  const productId = '1';
   const userId = '1';
 
   const { data } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
     },
-  });
+  });  
 
   const order = data?.getOrder?.data;
 
@@ -293,7 +292,7 @@ export default function Id({ params }: Props) {
 
       {openModal && (
         <AddReview
-          productId={productId}
+          productId={order?.item?.id}
           userId={userId}
           openModal={openModal}
           SetOpenModel={SetOpenModel}
