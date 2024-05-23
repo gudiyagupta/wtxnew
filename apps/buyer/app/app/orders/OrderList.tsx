@@ -31,9 +31,6 @@ const OrderList = () => {
     setUserId(userid);
   }, []);
 
-  console.log("selected filter", selectFilter);
-  
-
   const filter: any = {
     buyerId: userId,
     ...(selectFilter?.toDate &&
@@ -45,9 +42,9 @@ const OrderList = () => {
       }),
     asc: selectFilter.sortBy === 'oldest_to_latest' ? true : false,
     orderStatus: selectFilter?.status?.length ? selectFilter?.status : null,
-    transportedBy: selectFilter.transportedBy?.length
-      ? selectFilter.transportedBy
-      : null,
+    ...(selectFilter.transportedBy?.length === 1 && {
+      transportedBy: selectFilter.transportedBy[0],
+    }),
   };
   const { data, loading } = useQuery(GET_ORDERS, {
     variables: {

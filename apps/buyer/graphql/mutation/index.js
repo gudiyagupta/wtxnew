@@ -168,3 +168,11 @@ export const ADD_RATING = gql`
     }
   }
 `
+export const RAISE_RFQ_PPD = gql`
+  mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
+    raiseRFQPPD(input: $input) {
+      message
+      success
+    }
+  }
+`
