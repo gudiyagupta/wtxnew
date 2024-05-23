@@ -29,7 +29,7 @@ const ViewRaisedDetails = (props: any) => {
     image: '',
   };
   return (
-    <div className="table-tabs rounded rf-det-container position-relative">
+    <div className="table-tabs rounded rf-det-container position-relative mt-2">
       <div className="d-flex justify-content-between detail-top-box2 ms-2">
         <div
           className="d-flex align-items-center cursor-pointer back-arrow-container"
