@@ -1368,6 +1368,14 @@ query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
   }
 }
 `
+export const RAISE_OPEN_RFQ=gql`
+mutation CreateOpenRFQ($input: CreateOpenRFQInput!) {
+  createOpenRFQ(input: $input) {
+    message
+    success
+  }
+}
+`
 
 
 

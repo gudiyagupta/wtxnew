@@ -140,7 +140,7 @@ const OngoingRFQ = (props: any) => {
               </div>
             </div>
           )}
-          {!viewDetails &&
+          {!viewDetails && data?.length !== 0 ? (
             data?.map((item) => (
               <RFQCard
                 data={item}
@@ -148,7 +148,12 @@ const OngoingRFQ = (props: any) => {
                 key={item}
                 onView={() => router.push('/app/rfq-details/open-rfq')}
               />
-            ))}
+            ))
+          ) : (
+            <div className="d-flex align-items-center justify-content-center py-10">
+              <p className="f-16">No Data To Display</p>
+            </div>
+          )}
         </div>
       </div>
     </Spinner>

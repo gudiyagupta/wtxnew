@@ -23,7 +23,17 @@ const RFQ = () => {
   const [viewPPDDetails, setViewPPDDetails] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
-
+  const [RaisedFilter, SetRaisedFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Raised',
+  });
+  const [SelectRaisedFilter, setSelectRaisedFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Raised',
+  });
+  const [customSelected, setCustomSelected] = useState(false);
+  console.log('SelectRaisedFilter', SelectRaisedFilter);
+  console.log('RaisedFilter', RaisedFilter);
   const [options, setOptions] = useState([
     {
       name: 'Raised',
@@ -104,7 +114,9 @@ const RFQ = () => {
         </div>
         {(options[0]?.status || selctedTabIndex === '0') && (
           <>
-            <RaisedRFQ />
+            <RaisedRFQ
+              RaisedFilter={RaisedFilter}
+            />
           </>
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
@@ -173,6 +185,11 @@ const RFQ = () => {
           ) : (
             // Raised/Ongoing tab filter
             <Filters
+            customSelected={customSelected}
+            setCustomSelected={setCustomSelected}
+            SetRaisedFilter={SetRaisedFilter}
+              SelectRaisedFilter={SelectRaisedFilter}
+              setSelectRaisedFilter={setSelectRaisedFilter}
               type={
                 options[1]?.status || selctedTabIndex === '1'
                   ? 'ongoing'
