@@ -42,7 +42,6 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
     const submitOtp = async() => {
       try{
         setLoading(true);
-        // console.log("otp", otp);
         const { data } = await verifyOtp({
           variables: {
             input: {

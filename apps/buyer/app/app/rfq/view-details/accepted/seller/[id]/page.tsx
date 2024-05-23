@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
 import React from 'react';
 
-import numberToWords from 'apps/buyer/components/number-converter/page';
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
+import numberToWords from 'apps/buyer/components/number-converter/page';
+
 type Props = {
   params: { id: string };
 };
@@ -102,9 +103,59 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
+
               <div className="col-lg-4">
                 <div className="mt-n-15">
                   <h2 className="table-title1 p-0">To</h2>
+                  <p className="tit-7 m-0">
+                    {' '}
+                    {Accepted_Seller_Deytail?.seller?.businessName || 'N/A'}
+                  </p>
+                  <p className="tit-7 m-0 mb-3 mt-1">
+                    {Accepted_Seller_Deytail?.seller?.address?.addressLine1 ||
+                      'N/A'}
+                    ,
+                    {Accepted_Seller_Deytail?.seller?.address?.addressLine2 ||
+                      'N/A'}
+                    ,{Accepted_Seller_Deytail?.seller?.address?.city || 'N/A'},
+                    {Accepted_Seller_Deytail?.seller?.address?.country || 'N/A'}
+                    ,
+                    {Accepted_Seller_Deytail?.seller?.address?.pincode || 'N/A'}
+                    ,
+                  </p>
+                </div>
+                <div className="w-100">
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Phone Number</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {' '}
+                          {Accepted_Seller_Deytail?.seller?.phone || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Email Address</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {' '}
+                          {Accepted_Seller_Deytail?.seller?.email || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4">
+                <div className="mt-n-15">
+                  <h2 className="table-title1 p-0">From</h2>
                   <p className="tit-7 m-0">
                     {Accepted_Seller_Deytail?.buyer?.fullName || 'N/A'}
                   </p>
@@ -146,53 +197,6 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
-              <div className="col-lg-4">
-                <div className="mt-n-15">
-                  <h2 className="table-title1 p-0">From</h2>
-                  <p className="tit-7 m-0">
-                    {' '}
-                    {Accepted_Seller_Deytail?.ppd?.businessName || 'N/A'}
-                  </p>
-                  <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Deytail?.ppd?.address?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Seller_Deytail?.ppd?.address?.addressLine2 ||
-                      'N/A'}
-                    ,{Accepted_Seller_Deytail?.ppd?.address?.city || 'N/A'},
-                    {Accepted_Seller_Deytail?.ppd?.address?.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.ppd?.address?.pincode || 'N/A'},
-                  </p>
-                </div>
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Phone Number</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {' '}
-                          {Accepted_Seller_Deytail?.ppd?.phone || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Email Address</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {' '}
-                          {Accepted_Seller_Deytail?.ppd?.email || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
           <div className="container max-width-none mt-7">
@@ -203,10 +207,12 @@ export default function Id({ params }: Props) {
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
-              <div className="col-xl-2-3 p-0 m-0">
+              <div className="col-xl-2-3 p-0 m-0 ">
                 <div className="">
                   <h2 className="table-title1 p-0">Product ID</h2>
-                  <p className="tit-8 m-0">WTXFP0134</p>
+                  <p className="tit-8 m-0 ">
+                    {Accepted_Seller_Deytail?.item?.id || 'N/A'}
+                  </p>
                 </div>
               </div>
               <div className="col-xl-2-3 p-0 m-0">
@@ -291,7 +297,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {' '}
-                          {Accepted_Seller_Deytail?.paymentMethod || 'N/A'}
+                          {Accepted_Seller_Deytail?.paymentMethod
+                            ? Accepted_Seller_Deytail?.paymentMethod
+                            : 'Online'}
                         </p>
                       </div>
                     </div>
@@ -317,8 +325,8 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                    {Accepted_Seller_Deytail?.seller?.address?.addressLine1}{' '}
-                    {Accepted_Seller_Deytail?.seller?.address?.pincode}{' '}
+                    {Accepted_Seller_Deytail?.pickupAddress?.addressLine1} ,
+                    {Accepted_Seller_Deytail?.pickupAddress?.pincode}{' '}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -340,7 +348,10 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Ready for Pickup Date</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">04/04/2024</p>
+                        <p className="tit-7">
+                          {Accepted_Seller_Deytail?.pickupAddress?.pickupDate ||
+                            'N/A'}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -352,24 +363,7 @@ export default function Id({ params }: Props) {
             <div className="row">
               <h2 className="table-title1 mt-5 p-0">Detailed Requirements</h2>
               <p className="tit-8 mt-n-15 mt-2">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus
-                at arcu dignissim, tempus nulla mollis, suscipit libero. Aliquam
-                ipsum neque, vehicula id purus ut, vehicula porttitor eros. Nunc
-                at sem sit amet enim hendrerit mattis. Sed sit amet maximus
-                nibh. Ut tempor urna at condimentum, at accumsan erat mollis.
-                Nunc porta, sem non sodales iaculis, est felis tempus augue, eu
-                sodales mi arcu quis arcu. Integer ut magna sit amet urna
-                aliquam lobortis. Vivamus sed sapien a mi tincidunt auctor.
-                Aliquam laoreet massa nec nibh euismod, ut ultrices dolor
-                lacinia. Lorem ipsum dolor sit amet, consectetur adipiscing
-                elit. Vivamus at arcu dignissim, tempus nulla mollis, suscipit
-                libero. Aliquam ipsum neque, vehicula id purus ut, vehicula
-                porttitor eros. Nunc at sem sit amet enim hendrerit mattis. Sed
-                sit amet maximus nibh. Ut tempor urna at condimentum, at
-                accumsan erat mollis. Nunc porta, sem non sodales iaculis, est
-                felis tempus augue, eu sodales mi arcu quis arcu. Integer ut
-                magna sit amet urna aliquam lobortis. Vivamus sed sapien a mi
-                tincidunt auctor. Aliquam laoreet massa nec nibh euismod,
+                {Accepted_Seller_Deytail?.notes || 'N/A'}
               </p>
             </div>
           </div>
