@@ -9,18 +9,18 @@ import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
 import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
+import CancelOpenRfq from '../../../components/modal/cancel-rfq-modal';
 
-const RaisedRFQ = () => {
+const RaisedRFQ = (props: any) => {
   const router = useRouter();
   const [data, setData] = useState([]);
   const [open, setOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const { RaisedFilter } = props;
   const currentDate = new Date();
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: {
-        sort: 'NEW_TO_OLD',
-        status: 'Raised',
-      },
+      input: RaisedFilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
@@ -88,7 +88,7 @@ const RaisedRFQ = () => {
                 type: 'outlined',
                 name: 'Cancel RFQ',
                 handler: () => {
-                  setOpen(true);
+                  setCancelOpen(true);
                 },
               },
               {
@@ -115,14 +115,18 @@ const RaisedRFQ = () => {
                     ? 'Raised Again'
                     : 'Cancel RFQ',
                 handler: () => {
-                  setOpen(true);
+                  currentDate > new Date(item?.expiryDate)
+                    ? ''
+                    : setCancelOpen(true);
                 },
               },
               {
                 type: 'outlined',
                 name: 'View Details',
                 handler: () => {
-                  router.push(`/app/rfq/view-details/raised/invited/${item?.id}`);
+                  router.push(
+                    `/app/rfq/view-details/raised/invited/${item?.id}`
+                  );
                 },
               },
             ],
@@ -155,12 +159,12 @@ const RaisedRFQ = () => {
   };
   useEffect(() => {
     getRaisedList();
-  }, [RaisedProduct]);
- 
+  }, [RaisedProduct, RaisedFilter]);
+
   return (
     <Spinner show={loading}>
       <div className="container rfq-container1 p-0 m-0">
-        {data &&
+        {data?.length !== 0 ? (
           data?.map((item: any) => (
             <RFQCard
               data={item}
@@ -168,7 +172,12 @@ const RaisedRFQ = () => {
               key={item}
               onView={() => router.push('/app/rfq-details/open-rfq')}
             />
-          ))}
+          ))
+        ) : (
+          <div className="d-flex align-items-center justify-content-center py-10">
+            <p className="f-16">No Data To Display</p>
+          </div>
+        )}
       </div>
       {open && (
         <ConfirmationModal
@@ -180,6 +189,16 @@ const RaisedRFQ = () => {
           successHandler={() => {
             toast.success('RFQ cancelled successfully!');
             setOpen(false);
+            setCancelOpen(false);
+          }}
+        />
+      )}
+      {cancelOpen && (
+        <CancelOpenRfq
+          onClose={() => setCancelOpen(false)}
+          onOpen={() => {
+            setOpen(true);
+            setCancelOpen(false);
           }}
         />
       )}
