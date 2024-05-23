@@ -146,6 +146,7 @@ query GetOngoingDiscussionRFQList($sellerId: ID!) {
     data {
       categoryName
       currentBids
+      additionalNotes
       buyerData {
         address {
           address_line1
