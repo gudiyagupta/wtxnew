@@ -24,24 +24,16 @@ const BankDetails = () => {
     accountNumber: Yup.string().required('Account number is required!'),
   });
 
-  const {
-    recipientName,
-    addressOfRecipient,
-    bankName,
-    bankCode,
-    branchName,
-    accountType,
-    accountNumber,
-  } = data?.getBankDetails?.data;
-
   const initialValues = {
-    recipientName: recipientName || '',
-    addressOfRecipient: addressOfRecipient || '',
-    bankName: bankName || '',
-    bankCode: bankCode || '',
-    branchName: branchName || '',
-    accountType: accountType || '',
-    accountNumber: accountNumber || '',
+    recipientName: loading ? '' : data?.getBankDetails?.data?.recipientName,
+    addressOfRecipient: loading
+      ? ''
+      : data?.getBankDetails?.data?.addressOfRecipient,
+    bankName: loading ? '' : data?.getBankDetails?.data?.bankName,
+    bankCode: loading ? '' : data?.getBankDetails?.data?.bankCode,
+    branchName: loading ? '' : data?.getBankDetails?.data?.branchName,
+    accountType: loading ? '' : data?.getBankDetails?.data?.accountType,
+    accountNumber: loading ? '' : data?.getBankDetails?.data?.accountNumber,
   };
 
   // TODO: Edit Details Data Here
