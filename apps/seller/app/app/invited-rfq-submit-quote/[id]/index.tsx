@@ -250,7 +250,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
       const res = invitedRfqList?.getInvitedRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        console.log(matchedItem, 'matched item');
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
         setFormData({

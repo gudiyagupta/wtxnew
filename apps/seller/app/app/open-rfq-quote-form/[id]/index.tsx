@@ -123,7 +123,6 @@ const RfqOpenSendQuote = (props: any) => {
       const res = openRfqList?.getOpenRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        console.log(matchedItem, 'resposne received');
         setRfqDetails(matchedItem);
         setAttachments(matchedItem?.attachments);
         setBusinessDetails(matchedItem?.buyerData);
