@@ -10,6 +10,8 @@ import 'codemirror/lib/codemirror.css'
 import axios from 'axios'
 
 const Editor = ({ name, onChange, props } : any) => {
+  console.log("aa", onChange);
+  
   const options = {
     plugins: plugins,
     height: 250,
@@ -129,7 +131,9 @@ const Editor = ({ name, onChange, props } : any) => {
       onImageUploadBefore={handleImageUploadBefore}
       onImageUpload={handleImageUpload}
       onImageUploadError={handleImageUploadError}
-      onChange={onChange}
+      onChange={(e:any) => {
+        console.log(e)
+      }}
     />
   )
 }

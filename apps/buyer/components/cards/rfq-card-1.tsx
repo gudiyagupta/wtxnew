@@ -107,10 +107,10 @@ const RFQCard = (props: any) => {
       >
         <div className="h-50 d-flex justify-content-end">
           {data.actions?.map((item: any) => {
-            if (item.type === 'outlined') {
+            if (item?.type === 'outlined') {
               return (
                 <button
-                  key={item.name}
+                  key={item?.name}
                   className="btn-internal-1"
                   onClick={item.handler}
                   style={{ marginLeft: '10px' }}
@@ -144,7 +144,7 @@ const RFQCard = (props: any) => {
       <div className="d-lg-none mt-5 col-md-12 col-lg-12 d-flex flex-column justify-space-between position-relative right-grid1">
         <div className="d-flex mt-2" style={{ justifyContent: 'flex-end' }}>
           {data.actions?.map((item: any) => {
-            if (item.type === 'outlined') {
+            if (item?.type === 'outlined') {
               return (
                 <button
                   key={item.name}
@@ -152,7 +152,7 @@ const RFQCard = (props: any) => {
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
                 >
-                  {item.name}
+                  {item?.name}
                 </button>
               );
             }

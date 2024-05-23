@@ -5,7 +5,7 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
+import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
 
 const AcceptedActionNeeded = () => {
@@ -59,7 +59,8 @@ const AcceptedActionNeeded = () => {
             type: 'outlined',
             name: 'Raise RFQ',
             handler: () => {
-              router.push('/app/rfq/raise-rfq');
+              localStorage.setItem('raise-rfq-details', JSON.stringify(item))
+              router.push(`/app/rfq/raise-rfq`);
             },
           },
           !item?.ppdPoId &&
@@ -67,7 +68,7 @@ const AcceptedActionNeeded = () => {
               type: 'outlined',
               name: 'Raise Again',
               handler: () => {
-                router.push('/app/rfq/raise-rfq');
+                router.push('/app/rfq/raise-again');
               },
             },
           {
@@ -81,7 +82,9 @@ const AcceptedActionNeeded = () => {
             type: 'outlined',
             name: 'View Details',
             handler: () => {
-              router.push(`/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`);
+              router.push(
+                `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
+              );
             },
           },
         ],
@@ -105,8 +108,6 @@ const AcceptedActionNeeded = () => {
                 name: 'Action Needed',
                 type: 'basic',
               },
-
-          ,
         ],
       };
     });

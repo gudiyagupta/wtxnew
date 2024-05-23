@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-
+import toast from 'react-hot-toast';
 
 // statc imports
 import RFQCard from '../../../components/cards/rfq-card';
@@ -32,7 +32,6 @@ const OpenRFQ = ({ formData }: any) => {
   useEffect(() => {
     if (!loading) {
       const res = data?.getOpenRFQList?.data;
-    
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',
