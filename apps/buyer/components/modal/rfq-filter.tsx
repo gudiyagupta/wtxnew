@@ -91,7 +91,7 @@ const Filters = (props: any) => {
                           </label>
                         </div>
                         <div className="form-check form-check-inline mt-2">
-                        <input
+                          <input
                             className="form-check-input"
                             type="radio"
                             name="sort"
@@ -327,73 +327,22 @@ const Filters = (props: any) => {
               </div>
               <div className="container mb-6 mt-6">
                 <div className="row">
-                  {props.type === 'raised' && (
-                    <>
-                      <div className="col-md-6 col-lg-6">
-                        <div className="mb-2">
-                          <h2 className="sort-title">Type</h2>
-                          <div className="d-flex flex-column">
-                            <div className="form-check form-check-inline mt-2">
-                              <input
-                                className="form-check-input"
-                                type="radio"
-                                name="type"
-                                id="inlineRadio1"
-                                checked={SelectRaisedFilter?.type === 'Open'}
-                                onChange={() => {
-                                  setSelectRaisedFilter({
-                                    ...SelectRaisedFilter,
-                                    type: 'Open',
-                                  });
-                                }}
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="inlineRadio1"
-                              >
-                                Open RFQ
-                              </label>
-                            </div>
-                            <div className="form-check form-check-inline mt-2">
-                              <input
-                                className="form-check-input"
-                                type="radio"
-                                name="type"
-                                id="inlineRadio1"
-                                checked={SelectRaisedFilter?.type === 'Invited'}
-                                onChange={() => {
-                                  setSelectRaisedFilter({
-                                    ...SelectRaisedFilter,
-                                    type: 'Invited',
-                                  });
-                                }}
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="inlineRadio1"
-                              >
-                                Invited RFQ
-                              </label>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-md-6 col-lg-6">
-                        <>
-                          <h2 className="sort-title">Status</h2>
-
+                  <>
+                    <div className="col-md-6 col-lg-6">
+                      <div className="mb-2">
+                        <h2 className="sort-title">Type</h2>
+                        <div className="d-flex flex-column">
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
                               type="radio"
-                              name="active"
+                              name="type"
                               id="inlineRadio1"
-                              value="Yes"
-                              checked={SelectRaisedFilter?.active === true}
+                              checked={SelectRaisedFilter?.type === 'Open'}
                               onChange={() => {
                                 setSelectRaisedFilter({
                                   ...SelectRaisedFilter,
-                                  active: true,
+                                  type: 'Open',
                                 });
                               }}
                             />
@@ -401,21 +350,20 @@ const Filters = (props: any) => {
                               className="form-check-label-1"
                               htmlFor="inlineRadio1"
                             >
-                              Active
+                              Open RFQ
                             </label>
                           </div>
-                          <div className="form-check mt-2">
+                          <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
                               type="radio"
-                              name="active"
+                              name="type"
                               id="inlineRadio1"
-                              value="Yes"
-                              checked={SelectRaisedFilter?.active === false}
+                              checked={SelectRaisedFilter?.type === 'Invited'}
                               onChange={() => {
                                 setSelectRaisedFilter({
                                   ...SelectRaisedFilter,
-                                  active: false,
+                                  type: 'Invited',
                                 });
                               }}
                             />
@@ -423,103 +371,63 @@ const Filters = (props: any) => {
                               className="form-check-label-1"
                               htmlFor="inlineRadio1"
                             >
-                              Expired
+                              Invited RFQ
                             </label>
                           </div>
-                        </>
+                        </div>
                       </div>
-                    </>
-                  )}
+                    </div>
+                    <div className="col-md-6 col-lg-6">
+                      <>
+                        <h2 className="sort-title">Status</h2>
 
-                  {/* {props.type === 'ongoing' && (
-                    <>
-                      <div className="col-md-6 col-lg-6">
-                        <div className="mb-2">
-                          <h2 className="sort-title">Type</h2>
-                          <div className="d-flex flex-column">
-                            <div className="form-check form-check-inline mt-2">
-                              <input
-                                className="form-check-input"
-                                type="checkbox"
-                                // onChange={() =>
-                                //   setFieldValue('truck_freight', !values.truck_freight)
-                                // }
-                                value=""
-                                defaultChecked={true}
-                                id="flexCheckChecked"
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="inlineRadio1"
-                              >
-                                Raised RFQ
-                              </label>
-                            </div>
-                            <div className="form-check form-check-inline mt-2">
-                              <input
-                                className="form-check-input"
-                                type="checkbox"
-                                // onChange={() =>
-                                //   setFieldValue('truck_freight', !values.truck_freight)
-                                // }
-                                value=""
-                                id="flexCheckChecked"
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="inlineRadio1"
-                              >
-                                Invited RFQ
-                              </label>
-                            </div>
-                          </div>
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="active"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={SelectRaisedFilter?.active === true}
+                            onChange={() => {
+                              setSelectRaisedFilter({
+                                ...SelectRaisedFilter,
+                                active: true,
+                              });
+                            }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Active
+                          </label>
                         </div>
-                      </div>
-                      <div className="col-md-6 col-lg-6">
-                        <div className="mb-2">
-                          <div className="d-flex flex-column">
-                            <>
-                              <h2 className="sort-title">Update Type</h2>
-                              <div className="form-check form-check-inline mt-2">
-                                <input
-                                  className="form-check-input"
-                                  type="checkbox"
-                                  // onChange={() =>
-                                  //   setFieldValue('truck_freight', !values.truck_freight)
-                                  // }
-                                  value=""
-                                  id="flexCheckChecked"
-                                />
-                                <label
-                                  className="form-check-label-1"
-                                  htmlFor="inlineRadio1"
-                                >
-                                  New quotes received
-                                </label>
-                              </div>
-                              <div className="form-check form-check-inline mt-2">
-                                <input
-                                  className="form-check-input"
-                                  type="checkbox"
-                                  // onChange={() =>
-                                  //   setFieldValue('truck_freight', !values.truck_freight)
-                                  // }
-                                  value=""
-                                  id="flexCheckChecked"
-                                />
-                                <label
-                                  className="form-check-label-1"
-                                  htmlFor="inlineRadio1"
-                                >
-                                  Quote Updated
-                                </label>
-                              </div>
-                            </>
-                          </div>
+                        <div className="form-check mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="active"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={SelectRaisedFilter?.active === false}
+                            onChange={() => {
+                              setSelectRaisedFilter({
+                                ...SelectRaisedFilter,
+                                active: false,
+                              });
+                            }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Expired
+                          </label>
                         </div>
-                      </div>
-                    </>
-                  )} */}
+                      </>
+                    </div>
+                  </>
                 </div>
               </div>
               <div

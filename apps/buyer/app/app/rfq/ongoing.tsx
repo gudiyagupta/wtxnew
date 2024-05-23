@@ -10,14 +10,11 @@ import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
 
 const OngoingRFQ = (props: any) => {
   const router = useRouter();
-  const { viewDetails, setViewDetails } = props;
+  const { OngoingFilter,viewDetails, setViewDetails } = props;
   const [data, setData] = useState([]);
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: {
-        sort: 'NEW_TO_OLD',
-        status: 'Ongoing_Discussion',
-      },
+      input: OngoingFilter
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
@@ -115,7 +112,7 @@ const OngoingRFQ = (props: any) => {
   };
   useEffect(() => {
     getRaisedList();
-  }, [RaisedProduct]);
+  }, [RaisedProduct,OngoingFilter]);
 
   return (
     <Spinner show={loading}>
