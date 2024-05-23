@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-// Static imports
 import { TableHeader } from '../../../components/table-header/TableHeader';
 import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
@@ -31,9 +30,17 @@ const RFQ = () => {
     sort: 'NEW_TO_OLD',
     status: 'Raised',
   });
+  const [CancelledFilter, SetCancelledFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Cancelled',
+  });
+  const [SelectCancelledFilter, setSelectCancelledFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Cancelled',
+  });
   const [customSelected, setCustomSelected] = useState(false);
-  console.log('SelectRaisedFilter', SelectRaisedFilter);
-  console.log('RaisedFilter', RaisedFilter);
+  const [CancelleldcustomSelected, setCancelledCustomSelected] =
+    useState(false);
   const [options, setOptions] = useState([
     {
       name: 'Raised',
@@ -114,9 +121,7 @@ const RFQ = () => {
         </div>
         {(options[0]?.status || selctedTabIndex === '0') && (
           <>
-            <RaisedRFQ
-              RaisedFilter={RaisedFilter}
-            />
+            <RaisedRFQ RaisedFilter={RaisedFilter} />
           </>
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
@@ -164,10 +169,19 @@ const RFQ = () => {
             </div>
           </div>
         )}
-        {(options[3]?.status || selctedTabIndex === '3') && <CancelledRFQ />}
+        {(options[3]?.status || selctedTabIndex === '3') && (
+          <CancelledRFQ CancelledFilter={CancelledFilter} />
+        )}
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
           // Cancelled tab filter
-          <CancelFilters onClose={() => setOpen(false)} />
+          <CancelFilters
+          CancelleldcustomSelected={CancelleldcustomSelected}
+          setCancelledCustomSelected={setCancelledCustomSelected}
+          SetCancelledFilter={SetCancelledFilter}
+          SelectCancelledFilter={SelectCancelledFilter}
+          setSelectCancelledFilter={setSelectCancelledFilter}
+          onClose={() => setOpen(false)}
+          />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
           // Accepted tab filter
           <AcceptedFilters
@@ -185,9 +199,9 @@ const RFQ = () => {
           ) : (
             // Raised/Ongoing tab filter
             <Filters
-            customSelected={customSelected}
-            setCustomSelected={setCustomSelected}
-            SetRaisedFilter={SetRaisedFilter}
+              customSelected={customSelected}
+              setCustomSelected={setCustomSelected}
+              SetRaisedFilter={SetRaisedFilter}
               SelectRaisedFilter={SelectRaisedFilter}
               setSelectRaisedFilter={setSelectRaisedFilter}
               type={

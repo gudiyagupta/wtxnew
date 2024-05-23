@@ -18,7 +18,7 @@ export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
-  const RfqId: any = params.id;
+  const RfqId: any = params?.id;
   const { loading, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
@@ -120,7 +120,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {OngoingInviteDetail?.subCategory || 'N/A'}
+                          {OngoingInviteDetail?.subCategory?.name || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -271,7 +271,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="product_quote_price"
                           onChange={handleChange}
-                          value={values.product_quote_price}
+                          value={values?.product_quote_price}
                           required
                         />
                       </div>
@@ -288,7 +288,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="overall_invoice_amount"
                           onChange={handleChange}
-                          value={values.overall_invoice_amount}
+                          value={values?.overall_invoice_amount}
                           required
                         />
                       </div>
@@ -305,7 +305,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="estimated_preparation_time"
                           onChange={handleChange}
-                          value={values.estimated_preparation_time}
+                          value={values?.estimated_preparation_time}
                           required
                         />
                       </div>
@@ -323,7 +323,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="street"
                           onChange={handleChange}
-                          value={values.street}
+                          value={values?.street}
                           required
                         />
                       </div>
@@ -335,7 +335,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="country"
                           onChange={handleChange}
-                          value={values.country}
+                          value={values?.country}
                           required
                         />
                       </div>
@@ -347,7 +347,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="country_label"
                           onChange={handleChange}
-                          value={values.country_label}
+                          value={values?.country_label}
                           required
                         />
                       </div>
@@ -359,7 +359,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="address_line"
                           onChange={handleChange}
-                          value={values.address_line}
+                          value={values?.address_line}
                           required
                         />
                       </div>
@@ -371,7 +371,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="city"
                           onChange={handleChange}
-                          value={values.city}
+                          value={values?.city}
                           required
                         />
                       </div>
@@ -383,7 +383,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="zipcode"
                           onChange={handleChange}
-                          value={values.zipcode}
+                          value={values?.zipcode}
                           required
                         />
                       </div>
@@ -397,15 +397,15 @@ export default function Id({ params }: Props) {
                   >
                     Package Dimension/Weight
                   </label>
-                  {QuoteDetail?.packageDimensions?.map((item: any) => (
-                    <div key={item} className="container p-0 m-0 mt-2">
+                  {QuoteDetail?.packageDimensions?.map((item: any,index:any) => (
+                    <div key={index} className="container p-0 m-0 mt-2">
                       <div className="row p-0 m-0">
                         <div className="col-12 col-sm-6 m-0 p-0">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
                               Dimension (L x W x H Per Box)
                             </span>
-                            {/* <span className="form-label-required">*</span> */}
+                           
                           </label>
                           <div className="d-flex align-items-center">
                             <span className="form-label-custom me-2">L</span>
@@ -467,7 +467,7 @@ export default function Id({ params }: Props) {
                             <span className="form-label-custom ms-2">
                               Weight(Per Box)
                             </span>
-                            {/* <span className="form-label-required">*</span> */}
+                            
                           </label>
                           <div className="d-flex align-items-center">
                             <input
@@ -506,7 +506,7 @@ export default function Id({ params }: Props) {
                             <span className="form-label-custom ms-2">
                               # of Boxes
                             </span>
-                            {/* <span className="form-label-required">*</span> */}
+                          
                           </label>
                           <input
                             type="text"
@@ -535,7 +535,7 @@ export default function Id({ params }: Props) {
                     rows={10}
                     disabled
                     placeholder="Enter Description"
-                    value={QuoteDetail.additionalNotes}
+                    value={QuoteDetail?.additionalNotes}
                     onChange={handleChange}
                   />
                 </div>

@@ -91,7 +91,7 @@ const Filters = (props: any) => {
                           </label>
                         </div>
                         <div className="form-check form-check-inline mt-2">
-                          <input
+                        <input
                             className="form-check-input"
                             type="radio"
                             name="sort"
@@ -316,88 +316,10 @@ const Filters = (props: any) => {
                                     SetSEndDate(formattedDate);
                                   }}
                                 />
-                                {/* <DatePicker
-                                  showIcon
-                                  value={
-                                    endDate ? moment(endDate)?.format('l') : ''
-                                  }
-                                  autoComplete="off"
-                                  placeholderText="To"
-                                  maxDate={moment()?.toDate()}
-                                  minDate={
-                                    SelectRaisedFilter?.postedOn?.startDate
-                                      ? SelectRaisedFilter?.postedOn?.startDate
-                                      : ''
-                                  }
-                                  name="pickup_date"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    setSelectRaisedFilter({
-                                      ...SelectRaisedFilter,
-                                      postedOn: {
-                                        startDate: startDate,
-                                        endDate: new Date(e).toISOString(),
-                                      },
-                                    });
-                                    SetSEndDate(new Date(e).toISOString());
-                                  }}
-                                /> */}
                               </label>
                             </div>
                           </div>
                         </div>
-
-                        {/* <div className="container mt-2">
-                          <div
-                            className="row"
-                            style={{ padding: '0 !important' }}
-                          >
-                            <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={min ? moment(min).format('l') : ''}
-                                  placeholderText="From"
-                                  maxDate={moment().toDate()}
-                                  name="pickup_date"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => setMin(e)}
-                                />
-                              </label>
-                            </div>
-                            <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={max ? moment(max).format('l') : ''}
-                                  placeholderText="To"
-                                  maxDate={moment().toDate()}
-                                  name="pickup_date"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => setMax(e)}
-                                />
-                              </label>
-                            </div>
-                          </div>
-                        </div> */}
                       </div>
                     </div>
                   </div>
