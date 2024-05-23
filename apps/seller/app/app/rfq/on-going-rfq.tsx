@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
+import { jwtDecode } from 'jwt-decode';
 
 // static imports
 import RFQCard from '../../../components/cards/rfq-card';
@@ -13,6 +14,7 @@ const OnGoingRfq = ({ formData }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   let filter: object = {};
   if (formData.sortBy) {
@@ -24,6 +26,7 @@ const OnGoingRfq = ({ formData }: any) => {
   const { data, loading } = useQuery(GET_ONGOING_RFQ_LIST, {
     variables: {
       filter: filter,
+      sellerId:currentSeller?.userId
     },
   });
 
@@ -40,8 +43,7 @@ const OnGoingRfq = ({ formData }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        // static data
-        subtitle3_value: '$100.00',
+        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -50,7 +52,7 @@ const OnGoingRfq = ({ formData }: any) => {
           {
             key: 'Send Quotation by: ',
             // static data
-            value: 'dd/mm/yyyy',
+            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY') : "N/A"}`,
           },
         ],
         features: [
@@ -68,6 +70,14 @@ const OnGoingRfq = ({ formData }: any) => {
       showSpinner(false);
     }
   }, [data, loading]);
+
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
 
   return (
     <div>

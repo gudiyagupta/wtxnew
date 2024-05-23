@@ -6,12 +6,14 @@ import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+import { jwtDecode } from 'jwt-decode';
 
 const RejectedRfq = ({ formData }: any) => {
   const router = useRouter();
 
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   let filter: object = {};
   if (formData.sortBy !== '') {
@@ -23,6 +25,9 @@ const RejectedRfq = ({ formData }: any) => {
   const { data, loading } = useQuery(GET_REJECTED_RFQ_LIST, {
     variables: {
       filter: filter,
+       // for displaying hte data use static id
+      sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
+      // sellerId:currentSeller?.userId
     },
   });
 
@@ -39,8 +44,7 @@ const RejectedRfq = ({ formData }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        // static data
-        subtitle3_value: '$100.00',
+        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -54,8 +58,7 @@ const RejectedRfq = ({ formData }: any) => {
           },
           {
             key: 'Send Quotation by: ',
-            // static data
-            value: 'dd/mm/yyyy',
+           value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
         features: [
@@ -68,9 +71,8 @@ const RejectedRfq = ({ formData }: any) => {
             value: moment(item.createdAt).format('DD/MM/YYYY'),
           },
           {
-            key: 'RFQ Accepted On',
-            // static data
-            value: 'DD/MM/YYYY',
+            key: 'RFQ Rejected On',
+            value: `${item?.updatedAt ? moment(item?.updatedAt).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
       }));
@@ -78,6 +80,14 @@ const RejectedRfq = ({ formData }: any) => {
       showSpinner(false);
     }
   }, [data, loading]);
+
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
 
   return (
     <div>

@@ -108,7 +108,6 @@ export const GET__INVITED_RFQ_LIST = gql`
         }
         buyerId
         buyerName
-        categoryId
         categoryName
         createdAt
         deleted
@@ -130,7 +129,6 @@ export const GET__INVITED_RFQ_LIST = gql`
         sellerPoId
         stage
         status
-        subCategoryId
         subCategoryName
         unit
         updatedAt
@@ -141,74 +139,74 @@ export const GET__INVITED_RFQ_LIST = gql`
 `;
 
 export const GET_ONGOING_RFQ_LIST = gql`
-  query GetOngoingDiscussionRFQList {
-    getOngoingDiscussionRFQList {
-      success
-      message
-      data {
-        id
-        buyerId
-        createdAt
-        detailRequirements
-        expiryDate
-        productImage
-        productName
-        quantity
-        status
-        unit
-        updatedAt
-        buyerName
-        buyerData {
-          name
-          fullName
-          businessName
-          businessType
-          createdAt
-          address {
-            address_line1
-            address_line2
-            city
-            country
-            country_code
-            label
-            latitude
-            location
-            longitude
-            postal_code
-            state
-            state_code
-          }
-          phone
-          registeredEmail
-          userStatus
-          updatedAt
-          onboardedStatus
+query GetOngoingDiscussionRFQList($sellerId: ID!) {
+  getOngoingDiscussionRFQList(sellerId: $sellerId) {
+    success
+    message
+    data {
+      categoryName
+      currentBids
+      buyerData {
+        address {
+          address_line1
+          address_line2
+          city
+          country
+          country_code
+          label
+          latitude
+          location
+          longitude
+          postal_code
+          state
+          state_code
         }
-        additionalNotes
-        categoryId
-        deleted
-        estimateTime
-        HSNCode
-        integrityTracker
-        minOrderQuantity
-        productId
-        productUnitPrice
-        quoteId
-        reason
-        sellerId
-        sellerName
-        sellerPoId
-        stage
-        subCategoryId
-        updateType
+        businessName
+        businessType
+        createdAt
+        fullName
+        name
+        onboardedStatus
+        phone
+        registeredEmail
+        updatedAt
+        userStatus
       }
+      buyerId
+      buyerName
+      createdAt
+      deleted
+      detailRequirements
+      estimateTime
+      expiryDate
+      HSNCode
+      id
+      integrityTracker
+      minOrderQuantity
+      productId
+      productImage
+      productName
+      productUnitPrice
+      quantity
+      quoteId
+      reason
+      sellerId
+      sellerName
+      sellerPoId
+      stage
+      status
+      subCategoryName
+      unit
+      updatedAt
+      updateType
     }
   }
+}
 `;
 
 export const GET_ACCEPTED_RFQ_LIST = gql`
-  query GetAcceptedRFQList {
-    getAcceptedRFQList {
+  query GetAcceptedRFQList($sellerId: ID!) {
+    getAcceptedRFQList(sellerId: $sellerId) {
       success
       message
       data {
@@ -251,7 +249,7 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
           onboardedStatus
         }
         additionalNotes
-        categoryId
+        categoryName
         deleted
         estimateTime
         HSNCode
@@ -265,7 +263,7 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
         sellerName
         sellerPoId
         stage
-        subCategoryId
+        subCategoryName
         updateType
       }
     }
@@ -273,8 +271,8 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
 `;
 
 export const GET_REJECTED_RFQ_LIST = gql`
-  query GetRejectedRFQList {
-    getRejectedRFQList {
+  query GetRejectedRFQList($sellerId: ID!) {
+    getRejectedRFQList(sellerId: $sellerId) {
       success
       message
       data {
@@ -317,7 +315,7 @@ export const GET_REJECTED_RFQ_LIST = gql`
           onboardedStatus
         }
         additionalNotes
-        categoryId
+        categoryName
         deleted
         estimateTime
         HSNCode
@@ -331,7 +329,7 @@ export const GET_REJECTED_RFQ_LIST = gql`
         sellerName
         sellerPoId
         stage
-        subCategoryId
+        subCategoryName
         updateType
       }
     }
@@ -339,15 +337,15 @@ export const GET_REJECTED_RFQ_LIST = gql`
 `;
 
 export const RFQ_BY_QUOTE_ID = gql`
-  query GetProductByQuoteID($quoteId: ID!) {
-    getProductByQuoteID(quoteId: $quoteId) {
-      success
+  query GetProductByQuoteID($rfqId: ID!, $status: Status) {
+    getProductByQuoteID(rfqID: $rfqId, status: $status) {
       message
+      success
       data {
         additionalNotes
         categoryId
-        estimateTime
         furtherNegotiationPossible
+        estimateTime
         HSNCode
         minOrderQuantity
         overallPrice
