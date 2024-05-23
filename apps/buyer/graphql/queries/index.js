@@ -1083,30 +1083,77 @@ export const GET_RAISED_RFQ_DETAIL=gql`
 query GetRFQDetails($input: GetRFQDetailsInput!) {
   getRFQDetails(input: $input) {
     data {
-      HSNCode
-      detailRequirements
-      additionalNotes
+      id
+      createdAt
+      integrityTracker
+      productId
       productName
+      productImage
+      sellerName
+      minOrderQuantity
       quantity
+      productUnitPrice
       unit
-      attachments {
+      categoryId
+      subCategoryId
+      category {
         name
-        type
-        url
       }
+      subCategory {
+        name
+      }
+      HSNCode
+      additionalNotes
       estimateTime
       expiryDate
-      productImage
-      minOrderQuantity
-      sellerName
-      productUnitPrice
+      detailRequirements
+      attachments {
+        url
+        name
+        type
+      }
       quoteId
-      categoryId
-      createdAt
-      id
+      quote {
+        id
+        productId
+        productName
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
+        category {
+          name
+        }
+        subCategory {
+          name
+        }
+        overallPrice
+        estimateTime
+        pickUpAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+        additionalNotes
+        packageDimensions {
+          boxCount
+          height
+          length
+          weigth
+          width
+          measurementUnit
+          unit
+        }
+      }
     }
-    message
     success
+    message
   }
 }
 `
