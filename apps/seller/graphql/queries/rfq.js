@@ -58,20 +58,63 @@ export const GET_OPEN_RFQ_LIST = gql`
 `;
 
 export const GET__INVITED_RFQ_LIST = gql`
-  query GetInvitedRFQList {
-    getInvitedRFQList {
+  query GetInvitedRFQList($sellerId: ID!) {
+    getInvitedRFQList(sellerId: $sellerId) {
       success
       message
       data {
-        id
         additionalNotes
+        attachments {
+          id
+          name
+          type
+          url
+        }
+        farmLocation {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          state
+          zipCode
+        }
+        buyerData {
+          address {
+            address_line1
+            address_line2
+            city
+            country
+            country_code
+            label
+            latitude
+            location
+            longitude
+            postal_code
+            state
+            state_code
+          }
+          businessName
+          businessType
+          createdAt
+          fullName
+          name
+          onboardedStatus
+          phone
+          registeredEmail
+          updatedAt
+          userStatus
+        }
         buyerId
         buyerName
-        categoryId
+        categoryName
         createdAt
         deleted
+        estimateTime
         expiryDate
         HSNCode
+        id
         integrityTracker
         minOrderQuantity
         productId
@@ -86,8 +129,7 @@ export const GET__INVITED_RFQ_LIST = gql`
         sellerPoId
         stage
         status
-        estimateTime
-        subCategoryId
+        subCategoryName
         unit
         updatedAt
         updateType
@@ -97,74 +139,75 @@ export const GET__INVITED_RFQ_LIST = gql`
 `;
 
 export const GET_ONGOING_RFQ_LIST = gql`
-  query GetOngoingDiscussionRFQList {
-    getOngoingDiscussionRFQList {
-      success
-      message
-      data {
-        id
-        buyerId
-        createdAt
-        detailRequirements
-        expiryDate
-        productImage
-        productName
-        quantity
-        status
-        unit
-        updatedAt
-        buyerName
-        buyerData {
-          name
-          fullName
-          businessName
-          businessType
-          createdAt
-          address {
-            address_line1
-            address_line2
-            city
-            country
-            country_code
-            label
-            latitude
-            location
-            longitude
-            postal_code
-            state
-            state_code
-          }
-          phone
-          registeredEmail
-          userStatus
-          updatedAt
-          onboardedStatus
+query GetOngoingDiscussionRFQList($sellerId: ID!) {
+  getOngoingDiscussionRFQList(sellerId: $sellerId) {
+    success
+    message
+    data {
+      categoryName
+      currentBids
+      additionalNotes
+      buyerData {
+        address {
+          address_line1
+          address_line2
+          city
+          country
+          country_code
+          label
+          latitude
+          location
+          longitude
+          postal_code
+          state
+          state_code
         }
-        additionalNotes
-        categoryId
-        deleted
-        estimateTime
-        HSNCode
-        integrityTracker
-        minOrderQuantity
-        productId
-        productUnitPrice
-        quoteId
-        reason
-        sellerId
-        sellerName
-        sellerPoId
-        stage
-        subCategoryId
-        updateType
+        businessName
+        businessType
+        createdAt
+        fullName
+        name
+        onboardedStatus
+        phone
+        registeredEmail
+        updatedAt
+        userStatus
       }
+      buyerId
+      buyerName
+      createdAt
+      deleted
+      detailRequirements
+      estimateTime
+      expiryDate
+      HSNCode
+      id
+      integrityTracker
+      minOrderQuantity
+      productId
+      productImage
+      productName
+      productUnitPrice
+      quantity
+      quoteId
+      reason
+      sellerId
+      sellerName
+      sellerPoId
+      stage
+      status
+      subCategoryName
+      unit
+      updatedAt
+      updateType
     }
   }
+}
 `;
 
 export const GET_ACCEPTED_RFQ_LIST = gql`
-  query GetAcceptedRFQList {
-    getAcceptedRFQList {
+  query GetAcceptedRFQList($sellerId: ID!) {
+    getAcceptedRFQList(sellerId: $sellerId) {
       success
       message
       data {
@@ -207,7 +250,7 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
           onboardedStatus
         }
         additionalNotes
-        categoryId
+        categoryName
         deleted
         estimateTime
         HSNCode
@@ -221,7 +264,7 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
         sellerName
         sellerPoId
         stage
-        subCategoryId
+        subCategoryName
         updateType
       }
     }
@@ -229,8 +272,8 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
 `;
 
 export const GET_REJECTED_RFQ_LIST = gql`
-  query GetRejectedRFQList {
-    getRejectedRFQList {
+  query GetRejectedRFQList($sellerId: ID!) {
+    getRejectedRFQList(sellerId: $sellerId) {
       success
       message
       data {
@@ -273,7 +316,7 @@ export const GET_REJECTED_RFQ_LIST = gql`
           onboardedStatus
         }
         additionalNotes
-        categoryId
+        categoryName
         deleted
         estimateTime
         HSNCode
@@ -287,8 +330,46 @@ export const GET_REJECTED_RFQ_LIST = gql`
         sellerName
         sellerPoId
         stage
-        subCategoryId
+        subCategoryName
         updateType
+      }
+    }
+  }
+`;
+
+export const RFQ_BY_QUOTE_ID = gql`
+  query GetProductByQuoteID($rfqId: ID!, $status: Status) {
+    getProductByQuoteID(rfqID: $rfqId, status: $status) {
+      message
+      success
+      data {
+        additionalNotes
+        categoryId
+        furtherNegotiationPossible
+        estimateTime
+        HSNCode
+        minOrderQuantity
+        overallPrice
+        packageDimensions {
+          boxCount
+          height
+          length
+          measurementUnit
+          unit
+          weight
+          width
+        }
+        pickUpAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          zipCode
+        }
+        productId
+        productQuotePrice
+        subCategoryId
       }
     }
   }

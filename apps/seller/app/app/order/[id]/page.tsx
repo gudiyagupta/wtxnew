@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import Select from 'react-select';
-import shipment from '../../../../data/shipment.json';
 import { useParams, useRouter } from 'next/navigation';
 import OrderDataListing from '../../../../data/order_status.json';
 import Link from 'next/link';
@@ -18,32 +17,43 @@ interface buyerProps {
   name: string;
   firstName: string;
   lastName: string;
-  email:string;
-  phone:string;
+  email: string;
+  phone: string;
 }
 
-interface fromDeliveryProps{
-  addressLine1: string,
-  addressLine2: string,
-  city: string,
-  state: string,
-  pincode: string,
-  country: string,
+interface fromDeliveryProps {
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
 }
 
-interface ordeProps{
+interface ordeProps {
   id: string;
-  orderStatus: string | null,
-  orderDate: string,
-  orderTotal: string,
-  pickupDate:string;
+  orderStatus: string | null;
+  orderDate: string;
+  orderTotal: string;
+  pickupDate: string;
+  total: number;
+  subTotal: number;
+  taxTotal: number;
+}
+
+interface orderItemsProps {
+  name: string;
+  quantity: number;
+  image: string;
+  unit: string;
+  price: number;
 }
 
 export default function OrderDetails({ params }: any) {
   const orderStatusData = OrderDataListing;
   const { id } = useParams();
   const router = useRouter();
-  const [orderItems, setOrderItems] = useState([]);
+  const [orderItems, setOrderItems] = useState<orderItemsProps>();
   const [showQr, setShowQr] = useState(false);
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [orderCharges, setOrderCharges] = useState({
@@ -61,7 +71,7 @@ export default function OrderDetails({ params }: any) {
   const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       // sellerId: currentSellerId?.userId,
-      sellerId:'0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
+      sellerId: '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
       orderId: id,
     },
   });
@@ -75,13 +85,12 @@ export default function OrderDetails({ params }: any) {
   const fetchOrder = async () => {
     setIsLoading(true);
     try {
-      setOrderItems(
-        orderDetailData?.getOrder?.items &&
-          JSON.parse(orderDetailData?.getOrder?.items)
-      );
+      setOrderItems(orderDetailData?.getOrderDetailsById?.data?.item);
       setBuyerDetails(orderDetailData?.getOrderDetailsById?.data?.buyer);
       // setDeliveryAddress(JSON.parse(orderDetailData?.getOrder?.deliveryAddress ?? ''));
-      setDeliveryAddress(orderDetailData?.getOrderDetailsById?.data?.pickupAddress)
+      setDeliveryAddress(
+        orderDetailData?.getOrderDetailsById?.data?.pickupAddress
+      );
       setOrderDetails(orderDetailData?.getOrderDetailsById?.data);
       setOrderCharges({
         subTotal: orderDetailData?.getOrder?.subTotal ?? 0,
@@ -94,45 +103,6 @@ export default function OrderDetails({ params }: any) {
       console.log('Error Get Order', error);
     }
   };
-
-  async function updateOrderfn() {
-    // try {
-    //   const orderStatus =
-    //     status === 'accept' ? 'READY_FOR_PICKUP' : 'CANCELLED';
-    //   const msg = status === 'accept' ? 'accepted' : 'rejected';
-    //   await API.graphql({
-    //     query: updateOrder,
-    //     variables: { input: { id, orderStatus } },
-    //   });
-    //   status === 'accept'
-    //     ? toast.success(`Order has been ${msg}.`)
-    //     : toast.error(`Order has been ${msg}.`);
-    //   setOrderDetails((prev) => ({ ...prev, orderStatus }));
-    //   setShow(false);
-    // } catch (e) {
-    //   console.log(e);
-    // }
-  }
-
-  async function updateOrderStatus(status: any) {
-    // try {
-    //   await API.graphql({
-    //     query: updateOrder,
-    //     variables: {
-    //       input: {
-    //         id,
-    //         orderStatus: status,
-    //         shipmentDetails: JSON.stringify(shipment),
-    //       },
-    //     },
-    //   });
-    //   toast.success(`Order status has been updated to ${status}.`);
-    //   setOrderDetails((prev) => ({ ...prev, orderStatus: status }));
-    // } catch (error) {
-    //   toast.error('Failed to update order.');
-    //   console.log(error);
-    // }
-  }
 
   const handleClose = () => {
     setShowQr(false);
@@ -188,7 +158,7 @@ export default function OrderDetails({ params }: any) {
                       <div className="d-flex align-items-center mb-2 mb-md-0">
                         <div className="d-block">
                           <h2 className="mb-0">
-                            Order ID: {orderDetails?.id ? orderDetails?.id : ""}
+                            Order ID: {orderDetails?.id ? orderDetails?.id : ''}
                           </h2>
                           {/* Static data */}
                           <h6 className="m-auto mt-2">Ref. RFQ ID: ABCD1234</h6>
@@ -226,7 +196,7 @@ export default function OrderDetails({ params }: any) {
                               label: orderDetails?.orderStatus,
                               value: orderDetails?.orderStatus,
                             }}
-                            onChange={(e) => updateOrderStatus(e?.value)}
+                            // onChange={(e) => updateOrderStatus(e?.value)}
                           />
                         )}
                         {orderDetails?.orderStatus === 'OPEN' && (
@@ -250,7 +220,7 @@ export default function OrderDetails({ params }: any) {
                               Reject
                             </button>
                           </>
-                         )}
+                        )}
                       </div>
                       {/* button */}
                     </div>
@@ -261,7 +231,11 @@ export default function OrderDetails({ params }: any) {
                           <div className="mb-6">
                             <h6>Customer Details</h6>
                             <p className="mb-1 lh-lg">
-                              {buyerDetails?.name ? buyerDetails?.name : buyerDetails?.firstName ? `${buyerDetails?.firstName} ${buyerDetails?.lastName}`: ""}
+                              {buyerDetails?.name
+                                ? buyerDetails?.name
+                                : buyerDetails?.firstName
+                                ? `${buyerDetails?.firstName} ${buyerDetails?.lastName}`
+                                : ''}
                               <br />
                               {buyerDetails?.email}
                               <br />
@@ -283,16 +257,26 @@ export default function OrderDetails({ params }: any) {
                               <br />
                               Pick up Address -{' '}
                               <span className="text-dark">
-                               {`${deliveryAddress?.addressLine1 ? deliveryAddress?.addressLine1 : "N/A"}
-                               ${deliveryAddress?.addressLine2 && deliveryAddress?.addressLine2}`}
-                                <br />{`${deliveryAddress?.city},${deliveryAddress?.state}, ${deliveryAddress?.country}`}
+                                {`${
+                                  deliveryAddress?.addressLine1
+                                    ? deliveryAddress?.addressLine1
+                                    : 'N/A'
+                                }
+                               ${
+                                 deliveryAddress?.addressLine2 &&
+                                 deliveryAddress?.addressLine2
+                               }`}
                                 <br />
-                               {deliveryAddress?.pincode ? deliveryAddress?.pincode : ""}
+                                {`${deliveryAddress?.city},${deliveryAddress?.state}, ${deliveryAddress?.country}`}
+                                <br />
+                                {deliveryAddress?.pincode
+                                  ? deliveryAddress?.pincode
+                                  : ''}
                               </span>
                               <br />
                               Pickup date & time -{' '}
                               <span className="text-dark">
-                                 {moment(orderDetails?.pickupDate)
+                                {moment(orderDetails?.pickupDate)
                                   .local()
                                   .format('D-MMM-YY, HH:mm')
                                   .toString()}
@@ -308,7 +292,7 @@ export default function OrderDetails({ params }: any) {
                             <p className="mb-1 lh-lg">
                               Order ID:{' '}
                               <span className="text-dark">
-                                {/* {orderDetails.orderId} */}
+                                {orderDetails?.id ? orderDetails?.id : ''}
                               </span>
                               <br />
                               Order Date:{' '}
@@ -321,8 +305,9 @@ export default function OrderDetails({ params }: any) {
                               <br />
                               Order Total:{' '}
                               <span className="text-dark">
-                                {/* ${orderDetails.orderTotal} */}
-                              </span><br/>
+                              ${(orderDetails?.total ?? 0).toFixed(2)}
+                              </span>
+                              <br />
                               Integrity Tracker Required:{' '}
                               <span className="text-dark">Yes</span>
                             </p>
@@ -361,43 +346,41 @@ export default function OrderDetails({ params }: any) {
                       </thead>
                       {/* tbody */}
                       <tbody>
-                        {orderItems &&
-                          orderItems.map((orderItem: any) => (
-                            <tr key={orderItem?.name}>
-                              <td>
-                                <a href="#" className="text-inherit">
-                                  <div className="d-flex align-items-center">
-                                    <div>
-                                      <img
-                                        src={orderItem?.thumbnail}
-                                        className="icon-shape icon-lg"
-                                      />
-                                    </div>
-                                    <div className="ms-lg-4 mt-2 mt-lg-0">
-                                      <h5 className="mb-0 h6">
-                                        {orderItem.name}
-                                      </h5>
-                                    </div>
-                                  </div>
-                                </a>
-                              </td>
-                              <td>
-                                <span className="text-body">
-                                  ${orderItem?.price?.toFixed(2)}
-                                </span>
-                              </td>
-                              <td>
-                                {orderItem.quantity}
-                                <span> {orderItem.unit}</span>
-                              </td>
-                              <td>
-                                $
-                                {(
-                                  orderItem.quantity * orderItem.price
-                                )?.toFixed(2)}
-                              </td>
-                            </tr>
-                          ))}
+                        <tr key={orderItems?.name}>
+                          <td>
+                            <a href="#" className="text-inherit">
+                              <div className="d-flex align-items-center">
+                                <div>
+                                  <img
+                                    src={orderItems?.image}
+                                    className="icon-shape icon-lg"
+                                  />
+                                </div>
+                                <div className="ms-lg-4 mt-2 mt-lg-0">
+                                  <h5 className="mb-0 h6">
+                                    {orderItems?.name}
+                                  </h5>
+                                </div>
+                              </div>
+                            </a>
+                          </td>
+                          <td>
+                            <span className="text-body">
+                              ${orderItems?.price?.toFixed(2)}
+                            </span>
+                          </td>
+                          <td>
+                            {orderItems?.quantity}
+                            <span> {orderItems?.unit}</span>
+                          </td>
+                          <td>
+                            $
+                            {(
+                              (orderItems?.quantity ?? 0) *
+                              (orderItems?.price ?? 0)
+                            )?.toFixed(2)}
+                          </td>
+                        </tr>
                         <tr>
                           <td className="border-bottom-0 pb-2">
                             <button
@@ -412,33 +395,30 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
-                            {/* text */}
                             Sub Total :
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                            {/* text */}${orderCharges.subTotal}
+                            ${(orderDetails?.subTotal ?? 0).toFixed(2)}
                           </td>
                         </tr>
                         <tr>
                           <td className="border-bottom-0 pb-2" />
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
-                            {/* text */}
                             Tax Total :
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                            {/* text */}${orderCharges.taxTotal ?? 0}
+                            ${orderDetails?.taxTotal ?? 0}
                           </td>
                         </tr>
                         <tr>
                           <td className="border-bottom-0 pb-2" />
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
-                            {/* text */}
                             Shipping Cost
                           </td>
                           <td className="fw-medium text-dark  pb-2">
-                            {/* text */}${orderCharges.deliveryTotal ?? 0}
+                            ${orderCharges.deliveryTotal ?? 0}
                           </td>
                         </tr>
                         <tr>
@@ -448,12 +428,13 @@ export default function OrderDetails({ params }: any) {
                             colSpan={1}
                             className="fw-semi-bold text-dark pb-2"
                           >
-                            {/* text */}
                             <strong>Grand Total</strong>
                           </td>
                           <td className="fw-semi-bold text-dark pb-2">
-                            {/* text */}
-                            <strong> ${orderCharges.total}</strong>
+                            <strong>
+                              {' '}
+                              ${(orderDetails?.total ?? 0).toFixed(2)}
+                            </strong>
                           </td>
                         </tr>
                       </tbody>
@@ -470,7 +451,7 @@ export default function OrderDetails({ params }: any) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            updateOrderfn();
+            // updateOrderfn();
           }}
         >
           <Modal.Header>

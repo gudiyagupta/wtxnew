@@ -3,12 +3,13 @@
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
+import moment from 'moment';
+import { jwtDecode } from 'jwt-decode';
+import { Spinner } from '@wtx/shared/ui';
 
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
-import trash from '../../../../assets/trash.png';
-import { GET_ACCEPTED_RFQ_LIST } from '../../../..//graphql/queries/rfq';
-import moment from 'moment';
+import { GET_ACCEPTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../..//graphql/queries/rfq';
 
 interface RfqProps {
   id: string;
@@ -25,65 +26,106 @@ interface RfqProps {
   buyerName: string;
   quoteId: string;
   reason: string;
+  categoryName:string;
+  subCategoryName:string;
+  updatedAt:string;
+  sellerPoId:string;
+}
+interface Dimension {
+  length: string;
+  width: string;
+  height: string;
+  unit: string;
+}
+interface Weight {
+  noOfboxes: string;
+  unit: string;
+}
+interface Package {
+  id: number;
+  dimension: Dimension;
+  weight: Weight;
+  numberOfBoxes: string;
+}
+interface businessProps {
+  fullName: string;
+  name: string;
+  businessName: string;
+  createdAt: string;
+  phone: string;
+  businessType: string;
+}
+
+interface businessAddressProps {
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  country: string;
+  state: string;
+  postal_code: string;
 }
 
 const AcceptedRfqViewQuote = (props: any) => {
   const { id } = useParams();
-
-  const [furtherNegotiation, setFurtherNegotiation] = useState('No');
+  const [businessDetails, setBusinessDetails] = useState<businessProps>();
+  const [businessAddress, setBusinessAddress] =
+  useState<businessAddressProps>();
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [showSpinner, setShowSpinner] = useState(false);
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [rfqStatus, setRfqStatus] = useState('');
+  const [formData, setFormData] = useState({
+    category: '',
+    subCategory: '',
+    product: '',
+    productQuotePrice: '',
+    estimatedPreparationTime: '',
+    hsnCode: '',
+    estimatedInvoiceAmount: '',
+    addressLine1: '',
+    addressLine2: '',
+    country: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    additionalNotes: '',
+    furtherNegotiationPossible: '',
+  });
 
-  const [packages, setPackages] = useState([
+  const [packages, setPackages] = useState<Package[]>([
     {
       id: 1,
-      dimension: { length: '', width: '', height: '' },
-      weight: '',
+      dimension: { length: '', width: '', height: '', unit: '' },
+      weight: { noOfboxes: '', unit: '' },
       numberOfBoxes: '',
     },
   ]);
 
-  const addPackage = () => {
-    const newPackage = {
-      id: packages.length + 1,
-      dimension: { length: '', width: '', height: '' },
-      weight: '',
-      numberOfBoxes: '',
-    };
-    setPackages([...packages, newPackage]);
-  };
-
-  const removePackage = (index: any) => {
-    const updatedPackages = packages.filter((_, i) => i !== index);
-    setPackages(updatedPackages);
-  };
-
-  const handleFurtherNegotiationChange = (e: any) => {
-    setFurtherNegotiation(e.target.value);
-  };
 
   const router = useRouter();
 
-  const { data: rejecedRfqList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
+  const { data: acceptedRFqList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
-      filter: {},
+      sellerId: currentSeller?.userId,
     },
   });
 
   useEffect(() => {
-    if (rejecedRfqList) {
+    if (acceptedRFqList) {
       fetchDetails();
     }
-  }, [rejecedRfqList]);
+  }, [acceptedRFqList]);
 
   const fetchDetails = () => {
     try {
       setShowSpinner(true);
-      const res = rejecedRfqList?.getAcceptedRFQList?.data;
+      const res = acceptedRFqList?.getAcceptedRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        console.log(matchedItem, 'mached item');
+        setRfqStatus(matchedItem?.status)
         setRfqDetails(matchedItem);
+        setBusinessDetails(matchedItem?.buyerData);
+        setBusinessAddress(matchedItem?.buyerData?.address[0]);
         setShowSpinner(false);
       }
     } catch (error) {
@@ -93,6 +135,76 @@ const AcceptedRfqViewQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
+
+  const { data: productInfo } = useQuery(RFQ_BY_QUOTE_ID, {
+    variables: {
+      rfqId: id,
+      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITED',
+    },
+  });
+
+  useEffect(() => {
+    if (productInfo) {
+      fetchProductInfo();
+    }
+  }, [productInfo]);
+
+  const fetchProductInfo = () => {
+    setShowSpinner(true);
+    try {
+      const res = productInfo?.getProductByQuoteID?.data;
+      if (res) {
+        setFormData({
+          ...formData,
+          productQuotePrice: res?.productQuotePrice,
+          estimatedInvoiceAmount: res?.overallPrice,
+          addressLine1: res?.pickUpAddress?.addressLine1,
+          addressLine2: res?.pickUpAddress?.addressLine2,
+          country: res?.pickUpAddress?.country,
+          city: res?.pickUpAddress?.city,
+          state: res?.pickUpAddress?.state,
+          zipCode: res?.pickUpAddress?.zipCode,
+          hsnCode: res?.attributes?.hsnCode,
+          additionalNotes: res?.additionalNotes,
+          estimatedPreparationTime:res?. estimateTime,
+          furtherNegotiationPossible:
+            res?.furtherNegotiationPossible === true ? 'Yes' : 'No',
+        });
+        const formattedData = res?.packageDimensions?.map(
+          (item: any, index: any) => ({
+            id: index + 1,
+            dimension: {
+              length: item.length.toString(),
+              width: item.width.toString(),
+              height: item.height.toString(),
+              unit: item.measurementUnit,
+            },
+            weight: {
+              noOfboxes: item.weight.toString(),
+              unit: item.unit,
+            },
+            numberOfBoxes: item.boxCount.toString(),
+          })
+        );
+        setPackages(formattedData);
+      }
+      setShowSpinner(false);
+    } catch (error) {
+      console.log(error);
+      setShowSpinner(false);
+    } finally {
+      setShowSpinner(false);
+    }
+  };
+
+  
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
 
   return (
     <section className="">
@@ -114,6 +226,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                     </h5>
                   </div>
                 </div>
+                <Spinner show={showSpinner}>
                 <form>
                   <div className="row mb-3">
                     <div className="mt-2">
@@ -147,16 +260,17 @@ const AcceptedRfqViewQuote = (props: any) => {
                             </div>
                             {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-11"># XXXXX</p>
+                              <p className="tit-11">{rfqDetails?.sellerPoId ? rfqDetails?.sellerPoId :"N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Quote Accepted on</p>
                             </div>
-                            {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">10/10/2024 12:12:15</p>
+                              <p className="tit-2-a">{rfqDetails?.updatedAt ? moment(rfqDetails?.updatedAt).format(
+                                  'MM/DD/YYYY HH:mm:ss'
+                                ) : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -176,18 +290,20 @@ const AcceptedRfqViewQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Category</p>
                             </div>
-                            {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">Fruits</p>
+                              <p className="tit-2-a">{rfqDetails?.categoryName
+                                  ? rfqDetails?.categoryName
+                                  : 'N/A'}</p>
                             </div>
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Sub Category</p>
                             </div>
-                            {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-1">Seasonal Fruits</p>
+                              <p className="tit-1">{rfqDetails?.subCategoryName
+                                  ? rfqDetails?.subCategoryName
+                                  : 'N/A'}</p>
                             </div>
                           </div>
                         </div>
@@ -209,18 +325,16 @@ const AcceptedRfqViewQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Qty for Quote</p>
                             </div>
-                            {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">25kg</p>
+                              <p className="tit-2-a">{rfqDetails?.quantity ? `${rfqDetails?.quantity} ${rfqDetails?.unit}` : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Estimated Price</p>
                             </div>
-                            {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">$ 100</p>
+                              <p className="tit-2-a">{formData?.productQuotePrice ? `$ ${formData?.productQuotePrice}` : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -289,7 +403,11 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Full Name</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">John Doe</p>
+                              <p className="tit-2-a">{businessDetails?.name
+                                  ? businessDetails?.name
+                                  : businessDetails?.fullName
+                                  ? businessDetails?.fullName
+                                  : 'N/A'}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -297,7 +415,9 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Business Name</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">Century Agro Pvt. Ltd</p>
+                              <p className="tit-2-a">{businessDetails?.businessName
+                                  ? businessDetails?.businessName
+                                  : 'N/A'}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -305,7 +425,11 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Joined WorldTradeX</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">2024</p>
+                              <p className="tit-2-a">{businessDetails?.createdAt
+                                  ? moment(businessDetails?.createdAt).format(
+                                      'YYYY'
+                                    )
+                                  : 'N/A'}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -314,8 +438,19 @@ const AcceptedRfqViewQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                Address line 1, Address line 2, Country, State,
-                                City , Zipcode
+                              {businessAddress?.address_line1
+                                  ? `${businessAddress.address_line1},`
+                                  : 'N/A'}
+                                {businessAddress?.address_line2 &&
+                                  `${businessAddress.address_line2}, `}
+                                {businessAddress?.city &&
+                                  `${businessAddress.city}, `}
+                                {businessAddress?.state &&
+                                  `${businessAddress.state}, `}
+                                {businessAddress?.country &&
+                                  `${businessAddress.country}, `}
+                                {businessAddress?.postal_code &&
+                                  `${businessAddress.postal_code}`}
                               </p>
                             </div>
                           </div>
@@ -326,7 +461,9 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Business Contact No.</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">+91 **********</p>
+                              <p className="tit-2-a"> {businessDetails?.phone
+                                  ? businessDetails?.phone
+                                  : 'N/A'}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -334,7 +471,9 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Business Type</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">Reseller</p>
+                              <p className="tit-2-a">{businessDetails?.businessType
+                                  ? businessDetails?.businessType
+                                  : 'N/A'}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -360,7 +499,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 id="description"
                                 className="form-control custom-input"
                                 name="description"
-                                value="$110"
+                                value={formData?.productQuotePrice}
                                 disabled
                               />
                             </div>
@@ -375,7 +514,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 id="description"
                                 className="form-control custom-input"
                                 name="description"
-                                value="$150"
+                                value={formData?.estimatedInvoiceAmount}
                                 disabled
                               />
                             </div>
@@ -390,7 +529,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 id="description"
                                 className="form-control custom-input"
                                 name="description"
-                                value="Ready for Pick-up"
+                               value={formData?.estimatedPreparationTime}
                                 disabled
                               />
                             </div>
@@ -407,7 +546,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 id="description"
                                 className="form-control custom-input"
                                 name="description"
-                                value="4C-806, Kalpataru Serenity"
+                                value={formData?.addressLine1}
                                 disabled
                               />
                               <input
@@ -415,29 +554,21 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 id="description"
                                 className="form-control custom-input mt-3"
                                 name="description"
-                                value="India"
+                                value={formData?.addressLine2}
                                 disabled
                               />
                               <input
                                 type="text"
                                 id="description"
                                 className="form-control custom-input mt-3"
-                                value="Pune"
+                                value={formData?.city}
                                 disabled
                               />
                               <input
                                 type="text"
                                 id="description"
                                 className="form-control custom-input mt-3"
-                                value="Hadapsar"
-                                disabled
-                              />
-                              <input
-                                type="text"
-                                id="description"
-                                className="form-control custom-input mt-3"
-                                name="description"
-                                value="Maharashtra"
+                                value={formData?.state}
                                 disabled
                               />
                               <input
@@ -445,19 +576,28 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 id="description"
                                 className="form-control custom-input mt-3"
                                 name="description"
-                                value="123456"
+                                value={formData?.country}
+                                disabled
+                              />
+                              <input
+                                type="text"
+                                id="description"
+                                className="form-control custom-input mt-3"
+                                name="description"
+                                value={formData?.zipCode}
                                 disabled
                               />
                             </div>
                           </div>
                         </div>
                       </div>
+                      {packages?.length  > 0 ? 
                       <div className="row">
                         <div className="col-12 col-md-12 col-lg-12 mt-3">
                           <div className="row mb-2">
                             <div className="">
                               <h5 className="mt-5">Package dimension/weight</h5>
-                              {packages.map((packageItem, index) => (
+                              {packages?.map((packageItem, index) => (
                                 <>
                                   <div className="row align-items-center mb-3 dimensions_section position-relative">
                                     <div className="col-md-6">
@@ -481,6 +621,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                             className="form-control "
                                             placeholder="L"
                                             disabled
+                                            value={packageItem.dimension.length}
                                           />
                                         </div>
                                         <div className="d-flex align-items-center input-group me-1">
@@ -496,6 +637,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                             className="form-control"
                                             placeholder=""
                                             disabled
+                                            value={packageItem.dimension.width}
                                           />
                                         </div>
                                         <div className="d-flex align-items-center input-group me-1">
@@ -511,22 +653,31 @@ const AcceptedRfqViewQuote = (props: any) => {
                                             className="form-control"
                                             placeholder="H"
                                             disabled
+                                            value={packageItem.dimension.height}
                                           />
                                         </div>
                                         <select
-                                          className="input-group-text"
+                                          className="input-group-text dropdown_small_screen"
                                           id="lengthUnit"
                                           disabled
                                         >
                                           <option
+                                              value=""
+                                              className="text-start"
+                                            >
+                                              Select
+                                            </option>
+                                          <option
                                             value="cm"
                                             className="text-start"
+                                            selected={"CM" === packageItem.dimension.unit}
                                           >
                                             CM
                                           </option>
                                           <option
                                             value="in"
                                             className="text-start"
+                                            selected={("INCH" || "in") === packageItem.dimension.unit}
                                           >
                                             IN
                                           </option>
@@ -551,30 +702,36 @@ const AcceptedRfqViewQuote = (props: any) => {
                                             className="form-control me-2 w-50"
                                             placeholder=""
                                             disabled
+                                            value={
+                                              packageItem.weight.noOfboxes
+                                            }
                                           />
                                           <select
-                                            className="input-group-text w-50"
+                                            className="input-group-text dropdown_small_screen"
                                             id="weightUnit"
                                             disabled
                                           >
                                             <option
+                                              value=""
+                                              className="text-start"
+                                            >
+                                              Select
+                                            </option>
+                                            <option
                                               value="kg"
                                               className="text-start"
+                                              selected={"KG" === packageItem.weight.unit}
                                             >
                                               KG
                                             </option>
                                             <option
                                               value="lbs"
                                               className="text-start"
-                                            >
+                                              selected={("GM" || "lbs") === packageItem?.weight?.unit}
+                                              >
                                               LBS
                                             </option>
-                                            <option
-                                              value="pounds"
-                                              className="text-start"
-                                            >
-                                              Pounds
-                                            </option>
+                                            
                                           </select>
                                         </div>
                                       </div>
@@ -587,6 +744,9 @@ const AcceptedRfqViewQuote = (props: any) => {
                                           id="boxes"
                                           className="form-control"
                                           disabled
+                                          value={
+                                            packageItem.numberOfBoxes
+                                          }
                                         />
                                       </div>
                                     </div>
@@ -597,24 +757,18 @@ const AcceptedRfqViewQuote = (props: any) => {
                           </div>
                         </div>
                       </div>
-                      <div className="row">
+                       : ""}
+                      {formData?.additionalNotes ? <div className="row">
                         <h5 className="mb-2 mt-4">Additional Notes</h5>
                         <div className="col-md-12">
                           <div className="notes_descp">
                             <p className="tit-2-a">
-                              Lorem ipsum dolor sit amet, consectetur
-                              adipisicing elit, sed do eiusmod tempor incididunt
-                              ut labore et dolore magna aliqua. Ut enim ad minim
-                              veniam, quis nostrud exercitation ullamco laboris
-                              nisi ut aliquip ex ea commodo consequat. Duis aute
-                              irure dolor in reprehenderit in voluptate velit
-                              esse cillum dolore eu fugiat nulla pariatur.
-                              Excepteur sint occaecat cupidatat non proident,
-                              sunt in culpa qui ofcia deserunt mollit anim
+                              {formData?.additionalNotes}
                             </p>
                           </div>
                         </div>
-                      </div>
+                      </div> :""}
+                      
                       <div className="row">
                         <h5 className="mb-2 mt-4">
                           {' '}
@@ -626,8 +780,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <input
                                 type="radio"
                                 value="Yes"
-                                checked={furtherNegotiation === 'Yes'}
-                                onChange={handleFurtherNegotiationChange}
+                                checked={
+                                  formData.furtherNegotiationPossible ===
+                                  'Yes'
+                                }
                                 className="mx-1"
                                 disabled
                               />
@@ -637,8 +793,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <input
                                 type="radio"
                                 value="No"
-                                checked={furtherNegotiation === 'No'}
-                                onChange={handleFurtherNegotiationChange}
+                                checked={
+                                  formData.furtherNegotiationPossible ===
+                                  'No'
+                                }
                                 className="mx-1"
                                 disabled
                               />
@@ -650,6 +808,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                     </div>
                   </div>
                 </form>
+                </Spinner>
               </div>
             </div>
           </div>

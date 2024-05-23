@@ -1271,6 +1271,11 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
     width: 316px;
   }
 }
+@media (max-width: 375px) {
+  .input-group-text.dropdown_small_screen {
+    padding: 0 !important;
+  }
+}
 
 @media screen and (max-width: 1366px) and (max-height: 768px) {
   .quantity_container .text-msg {
