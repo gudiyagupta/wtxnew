@@ -58,20 +58,64 @@ export const GET_OPEN_RFQ_LIST = gql`
 `;
 
 export const GET__INVITED_RFQ_LIST = gql`
-  query GetInvitedRFQList {
-    getInvitedRFQList {
+  query GetInvitedRFQList($sellerId: ID!) {
+    getInvitedRFQList(sellerId: $sellerId) {
       success
       message
       data {
-        id
         additionalNotes
+        attachments {
+          id
+          name
+          type
+          url
+        }
+        farmLocation {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          state
+          zipCode
+        }
+        buyerData {
+          address {
+            address_line1
+            address_line2
+            city
+            country
+            country_code
+            label
+            latitude
+            location
+            longitude
+            postal_code
+            state
+            state_code
+          }
+          businessName
+          businessType
+          createdAt
+          fullName
+          name
+          onboardedStatus
+          phone
+          registeredEmail
+          updatedAt
+          userStatus
+        }
         buyerId
         buyerName
         categoryId
+        categoryName
         createdAt
         deleted
+        estimateTime
         expiryDate
         HSNCode
+        id
         integrityTracker
         minOrderQuantity
         productId
@@ -86,8 +130,8 @@ export const GET__INVITED_RFQ_LIST = gql`
         sellerPoId
         stage
         status
-        estimateTime
         subCategoryId
+        subCategoryName
         unit
         updatedAt
         updateType
@@ -289,6 +333,44 @@ export const GET_REJECTED_RFQ_LIST = gql`
         stage
         subCategoryId
         updateType
+      }
+    }
+  }
+`;
+
+export const RFQ_BY_QUOTE_ID = gql`
+  query GetProductByQuoteID($quoteId: ID!) {
+    getProductByQuoteID(quoteId: $quoteId) {
+      success
+      message
+      data {
+        additionalNotes
+        categoryId
+        estimateTime
+        furtherNegotiationPossible
+        HSNCode
+        minOrderQuantity
+        overallPrice
+        packageDimensions {
+          boxCount
+          height
+          length
+          measurementUnit
+          unit
+          weight
+          width
+        }
+        pickUpAddress {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          zipCode
+        }
+        productId
+        productQuotePrice
+        subCategoryId
       }
     }
   }

@@ -514,10 +514,16 @@ const AcceptedRfqViewQuote = (props: any) => {
                                           />
                                         </div>
                                         <select
-                                          className="input-group-text"
+                                          className="input-group-text dropdown_small_screen"
                                           id="lengthUnit"
                                           disabled
                                         >
+                                          <option
+                                              value=""
+                                              className="text-start"
+                                            >
+                                              Select
+                                            </option>
                                           <option
                                             value="cm"
                                             className="text-start"
@@ -553,10 +559,16 @@ const AcceptedRfqViewQuote = (props: any) => {
                                             disabled
                                           />
                                           <select
-                                            className="input-group-text w-50"
+                                            className="input-group-text dropdown_small_screen"
                                             id="weightUnit"
                                             disabled
                                           >
+                                            <option
+                                              value=""
+                                              className="text-start"
+                                            >
+                                              Select
+                                            </option>
                                             <option
                                               value="kg"
                                               className="text-start"
@@ -569,12 +581,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                             >
                                               LBS
                                             </option>
-                                            <option
-                                              value="pounds"
-                                              className="text-start"
-                                            >
-                                              Pounds
-                                            </option>
+                                            
                                           </select>
                                         </div>
                                       </div>

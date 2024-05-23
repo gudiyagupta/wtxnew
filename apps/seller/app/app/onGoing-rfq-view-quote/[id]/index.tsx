@@ -197,7 +197,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        estimateTime: formData.estimatedPreparationTime,
+        estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         pickUpAddress: {
           zipCode: formData.zipCode,
@@ -236,7 +236,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
       }
     }
   };
-
 
   return (
     <section className="">
@@ -565,7 +564,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       Estimated Preparation Time (Days)
                                     </label>
                                     <input
-                                      type="text"
+                                      type="number"
                                       id="estimatedPreparationTime"
                                       className="form-control custom-input"
                                       name="estimatedPreparationTime"
@@ -798,7 +797,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                 />
                                               </div>
                                               <select
-                                                className="input-group-text"
+                                                className="input-group-text dropdown_small_screen"
                                                 id="lengthUnit"
                                                 onChange={(e) =>
                                                   handleDimensionChange(
@@ -808,6 +807,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   )
                                                 }
                                               >
+                                                <option
+                                                    value=""
+                                                    className="text-start"
+                                                  >
+                                                    Select
+                                                  </option>
                                                 <option
                                                   value="cm"
                                                   className="text-start"
@@ -852,7 +857,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   }
                                                 />
                                                 <select
-                                                  className="input-group-text w-50"
+                                                  className="input-group-text dropdown_small_screen"
                                                   id="weightUnit"
                                                   value={
                                                     packageItem.weight.unit
@@ -866,6 +871,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   }
                                                 >
                                                   <option
+                                                    value=""
+                                                    className="text-start"
+                                                  >
+                                                    Select
+                                                  </option>
+                                                  <option
                                                     value="kg"
                                                     className="text-start"
                                                   >
@@ -877,12 +888,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   >
                                                     LBS
                                                   </option>
-                                                  <option
-                                                    value="pounds"
-                                                    className="text-start"
-                                                  >
-                                                    Pounds
-                                                  </option>
+                                                  
                                                 </select>
                                               </div>
                                             </div>

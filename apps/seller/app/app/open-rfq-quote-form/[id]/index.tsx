@@ -10,7 +10,13 @@ import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
 // Static imports
-import { GET_FARM_DETAILS, GET_PRODUCTS, GET_PRODUCT_CATEGORY, GET_PRODUCT_DETAILS, GET_PRODUCT_SUB_CATEGORIES } from '../../../../graphql/queries/product';
+import {
+  GET_FARM_DETAILS,
+  GET_PRODUCTS,
+  GET_PRODUCT_CATEGORY,
+  GET_PRODUCT_DETAILS,
+  GET_PRODUCT_SUB_CATEGORIES,
+} from '../../../../graphql/queries/product';
 import backButton from '../../../../assets/Chevron-left.png';
 import article from '../../../../assets/article.png';
 import galleryBlack from '../../../../assets/galleryBlack.png';
@@ -51,7 +57,7 @@ interface RfqProps {
   quantity: string;
   unit: string;
   detailRequirements: string;
-  integrityTracker:boolean;
+  integrityTracker: boolean;
 }
 interface businessAddressProps {
   address_line1: string;
@@ -71,18 +77,24 @@ interface businessProps {
   businessType: string;
 }
 
+interface attachmentProps {
+  name: string;
+  item: string;
+  url: string;
+  type:string;
+}
+
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [productList, setProductList] = useState<Product[]>();
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
-  const [productId, setProductId] = useState("")
-  const [selectedProduct, setSelectedProduct] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState("")
-  const [selectedSubCategory, setSelectedSubCategory] = useState("")
-  const [hsnCode, setHsnCode] = useState("")
-  const [selectedFarm, setselectedFarm] = useState("")
+  const [productId, setProductId] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedSubCategory, setSelectedSubCategory] = useState('');
+  const [attachments, setAttachments] = useState<attachmentProps[]>();
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
@@ -111,8 +123,9 @@ const RfqOpenSendQuote = (props: any) => {
       const res = openRfqList?.getOpenRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        console.log(matchedItem, "matched item")
+        console.log(matchedItem, 'resposne received');
         setRfqDetails(matchedItem);
+        setAttachments(matchedItem?.attachments);
         setBusinessDetails(matchedItem?.buyerData);
         setBusinessAddress(matchedItem?.buyerData?.address[0]);
       }
@@ -255,8 +268,9 @@ const RfqOpenSendQuote = (props: any) => {
         productQuotePrice: parseInt(formData.productQuotePrice),
         productId: productId,
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
-        furtherNegotiationPossible:formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        estimateTime: formData.estimatedPreparationTime,
+        furtherNegotiationPossible:
+          formData.furtherNegotiationPossible === 'Yes' ? true : false,
+        estimateTime: [parseInt(formData.estimatedPreparationTime)],
         categoryId: selectedCategory,
         HSNCode: formData.hsnCode,
         additionalNotes: formData.additionalNotes,
@@ -294,63 +308,74 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
-  const { data: productDetailData, loading: productInfoLoading } = useQuery(GET_PRODUCT_DETAILS, {
-    variables: {
-      sellerId: currentSeller?.userId,
-      productId: productId
-    },
-  });
+  const { data: productDetailData, loading: productInfoLoading } = useQuery(
+    GET_PRODUCT_DETAILS,
+    {
+      variables: {
+        sellerId: currentSeller?.userId,
+        productId: productId,
+      },
+    }
+  );
 
   const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
     variables: {
       sellerId: currentSeller?.userId,
-      productId: productId
+      productId: productId,
     },
   });
 
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
     variables: {
       sellerId: currentSeller?.userId,
-      productId: productId
+      productId: productId,
     },
   });
 
   const { data: farmData } = useQuery(GET_FARM_DETAILS, {
     variables: {
       sellerId: currentSeller?.userId,
-      productId: productId
+      productId: productId,
     },
   });
 
   useEffect(() => {
-    if(productDetailData){
-      fetchProductInfo()
+    if (productDetailData) {
+      fetchProductInfo();
     }
-  },[productDetailData])
+  }, [productDetailData]);
 
   const fetchProductInfo = () => {
     setShowSpinner(true);
     try {
       const res = productDetailData?.getProductDetailsById?.data;
-      console.log(res, "resres")
       if (res) {
-        const matchedCategory = categoryData?.listProductCategories?.data.find((item: any) => item.id === res?.productCategoryId);
-        const matchedSubCategory = subCategoryData?.listProductSubCategories?.data.find((item: any) => item.id === res?.productSubCategoryId);
-        const matchedFarm = farmData?.getFarmDetails?.data.find((item: any) => item.id === res?.farmId);
-        setSelectedProduct(res?.id)
-        setSelectedCategory(matchedCategory?.name)
-        setSelectedSubCategory(matchedSubCategory?.name)
+        const matchedCategory = categoryData?.listProductCategories?.data.find(
+          (item: any) => item.id === res?.productCategoryId
+        );
+        const matchedSubCategory =
+          subCategoryData?.listProductSubCategories?.data.find(
+            (item: any) => item.id === res?.productSubCategoryId
+          );
+        const matchedFarm = farmData?.getFarmDetails?.data.find(
+          (item: any) => item.id === res?.farmId
+        );
+        setSelectedProduct(res?.id);
+        setSelectedCategory(matchedCategory?.name);
+        setSelectedSubCategory(matchedSubCategory?.name);
         setFormData({
           ...formData,
-          addressLine1:matchedFarm?.location?.addressLine1,
-          addressLine2:matchedFarm?.location?.addressLine2,
-          country:matchedFarm?.location?.country,
-          city:matchedFarm?.location?.city,
-          state:matchedFarm?.location?.state,
-          zipCode:matchedFarm?.location?.zipCode,
-          hsnCode:res?.attributes?.hsnCode,
-        })
-        setHsnCode(res?.attributes?.hsnCode)
+          product:res?.id,
+          category: res?.productCategoryId,
+          subCategory:res?.productSubCategoryId,
+          addressLine1: matchedFarm?.location?.addressLine1,
+          addressLine2: matchedFarm?.location?.addressLine2,
+          country: matchedFarm?.location?.country,
+          city: matchedFarm?.location?.city,
+          state: matchedFarm?.location?.state,
+          zipCode: matchedFarm?.location?.zipCode,
+          hsnCode: res?.attributes?.hsnCode,
+        });
       }
       setShowSpinner(false);
     } catch (error) {
@@ -359,7 +384,16 @@ const RfqOpenSendQuote = (props: any) => {
     } finally {
       setShowSpinner(false);
     }
-  }
+  };
+
+  const handleDownload = (url:any, name:any) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <section className="">
@@ -393,7 +427,9 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-8"> RFQ ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.id ? rfqDetails?.id : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.id ? rfqDetails?.id : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -415,9 +451,11 @@ const RfqOpenSendQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {' '}
-                                { rfqDetails?.createdAt ? moment(rfqDetails?.createdAt).format(
-                                  'MM/DD/YYYY HH:mm:ss'
-                                ) : "N/A"}
+                                {rfqDetails?.createdAt
+                                  ? moment(rfqDetails?.createdAt).format(
+                                      'MM/DD/YYYY HH:mm:ss'
+                                    )
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -434,7 +472,6 @@ const RfqOpenSendQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                          {/* static data */}
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">
@@ -442,7 +479,13 @@ const RfqOpenSendQuote = (props: any) => {
                               </p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-1">{rfqDetails?.integrityTracker === false ? "No" : rfqDetails?.integrityTracker === true ? "Yes" :"N/A" }</p>
+                              <p className="tit-1">
+                                {rfqDetails?.integrityTracker === false
+                                  ? 'No'
+                                  : rfqDetails?.integrityTracker === true
+                                  ? 'Yes'
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -455,55 +498,55 @@ const RfqOpenSendQuote = (props: any) => {
                             {rfqDetails?.detailRequirements}
                           </p>
                         </div>
-                        {/* static data */}
-                        <div className="rfq_attachents">
-                          <p className="tit-7 ms-0">Attachments</p>
-                          <div className="col-lg-3 col-md-4 d-flex mt-2 justify-content-between col-9">
-                            <img
-                              src={galleryBlack.src}
-                              className="rfq_images"
-                              alt="gallery"
-                            />
-                            <p className="mb-0 me-8 product_info">
-                              Product Image
-                            </p>
-                            <img
-                              src={download.src}
-                              className="rfq_images"
-                              alt="gallery"
-                            />
+                        {attachments && attachments?.length > 0 ? (
+                          <div className="rfq_attachents">
+                            <p className="tit-7 ms-0">Attachments</p>
+                            {attachments?.map((item, index) => (
+                              <div
+                                key={index}
+                                className="col-lg-3 col-md-4 d-flex mt-2 justify-content-between col-9"
+                              >
+                                {item?.type === 'type' ? (
+                                  <img
+                                    src={galleryBlack.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                ) : item?.type === 'pdf' ? (
+                                  <img
+                                    src={pdfPic.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                ) : item?.type === 'article' ? (
+                                  <img
+                                    src={article.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                ) : (
+                                  <img
+                                    src={galleryBlack.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                )}
+
+                                <p className="mb-0 ms-4 me-8 product_info">
+                                  {item?.name}
+                                </p>
+                                <img
+                                  src={download.src}
+                                  className="rfq_images cursor-pointer"
+                                  alt="gallery"
+                                  onClick={() => handleDownload(item?.url, item?.name)}
+                                />
+                              </div>
+                            ))}
                           </div>
-                          <div className="col-lg-3 col-md-4 d-flex mt-2 justify-content-between col-9">
-                            <img
-                              src={article.src}
-                              className="rfq_images"
-                              alt="gallery"
-                            />
-                            <p className="mb-0 me-8 product_info">
-                              Product Image
-                            </p>
-                            <img
-                              src={download.src}
-                              className="rfq_images"
-                              alt="gallery"
-                            />
-                          </div>
-                          <div className="col-lg-3 col-md-4 d-flex mt-2 justify-content-between col-9">
-                            <img
-                              src={pdfPic.src}
-                              className="rfq_images"
-                              alt="gallery"
-                            />
-                            <p className="mb-0 me-8 product_info">
-                              Product Image
-                            </p>
-                            <img
-                              src={download.src}
-                              className="rfq_images"
-                              alt="gallery"
-                            />
-                          </div>
-                        </div>
+                        ) : (
+                          ''
+                        )}
                       </div>
                       <h3 className="mb-2 mt-4">User Details</h3>
                       <div className="row">
@@ -640,14 +683,17 @@ const RfqOpenSendQuote = (props: any) => {
                                           ...prev,
                                           product: e.target.value,
                                         }));
-                                        setProductId(e.target.value)
+                                        setProductId(e.target.value);
                                       }}
                                       name="product"
-
                                     >
                                       <option>Select Product</option>
                                       {productList?.map((item, index) => (
-                                        <option value={item.id} key={index} selected={item.id === selectedProduct}>
+                                        <option
+                                          value={item.id}
+                                          key={index}
+                                          selected={item.id === selectedProduct}
+                                        >
                                           {item.productName
                                             ? item.productName
                                             : ''}
@@ -672,6 +718,11 @@ const RfqOpenSendQuote = (props: any) => {
                                       value={selectedCategory}
                                       disabled={selectedCategory ? true : false}
                                     />
+                                    {errors.category && touched.category && (
+                                      <p className="text-danger">
+                                        {errors.category}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -685,8 +736,15 @@ const RfqOpenSendQuote = (props: any) => {
                                       className="form-control custom-input"
                                       name="subCategory"
                                       value={selectedSubCategory}
-                                      disabled={selectedSubCategory ? true : false}
+                                      disabled={
+                                        selectedSubCategory ? true : false
+                                      }
                                     />
+                                     {errors.subCategory && touched.subCategory && (
+                                      <p className="text-danger">
+                                        {errors.subCategory}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -699,8 +757,11 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="productQuotePrice"
                                       className="form-control custom-input"
                                       name="productQuotePrice"
-                                      onKeyDown={event => {
-                                        if (event.key == "." || event.key === "-") {
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key == '.' ||
+                                          event.key === '-'
+                                        ) {
                                           event.preventDefault();
                                         }
                                       }}
@@ -751,12 +812,16 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">HSN Code</label>
                                     <input
-                                      type={hsnCode  ? "text" : "number"}
+                                      type={
+                                        formData?.hsnCode ? 'text' : 'number'
+                                      }
                                       id="hsnCode"
                                       className="form-control custom-input"
                                       name="hsnCode"
                                       value={formData?.hsnCode}
-                                      disabled={formData?.hsnCode ? true : false}
+                                      disabled={
+                                        formData?.hsnCode ? true : false
+                                      }
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
                                           ...prev,
@@ -1012,7 +1077,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 />
                                               </div>
                                               <select
-                                                className="input-group-text"
+                                                className="input-group-text dropdown_small_screen"
                                                 id="lengthUnit"
                                                 onChange={(e) =>
                                                   handleDimensionChange(
@@ -1022,6 +1087,12 @@ const RfqOpenSendQuote = (props: any) => {
                                                   )
                                                 }
                                               >
+                                                <option
+                                                    value=""
+                                                    className="text-start"
+                                                  >
+                                                    Select
+                                                  </option>
                                                 <option
                                                   value="cm"
                                                   className="text-start"
@@ -1066,7 +1137,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   }
                                                 />
                                                 <select
-                                                  className="input-group-text w-50"
+                                                  className="input-group-text dropdown_small_screen"
                                                   id="weightUnit"
                                                   value={
                                                     packageItem.weight.unit
@@ -1080,6 +1151,12 @@ const RfqOpenSendQuote = (props: any) => {
                                                   }
                                                 >
                                                   <option
+                                                    value=""
+                                                    className="text-start"
+                                                  >
+                                                    Select
+                                                  </option>
+                                                  <option
                                                     value="kg"
                                                     className="text-start"
                                                   >
@@ -1091,12 +1168,6 @@ const RfqOpenSendQuote = (props: any) => {
                                                   >
                                                     LBS
                                                   </option>
-                                                  <option
-                                                    value="pounds"
-                                                    className="text-start"
-                                                  >
-                                                    Pounds
-                                                  </option>
                                                 </select>
                                               </div>
                                             </div>
@@ -1105,7 +1176,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # of Boxes
+                                                # No. of Boxes
                                               </label>
                                               <input
                                                 type="number"
@@ -1226,11 +1297,12 @@ const RfqOpenSendQuote = (props: any) => {
                                     No
                                   </label>
                                 </div>
-                                {errors.furtherNegotiationPossible && touched.furtherNegotiationPossible && (
-                                  <p className="text-danger">
-                                    {errors.furtherNegotiationPossible}
-                                  </p>
-                                )}
+                                {errors.furtherNegotiationPossible &&
+                                  touched.furtherNegotiationPossible && (
+                                    <p className="text-danger">
+                                      {errors.furtherNegotiationPossible}
+                                    </p>
+                                  )}
                               </div>
                             </div>
 

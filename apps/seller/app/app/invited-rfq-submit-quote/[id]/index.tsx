@@ -7,6 +7,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+import { jwtDecode } from 'jwt-decode';
 
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
@@ -42,11 +43,33 @@ interface RfqProps {
   unit: string;
   detailRequirements: string;
   expiryDate: string;
-  integrityTracker: string;
+  integrityTracker: boolean;
   HSNCode: string;
   estimateTime: string;
   additionalNotes: string;
   buyerName: string;
+  categoryName: string;
+  subCategoryName: string;
+  productUnitPrice: string;
+}
+
+interface businessProps {
+  businessName: string;
+  fullName: string;
+  businessType: string;
+  createdAt: string;
+  name: string;
+  address:string;
+  phone:string;
+}
+
+interface address {
+  addressLine1: string; 
+addressLine2:string;
+city:string;
+country:string;
+state:string;
+zipCode:string;
 }
 
 const InvitedRfqSumbitQuote = (props: any) => {
@@ -54,8 +77,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
+  const [businessDetails, setBusinessDetails] = useState<businessProps>();
+  const [pickupAddress, setPickupAddress] = useState<address>()
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   const [error, setError] = useState('');
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   const [formData, setFormData] = useState({
     category: '',
@@ -164,7 +190,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        estimateTime: formData.estimatedPreparationTime,
+          estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         pickUpAddress: {
           zipCode: formData.zipCode,
@@ -182,10 +208,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
           input: input,
         },
       });
-      if(data?.insertInviteRFQQuote?.success === false){
+      if (data?.insertInviteRFQQuote?.success === false) {
         toast.error(data?.insertInviteRFQQuote?.message);
-      }
-      else{
+      } else {
         toast.success(data?.insertInviteRFQQuote?.message);
       }
       setTimeout(() => {
@@ -209,7 +234,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const { data: invitedRfqList } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
-      filter: {},
+      sellerId:currentSeller?.userId
     },
   });
 
@@ -225,7 +250,19 @@ const InvitedRfqSumbitQuote = (props: any) => {
       const res = invitedRfqList?.getInvitedRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
+        console.log(matchedItem, 'matched item');
         setRfqDetails(matchedItem);
+        setBusinessDetails(matchedItem?.buyerData);
+        setFormData({
+          ...formData,
+          addressLine1:matchedItem?.farmLocation?.addressLine1,
+          addressLine2:matchedItem?.farmLocation?.addressLine2,
+          country:matchedItem?.farmLocation?.country,
+          city:matchedItem?.farmLocation?.city,
+          state:matchedItem?.farmLocation?.state,
+          zipCode:matchedItem?.farmLocation?.zipCode
+        })
+        setPickupAddress(matchedItem?.farmLocation)
         setShowSpinner(false);
       }
     } catch (error) {
@@ -235,6 +272,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
+
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
 
   return (
     <section className="">
@@ -277,12 +322,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8"> Submit Quote by</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              {/* static data */}
                               <p className="tit-2-a">
                                 {' '}
-                                {moment(rfqDetails?.expiryDate).format(
-                                  'MM/DD/YYYY HH:mm:ss'
-                                )}
+                                {rfqDetails?.expiryDate
+                                  ? moment(rfqDetails?.expiryDate).format(
+                                      'MM/DD/YYYY HH:mm:ss'
+                                    )
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -302,18 +348,24 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Category</p>
                             </div>
-                            {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">Fruits</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.categoryName
+                                  ? rfqDetails?.categoryName
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Sub Category</p>
                             </div>
-                            {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-1">Seasonal Fruits</p>
+                              <p className="tit-1">
+                                {rfqDetails?.subCategoryName
+                                  ? rfqDetails?.subCategoryName
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -324,8 +376,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-1">
-                                {rfqDetails?.integrityTracker
-                                  ? rfqDetails?.integrityTracker
+                                {rfqDetails?.integrityTracker === false
+                                  ? 'No'
+                                  : rfqDetails?.integrityTracker === true
+                                  ? 'Yes'
                                   : 'N/A'}
                               </p>
                             </div>
@@ -340,9 +394,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {' '}
-                                {moment(rfqDetails?.createdAt).format(
-                                  'MM/DD/YYYY HH:mm:ss'
-                                )}
+                                {rfqDetails?.createdAt
+                                  ? moment(rfqDetails?.createdAt).format(
+                                      'MM/DD/YYYY HH:mm:ss'
+                                    )
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -351,7 +407,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Qty for Quote</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">25kg</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.quantity
+                                  ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -359,7 +419,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Estimated Price</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">$ 100</p>
+                              <p className="tit-2-a">
+                                ${' '}
+                                {rfqDetails?.productUnitPrice
+                                  ? rfqDetails?.productUnitPrice
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -413,8 +478,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {rfqDetails?.buyerName
-                                  ? rfqDetails?.buyerName
+                              {businessDetails?.fullName
+                                  ? businessDetails?.fullName
+                                  : businessDetails?.name
+                                  ? businessDetails?.name
                                   : 'N/A'}
                               </p>
                             </div>
@@ -424,7 +491,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Business Name</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">Century Agro Pvt. Ltd</p>
+                              <p className="tit-2-a">
+                                {businessDetails?.businessName
+                                  ? businessDetails?.businessName
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -432,7 +503,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Joined WorldTradeX</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">2024</p>
+                              <p className="tit-2-a">
+                                {' '}
+                                {businessDetails?.createdAt
+                                  ? moment(businessDetails?.createdAt).format(
+                                      'YYYY'
+                                    )
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -441,8 +519,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                Address line 1, Address line 2, Country, State,
-                                City , Zipcode
+                               {businessDetails?.address ? businessDetails?.address : "N/A"}
                               </p>
                             </div>
                           </div>
@@ -453,7 +530,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Business Contact No.</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">+91 **********</p>
+                              <p className="tit-2-a">{businessDetails?.phone ? businessDetails?.phone : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -461,13 +538,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Business Type</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">Reseller</p>
+                              <p className="tit-2-a">{businessDetails?.businessType ? businessDetails?.businessType : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Avg orders/year</p>
                             </div>
+                            {/* static data */}
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">25</p>
                             </div>
@@ -553,7 +631,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                       Estimated Preparation Time (Days)
                                     </label>
                                     <input
-                                      type="text"
+                                      type="number"
                                       id="estimatedPreparationTime"
                                       className="form-control custom-input"
                                       name="estimatedPreparationTime"
@@ -786,7 +864,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 />
                                               </div>
                                               <select
-                                                className="input-group-text"
+                                                className="input-group-text dropdown_small_screen"
                                                 id="lengthUnit"
                                                 onChange={(e) =>
                                                   handleDimensionChange(
@@ -796,6 +874,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   )
                                                 }
                                               >
+                                                <option
+                                                    value=""
+                                                    className="text-start"
+                                                  >
+                                                    Select
+                                                  </option>
                                                 <option
                                                   value="cm"
                                                   className="text-start"
@@ -840,7 +924,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   }
                                                 />
                                                 <select
-                                                  className="input-group-text w-50"
+                                                  className="input-group-text dropdown_small_screen"
                                                   id="weightUnit"
                                                   value={
                                                     packageItem.weight.unit
@@ -854,6 +938,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   }
                                                 >
                                                   <option
+                                                    value=""
+                                                    className="text-start"
+                                                  >
+                                                    Select
+                                                  </option>
+                                                  <option
                                                     value="kg"
                                                     className="text-start"
                                                   >
@@ -865,12 +955,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   >
                                                     LBS
                                                   </option>
-                                                  <option
-                                                    value="pounds"
-                                                    className="text-start"
-                                                  >
-                                                    Pounds
-                                                  </option>
+                                                  
                                                 </select>
                                               </div>
                                             </div>
@@ -916,7 +1001,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                               onClick={() =>
                                                 removePackage(index)
                                               }
-                                              className='cursor-pointer'
+                                              className="cursor-pointer"
                                             />
                                           </div>
                                         </div>

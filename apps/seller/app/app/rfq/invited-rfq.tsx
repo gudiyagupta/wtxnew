@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
+import { jwtDecode } from 'jwt-decode';
 import { Spinner } from '@wtx/shared/ui';
 
 // static imports
@@ -13,6 +14,7 @@ const InvitedRfq = ({ formData }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   let filter: object = {};
   if (formData.sortBy) {
@@ -24,6 +26,7 @@ const InvitedRfq = ({ formData }: any) => {
   const { data, loading } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
       filter: filter,
+      sellerId:currentSeller?.userId
     },
   });
 
@@ -69,6 +72,15 @@ const InvitedRfq = ({ formData }: any) => {
       showSpinner(false);
     }
   }, [data, loading]);
+
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('accessToken');
+    if (getToken) {
+      const decoded = jwtDecode(getToken);
+      setcurrentSeller(decoded);
+    }
+  }, []);
+
   
   return (
     <div>

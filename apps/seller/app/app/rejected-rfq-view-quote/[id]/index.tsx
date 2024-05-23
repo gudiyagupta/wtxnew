@@ -134,7 +134,11 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8"> Quotation ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.quoteId ? rfqDetails?.quoteId : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.quoteId
+                                  ? rfqDetails?.quoteId
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -228,7 +232,11 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8">HSN Code</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.HSNCode ? rfqDetails?.HSNCode : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.HSNCode
+                                  ? rfqDetails?.HSNCode
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -390,7 +398,7 @@ const RejectedRfqViewQuote = (props: any) => {
                                 name="description"
                                 value="4C-806, Kalpataru Serenity"
                                 disabled
-                                />
+                              />
                               <input
                                 type="text"
                                 id="description"
@@ -495,10 +503,16 @@ const RejectedRfqViewQuote = (props: any) => {
                                           />
                                         </div>
                                         <select
-                                          className="input-group-text"
+                                          className="input-group-text dropdown_small_screen"
                                           id="lengthUnit"
                                           disabled
                                         >
+                                          <option
+                                            value=""
+                                            className="text-start"
+                                          >
+                                            Select
+                                          </option>
                                           <option
                                             value="cm"
                                             className="text-start"
@@ -534,10 +548,16 @@ const RejectedRfqViewQuote = (props: any) => {
                                             disabled
                                           />
                                           <select
-                                            className="input-group-text w-50"
+                                            className="input-group-text dropdown_small_screen"
                                             id="weightUnit"
                                             disabled
                                           >
+                                            <option
+                                              value=""
+                                              className="text-start"
+                                            >
+                                              Select
+                                            </option>
                                             <option
                                               value="kg"
                                               className="text-start"
@@ -549,12 +569,6 @@ const RejectedRfqViewQuote = (props: any) => {
                                               className="text-start"
                                             >
                                               LBS
-                                            </option>
-                                            <option
-                                              value="pounds"
-                                              className="text-start"
-                                            >
-                                              Pounds
                                             </option>
                                           </select>
                                         </div>
