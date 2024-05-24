@@ -68,18 +68,29 @@ const OpenRFQ = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {newArray?.map((item: any, index: number) => (
-          <RFQCard
-            data={item}
-            type="open"
-            key={index}
-            index={index}
-            id={item.title_value}
-            onView={() => {
-              router.push(`/app/rfq-details/open-rfq-${item.title_value}/`);
-            }}
-          />
-        ))}
+        {newArray?.length > 0 ? (
+          <>
+            {newArray?.map((item: any, index: number) => (
+              <RFQCard
+                data={item}
+                type="open"
+                key={index}
+                index={index}
+                id={item.title_value}
+                onView={() => {
+                  router.push(`/app/rfq-details/open-rfq-${item.title_value}/`);
+                }}
+              />
+            ))}
+          </>
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No List Found
+            </h3>
+          </div>
+        )}
       </div>
     </div>
   );

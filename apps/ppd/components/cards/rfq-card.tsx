@@ -40,7 +40,7 @@ const RFQCard = (props: any) => {
             src={
               data?.image
                 ? data?.image
-                : 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png'
+                : 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
             alt="product"
           />
