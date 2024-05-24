@@ -12,7 +12,7 @@ import { Spinner } from '@wtx/shared/ui';
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import { INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
-import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
+import { GET__INVITED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../../graphql/queries/rfq';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 
@@ -58,26 +58,27 @@ interface businessProps {
   businessType: string;
   createdAt: string;
   name: string;
-  address:string;
-  phone:string;
+  address: string;
+  phone: string;
 }
 
 interface address {
-  addressLine1: string; 
-addressLine2:string;
-city:string;
-country:string;
-state:string;
-zipCode:string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  country: string;
+  state: string;
+  zipCode: string;
 }
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
+  const [rfqStatus, setRfqStatus] = useState('');
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
-  const [pickupAddress, setPickupAddress] = useState<address>()
+  const [pickupAddress, setPickupAddress] = useState<address>();
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   const [error, setError] = useState('');
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -98,6 +99,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
+    minOrderQuantity:''
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -149,6 +151,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     updatedPackages[index].numberOfBoxes = value;
     setPackages(updatedPackages);
   };
+  console.log(formData, "form data  ")
 
   const handleFurtherNegotiationChange = (e: any) => {
     setFormData({
@@ -185,11 +188,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
         boxCount: parseFloat(obj.numberOfBoxes),
       }));
       const input: any = {
+        subCategoryId:formData?.subCategory,
+        productId: formData?.product,
         productQuotePrice: parseInt(formData.productQuotePrice),
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
-        furtherNegotiationPossible:
-          formData.furtherNegotiationPossible === 'Yes' ? true : false,
-          estimateTime: [parseInt(formData.estimatedPreparationTime)],
+        furtherNegotiationPossible:formData.furtherNegotiationPossible === 'Yes' ? true : false,
+        estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         pickUpAddress: {
           zipCode: formData.zipCode,
@@ -199,12 +203,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
           addressLine2: formData.addressLine2,
           addressLine1: formData.addressLine1,
         },
+        minOrderQuantity:formData?.minOrderQuantity,
+        categoryId:formData?.category,
         packageDimensions: newPackageDimensions,
+        HSNCode:formData?.hsnCode
       };
       const { data } = await sendForm({
         variables: {
           rfqId: id,
           input: input,
+          sellerId:currentSeller
         },
       });
       if (data?.insertInviteRFQQuote?.success === false) {
@@ -231,11 +239,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: invitedRfqList,loading:invitedListLoading } = useQuery(GET__INVITED_RFQ_LIST, {
-    variables: {
-      sellerId:currentSeller
-    },
-  });
+  const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
+    GET__INVITED_RFQ_LIST,
+    {
+      variables: {
+        sellerId: currentSeller,
+      },
+    }
+  );
 
   useEffect(() => {
     if (invitedRfqList) {
@@ -251,16 +262,20 @@ const InvitedRfqSumbitQuote = (props: any) => {
         const matchedItem = res.find((item: any) => item.id === id);
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
+        setRfqStatus(matchedItem?.status)
+        console.log(matchedItem?.id, ":matchedItem?.id")
         setFormData({
           ...formData,
-          addressLine1:matchedItem?.farmLocation?.addressLine1,
-          addressLine2:matchedItem?.farmLocation?.addressLine2,
-          country:matchedItem?.farmLocation?.country,
-          city:matchedItem?.farmLocation?.city,
-          state:matchedItem?.farmLocation?.state,
-          zipCode:matchedItem?.farmLocation?.zipCode
-        })
-        setPickupAddress(matchedItem?.farmLocation)
+          product:matchedItem?.id,
+          addressLine1: matchedItem?.farmLocation?.addressLine1,
+          addressLine2: matchedItem?.farmLocation?.addressLine2,
+          country: matchedItem?.farmLocation?.country,
+          city: matchedItem?.farmLocation?.city,
+          state: matchedItem?.farmLocation?.state,
+          zipCode: matchedItem?.farmLocation?.zipCode,
+          minOrderQuantity: matchedItem?.minOrderQuantity
+        });
+        setPickupAddress(matchedItem?.farmLocation);
         setShowSpinner(false);
       }
     } catch (error) {
@@ -277,6 +292,41 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setcurrentSeller(getToken);
     }
   }, []);
+
+  const { data: productInfo } = useQuery(RFQ_BY_QUOTE_ID, {
+    variables: {
+      rfqId: id,
+      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
+    },
+  });
+
+  useEffect(() => {
+    if (productInfo) {
+      fetchProductInfo();
+    }
+  }, [productInfo]);
+
+  const fetchProductInfo = () => {
+    setShowSpinner(true);
+    try {
+      const res = productInfo?.getProductByQuoteID?.data;
+      console.log(res, "product info res")
+      if (res) {
+        setFormData({
+          ...formData,
+          category:res?.categoryId,
+          subCategory:res?.subCategoryId,
+          hsnCode: res?.HSNCode,
+          minOrderQuantity:res?.minOrderQuantity
+        });
+      }
+    } catch (error) {
+      console.log(error);
+      setShowSpinner(false);
+    } finally {
+      setShowSpinner(false);
+    }
+  };
 
   return (
     <section className="">
@@ -419,7 +469,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">
                                 ${' '}
                                 {rfqDetails?.productUnitPrice
-                                  ?`${ (parseInt(rfqDetails?.productUnitPrice) * parseInt(rfqDetails?.quantity))}`
+                                  ? `${
+                                      parseInt(rfqDetails?.productUnitPrice) *
+                                      parseInt(rfqDetails?.quantity)
+                                    }`
                                   : 'N/A'}
                               </p>
                             </div>
@@ -475,7 +528,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                              {businessDetails?.fullName
+                                {businessDetails?.fullName
                                   ? businessDetails?.fullName
                                   : businessDetails?.name
                                   ? businessDetails?.name
@@ -516,7 +569,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                               {businessDetails?.address ? businessDetails?.address : "N/A"}
+                                {businessDetails?.address
+                                  ? businessDetails?.address
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -527,7 +582,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Business Contact No.</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{businessDetails?.phone ? businessDetails?.phone : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {businessDetails?.phone
+                                  ? businessDetails?.phone
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -535,7 +594,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-8">Business Type</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{businessDetails?.businessType ? businessDetails?.businessType : "N/A"}</p>
+                              <p className="tit-2-a">
+                                {businessDetails?.businessType
+                                  ? businessDetails?.businessType
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                           <div className="row">
@@ -872,11 +935,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 }
                                               >
                                                 <option
-                                                    value=""
-                                                    className="text-start"
-                                                  >
-                                                    Select
-                                                  </option>
+                                                  value=""
+                                                  className="text-start"
+                                                >
+                                                  Select
+                                                </option>
                                                 <option
                                                   value="cm"
                                                   className="text-start"
@@ -952,7 +1015,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   >
                                                     LBS
                                                   </option>
-                                                  
                                                 </select>
                                               </div>
                                             </div>
