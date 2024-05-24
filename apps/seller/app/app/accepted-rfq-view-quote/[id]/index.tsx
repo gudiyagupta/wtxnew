@@ -332,7 +332,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <p className="tit-8">Estimated Price</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{formData?.productQuotePrice ? `$ ${formData?.productQuotePrice}` : "N/A"}</p>
+                              <p className="tit-2-a">{(formData?.productQuotePrice && rfqDetails?.quantity)  ? `$ ${parseInt(formData?.productQuotePrice) * parseInt(rfqDetails?.quantity)}` : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">

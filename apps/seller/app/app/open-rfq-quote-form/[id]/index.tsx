@@ -287,10 +287,14 @@ const RfqOpenSendQuote = (props: any) => {
           input: input,
         },
       });
+      if (data?.insertInviteRFQQuote?.success === false) {
+        toast.error(data?.insertInviteRFQQuote?.message);
+      } else {
+        toast.success(data?.insertInviteRFQQuote?.message);
+      }
       setTimeout(() => {
         window.location.href = '/app/rfq';
       }, 1000);
-      toast.success(`Quote ${id} Sended successfully.`);
       setLoading(false);
     } catch (err: any) {
       toast.dismiss(toastId);

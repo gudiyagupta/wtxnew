@@ -14,7 +14,7 @@ interface RfqProps {
   id: string;
   productName: string;
   createdAt: string;
-  quantity: string;
+  quantity: number;
   unit: string;
   detailRequirements: string;
   expiryDate: string;
@@ -29,6 +29,7 @@ interface RfqProps {
   subCategoryName:string;
   updatedAt:string;
   sellerPoId:string;
+  productUnitPrice:number;
 }
 
 interface businessProps {
@@ -106,9 +107,9 @@ const RejectedRfqViewQuote = (props: any) => {
 
   const { data: rejecedRfqList } = useQuery(GET_REJECTED_RFQ_LIST, {
     variables: {
-      sellerId: currentSeller,
+      // sellerId: currentSeller,
       // for displaying hte data use static id
-      // sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
+      sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
     },
   });
 
@@ -340,7 +341,7 @@ const RejectedRfqViewQuote = (props: any) => {
                             </div>
                             {/* static data */}
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{formData?.productQuotePrice ? `$ ${formData?.productQuotePrice}` : "N/A"}</p>
+                              <p className="tit-2-a">{rfqDetails?.productUnitPrice && rfqDetails?.quantity ? `$ ${(rfqDetails?.productUnitPrice * rfqDetails?.quantity)?.toFixed(2)}` : "N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
