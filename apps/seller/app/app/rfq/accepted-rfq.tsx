@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import { GET_ACCEPTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../graphql/queries/rfq';
+import { GET_ACCEPTED_RFQ_LIST} from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';

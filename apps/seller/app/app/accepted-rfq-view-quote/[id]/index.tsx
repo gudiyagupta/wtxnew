@@ -138,7 +138,7 @@ const AcceptedRfqViewQuote = (props: any) => {
   const { data: productInfo } = useQuery(RFQ_BY_QUOTE_ID, {
     variables: {
       rfqId: id,
-      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITED',
+      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
     },
   });
 

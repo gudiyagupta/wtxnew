@@ -80,7 +80,7 @@ interface attachmentProps {
   name: string;
   item: string;
   url: string;
-  type:string;
+  type: string;
 }
 
 const RfqOpenSendQuote = (props: any) => {
@@ -285,12 +285,13 @@ const RfqOpenSendQuote = (props: any) => {
         variables: {
           rfqId: id,
           input: input,
+          sellerId: currentSeller,
         },
       });
-      if (data?.insertInviteRFQQuote?.success === false) {
-        toast.error(data?.insertInviteRFQQuote?.message);
+      if (data?.insertOpenRFQQuote?.success === false) {
+        toast.error(data?.insertOpenRFQQuote?.message);
       } else {
-        toast.success(data?.insertInviteRFQQuote?.message);
+        toast.success(data?.insertOpenRFQQuote?.message);
       }
       setTimeout(() => {
         window.location.href = '/app/rfq';
@@ -366,9 +367,9 @@ const RfqOpenSendQuote = (props: any) => {
         setSelectedSubCategory(matchedSubCategory?.name);
         setFormData({
           ...formData,
-          product:res?.id,
+          product: res?.id,
           category: res?.productCategoryId,
-          subCategory:res?.productSubCategoryId,
+          subCategory: res?.productSubCategoryId,
           addressLine1: matchedFarm?.location?.addressLine1,
           addressLine2: matchedFarm?.location?.addressLine2,
           country: matchedFarm?.location?.country,
@@ -387,7 +388,7 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
-  const handleDownload = (url:any, name:any) => {
+  const handleDownload = (url: any, name: any) => {
     const link = document.createElement('a');
     link.href = url;
     link.download = name;
@@ -540,7 +541,9 @@ const RfqOpenSendQuote = (props: any) => {
                                   src={download.src}
                                   className="rfq_images cursor-pointer"
                                   alt="gallery"
-                                  onClick={() => handleDownload(item?.url, item?.name)}
+                                  onClick={() =>
+                                    handleDownload(item?.url, item?.name)
+                                  }
                                 />
                               </div>
                             ))}
@@ -741,11 +744,12 @@ const RfqOpenSendQuote = (props: any) => {
                                         selectedSubCategory ? true : false
                                       }
                                     />
-                                     {errors.subCategory && touched.subCategory && (
-                                      <p className="text-danger">
-                                        {errors.subCategory}
-                                      </p>
-                                    )}
+                                    {errors.subCategory &&
+                                      touched.subCategory && (
+                                        <p className="text-danger">
+                                          {errors.subCategory}
+                                        </p>
+                                      )}
                                   </div>
                                 </div>
                                 <div className="row mb-2">
@@ -1089,11 +1093,11 @@ const RfqOpenSendQuote = (props: any) => {
                                                 }
                                               >
                                                 <option
-                                                    value=""
-                                                    className="text-start"
-                                                  >
-                                                    Select
-                                                  </option>
+                                                  value=""
+                                                  className="text-start"
+                                                >
+                                                  Select
+                                                </option>
                                                 <option
                                                   value="cm"
                                                   className="text-start"
