@@ -37,7 +37,7 @@ export default function Id({ params }: Props) {
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   const getRaisedList = () => {
-    const list = OnGoing_Rfq_Detail?.map((item: any) => {
+    const list = OnGoing_Rfq_Detail?.filter((item1:any) => item1?.quoteStatus !== "Rejected")?.map((item: any) => {
       return {
         successText: item?.quoteUpdated ? 'Quote updated!' : '',
         image: item?.productImage,

@@ -8,8 +8,8 @@ import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 
-import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
-import Reject from '../../../../../../../../components/modal/reject-modal';
+import { GET_ONGOING_RFQ_DETAIL } from '../../../../../../../../graphql/queries';
+import CancelOpenRfq from '../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../components/modal/change-request-modal';
 import dropdown from '../../../../../../../../assets/dropdown.png';
 
@@ -324,9 +324,7 @@ export default function Id({ params }: Props) {
                         <label
                           htmlFor="textarea-input"
                           onClick={() =>
-                            router.push(
-                              `/product/${QuoteDetail?.productId}`
-                            )
+                            router.push(`/product/${QuoteDetail?.productId}`)
                           }
                           className="link-text product-link me-5 cursor-pointer position-absolute"
                         >
@@ -665,8 +663,29 @@ export default function Id({ params }: Props) {
             </>
           )}
         </Formik>
-        {open && <Reject onClose={() => setOpen(false)} />}
-        {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
+        {open && (
+          <CancelOpenRfq
+            quoteId={QuoteDetail?.id}
+            refetch={() => {
+              router.back();
+            }}
+            type="reject"
+            rfqType="Invited"
+            onClose={() => setOpen(false)}
+            onOpen={() => {
+              //
+            }}
+          />
+        )}
+        {requestOpen && (
+          <Request
+            refetch={() => {
+              router.back();
+            }}
+            quoteId={QuoteDetail?.id}
+            onClose={() => setRequestOpen(false)}
+          />
+        )}
       </div>
     </Spinner>
   );

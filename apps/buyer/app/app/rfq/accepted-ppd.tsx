@@ -26,7 +26,7 @@ const AcceptedPPD = (props: any) => {
           successText: item?.updateType,
           title: 'PO ID:',
           title_value: `# ${item?.ppdPoId}`,
-          subtitle1: item?.productName || 'N/A',
+          subtitle1: item?.quote?.productName || 'N/A',
           items: [
             {
               key: 'Sourcing Quantity: ',
@@ -35,7 +35,7 @@ const AcceptedPPD = (props: any) => {
             },
             {
               key: 'Seller Name: ',
-              value: item?.sellerName,
+              value: item?.sellerName || "N/A",
               index: 0,
             },
             {
@@ -48,7 +48,7 @@ const AcceptedPPD = (props: any) => {
             },
             {
               key: 'Overall Estimated Amount: ',
-              value: `$ ${Math.round(item?.productUnitPrice * item?.quantity)}`,
+              value: `$ ${Math.round(item?.quote?.overallPrice)}`,
               index: 1,
             },
           ],

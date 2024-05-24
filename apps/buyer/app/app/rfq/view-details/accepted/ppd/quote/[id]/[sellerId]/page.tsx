@@ -7,9 +7,9 @@ import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import 'react-datepicker/dist/react-datepicker.css';
 
-import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
+import { GET_RFQ_PPD_QUOTE_DETAIL } from '../../../../../../../../../graphql/queries';
 import dropdown from '../../../../../../../../../assets/dropdown.png';
-import Reject from '../../../../../../../../../components/modal/reject-modal';
+import CancelOpenRfq from '../../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../../components/modal/change-request-modal';
 type Props = {
   params: { id: string; sellerId: string };
@@ -155,7 +155,9 @@ export default function Id({ params }: Props) {
             details: QuoteDetail?.additionalNotes || 'N/A',
           }}
           enableReinitialize
-          onSubmit={(values) => {}}
+          onSubmit={(values) => {
+            //
+          }}
         >
           {({
             values,
@@ -498,8 +500,30 @@ export default function Id({ params }: Props) {
             </>
           )}
         </Formik>
-        {open && <Reject onClose={() => setOpen(false)} />}
-        {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
+        {open && (
+          <CancelOpenRfq
+            quoteId={QuoteId}
+            refetch={() => {
+              router.back();
+            }}
+            type="reject"
+            rfqType="Invited"
+            rfqId={RfqId}
+            onClose={() => setOpen(false)}
+            onOpen={() => {
+              //
+            }}
+          />
+        )}
+        {requestOpen && (
+          <Request
+            refetch={() => {
+              router.back();
+            }}
+            quoteId={QuoteId}
+            onClose={() => setRequestOpen(false)}
+          />
+        )}
       </div>
     </Spinner>
   );

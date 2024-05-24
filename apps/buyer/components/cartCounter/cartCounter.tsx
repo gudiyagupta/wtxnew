@@ -100,6 +100,7 @@ const Counter = ({
   ProductID,
   price,
   setItemTotal,
+  disabled=false
 }: any) => {
   const [prod, setProd] = useState<any>([]);
 
@@ -179,6 +180,7 @@ const Counter = ({
             type="button"
             value="-"
             onClick={handleDecrement}
+            disabled={disabled}
           />
           <input
             className="btn btn-sm mx-2 counter-value"
@@ -191,6 +193,7 @@ const Counter = ({
             type="button"
             value="+"
             onClick={handleIncrement}
+            disabled={disabled}
           />
         </div>
       </div>

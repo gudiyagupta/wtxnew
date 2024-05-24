@@ -176,3 +176,37 @@ export const RAISE_RFQ_PPD = gql`
     }
   }
 `
+
+export const CANCEL_RFQ = gql`
+  mutation CancelRFQ($input: CancelRFQInput!) {
+    cancelRFQ(input: $input) {
+      message
+      success
+    }
+  }
+`
+export const RAISE_RFQ_AGAIN = gql`
+  mutation RaiseRFQAgain($input: RaiseRFQAgainInput!) {
+    raiseRFQAgain(input: $input) {
+      message
+      success
+    }
+  }
+`
+export const CHANGE_REQUEST = gql`
+  mutation RequestChange($input: ChangeRequestInput!) {
+    requestChange(input: $input) {
+      message
+      success
+    }
+  }
+`
+
+export const REJECT_QUOTE = gql`
+  mutation RejectQuote($input: RejectQuoteInput!) {
+    rejectQuote(input: $input) {
+      message
+      success
+    }
+  }
+`

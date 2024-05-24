@@ -9,7 +9,7 @@ import { toast } from 'react-hot-toast';
 import 'react-datepicker/dist/react-datepicker.css';
 
 // Static imports
-import { RAISE_OPEN_RFQ } from 'apps/buyer/graphql/queries';
+import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
 import dropdown from '../../../../assets/dropdown.png';
 const ViewRaisedDetails = () => {

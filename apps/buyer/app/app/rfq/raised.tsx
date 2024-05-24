@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
+import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import CancelOpenRfq from '../../../components/modal/cancel-rfq-modal';
 
 const RaisedRFQ = (props: any) => {
@@ -16,13 +16,15 @@ const RaisedRFQ = (props: any) => {
   const [data, setData] = useState([]);
   const [open, setOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [rfqType, setRfqType] = useState<any>({});
   const { RaisedFilter } = props;
   const currentDate = new Date();
-  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+  const { loading, data: RaisedData, refetch  } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: RaisedFilter,
     },
   });
+
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
     const list = RaisedProduct?.map((item: any) => {
@@ -89,6 +91,10 @@ const RaisedRFQ = (props: any) => {
                 name: 'Cancel RFQ',
                 handler: () => {
                   setCancelOpen(true);
+                  setRfqType({
+                    id: item?.id,
+                    type: item?.openRFQ ? 'Open' : 'Invited',
+                  });
                 },
               },
               {
@@ -112,12 +118,15 @@ const RaisedRFQ = (props: any) => {
                 type: 'outlined',
                 name:
                   currentDate > new Date(item?.expiryDate)
-                    ? 'Raised Again'
+                    ? 'Raise Again'
                     : 'Cancel RFQ',
                 handler: () => {
-                  currentDate > new Date(item?.expiryDate)
-                    ? ''
-                    : setCancelOpen(true);
+                  if (!(currentDate > new Date(item?.expiryDate))) {
+                    setCancelOpen(true);
+                  }
+                  else{
+                    router.push(`/app/rfq/raise-again/${item?.id}/${item?.openRFQ ? "Open" : "Invited"}`)
+                  }
                 },
               },
               {
@@ -195,6 +204,9 @@ const RaisedRFQ = (props: any) => {
       )}
       {cancelOpen && (
         <CancelOpenRfq
+          rfqId={rfqType?.id}
+          refetch={refetch}
+          rfqType={rfqType?.type}
           onClose={() => setCancelOpen(false)}
           onOpen={() => {
             setOpen(true);
