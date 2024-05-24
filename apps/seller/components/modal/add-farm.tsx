@@ -114,7 +114,7 @@ const AddFarm = (props: any) => {
         },
       });
       toast.success('Farm Added Successfully');
-      // props.onClose();
+      props.onClose();
       setLoading(false);
     } catch (err: any) {
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
