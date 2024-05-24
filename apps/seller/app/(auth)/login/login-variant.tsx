@@ -125,6 +125,7 @@ const [showVerification, setShowVerification] = useState(false);
         localStorage.setItem("accessToken", data?.sellerSignin?.accessToken )
         localStorage.setItem("idToken", data?.sellerSignin?.idToken)
         localStorage.setItem("refreshToken", data?.sellerSignin?.refreshToken)
+        localStorage.setItem("userId", data?.sellerSignin?.userId)
         if(data?.sellerSignin?.onboardedStatus){
           router.push('/app/dashboard');
         }else

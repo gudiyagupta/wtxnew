@@ -3,30 +3,39 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
-import { jwtDecode } from 'jwt-decode';
 import { Spinner } from '@wtx/shared/ui';
 
 // static imports
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET__INVITED_RFQ_LIST } from '../../../graphql/queries/rfq';
 
-const InvitedRfq = ({ formData }: any) => {
+const InvitedRfq = ({ formData, currentSeller }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
-  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   let filter: object = {};
-  if (formData.sortBy) {
+  if (formData.sortBy !== "") {
     filter = {
       sortBy: formData.sortBy,
     };
   }
 
+  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
+    filter={
+      ...filter,
+      postedDate: {
+        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
+        startDate: formData.startDate ? formData.startDate :null,
+        endDate: formData.endDate ? formData.endDate : null
+      }
+    }
+  }
+
   const { data, loading } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
       filter: filter,
-      sellerId:currentSeller?.userId
+      sellerId:currentSeller
     },
   });
 
@@ -72,19 +81,13 @@ const InvitedRfq = ({ formData }: any) => {
     }
   }, [data, loading]);
 
-  useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
-    if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
-    }
-  }, []);
+
 
   
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner}>
+        <Spinner show={spinner || loading}>
           {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (
