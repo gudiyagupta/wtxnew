@@ -231,7 +231,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: invitedRfqList } = useQuery(GET__INVITED_RFQ_LIST, {
+  const { data: invitedRfqList,loading:invitedListLoading } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
       sellerId:currentSeller
     },
@@ -285,7 +285,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner}>
+                <Spinner show={showSpinner || invitedListLoading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center">
                       <img
@@ -419,7 +419,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">
                                 ${' '}
                                 {rfqDetails?.productUnitPrice
-                                  ? rfqDetails?.productUnitPrice
+                                  ?`${ (parseInt(rfqDetails?.productUnitPrice) * parseInt(rfqDetails?.quantity))}`
                                   : 'N/A'}
                               </p>
                             </div>

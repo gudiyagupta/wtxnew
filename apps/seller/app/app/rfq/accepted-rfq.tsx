@@ -12,7 +12,6 @@ const AcceptedRfq = ({ formData,currentSeller }: any) => {
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
 
-  console.log(currentSeller?.userId, "sellr id ")
   let filter: object = {};
   if (formData.sortBy !== '') {
     filter = {
