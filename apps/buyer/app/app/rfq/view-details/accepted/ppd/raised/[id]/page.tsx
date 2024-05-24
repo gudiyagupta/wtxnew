@@ -9,21 +9,28 @@ import moment from 'moment';
 
 import { TableHeader } from '../../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../../components/cards/rfq-card';
+import AcceptedPpdDetailFilter from '../../../../../../../../components/modal/accepted-ppd-detail-filter';
 
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [data, setData] = useState([]);
+  const [ppdDetailFilter, SetPpdDetailFilter] = useState<any>({
+    rfqType: 'PPD',
+    sort: 'NEW_TO_OLD',
+  });
+  const [SelectppdDetailFilter, setSelectPpdDetailFIlter] = useState<any>({
+    rfqType: 'PPD',
+    sort: 'NEW_TO_OLD',
+  });
+  const [PpdDetailCustomSelected, setPpdDetailCustomSelected] = useState(false);
   const RfqId: any = params.id;
   const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
     variables: {
-      input: {
-        rfqId: RfqId,
-        rfqType: 'PPD',
-        sort: 'NEW_TO_OLD',
-      },
+      input: ppdDetailFilter,
     },
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
@@ -77,7 +84,9 @@ export default function Id({ params }: Props) {
             type: 'outlined',
             name: 'View Quote',
             handler: () => {
-              router.push(`/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`);
+              router.push(
+                `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`
+              );
             },
           },
         ],
@@ -86,8 +95,13 @@ export default function Id({ params }: Props) {
     setData(list);
   };
   useEffect(() => {
+    if (RfqId) {
+      SetPpdDetailFilter({ ...ppdDetailFilter, rfqId: RfqId });
+    }
+  }, [RfqId]);
+  useEffect(() => {
     getRaisedList();
-  }, [OnGoing_Rfq_Detail]);
+  }, [OnGoing_Rfq_Detail, ppdDetailFilter]);
   return (
     <>
       <Spinner show={loading}>
@@ -99,6 +113,9 @@ export default function Id({ params }: Props) {
                   isCalendar={false}
                   customFilter
                   statusOptions={['Filter 1']}
+                  onFilter={() => {
+                    setOpen(!open);
+                  }}
                   searchPlaceholder="Search"
                 />
               </div>
@@ -128,19 +145,36 @@ export default function Id({ params }: Props) {
               </div>
             </div>
 
-            {data?.map((item) => (
-              <>
-                <ViewDetailsCard
-                  data={item}
-                  type="open"
-                  key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
-                />
-              </>
-            ))}
+            {data?.length !== 0 ? (
+              data?.map((item) => (
+                <>
+                  <ViewDetailsCard
+                    data={item}
+                    type="open"
+                    key={item}
+                    onView={() => router.push('/app/rfq-details/open-rfq')}
+                  />
+                </>
+              ))
+            ) : (
+              <div className="d-flex align-items-center justify-content-center py-10">
+                <p className="f-16">No Data To Display</p>
+              </div>
+            )}
           </div>
         </div>
       </Spinner>
+      {open && (
+        <AcceptedPpdDetailFilter
+          RfqId={RfqId}
+          PpdDetailCustomSelected={PpdDetailCustomSelected}
+          setPpdDetailCustomSelected={setPpdDetailCustomSelected}
+          SetPpdDetailFilter={SetPpdDetailFilter}
+          SelectppdDetailFilter={SelectppdDetailFilter}
+          setSelectPpdDetailFIlter={setSelectPpdDetailFIlter}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }
