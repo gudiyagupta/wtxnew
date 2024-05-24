@@ -9,16 +9,13 @@ import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card-1';
 
 const AcceptedPPD = (props: any) => {
-  const { viewDetails, setViewDetails } = props;
+  const { acceptedPpdfilter, viewDetails, setViewDetails } = props;
 
   const router = useRouter();
   const [data, setData] = useState([]);
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: {
-        sort: 'NEW_TO_OLD',
-        status: 'Accepted',
-      },
+      input: acceptedPpdfilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
@@ -116,7 +113,7 @@ const AcceptedPPD = (props: any) => {
   };
   useEffect(() => {
     getRaisedList();
-  }, [RaisedProduct]);
+  }, [RaisedProduct, acceptedPpdfilter]);
   return (
     <Spinner show={loading}>
       <div className="">
@@ -140,7 +137,7 @@ const AcceptedPPD = (props: any) => {
               </div>
             </div>
           )}
-          {!viewDetails &&
+          {!viewDetails && data?.length !== 0 ? (
             data?.map((item) => (
               <RFQCard
                 data={item}
@@ -148,8 +145,12 @@ const AcceptedPPD = (props: any) => {
                 key={item}
                 onView={() => router.push('/app/rfq-details/open-rfq')}
               />
-            ))}
-          
+            ))
+          ) : (
+            <div className="d-flex align-items-center justify-content-center py-10">
+              <p className="f-16">No Data To Display</p>
+            </div>
+          )}
         </div>
       </div>
     </Spinner>

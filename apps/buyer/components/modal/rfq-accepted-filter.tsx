@@ -1,15 +1,27 @@
 import React, { useState } from 'react';
 import moment from 'moment';
+import toast from 'react-hot-toast';
 import DatePicker from 'react-datepicker';
-
-// Static imports
-import datePickerImage from '../../assets/datepicker.png';
-import CloseIcon from '../../assets/Close.png';
 import 'react-datepicker/dist/react-datepicker.css';
 
+import datePickerImage from '../../assets/datepicker.png';
+import CloseIcon from '../../assets/Close.png';
+import {
+  ThisNextWeekDate,
+  ThisWeekDate,
+  isoDateToday,
+} from '../number-converter/utils';
+
 const Filters = (props: any) => {
-  const [min, setMin] = useState('');
-  const [max, setMax] = useState('');
+  const [startDate, SetStartDate] = useState('');
+  const [endDate, SetSEndDate] = useState('');
+  const {
+    acceptedPpdCustomSelected,
+    setAcceptedPpdCustomSelected,
+    SetacceptedPpdFilter,
+    SelectacceptetPpdFilter,
+    setSelectacceptedPpdFilter,
+  } = props;
   return (
     <div>
       <div
@@ -30,7 +42,7 @@ const Filters = (props: any) => {
               style={{ right: '10px', top: '10px' }}
             >
               <img
-                src={CloseIcon.src}
+                src={CloseIcon?.src}
                 alt="close"
                 className="cursor-pointer"
                 onClick={props.onClose}
@@ -43,7 +55,7 @@ const Filters = (props: any) => {
             </div>
             <div
               className="modal-body mb-9 mt-6"
-              style={{ padding: '0px 30px' }}
+              style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div className="container">
                 <div
@@ -61,15 +73,17 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
-                            checked
+                            name="sort"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectacceptetPpdFilter?.sort === 'OLD_TO_NEW'
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                sort: 'OLD_TO_NEW',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -82,15 +96,17 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
-                            checked
+                            name="sort"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectacceptetPpdFilter?.sort === 'NEW_TO_OLD'
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                sort: 'NEW_TO_OLD',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -110,15 +126,24 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectacceptetPpdFilter?.postedOn?.startDate ===
+                                isoDateToday &&
+                              SelectacceptetPpdFilter?.postedOn?.endDate ===
+                                isoDateToday
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                postedOn: {
+                                  startDate: isoDateToday,
+                                  endDate: isoDateToday,
+                                },
+                              });
+                              setAcceptedPpdCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -131,15 +156,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectacceptetPpdFilter?.postedOn?.startDate ===
+                                ThisWeekDate?.startDate &&
+                              SelectacceptetPpdFilter?.postedOn?.endDate ===
+                                ThisWeekDate?.endDate
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                postedOn: ThisWeekDate,
+                              });
+                              setAcceptedPpdCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -152,15 +184,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectacceptetPpdFilter?.postedOn?.startDate ===
+                                ThisNextWeekDate?.startDate &&
+                              SelectacceptetPpdFilter?.postedOn?.endDate ===
+                                ThisNextWeekDate?.endDate
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                postedOn: ThisNextWeekDate,
+                              });
+                              setAcceptedPpdCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -169,19 +208,24 @@ const Filters = (props: any) => {
                             Next Week
                           </label>
                         </div>
+
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={acceptedPpdCustomSelected}
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                postedOn: {
+                                  startDate: startDate,
+                                  endDate: endDate,
+                                },
+                              });
+                              setAcceptedPpdCustomSelected(true);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -190,7 +234,8 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        <div className="container mt-2">
+
+                        <div className="container">
                           <div
                             className="row"
                             style={{ padding: '0 !important' }}
@@ -199,18 +244,38 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  value={min ? moment(min).format('l') : ''}
+                                  value={
+                                    acceptedPpdCustomSelected &&
+                                    SelectacceptetPpdFilter?.postedOn?.startDate
+                                      ? moment(
+                                          SelectacceptetPpdFilter?.postedOn
+                                            ?.startDate
+                                        )?.format('l')
+                                      : ''
+                                  }
                                   placeholderText="From"
-                                  maxDate={moment().toDate()}
-                                  name="pickup_date"
+                                  autoComplete="off"
+                                  maxDate={moment()?.toDate()}
+                                  name="startDate"
                                   icon={
                                     <img
-                                      src={datePickerImage.src}
+                                      src={datePickerImage?.src}
                                       alt="datePciker"
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e: any) => setMin(e)}
+                                  onChange={(e: any) => {
+                                    const formattedDate =
+                                      moment(e).toISOString();
+                                    setSelectacceptedPpdFilter({
+                                      ...SelectacceptetPpdFilter,
+                                      postedOn: {
+                                        startDate: formattedDate,
+                                        endDate: endDate,
+                                      },
+                                    });
+                                    SetStartDate(formattedDate);
+                                  }}
                                 />
                               </label>
                             </div>
@@ -218,10 +283,25 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  value={max ? moment(max).format('l') : ''}
+                                  value={
+                                    acceptedPpdCustomSelected &&
+                                    SelectacceptetPpdFilter?.postedOn?.endDate
+                                      ? moment(
+                                          SelectacceptetPpdFilter?.postedOn
+                                            ?.endDate
+                                        )?.format('l')
+                                      : ''
+                                  }
+                                  autoComplete="off"
                                   placeholderText="To"
                                   maxDate={moment().toDate()}
-                                  name="pickup_date"
+                                  minDate={
+                                    SelectacceptetPpdFilter?.postedOn?.startDate
+                                      ? SelectacceptetPpdFilter?.postedOn
+                                          ?.startDate
+                                      : ''
+                                  }
+                                  name="endDate"
                                   icon={
                                     <img
                                       src={datePickerImage.src}
@@ -229,7 +309,18 @@ const Filters = (props: any) => {
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e: any) => setMax(e)}
+                                  onChange={(e: any) => {
+                                    const formattedDate =
+                                      moment(e).toISOString();
+                                    setSelectacceptedPpdFilter({
+                                      ...SelectacceptetPpdFilter,
+                                      postedOn: {
+                                        startDate: startDate,
+                                        endDate: formattedDate,
+                                      },
+                                    });
+                                    SetSEndDate(formattedDate);
+                                  }}
                                 />
                               </label>
                             </div>
@@ -241,67 +332,79 @@ const Filters = (props: any) => {
                 </div>
               </div>
               <div className="container mb-6 mt-6">
-                <div
-                  className="row"
-                >
-                  <div className="col-md-6 col-lg-6">
-                    <div className="mb-2">
-                      <h2 className="sort-title">Type</h2>
-                      <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            defaultChecked={true}
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Open RFQ
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Invited RFQ
-                          </label>
+                <div className="row">
+                  <>
+                    <div className="col-md-6 col-lg-6">
+                      <div className="mb-2">
+                        <h2 className="sort-title">Type</h2>
+                        <div className="d-flex flex-column">
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="type"
+                              id="inlineRadio1"
+                              checked={SelectacceptetPpdFilter?.type === 'Open'}
+                              onChange={() => {
+                                setSelectacceptedPpdFilter({
+                                  ...SelectacceptetPpdFilter,
+                                  type: 'Open',
+                                });
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Open RFQ
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="type"
+                              id="inlineRadio1"
+                              checked={
+                                SelectacceptetPpdFilter?.type === 'Invited'
+                              }
+                              onChange={() => {
+                                setSelectacceptedPpdFilter({
+                                  ...SelectacceptetPpdFilter,
+                                  type: 'Invited',
+                                });
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Invited RFQ
+                            </label>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  { props.type === "ppd" && <div className="col-md-6 col-lg-6">
-                    <div className="mb-2">
-                      <h2 className="sort-title">Stage</h2>
-                      <div className="d-flex flex-column">
+                    <div className="col-md-6 col-lg-6">
+                      <>
+                        <h2 className="sort-title">Stage</h2>
+
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
+                            type="radio"
+                            name="stage"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={
+                              SelectacceptetPpdFilter?.stage?.[0] === 'RFQ_Raised'
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                stage: ['RFQ_Raised'],
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -310,16 +413,22 @@ const Filters = (props: any) => {
                             RFQ Raised
                           </label>
                         </div>
-                        <div className="form-check form-check-inline mt-2">
+                        <div className="form-check mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
+                            type="radio"
+                            name="stage"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={
+                              SelectacceptetPpdFilter?.stage?.[0] === 'PO_Received'
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                stage: ['PO_Received'],
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -329,17 +438,24 @@ const Filters = (props: any) => {
                           </label>
                         </div>
                         <h2 className="sort-title mt-2">Update Type</h2>
+
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            defaultChecked={true}
-                            id="flexCheckChecked"
-                            // checked={true}
+                            type="radio"
+                            name="updateType"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={
+                              SelectacceptetPpdFilter?.updateType ===
+                              'New_Quote_Received'
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                updateType: 'New_Quote_Received',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -348,16 +464,23 @@ const Filters = (props: any) => {
                             New Quotes Received
                           </label>
                         </div>
-                        <div className="form-check form-check-inline mt-2">
+                        <div className="form-check mt-2">
                           <input
                             className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
+                            type="radio"
+                            name="updateType"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={
+                              SelectacceptetPpdFilter?.updateType ===
+                              'Quote_Updated'
+                            }
+                            onChange={() => {
+                              setSelectacceptedPpdFilter({
+                                ...SelectacceptetPpdFilter,
+                                updateType: 'Quote_Updated',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -366,9 +489,9 @@ const Filters = (props: any) => {
                             Quote Updated
                           </label>
                         </div>
-                      </div>
+                      </>
                     </div>
-                  </div> }
+                  </>
                 </div>
               </div>
               <div
@@ -376,16 +499,44 @@ const Filters = (props: any) => {
                 style={{ justifyContent: 'space-between' }}
               >
                 <button
-                  type="submit"
-                  className="btn-internal-4"
+                  className="btn-internal-4 mb-8"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+                    setAcceptedPpdCustomSelected(false);
+                    SetacceptedPpdFilter({
+                      sort: 'NEW_TO_OLD',
+                      status: 'Accepted',
+                    });
+                    setSelectacceptedPpdFilter({
+                      sort: 'NEW_TO_OLD',
+                      status: 'Accepted',
+                    });
+                  }}
                 >
                   Reset
                 </button>
                 <button
-                  type="submit"
-                  className="btn-internal-5"
+                  className="btn-internal-5 mb-8"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+
+                    const startDate = moment(
+                      SelectacceptetPpdFilter?.postedOn?.startDate
+                    );
+                    const endDate = moment(
+                      SelectacceptetPpdFilter?.postedOn?.endDate
+                    );
+
+                    if (startDate.isAfter(endDate)) {
+                      toast.error('Start date is greater than End date');
+                      return;
+                    }
+                    SetacceptedPpdFilter(SelectacceptetPpdFilter);
+                    setSelectacceptedPpdFilter(SelectacceptetPpdFilter);
+                    props?.onClose();
+                  }}
                 >
                   Apply
                 </button>

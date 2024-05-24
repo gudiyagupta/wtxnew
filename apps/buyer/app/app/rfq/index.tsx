@@ -8,12 +8,14 @@ import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
 import CancelFilters from '../../../components/modal/rfq-cancelled';
 import AcceptedFilters from '../../../components/modal/rfq-accepted-filter';
+import AcceptedSellerFilter from '../../../components/modal/rfq-accepted-seller-filter';
 import OngoingDetailFilter from '../../../components/modal/ongoing-view-detail-filter';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
 import CancelledRFQ from './cancelled';
 import AcceptedPPD from './accepted-ppd';
+import RfqFilters from '../../../components/modal/rfq-filter-accepted';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
@@ -38,9 +40,39 @@ const RFQ = () => {
     sort: 'NEW_TO_OLD',
     status: 'Cancelled',
   });
+  const [OngoingFilter, SetOngoingFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Ongoing_Discussion',
+  });
+  const [SelectOngoingFilter, setSelectOngoingFIlter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Ongoing_Discussion',
+  });
+  const [acceptedsellerfilter, SetacceptedSellerFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+  });
+  const [SelectacceptedSellerFilter, setSelectacceptedsellerfilter] =
+    useState<any>({
+      sort: 'NEW_TO_OLD',
+      status: 'Accepted',
+    });
+  const [acceptedPpdfilter, SetacceptedPpdFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+  });
+  const [SelectacceptetPpdFilter, setSelectacceptedPpdFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+  });
+  const [acceptedPpdCustomSelected, setAcceptedPpdCustomSelected] =
+    useState(false);
+  const [acceptedSellerCustomSelected, setAcceptedSellerCustomSelected] =
+    useState(false);
   const [customSelected, setCustomSelected] = useState(false);
   const [CancelleldcustomSelected, setCancelledCustomSelected] =
     useState(false);
+  const [OngoingcustomSelected, setOngoingCustomSelected] = useState(false);
   const [options, setOptions] = useState([
     {
       name: 'Raised',
@@ -127,6 +159,7 @@ const RFQ = () => {
         {(options[1]?.status || selctedTabIndex === '1') && (
           <>
             <OngoingRFQ
+              OngoingFilter={OngoingFilter}
               viewDetails={viewDetails}
               setViewDetails={setViewDetails}
             />
@@ -159,9 +192,14 @@ const RFQ = () => {
               </div>
             )}
             <div>
-              {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
+              {selectedAcceptedTab === '0' && (
+                <AcceptedActionNeeded
+                  acceptedsellerfilter={acceptedsellerfilter}
+                />
+              )}
               {selectedAcceptedTab === '1' && (
                 <AcceptedPPD
+                  acceptedPpdfilter={acceptedPpdfilter}
                   viewDetails={viewPPDDetails}
                   setViewDetails={setViewPPDDetails}
                 />
@@ -175,20 +213,40 @@ const RFQ = () => {
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
           // Cancelled tab filter
           <CancelFilters
-          CancelleldcustomSelected={CancelleldcustomSelected}
-          setCancelledCustomSelected={setCancelledCustomSelected}
-          SetCancelledFilter={SetCancelledFilter}
-          SelectCancelledFilter={SelectCancelledFilter}
-          setSelectCancelledFilter={setSelectCancelledFilter}
-          onClose={() => setOpen(false)}
+            CancelleldcustomSelected={CancelleldcustomSelected}
+            setCancelledCustomSelected={setCancelledCustomSelected}
+            SetCancelledFilter={SetCancelledFilter}
+            SelectCancelledFilter={SelectCancelledFilter}
+            setSelectCancelledFilter={setSelectCancelledFilter}
+            onClose={() => setOpen(false)}
           />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
           // Accepted tab filter
-          <AcceptedFilters
-            type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
-            onClose={() => setOpen(false)}
-          />
-        ) : open &&
+
+          selectedAcceptedTab === '0' ? (
+            <AcceptedSellerFilter
+              acceptedSellerCustomSelected={acceptedSellerCustomSelected}
+              setAcceptedSellerCustomSelected={setAcceptedSellerCustomSelected}
+              SetacceptedSellerFilter={SetacceptedSellerFilter}
+              SelectacceptedSellerFilter={SelectacceptedSellerFilter}
+              setSelectacceptedsellerfilter={setSelectacceptedsellerfilter}
+              onClose={() => setOpen(false)}
+            />
+          ) : (
+            <AcceptedFilters
+              acceptedPpdCustomSelected={acceptedPpdCustomSelected}
+              setAcceptedPpdCustomSelected={setAcceptedPpdCustomSelected}
+              SetacceptedPpdFilter={SetacceptedPpdFilter}
+              SelectacceptetPpdFilter={SelectacceptetPpdFilter}
+              setSelectacceptedPpdFilter={setSelectacceptedPpdFilter}
+              onClose={() => setOpen(false)}
+            />
+          )
+        ) : // <AcceptedFilters
+        //   type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
+        //   onClose={() => setOpen(false)}
+        // />
+        open &&
           (options[1]?.status ||
             selctedTabIndex === '1' ||
             options[0]?.status ||
@@ -196,19 +254,23 @@ const RFQ = () => {
           viewDetails ? (
             // Ongoing details filter
             <OngoingDetailFilter onClose={() => setOpen(false)} />
+          ) : // Raised/Ongoing tab filter
+          options[1]?.status || selctedTabIndex === '1' ? (
+            <RfqFilters
+              OngoingcustomSelected={OngoingcustomSelected}
+              setOngoingCustomSelected={setOngoingCustomSelected}
+              SetOngoingFilter={SetOngoingFilter}
+              SelectOngoingFilter={SelectOngoingFilter}
+              setSelectOngoingFIlter={setSelectOngoingFIlter}
+              onClose={() => setOpen(false)}
+            />
           ) : (
-            // Raised/Ongoing tab filter
             <Filters
               customSelected={customSelected}
               setCustomSelected={setCustomSelected}
               SetRaisedFilter={SetRaisedFilter}
               SelectRaisedFilter={SelectRaisedFilter}
               setSelectRaisedFilter={setSelectRaisedFilter}
-              type={
-                options[1]?.status || selctedTabIndex === '1'
-                  ? 'ongoing'
-                  : 'raised'
-              }
               onClose={() => setOpen(false)}
             />
           )

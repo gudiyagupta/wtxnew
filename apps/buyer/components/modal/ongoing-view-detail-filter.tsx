@@ -1,15 +1,30 @@
 import React, { useState } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
+import toast from 'react-hot-toast';
 
-// Static imports
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
 import 'react-datepicker/dist/react-datepicker.css';
+import {
+  ThisNextWeekDate,
+  ThisWeekDate,
+  isoDateToday,
+} from '../number-converter/utils';
 
 const Filters = (props: any) => {
-  const [min, setMin] = useState('');
-  const [max, setMax] = useState('');
+  const [min, setMin] = useState<any>('');
+  const [max, setMax] = useState<any>('');
+  const [startDate, SetStartDate] = useState('');
+  const [endDate, SetSEndDate] = useState('');
+  const {
+    RfqId,
+    OngoingDetailCustomSelected,
+    setOngoingDetailCustomSelected,
+    SetOngoingDetailsFilter,
+    SelectOngoingDetailFilter,
+    setSelectOngoingDetailFIlter,
+  } = props;
   return (
     <div>
       <div
@@ -61,15 +76,17 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
-                            checked
+                            name="sort"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectOngoingDetailFilter?.sort === 'OLD_TO_NEW'
+                            }
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                sort: 'OLD_TO_NEW',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -82,15 +99,17 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
-                            checked
+                            name="sort"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectOngoingDetailFilter?.sort === 'NEW_TO_OLD'
+                            }
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                sort: 'NEW_TO_OLD',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -104,21 +123,30 @@ const Filters = (props: any) => {
                   </div>
                   <div className="col-md-6 col-lg-6">
                     <div className="mb-2">
-                      <h2 className="sort-title">Sent On</h2>
+                      <h2 className="sort-title">Posted On</h2>
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectOngoingDetailFilter?.postedOn?.startDate ===
+                                isoDateToday &&
+                              SelectOngoingDetailFilter?.postedOn?.endDate ===
+                                isoDateToday
+                            }
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                postedOn: {
+                                  startDate: isoDateToday,
+                                  endDate: isoDateToday,
+                                },
+                              });
+                              setOngoingDetailCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -131,15 +159,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectOngoingDetailFilter?.postedOn?.startDate ===
+                                ThisWeekDate?.startDate &&
+                              SelectOngoingDetailFilter?.postedOn?.endDate ===
+                                ThisWeekDate?.endDate
+                            }
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                postedOn: ThisWeekDate,
+                              });
+                              setOngoingDetailCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -152,15 +187,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectOngoingDetailFilter?.postedOn?.startDate ===
+                                ThisNextWeekDate?.startDate &&
+                              SelectOngoingDetailFilter?.postedOn?.endDate ===
+                                ThisNextWeekDate?.endDate
+                            }
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                postedOn: ThisNextWeekDate,
+                              });
+                              setOngoingDetailCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -169,19 +211,24 @@ const Filters = (props: any) => {
                             Next Week
                           </label>
                         </div>
+
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={OngoingDetailCustomSelected}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                postedOn: {
+                                  startDate: startDate,
+                                  endDate: endDate,
+                                },
+                              });
+                              setOngoingDetailCustomSelected(true);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -190,7 +237,8 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        <div className="container mt-2">
+
+                        <div className="container">
                           <div
                             className="row"
                             style={{ padding: '0 !important' }}
@@ -199,18 +247,39 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  value={min ? moment(min).format('l') : ''}
+                                  value={
+                                    OngoingDetailCustomSelected &&
+                                    SelectOngoingDetailFilter?.postedOn
+                                      ?.startDate
+                                      ? moment(
+                                          SelectOngoingDetailFilter?.postedOn
+                                            ?.startDate
+                                        )?.format('l')
+                                      : ''
+                                  }
                                   placeholderText="From"
-                                  maxDate={moment().toDate()}
-                                  name="pickup_date"
+                                  autoComplete="off"
+                                  maxDate={moment()?.toDate()}
+                                  name="startDate"
                                   icon={
                                     <img
-                                      src={datePickerImage.src}
+                                      src={datePickerImage?.src}
                                       alt="datePciker"
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e: any) => setMin(e)}
+                                  onChange={(e: any) => {
+                                    const formattedDate =
+                                      moment(e).toISOString();
+                                    setSelectOngoingDetailFIlter({
+                                      ...SelectOngoingDetailFilter,
+                                      postedOn: {
+                                        startDate: formattedDate,
+                                        endDate: endDate,
+                                      },
+                                    });
+                                    SetStartDate(formattedDate);
+                                  }}
                                 />
                               </label>
                             </div>
@@ -218,10 +287,26 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  value={max ? moment(max).format('l') : ''}
+                                  value={
+                                    OngoingDetailCustomSelected &&
+                                    SelectOngoingDetailFilter?.postedOn?.endDate
+                                      ? moment(
+                                          SelectOngoingDetailFilter?.postedOn
+                                            ?.endDate
+                                        )?.format('l')
+                                      : ''
+                                  }
+                                  autoComplete="off"
                                   placeholderText="To"
                                   maxDate={moment().toDate()}
-                                  name="pickup_date"
+                                  minDate={
+                                    SelectOngoingDetailFilter?.postedOn
+                                      ?.startDate
+                                      ? SelectOngoingDetailFilter?.postedOn
+                                          ?.startDate
+                                      : ''
+                                  }
+                                  name="endDate"
                                   icon={
                                     <img
                                       src={datePickerImage.src}
@@ -229,7 +314,18 @@ const Filters = (props: any) => {
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e: any) => setMax(e)}
+                                  onChange={(e: any) => {
+                                    const formattedDate =
+                                      moment(e).toISOString();
+                                    setSelectOngoingDetailFIlter({
+                                      ...SelectOngoingDetailFilter,
+                                      postedOn: {
+                                        startDate: startDate,
+                                        endDate: formattedDate,
+                                      },
+                                    });
+                                    SetSEndDate(formattedDate);
+                                  }}
                                 />
                               </label>
                             </div>
@@ -241,94 +337,128 @@ const Filters = (props: any) => {
                 </div>
               </div>
               <div className="container mb-6 mt-6">
-                <div
-                  className="row"
-                >
+                <div className="row">
                   <div className="col-md-6 col-lg-6">
                     <div className="mb-3">
-                      <h2 className="sort-title">
-                        Overall Estimated Amount
-                      </h2>
+                      <h2 className="sort-title">Overall Estimated Amount</h2>
                       <div className="d-flex mt-2">
                         <input
                           type="number"
                           id="quantity"
                           placeholder="Min"
                           className="form-control custom-input w-50 me-2"
-                          name="max"
-                          //   onChange={handleChange}
-                          //   value={item.width}
+                          name="min"
+                          value={SelectOngoingDetailFilter?.price?.min}
+                          onChange={(e) => {
+                            const minimum = Number(e.target.value);
+                            setSelectOngoingDetailFIlter({
+                              ...SelectOngoingDetailFilter,
+                              price: {
+                                max: max,
+                                min: minimum,
+                              },
+                            });
+                            setMin(minimum);
+                          }}
                           required
                         />
                         <input
                           type="number"
                           id="quantity"
-                          className="form-control custom-input w-50 me-2"
-                          name="min"
                           placeholder="Max"
-                          //   onChange={handleChange}
-                          //   value={item.width}
+                          className="form-control custom-input w-50 me-2"
+                          name="max"
+                          value={SelectOngoingDetailFilter?.price?.max}
+                          onChange={(e) => {
+                            const maximum = Number(e.target.value);
+                            setSelectOngoingDetailFIlter({
+                              ...SelectOngoingDetailFilter,
+                              price: {
+                                max: maximum,
+                                min: min,
+                              },
+                            });
+                            setMax(maximum);
+                          }}
                           required
                         />
                       </div>
                     </div>
                     <div className="mb-2">
-                      <h2 className="sort-title mt-2">Update Type</h2>
-                      <div className="form-check form-check-inline mt-2">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          // onChange={() =>
-                          //   setFieldValue('truck_freight', !values.truck_freight)
-                          // }
-                          value=""
-                          id="flexCheckChecked"
-                          // checked={true}
-                        />
-                        <label
-                          className="form-check-label-1"
-                          htmlFor="inlineRadio1"
-                        >
-                          New quotes received
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline mt-2 d-block">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          // onChange={() =>
-                          //   setFieldValue('truck_freight', !values.truck_freight)
-                          // }
-                          value=""
-                          id="flexCheckChecked"
-                          // checked={true}
-                        />
-                        <label
-                          className="form-check-label-1"
-                          htmlFor="inlineRadio1"
-                        >
-                          All
-                        </label>
-                      </div>
+                      <>
+                        <h2 className="sort-title">Update Type</h2>
+
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="updateType"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={
+                              SelectOngoingDetailFilter?.updateType ===
+                              'New_Quote_Received'
+                            }
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                updateType: 'New_Quote_Received',
+                              });
+                            }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            New quotes received
+                          </label>
+                        </div>
+                        <div className="form-check mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="updateType"
+                            id="inlineRadio1"
+                            value="Yes"
+                            checked={
+                              SelectOngoingDetailFilter?.updateType ===
+                              'Quote_Updated'
+                            }
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                updateType: 'Quote_Updated',
+                              });
+                            }}
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            All
+                          </label>
+                        </div>
+                      </>
                     </div>
                   </div>
                   <div className="col-md-6 col-lg-6">
                     <div className="mb-2">
-                      <h2 className="sort-title">Seller Reviews</h2>
+                      <h2 className="sort-title">Product Rating</h2>
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="ratings"
-                            checked
+                            name="minRating"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={SelectOngoingDetailFilter?.minRating === 0}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                minRating: 0,
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -341,15 +471,16 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="ratings"
-                            checked
+                            name="minRating"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={SelectOngoingDetailFilter?.minRating === 1}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                minRating: 1,
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -362,15 +493,16 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="ratings"
-                            checked
+                            name="minRating"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={SelectOngoingDetailFilter?.minRating === 2}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                minRating: 2,
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -383,15 +515,16 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="ratings"
-                            checked
+                            name="minRating"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={SelectOngoingDetailFilter?.minRating === 3}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                minRating: 3,
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -404,15 +537,16 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="ratings"
-                            checked
+                            name="minRating"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={SelectOngoingDetailFilter?.minRating === 4}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                minRating: 4,
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -425,15 +559,16 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="ratings"
-                            checked
+                            name="minRating"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={SelectOngoingDetailFilter?.minRating === 5}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                minRating: 5,
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -446,15 +581,16 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="ratings"
-                            checked
+                            name="minRating"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={SelectOngoingDetailFilter?.minRating === 5}
+                            onChange={() => {
+                              setSelectOngoingDetailFIlter({
+                                ...SelectOngoingDetailFilter,
+                                minRating: 5,
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -473,9 +609,22 @@ const Filters = (props: any) => {
                 style={{ justifyContent: 'space-between' }}
               >
                 <button
-                  type="submit"
-                  className="btn-internal-4"
+                  className="btn-internal-4 mb-8"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+                    setOngoingDetailCustomSelected(false);
+                    SetOngoingDetailsFilter({
+                      rfqType: 'Seller',
+                      sort: 'NEW_TO_OLD',
+                      rfqId: RfqId,
+                    });
+                    setSelectOngoingDetailFIlter({
+                      rfqType: 'Seller',
+                      sort: 'NEW_TO_OLD',
+                      rfqId: RfqId,
+                    });
+                  }}
                 >
                   Reset
                 </button>
@@ -483,6 +632,30 @@ const Filters = (props: any) => {
                   type="submit"
                   className="btn-internal-5"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+
+                    const startDate = moment(
+                      SelectOngoingDetailFilter?.postedOn?.startDate
+                    );
+                    const endDate = moment(
+                      SelectOngoingDetailFilter?.postedOn?.endDate
+                    );
+
+                    if (startDate.isAfter(endDate)) {
+                      toast.error('Start date is greater than End date');
+                      return;
+                    }
+                    SetOngoingDetailsFilter({
+                      ...SelectOngoingDetailFilter,
+                      rfqId: RfqId,
+                    });
+                    setSelectOngoingDetailFIlter({
+                      ...SelectOngoingDetailFilter,
+                      rfqId: RfqId,
+                    });
+                    props?.onClose();
+                  }}
                 >
                   Apply
                 </button>
