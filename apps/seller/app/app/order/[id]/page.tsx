@@ -11,7 +11,6 @@ import Link from 'next/link';
 import PickupQr from '../../../../components/modal/pickup-qr';
 import { GET_ORDER_DETAIL } from '../../../../graphql/queries/order';
 import { useQuery } from '@apollo/client';
-import { jwtDecode } from 'jwt-decode';
 
 interface buyerProps {
   name: string;
@@ -70,7 +69,7 @@ export default function OrderDetails({ params }: any) {
   const [status, setStatus] = useState('');
   const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
     variables: {
-      // sellerId: currentSellerId?.userId,
+      // sellerId: currentSellerId,
       sellerId: '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
       orderId: id,
     },
@@ -115,11 +114,9 @@ export default function OrderDetails({ params }: any) {
   }, []);
 
   useEffect(() => {
-    // Decode the JWT token when the component mounts
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setCurrentSellerId(decoded);
+      setCurrentSellerId(getToken);
     }
   }, []);
 
