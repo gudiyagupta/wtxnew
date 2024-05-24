@@ -199,8 +199,8 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
 `;
 
 export const GET_VEHICLE_LIST = gql`
-  query ExampleQuery($filter: FilterInputs) {
-    getAllVehiclesList(filter: $filter) {
+  query GetAllVehiclesList($filter: FilterInputs, $search: String) {
+    getAllVehiclesList(filter: $filter, search: $search) {
       data {
         id
         vehicleType
@@ -208,6 +208,10 @@ export const GET_VEHICLE_LIST = gql`
         createdAt
         assignedDriverId
         driverName
+        vehicleImages {
+          desc
+          url
+        }
       }
       message
       success
@@ -372,6 +376,24 @@ export const GET_USER_DATA = gql`
           vatGstRegistrationNo
         }
       }
+    }
+  }
+`;
+
+export const GET_VEHICLE_DETAILS_BY_ID = gql`
+  query GetVehicleDetailById($getVehicleDetailById: String!) {
+    getVehicleDetailById(id: $getVehicleDetailById) {
+      data {
+        id
+        vehicleType
+        vehicleNumber
+        vehicleImages {
+          desc
+          url
+        }
+      }
+      message
+      success
     }
   }
 `;

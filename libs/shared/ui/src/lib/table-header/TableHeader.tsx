@@ -18,6 +18,7 @@ export interface TableHeaderProps {
   setOpenSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setOnDiscussSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setAcceptedSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  setSearchVehicleText: (event: React.ChangeEvent<HTMLSelectElement>) => void;
 }
 
 export function TableHeader(props: any) {
@@ -58,6 +59,7 @@ export function TableHeader(props: any) {
   };
 
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    props.setSearchVehicleText(event.target.value);
     if (props.onChange) {
       props.setSearch(event.target.value);
       props.onChange(event);
@@ -73,7 +75,6 @@ export function TableHeader(props: any) {
     event.preventDefault();
   };
 
-  // console.log('tabIndex', props);
 
   return (
     <div className="w-100">
@@ -132,20 +133,20 @@ export function TableHeader(props: any) {
               )}
 
               {props?.selctedTabIndex === undefined && (
-                  <form
-                    className="d-flex"
-                    role="search"
-                    onSubmit={handleFormSubmit}
-                  >
-                    <input
-                      className="form-control cursor-pointer"
-                      type="search"
-                      placeholder={props.searchPlaceholder}
-                      aria-label="Search"
-                      onChange={handleOnChange}
-                    />
-                  </form>
-                )}
+                <form
+                  className="d-flex"
+                  role="search"
+                  onSubmit={handleFormSubmit}
+                >
+                  <input
+                    className="form-control cursor-pointer"
+                    type="search"
+                    placeholder={props.searchPlaceholder}
+                    aria-label="Search"
+                    onChange={handleOnChange}
+                  />
+                </form>
+              )}
             </div>
           )}
           {/* select option */}

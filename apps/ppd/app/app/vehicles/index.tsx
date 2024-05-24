@@ -1,17 +1,37 @@
 'use client';
 
 import { useState } from 'react';
-import { TableHeader } from '@wtx/shared/ui';
+import { Spinner, TableHeader } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 
 // Static imports
 import VehiclesList from './vehicle_list';
 import Filters from '../../../components/modal/vehicle-filters';
 import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
+import { GET_VEHICLE_LIST } from '../../../../ppd/graphql/queries';
+import { useQuery } from '@apollo/client';
 
 const RFQ = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [vehicleData, setVehicleData] = useState({
+    sort: null,
+    vehicleType: null,
+    vehicleStatus: null,
+  });
+  const [searchVehicleText, setSearchVehicleText] = useState(null);
+
+  const { data, loading } = useQuery(GET_VEHICLE_LIST, {
+    variables: {
+      filter: {
+        sort: vehicleData.sort,
+        vehicleType: vehicleData.vehicleType,
+        vehicleStatus: vehicleData.vehicleStatus,
+      },
+      search: searchVehicleText == '' ? null : searchVehicleText,
+    },
+    errorPolicy: 'all',
+  });
 
   const [disContinueOpen, setDisContinueOpen] = useState(false);
   return (
@@ -30,16 +50,25 @@ const RFQ = () => {
           add="New Vehicle"
           assign="Assign Driver"
           onAdd={() => router.push('/app/add-new-vehicle')}
-          // onAssign={() => setOpen(true)}
-          // setOpen1={setOpen1}
-          // onChange={(e: any) => {
-          //   setSearchParam(e.target.value);
-          // }}
-          // handleChange={(e: any) => setSelectFilter(e.target.value)}
+          setSearchVehicleText={setSearchVehicleText}
         />
-        <VehiclesList setOpen={setDisContinueOpen} />
-        {open && <Filters onClose={() => setOpen(false)} />}
-        {disContinueOpen && <DiscontinueVehicle title="Discontinue Vehicle" onClose={() => setDisContinueOpen(false)} />}
+        <Spinner show={loading}>
+          <VehiclesList setOpen={setDisContinueOpen} data={data} />
+        </Spinner>
+
+        {open && (
+          <Filters
+            onClose={() => setOpen(false)}
+            setVehicleData={setVehicleData}
+            vehicleData={vehicleData}
+          />
+        )}
+        {disContinueOpen && (
+          <DiscontinueVehicle
+            title="Discontinue Vehicle"
+            onClose={() => setDisContinueOpen(false)}
+          />
+        )}
       </div>
     </div>
   );

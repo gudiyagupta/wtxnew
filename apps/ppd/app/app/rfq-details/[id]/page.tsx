@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
@@ -14,6 +14,7 @@ import {
 import { Spinner } from '@wtx/shared/ui';
 import 'react-quill/dist/quill.snow.css';
 import Filters from '../../../../components/modal/view-full-screen';
+import toast from 'react-hot-toast';
 
 const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
@@ -65,11 +66,11 @@ const RFQDetails = (props: any) => {
   const ids =
     params?.id === `invited-${params?.id?.split('-')[1]}`
       ? params?.id.split('-')[1]
-      : params?.id === `applied-0`
+      : params?.id.includes('applied')
       ? params?.id.split('-')[1]
       : params?.id.split('-')[2];
 
-  const { data, loading, error } = useQuery(GET_RFQ_VIEW_DETAIL, {
+  const { data, loading } = useQuery(GET_RFQ_VIEW_DETAIL, {
     variables: {
       input: {
         id: ids,
@@ -84,10 +85,18 @@ const RFQDetails = (props: any) => {
     error: isError,
   } = useQuery(VIEW_RFQ_ORDER_HISTORY, {
     variables: {
-      viewOrderHistoryId: '0',
+      viewOrderHistoryId: ids,
     },
     errorPolicy: 'all',
   });
+
+  useEffect(() => {
+    if (acceptedData?.viewOrderHistory?.success) {
+      toast.success(acceptedData?.viewOrderHistory?.message);
+    } else {
+      toast.error(acceptedData?.viewOrderHistory?.message);
+    }
+  }, [acceptedData]);
 
   const handleNavToMessage = () => {
     router.push('/app/message');
@@ -167,7 +176,7 @@ const RFQDetails = (props: any) => {
             className="back-button m-0 cursor-pointer"
             onClick={() => router.back()}
           >
-            {params?.id === 'applied-0' ? 'Accepted' : ''}
+            {params?.id === `applied-${ids}` ? 'Accepted' : ''}
           </h5>
           <h5
             className="back-button m-0 cursor-pointer"
@@ -189,8 +198,16 @@ const RFQDetails = (props: any) => {
             <div className="mt-5 rfq-details2">
               <div className="h-100 image-container1 d-flex">
                 <img
+                  onError={({ currentTarget }) => {
+                    currentTarget.onerror = null; // prevents looping
+                    currentTarget.src =
+                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                  }}
+                  src={
+                    data?.getRfqViewDetail?.data?.productImage ||
+                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                  }
                   className="p-image1"
-                  src={data?.getRfqViewDetail?.data?.productImage}
                   alt="product"
                 />
               </div>
@@ -634,10 +651,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Business Name</p>
                             <p className="fw-bold text-dark">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.registeredBusinessName
-                              }
+                              {data?.getRfqViewDetail?.data?.businessName}
                             </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
@@ -801,8 +815,16 @@ const RFQDetails = (props: any) => {
             <div className="mt-5 rfq-details2">
               <div className="h-100 image-container1 d-flex">
                 <img
+                  onError={({ currentTarget }) => {
+                    currentTarget.onerror = null; // prevents looping
+                    currentTarget.src =
+                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                  }}
+                  src={
+                    data?.getRfqViewDetail?.data?.productImage ||
+                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                  }
                   className="p-image1"
-                  src={data?.getRfqViewDetail?.data?.productImage}
                   alt="product"
                 />
               </div>
@@ -1246,10 +1268,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Business Name</p>
                             <p className="fw-bold text-dark">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.registeredBusinessName
-                              }
+                              {data?.getRfqViewDetail?.data?.businessName}
                             </p>
                           </div>
                           <div className="d-flex align-items-center justify-content-between">
@@ -1390,7 +1409,7 @@ const RFQDetails = (props: any) => {
 
       {/* ACCEPTED */}
 
-      {params?.id === 'applied-0' && (
+      {params?.id === `applied-${ids}` && (
         <Spinner show={isLoading}>
           <div className="rounded rf-det-container position-relative mt-5">
             <div className="p-2">
@@ -1398,10 +1417,19 @@ const RFQDetails = (props: any) => {
                 <h2 className="table-title1 mt-2 mb-5 text-center fs-3">
                   Purchase Order
                 </h2>
+
                 <img
-                  src={acceptedData?.viewOrderHistory?.data?.item?.image}
-                  alt="product"
+                  onError={({ currentTarget }) => {
+                    currentTarget.onerror = null; // prevents looping
+                    currentTarget.src =
+                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                  }}
+                  src={
+                    acceptedData?.viewOrderHistory?.data?.item?.image ||
+                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                  }
                   className="purchase-order-img"
+                  alt="product"
                 />
               </div>
               <div className="container max-width-none mt-5">

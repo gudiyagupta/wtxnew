@@ -35,7 +35,6 @@ const EditBusinessInfo = (props: any) => {
         // newState[idx].medias.pop()
         newState.push(temp);
         toast.success('Uploaded');
-        console.log('upload', newState);
         setFieldValue('reg_certificate', newState);
         setIsLoading(false);
       } catch (error) {
