@@ -8,6 +8,7 @@ import Tabs from '../../../components/custom-tab/index';
 import Filters from '../../../components/modal/rfq-filter';
 import CancelFilters from '../../../components/modal/rfq-cancelled';
 import AcceptedFilters from '../../../components/modal/rfq-accepted-filter';
+import AcceptedSellerFilter from '../../../components/modal/rfq-accepted-seller-filter';
 import OngoingDetailFilter from '../../../components/modal/ongoing-view-detail-filter';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
@@ -47,6 +48,27 @@ const RFQ = () => {
     sort: 'NEW_TO_OLD',
     status: 'Ongoing_Discussion',
   });
+  const [acceptedsellerfilter, SetacceptedSellerFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+  });
+  const [SelectacceptedSellerFilter, setSelectacceptedsellerfilter] =
+    useState<any>({
+      sort: 'NEW_TO_OLD',
+      status: 'Accepted',
+    });
+  const [acceptedPpdfilter, SetacceptedPpdFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+  });
+  const [SelectacceptetPpdFilter, setSelectacceptedPpdFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+  });
+  const [acceptedPpdCustomSelected, setAcceptedPpdCustomSelected] =
+    useState(false);
+  const [acceptedSellerCustomSelected, setAcceptedSellerCustomSelected] =
+    useState(false);
   const [customSelected, setCustomSelected] = useState(false);
   const [CancelleldcustomSelected, setCancelledCustomSelected] =
     useState(false);
@@ -170,9 +192,14 @@ const RFQ = () => {
               </div>
             )}
             <div>
-              {selectedAcceptedTab === '0' && <AcceptedActionNeeded />}
+              {selectedAcceptedTab === '0' && (
+                <AcceptedActionNeeded
+                  acceptedsellerfilter={acceptedsellerfilter}
+                />
+              )}
               {selectedAcceptedTab === '1' && (
                 <AcceptedPPD
+                  acceptedPpdfilter={acceptedPpdfilter}
                   viewDetails={viewPPDDetails}
                   setViewDetails={setViewPPDDetails}
                 />
@@ -195,11 +222,31 @@ const RFQ = () => {
           />
         ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
           // Accepted tab filter
-          <AcceptedFilters
-            type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
-            onClose={() => setOpen(false)}
-          />
-        ) : open &&
+
+          selectedAcceptedTab === '0' ? (
+            <AcceptedSellerFilter
+              acceptedSellerCustomSelected={acceptedSellerCustomSelected}
+              setAcceptedSellerCustomSelected={setAcceptedSellerCustomSelected}
+              SetacceptedSellerFilter={SetacceptedSellerFilter}
+              SelectacceptedSellerFilter={SelectacceptedSellerFilter}
+              setSelectacceptedsellerfilter={setSelectacceptedsellerfilter}
+              onClose={() => setOpen(false)}
+            />
+          ) : (
+            <AcceptedFilters
+              acceptedPpdCustomSelected={acceptedPpdCustomSelected}
+              setAcceptedPpdCustomSelected={setAcceptedPpdCustomSelected}
+              SetacceptedPpdFilter={SetacceptedPpdFilter}
+              SelectacceptetPpdFilter={SelectacceptetPpdFilter}
+              setSelectacceptedPpdFilter={setSelectacceptedPpdFilter}
+              onClose={() => setOpen(false)}
+            />
+          )
+        ) : // <AcceptedFilters
+        //   type={selectedAcceptedTab === '0' ? 'action_needed' : 'ppd'}
+        //   onClose={() => setOpen(false)}
+        // />
+        open &&
           (options[1]?.status ||
             selctedTabIndex === '1' ||
             options[0]?.status ||
