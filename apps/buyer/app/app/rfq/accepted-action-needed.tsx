@@ -8,15 +8,13 @@ import { useRouter } from 'next/navigation';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
 
-const AcceptedActionNeeded = () => {
+const AcceptedActionNeeded = (props: any) => {
   const [data, setData] = useState([]);
   const router = useRouter();
+  const { acceptedsellerfilter } = props;
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: {
-        sort: 'NEW_TO_OLD',
-        status: 'Accepted',
-      },
+      input: acceptedsellerfilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
@@ -59,7 +57,7 @@ const AcceptedActionNeeded = () => {
             type: 'outlined',
             name: 'Raise RFQ',
             handler: () => {
-              localStorage.setItem('raise-rfq-details', JSON.stringify(item))
+              localStorage.setItem('raise-rfq-details', JSON.stringify(item));
               router.push(`/app/rfq/raise-rfq`);
             },
           },
@@ -115,20 +113,26 @@ const AcceptedActionNeeded = () => {
   };
   useEffect(() => {
     getRaisedList();
-  }, [RaisedProduct]);
+  }, [RaisedProduct, acceptedsellerfilter]);
 
   return (
     <Spinner show={loading}>
       <div>
         <div className="container rfq-container1 p-0 m-0">
-          {data?.map((item) => (
-            <RFQCard
-              data={item}
-              type="open"
-              key={item}
-              onView={() => router.push('/app/rfq-details/open-rfq')}
-            />
-          ))}
+          {data?.length !== 0 ? (
+            data?.map((item) => (
+              <RFQCard
+                data={item}
+                type="open"
+                key={item}
+                onView={() => router.push('/app/rfq-details/open-rfq')}
+              />
+            ))
+          ) : (
+            <div className="d-flex align-items-center justify-content-center py-10">
+              <p className="f-16">No Data To Display</p>
+            </div>
+          )}
         </div>
       </div>
     </Spinner>
