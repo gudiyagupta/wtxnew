@@ -6,7 +6,6 @@ import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-import { jwtDecode } from 'jwt-decode';
 
 const RejectedRfq = ({ formData, currentSeller }: any) => {
   const router = useRouter();

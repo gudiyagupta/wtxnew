@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
-import { jwtDecode } from 'jwt-decode';
 
 // static imports
 import RFQCard from '../../../components/cards/rfq-card';

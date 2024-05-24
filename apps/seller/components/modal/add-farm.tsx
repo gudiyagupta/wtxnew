@@ -11,7 +11,6 @@ import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import { useMutation } from '@apollo/client';
 import { Formik, Form } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
-import { jwtDecode } from 'jwt-decode';
 
 const mapContainerStyle = {
   width: '467px',
@@ -45,11 +44,9 @@ const AddFarm = (props: any) => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
-
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 
@@ -113,7 +110,7 @@ const AddFarm = (props: any) => {
       const { data } = await addFarm({
         variables: {
           input: FarmInput,
-          sellerId: currentSeller?.userId,
+          sellerId: currentSeller,
         },
       });
       toast.success('Farm Added Successfully');

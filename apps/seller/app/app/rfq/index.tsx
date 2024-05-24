@@ -93,9 +93,7 @@ const RFQDashboard = () => {
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
-    console.log("condole1")
     if (getToken) {
-      console.log("2")
       setcurrentSeller(getToken);
     }
   }, []);

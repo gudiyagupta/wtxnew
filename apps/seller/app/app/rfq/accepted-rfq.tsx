@@ -6,7 +6,6 @@ import { GET_ACCEPTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../graphql/queries
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-import { jwtDecode } from 'jwt-decode';
 
 const AcceptedRfq = ({ formData,currentSeller }: any) => {
   const router = useRouter();

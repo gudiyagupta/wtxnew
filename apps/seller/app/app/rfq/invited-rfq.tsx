@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
-import { jwtDecode } from 'jwt-decode';
 import { Spinner } from '@wtx/shared/ui';
 
 // static imports
