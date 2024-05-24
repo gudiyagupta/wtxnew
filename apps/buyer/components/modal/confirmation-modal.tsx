@@ -10,7 +10,8 @@ const ConfirmationModal = ({
   subtitle,
   btnName1,
   btnName2,
-  onClose
+  onClose,
+  loading,
 }: any) => {
   return (
     <div>
@@ -42,10 +43,22 @@ const ConfirmationModal = ({
                   <div className="d-flex gap-2">
                     <button
                       type="submit"
+                      disabled={loading}
                       onClick={successHandler}
                       className="btn-custom mb-4 mt-6 w-50 bg-success"
                     >
-                      {btnName1}
+                      {!loading ? (
+                        btnName1
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                     <button
                       type="submit"
