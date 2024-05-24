@@ -33,7 +33,7 @@ const CancelledRFQ = (props: any) => {
       return {
         title: 'RFQ ID:',
         title_value: `# ${item?.id}`,
-        subtitle1: item?.productName,
+        subtitle1: item?.stage === "PO_Received" ? item?.quote?.productName : item?.productName,
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
         items: [

@@ -25,7 +25,7 @@ const AcceptedActionNeeded = () => {
       return {
         title: 'RFQ ID:',
         title_value: `# ${item?.id}`,
-        subtitle1: item?.productName || 'N/A',
+        subtitle1: item?.quote?.productName || 'N/A',
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
         items: [
@@ -49,7 +49,7 @@ const AcceptedActionNeeded = () => {
           },
           {
             key: 'Overall Estimated Amount: ',
-            value: `$ ${Math.round(item?.productUnitPrice * item?.quantity)}`,
+            value: `$ ${Math.round(item?.quote?.overallPrice)}`,
             index: 1,
           },
         ],

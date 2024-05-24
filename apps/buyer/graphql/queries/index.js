@@ -1073,6 +1073,19 @@ query Items($input: SearchRFQInput!) {
       ppdPoId
       updateType
       sellerPoId
+      quote {
+        id
+        productId
+        productName
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
+        overallPrice
+        estimateTime
+        additionalNotes
+        quoteStatus
+      }
     }
     message
     success

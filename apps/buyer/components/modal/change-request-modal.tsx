@@ -1,10 +1,41 @@
-import React from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
+import { useMutation } from '@apollo/client';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
+import { CHANGE_REQUEST } from '../../graphql/mutation';
 
 const RejectInvitedRfq = (props: any) => {
+  const [changeRequest] = useMutation(CHANGE_REQUEST);
+  const [loading, setLoading] = useState(false);
+  const [changeReason, setChangeReason] = useState('');
+
+  const cancelRfqRaised = async () => {
+    try {
+      setLoading(true);
+      const { data } = await changeRequest({
+        variables: {
+          input: {
+            message: changeReason,
+            quoteId: props?.quoteId,
+          },
+        },
+      });
+      if (!data?.requestChange?.success) toast.error(data?.requestChange?.message);
+      else {
+        toast.success('RFQ change requested successfully!');
+        props.onClose();
+        props.refetch();
+      }
+
+      setLoading(false);
+    } catch (err: any) {
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+
   return (
     <div>
       <div
@@ -44,25 +75,37 @@ const RejectInvitedRfq = (props: any) => {
                       <span className="form-label-custom">Message</span>
                     </label>
                     <textarea
-                      value="lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                   ."
+                      value={changeReason}
                       name="details"
                       className="form-control"
                       id="textarea-input"
                       rows={8}
-                      //   placeholder="Enter Description"
-                      //   value={values.details}
-                      //   onChange={handleChange}
+                      onChange={(e: any) => setChangeReason(e.target.value)}
                     />
                   </div>
                   <div className="w-100">
                     <button
                       type="submit"
+                      onClick={(e: any) => {
+                        e.preventDefault();
+                        cancelRfqRaised();
+                      }}
+                      disabled={loading || !changeReason.length}
                       className="btn-custom mb-8 mt-6 w-100"
                       data-dismiss="modal"
                     >
-                      Submit
+                      {!loading ? (
+                        'Submit'
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>

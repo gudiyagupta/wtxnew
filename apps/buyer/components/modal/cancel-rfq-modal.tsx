@@ -1,7 +1,73 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useMutation } from '@apollo/client';
+
+// Static imports
 import CloseIcon from '../../assets/Close.png';
+import { CANCEL_RFQ, REJECT_QUOTE } from '../../graphql/mutation';
+import toast from 'react-hot-toast';
 
 const CancelOpenRfq = (props: any) => {
+  const [cancelRFQ] = useMutation(CANCEL_RFQ);
+  const [rejectQuote] = useMutation(REJECT_QUOTE);
+  const [loading, setLoading] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+
+  const cancelRfqRaised = async () => {
+    try {
+      setLoading(true);
+      const { data } = await cancelRFQ({
+        variables: {
+          input: {
+            cancelReason,
+            rfqId: props?.rfqId,
+            rfqType: props?.rfqType,
+          },
+        },
+      });
+      if (!data?.cancelRFQ?.success) toast.error(data?.cancelRFQ?.message);
+      else {
+        toast.success(props?.type === 'reject_cancel' ? 'RFQ rejected successfully!': 'RFQ cancelled successfully!');
+        props.onClose();
+        props.refetch();
+      }
+
+      setLoading(false);
+    } catch (err: any) {
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+
+  const rejectQuoteHandler = async () => {
+    try {
+      setLoading(true);
+      const { data } = await rejectQuote({
+        variables: {
+          input: {
+            quoteId: props?.quoteId,
+            reason: cancelReason,
+          },
+        },
+      });
+      if (!data?.rejectQuote?.success) {
+        toast.error(data?.rejectQuote?.message);
+        setLoading(false);
+      }
+      else {
+        toast.success(data?.rejectQuote?.success);
+        if (props?.type === 'reject_cancel') {
+          cancelRfqRaised()
+        } else {
+          props.onClose();
+          props.refetch();
+          setLoading(false);
+        }
+      }
+    } catch (err: any) {
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
   return (
     <div>
       <div
@@ -27,7 +93,9 @@ const CancelOpenRfq = (props: any) => {
             </div>
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle">
-                Cancel
+                {props?.type === 'reject' || props?.type === 'reject_cancel'
+                  ? 'Reject'
+                  : 'Cancel'}
               </h5>
             </div>
             <div
@@ -38,16 +106,23 @@ const CancelOpenRfq = (props: any) => {
                 <form role="search">
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Cancel Reason</span>
+                      <span className="form-label-custom">
+                        {' '}
+                        {props?.type === 'reject' ||
+                        props?.type === 'reject_cancel'
+                          ? 'Reject'
+                          : 'Cancel'}{' '}
+                        Reason
+                      </span>
                     </label>
                     <textarea
                       name="details"
                       className="form-control"
                       id="textarea-input"
                       rows={5}
-                      //   placeholder="Enter Description"
-                      //   value={values.details}
-                      //   onChange={handleChange}
+                      required
+                      value={cancelReason}
+                      onChange={(e: any) => setCancelReason(e.target.value)}
                     />
                   </div>
                   <div className="w-100">
@@ -55,9 +130,26 @@ const CancelOpenRfq = (props: any) => {
                       // type="submit"
                       className="btn-custom mb-8 mt-6 w-100"
                       // data-dismiss="modal"
-                      onClick={props.onOpen}
+                      disabled={loading || !cancelReason.length}
+                      onClick={
+                        props?.type === 'reject' ||
+                        props?.type === 'reject_cancel'
+                          ? rejectQuoteHandler
+                          : cancelRfqRaised
+                      }
                     >
-                      Submit
+                      {!loading ? (
+                        'Submit'
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>
