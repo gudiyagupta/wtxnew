@@ -345,11 +345,11 @@ const CreateProductLayout = () => {
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
     }
-    if (formData.actualPrice < formData.discountedPrice  ) {
+    if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)  ) {
       discountedPriceError =
         "Discounted Price can't be greater than actual price";
     }
-    if (formData.minimumQuantity > formData.availableQuantity) {
+    if (parseInt(formData.minimumQuantity) > parseInt(formData.availableQuantity)) {
       quantityError =
         "Minimum quantity can't be greater than available quantity";
     }
@@ -449,9 +449,9 @@ const CreateProductLayout = () => {
           },
         });
       }
-      setTimeout(() => {
-        window.location.href = '/app/product';
-      }, 2000);
+      // setTimeout(() => {
+      //   window.location.href = '/app/product';
+      // }, 2000);
       toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
       setSubmit(false);
     } catch (err: any) {

@@ -1,15 +1,27 @@
 import React, { useState } from 'react';
 import moment from 'moment';
+import toast from 'react-hot-toast';
 import DatePicker from 'react-datepicker';
 
-// Static imports
+import 'react-datepicker/dist/react-datepicker.css';
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
-import 'react-datepicker/dist/react-datepicker.css';
+import {
+  ThisNextWeekDate,
+  ThisWeekDate,
+  isoDateToday,
+} from '../number-converter/utils';
 
 const Filters = (props: any) => {
-  const [min, setMin] = useState('');
-  const [max, setMax] = useState('');
+  const [startDate, SetStartDate] = useState('');
+  const [endDate, SetSEndDate] = useState('');
+  const {
+    CancelleldcustomSelected,
+    setCancelledCustomSelected,
+    SetCancelledFilter,
+    SelectCancelledFilter,
+    setSelectCancelledFilter,
+  } = props;
   return (
     <div>
       <div
@@ -20,14 +32,17 @@ const Filters = (props: any) => {
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
       >
-        <div className="modal-dialog filter-modal modal-dialog-centered" role="document">
+        <div
+          className="modal-dialog filter-modal modal-dialog-centered"
+          role="document"
+        >
           <div className="modal-content position-relative">
             <div
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}
             >
               <img
-                src={CloseIcon.src}
+                src={CloseIcon?.src}
                 alt="close"
                 className="cursor-pointer"
                 onClick={props.onClose}
@@ -40,7 +55,7 @@ const Filters = (props: any) => {
             </div>
             <div
               className="modal-body mb-9 mt-6"
-              style={{ padding: '0px 30px' }}
+              style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div className="container">
                 <div
@@ -58,15 +73,17 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
-                            checked
+                            name="sort"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectCancelledFilter?.sort === 'OLD_TO_NEW'
+                            }
+                            onChange={() => {
+                              setSelectCancelledFilter({
+                                ...SelectCancelledFilter,
+                                sort: 'OLD_TO_NEW',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -79,15 +96,17 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
-                            checked
+                            name="sort"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectCancelledFilter?.sort === 'NEW_TO_OLD'
+                            }
+                            onChange={() => {
+                              setSelectCancelledFilter({
+                                ...SelectCancelledFilter,
+                                sort: 'NEW_TO_OLD',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -107,15 +126,24 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectCancelledFilter?.postedOn?.startDate ===
+                                isoDateToday &&
+                              SelectCancelledFilter?.postedOn?.endDate ===
+                                isoDateToday
+                            }
+                            onChange={() => {
+                              setSelectCancelledFilter({
+                                ...SelectCancelledFilter,
+                                postedOn: {
+                                  startDate: isoDateToday,
+                                  endDate: isoDateToday,
+                                },
+                              });
+                              setCancelledCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -128,15 +156,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectCancelledFilter?.postedOn?.startDate ===
+                                ThisWeekDate?.startDate &&
+                              SelectCancelledFilter?.postedOn?.endDate ===
+                                ThisWeekDate?.endDate
+                            }
+                            onChange={() => {
+                              setSelectCancelledFilter({
+                                ...SelectCancelledFilter,
+                                postedOn: ThisWeekDate,
+                              });
+                              setCancelledCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -149,15 +184,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
                             value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              SelectCancelledFilter?.postedOn?.startDate ===
+                                ThisNextWeekDate?.startDate &&
+                              SelectCancelledFilter?.postedOn?.endDate ===
+                                ThisNextWeekDate?.endDate
+                            }
+                            onChange={() => {
+                              setSelectCancelledFilter({
+                                ...SelectCancelledFilter,
+                                postedOn: ThisNextWeekDate,
+                              });
+                              setCancelledCustomSelected(false);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -166,19 +208,24 @@ const Filters = (props: any) => {
                             Next Week
                           </label>
                         </div>
+
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
-                            checked
+                            name="postedOn"
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={CancelleldcustomSelected}
+                            onChange={() => {
+                              setSelectCancelledFilter({
+                                ...SelectCancelledFilter,
+                                postedOn: {
+                                  startDate: startDate,
+                                  endDate: endDate,
+                                },
+                              });
+                              setCancelledCustomSelected(true);
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -187,7 +234,8 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        <div className="container mt-2">
+
+                        <div className="container">
                           <div
                             className="row"
                             style={{ padding: '0 !important' }}
@@ -196,18 +244,38 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  value={min ? moment(min).format('l') : ''}
+                                  value={
+                                    CancelleldcustomSelected &&
+                                    SelectCancelledFilter?.postedOn?.startDate
+                                      ? moment(
+                                          SelectCancelledFilter?.postedOn
+                                            ?.startDate
+                                        )?.format('l')
+                                      : ''
+                                  }
                                   placeholderText="From"
-                                  maxDate={moment().toDate()}
-                                  name="pickup_date"
+                                  autoComplete="off"
+                                  maxDate={moment()?.toDate()}
+                                  name="startDate"
                                   icon={
                                     <img
-                                      src={datePickerImage.src}
+                                      src={datePickerImage?.src}
                                       alt="datePciker"
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e: any) => setMin(e)}
+                                  onChange={(e: any) => {
+                                    const formattedDate =
+                                      moment(e).toISOString();
+                                    setSelectCancelledFilter({
+                                      ...SelectCancelledFilter,
+                                      postedOn: {
+                                        startDate: formattedDate,
+                                        endDate: endDate,
+                                      },
+                                    });
+                                    SetStartDate(formattedDate);
+                                  }}
                                 />
                               </label>
                             </div>
@@ -215,10 +283,25 @@ const Filters = (props: any) => {
                               <label className="w-100">
                                 <DatePicker
                                   showIcon
-                                  value={max ? moment(max).format('l') : ''}
+                                  value={
+                                    CancelleldcustomSelected &&
+                                    SelectCancelledFilter?.postedOn?.endDate
+                                      ? moment(
+                                          SelectCancelledFilter?.postedOn
+                                            ?.endDate
+                                        )?.format('l')
+                                      : ''
+                                  }
+                                  autoComplete="off"
                                   placeholderText="To"
                                   maxDate={moment().toDate()}
-                                  name="pickup_date"
+                                  minDate={
+                                    SelectCancelledFilter?.postedOn?.startDate
+                                      ? SelectCancelledFilter?.postedOn
+                                          ?.startDate
+                                      : ''
+                                  }
+                                  name="endDate"
                                   icon={
                                     <img
                                       src={datePickerImage.src}
@@ -226,7 +309,18 @@ const Filters = (props: any) => {
                                       className="cursor-pointer"
                                     />
                                   }
-                                  onChange={(e: any) => setMax(e)}
+                                  onChange={(e: any) => {
+                                    const formattedDate =
+                                      moment(e).toISOString();
+                                    setSelectCancelledFilter({
+                                      ...SelectCancelledFilter,
+                                      postedOn: {
+                                        startDate: startDate,
+                                        endDate: formattedDate,
+                                      },
+                                    });
+                                    SetSEndDate(formattedDate);
+                                  }}
                                 />
                               </label>
                             </div>
@@ -237,247 +331,49 @@ const Filters = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="container mb-6 mt-6">
-                <div
-                  className="row"
-                >
-                  <div className="col-md-6 col-lg-6">
-                    <div className="mb-2">
-                      <h2 className="sort-title">Type</h2>
-                      <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            defaultChecked={true}
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Open RFQ
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Invited RFQ
-                          </label>
-                        </div>
-                        <h2 className="sort-title mt-2">Stage</h2>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                            defaultChecked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Raised RFQ
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            On Going Discussion
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            PO Received
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-md-6 col-lg-6">
-                    <div className="mb-2">
-                      <h2 className="sort-title">Type</h2>
-                      <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            defaultChecked={true}
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Rejected
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Cancelled
-                          </label>
-                        </div>
-                        {/* <h2 className="sort-title mt-2">
-                          Rejected/Cancelled By
-                        </h2>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            defaultChecked={true}
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Buyer
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Seller
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            PPD
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            // onChange={() =>
-                            //   setFieldValue('truck_freight', !values.truck_freight)
-                            // }
-                            value=""
-                            id="flexCheckChecked"
-                            // checked={true}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Logistics
-                          </label>
-                        </div> */}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
               <div
                 className="w-100 d-flex"
                 style={{ justifyContent: 'space-between' }}
               >
                 <button
-                  type="submit"
-                  className="btn-internal-4"
+                  className="btn-internal-4 mb-8"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+                    setCancelledCustomSelected(false);
+                    SetCancelledFilter({
+                      sort: 'NEW_TO_OLD',
+                      status: 'Cancelled',
+                    });
+                    setSelectCancelledFilter({
+                      sort: 'NEW_TO_OLD',
+                      status: 'Cancelled',
+                    });
+                  }}
                 >
                   Reset
                 </button>
                 <button
-                  type="submit"
-                  className="btn-internal-5"
+                  className="btn-internal-5 mb-8"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+
+                    const startDate = moment(
+                      SelectCancelledFilter?.postedOn?.startDate
+                    );
+                    const endDate = moment(
+                      SelectCancelledFilter?.postedOn?.endDate
+                    );
+
+                    if (startDate.isAfter(endDate)) {
+                      toast.error('Start date is greater than End date');
+                      return;
+                    }
+                    SetCancelledFilter(SelectCancelledFilter);
+                    setSelectCancelledFilter(SelectCancelledFilter);
+                    props?.onClose();
+                  }}
                 >
                   Apply
                 </button>

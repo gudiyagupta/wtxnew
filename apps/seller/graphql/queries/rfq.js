@@ -58,8 +58,8 @@ export const GET_OPEN_RFQ_LIST = gql`
 `;
 
 export const GET__INVITED_RFQ_LIST = gql`
-  query GetInvitedRFQList($sellerId: ID!) {
-    getInvitedRFQList(sellerId: $sellerId) {
+  query GetInvitedRFQList($sellerId: ID!, $filter: RFQFilter) {
+    getInvitedRFQList(sellerId: $sellerId, filter: $filter) {
       success
       message
       data {
@@ -139,8 +139,8 @@ export const GET__INVITED_RFQ_LIST = gql`
 `;
 
 export const GET_ONGOING_RFQ_LIST = gql`
-query GetOngoingDiscussionRFQList($sellerId: ID!) {
-  getOngoingDiscussionRFQList(sellerId: $sellerId) {
+query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
+  getOngoingDiscussionRFQList(sellerId: $sellerId, filter: $filter) {
     success
     message
     data {
@@ -206,8 +206,8 @@ query GetOngoingDiscussionRFQList($sellerId: ID!) {
 `;
 
 export const GET_ACCEPTED_RFQ_LIST = gql`
-  query GetAcceptedRFQList($sellerId: ID!) {
-    getAcceptedRFQList(sellerId: $sellerId) {
+  query GetAcceptedRFQList($sellerId: ID!, $filter: RFQFilter) {
+    getAcceptedRFQList(sellerId: $sellerId, filter: $filter) {
       success
       message
       data {
@@ -272,8 +272,8 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
 `;
 
 export const GET_REJECTED_RFQ_LIST = gql`
-  query GetRejectedRFQList($sellerId: ID!) {
-    getRejectedRFQList(sellerId: $sellerId) {
+  query GetRejectedRFQList($sellerId: ID!, $filter: RFQFilter) {
+    getRejectedRFQList(sellerId: $sellerId,filter: $filter) {
       success
       message
       data {

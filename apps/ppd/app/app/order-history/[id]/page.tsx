@@ -36,13 +36,14 @@ const page = (props: any) => {
   const [drivers, setDrivers] = useState<string[]>([]);
   const [driver, setDriver] = useState<string>('');
   const [isDataShow, setIsDataShow] = useState<boolean>(false);
+  const [isDataShow1, setIsDataShow1] = useState<boolean>(false);
 
   // STATE FOR SETTING THE DEFAULT VALUES
   const [apiAssignedVehicleType, setAPIAssignedVehicleType] =
     useState<string>('');
   const [apiAssignedVehicleNumber, setAPIAssignedVehicleNumber] =
-    useState<string>('');
-  const [apiAssignedDriver, setApiAssignedDriver] = useState<string>('');
+    useState<string>(null);
+  const [apiAssignedDriver, setApiAssignedDriver] = useState<string>(null);
 
   // ORDER STATUS: OPEN
   const [openvehicleType, setOpenVehicleType] = useState<string>('');
@@ -51,6 +52,8 @@ const page = (props: any) => {
   const [opendrivers, setOpenDrivers] = useState<string[]>([]);
   const [opendriver, setOpenDriver] = useState<string>('');
   const [openisDataShow, setOpenIsDataShow] = useState<boolean>(false);
+  const [openVehicleId, setOpenVehicleId] = useState<string>('');
+  const [openDriverId, setOpenDriverId] = useState<string>('');
 
   // VARIABLES FOR MUTATION: READY FOR PICKUP SELLER
   const [driverId, setDriverId] = useState<string>('');
@@ -86,6 +89,35 @@ const page = (props: any) => {
     variables: {
       filter: {
         vehicleType: vehicleType == '' ? null : vehicleType,
+      },
+    },
+    errorPolicy: 'all',
+  });
+
+  // OPEN : GET ALL VEHICLES API
+  const {
+    data: openVehicleData,
+    loading: openVehicleLoading,
+    error: openVehicleError,
+  } = useQuery(GET_BUYER_VEHICLE_LIST, {
+    variables: {
+      filter: {
+        vehicleType: openvehicleType == '' ? null : openvehicleType,
+      },
+    },
+    errorPolicy: 'all',
+  });
+
+  // OPEN : GET ALL DRIVER API
+
+  const {
+    data: openDriverData,
+    loading: openDriverLoading,
+    error: openDriverError,
+  } = useQuery(GET_DRIVER_LIST, {
+    variables: {
+      filter: {
+        vehicleType: openvehicleType == '' ? null : openvehicleType,
       },
     },
     errorPolicy: 'all',
@@ -179,6 +211,23 @@ const page = (props: any) => {
   const vehicleAPIData2 = vehicleData2?.getAllVehiclesList?.data;
   const driverAPIData2 = driverData2?.getDriversList?.data;
 
+  // Status: Open
+  const openVehicleAPIData = openVehicleData?.getAllVehiclesList?.data;
+  const openDriverAPIData = openDriverData?.getDriversList?.data;
+
+  const removeDuplicates2 = (array: any, key: string) => {
+    const seen = new Set();
+    return array?.filter((item: any) => {
+      const duplicate = seen.has(item[key]);
+      seen.add(item[key]);
+      return !duplicate;
+    });
+  };
+
+  const uniqueOpenData = removeDuplicates2(openVehicleAPIData, 'vehicleType');
+
+  // Status: Open
+
   const removeDuplicates = (array: any, key: string) => {
     const seen = new Set();
     return array?.filter((item: any) => {
@@ -210,7 +259,7 @@ const page = (props: any) => {
 
       const assignedVehicleNum = vehicleNumbers?.find(
         (number: any) => number?.id === assignedVehicleId
-      )?.vehicleNumber;
+      )?.id;
       setAPIAssignedVehicleNumber(assignedVehicleNum);
 
       const assignedDriverId = apiData?.deliveryAddress?.[0]?.assignedDriverId;
@@ -218,23 +267,28 @@ const page = (props: any) => {
         (vehicle: any) => vehicle?.id === assignedDriverId
       )?.id;
       setApiAssignedDriver(assignedDriver);
-      if (
-        assignedVehicleType !== '' &&
-        assignedVehicleNum !== '' &&
-        assignedDriver !== ''
-      ) {
-        setIsDataShow(true);
-      } else {
-        setIsDataShow(false);
-      }
+      // if (
+      //   assignedVehicleType !== '' &&
+      //   assignedVehicleNum !== '' &&
+      //   assignedDriver !== ''
+      // ) {
+      //   setIsDataShow(true);
+      // } else {
+      //   setIsDataShow(false);
+      // }
     }
   }, [apiData, vehicleNumbers, uniqueData]);
 
-  // console.log('apiAssignedVehicleType', apiAssignedVehicleType);
-
-  // console.log('api data: ', apiData);
-  // console.log('vehicleData:', vehicleAPIData);
-  // console.log('driverData:', driverAPIData);
+  useEffect(() => {
+    if (
+      apiAssignedVehicleType !== undefined &&
+      apiAssignedDriver !== undefined
+    ) {
+      setIsDataShow(true);
+    } else {
+      setIsDataShow(false);
+    }
+  }, [apiAssignedVehicleType, apiAssignedDriver]);
 
   const deliveredBy = props?.params?.id;
 
@@ -280,15 +334,17 @@ const page = (props: any) => {
   const addressIndex = apiData?.deliveryAddress?.length - 1;
 
   const handleSubmit = () => {
-    setIsDataShow(true);
+    setIsDataShow1(true);
     assignVehicleForOrder({
       variables: {
         input: {
           assignes: [
             {
               addressIndex: addressIndex,
-              driverId: driverId,
-              vehicleId: vehicleId,
+              driverId: apiAssignedDriver ? apiAssignedDriver : driverId,
+              vehicleId: apiAssignedVehicleNumber
+                ? apiAssignedVehicleNumber
+                : vehicleId,
             },
           ],
           orderId: apiData?.id,
@@ -297,10 +353,25 @@ const page = (props: any) => {
     });
   };
 
-  // console.log(vehicle);
-  // console.log(driver);
-
-  // console.log('vehicleType2', vehicleType2);
+  const handleUpdate = () => {
+    setIsDataShow(false);
+    assignVehicleForOrder({
+      variables: {
+        input: {
+          assignes: [
+            {
+              addressIndex: addressIndex,
+              driverId: apiAssignedDriver ? apiAssignedDriver : driverId,
+              vehicleId: apiAssignedVehicleNumber
+                ? apiAssignedVehicleNumber
+                : vehicleId,
+            },
+          ],
+          orderId: apiData?.id,
+        },
+      },
+    });
+  };
 
   // ORDER STATUS: PROCESSING
   const handleVehicleTypeChangeProcessing1 = (e: any) => {
@@ -308,8 +379,6 @@ const page = (props: any) => {
     const index = e.target.selectedIndex;
     const el = e.target.childNodes[index];
     const option = el.getAttribute('id');
-
-    // console.log(option);
 
     setVehicleType(selectedType);
     setProcessingVehicleNumbers(vehicleAPIData);
@@ -321,7 +390,6 @@ const page = (props: any) => {
     const index = e.target.selectedIndex;
     const el = e.target.childNodes[index];
     const option = el.getAttribute('id');
-    // console.log(option);
     setVehicleType1(selectedType1);
     setProcessingVehicleNumbers1(vehicleAPIData1);
     setProcessingDrivers1(driverAPIData1);
@@ -331,113 +399,42 @@ const page = (props: any) => {
   const handleOpenVehicleTypeChange = (e: any) => {
     const selectedOpenType = e.target.value;
     setOpenVehicleType(selectedOpenType);
-
-    // Mock data for vehicle numbers and drivers based on selected vehicle type
-    let mockVehicleNumbers: string[] = [];
-    let mockDrivers: string[] = [];
-
-    if (selectedOpenType === "53' Dry Van") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    } else if (selectedOpenType === "48' Flatbed") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    } else if (selectedOpenType === "48' Conestoga") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    } else if (selectedOpenType === "48' Step Deck") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    } else if (selectedOpenType === "53' Reefer") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    } else if (selectedOpenType === "53' Flatbed") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    } else if (selectedOpenType === "53' Conestoga") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    } else if (selectedOpenType === "53' Step Deck") {
-      mockVehicleNumbers = [
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-        'XX12YY',
-      ];
-      mockDrivers = ['John Doe', 'Marcus Smith', 'Denny Mathew'];
-    }
-    // Add more conditions for other vehicle types if needed
-
-    setOpenVehicleNumbers(mockVehicleNumbers);
-    setOpenDrivers(mockDrivers);
+    const index = e.target.selectedIndex;
+    const el = e.target.childNodes[index];
+    const option = el.getAttribute('id');
+    setVehicleId(option);
+    // setOpenVehicleNumbers([]);
+    // setOpenDrivers([]);
   };
+
+  const handleOpenVehicleChange = (e: any) => {
+    setOpenVehicle(e.target.value);
+    const index = e.target.selectedIndex;
+    const el = e.target.childNodes[index];
+    const option = el.getAttribute('id');
+    setOpenVehicleId(option);
+  };
+
+  const handleOpenDriverChange = (e: any) => {
+    setOpenDriver(e.target.value);
+    const index = e.target.selectedIndex;
+    const el = e.target.childNodes[index];
+    const option = el.getAttribute('id');
+    setOpenDriverId(option);
+  };
+
+  // Filtering the Vehicle Number and Driver Name when saving the information
+  const filterVehicleNumber = vehicleNumbers?.filter(
+    (item) => item?.id === vehicle
+  );
+  const filterVehicleDriver = drivers?.filter((item) => item?.id === driver);
+
+  const filterOpenVehicleNumber = openvehicleNumbers?.filter(
+    (item) => item?.id === openvehicle
+  );
+  const filterOpenVehicleDriver = opendrivers?.filter(
+    (item) => item?.id === opendriver
+  );
 
   return (
     <Spinner show={loading}>
@@ -476,7 +473,7 @@ const page = (props: any) => {
                 <div>
                   <h5>Seller Details</h5>
                   <p className="mb-1">
-                    Seller Name: {apiData?.seller?.registeredBusinessName}
+                    Seller Name: {apiData?.seller?.businessName}
                   </p>
                   <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
                   <p>Phone Number: {apiData?.seller?.phone}</p>
@@ -541,7 +538,7 @@ const page = (props: any) => {
                   Seller Purchase Order:{' '}
                   <span>
                     <Link
-                      href="/app/rfq-details/applied"
+                      href="/app/rfq-details/applied-0"
                       className="fs-6 order-history-link"
                     >
                       Click here to view
@@ -686,7 +683,7 @@ const page = (props: any) => {
               <div className="col-md-4 col-xs-12">
                 <h5>Seller Details</h5>
                 <p className="mb-1">
-                  Seller Name: {apiData?.seller?.registeredBusinessName}
+                  Seller Name: {apiData?.seller?.businessName}
                 </p>
                 <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
                 <p>Phone Number: {apiData?.seller?.phone}</p>
@@ -746,7 +743,7 @@ const page = (props: any) => {
                   Seller Purchase Order:{' '}
                   <span>
                     <Link
-                      href="/app/rfq-details/applied"
+                      href="/app/rfq-details/applied-0"
                       className="fs-6 order-history-link"
                     >
                       Click here to view
@@ -916,7 +913,7 @@ const page = (props: any) => {
               <div className="col-md-4 col-xs-12">
                 <h5>Seller Details</h5>
                 <p className="mb-1">
-                  Seller Name: {apiData?.seller?.registeredBusinessName}
+                  Seller Name: {apiData?.seller?.businessName}
                 </p>
                 <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
                 <p>Phone Number: {apiData?.seller?.phone}</p>
@@ -976,7 +973,7 @@ const page = (props: any) => {
                   Seller Purchase Order:{' '}
                   <span>
                     <Link
-                      href="/app/rfq-details/applied"
+                      href="/app/rfq-details/applied-0"
                       className="fs-6 order-history-link"
                     >
                       Click here to view
@@ -1223,7 +1220,7 @@ const page = (props: any) => {
                     Seller Purchase Order:{' '}
                     <span>
                       <Link
-                        href="/app/rfq-details/applied"
+                        href="/app/rfq-details/applied-0"
                         className="fs-6 order-history-link"
                       >
                         Click here to view
@@ -1254,7 +1251,7 @@ const page = (props: any) => {
                     Logistics Purchase Order:{' '}
                     <span>
                       <Link
-                        href="/app/rfq-details/applied"
+                        href="/app/rfq-details/applied-0"
                         className="fs-6 order-history-link"
                       >
                         Click here to view
@@ -1359,7 +1356,7 @@ const page = (props: any) => {
                     Seller Purchase Order:{' '}
                     <span>
                       <Link
-                        href="/app/rfq-details/applied"
+                        href="/app/rfq-details/applied-0"
                         className="fs-6 order-history-link"
                       >
                         Click here to view
@@ -1390,7 +1387,7 @@ const page = (props: any) => {
                     Logistics Purchase Order:{' '}
                     <span>
                       <Link
-                        href="/app/rfq-details/applied"
+                        href="/app/rfq-details/applied-0"
                         className="fs-6 order-history-link"
                       >
                         Click here to view
@@ -1476,7 +1473,7 @@ const page = (props: any) => {
                 <div className="col-md-4 col-xs-12">
                   <h5>Seller Details</h5>
                   <p className="mb-1">
-                    Seller Name: {apiData?.seller?.registeredBusinessName}
+                    Seller Name: {apiData?.seller?.businessName}
                   </p>
                   <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
                   <p>Phone Number: {apiData?.seller?.phone}</p>
@@ -1537,7 +1534,7 @@ const page = (props: any) => {
                     Seller Purchase Order:{' '}
                     <span>
                       <Link
-                        href="/app/rfq-details/applied"
+                        href="/app/rfq-details/applied-0"
                         className="fs-6 order-history-link"
                       >
                         Click here to view
@@ -1555,7 +1552,7 @@ const page = (props: any) => {
                     Logistics Purchase Order:{' '}
                     <span>
                       <Link
-                        href="/app/rfq-details/applied"
+                        href="/app/rfq-details/applied-0"
                         className="fs-6 order-history-link"
                       >
                         Click here to view
@@ -1619,7 +1616,8 @@ const page = (props: any) => {
                     aria-label="Disabled select example"
                     required
                     disabled={
-                      vehicleType2 !== '' || apiAssignedVehicleNumber !== ''
+                      vehicleType2 !== '' ||
+                      apiAssignedVehicleNumber !== undefined
                         ? false
                         : true
                     }
@@ -1631,11 +1629,9 @@ const page = (props: any) => {
                     {vehicleNumbers?.map((number: any, index: number) => (
                       <option
                         key={index}
-                        value={number.vehicleNumber}
+                        value={number.id}
                         id={number.id}
-                        selected={
-                          number.vehicleNumber === apiAssignedVehicleNumber
-                        }
+                        selected={number.id === apiAssignedVehicleNumber}
                       >
                         {number.vehicleNumber}
                       </option>
@@ -1648,7 +1644,7 @@ const page = (props: any) => {
                     aria-label="Disabled select example"
                     required
                     disabled={
-                      vehicleType2 !== '' || apiAssignedDriver !== ''
+                      vehicleType2 !== '' || apiAssignedDriver !== undefined
                         ? false
                         : true
                     }
@@ -1670,19 +1666,21 @@ const page = (props: any) => {
                   </select>
                 </div>
 
-                {vehicleType2 !== '' &&
-                driver !== '' &&
-                vehicle !== '' &&
-                vehicle !== null &&
-                vehicle !== 'null' &&
-                driver !== null &&
-                driver !== 'null' ? (
+                {(vehicleType2 !== '' &&
+                  driver !== '' &&
+                  vehicle !== '' &&
+                  vehicle !== null &&
+                  // vehicle !== 'null' &&
+                  driver !== null) ||
+                // driver !== 'null'
+                (apiAssignedVehicleNumber !== undefined &&
+                  apiAssignedDriver !== undefined) ? (
                   <>
                     {isDataShow ? (
                       <div className="col-md-3 col-xs-12 mt-3">
                         <button
                           className="status-box ps-3 pe-3 "
-                          onClick={() => setIsDataShow(false)}
+                          onClick={handleUpdate}
                         >
                           Update
                         </button>
@@ -1732,20 +1730,28 @@ const page = (props: any) => {
                   </div>
                 )}
 
-                {isDataShow &&
+                {isDataShow1 &&
                 vehicleType2 !== '' &&
                 vehicle !== '' &&
                 vehicle !== null &&
                 vehicle !== 'null' &&
                 driver !== '' &&
                 driver !== 'null' &&
-                drivers.length !== 0 &&
-                vehicleNumbers.length !== 0 &&
+                drivers?.length !== 0 &&
+                vehicleNumbers?.length !== 0 &&
                 driver !== null ? (
                   <div className="mt-4">
-                    {} <p className="mb-2">Vehicle Type: {vehicleType2}</p>
-                    <p className="mb-2">Vehicle Number: {vehicle}</p>
-                    <p className="mb-2">Driver: {driver}</p>
+                    <p className="mb-2">Vehicle Type: {vehicleType2}</p>
+                    {filterVehicleNumber?.map((item: any) => (
+                      <p className="mb-2">
+                        Vehicle Number: {item?.vehicleNumber}
+                      </p>
+                    ))}
+                    {filterVehicleDriver?.map((item: any) => (
+                      <p className="mb-2">
+                        Driver: {item?.firstName + ' ' + item?.lastName}
+                      </p>
+                    ))}
                   </div>
                 ) : (
                   ''
@@ -1779,8 +1785,8 @@ const page = (props: any) => {
             <div className="row">
               <div className="col d-flex align-items-center justify-content-between">
                 <div className="d-flex align-items-center">
-                  <h2 className="mb-0">PO ID: #12323</h2>
-                  <p className="mb-0 status-box">OPEN</p>
+                  <h2 className="mb-0">PO ID: {apiData?.id}</h2>
+                  <p className="mb-0 status-box">{apiData?.orderStatus}</p>
                 </div>
                 <button className="status-box ps-3 pe-3">Cancel Order</button>
               </div>
@@ -1791,15 +1797,20 @@ const page = (props: any) => {
             <div className="row">
               <div className="col-md-4 col-xs-12">
                 <h5>Seller Details</h5>
-                <p className="mb-1">Seller Name: Rush Farms</p>
-                <p className="mb-1">Email ID: rushfarms@hotmail.com</p>
-                <p>Phone Number: +01XXXXXXXXXX</p>
+                <p className="mb-1">
+                  Seller Name: {apiData?.seller?.businessName}
+                </p>
+                <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
+                <p>Phone Number: {apiData?.seller?.phone}</p>
               </div>
               <div className="col-md-4 col-xs-12">
                 <h5>Order Details</h5>
-                <p className="mb-1">PO ID: #12323</p>
-                <p className="mb-1">Order Date: 04-11-2024 14:00</p>
-                <p>Total Amount: $1000</p>
+                <p className="mb-1">PO ID: {apiData?.id}</p>
+                <p className="mb-1">
+                  Order Date:{' '}
+                  {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
+                </p>
+                <p>Total Amount: ${apiData?.total}</p>
               </div>
 
               <div className="col-md-4 col-xs-12">
@@ -1830,10 +1841,12 @@ const page = (props: any) => {
               </thead>
               <tbody>
                 <tr>
-                  <td>#XXXXXX</td>
-                  <td>Fresh Onions</td>
-                  <td>$10</td>
-                  <td>50 Tons</td>
+                  <td>{apiData?.item?.id}</td>
+                  <td>{apiData?.item?.name}</td>
+                  <td>${apiData?.item?.price}</td>
+                  <td>
+                    {apiData?.item?.price} {apiData?.item?.unit}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -1846,7 +1859,7 @@ const page = (props: any) => {
                   Seller Purchase Order:{' '}
                   <span>
                     <Link
-                      href="/app/rfq-details/applied"
+                      href="/app/rfq-details/applied-0"
                       className="fs-6 order-history-link"
                     >
                       Click here to view
@@ -1864,7 +1877,7 @@ const page = (props: any) => {
                   Logistics Purchase Order:{' '}
                   <span>
                     <Link
-                      href="/app/rfq-details/applied"
+                      href="/app/rfq-details/applied-0"
                       className="fs-6 order-history-link"
                     >
                       Click here to view
@@ -1888,33 +1901,16 @@ const page = (props: any) => {
                   className="form-select form-select-sm cm-custom-select"
                   aria-label="Disabled select example"
                   value={openvehicleType}
-                  onChange={handleOpenVehicleTypeChange}
+                  onChange={(e: any) => handleOpenVehicleTypeChange(e)}
                   required
                 >
                   <option value="">Select Vehicle Type</option>
-                  <option value="53' Dry Van">53' Dry Van </option>
-                  <option value="48' Flatbed">48' Flatbed </option>
-                  <option value="48' Conestoga">48' Conestoga </option>
-                  <option value="48' Step Deck">48' Step Deck </option>
-                  <option value="53' Reefer">53' Reefer </option>
-                  <option value="53' Flatbed">53' Flatbed </option>
-                  <option value="53' Conestoga">53' Conestoga </option>
-                  <option value="53' Step Deck">53' Step Deck </option>
-                </select>
-              </div>
-              <div className="col-md-3 col-xs-12 mt-3">
-                <select
-                  className="form-select form-select-sm cm-custom-select"
-                  aria-label="Disabled select example"
-                  required
-                  disabled={openvehicleType !== '' ? false : true}
-                  onChange={(e: any) => setOpenVehicle(e.target.value)}
-                >
-                  <option value="">Select Vehicle</option>
-
-                  {openvehicleNumbers?.map((number: any, index: number) => (
-                    <option key={index} value={`Vehicle Number: ${number}`}>
-                      Vehicle Number: {number}
+                  {uniqueOpenData?.map((vehicleTypes: any) => (
+                    <option
+                      value={vehicleTypes?.vehicleType}
+                      id={vehicleTypes?.id}
+                    >
+                      {vehicleTypes?.vehicleType}
                     </option>
                   ))}
                 </select>
@@ -1925,13 +1921,29 @@ const page = (props: any) => {
                   aria-label="Disabled select example"
                   required
                   disabled={openvehicleType !== '' ? false : true}
-                  onChange={(e: any) => setOpenDriver(e.target.value)}
+                  onChange={handleOpenVehicleChange}
+                >
+                  <option value="">Select Vehicle</option>
+
+                  {openVehicleAPIData?.map((number: any, index: number) => (
+                    <option key={index} value={number.id} id={number.id}>
+                      {number.vehicleNumber}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-md-3 col-xs-12 mt-3">
+                <select
+                  className="form-select form-select-sm cm-custom-select"
+                  aria-label="Disabled select example"
+                  required
+                  disabled={openvehicleType !== '' ? false : true}
+                  onChange={handleOpenDriverChange}
                 >
                   <option value="">Select Driver</option>
-
-                  {opendrivers?.map((driver: any, index: number) => (
-                    <option key={index} value={driver}>
-                      {driver}
+                  {openDriverAPIData?.map((driver: any, index: number) => (
+                    <option key={index} value={driver.id} id={driver.id}>
+                      {driver.firstName} {driver.lastName}
                     </option>
                   ))}
                 </select>
@@ -1942,7 +1954,7 @@ const page = (props: any) => {
               openvehicle !== '' ? (
                 <>
                   {openisDataShow ? (
-                    <div className="col-md-3 col-xs-12 mt-4">
+                    <div className="col-md-3 col-xs-12 mt-3">
                       <button
                         className="status-box ps-3 pe-3"
                         onClick={() => setOpenIsDataShow(false)}
@@ -1951,7 +1963,7 @@ const page = (props: any) => {
                       </button>
                     </div>
                   ) : (
-                    <div className="col-md-3 col-xs-12">
+                    <div className="col-md-3 col-xs-12 mt-3">
                       <button
                         className="status-box ps-3 pe-3"
                         onClick={() => setOpenIsDataShow(true)}
@@ -1970,9 +1982,20 @@ const page = (props: any) => {
               openvehicle !== '' &&
               opendriver !== '' ? (
                 <div className="mt-4">
-                  {} <p className="mb-2">Vehicle Type: {openvehicleType}</p>
-                  <p className="mb-2">{openvehicle}</p>
-                  <p className="mb-2">Driver: {opendriver}</p>
+                  <p className="mb-2">Vehicle Type: {openvehicleType}</p>
+                  {filterOpenVehicleNumber?.map((item: any) => (
+                    <p className="mb-2">
+                      Vehicle Number: {item?.vehicleNumber}
+                    </p>
+                  ))}
+                  {filterOpenVehicleDriver?.map((item: any) => (
+                    <p className="mb-2">
+                      Driver: {item?.firstName + ' ' + item?.lastName}
+                    </p>
+                  ))}
+
+                  {/* <p className="mb-2">Vehicle Number: {openvehicle}</p> */}
+                  {/* <p className="mb-2">Driver: {opendriver}</p> */}
                 </div>
               ) : (
                 ''

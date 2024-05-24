@@ -15,7 +15,6 @@ const OpenRFQ = ({ formData }: any) => {
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
 
-  console.log(formData, "form data open")
   let filter: object = {};
   if (formData.sortBy !== '') {
     filter = {
