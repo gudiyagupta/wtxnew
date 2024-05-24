@@ -12,18 +12,24 @@ import moment from 'moment';
 import CloseIcon from '../../assets/Close.png';
 import 'react-datepicker/dist/react-datepicker.css';
 
-const Filters = ({formData, setFormData, onClose} : any) => {
+const Filters = ({ formData, setFormData, onClose }: any) => {
+  const [formOpenRfqData, setFormOpenRfqData] = useState({
+    sortBy: '',
+    rfqPostedDate: '',
+    startDate: '',
+    endDate: '',
+  });
 
   const handleReset = () => {
-    setFormData({
-      ...formData,
-      sortBy:"",
+    setFormOpenRfqData({
+      ...formOpenRfqData,
+      sortBy: '',
       rfqPostedDate: '',
       startDate: '',
       endDate: '',
-    })
-  }
-  
+    });
+  };
+
   return (
     <div>
       <div
@@ -62,9 +68,12 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                 onSubmit={(values) => {
                   setFormData({
                     ...formData,
-                    sortBy: values.sortBy
-                  })
-                  onClose()
+                    sortBy: formOpenRfqData.sortBy,
+                    rfqPostedDate: formOpenRfqData.rfqPostedDate,
+                    startDate: formOpenRfqData.startDate,
+                    endDate: formOpenRfqData.endDate,
+                  });
+                  onClose();
                 }}
               >
                 {({
@@ -92,12 +101,14 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                                     type="radio"
                                     name="sortBy"
                                     value="OLDEST_TO_LATEST"
-                                    checked={formData.sortBy === 'OLDEST_TO_LATEST'}
+                                    checked={
+                                      formOpenRfqData.sortBy === 'OLDEST_TO_LATEST'
+                                    }
                                     onChange={() => {
-                                      setFormData({
-                                        ...formData,
-                                        sortBy:"OLDEST_TO_LATEST"
-                                      })
+                                      setFormOpenRfqData({
+                                        ...formOpenRfqData,
+                                        sortBy: 'OLDEST_TO_LATEST',
+                                      });
                                     }}
                                   />
                                   <label
@@ -113,12 +124,14 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                                     type="radio"
                                     name="sortBy"
                                     value="LATEST_TO_OLDEST"
-                                    checked={formData.sortBy === 'LATEST_TO_OLDEST'}
+                                    checked={
+                                      formOpenRfqData.sortBy === 'LATEST_TO_OLDEST'
+                                    }
                                     onChange={() => {
-                                      setFormData({
-                                        ...formData,
-                                        sortBy:"LATEST_TO_OLDEST"
-                                      })
+                                      setFormOpenRfqData({
+                                        ...formOpenRfqData,
+                                        sortBy: 'LATEST_TO_OLDEST',
+                                      });
                                     }}
                                   />
                                   <label
@@ -143,12 +156,12 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                                     type="radio"
                                     name="rfqPostedDate"
                                     value="TODAY"
-                                    checked={formData.rfqPostedDate === 'TODAY'}
+                                    checked={formOpenRfqData.rfqPostedDate === 'TODAY'}
                                     onChange={() => {
-                                      setFormData({
-                                        ...formData,
-                                        rfqPostedDate:"TODAY"
-                                      })
+                                      setFormOpenRfqData({
+                                        ...formOpenRfqData,
+                                        rfqPostedDate: 'TODAY',
+                                      });
                                     }}
                                   />
                                   <label
@@ -164,12 +177,14 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                                     type="radio"
                                     name="rfqPostedDate"
                                     value="IN_THIS_WEEK"
-                                    checked={formData.rfqPostedDate === 'IN_THIS_WEEK'}
+                                    checked={
+                                      formOpenRfqData.rfqPostedDate === 'IN_THIS_WEEK'
+                                    }
                                     onChange={() => {
-                                      setFormData({
-                                        ...formData,
-                                        rfqPostedDate:"IN_THIS_WEEK"
-                                      })
+                                      setFormOpenRfqData({
+                                        ...formOpenRfqData,
+                                        rfqPostedDate: 'IN_THIS_WEEK',
+                                      });
                                     }}
                                   />
                                   <label
@@ -185,12 +200,14 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                                     type="radio"
                                     name="rfqPostedDate"
                                     value="IN_THIS_MONTH"
-                                    checked={formData.rfqPostedDate === 'IN_THIS_MONTH'}
+                                    checked={
+                                      formOpenRfqData.rfqPostedDate === 'IN_THIS_MONTH'
+                                    }
                                     onChange={() => {
-                                      setFormData({
-                                        ...formData,
-                                        rfqPostedDate:"IN_THIS_MONTH"
-                                      })
+                                      setFormOpenRfqData({
+                                        ...formOpenRfqData,
+                                        rfqPostedDate: 'IN_THIS_MONTH',
+                                      });
                                     }}
                                   />
                                   <label
@@ -206,12 +223,14 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                                     type="radio"
                                     name="rfqPostedDate"
                                     value="custom"
-                                    checked={formData.rfqPostedDate === 'custom'}
+                                    checked={
+                                      formOpenRfqData.rfqPostedDate === 'custom'
+                                    }
                                     onChange={() => {
-                                      setFormData({
-                                        ...formData,
-                                        rfqPostedDate:"custom"
-                                      })
+                                      setFormOpenRfqData({
+                                        ...formOpenRfqData,
+                                        rfqPostedDate: 'custom',
+                                      });
                                     }}
                                   />
                                   <label
@@ -220,64 +239,81 @@ const Filters = ({formData, setFormData, onClose} : any) => {
                                   >
                                     Custom
                                   </label>
-                                  {formData.rfqPostedDate === "custom" ? 
-                                  <div className="container">
-                                    <div
-                                      className="row"
-                                      style={{ padding: '0 !important' }}
-                                    >
-                                      <div className="col-md-6 col-lg-6 p-0 date-picker">
-                                        <label className="w-100">
-                                          <DatePicker
-                                            showIcon
-                                            placeholderText="From"
-                                            maxDate={moment().toDate()}
-                                            name="startDate"
-                                            icon={
-                                              <img
-                                                src={datePickerImage.src}
-                                                alt="datePciker"
-                                                className="cursor-pointer"
-                                              />
-                                            }
-                                            selected={formData.startDate ? new Date(formData.startDate) : null}
-                                            onChange={(date) => {
-                                              setFormData({
-                                                ...formData,
-                                                startDate: date ? date.toISOString().split('T')[0] : "" // date to string in 'YYYY-MM-DD' format
-                                              });
-                                            }}
-                                          />
-                                        </label>
-                                      </div>
-                                      <div className="col-md-6 col-lg-6 p-0 p-md-1 date-picker pt-1 pt-lg-0 pt-md-0">
-                                        <label className="w-100">
-                                          <DatePicker
-                                            showIcon
-                                            placeholderText="To"
-                                            maxDate={moment().toDate()}
-                                            name="endDate"
-                                            icon={
-                                              <img
-                                                src={datePickerImage.src}
-                                                alt="datePciker"
-                                                className="cursor-pointer"
-                                              />
-                                            }
-                                            selected={formData.endDate ? new Date(formData.endDate) : null}
-                                            onChange={(date) => {
-                                              setFormData({
-                                                ...formData,
-                                                endDate: date ? date.toISOString().split('T')[0] : "" // date to string in 'YYYY-MM-DD' format
-                                              });
-                                            }}
-
-                                          />
-                                        </label>
+                                  {formOpenRfqData.rfqPostedDate === 'custom' ? (
+                                    <div className="container">
+                                      <div
+                                        className="row"
+                                        style={{ padding: '0 !important' }}
+                                      >
+                                        <div className="col-md-6 col-lg-6 p-0 date-picker">
+                                          <label className="w-100">
+                                            <DatePicker
+                                              showIcon
+                                              placeholderText="From"
+                                              maxDate={moment().toDate()}
+                                              name="startDate"
+                                              icon={
+                                                <img
+                                                  src={datePickerImage.src}
+                                                  alt="datePciker"
+                                                  className="cursor-pointer"
+                                                />
+                                              }
+                                              selected={
+                                                formOpenRfqData.startDate
+                                                  ? new Date(formOpenRfqData.startDate)
+                                                  : null
+                                              }
+                                              onChange={(date) => {
+                                                setFormOpenRfqData({
+                                                  ...formOpenRfqData,
+                                                  startDate: date
+                                                    ? date
+                                                        .toISOString()
+                                                        .split('T')[0]
+                                                    : '', // date to string in 'YYYY-MM-DD' format
+                                                });
+                                              }}
+                                            />
+                                          </label>
+                                        </div>
+                                        <div className="col-md-6 col-lg-6 p-0 p-md-1 date-picker pt-1 pt-lg-0 pt-md-0">
+                                          <label className="w-100">
+                                            <DatePicker
+                                              showIcon
+                                              placeholderText="To"
+                                              maxDate={moment().toDate()}
+                                              name="endDate"
+                                              icon={
+                                                <img
+                                                  src={datePickerImage.src}
+                                                  alt="datePciker"
+                                                  className="cursor-pointer"
+                                                />
+                                              }
+                                              selected={
+                                                formOpenRfqData.endDate
+                                                  ? new Date(formOpenRfqData.endDate)
+                                                  : null
+                                              }
+                                              onChange={(date) => {
+                                                setFormOpenRfqData({
+                                                  ...formOpenRfqData,
+                                                  endDate: date
+                                                    ? date
+                                                        .toISOString()
+                                                        .split('T')[0]
+                                                    : '', // date to string in 'YYYY-MM-DD' format
+                                                });
+                                              }}
+                                            />
+                                          </label>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                  : "" }
+                                  ) : (
+                                    ''
+                                  )}
                                 </div>
                               </div>
                             </div>
