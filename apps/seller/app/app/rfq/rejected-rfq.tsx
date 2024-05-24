@@ -35,8 +35,8 @@ const RejectedRfq = ({ formData, currentSeller }: any) => {
     variables: {
       filter: filter,
        // for displaying hte data use static id
-      sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
-      // sellerId: currentSeller
+      // sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
+      sellerId: currentSeller
     },
   });
 

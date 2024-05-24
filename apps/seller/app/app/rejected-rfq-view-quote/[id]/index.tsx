@@ -107,9 +107,9 @@ const RejectedRfqViewQuote = (props: any) => {
 
   const { data: rejecedRfqList } = useQuery(GET_REJECTED_RFQ_LIST, {
     variables: {
-      // sellerId: currentSeller?.userId,
+      sellerId: currentSeller?.userId,
       // for displaying hte data use static id
-      sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
+      // sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
     },
   });
 
