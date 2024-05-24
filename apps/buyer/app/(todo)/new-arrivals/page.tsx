@@ -28,7 +28,7 @@ export default function TopRanking(props: any) {
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
     variables: {
       input: {
-        limit: 100,
+        // limit: 100,
       },
     },
   });

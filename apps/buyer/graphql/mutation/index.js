@@ -210,3 +210,11 @@ export const REJECT_QUOTE = gql`
     }
   }
 `
+export const ACCEPT_RFQ = gql`
+  mutation AcceptRFQ($input: AcceptRFQInput!) {
+    acceptRFQ(input: $input) {
+      message
+      success
+    }
+  }
+`
