@@ -4,7 +4,6 @@ import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
-import { jwtDecode } from 'jwt-decode';
 import { Spinner } from '@wtx/shared/ui';
 
 // static imports
@@ -106,7 +105,7 @@ const AcceptedRfqViewQuote = (props: any) => {
 
   const { data: acceptedRFqList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
     },
   });
 
@@ -199,10 +198,9 @@ const AcceptedRfqViewQuote = (props: any) => {
 
   
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 

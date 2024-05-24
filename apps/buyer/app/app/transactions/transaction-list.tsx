@@ -4,7 +4,6 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import { useState, useEffect } from 'react';
 import { paymentsByBuyerId } from 'src/graphql/queries';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 import { GET_TRANSACTION } from '../../../graphql/queries';
 
@@ -60,11 +59,9 @@ const TransactionList = () => {
   // };
 
   useEffect(() => {
-    // Decode the JWT token when the component mounts
-    var getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setUserDetails(decoded);
+      setUserDetails(getToken);
     }
   }, []);
 
@@ -72,7 +69,7 @@ const TransactionList = () => {
 
   const variables: { input: TransactionInput } = {
     input: {
-      buyerId: userDetails?.userId ? userDetails.userId : userDetails?.user_id,
+      buyerId: userDetails ? userDetails : userDetails?.user_id,
       limit: 50,
     },
   };

@@ -1,13 +1,9 @@
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
 import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
 import Star from '../../../../components/star/star';
-import { API } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
-import { constants } from 'os';
 import {
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_REVIEWS,
@@ -79,27 +75,23 @@ const ProductDetailLayout = () => {
   const [product, setProduct] = useState<Product>();
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
-  // const [attributes, setAttributes] = useState<any>();
   const [seller, setSeller] = useState<Seller>();
   const [sellerAddress, setSellerAddress] = useState<Seller>();
   const [sellerRating, setSellerRating] = useState<Rating[]>();
-  // const [sellerAddress, setSellerAddress] = useState<any>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
 
   useEffect(() => {
-    // Decode the JWT token when the component mounts
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setCurrentSellerId(decoded);
+      setCurrentSellerId(getToken);
     }
   }, []);
 
   const { data: productDetailData, loading } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
-      sellerId: currentSellerId?.userId,
+      sellerId: currentSellerId,
       productId: Id,
     },
   });

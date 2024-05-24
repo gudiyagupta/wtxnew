@@ -7,7 +7,6 @@ import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { Formik } from 'formik';
-import { jwtDecode } from 'jwt-decode';
 
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
@@ -167,15 +166,14 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const { data: OnGoingRfqList } = useQuery(GET_ONGOING_RFQ_LIST, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
     },
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 

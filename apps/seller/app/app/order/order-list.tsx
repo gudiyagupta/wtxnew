@@ -5,7 +5,6 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
@@ -53,10 +52,9 @@ function OrderList() {
   const [keyName, setKeyName] = useState('');
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 
@@ -74,7 +72,7 @@ function OrderList() {
   });
 
   let productInput: any = {
-    // sellerId: currentSeller?.userId,
+    // sellerId: currentSeller,
     sellerId: '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
     limit: limit,
     page: page,

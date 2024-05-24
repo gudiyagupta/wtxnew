@@ -2,7 +2,6 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
-import { jwtDecode } from 'jwt-decode';
 import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
@@ -213,16 +212,15 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 
   const { data } = useQuery(GET_PRODUCTS, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
     },
   });
 
@@ -311,7 +309,7 @@ const RfqOpenSendQuote = (props: any) => {
     GET_PRODUCT_DETAILS,
     {
       variables: {
-        sellerId: currentSeller?.userId,
+        sellerId: currentSeller,
         productId: productId,
       },
     }
@@ -319,21 +317,21 @@ const RfqOpenSendQuote = (props: any) => {
 
   const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
       productId: productId,
     },
   });
 
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
       productId: productId,
     },
   });
 
   const { data: farmData } = useQuery(GET_FARM_DETAILS, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
       productId: productId,
     },
   });

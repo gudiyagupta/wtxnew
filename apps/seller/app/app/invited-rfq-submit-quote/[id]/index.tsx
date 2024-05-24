@@ -7,7 +7,6 @@ import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-import { jwtDecode } from 'jwt-decode';
 
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
@@ -234,7 +233,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const { data: invitedRfqList } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
-      sellerId:currentSeller?.userId
+      sellerId:currentSeller
     },
   });
 
@@ -273,10 +272,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 

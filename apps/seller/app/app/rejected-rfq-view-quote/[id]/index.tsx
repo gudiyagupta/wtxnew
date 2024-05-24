@@ -5,7 +5,6 @@ import React, { useState, useEffect } from 'react';
 import backButton from '../../../../assets/Chevron-left.png';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
-import { jwtDecode } from 'jwt-decode';
 import { Spinner } from '@wtx/shared/ui';
 
 // static data
@@ -107,7 +106,7 @@ const RejectedRfqViewQuote = (props: any) => {
 
   const { data: rejecedRfqList } = useQuery(GET_REJECTED_RFQ_LIST, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
       // for displaying hte data use static id
       // sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
     },
@@ -140,10 +139,9 @@ const RejectedRfqViewQuote = (props: any) => {
   };
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 

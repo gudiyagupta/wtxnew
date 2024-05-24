@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { AdminPageHeader } from '@wtx/shared/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 
 // static imports
@@ -23,10 +22,9 @@ const ProductList = () => {
   const [keyName, setKeyName] = useState('');
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 
@@ -42,7 +40,7 @@ const ProductList = () => {
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
 
   let productInput: any = {
-    sellerId: currentSeller?.userId,
+    sellerId: currentSeller,
     limit: limit,
     page: page,
   };
