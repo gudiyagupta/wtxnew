@@ -68,17 +68,29 @@ const InvitedRFQ = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {newArray?.map((item: any, index: number) => (
-          <RFQCard
-            data={item}
-            key={index}
-            type="invite"
-            onView={() =>
-              router.push(`/app/rfq-details/invited-${item.title_value}`)
-            }
-            onReject={() => setRejectRfq(true)}
-          />
-        ))}
+        {newArray?.length > 0 ? (
+          <>
+            {newArray?.map((item: any, index: number) => (
+              <RFQCard
+                data={item}
+                key={index}
+                type="invite"
+                onView={() =>
+                  router.push(`/app/rfq-details/invited-${item.title_value}`)
+                }
+                onReject={() => setRejectRfq(true)}
+              />
+            ))}
+          </>
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No List Found
+            </h3>
+          </div>
+        )}
+
         {rejectRfq && <RejectInvitedRfq onClose={() => setRejectRfq(false)} />}
       </div>
     </div>

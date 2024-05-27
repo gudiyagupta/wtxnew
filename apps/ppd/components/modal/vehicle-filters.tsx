@@ -1,17 +1,41 @@
 import React from 'react';
-import datePickerImage from '../../assets/datepicker.png';
-import DatePicker from 'react-datepicker';
-
-// Static imports
+import { Formik, Field, Form, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
 import CloseIcon from '../../assets/Close.png';
-import moment from 'moment';
+
+// Define the validation schema using Yup
+const validationSchema = Yup.object().shape({
+  sortBy: Yup.string().required('Sort By is required'),
+  vehicleTypes: Yup.array()
+    .min(1, 'Select at least one vehicle type')
+    .of(Yup.string()),
+  vehicleStatus: Yup.array()
+    .min(1, 'Select at least one vehicle status')
+    .of(Yup.string()),
+});
+
+// Utility function to format text
+const formatText = (text: string) => {
+  return text
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (char: string) => char.toUpperCase());
+};
 
 const Filters = (props: any) => {
+  const handleReset = (resetForm: () => void) => {
+    resetForm(); // Reset the form using Formik's resetForm function
+    props.setVehicleData({
+      sort: null,
+      vehicleType: null,
+      vehicleStatus: null,
+    });
+  };
   return (
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080', zIndex:99999 }}
+        style={{ background: ' #00000080', zIndex: 99999 }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
@@ -40,299 +64,164 @@ const Filters = (props: any) => {
               style={{ marginTop: '-20px', padding: '0px 30px' }}
             >
               <div className="container mb-5">
-                <div
-                  className="row"
-                  style={{
-                    paddingBottom: '20px',
+                <Formik
+                  initialValues={{
+                    sortBy: null,
+                    vehicleTypes: null,
+                    vehicleStatus: null,
+                  }}
+                  validationSchema={validationSchema}
+                  onSubmit={(values, { resetForm }) => {
+                    // Handle form submission
+                    const data = {
+                      sort: values.sortBy,
+                      vehicleType: values.vehicleTypes,
+                      vehicleStatus: values.vehicleStatus,
+                    };
+                    props.setVehicleData(data);
+                    props.onClose();
                   }}
                 >
-                  <div className="col-md-12 col-lg-12 col-sm-12">
-                    <div className="mb-4">
-                      <h2 className="sort-title">Sort By</h2>
-                      <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="representative_yes"
-                            // checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Oldest To Latest
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="representative_yes"
-                            // checked
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Latest To Oldest
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-4">
-                      <h2 className="sort-title">Vehicle Type</h2>
-                      <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            53' Dry Van
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            48' Flatbed
-                          </label>
-                        </div>
-
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            48' Conestoga
-                          </label>
-                        </div>
-
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            48' Step Deck
-                          </label>
-                        </div>
-
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            53' Reefer
-                          </label>
-                        </div>
-
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            53' Flatbed
-                          </label>
-                        </div>
-
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            53' Conestoga
-                          </label>
-                        </div>
-
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="representative_yes"
-                            id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            53' Step Deck
-                          </label>
+                  {({
+                    values,
+                    handleChange,
+                    handleBlur,
+                    resetForm,
+                    errors,
+                    touched,
+                  }) => (
+                    <Form>
+                      <div className="row" style={{ paddingBottom: '20px' }}>
+                        <div className="col-md-12 col-lg-12 col-sm-12">
+                          <div className="mb-4">
+                            <h2 className="sort-title">Sort By</h2>
+                            <div className="d-flex flex-column">
+                              <div className="form-check form-check-inline mt-2">
+                                <Field
+                                  className="form-check-input"
+                                  type="radio"
+                                  name="sortBy"
+                                  id="oldToNew"
+                                  value="OLD_TO_NEW"
+                                />
+                                <label
+                                  className="form-check-label-1"
+                                  htmlFor="oldToNew"
+                                >
+                                  Oldest To Latest
+                                </label>
+                              </div>
+                              <div className="form-check form-check-inline mt-2">
+                                <Field
+                                  className="form-check-input"
+                                  type="radio"
+                                  name="sortBy"
+                                  id="newToOld"
+                                  value="NEW_TO_OLD"
+                                />
+                                <label
+                                  className="form-check-label-1"
+                                  htmlFor="newToOld"
+                                >
+                                  Latest To Oldest
+                                </label>
+                              </div>
+                              <ErrorMessage
+                                name="sortBy"
+                                component="div"
+                                className="text-danger"
+                              />
+                            </div>
+                          </div>
+                          <div className="mb-4">
+                            <h2 className="sort-title">Vehicle Type</h2>
+                            <div className="d-flex flex-column">
+                              {[
+                                'DRY_VAN',
+                                'FLATBED_48',
+                                'CONESTOGA_48',
+                                'STEP_DECK_48',
+                                'REEFER_53',
+                                'FLATBED_53',
+                                'CONESTOGA_53',
+                                'STEP_DECK_53',
+                              ].map((type, index) => (
+                                <div
+                                  className="form-check form-check-inline mt-2"
+                                  key={index}
+                                >
+                                  <Field
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    name="vehicleTypes"
+                                    id={type}
+                                    value={type}
+                                  />
+                                  <label
+                                    className="form-check-label-1"
+                                    htmlFor={type}
+                                  >
+                                    {formatText(type)}
+                                  </label>
+                                </div>
+                              ))}
+                              <ErrorMessage
+                                name="vehicleTypes"
+                                component="div"
+                                className="text-danger"
+                              />
+                            </div>
+                          </div>
+                          <div className="mb-4">
+                            <h2 className="sort-title">Vehicle Status</h2>
+                            <div className="d-flex flex-column">
+                              {['ASSIGNED', 'FREE'].map((status, index) => (
+                                <div
+                                  className="form-check form-check-inline mt-2"
+                                  key={index}
+                                >
+                                  <Field
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    name="vehicleStatus"
+                                    id={status}
+                                    value={status}
+                                  />
+                                  <label
+                                    className="form-check-label-1"
+                                    htmlFor={status}
+                                  >
+                                    {formatText(status)}
+                                  </label>
+                                </div>
+                              ))}
+                              <ErrorMessage
+                                name="vehicleStatus"
+                                component="div"
+                                className="text-danger"
+                              />
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="mb-4">
-                      <h2 className="sort-title">Vehicle Status</h2>
-                      <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="self"
-                            id="inlineRadio1"
-
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Assigned
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            name="logistics"
-                            id="inlineRadio2"
-
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Free
-                          </label>
-                        </div>
+                      <div
+                        className="w-100 d-flex"
+                        style={{ justifyContent: 'space-between' }}
+                      >
+                        <button
+                          type="button"
+                          className="btn-internal-4 mb-8"
+                          onClick={() => handleReset(resetForm)}
+                        >
+                          Reset
+                        </button>
+                        <button type="submit" className="btn-internal-5 mb-8">
+                          Apply
+                        </button>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="w-100 d-flex"
-                style={{ justifyContent: 'space-between' }}
-              >
-                <button
-                  type="submit"
-                  className="btn-internal-4 mb-8"
-                  data-dismiss="modal"
-                >
-                  Reset
-                </button>
-                <button
-                  type="submit"
-                  className="btn-internal-5 mb-8"
-                  data-dismiss="modal"
-                >
-                  Apply
-                </button>
+                    </Form>
+                  )}
+                </Formik>
               </div>
             </div>
           </div>

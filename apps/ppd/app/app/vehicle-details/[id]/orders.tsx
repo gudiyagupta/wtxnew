@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import RFQCard from '../../../components/cards/rfq-card';
+import RFQCard from '../../../../components/cards/rfq-card';
 
 const Orders = () => {
   const router = useRouter();

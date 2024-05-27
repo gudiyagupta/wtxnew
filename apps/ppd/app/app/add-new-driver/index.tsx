@@ -103,7 +103,6 @@ const AddNewDriverControl = (props: any) => {
         enableReinitialize
         validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           toast.success('Driver Added successfully!');
           router.push('/app/drivers');
         }}

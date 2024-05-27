@@ -419,7 +419,7 @@ const CreateProductLayout = () => {
           documents: formData?.certificates ? formData?.certificates : '',
           unitPrice: parseInt(formData?.actualPrice),
           discountedPrice: parseInt(formData?.discountedPrice),
-          minimumQuantity: parseInt(formData?.minimumQuantity),
+          minQuantity: parseInt(formData?.minimumQuantity),
           stock: parseInt(formData?.availableQuantity),
           unitType: formData?.unitType.toLowerCase(),
           pickupTime: {

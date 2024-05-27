@@ -1,18 +1,21 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import React, { useState } from 'react';
 
 //Static imports
-import Tabs from '../../../components/tabs';
-import RFQCard from '../../../components/cards/rfq-card';
-import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
-import AssignDriver from '../../../components/modal/assign-driver';
+import Tabs from '../../../../components/tabs';
+import RFQCard from '../../../../components/cards/rfq-card';
+import DiscontinueVehicle from '../../../../components/modal/discontinue-vehicle';
+import AssignDriver from '../../../../components/modal/assign-driver';
 import Orders from './orders';
+import { useQuery } from '@apollo/client';
+import { GET_VEHICLE_DETAILS_BY_ID } from '../../../../graphql/queries/index';
 
 const VehicleDetails = (props: any) => {
   const { params } = props;
   const router = useRouter();
+  const { id } = useParams();
 
   const [open, setOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
@@ -30,6 +33,14 @@ const VehicleDetails = (props: any) => {
       status: false,
     },
   ]);
+
+  const { data: vehicleData } = useQuery(GET_VEHICLE_DETAILS_BY_ID, {
+    variables: {
+      getVehicleDetailById: id,
+    },
+  });
+
+  const apiData = vehicleData?.getVehicleDetailById?.data;
 
   const data = {
     // title: "RFQ ID:",
@@ -69,18 +80,9 @@ const VehicleDetails = (props: any) => {
             aria-hidden="true"
           ></i>
           <h5 className="back-button m-0">Vehicle Details</h5>
-          <button className='vehicle_status_button ms-3'>Active</button>
+          <button className="vehicle_status_button ms-3">Active</button>
         </div>
         <div className="d-flex mt-5 mt-sm-0 detail-top-box1">
-          {/* <div>
-            <button
-              onClick={() => setAssignOpen(true)}
-              className="btn-internal-2"
-              style={{ marginRight: '10px' }}
-            >
-              Assign Driver
-            </button>
-          </div> */}
           <div>
             <button
               onClick={() => setOpen(true)}
@@ -99,28 +101,16 @@ const VehicleDetails = (props: any) => {
         <div className="">
           <div className="h-100 mb-7 image-container1 d-flex rfq-details2">
             <img
+              onError={({ currentTarget }) => {
+                currentTarget.onerror = null; // prevents looping
+                currentTarget.src =
+                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              }}
+              src={
+                apiData?.vehicleImages.map((item: any) => item?.url) ||
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+              }
               className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
-              alt="product"
-            />
-            <img
-              className="p-image1"
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-37gwsr72661.png"
               alt="product"
             />
           </div>
@@ -139,7 +129,7 @@ const VehicleDetails = (props: any) => {
                             <p className="tit-8">Vehicle Number</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7"># xxxxx</p>
+                            <p className="tit-7">{apiData?.vehicleNumber}</p>
                           </div>
                         </div>
                       </div>
@@ -149,70 +139,10 @@ const VehicleDetails = (props: any) => {
                             <p className="tit-8">Vehicle Type</p>
                           </div>
                           <div className="col-8">
-                            <p className="tit-7">Mini Truck</p>
+                            <p className="tit-7">{apiData?.vehicleType}</p>
                           </div>
                         </div>
                       </div>
-                      {/* <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Fuel Type</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">Electric</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Car Maker</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">Mercedes-Benz</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Vehicle Model Name</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">Unimog U 4000</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Load Capacity</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">0.5T</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Vehicle Year</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">2016</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Rate/KM</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">$10.57</p>
-                          </div>
-                        </div>
-                      </div> */}
                     </div>
                   </div>
                 </div>
