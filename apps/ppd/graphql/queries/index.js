@@ -233,6 +233,7 @@ export const GET_DRIVER_LIST = gql`
         licenseNumber
         vehicleType
         assignedVehicleNumber
+        profilePhoto
       }
       message
       success
