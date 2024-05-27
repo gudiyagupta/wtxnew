@@ -91,7 +91,7 @@ const RFQDetails = (props: any) => {
   });
 
   useEffect(() => {
-    if (acceptedData?.viewOrderHistory?.success) {
+    if (acceptedData?.viewOrderHistory?.success === "true") {
       toast.success(acceptedData?.viewOrderHistory?.message);
     } else {
       toast.error(acceptedData?.viewOrderHistory?.message);

@@ -19,3 +19,12 @@ export const ASSIGN_VEHICLE_FOR_ORDER = gql`
     }
   }
 `;
+
+export const ADD_NEW_DRIVER = gql`
+mutation AddNewPpdDriver($input: DriverDataInput!) {
+  addNewPpdDriver(input: $input) {
+    errors
+    message
+    success
+  }
+}`

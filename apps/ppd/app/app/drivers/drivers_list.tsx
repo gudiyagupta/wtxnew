@@ -26,17 +26,18 @@ const DriverList = (props: any) => {
     }[];
   }[] = [];
 
-  apiData?.forEach((item: any) => {
-    const newItem = 
-      {
+  apiData?.forEach((item: any, index: number) => {
+    const newItem = {
       title: 'Current Vehicle Number: ',
       title_value: `${item?.assignedVehicleNumber}`,
       subtitle1: `${item?.firstName} ${item?.lastName}`,
       subtitle2: 'Driver Phone: ',
       subtitle2_value: `${item?.mobileNumber}`,
-      type: `${item?.status ==='active' ? 'Assigned' : 'Free'}`,
+      type: `${item?.status === 'active' ? 'Assigned' : 'Free'}`,
       image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-ctmcginqc3e.png',
+        item.profilePhoto !== null
+          ? item.profilePhoto.map((item: any) => item)
+          : 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
       items: [
         {
           key: 'Email: ',
