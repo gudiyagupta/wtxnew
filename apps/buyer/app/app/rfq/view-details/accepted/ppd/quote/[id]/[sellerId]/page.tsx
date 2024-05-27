@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
@@ -9,18 +9,24 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 import { GET_RFQ_PPD_QUOTE_DETAIL } from '../../../../../../../../../graphql/queries';
 import dropdown from '../../../../../../../../../assets/dropdown.png';
+import ConfirmationModal from '../../../../../../../../../components/modal/confirmation-modal';
 import CancelOpenRfq from '../../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../../components/modal/change-request-modal';
+import { ACCEPT_PPD_RFQ } from '../../../../../../../../.././graphql/mutation';
+import toast from 'react-hot-toast';
 type Props = {
   params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
+  const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
-  const { loading, data } = useQuery(GET_RFQ_PPD_QUOTE_DETAIL, {
+  const { loading: dataLoader, data } = useQuery(GET_RFQ_PPD_QUOTE_DETAIL, {
     variables: {
       input: {
         quoteId: RfqId,
@@ -30,9 +36,30 @@ export default function Id({ params }: Props) {
   });
   const Rfq_Ppd_Quote_Detail = data?.getPPDRFQDetails?.data;
   const QuoteDetail = data?.getPPDRFQDetails?.data?.quote;
-
+  const acceptRFQHandler = async () => {
+    setLoading(true);
+    try {
+      const { data } = await acceptRFQPPD({
+        variables: {
+          quoteId: RfqId,
+        },
+      });
+      if (data?.acceptRFQ?.success) {
+        toast.success(data?.acceptRFQPPD?.success);
+        router.back();
+        setAcceptOpen(false);
+      } else {
+        toast.error(data?.acceptRFQPPD?.message);
+      }
+      setLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
   return (
-    <Spinner show={loading}>
+    <Spinner show={dataLoader}>
       <div className="table-tabs rounded rf-det-container position-relative">
         <div className="d-flex justify-content-between flex-column flex-sm-row detail-top-box2 ms-2 mt-1">
           <div
@@ -47,7 +74,14 @@ export default function Id({ params }: Props) {
             <h5 className="back-button m-0">View Details</h5>
           </div>
           <div className="d-flex mt-5 mt-sm-0">
-            <button className="btn-relative me-2 bg-accept mt-1">Accept</button>
+            <button
+              className="btn-relative me-2 bg-accept mt-1"
+              onClick={() => {
+                setAcceptOpen(true);
+              }}
+            >
+              Accept
+            </button>
             <button
               className="btn-relative me-2 bg-reject mt-1"
               onClick={() => setOpen(true)}
@@ -87,7 +121,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">RFQ ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7"># {RfqId || 'N/A'}</p>
+                        <p className="tit-7"># {QuoteId || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -97,7 +131,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Quote ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7"># {QuoteId || 'N/A'}</p>
+                        <p className="tit-7"># {RfqId || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -522,6 +556,19 @@ export default function Id({ params }: Props) {
             }}
             quoteId={QuoteId}
             onClose={() => setRequestOpen(false)}
+          />
+        )}
+        {acceptOpen && (
+          <ConfirmationModal
+            title="Accept Confirmation"
+            subtitle="Are you sure you want to accept this RFQ?"
+            btnName1="Yes"
+            btnName2="No"
+            onClose={() => setAcceptOpen(false)}
+            loading={loading}
+            successHandler={() => {
+              acceptRFQHandler();
+            }}
           />
         )}
       </div>

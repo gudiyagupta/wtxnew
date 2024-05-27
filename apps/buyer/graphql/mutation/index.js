@@ -218,3 +218,11 @@ export const ACCEPT_RFQ = gql`
     }
   }
 `
+export const ACCEPT_PPD_RFQ = gql`
+mutation AcceptRFQPPD($quoteId: String!) {
+  acceptRFQPPD(quoteId: $quoteId) {
+    message
+    success
+  }
+}
+`

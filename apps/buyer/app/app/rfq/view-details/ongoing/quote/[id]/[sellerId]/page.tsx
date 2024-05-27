@@ -52,8 +52,8 @@ export default function Id({ params }: Props) {
           variables: {
             input: {
               quoteId: QuoteDetail?.id,
-              rfqType: 'Invited',
-              rfqId: RfqId,
+              rfqType: 'Open',
+              rfqId: QuoteId,
             },
           },
         });
@@ -89,7 +89,9 @@ export default function Id({ params }: Props) {
             <h5 className="back-button m-0">View Details</h5>
           </div>
           <div className="d-flex mt-5 mt-sm-0">
-            <button className="btn-relative me-2 bg-accept mt-1">Accept</button>
+            <button className="btn-relative me-2 bg-accept mt-1"  onClick={() => {
+                setAcceptOpen(true);
+              }}>Accept</button>
             <button
               className="btn-relative me-2 bg-reject mt-1"
               onClick={() => setOpen(true)}
