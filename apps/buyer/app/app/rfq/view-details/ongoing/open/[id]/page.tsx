@@ -7,31 +7,40 @@ import { Spinner } from '@wtx/shared/ui';
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from 'apps/buyer/graphql/queries';
 import moment from 'moment';
 
+import OngoingDetailFilter from '../../../../../../../components/modal/ongoing-view-detail-filter';
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
-
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [data, setData] = useState([]);
-  const RfqId: any = params.id;
+  const [OngoingDetailsFilter, SetOngoingDetailsFilter] = useState<any>({
+    rfqType: 'Seller',
+    sort: 'NEW_TO_OLD',
+  });
+  const [SelectOngoingDetailFilter, setSelectOngoingDetailFIlter] =
+    useState<any>({
+      rfqType: 'Seller',
+      sort: 'NEW_TO_OLD',
+    });
+  const [OngoingDetailCustomSelected, setOngoingDetailCustomSelected] =
+    useState(false);
+
+  const RfqId: any = params?.id;
   const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
     variables: {
-      input: {
-        rfqId: RfqId,
-        rfqType: 'Seller',
-        sort: 'NEW_TO_OLD',
-      },
+      input: OngoingDetailsFilter,
     },
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   const getRaisedList = () => {
-    const list = OnGoing_Rfq_Detail?.map((item: any) => {
+    const list = OnGoing_Rfq_Detail?.filter((item1:any) => item1?.quoteStatus !== "Rejected")?.map((item: any) => {
       return {
         successText: item?.quoteUpdated ? 'Quote updated!' : '',
-        image:item?.productImage,
+        image: item?.productImage,
         title: 'Quote ID: ',
         title_value: `# ${item?.id}` || 'N/A',
         items: [
@@ -77,7 +86,9 @@ export default function Id({ params }: Props) {
             type: 'outlined',
             name: 'View Quote',
             handler: () => {
-              router.push(`/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`);
+              router.push(
+                `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`
+              );
             },
           },
         ],
@@ -86,8 +97,13 @@ export default function Id({ params }: Props) {
     setData(list);
   };
   useEffect(() => {
+    if (RfqId) {
+      SetOngoingDetailsFilter({ ...OngoingDetailsFilter, rfqId: RfqId });
+    }
+  }, [RfqId]);
+  useEffect(() => {
     getRaisedList();
-  }, [OnGoing_Rfq_Detail]);
+  }, [OnGoing_Rfq_Detail, OngoingDetailsFilter]);
   return (
     <>
       <Spinner show={loading}>
@@ -99,6 +115,9 @@ export default function Id({ params }: Props) {
                   isCalendar={false}
                   customFilter
                   statusOptions={['Filter 1']}
+                  onFilter={() => {
+                    setOpen(!open);
+                  }}
                   searchPlaceholder="Search"
                 />
               </div>
@@ -128,19 +147,36 @@ export default function Id({ params }: Props) {
               </div>
             </div>
 
-            {data?.map((item) => (
-              <>
-                <ViewDetailsCard
-                  data={item}
-                  type="open"
-                  key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
-                />
-              </>
-            ))}
+            {data?.length !== 0 ? (
+              data?.map((item) => (
+                <>
+                  <ViewDetailsCard
+                    data={item}
+                    type="open"
+                    key={item}
+                    onView={() => router.push('/app/rfq-details/open-rfq')}
+                  />
+                </>
+              ))
+            ) : (
+              <div className="d-flex align-items-center justify-content-center py-10">
+                <p className="f-16">No Data To Display</p>
+              </div>
+            )}
           </div>
         </div>
       </Spinner>
+      {open && (
+        <OngoingDetailFilter
+          RfqId={RfqId}
+          OngoingDetailCustomSelected={OngoingDetailCustomSelected}
+          setOngoingDetailCustomSelected={setOngoingDetailCustomSelected}
+          SetOngoingDetailsFilter={SetOngoingDetailsFilter}
+          SelectOngoingDetailFilter={SelectOngoingDetailFilter}
+          setSelectOngoingDetailFIlter={setSelectOngoingDetailFIlter}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }

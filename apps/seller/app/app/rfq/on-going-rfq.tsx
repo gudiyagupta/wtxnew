@@ -9,21 +9,32 @@ import moment from 'moment';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
 
-const OnGoingRfq = ({ formData }: any) => {
+const OnGoingRfq = ({ formData, currentSeller }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
 
   let filter: object = {};
-  if (formData.sortBy) {
+  if (formData.sortBy !== "") {
     filter = {
       sortBy: formData.sortBy,
     };
+  }
+  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
+    filter={
+      ...filter,
+      postedDate: {
+        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
+        startDate: formData.startDate ? formData.startDate :null,
+        endDate: formData.endDate ? formData.endDate : null
+      }
+    }
   }
 
   const { data, loading } = useQuery(GET_ONGOING_RFQ_LIST, {
     variables: {
       filter: filter,
+      sellerId:currentSeller
     },
   });
 
@@ -40,8 +51,7 @@ const OnGoingRfq = ({ formData }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        // static data
-        subtitle3_value: '$100.00',
+        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -50,7 +60,7 @@ const OnGoingRfq = ({ formData }: any) => {
           {
             key: 'Send Quotation by: ',
             // static data
-            value: 'dd/mm/yyyy',
+            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY') : "N/A"}`,
           },
         ],
         features: [
@@ -72,7 +82,7 @@ const OnGoingRfq = ({ formData }: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner}>
+        <Spinner show={spinner || loading}>
           {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (

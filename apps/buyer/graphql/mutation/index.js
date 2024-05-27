@@ -44,6 +44,65 @@ export const ADD_RATING = gql`
     }
   }
 `
+export const RAISE_RFQ_PPD = gql`
+  mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
+    raiseRFQPPD(input: $input) {
+      message
+      success
+    }
+  }
+`
+
+export const CANCEL_RFQ = gql`
+  mutation CancelRFQ($input: CancelRFQInput!) {
+    cancelRFQ(input: $input) {
+      message
+      success
+    }
+  }
+`
+export const RAISE_RFQ_AGAIN = gql`
+  mutation RaiseRFQAgain($input: RaiseRFQAgainInput!) {
+    raiseRFQAgain(input: $input) {
+      message
+      success
+    }
+  }
+`
+export const CHANGE_REQUEST = gql`
+  mutation RequestChange($input: ChangeRequestInput!) {
+    requestChange(input: $input) {
+      message
+      success
+    }
+  }
+`
+
+export const REJECT_QUOTE = gql`
+  mutation RejectQuote($input: RejectQuoteInput!) {
+    rejectQuote(input: $input) {
+      message
+      success
+    }
+  }
+`
+export const ACCEPT_RFQ = gql`
+  mutation AcceptRFQ($input: AcceptRFQInput!) {
+    acceptRFQ(input: $input) {
+      message
+      success
+    }
+  }
+`
+export const ACCEPT_PPD_RFQ = gql`
+mutation AcceptRFQPPD($quoteId: String!) {
+  acceptRFQPPD(quoteId: $quoteId) {
+    message
+    success
+  }
+}
+`
+
 export const CREATE_CHAT=gql`
 mutation CreateChat($input: CreateChatInput!) {
   createChat(input: $input) {

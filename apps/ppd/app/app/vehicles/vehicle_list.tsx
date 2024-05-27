@@ -2,21 +2,11 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import { useQuery } from '@apollo/client';
-import { GET_VEHICLE_LIST } from '../../../graphql/queries/index';
 import moment from 'moment';
 
 const VehiclesList = (props: any) => {
   const router = useRouter();
-  const { data, error } = useQuery(GET_VEHICLE_LIST, {
-    variables: {
-      filter: {
-        vehicleType: null,
-      },
-    },
-    errorPolicy: 'all',
-  });
-  const apiData = data?.getAllVehiclesList?.data;
+  const apiData = props?.data?.getAllVehiclesList?.data;
 
   const newArray: {
     title: string;
@@ -33,14 +23,19 @@ const VehiclesList = (props: any) => {
   }[] = [];
 
   apiData?.forEach((item: any) => {
+    const vehicleImage =
+      item?.vehicleImages?.length > 0 && item?.vehicleImages[0]?.url !== 'null'
+        ? item.vehicleImages[0].url
+        : 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+
     const newItem = {
       title: 'Vehicle Number:',
       title_value: `${item?.vehicleNumber}`,
       subtitle1: `${item?.vehicleType}`,
       subtitle2: 'Current Driver: ',
       subtitle2_value: `${item?.driverName}`,
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-xj0lnpef9i.png',
+      image: vehicleImage,
+      id: item?.id,
       items: [
         {
           key: 'Added Date',
@@ -56,7 +51,6 @@ const VehiclesList = (props: any) => {
     newArray.push(newItem);
   });
 
-
   useEffect(() => {
     if (apiData) {
       const data = JSON.stringify(apiData);
@@ -65,79 +59,30 @@ const VehiclesList = (props: any) => {
       localStorage.setItem('vehicleList', JSON.stringify([]));
     }
   }, [apiData]);
-  //     title: "Vehicle Number:",
-  //     title_value: "XX12YY5468",
-  //     subtitle1: "Vehicle Type",
-  //     subtitle2: "Current Driver: ",
-  //     subtitle2_value: "Driver Name",
-  //     image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-xj0lnpef9i.png",
-  //     items: [
-  //       {
-  //         key: "Added Date",
-  //         value: "10/01/24"
-  //       }
-  //     ],
-  //     type: "Assigned"
-  //   },
-  //   {
-  //     title: "Vehicle Number:",
-  //     title_value: "XX12YY5468",
-  //     subtitle1: "Vehicle Type",
-  //     subtitle2: "Current Driver: ",
-  //     subtitle2_value: "Driver Name",
-  //     image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-xj0lnpef9i.png",
-  //     items: [
-  //       {
-  //         key: "Added Date",
-  //         value: "10/01/24"
-  //       }
-  //     ],
-  //     type: "Free"
-  //   },
-  //   {
-  //     title: "Vehicle Number:",
-  //     title_value: "XX12YY5468",
-  //     subtitle1: "Vehicle Type",
-  //     subtitle2: "Current Driver: ",
-  //     subtitle2_value: "Driver Name",
-  //     image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-xj0lnpef9i.png",
-  //     items: [
-  //       {
-  //         key: "Added Date",
-  //         value: "10/01/24"
-  //       }
-  //     ],
-  //     type: "Assigned"
-  //   },
-  //   {
-  //     title: "Vehicle Number:",
-  //     title_value: "XX12YY5468",
-  //     subtitle1: "Vehicle Type",
-  //     subtitle2: "Current Driver: ",
-  //     subtitle2_value: "Driver Name",
-  //     image: "https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-xj0lnpef9i.png",
-  //     items: [
-  //       {
-  //         key: "Added Date",
-  //         value: "10/01/24"
-  //       }
-  //     ],
-  //     type: "Free"
-  //   }
-  // ];
 
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {newArray?.map((item: any, index: number) => (
-          <RFQCard
-            data={item}
-            onDiscontinue={() => props.setOpen(true)}
-            type="vehicle_list"
-            key={index}
-            onView={() => router.push('/app/vehicle-details')}
-          />
-        ))}
+        {newArray?.length > 0 ? (
+          <>
+            {newArray?.map((item: any, index: number) => (
+              <RFQCard
+                data={item}
+                onDiscontinue={() => props.setOpen(true)}
+                type="vehicle_list"
+                key={index}
+                onView={() => router.push(`/app/vehicle-details/${item.id}`)}
+              />
+            ))}
+          </>
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No List Found
+            </h3>
+          </div>
+        )}
       </div>
     </div>
   );

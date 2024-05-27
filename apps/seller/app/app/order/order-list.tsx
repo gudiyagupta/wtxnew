@@ -5,15 +5,30 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API } from 'aws-amplify';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 // static imports
 import orderStatusData from '../../../data/order_status.json';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
+
+interface buyerProps {
+  name: string;
+  firstName: string;
+  lastName: string;
+}
+interface itemProps {
+  farmId: string;
+  id: string;
+  image: string;
+  name: string;
+  price: string;
+  quantity: string;
+  unit: string;
+}
 
 interface Orders {
   id: string;
@@ -27,20 +42,19 @@ interface Orders {
   status: string;
   amount: string;
   createdAt: string;
+  buyer: buyerProps;
+  item: itemProps;
 }
 
-interface OrdersProps {}
-
-function OrderList(props: OrdersProps) {
+function OrderList() {
   const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [keyName, setKeyName] = useState('');
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 
@@ -52,14 +66,14 @@ function OrderList(props: OrdersProps) {
   const [searchParam, setSearchParam] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
-  const [count, setCount] = useState<number | null>(null);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'createdAt',
   });
 
   let productInput: any = {
-    sellerId: currentSeller?.userId,
+    // sellerId: currentSeller,
+    sellerId: '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
     limit: limit,
     page: page,
   };
@@ -84,10 +98,10 @@ function OrderList(props: OrdersProps) {
     setSortingParam(params);
   };
 
-  const { data } = useQuery(GET_ORDER_LIST, {
+  const { data, error } = useQuery(GET_ORDER_LIST, {
     variables: productInput,
   });
-  
+
   const currentSellerData = data;
 
   useEffect(() => {
@@ -99,10 +113,6 @@ function OrderList(props: OrdersProps) {
     }
   }, [from, searchParam, selectFilter, currentSellerData]);
 
-  const gotoNextPage = (index: number) => {
-    setPage(index);
-    fetchOrders(null, index);
-  };
 
   const fetchOrders = async (params: any, pageCount: any) => {
     setIsLoading(true);
@@ -144,52 +154,6 @@ function OrderList(props: OrdersProps) {
     }
   };
 
-  // 34 entries count
-  useEffect(() => {
-    if (currentSeller?.sellerId) {
-      getData(null);
-    }
-  }, [currentSeller]);
-
-  const getData = async (nextToken: string | null = null) => {
-    let count = 0;
-    do {
-      const result: any = await numberOfOrders(nextToken);
-      count += result?.count;
-      nextToken = result?.nextToken;
-    } while (nextToken);
-    setCount(count);
-  };
-
-  const numberOfOrders = async (token: string | null) => {
-  //   const res = await API.graphql<GraphQLQuery<SearchOrdersQuery>>({
-  //     query: searchOrders,
-  //     variables: {
-  //       limit: 1000,
-  //       nextToken: token,
-  //       filter: { sellerId: { eq: currentSeller?.sellerId } },
-  //     },
-  //   });
-  //   return {
-  //     count: res?.data?.searchOrders?.items?.length,
-  //     nextToken: res?.data?.searchOrders?.nextToken,
-  //   };
-  // };
-
-  // const prevPage = () => {
-  //   if (from - limit > 0) {
-  //     setFrom(from - limit);
-  //   } else {
-  //     setFrom(0);
-  //   }
-  // };
-
-  // const nextPage = () => {
-  //   if (from + limit < totalOrders) {
-  //     setFrom(from + limit);
-  //   }
-  };
-
   const indexOfLastItem = page * limit;
   const indexOfFirstItem = indexOfLastItem - limit;
   const currentItems = orders?.slice(indexOfFirstItem, indexOfLastItem);
@@ -203,6 +167,18 @@ function OrderList(props: OrdersProps) {
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
   }
+
+  useEffect(() => {
+    if (error) {
+      const networkError = error.networkError as any;
+      if (networkError?.result?.errors?.[0]?.message) {
+        toast.error(networkError.result.errors[0].message);
+      } else {
+        toast.error('An unknown error occurred.');
+      }
+      setIsLoading(false);
+    }
+  }, [error]);
 
   return (
     <div className="row ">
@@ -268,11 +244,17 @@ function OrderList(props: OrdersProps) {
                               href={`/app/order/${order?.id}`}
                               className="text-reset"
                             >
-                              {order.orderNumber}
+                              {order.id}
                             </Link>
                           </td>
-                          <td>{order.buyerName}</td>
-                          <td>{order.productname}</td>
+                          <td>
+                            {order?.buyer?.name
+                              ? order?.buyer?.name
+                              : order?.buyer?.firstName
+                              ? `${order?.buyer?.firstName} ${order?.buyer?.lastName}`
+                              : 'N/A'}
+                          </td>
+                          <td>{order.item.name ? order.item.name : 'N/A'}</td>
                           <td>
                             <span
                               className={`${
@@ -290,14 +272,14 @@ function OrderList(props: OrdersProps) {
                                       data?.order_css
                                   )?.search_value
                                 } */}
-                              {order?.status ? order?.status : 'N/A'}
+                              {order?.orderStatus ? order?.orderStatus : 'N/A'}
                             </span>
                           </td>
                           <td>
                             $
-                            {typeof order.amount === 'string'
-                              ? order.amount
-                              : order.amount}
+                            {typeof order.total === 'string'
+                              ? order.total
+                              : order.total}
                           </td>
                           <td>{order.createdAt}</td>
                           <td>
@@ -325,111 +307,6 @@ function OrderList(props: OrdersProps) {
               </div>
             </div>
           )}
-          {/* <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {count !== 0 && !isLoading && (
-              <>
-                <span>
-                  Showing {(page - 1) * limit + 1} to{' '}
-                  {page === Math.ceil(totalOrders / limit)
-                    ? count
-                    : page * limit}{' '}
-                  of {count} entries
-                </span>
-                <nav aria-label="Page navigation example">
-                  <ul className="pagination">
-                    <li
-                      onClick={() => page !== 1 && gotoNextPage(page - 1)}
-                      className={`page-item ${
-                        page === 1 && 'disabled'
-                      } cursor-pointer`}
-                    >
-                      <a className="page-link">Prev</a>
-                    </li>
-                    {Array(Math.ceil(totalOrders / limit))
-                      ?.fill(0)
-                      .map((item: any, i: number) => {
-                        return (
-                          <li
-                            onClick={() => gotoNextPage(i + 1)}
-                            key={i}
-                            className={`page-item ${
-                              page === i + 1 && 'active'
-                            } cursor-pointer`}
-                          >
-                            <a className="page-link">{i + 1}</a>
-                          </li>
-                        );
-                      })}
-                    <li
-                      onClick={() =>
-                        page !== Math.ceil(totalOrders / limit) &&
-                        gotoNextPage(page + 1)
-                      }
-                      className={`page-item ${
-                        page >= Math.ceil(totalOrders / limit) && 'disabled'
-                      } cursor-pointer`}
-                    >
-                      <a className="page-link">Next</a>
-                    </li>
-                  </ul>
-                </nav>
-              </>
-            )}
-          
-          </div> */}
-          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {!isLoading && (
-              <>
-                <span>
-                  Showing {(page - 1) * limit + 1} to {page * limit} of {count}{' '}
-                  entries
-                </span>
-                <nav aria-label="Page navigation">
-                  <ul className="pagination">
-                    <li className={`page-item ${page === 1 ? 'disabled' : ''}`}>
-                      <button
-                        className="page-link pagination_btn"
-                        // onClick={() => handlePageChange(page - 1)}
-                        onClick={() => setPage(page - 1)}
-                      >
-                        Previous
-                      </button>
-                    </li>
-                    {[...Array(totalPages).keys()].map((page) => (
-                      <li
-                        key={page}
-                        className={`page-item ${
-                          page === page + 1 ? 'active' : ''
-                        }`}
-                      >
-                        <button
-                          className="page-link"
-                          // onClick={() => handlePageChange(page + 1)}
-                        >
-                          {page + 1}
-                        </button>
-                      </li>
-                    ))}
-                    <li
-                      className={`page-item pagination_btn ${
-                        !orders || orders.length === 0 ? 'disabled' : ''
-                      }`}
-                    >
-                      <button
-                        className="page-link"
-                        onClick={() =>
-                          !orders || orders.length > 0 ? setPage(page + 1) : ''
-                        }
-                        // onClick={() => handlePageChange(page + 1)}
-                      >
-                        Next
-                      </button>
-                    </li>
-                  </ul>
-                </nav>
-              </>
-            )}
-          </div>
         </div>
       </div>
     </div>

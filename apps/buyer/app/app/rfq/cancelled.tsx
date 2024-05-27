@@ -9,17 +9,15 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 
-const CancelledRFQ = () => {
+const CancelledRFQ = (props: any) => {
   const router = useRouter();
   const [data, setData] = useState([]);
   const [detail, setDetail] = useState([]);
   const [open, setOpen] = useState(false);
+  const { CancelledFilter } = props;
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: {
-        sort: 'NEW_TO_OLD',
-        status: 'Cancelled',
-      },
+      input: CancelledFilter,
     },
   });
   const handleDetail = (id: any) => {
@@ -35,7 +33,7 @@ const CancelledRFQ = () => {
       return {
         title: 'RFQ ID:',
         title_value: `# ${item?.id}`,
-        subtitle1: item?.productName,
+        subtitle1: item?.stage === "PO_Received" ? item?.quote?.productName : item?.productName,
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
         items: [
@@ -83,7 +81,7 @@ const CancelledRFQ = () => {
             name: 'Seller',
             type: 'basic',
           },
-          {
+          item?.stage && {
             name: item?.stage,
             type: 'basic',
           },
@@ -94,22 +92,28 @@ const CancelledRFQ = () => {
   };
   useEffect(() => {
     getCancelledList();
-  }, [RaisedProduct]);
+  }, [RaisedProduct, CancelledFilter]);
 
   return (
     <Spinner show={loading}>
       <div>
         <div className="container rfq-container1 p-0 m-0">
-          {data?.map((item) => (
-            <RFQCard
-              data={item}
-              type="open"
-              key={item}
-              onView={() => router.push('/app/rfq-details/open-rfq')}
-            />
-          ))}
+          {data?.length !== 0 ? (
+            data?.map((item) => (
+              <RFQCard
+                data={item}
+                type="open"
+                key={item}
+                onView={() => router.push('/app/rfq-details/open-rfq')}
+              />
+            ))
+          ) : (
+            <div className="d-flex align-items-center justify-content-center py-10">
+              <p className="f-16">No Data To Display</p>
+            </div>
+          )}
         </div>
-       {open && <ViewDetailsModal detail={detail} setOpen={setOpen} />}
+        {open && <ViewDetailsModal detail={detail} setOpen={setOpen} />}
       </div>
     </Spinner>
   );

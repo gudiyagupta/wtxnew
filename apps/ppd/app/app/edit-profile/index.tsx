@@ -57,7 +57,7 @@ const EditProfileControl = () => {
     country: '',
     name: '',
     email: '',
-    mobileNumber: '',
+    mobileNumber: undefined,
     password: '',
   });
 
@@ -309,7 +309,7 @@ const EditProfileControl = () => {
                           <div className="w-100">
                             <label
                               className="form-label-custom"
-                              htmlFor="email"
+                              htmlFor="mobileNumber"
                             >
                               <span className="form-label-custom">
                                 Phone Number
@@ -318,11 +318,13 @@ const EditProfileControl = () => {
                             </label>
                             <PhoneInput
                               className="form-control custom-input"
+                              id="mobileNumber"
                               inputProps={{
                                 name: 'phone',
                                 required: false,
                                 autoFocus: false,
                               }}
+                              name="mobileNumber"
                               defaultCountry="US"
                               placeholder="Eg. 9999065439"
                               value={values.mobileNumber}

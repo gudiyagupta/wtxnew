@@ -5,18 +5,16 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
+import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
 
-const AcceptedActionNeeded = () => {
+const AcceptedActionNeeded = (props: any) => {
   const [data, setData] = useState([]);
   const router = useRouter();
+  const { acceptedsellerfilter } = props;
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: {
-        sort: 'NEW_TO_OLD',
-        status: 'Accepted',
-      },
+      input: acceptedsellerfilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
@@ -25,7 +23,7 @@ const AcceptedActionNeeded = () => {
       return {
         title: 'RFQ ID:',
         title_value: `# ${item?.id}`,
-        subtitle1: item?.productName || 'N/A',
+        subtitle1: item?.quote?.productName || 'N/A',
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
         items: [
@@ -49,7 +47,7 @@ const AcceptedActionNeeded = () => {
           },
           {
             key: 'Overall Estimated Amount: ',
-            value: `$ ${Math.round(item?.productUnitPrice * item?.quantity)}`,
+            value: `$ ${Math.round(item?.quote?.overallPrice)}`,
             index: 1,
           },
         ],
@@ -59,7 +57,8 @@ const AcceptedActionNeeded = () => {
             type: 'outlined',
             name: 'Raise RFQ',
             handler: () => {
-              router.push('/app/rfq/raise-rfq');
+              localStorage.setItem('raise-rfq-details', JSON.stringify(item));
+              router.push(`/app/rfq/raise-rfq`);
             },
           },
           !item?.ppdPoId &&
@@ -67,7 +66,7 @@ const AcceptedActionNeeded = () => {
               type: 'outlined',
               name: 'Raise Again',
               handler: () => {
-                router.push('/app/rfq/raise-rfq');
+                router.push('/app/rfq/raise-again');
               },
             },
           {
@@ -81,7 +80,9 @@ const AcceptedActionNeeded = () => {
             type: 'outlined',
             name: 'View Details',
             handler: () => {
-              router.push(`/app/rfq/view-details/accepted/${item?.sellerPoId}`);
+              router.push(
+                `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
+              );
             },
           },
         ],
@@ -105,8 +106,6 @@ const AcceptedActionNeeded = () => {
                 name: 'Action Needed',
                 type: 'basic',
               },
-
-          ,
         ],
       };
     });
@@ -114,20 +113,26 @@ const AcceptedActionNeeded = () => {
   };
   useEffect(() => {
     getRaisedList();
-  }, [RaisedProduct]);
+  }, [RaisedProduct, acceptedsellerfilter]);
 
   return (
     <Spinner show={loading}>
       <div>
         <div className="container rfq-container1 p-0 m-0">
-          {data?.map((item) => (
-            <RFQCard
-              data={item}
-              type="open"
-              key={item}
-              onView={() => router.push('/app/rfq-details/open-rfq')}
-            />
-          ))}
+          {data?.length !== 0 ? (
+            data?.map((item) => (
+              <RFQCard
+                data={item}
+                type="open"
+                key={item}
+                onView={() => router.push('/app/rfq-details/open-rfq')}
+              />
+            ))
+          ) : (
+            <div className="d-flex align-items-center justify-content-center py-10">
+              <p className="f-16">No Data To Display</p>
+            </div>
+          )}
         </div>
       </div>
     </Spinner>

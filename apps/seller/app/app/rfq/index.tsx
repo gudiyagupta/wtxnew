@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 // Static imports
 import Tabs from '../../../components/tabs';
@@ -17,7 +17,7 @@ import RejectedRfq from './rejected-rfq';
 const RFQDashboard = () => {
   const [open, setOpen] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
-  const [selectedFilter, setSelectedFilter] = useState("")
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   const [options, setOptions] = useState([
     {
@@ -91,6 +91,13 @@ const RFQDashboard = () => {
     setOptions(updatedStatus);
   };
 
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('userId');
+    if (getToken) {
+      setcurrentSeller(getToken);
+    }
+  }, []);
+
   return (
     <div className="table-tabs rounded poContainer ">
       <div className="row seller_container">
@@ -121,17 +128,17 @@ const RFQDashboard = () => {
       </div>
       {(options[0]?.status || selctedTabIndex === '0') && (
         <>
-          <OpenRFQ  formData={formOpenRfqData} />
+          <OpenRFQ  formData={formOpenRfqData}  />
         </>
       )}
       {(options[1]?.status || selctedTabIndex === '1') && (
         <>
-          <InvitedRfq formData={formInvitedRfqData} />
+          <InvitedRfq formData={formInvitedRfqData} currentSeller={currentSeller} />
         </>
       )}
-      {(options[2]?.status || selctedTabIndex === '2') && <OnGoingRfq  formData={formOngoingRfqData}  />}
-      {(options[3]?.status || selctedTabIndex === '3') && <AcceptedRfq formData={formAcceptedRfqData} />}
-      {(options[4]?.status || selctedTabIndex === '4') && <RejectedRfq formData={formRejectedRfqData}/>}
+      {(options[2]?.status || selctedTabIndex === '2') && <OnGoingRfq  formData={formOngoingRfqData} currentSeller={currentSeller}  />}
+      {(options[3]?.status || selctedTabIndex === '3') && <AcceptedRfq formData={formAcceptedRfqData} currentSeller={currentSeller}  />}
+      {(options[4]?.status || selctedTabIndex === '4') && <RejectedRfq formData={formRejectedRfqData} currentSeller={currentSeller}  />}
       {open && options[0]?.status ? (
         <Filters onClose={() => setOpen(false)}  setFormData={setFormOpenRfqData} formData={formOpenRfqData}/>
       ) : (open && options[1]?.status) || (open && options[2]?.status) ? (

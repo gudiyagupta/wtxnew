@@ -1734,10 +1734,6 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   color: #183b59;
 }
 
-.p-image {
-  object-fit: cover;
-}
-
 .review-time {
   font-size: 12px;
   font-weight: 500;

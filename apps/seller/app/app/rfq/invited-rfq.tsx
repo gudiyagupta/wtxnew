@@ -9,21 +9,33 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET__INVITED_RFQ_LIST } from '../../../graphql/queries/rfq';
 
-const InvitedRfq = ({ formData }: any) => {
+const InvitedRfq = ({ formData, currentSeller }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
 
   let filter: object = {};
-  if (formData.sortBy) {
+  if (formData.sortBy !== "") {
     filter = {
       sortBy: formData.sortBy,
     };
   }
 
+  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
+    filter={
+      ...filter,
+      postedDate: {
+        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
+        startDate: formData.startDate ? formData.startDate :null,
+        endDate: formData.endDate ? formData.endDate : null
+      }
+    }
+  }
+
   const { data, loading } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
       filter: filter,
+      sellerId:currentSeller
     },
   });
 
@@ -50,8 +62,7 @@ const InvitedRfq = ({ formData }: any) => {
           },
           {
             key: 'Send Quotation by: ',
-            // static data
-            value: 'dd/mm/yyyy',
+            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
         features: [
@@ -69,11 +80,14 @@ const InvitedRfq = ({ formData }: any) => {
       showSpinner(false);
     }
   }, [data, loading]);
+
+
+
   
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner}>
+        <Spinner show={spinner || loading}>
           {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (

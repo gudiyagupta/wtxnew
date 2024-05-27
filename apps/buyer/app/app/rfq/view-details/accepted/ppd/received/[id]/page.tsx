@@ -1,0 +1,552 @@
+'use client';
+
+import { useQuery } from '@apollo/client';
+import { useRouter } from 'next/navigation';
+import React from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
+import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
+import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
+
+import numberToWords from 'apps/buyer/components/number-converter/page';
+import dropdown from '../../../../../../../../assets/dropdown.png';
+type Props = {
+  params: { id: string };
+};
+export default function Id({ params }: Props) {
+  const router = useRouter();
+  const poId: any = params.id;
+  const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
+    variables: { poId: poId },
+  });
+  const Accepted_Ppd_Po_Detail = data?.getPoById?.data;
+  return (
+    <Spinner show={loading}>
+      <div className="table-tabs rounded rf-det-container position-relative mt-2">
+        <div className="d-flex justify-content-between detail-top-box2 ms-2">
+          <div
+            className="d-flex align-items-center cursor-pointer back-arrow-container"
+            onClick={() => router.back()}
+          >
+            <i
+              className="fa fa-angle-left back-arrow"
+              style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
+              aria-hidden="true"
+            ></i>
+            <h5 className="back-button m-0">Purchase Order</h5>
+          </div>
+        </div>
+        <div className="p-2">
+          <div>
+            <h2 className="table-title1 mt-2 mb-5 text-center font-size-24">
+              Purchase Order
+            </h2>
+            <img
+              src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+              alt="WTX Logo"
+              className="purchase-order-img"
+            />
+          </div>
+          <div className="container max-width-none">
+            <div className="row">
+              <div className="col-lg-4">
+                <div className="w-100">
+                  <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                    Purchase Order
+                  </h2>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">PO ID</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          # {Accepted_Ppd_Po_Detail?.ppdPo?.poId}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">PO Date</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {' '}
+                          {moment(Accepted_Ppd_Po_Detail?.ppdPo?.date)
+                            .local()
+                            .format('D-MMM-YY')
+                            .toString()}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">RFQ ID</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          # {Accepted_Ppd_Po_Detail?.ppdPo?.rfqId}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Quote ID</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          # {Accepted_Ppd_Po_Detail?.ppdPo?.quoteId}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4">
+                <div className="mt-n-15">
+                  <h2 className="table-title1 p-0">To</h2>
+                  <p className="tit-7 m-0">
+                    {' '}
+                    {Accepted_Ppd_Po_Detail?.ppd?.businessName || 'N/A'}
+                  </p>
+                  <p className="tit-7 m-0 mb-3 mt-1">
+                    {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1 ||
+                      'N/A'}
+                    ,
+                    {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2 ||
+                      'N/A'}
+                    ,{Accepted_Ppd_Po_Detail?.ppd?.address?.city || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.ppd?.address?.country || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.ppd?.address?.pincode || 'N/A'},
+                  </p>
+                </div>
+                <div className="w-100">
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Phone Number</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {' '}
+                          {Accepted_Ppd_Po_Detail?.ppd?.phone || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Email Address</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {' '}
+                          {Accepted_Ppd_Po_Detail?.ppd?.email || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4">
+                <div className="mt-n-15">
+                  <h2 className="table-title1 p-0">From</h2>
+                  <p className="tit-7 m-0">
+                    {Accepted_Ppd_Po_Detail?.buyer?.fullName || 'N/A'}
+                  </p>
+                  <p className="tit-7 m-0 mb-3 mt-1">
+                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine1 ||
+                      'N/A'}
+                    ,
+                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2 ||
+                      'N/A'}
+                    ,{Accepted_Ppd_Po_Detail?.buyer?.address?.city || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.buyer?.address?.country || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.buyer?.address?.pincode || 'N/A'},
+                  </p>
+                </div>
+                <div className="w-100">
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Phone Number</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {Accepted_Ppd_Po_Detail?.buyer?.phone || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Email Address</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {Accepted_Ppd_Po_Detail?.buyer?.email || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="container max-width-none mt-7">
+            <div className="row">
+              <div className="col-xl-2-3 p-0 m-0">
+                <div className="">
+                  <h2 className="table-title1 p-0">Sr. No</h2>
+                  <p className="tit-8 m-0">01</p>
+                </div>
+              </div>
+              <div className="col-xl-2-3 p-0 m-0 ">
+                <div className="">
+                  <h2 className="table-title1 p-0">Product ID</h2>
+                  <p className="tit-8 m-0 ">
+                    {Accepted_Ppd_Po_Detail?.item?.id || 'N/A'}
+                  </p>
+                </div>
+              </div>
+              <div className="col-xl-2-3 p-0 m-0">
+                <div className="">
+                  <h2 className="table-title1 p-0">Product Name</h2>
+                  <p className="tit-8 m-0">
+                    {Accepted_Ppd_Po_Detail?.item?.name || 'N/A'}
+                  </p>
+                </div>
+              </div>
+              <div className="col-xl-2-3 p-0 m-0">
+                <div className="">
+                  <h2 className="table-title1 p-0">HSN Code</h2>
+                  <p className="tit-8 m-0">
+                    {Accepted_Ppd_Po_Detail?.item?.HSNCode || 'N/A'}
+                  </p>
+                </div>
+              </div>
+              <div className="col-xl-2-3 p-0 m-0">
+                <div className="">
+                  <h2 className="table-title1 p-0">QTY</h2>
+                  <p className="tit-8 m-0">
+                    {Accepted_Ppd_Po_Detail?.item?.quantity}{' '}
+                    {Accepted_Ppd_Po_Detail?.item?.unit}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="container max-width-none mt-7">
+            <div className="row">
+              <div className="col-12">
+                <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-6">
+                      <p className="tit-8">Overall Amount Paid*</p>
+                    </div>
+                    <div className="col-6">
+                      <p className="tit-7 d-flex justify-content-end">
+                        {' '}
+                        {Accepted_Ppd_Po_Detail?.total}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center info-item1">
+                  <div className="row w-100">
+                    <div className="col-6">
+                      <p className="tit-8">Total Amount (In Words)</p>
+                    </div>
+                    <div className="col-6 d-flex justify-content-end">
+                      <p className="tit-7 text-right">
+                        {numberToWords(Accepted_Ppd_Po_Detail?.total)} only
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="container max-width-none mt-7">
+            <div className="row">
+              <div className="col-lg-4">
+                <div className="w-100">
+                  <h2 className="table-title1 mt-n-15 p-0">Payment Details</h2>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Payment Terms</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">Full Payment</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Payment Method</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {' '}
+                          {Accepted_Ppd_Po_Detail?.paymentMethod
+                            ? Accepted_Ppd_Po_Detail?.paymentMethod
+                            : 'Online'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-4">
+                <div className="mt-n-15">
+                  <h2 className="table-title1 p-0">Pickup Details</h2>
+                </div>
+                <div className="w-100">
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Seller Name</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {Accepted_Ppd_Po_Detail?.seller?.businessName ||
+                            'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="tit-7 mt-n-15 mt-1">
+                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1} ,
+                    {Accepted_Ppd_Po_Detail?.pickupAddress?.pincode}{' '}
+                  </p>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">
+                          {Accepted_Ppd_Po_Detail?.seller?.email || 'N/A'}
+                        </p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {Accepted_Ppd_Po_Detail?.seller?.phone || 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center info-item1">
+                    <div className="row w-100">
+                      <div className="col-4">
+                        <p className="tit-8">Ready for Pickup Date</p>
+                      </div>
+                      <div className="col-8">
+                        <p className="tit-7">
+                          {Accepted_Ppd_Po_Detail?.pickupAddress?.pickupDate ||
+                            'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="mb-3">
+            <label htmlFor="textarea-input" className="form-big-label mb-3">
+              Pickup Package Dimension/Weight
+            </label>
+            {Accepted_Ppd_Po_Detail?.packageDimensions?.map((item: any) => (
+              <div key={item} className="container p-0 m-0 mt-2">
+                <div className="row p-0 m-0">
+                  <div className="col-12 col-sm-6 m-0 p-0">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">
+                        Dimension (L x W x H Per Box)
+                      </span>
+                      {/* <span className="form-label-required">*</span> */}
+                    </label>
+                    <div className="d-flex align-items-center">
+                      <span className="form-label-custom me-2">L</span>
+                      <input
+                        type="text"
+                        id="quantity"
+                        disabled
+                        className="form-control custom-input w-50 me-2"
+                        name="length"
+                        // onChange={handleChange}
+                        value={item.length || 'N/A'}
+                        required
+                      />
+                      <span className="form-label-custom me-2">W</span>
+                      <input
+                        type="text"
+                        id="quantity"
+                        disabled
+                        className="form-control custom-input w-50 me-2"
+                        name="width"
+                        // onChange={handleChange}
+                        value={item.width || 'N/A'}
+                        required
+                      />
+                      <span className="form-label-custom me-2">H</span>
+                      <input
+                        type="text"
+                        id="quantity"
+                        disabled
+                        className="form-control custom-input w-50 me-2"
+                        name="height"
+                        // onChange={handleChange}
+                        value={item.height || 'N/A'}
+                        required
+                      />
+                      <div className="custom-select-dropdown w-50">
+                        <select
+                          className="form-control"
+                          name="unit"
+                          // onChange={handleChange}
+                          value={item.unit || 'N/A'}
+                          required
+                          disabled
+                        >
+                          <option value={item.unit}>
+                            {item.unit || 'N/A'}
+                          </option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Weight(Per Box)</span>
+                      {/* <span className="form-label-required">*</span> */}
+                    </label>
+                    <div className="d-flex align-items-center">
+                      <input
+                        type="text"
+                        id="quantity"
+                        disabled
+                        className="form-control custom-input w-50 ms-2 me-2"
+                        name="weight"
+                        // onChange={handleChange}
+                        value={item.weight || 'N/A'}
+                        required
+                      />
+                      <div className="custom-select-dropdown w-50">
+                        <select
+                          className="form-control"
+                          name="weight_unit"
+                          // onChange={handleChange}
+                          value={item.measurementUnit}
+                          required
+                          disabled
+                        >
+                          <option value={item.measurementUnit}>
+                            {item.measurementUnit || 'N/A'}
+                          </option>
+                        </select>
+                        <img
+                          src={dropdown.src}
+                          className="dropdown-icon"
+                          alt="dropdown"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom"># of Boxes</span>
+                      {/* <span className="form-label-required">*</span> */}
+                    </label>
+                    <input
+                      type="text"
+                      id="quantity"
+                      disabled
+                      className="form-control custom-input w-50 ms-2"
+                      name="no_of_box"
+                      // onChange={handleChange}
+                      value={item.boxCount || 'N/A'}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="container max-width-none">
+            <div className="row">
+              <h2 className="table-title1 mt-5 p-0">
+                Packaging Requirements and Additional Notes:
+              </h2>
+              <p className="tit-8 mt-n-15 mt-3">
+                {Accepted_Ppd_Po_Detail?.notes || 'N/A'}
+              </p>
+            </div>
+          </div>
+          <div className="container max-width-none">
+            <div className="row">
+              {Accepted_Ppd_Po_Detail?.deliveryAddress?.map(
+                (item: any, index: any) => {
+                  return (
+                    <>
+                      <div className="col-lg-4">
+                        <div className="w-100">
+                          <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                            Delivery Address {index + 1}
+                          </h2>
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
+                              <div className="col-4">
+                                <p className="tit-8">Name</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {Accepted_Ppd_Po_Detail?.buyer?.fullName ||
+                                    'N/A'}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                          <p className="tit-7 mt-n-15 mt-1">
+                            {item?.addressLine1 || 'N/A'},
+                            {item?.addressLine2 || 'N/A'},{item?.city || 'N/A'},
+                            {item?.country || 'N/A'},{item?.pincode || 'N/A'},
+                          </p>
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
+                              <div className="col-4">
+                                <p className="tit-8">Phone Number</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">{item?.phone || 'N/A'}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  );
+                }
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </Spinner>
+  );
+}

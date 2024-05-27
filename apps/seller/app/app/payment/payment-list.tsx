@@ -1,7 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Spinner} from '@wtx/shared/ui';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 
@@ -30,10 +29,9 @@ const PaymentList = () => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setCurrentSeller(decoded);
+      setCurrentSeller(getToken);
     }
   }, []);
 
@@ -105,7 +103,7 @@ const PaymentList = () => {
   };
 
   let productInput: any = {
-    sellerId: currentSeller?.userId,
+    sellerId: currentSeller,
     limit: limit,
     page: page,
   };
@@ -162,7 +160,7 @@ const PaymentList = () => {
 
   // 34 entries count
   useEffect(() => {
-    if (currentSeller?.sellerId) {
+    if (currentSeller) {
       getData(null);
     }
   }, [currentSeller]);

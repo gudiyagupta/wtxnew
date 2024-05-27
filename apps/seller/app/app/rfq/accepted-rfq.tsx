@@ -2,12 +2,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import { GET_ACCEPTED_RFQ_LIST } from '../../../graphql/queries/rfq';
+import { GET_ACCEPTED_RFQ_LIST} from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
-const AcceptedRfq = ({ formData }: any) => {
+const AcceptedRfq = ({ formData,currentSeller }: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
@@ -18,12 +18,25 @@ const AcceptedRfq = ({ formData }: any) => {
       sortBy: formData.sortBy,
     };
   }
+  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
+    filter={
+      ...filter,
+      postedDate: {
+        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
+        startDate: formData.startDate ? formData.startDate :null,
+        endDate: formData.endDate ? formData.endDate : null
+      }
+    }
+  }
 
   const { data, loading } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
       filter: filter,
+      sellerId: currentSeller,
     },
   });
+
+
 
   useEffect(() => {
     if (!loading) {
@@ -38,8 +51,7 @@ const AcceptedRfq = ({ formData }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        // static data
-        subtitle3_value: '$100.00',
+        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -54,23 +66,21 @@ const AcceptedRfq = ({ formData }: any) => {
 
           {
             key: 'Send Quotation by: ',
-            // static data
-            value: 'dd/mm/yyyy',
+            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
         features: [
           {
             key: 'Expected Ready for pick up',
-            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
+            value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
           },
           {
             key: 'RFQ Posted On',
-            value: moment(item.createdAt).format('DD/MM/YYYY'),
+            value: `${item?.createdAt ? moment(item.createdAt).format('DD/MM/YYYY') : "N/A"}`,
           },
           {
             key: 'RFQ Accepted On',
-            // static data
-            value: 'DD/MM/YYYY',
+            value: `${item?.updatedAt ? moment(item?.updatedAt).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
       }));
@@ -79,10 +89,11 @@ const AcceptedRfq = ({ formData }: any) => {
     }
   }, [data, loading]);
 
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner}>
+        <Spinner show={spinner || loading}>
           {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (

@@ -7,7 +7,7 @@ import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
-const RejectedRfq = ({ formData }: any) => {
+const RejectedRfq = ({ formData, currentSeller }: any) => {
   const router = useRouter();
 
   const [spinner, showSpinner] = useState<boolean>(true);
@@ -19,10 +19,23 @@ const RejectedRfq = ({ formData }: any) => {
       sortBy: formData.sortBy,
     };
   }
+  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
+    filter={
+      ...filter,
+      postedDate: {
+        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
+        startDate: formData.startDate ? formData.startDate :null,
+        endDate: formData.endDate ? formData.endDate : null
+      }
+    }
+  }
 
   const { data, loading } = useQuery(GET_REJECTED_RFQ_LIST, {
     variables: {
       filter: filter,
+       // for displaying hte data use static id
+      sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
+      // sellerId: currentSeller
     },
   });
 
@@ -39,8 +52,7 @@ const RejectedRfq = ({ formData }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        // static data
-        subtitle3_value: '$100.00',
+        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -54,8 +66,7 @@ const RejectedRfq = ({ formData }: any) => {
           },
           {
             key: 'Send Quotation by: ',
-            // static data
-            value: 'dd/mm/yyyy',
+           value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
         features: [
@@ -68,9 +79,8 @@ const RejectedRfq = ({ formData }: any) => {
             value: moment(item.createdAt).format('DD/MM/YYYY'),
           },
           {
-            key: 'RFQ Accepted On',
-            // static data
-            value: 'DD/MM/YYYY',
+            key: 'RFQ Rejected On',
+            value: `${item?.updatedAt ? moment(item?.updatedAt).format('DD/MM/YYYY')  : "N/A"}`,
           },
         ],
       }));
@@ -79,10 +89,11 @@ const RejectedRfq = ({ formData }: any) => {
     }
   }, [data, loading]);
 
+
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner}>
+        <Spinner show={spinner || loading}>
           {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (

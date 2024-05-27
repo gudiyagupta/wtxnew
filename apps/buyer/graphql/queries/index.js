@@ -767,8 +767,7 @@ export const GET_PRODUCT = gql`
           }
           rating
           buyer {
-            firstName
-            lastName
+            fullName
             image
             address {
               country
@@ -1074,6 +1073,19 @@ query Items($input: SearchRFQInput!) {
       ppdPoId
       updateType
       sellerPoId
+      quote {
+        id
+        productId
+        productName
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
+        overallPrice
+        estimateTime
+        additionalNotes
+        quoteStatus
+      }
     }
     message
     success
@@ -1084,30 +1096,77 @@ export const GET_RAISED_RFQ_DETAIL=gql`
 query GetRFQDetails($input: GetRFQDetailsInput!) {
   getRFQDetails(input: $input) {
     data {
-      HSNCode
-      detailRequirements
-      additionalNotes
+      id
+      createdAt
+      integrityTracker
+      productId
       productName
+      productImage
+      sellerName
+      minOrderQuantity
       quantity
+      productUnitPrice
       unit
-      attachments {
+      categoryId
+      subCategoryId
+      category {
         name
-        type
-        url
       }
+      subCategory {
+        name
+      }
+      HSNCode
+      additionalNotes
       estimateTime
       expiryDate
-      productImage
-      minOrderQuantity
-      sellerName
-      productUnitPrice
+      detailRequirements
+      attachments {
+        url
+        name
+        type
+      }
       quoteId
-      categoryId
-      createdAt
-      id
+      quote {
+        id
+        productId
+        productName
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
+        category {
+          name
+        }
+        subCategory {
+          name
+        }
+        overallPrice
+        estimateTime
+        pickUpAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          pincode
+          longitude
+          latitude
+        }
+        additionalNotes
+        packageDimensions {
+          boxCount
+          height
+          length
+          weigth
+          width
+          measurementUnit
+          unit
+        }
+      }
     }
-    message
     success
+    message
   }
 }
 `
@@ -1221,6 +1280,7 @@ query GetPoById($poId: String!) {
       rfqType
       item {
         name
+        id
         HSNCode
         price
         unit
@@ -1306,6 +1366,7 @@ query GetPoById($poId: String!) {
         poId
       }
       total
+      notes
       paymentMethod
       integrityTracker
       packageDimensions {
@@ -1327,6 +1388,54 @@ query GetPoById($poId: String!) {
   }
 }
 `
+export const GET_RFQ_PPD_QUOTE_DETAIL=gql`
+query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getPPDRFQDetails(input: $input) {
+    message
+    success
+    data {
+      additionalNotes
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        pincode
+        state
+      }
+      estimateTime
+      expectedPrice
+      overallPrice
+      packageDimensions {
+        boxCount
+        height
+        length
+        weigth
+        width
+        measurementUnit
+        unit
+      }
+      productName
+      quote {
+        additionalNotes
+        estimateTime
+        overallPrice
+      }
+      sellerPoId
+      createdAt
+    }
+  }
+}
+`
+export const RAISE_OPEN_RFQ=gql`
+mutation CreateOpenRFQ($input: CreateOpenRFQInput!) {
+  createOpenRFQ(input: $input) {
+    message
+    success
+  }
+}
+`
+
 
 export const GET_CHATS=gql`
   query SearchChats {
@@ -1445,4 +1554,3 @@ export const MENTION_RFQ=gql`
     }
   }
 `
-

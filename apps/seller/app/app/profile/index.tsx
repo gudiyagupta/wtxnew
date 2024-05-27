@@ -2,13 +2,11 @@
 import { Spinner } from '@wtx/shared/ui';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { jwtDecode } from 'jwt-decode';
 import { useQuery } from '@apollo/client';
 
 // static imports
 import dummyUser from '../../../assets/dummyUser.jpg';
 import verifiedTag from '../../../assets/verifiedTag.png';
-import Gallery from '../../../assets/Gallery.png';
 import trash from '../../../assets/trash.png';
 import companyLogo from '../../../assets/companyLogo.png';
 import AddFarm from '../../../components/modal/add-farm';
@@ -48,24 +46,21 @@ const UserProfile = () => {
   const [awardsRecognition, setAwardsRecongnition] = useState([]);
   const [userInfo, setUserInfo] = useState<UserProps>();
   const [addOpenFarm, setAddOpenFarm] = useState<boolean>(false);
-  const [farmDetails, setFarmDetails] = useState([])
-  const [bankDetails, setBankDetails] = useState()
 
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 
   const { data } = useQuery(GET_USER_DETAILS, {
     variables: {
-      sellerId: currentSeller?.userId,
+      sellerId: currentSeller,
     },
   });
 

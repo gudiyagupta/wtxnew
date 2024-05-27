@@ -154,7 +154,7 @@ function OrderHistory(props: any) {
                         (order: any, index: number) => (
                           <>
                             <tr key={index} className="tables-font-size">
-                              <td>{order?.ppdPo?.poId}</td>
+                              <td>{order?.id}</td>
                               <td
                                 className="text-truncate"
                                 data-toggle="tooltip"
@@ -163,7 +163,7 @@ function OrderHistory(props: any) {
                                 {truncateText(order?.item?.name, 2)}
                               </td>
                               <td>{order?.seller?.businessName}</td>
-                              {order?.type === 'self' ? (
+                              {order?.type === 'PPD' ? (
                                 <td>{order.transportedBy}</td>
                               ) : (
                                 <td

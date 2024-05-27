@@ -62,6 +62,7 @@ const AppliedRFQ = (props: any) => {
       subtitle4_value: `${item?.sellerName}`,
       subtitle5: 'Overall Estimated Amount: ',
       subtitle5_value: `$${item?.expectedPrice}`,
+      id: item?.id
     };
     newArray.push(newItem);
   });
@@ -87,20 +88,32 @@ const AppliedRFQ = (props: any) => {
             ))}
           </ul>
         </div>
-        {newArray?.map((item: any, index: number) => (
-          <AcceptedRFQCard
-            data={item}
-            index={index}
-            key={index}
-            type="applied"
-            onViewQuote={() => router.push('/app/rfq/view-quote')}
-            onViewRaiseRFQ={() => router.push('/app/rfq/raise-rfq')}
-            cancel={true}
-            onView={() => router.push(`/app/rfq-details/applied-0`)}
-            options={options}
-            selctedTabIndex={selctedTabIndex}
-          />
-        ))}
+
+        {newArray?.length > 0 ? (
+          <>
+            {newArray?.map((item: any, index: number) => (
+              <AcceptedRFQCard
+                data={item}
+                index={index}
+                key={index}
+                type="applied"
+                onViewQuote={() => router.push('/app/rfq/view-quote')}
+                onViewRaiseRFQ={() => router.push('/app/rfq/raise-rfq')}
+                cancel={true}
+                onView={() => router.push(`/app/rfq-details/applied-${item?.id}`)}
+                options={options}
+                selctedTabIndex={selctedTabIndex}
+              />
+            ))}
+          </>
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No List Found
+            </h3>
+          </div>
+        )}
       </div>
     </div>
   );
