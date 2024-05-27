@@ -4,37 +4,19 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-import toast from 'react-hot-toast';
 
-// statc imports
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 
-const OpenRFQ = ({ formData }: any) => {
+const OpenRFQ = (props: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
-
-  let filter: object = {};
-  if (formData.sortBy !== '') {
-    filter = {
-      sortBy: formData.sortBy,
-    };
-  }
-  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
-    filter={
-      ...filter,
-      postedDate: {
-        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
-        startDate: formData.startDate ? formData.startDate :null,
-        endDate: formData.endDate ? formData.endDate : null
-      }
-    }
-  }
+  const { openfilter } = props;
 
   const { data, loading } = useQuery(GET_OPEN_RFQ_LIST, {
     variables: {
-      filter: filter,
+      filter: openfilter,
     },
   });
 
@@ -42,17 +24,23 @@ const OpenRFQ = ({ formData }: any) => {
     if (!loading) {
       const res = data?.getOpenRFQList?.data;
       const updatedArray = res?.map((item: any) => ({
-        id: `${item.id}`,
+        id: `${item?.id}`,
         title: 'RFQ ID:',
-        image: `${item.productImage ?? ''}`,
-        title_value: `${item.id}`,
-        subtitle1: `${item.productName}`,
+        image: `${item?.productImage ?? ''}`,
+        title_value: `${item?.id}`,
+        subtitle1: `${item?.productName}`,
         subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item.quantity} Units`,
+        subtitle2_value: `${item?.quantity} Units`,
         items: [
           {
             key: 'RFQ Posted By: ',
-            value: `${item.buyerData?.name ? item.buyerData?.name: item?.buyerName ? item?.buyerName : "N/A" }`,
+            value: `${
+              item.buyerData?.name
+                ? item.buyerData?.name
+                : item?.buyerName
+                ? item?.buyerName
+                : 'N/A'
+            }`,
           },
         ],
         features: [
@@ -71,7 +59,7 @@ const OpenRFQ = ({ formData }: any) => {
       setNewArray(updatedArray);
       showSpinner(false);
     }
-  }, [data, loading]);
+  }, [data, loading, openfilter]);
 
   return (
     <div>
