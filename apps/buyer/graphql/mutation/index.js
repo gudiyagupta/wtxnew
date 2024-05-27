@@ -1,129 +1,5 @@
 import { gql } from '@apollo/client';
 
-export const CREATE_MESSAGE = gql`
-mutation CreateMessage($input: CreateMessageInput!) {
-  createMessage(input: $input) {
-    message
-    success
-    data {
-       id
-      chatId
-      chat {
-        id
-        buyerId
-        sellerId
-        createdAt
-        updatedAt
-        chatMessageId
-        __typename
-      }
-      sellerId
-      seller {
-        id
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images {
-          name
-          url
-          __typename
-        }
-        documents
-        rating
-        bank
-        age
-        gender
-        createdAt
-        updatedAt
-        __typename
-      }
-      buyerId
-      buyer {
-        id
-        buyerType
-        name
-        profile
-        image
-        taxId
-        active
-        verified
-        phone
-        email
-        website
-        address
-        attributes
-        images {
-          name
-          url
-          __typename
-        }
-        documents
-        categories
-        rating
-        age
-        gender
-        createdAt
-        updatedAt
-        buyerCartId
-        __typename
-      }
-      parentMessage {
-        id
-        chatId
-        sellerId
-        buyerId
-        senderReceiver
-        content
-        media {
-          name
-          url
-          __typename
-        }
-        readBy
-        createdAt
-        updatedAt
-        messageParentMessageId
-        messageSenderId
-        __typename
-      }
-      sender {
-        id
-        name
-        photo
-        phone
-        email
-        role
-        deleted
-        createdAt
-        updatedAt
-        __typename
-      }
-      senderReceiver
-      content
-      media {
-        name
-        url
-        __typename
-      }
-      readBy
-      createdAt
-      updatedAt
-      messageParentMessageId
-      messageSenderId
-      __typename
-    }
-  }
-}`
-
-
 export const CREATE_INVITED_RFQ = gql`
 mutation CreateInvitedRFQ($input: CreateInvitedRFQInput!) {
   createInvitedRFQ(input: $input) {
@@ -163,6 +39,89 @@ export const UPDATE_BUYER = gql`
 export const ADD_RATING = gql`
   mutation AddFeedback($input: FeedbackInputs!) {
     addFeedback(input: $input) {
+      message
+      success
+    }
+  }
+`
+export const CREATE_CHAT=gql`
+mutation CreateChat($input: CreateChatInput!) {
+  createChat(input: $input) {
+    data {
+      id
+      sellerId
+      ppdId
+      updatedAt
+      chatMessageId
+      muted {
+        buyer
+        seller
+        ppd
+      }
+      unreadCount {
+        buyer
+        seller
+        ppd
+      }
+      receiverUser {
+        fullName
+        image
+      }
+      lastMessage {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          name
+          type
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+      }
+    }
+  }
+}
+`
+export const CREATE_MESSAGE=gql`
+  mutation CreateMessage($input: CreateMessageInput!) {
+    createMessage(input: $input) {
+      data {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          name
+          type
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+      }
       message
       success
     }

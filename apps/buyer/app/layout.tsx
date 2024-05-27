@@ -1,16 +1,22 @@
 /* eslint-disable @next/next/no-sync-scripts */
-"use client";
+'use client';
 
 import { usePathname } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
+import { Toaster } from 'react-hot-toast';
+import { Provider } from 'react-redux';
+import { toast } from 'react-hot-toast';
+import { getMainDefinition } from '@apollo/client/utilities';
+import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
+import { createClient } from 'graphql-ws';
+
+
+// Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import Menu from '../components/menu/menu-variant';
-import { Toaster } from 'react-hot-toast';
-import { Provider } from "react-redux";
-import { toast } from 'react-hot-toast';
-import store from "../store";
+import store from '../store';
 
 import {
   ApolloClient,
@@ -18,6 +24,7 @@ import {
   ApolloProvider,
   HttpLink,
   ApolloLink,
+  split
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
@@ -25,19 +32,19 @@ import { onError } from '@apollo/client/link/error';
 // Function to handle logout
 const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
-  // window.location.href = "/login";
-  // localStorage.clear();
-  // toast.error("Session Timeout! Please Login.");
-  
+  window.location.href = "/login";
+  localStorage.clear();
+  toast.error("Session Timeout! Please Login.");
 };
 
 // Create an error link to handle authentication errors
 const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions,  locations, path }) => {
+    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      )
+      );
+      toast.error(message)
       // Check if the error is related to authentication
       if (extensions?.code === 'UNAUTHENTICATED') {
         // Perform logout when authentication error is detected
@@ -51,31 +58,47 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
   }
 });
 
+const wsLink = new GraphQLWsLink(createClient({
+  url: 'wss://dev-buyer-api.worldtradex.com/graphql',
+}));
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = localStorage.getItem("accessToken");
-  const idToken = localStorage.getItem("idToken");  return {
+  const accessToken = localStorage.getItem('accessToken');
+  const idToken = localStorage.getItem('idToken');
+  return {
     headers: {
       ...headers,
-      Authorization: accessToken ? accessToken : '', 
-      IdToken: idToken ? idToken : ''
+      Authorization: accessToken ? accessToken : '',
+      IdToken: idToken ? idToken : '',
     },
   };
 });
-const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
 
-// Combine links manually
-const combinedLink = ApolloLink.from([errorLink, authLink.concat(link)]);
+const link = new HttpLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+});
+
+const splitLink = split(
+  ({ query }) => {
+    const definition = getMainDefinition(query);
+    return (
+      definition.kind === 'OperationDefinition' &&
+      definition.operation === 'subscription'
+    );
+  },
+  wsLink,
+  ApolloLink.from([errorLink, authLink.concat(link)]),
+);
 
 const client = new ApolloClient({
-  link: combinedLink,
+  link: splitLink,
   cache: new InMemoryCache({
     addTypename: false,
   }),
 });
-
-
-
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -84,41 +107,74 @@ import '../styles/index.css';
 import '../styles/index-a.css';
 import '../styles/index1.css';
 
-
-import '../assets/custom.css'
+import '../assets/custom.css';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
-awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
+awsExports.oauth.redirectSignIn =
+  process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
+awsExports.oauth.redirectSignOut =
+  process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
 Amplify.configure(awsExports);
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
   return (
-    <html lang='en'>
+    <html lang="en">
       <head>
-        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" rel="stylesheet" />
-        <link rel='stylesheet' href='https://cdn.worldtradex.com/css/theme.min.css' />
-        <link rel='stylesheet' href='https://cdn.worldtradex.com/css/custom.css' />
-        <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css' />
+        <link
+          href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
+          rel="stylesheet"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.worldtradex.com/css/theme.min.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.worldtradex.com/css/custom.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+        />
         {/* <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' /> */}
-        <link rel='stylesheet' href='https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css' />
-        <link rel="stylesheet" href="https://wtx-cdn.s3.amazonaws.com/css/custom.css" />
+        <link
+          rel="stylesheet"
+          href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
+        />
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossOrigin="anonymous"></script>
-        <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossOrigin="anonymous"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js" integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh" crossOrigin="anonymous"></script>
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+          crossOrigin="anonymous"
+        ></script>
+        <script
+          src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+          integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+          crossOrigin="anonymous"
+        ></script>
+        <script
+          src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
+          integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
+          crossOrigin="anonymous"
+        ></script>
       </head>
       <body>
         <Provider store={store}>
-        <ApolloProvider client={client}>
-          <Header />
-          {!pathname.includes("/app") && <Menu />}
-          <main>
-            {children}
-          </main>
-          <Toaster containerStyle={{zIndex: 9999999999}} />
-          { !pathname.includes("/app") && <Footer /> }
+          <ApolloProvider client={client}>
+            <Header />
+            {!pathname.includes('/app') && <Menu />}
+            <main>{children}</main>
+            <Toaster containerStyle={{ zIndex: 9999999999 }} />
+            {!pathname.includes('/app') && <Footer />}
           </ApolloProvider>
         </Provider>
       </body>

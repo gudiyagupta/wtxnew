@@ -1328,6 +1328,121 @@ query GetPoById($poId: String!) {
 }
 `
 
-
-
+export const GET_CHATS=gql`
+  query SearchChats {
+    searchChats {
+      items {
+        id
+        sellerId
+        ppdId
+        updatedAt
+        chatMessageId
+        receiverUser {
+          image
+          fullName
+        }
+        muted {
+          buyer
+          seller
+          ppd
+        }
+        lastMessage {
+          id
+          media {
+            url
+            name
+            type
+          }
+          readBy {
+            buyer
+            seller
+            ppd
+          }
+          createdAt
+          sender
+          content {
+            productQuantity
+            productImage
+            text
+            productId
+            productName
+            type
+          }
+          updatedAt
+        }
+        unreadCount {
+          buyer
+          seller
+          ppd
+        }
+      }
+      message
+      success
+      total
+    }
+  }
+`
+export const GET_MESSAGES=gql`
+  query SearchMessages($chatId: String!) {
+    searchMessages(chatId: $chatId) {
+      message
+      success
+      items {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          name
+          type
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+      }
+      total
+    }
+  }
+`
+export const MENTION_PO=gql`
+  query MentionPO($chatId: String!) {
+    mentionPO(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+      }
+      message
+      success
+    }
+  }
+`
+export const MENTION_RFQ=gql`
+  query MentionRFQ($chatId: String!) {
+    mentionRFQ(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+      }
+      success
+      message
+    }
+  }
+`
 
