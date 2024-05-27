@@ -40,8 +40,8 @@ export default function Id({ params }: Props) {
               Purchase Order
             </h2>
             <img
-              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-y32xgqbkemr.png"
-              alt="product"
+              src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+              alt="WTX Logo"
               className="purchase-order-img"
             />
           </div>
