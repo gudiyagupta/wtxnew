@@ -106,6 +106,8 @@ mutation AcceptRFQPPD($quoteId: String!) {
 export const CREATE_CHAT=gql`
 mutation CreateChat($input: CreateChatInput!) {
   createChat(input: $input) {
+    message
+    success
     data {
       id
       sellerId
@@ -185,4 +187,29 @@ export const CREATE_MESSAGE=gql`
       success
     }
   }
+`
+
+export const CLEAR_CHAT=gql`
+mutation ClearChat($chatId: String!) {
+  clearChat(chatId: $chatId) {
+    message
+    success
+  }
+}
+`
+export const MUTE_CHAT=gql`
+mutation MuteChat($chatId: String!, $muteSeller: Boolean!) {
+  muteChat(chatId: $chatId, muteSeller: $muteSeller) {
+    message
+    success
+  }
+}
+`
+export const DELETE_CHAT=gql`
+mutation DeleteChat($chatId: String!) {
+  deleteChat(chatId: $chatId) {
+    success
+    message
+  }
+}
 `

@@ -24,7 +24,13 @@ import {
 } from '../../../graphql/queries';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-import { CREATE_MESSAGE } from '../../../graphql/mutation/index';
+import {
+  CREATE_MESSAGE,
+  CREATE_CHAT,
+  CLEAR_CHAT,
+  MUTE_CHAT,
+  DELETE_CHAT,
+} from '../../../graphql/mutation/index';
 import { CREATE_MESSAGE_SUBSCRIPTION } from '../../../graphql/subscription/index';
 
 interface Users {
@@ -37,27 +43,42 @@ interface Users {
 
 const Message = () => {
   const [messageId, setMessageId] = useState('');
+  const [activeChatIndex, setActiveChatIndex] = useState(0);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [media, setMedia] = useState<any>([]);
+  const [searchChat, setSearchChat] = useState('');
+  const [searchType, setSearchType] = useState('');
+  const [searchMessage, setSearchMessage] = useState('');
+  const [searchChatList, setSearchChatList] = useState<any>([]);
   const [createMessage] = useMutation(CREATE_MESSAGE);
-  const { data, loading } = useQuery(GET_CHATS);
-  const { data: messageData, loading: messageLoader } = useQuery(GET_MESSAGES, {
+  const [createChat] = useMutation(CREATE_CHAT);
+  const [clearChat] = useMutation(CLEAR_CHAT);
+  const [muteChat] = useMutation(MUTE_CHAT);
+  const [deleteChat] = useMutation(DELETE_CHAT);
+  const { data, loading, refetch } = useQuery(GET_CHATS);
+
+  const {
+    data: messageData,
+    loading: messageLoader,
+    refetch: refetchMessages,
+  } = useQuery(GET_MESSAGES, {
     variables: {
       chatId: selectedUser?.id,
     },
+    // skip: !s electedUser?.id,
   });
   const { data: poData, loading: poLoader } = useQuery(MENTION_PO, {
     variables: {
       chatId: selectedUser?.id,
     },
+    skip: !selectedUser?.id,
   });
   const { data: rfqdata, loading: rfqLoader } = useQuery(MENTION_RFQ, {
     variables: {
       chatId: selectedUser?.id,
     },
+    skip: !selectedUser?.id,
   });
-
-  console.log('media', media);
 
   // Subscribe to chat messages
   useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
@@ -82,18 +103,29 @@ const Message = () => {
   const chatContainerRef = useRef<any>(null);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
-  const chatList = data?.searchChats?.items;
+  const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
+  const mainChatList = searchChat.length > 0 ? searchChatList : chatList;
+
+  // console.log('selected user', selectedUser, messageList);
 
   useEffect(() => {
     // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
     if (chatContainerRef.current) {
       setTimeout(() => {
         chatContainerRef.current.scrollTop =
-          chatContainerRef.current.scrollHeight;
+          chatContainerRef.current?.scrollHeight;
       }, 0);
     }
-  }, [chatContainerRef, selectedUser, messageData, messageList, media]);
+  }, [
+    chatContainerRef,
+    selectedUser,
+    messageData,
+    messageList,
+    media,
+    chatList,
+    activeChatIndex,
+  ]);
 
   useEffect(() => {
     const list: any = messageData?.searchMessages?.items || [];
@@ -112,19 +144,61 @@ const Message = () => {
     }
   }, [selectedUser, messageData]);
 
-  useEffect(() => {
-    // const mId = localStorage.getItem('messageId') || '';
+  console.log('chatList', chatList);
+  console.log('selectedUser', selectedUser);
 
-    if (chatList?.length) {
-      setMessageId(chatList[0]?.id);
-      setSelectedUser(chatList[0]);
+  useEffect(() => {
+    const cList: any = data?.searchChats?.items || null;
+
+    if (cList) {
+      const mDetails = localStorage.getItem('mDetails');
+      console.log('mDetails', mDetails, cList);
+
+      if (mDetails) {
+        const parsedDetails = JSON.parse(mDetails);
+        const newUser = cList.find(
+          (item: any) => item.sellerId === parsedDetails?.id
+        );
+        console.log('newuser', newUser?.sellerId);
+        if (!newUser?.sellerId) {
+          const newUserFormattedData = {
+            id: '',
+            sellerId: parsedDetails?.id,
+            ppdId: '',
+            updatedAt: '',
+            chatMessageId: '',
+            receiverUser: {
+              image: parsedDetails?.image,
+              fullName: parsedDetails?.name,
+            },
+            muted: {
+              buyer: false,
+              seller: false,
+              ppd: false,
+            },
+            lastMessage: {},
+            unreadCount: {
+              buyer: 0,
+              seller: 0,
+              ppd: 0,
+            },
+          };
+          setChatList([newUserFormattedData, ...cList]);
+          setSelectedUser(newUserFormattedData);
+          setMessageId(parsedDetails);
+          localStorage.removeItem('mDetails');
+        } else {
+          setChatList(cList);
+          setSelectedUser(cList[activeChatIndex]);
+        }
+      } else {
+        setChatList(cList?.length ? cList : []);
+        setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+      }
     }
 
-    return () => {
-      setMessageId('');
-      localStorage.removeItem('messageId');
-    };
-  }, [chatList]);
+    // console.log('fetching', messageData?.searchMessages?.items);
+  }, [data]);
 
   // Function to group messages by updatedAt date
   const groupMessagesByDate = () => {
@@ -188,24 +262,6 @@ const Message = () => {
     }
   };
 
-  useEffect(() => {
-    // Generate 10 random user names
-    const randomUsers: Users[] = Array.from({ length: 10 }, (_, index) => ({
-      id: `user_${index + 1}`,
-      name: `User ${index + 1}`,
-      picture:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7c8vkaqoz27.png',
-      status: 'online',
-      username: `user_${index + 1}`,
-    }));
-    setUsers(randomUsers);
-
-    // Select the first user by default
-    if (randomUsers.length > 0) {
-      setSelectedUser(randomUsers[0]);
-    }
-  }, []);
-
   const onSearch = (event: any) => {
     const query = event.query;
     let filteredUsers: any = [];
@@ -254,58 +310,129 @@ const Message = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const handleUserClick = (user: any) => {
-    localStorage.setItem('messageId', user?.id);
+  const handleUserClick = (user: any, index: number) => {
     setSelectedUser(user);
     setIsChatOpen(true);
+    setActiveChatIndex(index);
   };
 
   const handleBackClick = () => {
     setIsChatOpen(false);
   };
 
-  const sendMessageHandler = async () => {
+  const clearChatHandler = async () => {
     try {
-      const { data } = await createMessage({
+      const { data } = await clearChat({
+        variables: {
+          chatId: selectedUser?.id,
+        },
+      });
+      if (!data?.clearChat?.success) {
+        toast.error(data?.clearChat?.message);
+      } else {
+        toast.success(data?.clearChat?.message);
+        refetchMessages();
+        // refetch();
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+
+  const muteUnMuteChatHandler = async (mute: boolean) => {
+    try {
+      const { data } = await muteChat({
+        variables: {
+          chatId: selectedUser?.id,
+          muteSeller: mute,
+        },
+      });
+      if (!data?.muteChat?.success) {
+        toast.error(data?.muteChat?.message);
+      } else {
+        toast.success(data?.muteChat?.message);
+        refetch();
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+
+  const deleteChatHandler = async () => {
+    try {
+      const { data } = await deleteChat({
+        variables: {
+          chatId: selectedUser?.id,
+        },
+      });
+      if (!data?.deleteChat?.success) {
+        toast.error(data?.deleteChat?.message);
+      } else {
+        toast.success(data?.deleteChat?.message);
+        refetch();
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+
+  const createChatHandler = async () => {
+    try {
+      const { data } = await createChat({
         variables: {
           input: {
-            chatId: selectedUser?.id,
-            content: {
-              text: value,
-              type: 'text',
-            },
+            // Todo: Update this as per api data
+            // ppdId: null,
+            sellerId: selectedUser?.sellerId,
           },
         },
       });
-      if (!data?.createMessage?.success) {
-        toast.error(data?.createMessage?.message);
+      if (!data?.createChat?.success) {
+        toast.error(data?.createChat?.message);
+        return false;
       } else {
-        toast.success(data?.createMessage?.message);
-        setMessageList([
-          ...messageList,
-          {
-            id: 5,
-            content: {
-              productQuantity: null,
-              productImage: null,
-              text: value,
-              productId: null,
-              productName: null,
-              type: 'text',
+        toast.success(data?.createChat?.message);
+        setMessageId('');
+        // refetch();
+        return true;
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      return false;
+    }
+  };
+
+  const sendMessageHandler = async () => {
+    try {
+      let chatCreated = true;
+      if (messageId) {
+        chatCreated = await createChatHandler();
+      }
+      console.log('chatCreated', chatCreated);
+
+      if (chatCreated) {
+        const { data } = await createMessage({
+          variables: {
+            input: {
+              chatId: selectedUser?.id,
+              ...(value?.length && {
+                content: {
+                  text: value,
+                  type: 'text',
+                },
+              }),
+              ...(media?.length && { media }),
             },
-            media: media,
-            readBy: {
-              buyer: false,
-              seller: false,
-              ppd: false,
-            },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            sender: 'buyer',
           },
-        ]);
-        setValue('');
-        setMedia([]);
+        });
+        if (!data?.createMessage?.success) {
+          toast.error(data?.createMessage?.message);
+        } else {
+          setMessageList([...messageList, data?.createMessage?.data]);
+          refetchMessages();
+          setValue('');
+          setMedia([]);
+        }
       }
     } catch (err: any) {
       console.log(err.message);
@@ -363,25 +490,86 @@ const Message = () => {
     setState((prev: any) => prev.filter((item: any) => item?.url !== url));
   };
 
+  // Search chat logics
+
+  // Function to search chat data based on receiverUser.fullName
+  function searchChats(query: any) {
+    console.log('i m reached');
+    if (searchType === 'chat')
+      return chatList.filter(
+        (chat: any) =>
+          chat.receiverUser &&
+          chat.receiverUser.fullName.toLowerCase().includes(query.toLowerCase())
+      );
+    else
+      return chatList.filter(
+        (chat: any) =>
+          chat.receiverUser &&
+          chat.receiverUser.fullName.toLowerCase().includes(query.toLowerCase())
+      );
+  }
+
+  // Function to simulate search delay
+  function simulateSearchDelay(query: any, delay: any) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(searchChats(query));
+      }, delay);
+    });
+  }
+
+  // Debounce function
+  function debounce(func: any, delay: any) {
+    let timeoutId: any;
+    return function (...args: any) {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        func.apply(this, args);
+      }, delay);
+    };
+  }
+
+  // Function to update search results in state
+  const updateSearchResults = async (query: any) => {
+    const searchResults = await simulateSearchDelay(query, 300); // Adjust the delay time as needed
+    // Update state with search results
+    setSearchChatList(searchResults);
+  };
+
+  // Debounced search function
+  const debouncedSearch = debounce(updateSearchResults, 300); // Adjust the debounce delay time as needed
+
+  // Function to handle input change
+  const handleChange = (event: any) => {
+    console.log('event', event.target.value);
+
+    setSearchChat(event.target.value);
+    // Call search function with a debounce delay
+    debouncedSearch(event.target.value);
+  };
+
   return (
-    <Spinner show={loading && messageLoader}>
-      <div className="container">
-        <div className="row h-100">
-          <div className="col-sm-12 col-md-12 mt-5 h-100">
-            <div className="card chat-fixed-height p-0 pe-2">
-              <div
-                className={
-                  !isMediumScreen && !isChatOpen
-                    ? 'mobile-card-body'
-                    : 'card-body'
-                }
-              >
-                {isMediumScreen ? (
-                  // For medium and large screens, show the chat UI
+    <Spinner show={(loading || messageLoader) && chatList.length == 0}>
+      {chatList?.length > 0 ? (
+        <div className="container">
+          <div className="row h-100">
+            <div className="col-sm-12 col-md-12 mt-5 h-100">
+              <div className="card chat-fixed-height p-0 pe-2">
+                <div
+                  className={
+                    !isMediumScreen && !isChatOpen
+                      ? 'mobile-card-body'
+                      : 'card-body'
+                  }
+                >
                   <div className="container-fluid h-100">
                     <div className="row h-100">
                       {/* Sidebar */}
-                      <div className="col-md-3 bg-white sidebar chat-fixed-height">
+                      <div
+                        className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
+                          isChatOpen ? 'd-none d-lg-block' : 'd-block'
+                        }`}
+                      >
                         <form
                           className="d-flex align-items-center mb-3"
                           role="search"
@@ -391,10 +579,15 @@ const Message = () => {
                             placeholder="Search"
                             aria-label="Search"
                             type="search"
+                            value={searchChat}
+                            onChange={(e: any) => {
+                              handleChange(e);
+                              setSearchType('chat');
+                            }}
                           />
                         </form>
                         <ul className="custom-list-group">
-                          {chatList?.map((user: any, index: number) => (
+                          {mainChatList?.map((user: any, index: number) => (
                             <li
                               key={user.id}
                               className={`list-group-item d-flex align-items-center ${
@@ -408,7 +601,7 @@ const Message = () => {
                               }`}
                               onMouseEnter={() => setHoveredUser(user)}
                               onMouseLeave={() => setHoveredUser(null)}
-                              onClick={() => handleUserClick(user)}
+                              onClick={() => handleUserClick(user, index)}
                               style={{
                                 cursor: 'pointer',
                                 justifyContent: 'space-between',
@@ -433,13 +626,15 @@ const Message = () => {
                                     {user.receiverUser?.fullName || 'N/A'}
                                   </p>
                                   <p className="greeting-text">
-                                    {user?.lastMessage?.content?.text || 'N/A'}
+                                    {user?.lastMessage?.content?.text || ''}
                                   </p>
                                 </div>
                               </div>
                               <div className="d-flex flex-column justify-space-between align-items-end">
                                 <small className="align-self-baseline">
-                                  {moment(user?.updatedAt).format('h:mm A')}
+                                  {user?.updatedAt
+                                    ? moment(user?.updatedAt).format('h:mm A')
+                                    : ''}
                                 </small>
                                 <small
                                   className={`message-count ${
@@ -456,9 +651,24 @@ const Message = () => {
                         </ul>
                       </div>
                       {/* Main Chat */}
-                      <div className="col-md-9 chat chat-fixed-height">
-                        <div className="chat-header d-flex align-items-center">
-                          <div className="avatar-container d-flex align-items-center">
+                      <div
+                        className={`col-md-12 col-lg-9 chat chat-fixed-height ${
+                          !isChatOpen ? 'd-none d-lg-block' : 'd-block'
+                        }`}
+                      >
+                        <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
+                          <div className="avatar-container d-flex flex-row align-items-center">
+                            <button
+                              className="input-group-buttons d-block d-lg-none"
+                              onClick={handleBackClick}
+                            >
+                              <img
+                                src={backIcon.src}
+                                alt="backBtn"
+                                width={28}
+                                height={28}
+                              />
+                            </button>
                             <img
                               className="avatar rounded-circle me-2"
                               src={
@@ -470,8 +680,6 @@ const Message = () => {
                             {selectedUser?.status === 'online' && (
                               <div className="online header-online"></div>
                             )}
-                          </div>
-                          <div className="chat-usersection d-flex justify-content-between align-items-center flex-grow-1">
                             <div className="">
                               <h3 className="fs-5">
                                 {' '}
@@ -479,6 +687,8 @@ const Message = () => {
                               </h3>
                               {/* <p className="username">{selectedUser?.username}</p> */}
                             </div>
+                          </div>
+                          <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
                             <div className="d-flex align-items-center">
                               <div className="search-container" ref={searchRef}>
                                 {!isSearchOpen ? (
@@ -533,21 +743,37 @@ const Message = () => {
                                     aria-labelledby="dropdownMenuButton1"
                                   >
                                     <li>
-                                      <a className="dropdown-item" href="#">
+                                      <a
+                                        className="dropdown-item"
+                                        onClick={() => clearChatHandler()}
+                                      >
                                         <p className="user-option-text">
                                           Clear Chat
                                         </p>
                                       </a>
                                     </li>
                                     <li>
-                                      <a className="dropdown-item" href="#">
+                                      {/* Todo: Mute value based on Seller/PPD */}
+                                      <a
+                                        className="dropdown-item"
+                                        onClick={() =>
+                                          muteUnMuteChatHandler(
+                                            !selectedUser?.muted?.seller
+                                          )
+                                        }
+                                      >
                                         <p className="user-option-text">
-                                          Mute User
+                                          {selectedUser?.muted?.seller
+                                            ? 'Unmute User'
+                                            : 'Mute User'}
                                         </p>
                                       </a>
                                     </li>
                                     <li>
-                                      <a className="dropdown-item" href="#">
+                                      <a
+                                        className="dropdown-item"
+                                        onClick={() => deleteChatHandler()}
+                                      >
                                         <p className="delete-text">
                                           Delete Chat
                                         </p>
@@ -586,108 +812,112 @@ const Message = () => {
                                           : 'align-items-start'
                                       }`}
                                     >
-                                      {message?.media?.map((item: any, index: any) => (
-                                        <div
-                                          key={index}
-                                          className="mx-2 position-relative"
-                                        >
-                                          {item?.type === 'image' ? (
-                                            <div className="d-flex gap-2 mb-2">
+                                      {message?.media?.map(
+                                        (item: any, index: any) => (
+                                          <div
+                                            key={index}
+                                            className="mx-2 position-relative"
+                                          >
+                                            {item?.type === 'image' ? (
+                                              <div className="d-flex gap-2 mb-2">
+                                                <a
+                                                  href={item?.url}
+                                                  target="_blank"
+                                                >
+                                                  <img
+                                                    alt="product_image"
+                                                    src={item?.url}
+                                                    height={100}
+                                                    width={160}
+                                                    style={{
+                                                      cursor: 'pointer',
+                                                      objectFit: 'cover',
+                                                      borderRadius: 7,
+                                                    }}
+                                                  />
+                                                </a>
+                                              </div>
+                                            ) : item?.type === 'video' ? (
                                               <a
                                                 href={item?.url}
                                                 target="_blank"
+                                                className="d-flex gap-2 mb-2 mx-2 position-relative bg-light rounded-2 text-dark"
+                                                key={index}
                                               >
-                                                <img
-                                                  alt="product_image"
-                                                  src={item?.url}
-                                                  height={100}
-                                                  width={160}
+                                                <video
+                                                  autoPlay
+                                                  muted
+                                                  loop
+                                                  className="d-block "
                                                   style={{
-                                                    cursor: 'pointer',
-                                                    objectFit: 'cover',
-                                                    borderRadius: 7,
+                                                    width: '160px',
+                                                    height: '100px',
+                                                    borderRadius: '10px',
                                                   }}
-                                                />
+                                                >
+                                                  <source
+                                                    src={item?.url}
+                                                    type="video/mp4"
+                                                  />
+                                                </video>
                                               </a>
-                                            </div>
-                                          ) : item?.type === 'video' ? (
-                                            <a
-                                              href={item?.url}
-                                              target="_blank"
-                                              className="d-flex gap-2 mb-2 mx-2 position-relative bg-light rounded-2 text-dark"
-                                              key={index}
-                                            >
-                                              <video
-                                                autoPlay
-                                                muted
-                                                loop
-                                                className="d-block "
-                                                style={{
-                                                  width: '160px',
-                                                  height: '100px',
-                                                  borderRadius: '10px',
-                                                }}
-                                              >
-                                                <source
-                                                  src={item?.url}
-                                                  type="video/mp4"
-                                                />
-                                              </video>
-                                            </a>
-                                          ) : item?.type ===
-                                              'application/msword' ||
-                                            item?.type ==
-                                              'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
-                                            <div className="d-flex gap-2">
-                                              <a
-                                                href={item?.url}
-                                                target="_blank"
-                                                className='mb-2'
-                                              >
-                                                <img
-                                                  alt="product_image"
-                                                  src={
-                                                    'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                                  }
-                                                  height={100}
-                                                  width={100}
-                                                  style={{
-                                                    cursor: 'pointer',
-                                                    objectFit: 'contain',
-                                                    borderRadius: 7,
-                                                  }}
-                                                />
-                                              </a>
-                                            </div>
-                                          ) : (
-                                            <div className="d-flex gap-2">
-                                              <a
-                                                href={item?.url}
-                                                target="_blank"
-                                              >
-                                                <img
-                                                  alt="product_image"
-                                                  src={
-                                                    'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                  }
-                                                  height={100}
-                                                  width={100}
-                                                  style={{
-                                                    cursor: 'pointer',
-                                                    objectFit: 'contain',
-                                                    borderRadius: 7,
-                                                  }}
-                                                />
-                                              </a>
-                                            </div>
-                                          )}
+                                            ) : item?.type ===
+                                                'application/msword' ||
+                                              item?.type ==
+                                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
+                                              <div className="d-flex gap-2">
+                                                <a
+                                                  href={item?.url}
+                                                  target="_blank"
+                                                  className="mb-2"
+                                                >
+                                                  <img
+                                                    alt="product_image"
+                                                    src={
+                                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+                                                    }
+                                                    height={100}
+                                                    width={100}
+                                                    style={{
+                                                      cursor: 'pointer',
+                                                      objectFit: 'contain',
+                                                      borderRadius: 7,
+                                                    }}
+                                                  />
+                                                </a>
+                                              </div>
+                                            ) : (
+                                              <div className="d-flex gap-2">
+                                                <a
+                                                  href={item?.url}
+                                                  target="_blank"
+                                                >
+                                                  <img
+                                                    alt="product_image"
+                                                    src={
+                                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                                    }
+                                                    height={100}
+                                                    width={100}
+                                                    style={{
+                                                      cursor: 'pointer',
+                                                      objectFit: 'contain',
+                                                      borderRadius: 7,
+                                                    }}
+                                                  />
+                                                </a>
+                                              </div>
+                                            )}
+                                          </div>
+                                        )
+                                      )}
+                                      {message?.content?.text && (
+                                        <div className={`chat-bubble mb-2`}>
+                                          <p className="mb-0">
+                                            {message?.content?.text}
+                                          </p>
                                         </div>
-                                      ))}
-                                      <div className={`chat-bubble mb-2`}>
-                                        <p className="mb-0">
-                                          {message?.content?.text}
-                                        </p>
-                                      </div>
+                                      )}
                                       <small className={`d-block pt-0 me-1`}>
                                         {moment(message?.updatedAt).format(
                                           'h:mm A'
@@ -900,15 +1130,21 @@ const Message = () => {
                             </div>
 
                             <div className="d-flex">
-                              <Mention
+                              <input
+                                type="text"
                                 className=" card flex justify-content-center form-control chat-textbox mention_class"
                                 value={value}
                                 onChange={(e: any) => setValue(e.target.value)}
                                 placeholder="Write a message..."
-                                suggestions={suggestions} // Pass the suggestions array
-                                itemTemplate={itemTemplate} // Specify the template for suggestions
-                                onSearch={onSearch}
-                                field="username"
+                                onKeyUp={(event: any) => {
+                                  if (event.key === 'Enter') {
+                                    sendMessageHandler();
+                                  }
+                                }}
+                                // suggestions={suggestions} // Pass the suggestions array
+                                // itemTemplate={itemTemplate} // Specify the template for suggestions
+                                // onSearch={onSearch}
+                                // field="username"
                               />
 
                               <button
@@ -989,456 +1225,31 @@ const Message = () => {
                       </div>
                     </div>
                   </div>
-                ) : (
-                  // For small screens, show the list of users or the chat panel based on isChatOpen
-                  <div className="d-xl-none">
-                    {!isChatOpen ? (
-                      <div className="col-md-12 bg-white chat-fixed-height">
-                        <form
-                          className="d-flex align-items-center mb-3"
-                          role="search"
-                        >
-                          <input
-                            className="form-control pe-5 ps-5"
-                            placeholder="Search"
-                            aria-label="Search"
-                            type="search"
-                          />
-                        </form>
-                        <ul className="custom-list-group">
-                          {chatList?.map((user: any) => (
-                            <li
-                              key={user.id}
-                              className={`list-group-item d-flex align-items-center ${
-                                user.id === selectedUser?.id ? 'active' : ''
-                              }`}
-                              onClick={() => handleUserClick(user)}
-                              style={{
-                                cursor: 'pointer',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <div className="d-flex align-items-center">
-                                <img
-                                  src={
-                                    user.receiverUser?.image ||
-                                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                                  }
-                                  alt={user.name}
-                                  className="avatar rounded-circle me-2"
-                                />
-                                {selectedUser?.status === 'online' ? (
-                                  <div className="online-sidebar"></div>
-                                ) : (
-                                  <div className="offline"></div>
-                                )}
-                                <div>
-                                  <p className="mb-0 text-black">
-                                    {user.receiverUser?.fullName || 'N/A'}
-                                  </p>
-                                  <p className="greeting-text">
-                                    {user?.lastMessage?.content?.text || 'N/A'}
-                                  </p>
-                                </div>
-                              </div>
-                              <small className="align-self-baseline pt-1">
-                                {moment(user?.updatedAt).format('h:mm A')}
-                              </small>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : (
-                      <div className="container-fluid">
-                        <div className="row">
-                          {/* Main Chat */}
-                          <div className="col-md-12 chat">
-                            <div className="card p-0 chat-fixed-height overflow-hidden">
-                              <div
-                                className={
-                                  !isMediumScreen && isChatOpen
-                                    ? 'mobile-second-card-body'
-                                    : 'card-body'
-                                }
-                              >
-                                {!isChatHeaderHidden && (
-                                  <div className="chat-header d-flex align-items-center">
-                                    <div className="avatar-container d-flex align-items-center">
-                                      <button
-                                        className="input-group-buttons"
-                                        onClick={handleBackClick}
-                                      >
-                                        <img
-                                          src={backIcon.src}
-                                          alt="backBtn"
-                                          width={28}
-                                          height={28}
-                                        />
-                                      </button>
-                                      <img
-                                        className="avatar rounded-circle me-2"
-                                        src={selectedUser?.picture}
-                                        alt="userImage"
-                                      />
-                                      {selectedUser?.status === 'online' && (
-                                        <div className="online header-online"></div>
-                                      )}
-                                    </div>
-                                    <div className="chat-usersection d-flex justify-content-between align-items-center flex-grow-1">
-                                      <div>
-                                        <h3 className="fs-5">
-                                          {selectedUser?.name}
-                                        </h3>
-                                        <p className="username">
-                                          {selectedUser?.username}
-                                        </p>
-                                      </div>
-                                      <div className="d-flex align-items-center">
-                                        <div
-                                          className="search-container"
-                                          ref={searchRef}
-                                        >
-                                          {!isSearchOpen ? (
-                                            <button
-                                              className="input-group-buttons"
-                                              type="button"
-                                              onClick={handleButtonClick}
-                                            >
-                                              <img
-                                                src={searchIcon.src}
-                                                alt=""
-                                                width={26}
-                                                height={26}
-                                                className="me-2 object-fit-contain"
-                                              />
-                                            </button>
-                                          ) : (
-                                            <form
-                                              className="d-flex align-items-center"
-                                              role="search"
-                                            >
-                                              <input
-                                                className="form-control"
-                                                placeholder="Search message here"
-                                                aria-label="Search"
-                                                type="search"
-                                              />
-                                            </form>
-                                          )}
-                                        </div>
-                                        <button
-                                          className="input-group-buttons dropdown-toggle"
-                                          type="button"
-                                          id="dropdownMenuButton1"
-                                          data-bs-toggle="dropdown"
-                                          aria-expanded="false"
-                                        >
-                                          <img
-                                            src={moreIcon.src}
-                                            alt=""
-                                            width={28}
-                                            height={28}
-                                            className="object-fit-contain"
-                                          />
-                                          <div className="shadow-sm">
-                                            <ul
-                                              className="dropdown-menu"
-                                              aria-labelledby="dropdownMenuButton1"
-                                            >
-                                              <li>
-                                                <a
-                                                  className="dropdown-item mb-2"
-                                                  href="#"
-                                                >
-                                                  <p className="user-option-text">
-                                                    Block User
-                                                  </p>
-                                                </a>
-                                              </li>
-                                              <li>
-                                                <a
-                                                  className="dropdown-item  mb-2"
-                                                  href="#"
-                                                >
-                                                  <p className="user-option-text">
-                                                    Clear Chat
-                                                  </p>
-                                                </a>
-                                              </li>
-                                              <li>
-                                                <a
-                                                  className="dropdown-item  mb-2"
-                                                  href="#"
-                                                >
-                                                  <p className="user-option-text">
-                                                    Mute User
-                                                  </p>
-                                                </a>
-                                              </li>
-                                              <li>
-                                                <a
-                                                  className="dropdown-item "
-                                                  href="#"
-                                                >
-                                                  <p className="delete-text">
-                                                    Delete Chat
-                                                  </p>
-                                                </a>
-                                              </li>
-                                            </ul>
-                                          </div>
-                                        </button>
-                                      </div>
-                                    </div>
-                                  </div>
-                                )}
-
-                                <div
-                                  className="search-container"
-                                  ref={searchRef}
-                                >
-                                  {isSearchOpen && (
-                                    <div className="chat-header d-flex align-items-center">
-                                      <div className="avatar-container d-flex align-items-center">
-                                        <button
-                                          className="input-group-buttons"
-                                          onClick={handleBackClick}
-                                        >
-                                          <img
-                                            src={backIcon.src}
-                                            alt="backBtn"
-                                            width={28}
-                                            height={28}
-                                          />
-                                        </button>
-                                        <form
-                                          className="d-flex align-items-center"
-                                          role="search"
-                                        >
-                                          <input
-                                            className="form-control .form-control__input"
-                                            placeholder="Search your message here"
-                                            type="search"
-                                            onChange={(e: any) =>
-                                              setSearchText(e.target.value)
-                                            }
-                                          />
-                                        </form>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {/* Chat messages */}
-                                  {!searchText?.length ? (
-                                    <div className="mobile-chat-container chat-fixed-height">
-                                      {/* Dummy messages */}
-                                      <small className="text-center d-block pt-3">
-                                        12:10 AM
-                                      </small>
-
-                                      <div className="chat-bubble me-2">
-                                        <p className="mb-0">
-                                          Congratulation for new car! 🥳🎉
-                                        </p>
-                                      </div>
-                                      <div className="chat-bubble me-2">
-                                        <p className="mb-0">
-                                          What car is that?
-                                        </p>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <div className="pt-5 ms-1 chat-container">
-                                      <div className="mb-5">
-                                        <div className="custom-select-dropdown w-25">
-                                          <select
-                                            className="form-control"
-                                            name="unit"
-                                            // onChange={handleChange}
-                                            // value={values.unit}
-                                            required
-                                          >
-                                            <option value="">Date</option>
-                                            <option value="Older Than Week">
-                                              Older Than Week
-                                            </option>
-                                            <option value="Older than Month">
-                                              Older than Month
-                                            </option>
-                                            <option value="Older than 6 Month">
-                                              Older than 6 Month
-                                            </option>
-                                            <option value="Older than a Year">
-                                              Older than a Year
-                                            </option>
-                                            <option value="Custom Range">
-                                              Custom Range
-                                            </option>
-                                          </select>
-                                          <img
-                                            src={dropdown.src}
-                                            className="dropdown-icon"
-                                            alt="dropdown"
-                                          />
-                                        </div>
-                                        <button className="btn-filled ms-2">
-                                          Mentioned RFQ
-                                        </button>
-                                        <button className="btn-filled ms-2">
-                                          Mentioned PO
-                                        </button>
-                                      </div>
-                                      <div className="chat-content-height">
-                                        {users.map((user) => (
-                                          <li
-                                            key={user.id}
-                                            className="list-group-item d-flex align-items-center search-result-container"
-                                            style={{
-                                              cursor: 'pointer',
-                                              justifyContent: 'space-between',
-                                            }}
-                                          >
-                                            <div className="d-flex align-items-center">
-                                              <img
-                                                src={user.picture}
-                                                alt={user.name}
-                                                className="avatar rounded-circle me-2"
-                                              />
-                                              <div className="offline"></div>
-                                              <div>
-                                                <p className="mb-0 text-black ms-5">
-                                                  Lorem ipsum dolor sit amet,{' '}
-                                                  <span className="text-info">
-                                                    consectetur{' '}
-                                                  </span>
-                                                  adipiscing elit. Vivamus...
-                                                </p>
-                                              </div>
-                                            </div>
-                                            <small className="pt-1">
-                                              Yesterday
-                                            </small>
-                                          </li>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-
-                                {/* Type something section */}
-                                <div className="input-group chat-box">
-                                  {/* <button
-                                  className="input-group-buttons"
-                                  onClick={() => console.log('add message')}
-                                >
-                                  <img
-                                    src={addIcon.src}
-                                    alt="add"
-                                    className="add-icon"
-                                  />
-                                </button> */}
-
-                                  <Mention
-                                    className=" card flex justify-content-center form-control chat-textbox mention_class"
-                                    value={value}
-                                    onChange={(e: any) =>
-                                      setValue(e.target.value)
-                                    }
-                                    placeholder="Write a message..."
-                                    suggestions={suggestions} // Pass the suggestions array
-                                    itemTemplate={itemTemplate} // Specify the template for suggestions
-                                    onSearch={onSearch}
-                                    field="username"
-                                  />
-                                  <button
-                                    className="mic-button"
-                                    // onClick={() => setOpenRFD(true)}
-                                    id="dropdownRFQ"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                  >
-                                    <img
-                                      className="mentionIcon"
-                                      src={mentionIcon.src}
-                                      alt="mention"
-                                    />
-                                  </button>
-                                  <div className="shadow-sm">
-                                    <ul
-                                      className="dropdown-menu message-dropdown-menu"
-                                      aria-labelledby="dropdownRFQ"
-                                    >
-                                      <li>
-                                        <a
-                                          className="dropdown-item cursor-pointer"
-                                          onClick={() =>
-                                            setOpenMessageOrder(true)
-                                          }
-                                        >
-                                          <p className="user-option-text">
-                                            Mention PO
-                                          </p>
-                                        </a>
-                                      </li>
-                                      <li>
-                                        <a
-                                          onClick={() => setOpenRFD(true)}
-                                          className="dropdown-item cursor-pointer"
-                                        >
-                                          <p className="user-option-text">
-                                            Mention RFQ
-                                          </p>
-                                        </a>
-                                      </li>
-                                    </ul>
-                                  </div>
-
-                                  <button
-                                    className="mic-button"
-                                    // onClick={() => console.log('mic working!')}
-                                  >
-                                    <img
-                                      className="micIcon"
-                                      src={
-                                        'https://static-00.iconduck.com/assets.00/mail-attachment-icon-555x1024-zv1qenpa.png'
-                                      }
-                                      alt="mic"
-                                    />
-                                  </button>
-                                  <button
-                                    className="input-group-buttons"
-                                    // onClick={() => console.log('send message')}
-                                  >
-                                    <img
-                                      className="send-button"
-                                      src={sendIcon.src}
-                                      alt="sendIcon"
-                                    />
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                </div>
               </div>
             </div>
-          </div>
 
-          {openRFD && (
-            <RFDMessageModal data={rfqdata} onClose={() => setOpenRFD(false)} />
-          )}
-          {openMessageOrder && (
-            <OrderMessageModal
-              data={poData}
-              onClose={() => setOpenMessageOrder(false)}
-            />
-          )}
+            {openRFD && (
+              <RFDMessageModal
+                data={rfqdata}
+                onClose={() => setOpenRFD(false)}
+              />
+            )}
+            {openMessageOrder && (
+              <OrderMessageModal
+                data={poData}
+                onClose={() => setOpenMessageOrder(false)}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        chatList && (
+          <div className="d-flex h-50-custom justify-content-center align-items-center">
+            <h2>No Messages found !</h2>
+          </div>
+        )
+      )}
     </Spinner>
   );
 };

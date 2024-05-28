@@ -1085,6 +1085,11 @@ query Items($input: SearchRFQInput!) {
         estimateTime
         additionalNotes
         quoteStatus
+        sellerId
+        sellerImage {
+          image
+        }
+        sellerName
       }
     }
     message

@@ -1519,6 +1519,16 @@
 }
 
 @media (max-width: 600px) {
+  .message-fixed-height{
+    height: calc(100vh - 415px) !important;
+    overflow: auto;
+    box-sizing: border-box;
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  .custom-search-width{
+    width: 100%  !important;
+  }
 
   .custom-mobile-btn{
     display: block;

@@ -6,15 +6,16 @@ import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
+import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries/index';
+import toast from 'react-hot-toast';
 
 const OngoingRFQ = (props: any) => {
   const router = useRouter();
-  const { OngoingFilter,viewDetails, setViewDetails } = props;
+  const { OngoingFilter, viewDetails, setViewDetails } = props;
   const [data, setData] = useState([]);
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: OngoingFilter
+      input: OngoingFilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
@@ -77,13 +78,33 @@ const OngoingRFQ = (props: any) => {
             ],
 
         actions: [
-          {
-            type: 'outlined',
-            name: 'Message',
-            handler: () => {
-              //
-            },
-          },
+          !item.openRFQ
+            ? {
+                type: 'outlined',
+                name: 'Message',
+                handler: () => {
+                  // Handler function for the Message action when item.openRFQ is true
+                  if(item?.quote?.sellerId){
+                  localStorage.setItem('mDetails', JSON.stringify({
+                    id: item?.quote?.sellerId,
+                    name: item?.quote?.sellerName,
+                    image: item?.quote?.sellerImage
+                  }));
+                  router.push('/app/message');
+                }
+                else{
+                  // Todo: Remove this
+                  localStorage.setItem('mDetails', JSON.stringify({
+                    id: "10f36f82-268f-44ad-9a13-0c6a35b8e691",
+                    name: "Himalay Shankar",
+                    image: "https://cdn1.vectorstock.com/i/1000x1000/95/00/seller-woman-farm-products-market-facade-vector-26569500.jpg"
+                  }));
+                  router.push('/app/message');
+                  // toast.error("No Seller Exist!")
+                }
+                },
+              }
+            : null, // If item.openRFQ is false, include null for the first action
           {
             type: 'outlined',
             name: 'View Details',
@@ -112,7 +133,7 @@ const OngoingRFQ = (props: any) => {
   };
   useEffect(() => {
     getRaisedList();
-  }, [RaisedProduct,OngoingFilter]);
+  }, [RaisedProduct, OngoingFilter]);
 
   return (
     <Spinner show={loading}>
