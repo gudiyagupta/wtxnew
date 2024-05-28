@@ -9,31 +9,17 @@ import moment from 'moment';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
 
-const OnGoingRfq = ({ formData, currentSeller }: any) => {
+const OnGoingRfq = (props:any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
+  const {currentSeller,Ongoingfilter}=props
 
-  let filter: object = {};
-  if (formData.sortBy !== "") {
-    filter = {
-      sortBy: formData.sortBy,
-    };
-  }
-  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
-    filter={
-      ...filter,
-      postedDate: {
-        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
-        startDate: formData.startDate ? formData.startDate :null,
-        endDate: formData.endDate ? formData.endDate : null
-      }
-    }
-  }
+  
 
   const { data, loading } = useQuery(GET_ONGOING_RFQ_LIST, {
     variables: {
-      filter: filter,
+      filter: Ongoingfilter,
       sellerId:currentSeller
     },
   });
@@ -77,7 +63,7 @@ const OnGoingRfq = ({ formData, currentSeller }: any) => {
       setNewArray(updatedArray);
       showSpinner(false);
     }
-  }, [data, loading]);
+  }, [data, loading,Ongoingfilter]);
 
   return (
     <div>

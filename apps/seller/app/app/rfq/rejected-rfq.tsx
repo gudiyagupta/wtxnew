@@ -7,34 +7,18 @@ import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
-const RejectedRfq = ({ formData, currentSeller }: any) => {
+const RejectedRfq = (props: any) => {
   const router = useRouter();
 
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
-
-  let filter: object = {};
-  if (formData.sortBy !== '') {
-    filter = {
-      sortBy: formData.sortBy,
-    };
-  }
-  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
-    filter={
-      ...filter,
-      postedDate: {
-        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
-        startDate: formData.startDate ? formData.startDate :null,
-        endDate: formData.endDate ? formData.endDate : null
-      }
-    }
-  }
+  const { Rejectedfilter, currentSeller } = props;
 
   const { data, loading } = useQuery(GET_REJECTED_RFQ_LIST, {
     variables: {
-      filter: filter,
-       // for displaying hte data use static id
-      sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
+      filter: Rejectedfilter,
+      // for displaying hte data use static id
+      sellerId: currentSeller,
       // sellerId: currentSeller
     },
   });
@@ -52,7 +36,9 @@ const RejectedRfq = ({ formData, currentSeller }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
+        subtitle3_value: `${
+          item.productUnitPrice ? item.productUnitPrice : 'N/A'
+        }`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -66,13 +52,17 @@ const RejectedRfq = ({ formData, currentSeller }: any) => {
           },
           {
             key: 'Send Quotation by: ',
-           value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
+            value: `${
+              item?.expiryDate
+                ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
         ],
         features: [
           {
             key: 'Expected Ready for pick up',
-            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
+            value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
           },
           {
             key: 'RFQ Posted On',
@@ -80,15 +70,18 @@ const RejectedRfq = ({ formData, currentSeller }: any) => {
           },
           {
             key: 'RFQ Rejected On',
-            value: `${item?.updatedAt ? moment(item?.updatedAt).format('DD/MM/YYYY')  : "N/A"}`,
+            value: `${
+              item?.updatedAt
+                ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
         ],
       }));
       setNewArray(updatedArray);
       showSpinner(false);
     }
-  }, [data, loading]);
-
+  }, [data, loading, Rejectedfilter]);
 
   return (
     <div>

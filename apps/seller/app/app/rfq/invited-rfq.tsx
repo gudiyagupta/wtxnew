@@ -9,32 +9,33 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET__INVITED_RFQ_LIST } from '../../../graphql/queries/rfq';
 
-const InvitedRfq = ({ formData, currentSeller }: any) => {
+const InvitedRfq = (props:any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
+  const {invitedfilterr,currentSeller} =props
 
-  let filter: object = {};
-  if (formData.sortBy !== "") {
-    filter = {
-      sortBy: formData.sortBy,
-    };
-  }
+  // let filter: object = {};
+  // if (formData.sortBy !== "") {
+  //   filter = {
+  //     sortBy: formData.sortBy,
+  //   };
+  // }
 
-  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
-    filter={
-      ...filter,
-      postedDate: {
-        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
-        startDate: formData.startDate ? formData.startDate :null,
-        endDate: formData.endDate ? formData.endDate : null
-      }
-    }
-  }
+  // if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
+  //   filter={
+  //     ...filter,
+  //     postedDate: {
+  //       postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
+  //       startDate: formData.startDate ? formData.startDate :null,
+  //       endDate: formData.endDate ? formData.endDate : null
+  //     }
+  //   }
+  // }
 
   const { data, loading } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
-      filter: filter,
+      filter: invitedfilterr,
       sellerId:currentSeller
     },
   });
@@ -79,7 +80,7 @@ const InvitedRfq = ({ formData, currentSeller }: any) => {
       setNewArray(updatedArray);
       showSpinner(false);
     }
-  }, [data, loading]);
+  }, [data, loading,invitedfilterr]);
 
 
 

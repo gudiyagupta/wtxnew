@@ -2,41 +2,23 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
-import { GET_ACCEPTED_RFQ_LIST} from '../../../graphql/queries/rfq';
+import { GET_ACCEPTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
-const AcceptedRfq = ({ formData,currentSeller }: any) => {
+const AcceptedRfq = (props: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
-
-  let filter: object = {};
-  if (formData.sortBy !== '') {
-    filter = {
-      sortBy: formData.sortBy,
-    };
-  }
-  if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
-    filter={
-      ...filter,
-      postedDate: {
-        postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
-        startDate: formData.startDate ? formData.startDate :null,
-        endDate: formData.endDate ? formData.endDate : null
-      }
-    }
-  }
+  const { Acceptedfilter, currentSeller } = props;
 
   const { data, loading } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
-      filter: filter,
+      filter: Acceptedfilter,
       sellerId: currentSeller,
     },
   });
-
-
 
   useEffect(() => {
     if (!loading) {
@@ -51,7 +33,9 @@ const AcceptedRfq = ({ formData,currentSeller }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
+        subtitle3_value: `${
+          item.productUnitPrice ? item.productUnitPrice : 'N/A'
+        }`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -66,7 +50,11 @@ const AcceptedRfq = ({ formData,currentSeller }: any) => {
 
           {
             key: 'Send Quotation by: ',
-            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
+            value: `${
+              item?.expiryDate
+                ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
         ],
         features: [
@@ -76,19 +64,26 @@ const AcceptedRfq = ({ formData,currentSeller }: any) => {
           },
           {
             key: 'RFQ Posted On',
-            value: `${item?.createdAt ? moment(item.createdAt).format('DD/MM/YYYY') : "N/A"}`,
+            value: `${
+              item?.createdAt
+                ? moment(item.createdAt).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
           {
             key: 'RFQ Accepted On',
-            value: `${item?.updatedAt ? moment(item?.updatedAt).format('DD/MM/YYYY')  : "N/A"}`,
+            value: `${
+              item?.updatedAt
+                ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
         ],
       }));
       setNewArray(updatedArray);
       showSpinner(false);
     }
-  }, [data, loading]);
-
+  }, [data, loading, Acceptedfilter]);
 
   return (
     <div>
