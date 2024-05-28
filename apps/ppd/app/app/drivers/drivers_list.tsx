@@ -32,8 +32,9 @@ const DriverList = (props: any) => {
       title_value: `${item?.assignedVehicleNumber}`,
       subtitle1: `${item?.firstName} ${item?.lastName}`,
       subtitle2: 'Driver Phone: ',
-      subtitle2_value: `${item?.mobileNumber}`,
+      subtitle2_value: `${item?.phone}`,
       type: `${item?.status === 'active' ? 'Assigned' : 'Free'}`,
+      id: item?.id,
       image:
         item.profilePhoto !== null
           ? item.profilePhoto.map((item: any) => item)
@@ -61,16 +62,27 @@ const DriverList = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {newArray?.map((item: any, index: number) => (
-          <RFQCard
-            data={item}
-            type="drivers_list"
-            key={index}
-            onView={() => {
-              router.push('/app/driver-details');
-            }}
-          />
-        ))}
+        {newArray?.length > 0 ? (
+          <>
+            {newArray?.map((item: any, index: number) => (
+              <RFQCard
+                data={item}
+                type="drivers_list"
+                key={index}
+                onView={() => {
+                  router.push(`/app/driver-details/${item?.id}`);
+                }}
+              />
+            ))}
+          </>
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No List Found
+            </h3>
+          </div>
+        )}
       </div>
     </div>
   );

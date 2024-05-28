@@ -19,7 +19,7 @@ const RFQ = () => {
     vehicleType: null,
     vehicleStatus: null,
   });
-  const [searchVehicleText, setSearchVehicleText] = useState(null);
+  const [search, setSearch] = useState<string>('');
 
   const { data, loading } = useQuery(GET_VEHICLE_LIST, {
     variables: {
@@ -28,7 +28,7 @@ const RFQ = () => {
         vehicleType: vehicleData.vehicleType,
         vehicleStatus: vehicleData.vehicleStatus,
       },
-      search: searchVehicleText == '' ? null : searchVehicleText,
+      search: search == '' ? null : search,
     },
     errorPolicy: 'all',
   });
@@ -50,7 +50,7 @@ const RFQ = () => {
           add="New Vehicle"
           assign="Assign Driver"
           onAdd={() => router.push('/app/add-new-vehicle')}
-          setSearchVehicleText={setSearchVehicleText}
+          setSearch={setSearch}
         />
         <Spinner show={loading}>
           <VehiclesList setOpen={setDisContinueOpen} data={data} />

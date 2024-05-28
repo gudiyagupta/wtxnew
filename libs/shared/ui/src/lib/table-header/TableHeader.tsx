@@ -18,7 +18,6 @@ export interface TableHeaderProps {
   setOpenSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setOnDiscussSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setAcceptedSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
-  setSearchVehicleText: (event: React.ChangeEvent<HTMLSelectElement>) => void;
 }
 
 export function TableHeader(props: any) {
@@ -59,9 +58,8 @@ export function TableHeader(props: any) {
   };
 
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    props.setSearchVehicleText(event.target.value);
+    props.setSearch(event.target.value);
     if (props.onChange) {
-      props.setSearch(event.target.value);
       props.onChange(event);
     }
   };
@@ -74,7 +72,6 @@ export function TableHeader(props: any) {
   const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
   };
-
 
   return (
     <div className="w-100">

@@ -1,0 +1,403 @@
+'use client';
+
+import { useParams, useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+
+//Static imports
+import Tabs from '../../../../components/tabs';
+import RFQCard from '../../../../components/cards/rfq-card';
+import DiscontinueVehicle from '../../../../components/modal/discontinue-vehicle';
+import Documents from './documents';
+import Orders from './order';
+import { GET_DRIVER_DETAILS } from '../../../../graphql/queries/index';
+import { GET_VEHICLE_LIST } from '../../../../graphql/queries/index';
+import { useQuery } from '@apollo/client';
+import { Spinner } from '@wtx/shared/ui';
+import moment, { MomentInput } from 'moment';
+
+const DriverDetails = (props: any) => {
+  const router = useRouter();
+
+  const newArray: {
+    title: string;
+    title_value: string;
+    subtitle1: string;
+    subtitle2: string;
+    subtitle2_value: string;
+    id: string;
+    image: string;
+    items: never[];
+    features: never[];
+  }[] = [];
+
+  const { id } = useParams();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [options, setOptions] = useState([
+    {
+      name: 'Details',
+      status: true,
+    },
+    {
+      name: 'Vehicles',
+      status: false,
+    },
+    {
+      name: 'Documents',
+      status: false,
+    },
+    {
+      name: 'Orders',
+      status: false,
+    },
+  ]);
+
+  const { data: vehicleData, loading: vehicleLoading } = useQuery(
+    GET_VEHICLE_LIST,
+    {
+      variables: {
+        filter: {
+          sort: null,
+          vehicleType: null,
+          vehicleStatus: null,
+        },
+        search: null,
+      },
+      errorPolicy: 'all',
+    }
+  );
+
+  const apiVehicleData = vehicleData?.getAllVehiclesList?.data;
+
+  const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
+    variables: {
+      getDriverDataId: id,
+    },
+  });
+
+  const apiData1 = driverData?.getDriverData?.data;
+
+  const filterVehicle = apiVehicleData.filter(
+    (vehicle: any) => vehicle.assignedDriverId == id
+  );
+
+  filterVehicle?.forEach((item: any, index: number) => {
+    const newItem = {
+      title: '',
+      title_value: '',
+      subtitle1: item?.vehicleType,
+      subtitle2: 'Vehicle Number: ',
+      subtitle2_value: item?.vehicleNumber,
+      type: item?.orderStatus, // Assuming there is a status field in your API data
+      id: item?.id,
+      image:
+        item?.vehicleImages?.map((item: { url: any }) => item?.url) === ''
+          ? 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+          : item?.vehicleImages?.map((item: { url: any }) => item?.url),
+      items: [],
+      features: [],
+    };
+    newArray.push(newItem);
+  });
+
+  function formatDateAndCalculateAge(dateString: MomentInput) {
+    // Parse the date from the API
+    const date = moment.utc(dateString);
+
+    // Calculate the age
+    const today = moment();
+    const age = today.diff(date, 'years');
+
+    // Format the date in "dd MMM, yyyy" format
+    const formattedDate = date.format('DD MMM, YYYY');
+
+    return `${formattedDate} (${age})`;
+  }
+
+  const dateString = apiData1?.dateofBirth;
+
+  const data = {
+    title: '',
+    title_value: '#xxxxxx',
+    subtitle1: apiData1?.firstName + ' ' + apiData1?.lastName,
+    subtitle2: 'Driver Phone: ',
+    subtitle2_value: apiData1?.phone,
+    image:
+      apiData1?.profilePhoto === null
+        ? 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+        : apiData1?.profilePhoto,
+    items: [
+      {
+        key: '',
+        value: apiData1?.email,
+      },
+      {
+        key: '',
+        value: apiData1?.addressLine1 + ' ,' + apiData1?.addressLine2,
+      },
+    ],
+    features: [],
+  };
+  const updateOptions = (index: number) => {
+    const updatedStatus = options.map((opt: any, index1: number) => {
+      if (index === index1) return { ...opt, status: true };
+      else return { ...opt, status: false };
+    });
+    setOptions(updatedStatus);
+  };
+
+  const handleNavigate = () => {
+    router.push('app/add-new-driver');
+  };
+  return (
+    <div className="table-tabs rounded rf-det-container driverContainer">
+      <div className="d-flex justify-content-between detail-top-box">
+        <div
+          className="d-flex align-items-center cursor-pointer back-arrow-container"
+          onClick={() => router.back()}
+        >
+          <i
+            className="fa fa-angle-left back-arrow"
+            style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
+            aria-hidden="true"
+          ></i>
+          <h5 className="back-button m-0">Driver Details</h5>
+          <button className="vehicle_status_button ms-3">
+            {apiData1?.status}
+          </button>
+        </div>
+        <div className="h-50 d-flex mt-5 mt-sm-0 detail-top-box1 mobile-margin-left-auto">
+          <div>
+            <button
+              onClick={() => {
+                setOpen(true);
+                setText('Disable Driver');
+              }}
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+            >
+              Disable
+            </button>
+            <button
+              onClick={() => {
+                setOpen(true);
+                setText('Remove Driver');
+              }}
+              className="btn-internal-1"
+              style={{ marginRight: '10px' }}
+            >
+              Remove
+            </button>
+            <button className="btn-internal-dark" onClick={handleNavigate}>
+              Edit
+            </button>
+          </div>
+        </div>
+      </div>
+      <Spinner show={loading}>
+        <div className="mt-5 innerContainer">
+          <div className="">
+            <div className="h-100 mb-7 image-container1 d-flex rfq-details2 w-100">
+              <div
+                className={`col-sm-12 col-md-10 col-lg-11 right-grid1 d-flex`}
+              >
+                <div className="h-100 position-relative">
+                  <img
+                    className="p-image object-fit-cover"
+                    src={
+                      data?.image
+                        ? data?.image
+                        : 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                    }
+                    alt="product"
+                  />
+                  {/* <button className="btn-accept-a position-absolute d-block d-sm-none">
+                  Available
+                </button> */}
+                </div>
+                <div className="d-flex flex-column prod-detail position-relative h-100">
+                  <p className="tit-3-a mt-0">
+                    {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+                  </p>
+                  <p className="tit-4 mb-0 mt-0">
+                    {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+                    {data?.subtitle2_value
+                      ? data?.subtitle2_value
+                      : '1000Units'}
+                  </p>
+                  <div className="position-absolute bottom-0">
+                    {data?.items?.map((item: any) => (
+                      <>
+                        <p className="tit-5 mt-4">
+                          {item?.key}
+                          <b>{item.value}</b>
+                        </p>
+                      </>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {open && (
+              <DiscontinueVehicle title={text} onClose={() => setOpen(false)} />
+            )}
+            <Tabs options={options} updateState={updateOptions} />
+            {options[0]?.status && (
+              <div className="mt-7">
+                <div className="container table-list">
+                  <div className="row">
+                    <div className="col-lg-6">
+                      <div className="w-100">
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Driver Name</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {apiData1?.firstName + ' ' + apiData1?.lastName}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Email</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">{apiData1?.email}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Mobile Number</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">{apiData1?.phone}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Location</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {apiData1?.addressLine1 +
+                                  ' ,' +
+                                  apiData1?.addressLine2}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Date of Birth (Age)</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {formatDateAndCalculateAge(dateString)}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Experience</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {apiData1?.experience === '1'
+                                  ? apiData1?.experience + 'Yr'
+                                  : apiData1?.experience + 'Yrs'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">License Number</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">{apiData1?.licenseNumber}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Current Vehicle Type</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">{apiData1?.vehicleType}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1 mb-5">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Current Vehicle Number</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {apiData1?.assignedVehicleNumber}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+            {options[1]?.status && (
+              <>
+                <div>
+                  <div className="container rfq-container1">
+                    {newArray?.length > 0 ? (
+                      <>
+                        {newArray?.map((item: any, index: number) => (
+                          <RFQCard
+                            data={item}
+                            key={index}
+                            index={index}
+                            type="vehicles"
+                            cancel={true}
+                            onView={() =>
+                              router.push(`/app/rfq-details/applied-${item.id}`)
+                            }
+                          />
+                        ))}
+                      </>
+                    ) : (
+                      <div className="text-center py-3">
+                        <h3 className="m-0 text-muted py-4">
+                          <i className="fa fa-warning me-2" />
+                          No List Found
+                        </h3>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+            {options[2]?.status && (
+              <Documents licenseImage={apiData1?.license} />
+            )}
+            {options[3]?.status && <Orders />}
+          </div>
+        </div>
+      </Spinner>
+    </div>
+  );
+};
+
+export default DriverDetails;

@@ -33,7 +33,7 @@ const AddNewVehicle = (props: any) => {
     onCompleted: () => {
       toast.success('Vehicle added succesfully');
       router.back();
-    }
+    },
   });
 
   const handleUploadDocx = async (

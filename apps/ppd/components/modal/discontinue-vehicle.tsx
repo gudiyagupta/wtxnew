@@ -11,7 +11,7 @@ const DiscontinueVehicle = (props: any) => {
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080' }}
+        style={{ background: ' #00000080', zIndex: 99999 }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
@@ -47,7 +47,6 @@ const DiscontinueVehicle = (props: any) => {
                 enableReinitialize
                 // validationSchema={addVehicleValidation}
                 onSubmit={(values) => {
-                  console.log('values', values);
                   toast.success('Success!');
                   props.onClose();
                   // handleLoginSubmit(values);
