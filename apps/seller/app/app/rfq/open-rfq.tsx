@@ -26,7 +26,10 @@ const OpenRFQ = (props: any) => {
       const updatedArray = res?.map((item: any) => ({
         id: `${item?.id}`,
         title: 'RFQ ID:',
-        image: `${item?.productImage ?? ''}`,
+        image:
+          item?.attachments?.length !== 0
+            ? item?.attachments?.[0]?.url
+            : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"',
         title_value: `${item?.id}`,
         subtitle1: `${item?.productName}`,
         subtitle2: 'Quantity Ordered: ',

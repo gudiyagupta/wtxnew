@@ -163,7 +163,7 @@ export const GET_PRODUCT_DETAILS = gql`
         }
         unitType
         discountedPrice
-        minimumQuantity
+        minQuantity
         unitPrice
         stock
         createdAt

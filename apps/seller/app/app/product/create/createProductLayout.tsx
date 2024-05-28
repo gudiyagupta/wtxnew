@@ -72,7 +72,7 @@ const CreateProductLayout = () => {
     subCategory: '',
     productName: '',
     productImage: '',
-    minimumQuantity: '',
+    minQuantity: '',
     unit: '',
     imageVideos: [],
     description: '',
@@ -348,7 +348,7 @@ const CreateProductLayout = () => {
       discountedPriceError =
         "Discounted Price can't be greater than actual price";
     }
-    if (parseInt(formData.minimumQuantity) > parseInt(formData.availableQuantity)) {
+    if (parseInt(formData.minQuantity) > parseInt(formData.availableQuantity)) {
       quantityError =
         "Minimum quantity can't be greater than available quantity";
     }
@@ -419,7 +419,7 @@ const CreateProductLayout = () => {
           documents: formData?.certificates ? formData?.certificates : '',
           unitPrice: parseInt(formData?.actualPrice),
           discountedPrice: parseInt(formData?.discountedPrice),
-          minQuantity: parseInt(formData?.minimumQuantity),
+          minQuantity: parseInt(formData?.minQuantity),
           stock: parseInt(formData?.availableQuantity),
           unitType: formData?.unitType.toLowerCase(),
           pickupTime: {
@@ -551,6 +551,7 @@ const CreateProductLayout = () => {
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
     }
   }, [getProductDetails]);
+  console.log("selectedSubCategory",selectedSubCategory)
 
   const getProductData = () => {
     showSpinner(true);
@@ -562,7 +563,7 @@ const CreateProductLayout = () => {
         productName: res?.productName,
         farmName: res?.farmId,
         productImage: res?.image,
-        minimumQuantity: res?.minimumQuantity,
+        minQuantity: res?.minQuantity,
         unit: res?.unitPrice,
         imageVideos: res?.images ? res?.images : [],
         description: res?.description,
@@ -1097,18 +1098,18 @@ const CreateProductLayout = () => {
                                   className="form-control"
                                   type="number"
                                   name="availableQuantity"
-                                  value={formData?.minimumQuantity}
+                                  value={formData?.minQuantity}
                                   onChange={(e) => {
                                     setFormData((prev: any) => ({
                                       ...prev,
-                                      minimumQuantity: e.target.value,
+                                      minQuantity: e.target.value,
                                     }));
                                   }}
                                 />
-                                {errors.minimumQuantity &&
-                                  touched.minimumQuantity && (
+                                {errors.minQuantity &&
+                                  touched.minQuantity && (
                                     <p className="text-danger">
-                                      {errors.minimumQuantity}
+                                      {errors.minQuantity}
                                     </p>
                                   )}
                                 {error.quantity && (
