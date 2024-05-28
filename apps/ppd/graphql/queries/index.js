@@ -220,8 +220,8 @@ export const GET_VEHICLE_LIST = gql`
 `;
 
 export const GET_DRIVER_LIST = gql`
-  query GetDriverList($filter: FilterInputs) {
-    getDriversList(filter: $filter) {
+  query GetDriverList($filter: FilterInputs, $search: String) {
+    getDriversList(filter: $filter, search: $search) {
       data {
         id
         status
@@ -229,7 +229,7 @@ export const GET_DRIVER_LIST = gql`
         firstName
         lastName
         email
-        mobileNumber
+        phone
         licenseNumber
         vehicleType
         assignedVehicleNumber
@@ -395,6 +395,76 @@ export const GET_VEHICLE_DETAILS_BY_ID = gql`
       }
       message
       success
+    }
+  }
+`;
+
+export const GET_DRIVER_DETAILS = gql`
+  query GetDriverData($getDriverDataId: String!) {
+    getDriverData(id: $getDriverDataId) {
+      data {
+        assignedVehicleNumber
+        city
+        createdAt
+        dateofBirth
+        country
+        disableDescription
+        disableReason
+        email
+        experience
+        firstName
+        lastName
+        id
+        license
+        licenseNumber
+        phone
+        password
+        ppdUser
+        profilePhoto
+        status
+        state
+        type
+        updatedAt
+        vehicleType
+        addressLine1
+        addressLine2
+      }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_ORDERS_BY_DRIVER_ID = gql`
+  query GetOrdersByDriverId($getOrdersByDriverId: String!) {
+    getOrdersByDriverId(id: $getOrdersByDriverId) {
+      data {
+        id
+        assignedDriverId
+        assignedVehicleId
+        orderStatus
+        item {
+          quantity
+          price
+          name
+          image
+          id
+          unit
+        }
+        seller {
+          businessName
+        }
+        deliveryAddress {
+          assignedDriverName
+          city
+          state
+        }
+        pickupAddress {
+          city
+          state
+        }
+        deliveryDate
+      }
     }
   }
 `;

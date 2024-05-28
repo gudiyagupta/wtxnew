@@ -36,7 +36,11 @@ const RFQCard = (props: any) => {
       >
         <div className="h-100 p-0">
           <img
-            className={type == 'drivers' ? 'driver-image' : 'p-image'}
+            className={
+              type == 'drivers'
+                ? 'driver-image object-fit-cover'
+                : 'p-image object-fit-cover'
+            }
             src={
               data?.image
                 ? data?.image
@@ -911,12 +915,12 @@ const RFQCard = (props: any) => {
           </div>
         )}
         {type === 'vehicles' && (
-          <div className="h-50 d-flex justify-content-start">
+          <div className="d-flex justify-content-start">
             <button
-              className="btn-internal-2"
-              style={{ marginRight: '10px', color: '#00A162' }}
+              className="vehicle_status_button"
+              style={{ marginRight: '10px' }}
             >
-              Available
+              Current
             </button>
           </div>
         )}

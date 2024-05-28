@@ -18,8 +18,8 @@ import { ADD_NEW_DRIVER } from 'apps/ppd/graphql/mutation/query';
 import { useMutation, useQuery } from '@apollo/client';
 import { GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
 interface LicenseAndProfilePhotoUpdaterProps {
-  license: any[]; // You can specify a more precise type if available
-  profilePhoto: any[]; // You can specify a more precise type if available
+  license: any[];
+  profilePhoto: any[];
 }
 
 const AddNewDriverControl = (props: any) => {
@@ -192,7 +192,7 @@ const AddNewDriverControl = (props: any) => {
           first_name: '',
           last_name: '',
           email: '',
-          mobile_number: undefined,
+          phone: undefined,
           country: '',
           state: '',
           city: '',
@@ -212,7 +212,7 @@ const AddNewDriverControl = (props: any) => {
           const input = {
             firstName: values.first_name,
             lastName: values.last_name,
-            mobileNumber: values.mobile_number,
+            mobileNumber: values.phone,
             country: values.country,
             state: values.state,
             city: values.city,
@@ -309,26 +309,16 @@ const AddNewDriverControl = (props: any) => {
                           <span className="form-label-required">*</span>
                         </label>
                         <PhoneInput
-                          name="mobile_number"
+                          name="phone"
                           className="rounded"
                           defaultCountry="US"
                           placeholder="Eg. 9999065439"
-                          value={values.mobile_number}
-                          onChange={(e) => setFieldValue('mobile_number', e)}
+                          value={values.phone}
+                          onChange={(e) => setFieldValue('phone', e)}
                         />
-                        {errors.mobile_number &&
-                          touched.mobile_number &&
-                          errors.mobile_number && (
-                            <p className="text-danger mt-2">
-                              {errors?.mobile_number}
-                            </p>
-                          )}
-                        {/* {values?.mobile_number?.length >= 8 &&
-                          values?.mobile_number?.length <= 13 && (
-                            <p className="text-danger mt-2">
-                              Mobile Number not verified!
-                            </p>
-                          )} */}
+                        {errors.phone && touched.phone && errors.phone && (
+                          <p className="text-danger mt-2">{errors?.phone}</p>
+                        )}
                       </div>
                     </div>
                     <div className="mb-3">
@@ -485,7 +475,6 @@ const AddNewDriverControl = (props: any) => {
                                 className="cursor-pointer"
                               />
                             }
-                            // selected={startDate}
                             value={
                               values.date_of_birth
                                 ? moment(values.date_of_birth).format('l')
@@ -799,7 +788,7 @@ const AddNewDriverControl = (props: any) => {
                     </div>
 
                     <button
-                      type="submit"
+                      type="button"
                       className="add-vehicle-update-btn mt-3"
                     >
                       Update Password
