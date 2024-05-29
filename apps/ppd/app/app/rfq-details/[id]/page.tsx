@@ -545,7 +545,7 @@ const RFQDetails = (props: any) => {
                           <p className="titles-7 text-end">
                             {
                               data?.getRfqViewDetail?.data?.packageDimensions[0]
-                                ?.weigth
+                                ?.weight
                             }{' '}
                             Kg
                           </p>
@@ -1162,7 +1162,7 @@ const RFQDetails = (props: any) => {
                           <p className="titles-7 text-end">
                             {
                               data?.getRfqViewDetail?.data?.packageDimensions[0]
-                                ?.weigth
+                                ?.weight
                             }{' '}
                             Kg
                           </p>

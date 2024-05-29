@@ -271,7 +271,7 @@ export default function Id({ params }: Props) {
             country_label: QuoteDetail?.pickUpAddress?.state || 'N/A',
             city: QuoteDetail?.pickUpAddress?.city || 'N/A',
             address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
-            zipcode: QuoteDetail?.pickUpAddress?.pincode || 'N/A',
+            zipcode: QuoteDetail?.pickUpAddress?.zipCode || 'N/A',
             details: QuoteDetail?.additionalNotes || 'N/A',
           }}
           enableReinitialize
@@ -521,7 +521,7 @@ export default function Id({ params }: Props) {
                                 className="form-control custom-input w-50 ms-2 me-2"
                                 name="weight"
                                 onChange={handleChange}
-                                value={item?.weigth || 'N/A'}
+                                value={item?.weight || 'N/A'}
                                 required
                               />
                               <div className="custom-select-dropdown w-50">

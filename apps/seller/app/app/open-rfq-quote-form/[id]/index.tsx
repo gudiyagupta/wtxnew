@@ -92,6 +92,8 @@ const RfqOpenSendQuote = (props: any) => {
   const [productId, setProductId] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [attachments, setAttachments] = useState<attachmentProps[]>();
 
@@ -261,14 +263,14 @@ const RfqOpenSendQuote = (props: any) => {
       }));
 
       const input: any = {
-        subCategoryId: selectedCategory,
+        subCategoryId: selectedSubCategoryId,
         productQuotePrice: parseInt(formData.productQuotePrice),
         productId: productId,
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
-        categoryId: selectedCategory,
+        categoryId: selectedCategoryId,
         HSNCode: formData.hsnCode,
         additionalNotes: formData.additionalNotes,
         pickUpAddress: {
@@ -365,6 +367,8 @@ const RfqOpenSendQuote = (props: any) => {
         setSelectedProduct(res?.id);
         setSelectedCategory(matchedCategory?.name);
         setSelectedSubCategory(matchedSubCategory?.name);
+        setSelectedSubCategoryId(matchedSubCategory?.id)
+        setSelectedCategoryId(matchedCategory?.id)
         setFormData({
           ...formData,
           product: res?.id,

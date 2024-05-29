@@ -123,7 +123,7 @@ export default function Id({ params }: Props) {
                       'N/A'}
                     ,{Accepted_Ppd_Po_Detail?.ppd?.address?.city || 'N/A'},
                     {Accepted_Ppd_Po_Detail?.ppd?.address?.country || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.ppd?.address?.pincode || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode || 'N/A'},
                   </p>
                 </div>
                 <div className="w-100">
@@ -169,7 +169,7 @@ export default function Id({ params }: Props) {
                       'N/A'}
                     ,{Accepted_Ppd_Po_Detail?.buyer?.address?.city || 'N/A'},
                     {Accepted_Ppd_Po_Detail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.pincode || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.buyer?.address?.zipCode || 'N/A'},
                   </p>
                 </div>
                 <div className="w-100">
@@ -329,7 +329,7 @@ export default function Id({ params }: Props) {
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
                     {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1} ,
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.pincode}{' '}
+                    {Accepted_Ppd_Po_Detail?.pickUpAddress?.zipCode}{' '}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -525,7 +525,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-7 mt-n-15 mt-1">
                             {item?.addressLine1 || 'N/A'},
                             {item?.addressLine2 || 'N/A'},{item?.city || 'N/A'},
-                            {item?.country || 'N/A'},{item?.pincode || 'N/A'},
+                            {item?.country || 'N/A'},{item?.zipCode || 'N/A'},
                           </p>
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
