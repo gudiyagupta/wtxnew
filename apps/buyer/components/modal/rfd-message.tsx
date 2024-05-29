@@ -1,8 +1,9 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
 
 const RFDMessageModal = (props: any) => {
+  const [tempList, setTempList] = useState(props?.mentionedRfqList);
   return (
     <div
       className="modal show d-block"
@@ -93,6 +94,13 @@ const RFDMessageModal = (props: any) => {
                           className="form-check-input custom-check"
                           type="checkbox"
                           value=""
+                          checked={tempList?.includes(Number(item?.id))}
+                          onChange={() => {
+                            if(tempList?.includes(Number(item?.id)))
+                              setTempList(tempList.filter((item1:any) => item1 !== Number(item.id)))
+                            else
+                              setTempList([...tempList, Number(item.id)])
+                          }}
                           id={`flexCheckChecked-${index}`}
                           // checked={true}
                         />
@@ -104,7 +112,10 @@ const RFDMessageModal = (props: any) => {
 
               <div className="w-100 d-flex justify-content-center mb-3">
                 <button
-                  type="submit"
+                  onClick={() => {
+                    props?.setMentionedRfqList(tempList);
+                    props.onClose()
+                  }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"
                 >

@@ -553,6 +553,8 @@ export const SEARCH_MESSAGES = gql`
         updatedAt
         messageParentMessageId
         messageSenderId
+        mentionedPOs
+        mentionedRFQs
       }
       message
       success
@@ -1524,6 +1526,8 @@ export const GET_MESSAGES=gql`
         createdAt
         updatedAt
         sender
+        mentionedPOs
+        mentionedRFQs
       }
       total
     }
