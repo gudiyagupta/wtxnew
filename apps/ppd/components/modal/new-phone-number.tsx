@@ -13,9 +13,6 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 
 const NewPhoneNumber = (props: any) => {
-  const [sendOtp] = useMutation(SEND_OTP, {
-    errorPolicy: 'all',
-  });
   const [otp, setOtp] = useState('');
   const [error, setError] = useState(false);
   const [timer, setTimer] = useState(30);
@@ -23,6 +20,10 @@ const NewPhoneNumber = (props: any) => {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  const [sendOtp] = useMutation(SEND_OTP, {
+    errorPolicy: 'all',
+  });
 
   const formik = useFormik({
     initialValues: {
@@ -32,6 +33,14 @@ const NewPhoneNumber = (props: any) => {
       phoneNumber: Yup.string().required('Phone number is required'),
     }),
     onSubmit: (values) => {
+      sendOtp({
+        variables: {
+          input: {
+            phone: values.phoneNumber,
+            email: props?.email,
+          },
+        },
+      });
       setShow(true);
       handleSendOTP();
     },
@@ -215,7 +224,7 @@ const NewPhoneNumber = (props: any) => {
                     <form onSubmit={formik.handleSubmit}>
                       <label>Phone Number</label>
                       <PhoneInput
-                        className="mb-10"
+                        className="mb-4"
                         international={true}
                         defaultCountry="US"
                         name="phoneNumber"
@@ -226,12 +235,11 @@ const NewPhoneNumber = (props: any) => {
                         }
                         onBlur={formik.handleBlur}
                       />
-                      {formik.touched.phoneNumber &&
-                      typeof formik.errors.phoneNumber === 'string' ? (
-                        <div className="text-danger pt-2 pb-2">
-                          {formik.errors.phoneNumber}
-                        </div>
-                      ) : null}
+                      {formik.errors.phoneNumber && (
+                        <p className="text-danger pt-2 pb-2">
+                          {formik?.errors?.phoneNumber}
+                        </p>
+                      )}
 
                       <div
                         className="w-100 d-flex"
