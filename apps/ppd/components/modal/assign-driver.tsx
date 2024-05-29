@@ -1,15 +1,30 @@
 import React from 'react';
-import toast from 'react-hot-toast';
+import { useQuery } from '@apollo/client';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
+import { GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
 
 const AssignDriver = (props: any) => {
+  const { data: vehicleData } = useQuery(GET_VEHICLE_LIST, {
+    variables: {
+      filter: {
+        sort: null,
+        vehicleType: null,
+        vehicleStatus: null,
+      },
+      search: null,
+    },
+    errorPolicy: 'all',
+  });
+
+  const apiVehicleData = vehicleData?.getAllVehiclesList?.data;
+
   return (
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080', zIndex:99999 }}
+        style={{ background: ' #00000080', zIndex: 99999 }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
@@ -40,8 +55,9 @@ const AssignDriver = (props: any) => {
                   aria-label="example"
                 >
                   <option selected>Select</option>
-                  <option value="1">Driver 1</option>
-                  <option value="2">Driver 2</option>
+                  {apiVehicleData?.map((vehicles: any) => (
+                    <option value={vehicles?.vehicleType} key={vehicles?.id}>{vehicles?.vehicleType}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -73,7 +89,7 @@ const AssignDriver = (props: any) => {
               <div className="pb-5">
                 {[...new Array(5)]?.map((item, index) => (
                   <div
-                    key={item}
+                    key={index}
                     className="mt-3 d-flex w-100"
                     style={{ justifyContent: 'space-between' }}
                   >
@@ -89,12 +105,14 @@ const AssignDriver = (props: any) => {
                       <input
                         className="form-check-input"
                         style={{ borderRadius: '50%' }}
-                        type="checkbox"
+                        type="radio"
                         // onChange={() =>
                         //   setFieldValue('truck_freight', !values.truck_freight)
                         // }
-                        value=""
+                        // value=""
                         id="flexCheckChecked"
+                       
+                        value={""}
                         // checked={true}
                       />
                     </div>

@@ -11,7 +11,7 @@ import {
   FIRSTNAME_REQUIRED,
   PASSWORD_REQUIRED,
   STATE_REQUIRED,
-  CITY_REQUIRED
+  CITY_REQUIRED,
 } from '../constants/error_constants';
 const addDriverValidation = yup.object({
   first_name: yup
@@ -40,15 +40,18 @@ const addDriverValidation = yup.object({
   state: yup.string().required(STATE_REQUIRED),
   city: yup.string().required(CITY_REQUIRED),
   date_of_birth: yup.string().required(DATE_OF_BIRTH_REQUIRED),
-  vehicleType: yup.string().required('Vehicle Type is required'),
+  VehicleType: yup
+    .array()
+    .min(1, 'Please select at least 1 vehicle type')
+    .required('Vehicle type is required'),
   password: yup
-  .string()
-  .required(PASSWORD_REQUIRED)
-  .min(8, 'Must be of minimum 8 letters')
-  .matches(
-    /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/,
-    'Password must contain at least 1 uppercase letter, 1 number, and 1 special character'
-  ),
+    .string()
+    .required(PASSWORD_REQUIRED)
+    .min(8, 'Must be of minimum 8 letters')
+    .matches(
+      /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/,
+      'Password must contain at least 1 uppercase letter, 1 number, and 1 special character'
+    ),
   license_number: yup
     .string()
     .max(256, 'Must be of maximum 256 letters')

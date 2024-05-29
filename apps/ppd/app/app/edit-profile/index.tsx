@@ -67,7 +67,7 @@ const EditProfileControl = () => {
         country: userData?.getUser?.data?.country || '',
         name: userData?.getUser?.data?.fullName || '',
         email: userData?.getUser?.data?.email || '',
-        mobileNumber: userData?.getUser?.data?.phoneNo || '',
+        mobileNumber: userData?.getUser?.data?.phone || '',
         password: '',
       });
     }
@@ -103,7 +103,7 @@ const EditProfileControl = () => {
       } = values;
       const body = {
         fullName: name,
-        phoneNo: mobileNumber,
+        phone: mobileNumber,
         businessName: business_name,
         email,
         password,
@@ -420,7 +420,8 @@ const EditProfileControl = () => {
                 </div>
                 {updatePhoneOpen && (
                   <NewPhoneNumber
-                    number={userData?.getUser?.data?.phoneNo}
+                    number={userData?.getUser?.data?.phone}
+                    email={userData?.getUser?.data?.email}
                     onClose={() => setUpdatePhoneOpen(false)}
                   />
                 )}

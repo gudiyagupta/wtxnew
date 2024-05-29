@@ -1,100 +1,118 @@
 'use client';
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import RFQCard from '../../../../components/cards/rfq-card';
+import { GET_ORDERS_BY_VEHICLE_ID } from 'apps/ppd/graphql/queries';
+import moment from 'moment';
+import { useQuery } from '@apollo/client';
+import { Spinner } from '@wtx/shared/ui';
 
 const Orders = () => {
   const router = useRouter();
-  const data = [
-    {
-      title: 'Order ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Product Name',
-      subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      type: 'Assigned',
-      // image:
-      //   'https://s3-alpha-sig.figma.com/img/fca1/ce2a/c8bb4d254f190178347899e8bb7639db?Expires=1711929600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=IDHWkHYFIQghdC942xxym69fQkW7-asrhgIbRX7c8VLK9CnNxpxx8-aeaJwNhjSrIrOWj~XAD6cy11kyJfgtuz6No-NA~Yu3SuUhmp6gHB9cBsCXMN610LJK0gjgg9REJmroG-CamCmvTkNocMugtr8Mkso3WIAqb-HLzw2zEmqcP6r54-dou7UKuf-rfcyOGTC3yIV71b7N1kE7rrSYCjHxzeQ~-wkKyGC9LSMVS0W7UxS3-NUlJ~MyLjOE7vwE5Ooo3wMVsyPM5rSqYjz~g8kv2WxwakxgleUP-MqryxNL0kL~Q3orcbCwOg96U14Ho6GCN7qJF8pVLdFXp-vQJg__',
-      items: [
-        {
-          key: 'Seller Name: ',
-          value: 'Name of the seller',
-        },
-        {
-          key: 'Driver Name: ',
-          value: 'Joshua Smith',
-        },
-      ],
-      features: [
-        {
-          key: 'Order Amount',
-          value: '$400.59',
-        },
-        {
-          key: 'Pickup',
-          value: 'City Name, State',
-        },
-        {
-          key: 'Delivery',
-          value: 'City Name, State',
-        },
-        {
-          key: 'Delivery Date',
-          value: '08/02/2024',
-        },
-      ],
-    },
+  const { id } = useParams();
 
+  const newArray: {
+    title: string;
+    title_value: string;
+    subtitle1: string;
+    subtitle2: string;
+    subtitle2_value: string;
+    type: string;
+    id: string;
+    image: string;
+    items: {
+      key: string;
+      value: string;
+    }[];
+    features: {
+      key: string;
+      value: string;
+    }[];
+  }[] = [];
+
+  const { data: orderData, loading: ordersLoading } = useQuery(
+    GET_ORDERS_BY_VEHICLE_ID,
     {
-      title: 'Order ID:',
-      title_value: '#xxxxxx',
-      subtitle1: 'Product Name',
+      variables: {
+        getOrdersByVehicleId: id,
+      },
+    }
+  );
+
+  const apiData = orderData?.getOrdersByVehicleId?.data;
+
+  const truncateProductName = (name: string) => {
+    const truncatedName = name.split(' ')[0];
+    return `${truncatedName}...`;
+  };
+
+  apiData?.forEach((item: any, index: number) => {
+    const newItem = {
+      title: 'Order ID: ',
+      title_value: `${item?.id}`,
+      subtitle1: truncateProductName(`${item?.item?.name}`),
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: '1000Units',
-      type: 'Delivered',
-      // image:
-      //   'https://s3-alpha-sig.figma.com/img/fca1/ce2a/c8bb4d254f190178347899e8bb7639db?Expires=1711929600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=IDHWkHYFIQghdC942xxym69fQkW7-asrhgIbRX7c8VLK9CnNxpxx8-aeaJwNhjSrIrOWj~XAD6cy11kyJfgtuz6No-NA~Yu3SuUhmp6gHB9cBsCXMN610LJK0gjgg9REJmroG-CamCmvTkNocMugtr8Mkso3WIAqb-HLzw2zEmqcP6r54-dou7UKuf-rfcyOGTC3yIV71b7N1kE7rrSYCjHxzeQ~-wkKyGC9LSMVS0W7UxS3-NUlJ~MyLjOE7vwE5Ooo3wMVsyPM5rSqYjz~g8kv2WxwakxgleUP-MqryxNL0kL~Q3orcbCwOg96U14Ho6GCN7qJF8pVLdFXp-vQJg__',
+      subtitle2_value: `${item?.item?.quantity} ${item?.item?.unit}`,
+      type: item?.orderStatus === 'DELIVERED' ? 'Delivered' : 'Assigned',
+      id: item?.id,
+      image:
+        item?.item?.image === ''
+          ? 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+          : item?.item?.image,
       items: [
         {
           key: 'Seller Name: ',
-          value: 'Name of the seller',
+          value: `${item?.seller?.businessName}`,
         },
         {
           key: 'Driver Name: ',
-          value: 'Joshua Smith',
+          value: `${item?.deliveryAddress?.[0]?.assignedDriverName}`,
         },
       ],
       features: [
         {
           key: 'Order Amount',
-          value: '$400.59',
+          value: `$${item?.item?.price}`,
         },
         {
           key: 'Pickup',
-          value: 'City Name, State',
+          value: `${item?.pickupAddress?.city}, ${item?.pickupAddress?.state}`,
         },
         {
           key: 'Delivery',
-          value: 'City Name, State',
+          value: `${item?.deliveryAddress?.[0]?.city}, ${item?.deliveryAddress?.[0]?.state}`,
         },
         {
           key: 'Delivery Date',
-          value: '08/02/2024',
+          value: moment(item?.deliveryDate).format('MM/DD/YYYY'),
         },
       ],
-    },
-  ];
+    };
+    newArray.push(newItem);
+  });
+
   return (
     <div>
       <div className="container">
-        {data.map((item, index) => (
-          <RFQCard
-            data={item}
-            key={index}
-            type="orders"
-            onView={() => router.push('/app/rfq-details/invited')}
-          />
-        ))}
+        {newArray?.length > 0 ? (
+          <Spinner show={ordersLoading}>
+            {newArray?.map((item, index) => (
+              <RFQCard
+                data={item}
+                key={index}
+                type="orders"
+                onView={() => router.push('/app/rfq-details/invited')}
+              />
+            ))}
+          </Spinner>
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No List Found
+            </h3>
+          </div>
+        )}
       </div>
     </div>
   );
