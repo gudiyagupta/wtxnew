@@ -95,7 +95,6 @@ const AcceptedPPD = (props: any) => {
                   type: 'outlined',
                   name: 'Message',
                   handler: () => {
-                    // Todo: Update function logic
                     // Handler function for the Message action when item.openRFQ is true
                     if (item?.ppdPoId) {
                       setPpoId(item?.ppdPoId);
