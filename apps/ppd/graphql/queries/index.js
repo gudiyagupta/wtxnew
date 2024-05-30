@@ -231,7 +231,7 @@ export const GET_DRIVER_LIST = gql`
         email
         phone
         licenseNumber
-        vehicleType
+        VehicleType
         assignedVehicleNumber
         profilePhoto
       }
@@ -355,7 +355,7 @@ export const GET_USER_DATA = gql`
         }
         legalRepresentation
         password
-        phoneNo
+        phone
         registrationInformation {
           businessName
           country
@@ -385,18 +385,27 @@ export const GET_VEHICLE_DETAILS_BY_ID = gql`
   query GetVehicleDetailById($getVehicleDetailById: String!) {
     getVehicleDetailById(id: $getVehicleDetailById) {
       data {
-        id
-        vehicleType
-        vehicleNumber
-        vehicleImages {
+        vehicleDocuments {
           desc
           url
         }
+        vehicleImages {
+          url
+          desc
+        }
+        vehicleNumber
+        vehicleType
+        id
+        driverName
+        discontinueReason
+        discontinueDescription
+        createdAt
+        assignedDriverId
       }
       message
       success
-    }
   }
+}
 `;
 
 export const GET_DRIVER_DETAILS = gql`
@@ -425,7 +434,7 @@ export const GET_DRIVER_DETAILS = gql`
         state
         type
         updatedAt
-        vehicleType
+        VehicleType
         addressLine1
         addressLine2
       }
@@ -438,6 +447,40 @@ export const GET_DRIVER_DETAILS = gql`
 export const GET_ORDERS_BY_DRIVER_ID = gql`
   query GetOrdersByDriverId($getOrdersByDriverId: String!) {
     getOrdersByDriverId(id: $getOrdersByDriverId) {
+      data {
+        id
+        assignedDriverId
+        assignedVehicleId
+        orderStatus
+        item {
+          quantity
+          price
+          name
+          image
+          id
+          unit
+        }
+        seller {
+          businessName
+        }
+        deliveryAddress {
+          assignedDriverName
+          city
+          state
+        }
+        pickupAddress {
+          city
+          state
+        }
+        deliveryDate
+      }
+    }
+  }
+`;
+
+export const GET_ORDERS_BY_VEHICLE_ID = gql`
+  query GetOrdersByVehicleId($getOrdersByVehicleId: String!) {
+    getOrdersByVehicleId(id: $getOrdersByVehicleId) {
       data {
         id
         assignedDriverId
