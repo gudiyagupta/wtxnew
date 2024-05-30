@@ -1,15 +1,21 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 'use client';
 import { useQuery } from '@apollo/client';
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
+import {
+  BUYER_GET_RFQ_LIST,
+  GET_RFQ_PPD_QUOTE_DETAIL,
+} from '../../../graphql/queries';
 
 const AcceptedPPD = (props: any) => {
   const { acceptedPpdfilter, viewDetails, setViewDetails } = props;
+  const [ppoId, setPpoId] = useState('');
 
   const router = useRouter();
   const [data, setData] = useState([]);
@@ -18,6 +24,36 @@ const AcceptedPPD = (props: any) => {
       input: acceptedPpdfilter,
     },
   });
+  const { loading: ppoLoader, data: ppdData } = useQuery(
+    GET_RFQ_PPD_QUOTE_DETAIL,
+    {
+      variables: {
+        input: {
+          rfqId: ppoId,
+        },
+      },
+      // skip: !ppoId,
+    }
+  );
+
+  useEffect(() => {
+    if (ppdData) {
+      if (ppdData?.getPPDRFQDetails?.data?.quote?.ppdId) {
+        localStorage.setItem(
+          'mDetails',
+          JSON.stringify({
+            ppdId: ppdData?.getPPDRFQDetails?.data?.quote?.ppdId,
+            name: ppdData?.getPPDRFQDetails?.data?.quote?.ppdName,
+            image: ppdData?.getPPDRFQDetails?.data?.quote?.ppdImage?.image,
+          })
+        );
+        router.push('/app/message');
+      } else {
+        // toast.error('No Seller Exist!');
+      }
+    }
+  }, [ppdData]);
+
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
     const list = RaisedProduct?.map((item: any) => {
@@ -35,7 +71,7 @@ const AcceptedPPD = (props: any) => {
             },
             {
               key: 'Seller Name: ',
-              value: item?.sellerName || "N/A",
+              value: item?.sellerName || 'N/A',
               index: 0,
             },
             {
@@ -54,13 +90,20 @@ const AcceptedPPD = (props: any) => {
           ],
 
           actions: [
-            {
-              type: 'outlined',
-              name: 'Message',
-              handler: () => {
-                //
-              },
-            },
+            !(item.ppdRFQId && !item?.ppdPoId)
+              ? {
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    // Handler function for the Message action when item.openRFQ is true
+                    if (item?.ppdPoId) {
+                      setPpoId(item?.ppdPoId);
+                    } else {
+                      toast.error('No PPD Exist!');
+                    }
+                  },
+                }
+              : null,
             {
               type: 'outlined',
               name: 'View Details',

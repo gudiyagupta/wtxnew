@@ -553,6 +553,8 @@ export const SEARCH_MESSAGES = gql`
         updatedAt
         messageParentMessageId
         messageSenderId
+        mentionedPOs
+        mentionedRFQs
       }
       message
       success
@@ -738,7 +740,7 @@ export const GET_PRODUCT = gql`
             addressLine1
             city
             country
-            pincode
+            zipCode
             state
             addressLine2
           }
@@ -809,7 +811,7 @@ export const GET_SELLER_DETAILS =  gql`
           country
           latitude
           longitude
-          pincode
+          zipCode
           state
           usda
         }
@@ -823,7 +825,7 @@ export const GET_SELLER_DETAILS =  gql`
             country
             latitude
             longitude
-            pincode
+            zipCode
             state
             usda
           }
@@ -841,7 +843,7 @@ export const GET_SELLER_DETAILS =  gql`
               city
               state
               country
-              pincode
+              zipCode
               longitude
               latitude
             }
@@ -967,7 +969,7 @@ export const GET_ORDER_DETAILS =  gql`
             city
             state
             country
-            pincode
+            zipCode
             longitude
             latitude
           }
@@ -983,7 +985,7 @@ export const GET_ORDER_DETAILS =  gql`
             city
             state
             country
-            pincode
+            zipCode
             longitude
             latitude
           }
@@ -999,7 +1001,7 @@ export const GET_ORDER_DETAILS =  gql`
             city
             state
             country
-            pincode
+            zipCode
             longitude
             latitude
           }
@@ -1013,7 +1015,7 @@ export const GET_ORDER_DETAILS =  gql`
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
           phone
@@ -1026,7 +1028,7 @@ export const GET_ORDER_DETAILS =  gql`
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
           phone
@@ -1085,6 +1087,16 @@ query Items($input: SearchRFQInput!) {
         estimateTime
         additionalNotes
         quoteStatus
+        sellerId
+        sellerImage {
+          image
+        }
+        sellerName
+        ppdId
+        ppdImage {
+          image
+        }
+        ppdName
       }
     }
     message
@@ -1265,6 +1277,16 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       newQuote
       quoteUpdated
       quoteStatus
+      sellerId
+      ppdName
+      ppdImage {
+        image
+      }
+      ppdId
+      sellerImage {
+        image
+      }
+      sellerName
     }
   }
 }
@@ -1420,6 +1442,11 @@ query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
         additionalNotes
         estimateTime
         overallPrice
+        ppdId
+        ppdImage {
+          image
+        }
+        ppdName
       }
       sellerPoId
       createdAt
@@ -1437,4 +1464,132 @@ mutation CreateOpenRFQ($input: CreateOpenRFQInput!) {
 `
 
 
-
+export const GET_CHATS=gql`
+  query SearchChats {
+    searchChats {
+      items {
+        id
+        sellerId
+        ppdId
+        updatedAt
+        chatMessageId
+        receiverUser {
+          image
+          fullName
+        }
+        muted {
+          buyer
+          seller
+          ppd
+        }
+        lastMessage {
+          id
+          media {
+            url
+            name
+            type
+          }
+          readBy {
+            buyer
+            seller
+            ppd
+          }
+          createdAt
+          sender
+          content {
+            productQuantity
+            productImage
+            text
+            productId
+            productName
+            type
+          }
+          updatedAt
+        }
+        unreadCount {
+          buyer
+          seller
+          ppd
+        }
+      }
+      message
+      success
+      total
+    }
+  }
+`
+export const GET_MESSAGES=gql`
+  query SearchMessages($chatId: String!) {
+    searchMessages(chatId: $chatId) {
+      message
+      success
+      items {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          name
+          type
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+        mentionedPOs {
+          id
+          type
+        }
+        mentionedRFQs {
+          id
+          type
+        }
+      }
+      total
+    }
+  }
+`
+export const MENTION_PO=gql`
+  query MentionPO($chatId: String!) {
+    mentionPO(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        poType
+        rfqType
+      }
+      message
+      success
+    }
+  }
+`
+export const MENTION_RFQ=gql`
+  query MentionRFQ($chatId: String!) {
+    mentionRFQ(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        poType
+        rfqType
+      }
+      success
+      message
+    }
+  }
+`

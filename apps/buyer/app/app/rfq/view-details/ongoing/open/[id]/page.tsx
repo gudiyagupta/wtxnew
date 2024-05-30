@@ -4,9 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
-import { GET_ONGOING_OPEN_RFQ_QUOTE } from 'apps/buyer/graphql/queries';
 import moment from 'moment';
+import toast from 'react-hot-toast';
 
+import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
 import OngoingDetailFilter from '../../../../../../../components/modal/ongoing-view-detail-filter';
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
@@ -34,6 +35,7 @@ export default function Id({ params }: Props) {
     variables: {
       input: OngoingDetailsFilter,
     },
+    skip: !OngoingDetailsFilter?.rfqId,
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   const getRaisedList = () => {
@@ -79,7 +81,18 @@ export default function Id({ params }: Props) {
             type: 'outlined',
             name: 'Message',
             handler: () => {
-              //
+              // Handler function for the Message action when item.openRFQ is true
+              if(item?.sellerId){
+              localStorage.setItem('mDetails', JSON.stringify({
+                sellerId: item?.sellerId,
+                name: item?.sellerName,
+                image: item?.sellerImage?.image
+              }));
+              router.push('/app/message');
+            }
+            else{
+              toast.error("No Seller Exist!")
+            }
             },
           },
           {

@@ -106,14 +106,14 @@ const RaisedRFQ = (props: any) => {
               },
             ]
           : [
-              {
-                type:
-                  currentDate > new Date(item?.expiryDate) ? '' : 'outlined',
-                name: 'Message',
-                handler: () => {
-                  //
-                },
-              },
+              // {
+              //   type:
+              //     currentDate > new Date(item?.expiryDate) ? '' : 'outlined',
+              //   name: 'Message',
+              //   handler: () => {
+              //     //
+              //   },
+              // },
               {
                 type: 'outlined',
                 name:
