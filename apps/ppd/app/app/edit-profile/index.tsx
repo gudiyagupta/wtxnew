@@ -427,6 +427,7 @@ const EditProfileControl = () => {
                 )}
                 {forgotPasswordOpen && (
                   <ForgotPassword
+                    email={userData?.getUser?.data?.email}
                     onClose={() => setForgotPasswordOpen(false)}
                   />
                 )}
