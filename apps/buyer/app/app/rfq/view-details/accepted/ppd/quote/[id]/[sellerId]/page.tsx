@@ -324,7 +324,7 @@ export default function Id({ params }: Props) {
                                   className="form-control custom-input"
                                   name="zipcode"
                                   onChange={handleChange}
-                                  value={item?.pincode || 'N/A'}
+                                  value={item?.zipCode || 'N/A'}
                                   required
                                 />
                               </div>

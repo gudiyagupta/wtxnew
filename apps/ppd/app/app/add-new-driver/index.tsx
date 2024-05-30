@@ -1,6 +1,6 @@
 'use client';
 
-import { Formik, useFormikContext } from 'formik';
+import { ErrorMessage, Formik, useFormikContext } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -8,6 +8,8 @@ import { Storage } from 'aws-amplify';
 import PhoneInput from 'react-phone-number-input';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
+import Select from 'react-select';
+import makeAnimated from 'react-select/animated';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
@@ -17,16 +19,20 @@ import datepickerImage from '../../../assets/datepicker.png';
 import { ADD_NEW_DRIVER } from 'apps/ppd/graphql/mutation/query';
 import { useMutation, useQuery } from '@apollo/client';
 import { GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
+
 interface LicenseAndProfilePhotoUpdaterProps {
-  license: any[]; // You can specify a more precise type if available
-  profilePhoto: any[]; // You can specify a more precise type if available
+  license: any[];
+  profilePhoto: any[];
+  allVehicles: any[];
 }
 
 const AddNewDriverControl = (props: any) => {
   const { params } = props;
+  const animatedComponents = makeAnimated();
   const [isLoading, setIsLoading] = useState(false);
   const [license, setLicense] = useState<any>([]);
   const [profilePhoto, setProfilePhoto] = useState<any>([]);
+  const [allVehicles, setAllVehicles] = useState<any>([]);
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
@@ -43,6 +49,10 @@ const AddNewDriverControl = (props: any) => {
     useEffect(() => {
       setFieldValue('profile_photo', profilePhoto);
     }, [profilePhoto, setFieldValue]);
+
+    useEffect(() => {
+      setFieldValue('VehicleType', allVehicles);
+    }, [allVehicles, setFieldValue]);
 
     return null;
   };
@@ -171,6 +181,13 @@ const AddNewDriverControl = (props: any) => {
     setState((prev: any) => prev.filter((item: any) => item?.url !== url));
   };
 
+  const selectOptions = vehicleData?.map((item: any) => {
+    return {
+      value: item?.vehicleType,
+      label: item?.vehicleType,
+    };
+  });
+
   const router = useRouter();
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
@@ -192,7 +209,7 @@ const AddNewDriverControl = (props: any) => {
           first_name: '',
           last_name: '',
           email: '',
-          mobile_number: undefined,
+          phone: '',
           country: '',
           state: '',
           city: '',
@@ -204,15 +221,15 @@ const AddNewDriverControl = (props: any) => {
           password: '',
           address1: '',
           address2: '',
-          vehicleType: '',
+          VehicleType: allVehicles,
         }}
         validationSchema={addDriverValidation}
-        onSubmit={(values, { setSubmitting }) => {
-          setSubmitting(true);
+        onSubmit={(values , { setSubmitting }) => {
+          console.log('val', values);
           const input = {
             firstName: values.first_name,
             lastName: values.last_name,
-            mobileNumber: values.mobile_number,
+            mobileNumber: values.phone,
             country: values.country,
             state: values.state,
             city: values.city,
@@ -221,7 +238,7 @@ const AddNewDriverControl = (props: any) => {
             licenseNumber: values.license_number,
             license: values.license.map((item: any) => item.url),
             profilePhoto: values.profile_photo.map((item: any) => item.url),
-            vehicleType: values.vehicleType,
+            VehicleType: values.VehicleType,
             email: values.email,
             password: values.password,
             addressLine2: values.address1,
@@ -247,487 +264,455 @@ const AddNewDriverControl = (props: any) => {
           handleChange,
           setFieldValue,
           handleSubmit,
+          handleBlur,
           setSubmitting,
+          setTouched,
           isValid,
           dirty,
           /* and other goodies */
         }) => (
-          <>
-            <form onSubmit={handleSubmit}>
-              <div className="container mt-5">
-                <div className="row">
-                  <div className="col-lg-5">
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">First Name</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="first_name"
-                        className="form-control custom-input"
-                        name="first_name"
-                        onChange={handleChange}
-                        value={values.first_name}
-                      />
-                      {errors.first_name &&
-                        touched.first_name &&
-                        errors.first_name && (
-                          <p className="text-danger mt-2">
-                            {errors?.first_name}
-                          </p>
-                        )}
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Last Name</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        id="last_name"
-                        className="form-control custom-input"
-                        name="last_name"
-                        onChange={handleChange}
-                        value={values.last_name}
-                      />
-                      {errors.last_name &&
-                        touched.last_name &&
-                        errors.last_name && (
-                          <p className="text-danger mt-2">
-                            {errors?.last_name}
-                          </p>
-                        )}
-                    </div>
-
-                    <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                      <div className="w-100">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Mobile Number
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <PhoneInput
-                          name="mobile_number"
-                          className="rounded"
-                          defaultCountry="US"
-                          placeholder="Eg. 9999065439"
-                          value={values.mobile_number}
-                          onChange={(e) => setFieldValue('mobile_number', e)}
-                        />
-                        {errors.mobile_number &&
-                          touched.mobile_number &&
-                          errors.mobile_number && (
-                            <p className="text-danger mt-2">
-                              {errors?.mobile_number}
-                            </p>
-                          )}
-                        {/* {values?.mobile_number?.length >= 8 &&
-                          values?.mobile_number?.length <= 13 && (
-                            <p className="text-danger mt-2">
-                              Mobile Number not verified!
-                            </p>
-                          )} */}
-                      </div>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Country</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="country"
-                          onChange={(e: any) => {
-                            handleChange(e);
-                            handleCountryChange(e);
-                          }}
-                          value={values.country}
-                        >
-                          <option value="">Select</option>
-                          {countriesAndStates?.map((item: any) => (
-                            <option key={item?.id} value={item?.name}>
-                              {item?.name}
-                            </option>
-                          ))}
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-
-                      {errors.country && touched.country && errors.country && (
-                        <p className="text-danger mt-2">{errors?.country}</p>
-                      )}
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">State</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="state"
-                          onChange={(e: any) => {
-                            handleChange(e);
-                            getCities(e, values.country);
-                          }}
-                          value={values.state}
-                        >
-                          <option value="">Select</option>
-                          {states?.map((item: any) => (
-                            <option key={item?.id} value={item?.name}>
-                              {item?.name}
-                            </option>
-                          ))}
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-
-                      {errors.state && touched.state && errors.state && (
-                        <p className="text-danger mt-2">{errors?.state}</p>
-                      )}
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">City</span>
-                      </label>
-                      <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="city"
-                          onChange={handleChange}
-                          value={values.city}
-                        >
-                          <option value="">Select</option>
-                          {cities?.map((item: any) => (
-                            <option key={item?.id} value={item}>
-                              {item}
-                            </option>
-                          ))}
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-                      {errors.city && touched.city && errors.city && (
-                        <p className="text-danger mt-2">{errors?.city}</p>
-                      )}
-                    </div>
-
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">
-                          Address Line 1
-                        </span>
-                      </label>
-                      <input
-                        type="text"
-                        id="address1"
-                        className="form-control custom-input"
-                        name="address1"
-                        onChange={handleChange}
-                        value={values.address1}
-                      />
-                      {errors.address1 &&
-                        touched.address1 &&
-                        errors.address1 && (
-                          <p className="text-danger mt-2">{errors?.address1}</p>
-                        )}
-                    </div>
-
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">
-                          Address Line 2
-                        </span>
-                      </label>
-                      <input
-                        type="text"
-                        id="address2"
-                        className="form-control custom-input"
-                        name="address2"
-                        onChange={handleChange}
-                        value={values.address2}
-                      />
-                      {errors.address2 &&
-                        touched.address2 &&
-                        errors.address2 && (
-                          <p className="text-danger mt-2">{errors?.address2}</p>
-                        )}
-                    </div>
-
-                    <div className="mb-3 add-vehicle">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Date of birth</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="cursor-pointer">
-                        <label className="w-100">
-                          <DatePicker
-                            showIcon
-                            maxDate={moment().toDate()}
-                            name="date_of_birth"
-                            icon={
-                              <img
-                                src={datepickerImage.src}
-                                alt="datepicker"
-                                className="cursor-pointer"
-                              />
-                            }
-                            // selected={startDate}
-                            value={
-                              values.date_of_birth
-                                ? moment(values.date_of_birth).format('l')
-                                : ''
-                            }
-                            onChange={(e: any) =>
-                              setFieldValue('date_of_birth', e)
-                            }
-                          />
-                        </label>
-                      </div>
-                      {errors.date_of_birth &&
-                        touched.date_of_birth &&
-                        errors.date_of_birth && (
-                          <p className="text-danger mt-2">
-                            {errors?.date_of_birth}
-                          </p>
-                        )}
-                    </div>
-
-                    <LicenseAndProfilePhotoUpdater
-                      license={license}
-                      profilePhoto={profilePhoto}
+          <form onSubmit={handleSubmit} method="POST">
+            <div className="container mt-5">
+              <div className="row">
+                <div className="col-lg-5">
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">First Name</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="first_name"
+                      className="form-control custom-input"
+                      name="first_name"
+                      onChange={handleChange}
+                      value={values.first_name}
                     />
+                    {errors.first_name &&
+                      touched.first_name &&
+                      errors.first_name && (
+                        <p className="text-danger mt-2">{errors?.first_name}</p>
+                      )}
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Last Name</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="last_name"
+                      className="form-control custom-input"
+                      name="last_name"
+                      onChange={handleChange}
+                      value={values.last_name}
+                    />
+                    {errors.last_name &&
+                      touched.last_name &&
+                      errors.last_name && (
+                        <p className="text-danger mt-2">{errors?.last_name}</p>
+                      )}
+                  </div>
 
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">
-                          Experience (Years)
-                        </span>
-                      </label>
-                      <input
-                        type="text"
-                        id="experience"
-                        className="form-control custom-input"
-                        name="experience"
-                        onChange={handleChange}
-                        value={values.experience}
-                      />
-                      {errors.experience &&
-                        touched.experience &&
-                        errors.experience && (
-                          <p className="text-danger mt-2">
-                            {errors?.experience}
-                          </p>
-                        )}
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">
-                          License Number
-                        </span>
+                  <div className="mb-4 col-lg-12 d-flex custom-pinput">
+                    <div className="w-100">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Mobile Number</span>
                         <span className="form-label-required">*</span>
                       </label>
-                      <input
-                        type="text"
-                        id="license_number"
-                        className="form-control custom-input"
-                        name="license_number"
-                        onChange={handleChange}
-                        value={values.license_number}
+                      <PhoneInput
+                        name="phone"
+                        className="rounded"
+                        defaultCountry="US"
+                        placeholder="Eg. 9999065439"
+                        value={values.phone}
+                        onChange={(e) => setFieldValue('phone', e)}
                       />
-                      {errors.license_number &&
-                        touched.license_number &&
-                        errors.license_number && (
-                          <p className="text-danger mt-2">
-                            {errors?.license_number}
-                          </p>
-                        )}
+                      {errors.phone && touched.phone && errors.phone && (
+                        <p className="text-danger mt-2">{errors?.phone}</p>
+                      )}
                     </div>
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">License</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                    </div>
-                    <div>
-                      <input
-                        name="license"
-                        style={{ display: 'none' }}
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Country</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <div className="custom-select-dropdown">
+                      <select
                         className="form-control"
-                        accept="image/*"
-                        width={100}
-                        type="file"
-                        id="license"
-                        onChange={(e) =>
-                          handleUploadImg(e, license, setLicense)
-                        }
-                      />
-                      <label
-                        htmlFor="license"
-                        style={{
-                          height: 60,
-                          width: 60,
-                          borderRadius: '50%',
-                          boxShadow: '0px 4px 4px 0px #00000012',
-                          border: '1px solid #00000012',
-                          cursor: 'pointer',
+                        name="country"
+                        onChange={(e: any) => {
+                          handleChange(e);
+                          handleCountryChange(e);
                         }}
-                        className="bg-white d-flex justify-content-center align-items-center"
+                        value={values.country}
                       >
-                        <strong>
-                          <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                        </strong>
-                      </label>
-                      <label
-                        htmlFor="license"
-                        style={{ cursor: 'pointer' }}
-                        className="bg-white d-block w-100 upload-cursor"
-                      >
-                        <p className="upload-text">Upload</p>
-                      </label>
-                      <div className="d-flex gap-2">
-                        {license?.map((img: any, ind: any) => (
-                          <div
-                            key={img}
-                            className="mx-2 position-relative mb-3"
-                          >
-                            <div className="d-flex gap-2">
-                              <a href={img?.url} target="_blank">
-                                <img
-                                  alt="product_image"
-                                  src={img?.url}
-                                  height={100}
-                                  width={160}
-                                  style={{
-                                    cursor: 'pointer',
-                                    objectFit: 'cover',
-                                    borderRadius: 7,
-                                  }}
-                                />
-                              </a>
-                              <i
-                                className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                key={ind}
-                                onClick={() =>
-                                  handleRemoveImage(img?.url, setLicense)
-                                }
-                              ></i>
-                            </div>
-                          </div>
+                        <option value="">Select</option>
+                        {countriesAndStates?.map((item: any) => (
+                          <option key={item?.id} value={item?.name}>
+                            {item?.name}
+                          </option>
                         ))}
-                      </div>
+                      </select>
+                      <img
+                        src={dropdown.src}
+                        className="dropdown-icon"
+                        alt="dropdown"
+                      />
                     </div>
-                    {errors.license && touched.license && errors.license && (
-                      <p className="text-danger mt-2">
-                        {typeof errors.license === 'string'
-                          ? errors.license
-                          : Array.isArray(errors.license)
-                          ? errors.license.join(', ')
-                          : 'An error occurred'}
-                      </p>
+
+                    {errors.country && touched.country && errors.country && (
+                      <p className="text-danger mt-2">{errors?.country}</p>
                     )}
-
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Profile Photo</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                    </div>
-                    <div>
-                      <input
-                        name="profile_photo"
-                        style={{ display: 'none' }}
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">State</span>
+                    </label>
+                    <div className="custom-select-dropdown">
+                      <select
                         className="form-control"
-                        accept="image/*"
-                        width={100}
-                        type="file"
-                        id="profile_photo"
-                        onChange={(e) =>
-                          handleUploadImg(e, profilePhoto, setProfilePhoto)
-                        }
-                      />
-                      <label
-                        htmlFor="profile_photo"
-                        style={{
-                          height: 60,
-                          width: 60,
-                          borderRadius: '50%',
-                          boxShadow: '0px 4px 4px 0px #00000012',
-                          border: '1px solid #00000012',
-                          cursor: 'pointer',
+                        name="state"
+                        onChange={(e: any) => {
+                          handleChange(e);
+                          getCities(e, values.country);
                         }}
-                        className="bg-white d-flex justify-content-center align-items-center upload_img"
+                        value={values.state}
                       >
-                        <strong>
-                          <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                        </strong>
-                      </label>
-                      <label
-                        htmlFor="profile_photo"
-                        className="bg-white d-block w-100 upload_cursor"
-                      >
-                        <p className="upload-text">Upload</p>
-                      </label>
-                      <div className="d-flex gap-2">
-                        {profilePhoto?.map((img: any, ind: any) => (
-                          <div
-                            key={img}
-                            className="mx-2 position-relative mb-3"
-                          >
-                            <div className="d-flex gap-2">
-                              <a href={img?.url} target="_blank">
-                                <img
-                                  alt="product_image"
-                                  src={img?.url}
-                                  height={100}
-                                  width={160}
-                                  className="displayed_img"
-                                />
-                              </a>
-                              <i
-                                className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                key={ind}
-                                onClick={() =>
-                                  handleRemoveImage(img?.url, setProfilePhoto)
-                                }
-                              ></i>
-                            </div>
-                          </div>
+                        <option value="">Select</option>
+                        {states?.map((item: any) => (
+                          <option key={item?.id} value={item?.name}>
+                            {item?.name}
+                          </option>
                         ))}
-                      </div>
+                      </select>
+                      <img
+                        src={dropdown.src}
+                        className="dropdown-icon"
+                        alt="dropdown"
+                      />
                     </div>
-                    {errors.profile_photo &&
-                      touched.profile_photo &&
-                      errors.profile_photo && (
+
+                    {errors.state && touched.state && errors.state && (
+                      <p className="text-danger mt-2">{errors?.state}</p>
+                    )}
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">City</span>
+                    </label>
+                    <div className="custom-select-dropdown">
+                      <select
+                        className="form-control"
+                        name="city"
+                        onChange={handleChange}
+                        value={values.city}
+                      >
+                        <option value="">Select</option>
+                        {cities?.map((item: any) => (
+                          <option key={item?.id} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                      <img
+                        src={dropdown.src}
+                        className="dropdown-icon"
+                        alt="dropdown"
+                      />
+                    </div>
+                    {errors.city && touched.city && errors.city && (
+                      <p className="text-danger mt-2">{errors?.city}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Address Line 1</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="address1"
+                      className="form-control custom-input"
+                      name="address1"
+                      onChange={handleChange}
+                      value={values.address1}
+                    />
+                    {errors.address1 && touched.address1 && errors.address1 && (
+                      <p className="text-danger mt-2">{errors?.address1}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Address Line 2</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="address2"
+                      className="form-control custom-input"
+                      name="address2"
+                      onChange={handleChange}
+                      value={values.address2}
+                    />
+                    {errors.address2 && touched.address2 && errors.address2 && (
+                      <p className="text-danger mt-2">{errors?.address2}</p>
+                    )}
+                  </div>
+
+               
+
+                  <div className="mb-3 add-vehicle">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Date of birth</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <div className="cursor-pointer">
+                      <label className="w-100">
+                        <DatePicker
+                          showIcon
+                          maxDate={moment().toDate()}
+                          name="date_of_birth"
+                          dateFormat="MM/DD/YYYY"
+                          icon={
+                            <img
+                              src={datepickerImage.src}
+                              alt="datepicker"
+                              className="cursor-pointer"
+                            />
+                          }
+                          value={
+                            values.date_of_birth
+                              ? moment(values.date_of_birth).format('l')
+                              : ''
+                          }
+                          onChange={(e: any) =>
+                            setFieldValue('date_of_birth', e)
+                          }
+                        />
+                      </label>
+                    </div>
+                    {errors.date_of_birth &&
+                      touched.date_of_birth &&
+                      errors.date_of_birth && (
                         <p className="text-danger mt-2">
-                          {typeof errors.profile_photo === 'string'
-                            ? errors.profile_photo
-                            : Array.isArray(errors.profile_photo)
-                            ? errors.profile_photo.join(', ')
-                            : 'An error occurred'}
+                          {errors?.date_of_birth}
                         </p>
                       )}
                   </div>
-                  <div className="col-lg-5">
-                    <div className="mb-10">
-                      <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Vehicle Type</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <div className="custom-select-dropdown">
+
+                  <LicenseAndProfilePhotoUpdater
+                    license={license}
+                    profilePhoto={profilePhoto}
+                    allVehicles={allVehicles}
+                  />
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">
+                        Experience (Years)
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      id="experience"
+                      className="form-control custom-input"
+                      name="experience"
+                      onChange={handleChange}
+                      value={values.experience}
+                    />
+                    {errors.experience &&
+                      touched.experience &&
+                      errors.experience && (
+                        <p className="text-danger mt-2">{errors?.experience}</p>
+                      )}
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">License Number</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="license_number"
+                      className="form-control custom-input"
+                      name="license_number"
+                      onChange={handleChange}
+                      value={values.license_number}
+                    />
+                    {errors.license_number &&
+                      touched.license_number &&
+                      errors.license_number && (
+                        <p className="text-danger mt-2">
+                          {errors?.license_number}
+                        </p>
+                      )}
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">License</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                  </div>
+                  <div>
+                    <input
+                      name="license"
+                      style={{ display: 'none' }}
+                      className="form-control"
+                      accept="image/*"
+                      width={100}
+                      type="file"
+                      id="license"
+                      onChange={(e) => handleUploadImg(e, license, setLicense)}
+                    />
+                    <label
+                      htmlFor="license"
+                      style={{
+                        height: 60,
+                        width: 60,
+                        borderRadius: '50%',
+                        boxShadow: '0px 4px 4px 0px #00000012',
+                        border: '1px solid #00000012',
+                        cursor: 'pointer',
+                      }}
+                      className="bg-white d-flex justify-content-center align-items-center"
+                    >
+                      <strong>
+                        <i className="fs-5 pe-1 bi bi-upload" />{' '}
+                      </strong>
+                    </label>
+                    <label
+                      htmlFor="license"
+                      style={{ cursor: 'pointer' }}
+                      className="bg-white d-block w-100 upload-cursor"
+                    >
+                      <p className="upload-text">Upload</p>
+                    </label>
+                    <div className="d-flex gap-2">
+                      {license?.map((img: any, ind: any) => (
+                        <div key={img} className="mx-2 position-relative mb-3">
+                          <div className="d-flex gap-2">
+                            <a href={img?.url} target="_blank">
+                              <img
+                                alt="product_image"
+                                src={img?.url}
+                                height={100}
+                                width={160}
+                                style={{
+                                  cursor: 'pointer',
+                                  objectFit: 'cover',
+                                  borderRadius: 7,
+                                }}
+                              />
+                            </a>
+                            <i
+                              className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                              key={ind}
+                              onClick={() =>
+                                handleRemoveImage(img?.url, setLicense)
+                              }
+                            ></i>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {errors.license && touched.license && errors.license && (
+                    <p className="text-danger mt-2">
+                      {typeof errors.license === 'string'
+                        ? errors.license
+                        : Array.isArray(errors.license)
+                        ? errors.license.join(', ')
+                        : 'An error occurred'}
+                    </p>
+                  )}
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Profile Photo</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                  </div>
+                  <div>
+                    <input
+                      name="profile_photo"
+                      style={{ display: 'none' }}
+                      className="form-control"
+                      accept="image/*"
+                      width={100}
+                      type="file"
+                      id="profile_photo"
+                      onChange={(e) =>
+                        handleUploadImg(e, profilePhoto, setProfilePhoto)
+                      }
+                    />
+                    <label
+                      htmlFor="profile_photo"
+                      style={{
+                        height: 60,
+                        width: 60,
+                        borderRadius: '50%',
+                        boxShadow: '0px 4px 4px 0px #00000012',
+                        border: '1px solid #00000012',
+                        cursor: 'pointer',
+                      }}
+                      className="bg-white d-flex justify-content-center align-items-center upload_img"
+                    >
+                      <strong>
+                        <i className="fs-5 pe-1 bi bi-upload" />{' '}
+                      </strong>
+                    </label>
+                    <label
+                      htmlFor="profile_photo"
+                      className="bg-white d-block w-100 upload_cursor"
+                    >
+                      <p className="upload-text">Upload</p>
+                    </label>
+                    <div className="d-flex gap-2">
+                      {profilePhoto?.map((img: any, ind: any) => (
+                        <div key={img} className="mx-2 position-relative mb-3">
+                          <div className="d-flex gap-2">
+                            <a href={img?.url} target="_blank">
+                              <img
+                                alt="product_image"
+                                src={img?.url}
+                                height={100}
+                                width={160}
+                                className="displayed_img"
+                              />
+                            </a>
+                            <i
+                              className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                              key={ind}
+                              onClick={() =>
+                                handleRemoveImage(img?.url, setProfilePhoto)
+                              }
+                            ></i>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {errors.profile_photo &&
+                    touched.profile_photo &&
+                    errors.profile_photo && (
+                      <p className="text-danger mt-2">
+                        {typeof errors.profile_photo === 'string'
+                          ? errors.profile_photo
+                          : Array.isArray(errors.profile_photo)
+                          ? errors.profile_photo.join(', ')
+                          : 'An error occurred'}
+                      </p>
+                    )}
+                </div>
+                <div className="col-lg-5">
+                  <div className="mb-10">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Vehicle Type</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    {/* <div className="custom-select-dropdown">
                         <select
                           className="form-control"
                           name="vehicleType"
@@ -753,65 +738,97 @@ const AddNewDriverControl = (props: any) => {
                           <p className="text-danger mt-2">
                             {errors?.vehicleType}
                           </p>
-                        )}
-                    </div>
-                    <div className="mb-3">
-                      <h5>Credentials</h5>
-                    </div>
+                        )} */}
 
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Email</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        className="form-control custom-input"
-                        name="email"
-                        onChange={handleChange}
-                        value={values.email}
-                      />
-                      {errors.email && touched.email && errors.email && (
-                        <p className="text-danger mt-2">{errors?.email}</p>
+                    <Select
+                      isMulti
+                      name="VehicleType"
+                      options={selectOptions}
+                      className="basic-multi-select"
+                      classNamePrefix="select"
+                      components={animatedComponents}
+                      noOptionsMessage={({ inputValue }) =>
+                        `No result found for "${inputValue}"`
+                      }
+                      value={selectOptions?.filter((option: any) =>
+                        values?.VehicleType?.includes(option?.value)
                       )}
-                    </div>
+                      onChange={(selectedOptions) => {
+                        const vehicleValues = selectedOptions
+                          ? selectedOptions?.map((option: any) => option?.value)
+                          : [];
+                        setAllVehicles(vehicleValues);
+                        setFieldValue('VehicleType', vehicleValues);
+                      }}
+                      onBlur={handleBlur('VehicleType')}
+                     
+                    />
 
-                    <div className="mb-3">
-                      <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">Password</span>
-                        <span className="form-label-required">*</span>
-                      </label>
-                      <input
-                        type="password"
-                        id="password"
-                        className="form-control custom-input"
-                        name="password"
-                        onChange={handleChange}
-                        value={values.password}
-                      />
-
-                      {errors.password &&
-                        touched.password &&
-                        errors.password && (
-                          <p className="text-danger mt-2">{errors?.password}</p>
-                        )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="add-vehicle-update-btn mt-3"
-                    >
-                      Update Password
-                    </button>
+                    {/* <ErrorMessage
+                        name="VehicleType"
+                        component="p"
+                        className="mt-2 text-danger"
+                      /> */}
+                    {errors.VehicleType &&
+                      touched.VehicleType &&
+                      errors.VehicleType && (
+                        <p className="text-danger mt-2">
+                          {errors?.VehicleType}
+                        </p>
+                      )}
                   </div>
+                  {console.log(values)}
+                  <div className="mb-3">
+                    <h5>Credentials</h5>
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Email</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      className="form-control custom-input"
+                      name="email"
+                      onChange={handleChange}
+                      value={values.email}
+                    />
+                    {errors.email && touched.email && errors.email && (
+                      <p className="text-danger mt-2">{errors?.email}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Password</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="password"
+                      id="password"
+                      className="form-control custom-input"
+                      name="password"
+                      onChange={handleChange}
+                      value={values.password}
+                    />
+
+                    {errors.password && touched.password && errors.password && (
+                      <p className="text-danger mt-2">{errors?.password}</p>
+                    )}
+                  </div>
+
+                  <button type="submit" className="add-vehicle-update-btn mt-3">
+                    Update Password
+                  </button>
                 </div>
-                <button type="submit" className="btn-absol btn-save">
-                  Send Invite
-                </button>
               </div>
-            </form>
-          </>
+              <button type="submit" className="btn-absol btn-save">
+                Send Invite
+              </button>
+            </div>
+          </form>
         )}
       </Formik>
     </div>

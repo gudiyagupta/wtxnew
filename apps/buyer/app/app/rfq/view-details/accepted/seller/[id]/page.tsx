@@ -120,7 +120,7 @@ export default function Id({ params }: Props) {
                     ,{Accepted_Seller_Deytail?.seller?.address?.city || 'N/A'},
                     {Accepted_Seller_Deytail?.seller?.address?.country || 'N/A'}
                     ,
-                    {Accepted_Seller_Deytail?.seller?.address?.pincode || 'N/A'}
+                    {Accepted_Seller_Deytail?.seller?.address?.zipCode || 'N/A'}
                     ,
                   </p>
                 </div>
@@ -167,7 +167,7 @@ export default function Id({ params }: Props) {
                       'N/A'}
                     ,{Accepted_Seller_Deytail?.buyer?.address?.city || 'N/A'},
                     {Accepted_Seller_Deytail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.buyer?.address?.pincode || 'N/A'},
+                    {Accepted_Seller_Deytail?.buyer?.address?.zipCode || 'N/A'},
                   </p>
                 </div>
                 <div className="w-100">
@@ -326,7 +326,7 @@ export default function Id({ params }: Props) {
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
                     {Accepted_Seller_Deytail?.pickupAddress?.addressLine1} ,
-                    {Accepted_Seller_Deytail?.pickupAddress?.pincode}{' '}
+                    {Accepted_Seller_Deytail?.pickUpAddress?.zipCode}{' '}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">

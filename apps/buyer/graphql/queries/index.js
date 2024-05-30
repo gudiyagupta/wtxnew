@@ -1161,7 +1161,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
         }
@@ -1170,7 +1170,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
           boxCount
           height
           length
-          weigth
+          weight
           width
           measurementUnit
           unit
@@ -1210,7 +1210,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
         id
         packageDimensions {
           length
-          weigth
+          weight
           height
           unit
           measurementUnit
@@ -1224,7 +1224,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
           country
           latitude
           longitude
-          pincode
+          zipCode
           state
           usda
         }
@@ -1314,7 +1314,7 @@ query GetPoById($poId: String!) {
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
         }
@@ -1330,7 +1330,7 @@ query GetPoById($poId: String!) {
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
         }
@@ -1346,7 +1346,7 @@ query GetPoById($poId: String!) {
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
         }
@@ -1358,7 +1358,7 @@ query GetPoById($poId: String!) {
         city
         state
         country
-        pincode
+        zipCode
         longitude
         latitude
         phone
@@ -1371,7 +1371,7 @@ query GetPoById($poId: String!) {
         city
         state
         country
-        pincode
+        zipCode
         longitude
         latitude
         phone
@@ -1390,7 +1390,7 @@ query GetPoById($poId: String!) {
         boxCount
         height
         length
-        weigth
+        weight
         width
         measurementUnit
         unit
@@ -1417,7 +1417,7 @@ query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
         addressLine2
         city
         country
-        pincode
+        zipCode
         state
       }
       estimateTime
@@ -1427,7 +1427,7 @@ query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
         boxCount
         height
         length
-        weigth
+        weight
         width
         measurementUnit
         unit

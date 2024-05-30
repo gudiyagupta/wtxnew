@@ -19,13 +19,16 @@ export const ONBOARDING_USER = gql`
 `
 
 export const SEND_OTP = gql`
-  mutation resendOtp($input: ResentOtpInputs!) {
-    resendOtp(input: $input) {
-      success
-      message
-    }
+mutation SendMobileOtp($input: MobileOtpInputs!) {
+  sendMobileOtp(input: $input) {
+    message
+    success
+    errors
   }
+}
 `
+
+
 
 export const FORGOT_PASSWORD = gql`
   mutation forgotPassword($email: String!) {

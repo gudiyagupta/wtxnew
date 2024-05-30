@@ -167,7 +167,7 @@ const RaiseRFQ = (props: any) => {
               country: raisedDetails?.quote?.pickUpAddress?.country,
               state: raisedDetails?.quote?.pickUpAddress?.state,
               city: raisedDetails?.quote?.pickUpAddress?.city,
-              pincode: raisedDetails?.quote?.pickUpAddress?.pincode,
+              pincode: raisedDetails?.quote?.pickUpAddress?.zipCode,
             },
             delivery_address: [
               {

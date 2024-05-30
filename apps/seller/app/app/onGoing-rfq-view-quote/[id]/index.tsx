@@ -1030,6 +1030,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     e.target.value
                                                   )
                                                 }
+                                                defaultValue={
+                                                  packageItem.dimension.unit
+                                                }
                                               >
                                                 <option
                                                   value=""

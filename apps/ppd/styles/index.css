@@ -1001,6 +1001,22 @@
     
 }
 
+.responsive-img {
+  height: 250px;
+  object-fit: cover;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  margin-left: 0;
+}
+
+@media (max-width: 600px) {
+  .responsive-img {
+    height: auto;
+    width: 100%;
+  }
+}
+
 
 /* 09-04-2024 - Akshay CSS ENDS */
 

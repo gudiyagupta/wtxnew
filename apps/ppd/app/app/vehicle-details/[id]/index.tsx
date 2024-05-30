@@ -10,7 +10,7 @@ import DiscontinueVehicle from '../../../../components/modal/discontinue-vehicle
 import AssignDriver from '../../../../components/modal/assign-driver';
 import Orders from './orders';
 import { useQuery } from '@apollo/client';
-import { GET_VEHICLE_DETAILS_BY_ID } from '../../../../graphql/queries/index';
+import { GET_DRIVER_DETAILS, GET_VEHICLE_DETAILS_BY_ID, GET_DRIVER_LIST } from '../../../../graphql/queries/index';
 
 const VehicleDetails = (props: any) => {
   const { params } = props;
@@ -41,6 +41,37 @@ const VehicleDetails = (props: any) => {
   });
 
   const apiData = vehicleData?.getVehicleDetailById?.data;
+
+
+  const { data: allDriverData, loading: driverLoading } = useQuery(
+    GET_DRIVER_LIST,
+    {
+      variables: {
+        filter: {
+          vehicleType: null,
+          sort:null,
+          experience: null,
+          vehicleStatus: null
+        },
+        search: null,
+      },
+      errorPolicy: 'all',
+    }
+  );
+
+  const apiDriverData = allDriverData?.getDriversList?.data;
+
+  const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
+    variables: {
+      getDriverDataId: id,
+    },
+  });
+
+  // TODO: FURTHER ENHANCEMENT AS ON HOLD FROM BE
+  const filterVehicle = apiDriverData?.filter(
+    (driver: any) => driver.id == id
+  );
+
 
   const data = {
     // title: "RFQ ID:",

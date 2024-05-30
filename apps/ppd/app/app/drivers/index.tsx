@@ -12,12 +12,44 @@ import Filters from '../../../components/modal/driver-filter';
 
 const RFQ = () => {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean>(false);
+  const [search, setSearch] = useState<string>('');
+
+  const [driverFilterData, setDriverFilterData] = useState({
+    vehicleType: null,
+    sort: null,
+    experience: {
+      max: null,
+      min: null,
+    },
+    vehicleStatus: [],
+    search: null,
+  });
+
   const { data, loading } = useQuery(GET_DRIVER_LIST, {
     variables: {
-      filters: {
+      filter: {
         vehicleType: null,
+        sort:
+          driverFilterData.sort == '' || driverFilterData.sort == null
+            ? null
+            : driverFilterData.sort,
+        experience:
+          (driverFilterData.experience.min === null &&
+            driverFilterData.experience.max === null) ||
+          (driverFilterData.experience.min === '' &&
+            driverFilterData.experience.max === '')
+            ? null
+            : {
+                max: driverFilterData.experience.max,
+                min: driverFilterData.experience.min,
+              },
+        vehicleStatus:
+          driverFilterData?.vehicleStatus?.length == 0
+            ? null
+            : driverFilterData?.vehicleStatus,
       },
+      search: search === '' ? null : search,
     },
     errorPolicy: 'all',
   });
@@ -36,11 +68,17 @@ const RFQ = () => {
           searchPlaceholder="Search"
           add="New Driver"
           onAdd={() => router.push('/app/add-new-driver')}
+          setSearch={setSearch}
         />
         <Spinner show={loading}>
           <DriversList data={data} />
         </Spinner>
-        {open && <Filters onClose={() => setOpen(false)} />}
+        {open && (
+          <Filters
+            onClose={() => setOpen(false)}
+            setDriverFilterData={setDriverFilterData}
+          />
+        )}
       </div>
     </div>
   );
