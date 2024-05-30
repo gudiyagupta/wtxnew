@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
-import {toast} from 'react-hot-toast';
+import { toast } from 'react-hot-toast';
 
 // Static imports
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
+import {
+  ThisNextWeekDate,
+  ThisWeekDate,
+  isoDateToday,
+} from '../number-converter/utils';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const Filters = (props: any) => {
@@ -116,14 +121,20 @@ const Filters = (props: any) => {
                             type="radio"
                             name="posted_on"
                             id="inlineRadio1"
-                            checked={localState.postedOn === 'today'}
+                            checked={
+                              localState?.postedOn?.fromDate === isoDateToday &&
+                              localState?.postedOn?.toDate === isoDateToday
+                            }
                             value={
                               localState.postedOn === 'today' ? 'Yes' : 'No'
                             }
                             onChange={() => {
                               setLocalState({
                                 ...localState,
-                                postedOn: 'today',
+                                postedOn: {
+                                  fromDate: isoDateToday,
+                                  toDate: isoDateToday,
+                                },
                               });
                             }}
                           />
@@ -140,14 +151,22 @@ const Filters = (props: any) => {
                             type="radio"
                             name="posted_on"
                             id="inlineRadio1"
-                            checked={localState.postedOn === 'this_week'}
+                            checked={
+                              localState?.postedOn?.fromDate ===
+                                ThisWeekDate.startDate &&
+                              localState?.postedOn?.toDate ===
+                                ThisWeekDate.endDate
+                            }
                             value={
                               localState.postedOn === 'this_week' ? 'Yes' : 'No'
                             }
                             onChange={() => {
                               setLocalState({
                                 ...localState,
-                                postedOn: 'this_week',
+                                postedOn: {
+                                  fromDate: ThisWeekDate.startDate,
+                                  toDate: ThisWeekDate.endDate,
+                                },
                               });
                             }}
                           />
@@ -164,14 +183,22 @@ const Filters = (props: any) => {
                             type="radio"
                             name="posted_on"
                             id="inlineRadio1"
-                            checked={localState.postedOn === 'next_week'}
+                            checked={
+                              localState?.postedOn?.fromDate ===
+                                ThisNextWeekDate.startDate &&
+                              localState?.postedOn?.toDate ===
+                                ThisNextWeekDate.endDate
+                            }
                             value={
                               localState.postedOn === 'next_week' ? 'Yes' : 'No'
                             }
                             onChange={() => {
                               setLocalState({
                                 ...localState,
-                                postedOn: 'next_week',
+                                postedOn: {
+                                  fromDate: ThisNextWeekDate.startDate,
+                                  toDate: ThisNextWeekDate.endDate,
+                                },
                               });
                             }}
                           />
@@ -572,11 +599,11 @@ const Filters = (props: any) => {
 
                     if (startDate.isAfter(endDate)) {
                       // Start date is after than end date
-                      toast.error("Start date is greater than End date")
+                      toast.error('Start date is greater than End date');
                       return;
-                    } 
-                    setSelectFilter(localState)
-                    props?.onClose()
+                    }
+                    setSelectFilter(localState);
+                    props?.onClose();
                   }}
                 >
                   Apply
