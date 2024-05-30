@@ -33,6 +33,12 @@ import {
   CREATE_MESSAGE_SUBSCRIPTION,
   CREATE_CHAT_SUBSCRIPTION,
 } from '../../../graphql/subscription/index';
+import {
+  ThisNextWeekDate,
+  ThisPrevMonth,
+  ThisPrev6Month,
+  ThisPrevYear,
+} from '../../../components/number-converter/utils';
 
 const Message = () => {
   const searchRef = useRef<any>(null);
@@ -154,14 +160,16 @@ const Message = () => {
       // If trying to chat with new user for the first time
       if (mDetails) {
         const parsedDetails = JSON.parse(mDetails);
-        const newUser = cList.find(
-          (item: any) => item.sellerId === parsedDetails?.id
+        const newUser = cList.find((item: any) =>
+          parsedDetails?.sellerId
+            ? item.sellerId === parsedDetails?.sellerId
+            : item.ppdId === parsedDetails?.ppdId
         );
         if (!newUser?.sellerId) {
           const newUserFormattedData = {
             id: '',
-            sellerId: parsedDetails?.id,
-            ppdId: '',
+            sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null,
+            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null,
             updatedAt: '',
             chatMessageId: '',
             receiverUser: {
@@ -331,9 +339,8 @@ const Message = () => {
       const { data } = await createChat({
         variables: {
           input: {
-            // Todo: Update this as per api data
-            // ppdId: null,
-            sellerId: selectedUser?.sellerId,
+            ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
+            ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
           },
         },
       });
@@ -390,12 +397,13 @@ const Message = () => {
               chatId,
             },
           });
+          refetch();
+          setActiveChatIndex(0)
           setValue('');
           setMedia([]);
           setMentionedPoList([]);
           setMentionedRfqList([]);
           if (messageId) {
-            refetch();
             setMessageId('');
           }
         }
@@ -681,6 +689,12 @@ const Message = () => {
                                       value={searchMessage}
                                       onChange={(e: any) => {
                                         setSearchMessage(e.target.value);
+                                        if (e.target.value) {
+                                          setFilters({
+                                            mentionedPo: false,
+                                            mentionedRfq: false,
+                                          });
+                                        }
                                         const updatedMessageList =
                                           messageList?.filter((item: any) =>
                                             item?.content?.text
@@ -728,7 +742,6 @@ const Message = () => {
                                       </a>
                                     </li>
                                     <li>
-                                      {/* Todo: Mute value based on Seller/PPD */}
                                       <a
                                         className="dropdown-item"
                                         onClick={() =>
@@ -787,7 +800,33 @@ const Message = () => {
                                     <select
                                       className="form-control selectpicker"
                                       name="unit"
-                                      // onChange={handleChange}
+                                      onChange={(e: any) => {
+                                        const dateFilter = e.target.value;
+                                        let date = '';
+                                        switch (dateFilter) {
+                                          case 'Older Than Week':
+                                            date = ThisNextWeekDate.endDate;
+                                            return;
+                                          case 'Older than Month':
+                                            date = ThisPrevMonth.endDate;
+                                            return;
+                                          case 'Older than 6 Month':
+                                            date = ThisPrev6Month.endDate;
+                                            return;
+                                          case 'Older than a Year':
+                                            date = ThisPrevYear.endDate;
+                                            return;
+                                        }
+                                        const updatedMessageList =
+                                          messageList?.filter(
+                                            (item: any) =>
+                                              new Date(item.updatedAt) >
+                                              new Date(date)
+                                          );
+                                        setSearchMessageList(
+                                          updatedMessageList
+                                        );
+                                      }}
                                       // value={values.unit}
                                       required
                                     >
@@ -823,12 +862,12 @@ const Message = () => {
                                               (item: any) => item?.mentionedRFQs
                                             )
                                           : messageList?.filter((item: any) =>
-                                            item?.content?.text
-                                              .toLowerCase()
-                                              .includes(
-                                                searchMessage?.toLowerCase()
-                                              )
-                                          );
+                                              item?.content?.text
+                                                .toLowerCase()
+                                                .includes(
+                                                  searchMessage?.toLowerCase()
+                                                )
+                                            );
                                       setSearchMessageList(updatedMessageList);
                                     }}
                                     className={`btn-contained ms-2 ${
@@ -851,12 +890,12 @@ const Message = () => {
                                               (item: any) => item?.mentionedPOs
                                             )
                                           : messageList?.filter((item: any) =>
-                                            item?.content?.text
-                                              .toLowerCase()
-                                              .includes(
-                                                searchMessage?.toLowerCase()
-                                              )
-                                          );
+                                              item?.content?.text
+                                                .toLowerCase()
+                                                .includes(
+                                                  searchMessage?.toLowerCase()
+                                                )
+                                            );
                                       setSearchMessageList(updatedMessageList);
                                     }}
                                     className={`btn-contained ms-2 ${

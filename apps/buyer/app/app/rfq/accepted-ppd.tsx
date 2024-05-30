@@ -1,12 +1,14 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 'use client';
 import { useQuery } from '@apollo/client';
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
+import { BUYER_GET_RFQ_LIST,  } from '../../../graphql/queries';
 
 const AcceptedPPD = (props: any) => {
   const { acceptedPpdfilter, viewDetails, setViewDetails } = props;
@@ -35,7 +37,7 @@ const AcceptedPPD = (props: any) => {
             },
             {
               key: 'Seller Name: ',
-              value: item?.sellerName || "N/A",
+              value: item?.sellerName || 'N/A',
               index: 0,
             },
             {
@@ -54,13 +56,29 @@ const AcceptedPPD = (props: any) => {
           ],
 
           actions: [
-            {
-              type: 'outlined',
-              name: 'Message',
-              handler: () => {
-                //
-              },
-            },
+            !(item.ppdRFQId && !item?.ppdPoId)
+              ? {
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    // Todo: Update function logic
+                    // Handler function for the Message action when item.openRFQ is true
+                    if (item?.quote?.ppdId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          ppdId: item?.quote?.ppdId,
+                          name: item?.quote?.ppdName,
+                          image: item?.quote?.ppdImage?.image,
+                        })
+                      );
+                      router.push('/app/message');
+                    } else {
+                      toast.error('No Seller Exist!');
+                    }
+                  },
+                }
+              : null,
             {
               type: 'outlined',
               name: 'View Details',

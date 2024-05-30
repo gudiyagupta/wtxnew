@@ -1,9 +1,35 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
 
 const RFDMessageModal = (props: any) => {
   const [tempList, setTempList] = useState(props?.mentionedRfqList);
+  const [rfqList, setRfqList] = useState([])
+  const [searchList, setSearchList] = useState([])
+  const [search, setSearch] = useState('')
+
+  const finalList = search.length > 0 ? searchList : rfqList;
+
+  useEffect(() => {
+    if(props?.data?.mentionRFQ?.items?.length > 0){
+      setRfqList(props?.data?.mentionRFQ?.items )
+    }
+  },[props?.data])
+
+  const searchRfq = () => {
+    const updatedList = rfqList?.filter((item:any) => item?.productName?.toLowerCase().includes(search.toLowerCase()))
+    setSearchList(updatedList);
+  
+  }
+
+  useEffect(() => {
+    if(search?.length > 0){
+      setTimeout(() => {
+          searchRfq()
+      },300)
+    }
+  },[search])
+
   return (
     <div
       className="modal show d-block"
@@ -32,21 +58,25 @@ const RFDMessageModal = (props: any) => {
             </h4>
           </div>
 
-          {props?.data?.mentionRFQ?.items?.length && (
+          {rfqList.length > 0 && (
             <form className="p-5" role="search">
               <input
                 className="form-control pe-5 ps-5 rfd_message_input"
                 placeholder="Search"
                 aria-label="Search"
                 type="search"
+                value={search}
+                onChange={(e:any) => {
+                  setSearch(e.target.value);
+                }}
               />
             </form>
           )}
 
-          {props?.data?.mentionRFQ?.items?.length ? (
+          {finalList.length > 0 ? (
             <div className="modal-body modal-fixed-container p-5 py-0">
               <div className="flex-column d-flex">
-                {props?.data?.mentionRFQ?.items?.map(
+                {finalList?.map(
                   (item: any, index: number) => (
                     <div key={index} className="d-flex align-items-center mb-3">
                       <div>

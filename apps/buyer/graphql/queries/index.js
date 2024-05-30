@@ -1092,6 +1092,11 @@ query Items($input: SearchRFQInput!) {
           image
         }
         sellerName
+        ppdId
+        ppdImage {
+          image
+        }
+        ppdName
       }
     }
     message
@@ -1272,6 +1277,11 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       newQuote
       quoteUpdated
       quoteStatus
+      sellerId
+      sellerImage {
+        image
+      }
+      sellerName
     }
   }
 }
