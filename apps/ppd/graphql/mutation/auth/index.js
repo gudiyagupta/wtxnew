@@ -1,4 +1,4 @@
-import { gql } from '@apollo/client'
+import { gql } from '@apollo/client';
 
 export const SIGNUP_USER = gql`
   mutation ppdSignup($input: SignupInputs!) {
@@ -7,7 +7,7 @@ export const SIGNUP_USER = gql`
       message
     }
   }
-`
+`;
 
 export const ONBOARDING_USER = gql`
   mutation ppdOnboarding($input: PpdOnboardingInputs!) {
@@ -16,19 +16,27 @@ export const ONBOARDING_USER = gql`
       message
     }
   }
-`
+`;
 
 export const SEND_OTP = gql`
-mutation SendMobileOtp($input: MobileOtpInputs!) {
-  sendMobileOtp(input: $input) {
-    message
-    success
-    errors
+  mutation SendMobileOtp($input: MobileOtpInputs!) {
+    sendMobileOtp(input: $input) {
+      message
+      success
+      errors
+    }
   }
-}
-`
+`;
 
-
+export const RESEND_OTP = gql`
+  mutation ResentMobileOtp($input: ResentOtpInputs!) {
+    resentMobileOtp(input: $input) {
+      success
+      message
+      errors
+    }
+  }
+`;
 
 export const FORGOT_PASSWORD = gql`
   mutation forgotPassword($email: String!) {
@@ -37,16 +45,17 @@ export const FORGOT_PASSWORD = gql`
       message
     }
   }
-`
+`;
 
 export const VERIFY_OTP = gql`
   mutation signupOtpVerify($input: OtpVerifyInputs!) {
     signupOtpVerify(input: $input) {
       success
       message
+      errors
     }
   }
-`
+`;
 
 export const LOGIN_USER = gql`
   mutation ppdSignin($input: SigninInputs!) {
@@ -60,7 +69,7 @@ export const LOGIN_USER = gql`
       userId
     }
   }
-`
+`;
 
 export const LOGOUT_USER = gql`
   mutation sellerLogout($token: String!) {
@@ -69,7 +78,7 @@ export const LOGOUT_USER = gql`
       message
     }
   }
-`
+`;
 
 export const CONFIRM_NEW_PASSWORD = gql`
   mutation confirmNewPassword($input: ConfirmPasswordInputs!) {
@@ -78,4 +87,14 @@ export const CONFIRM_NEW_PASSWORD = gql`
       message
     }
   }
-`
+`;
+
+export const CHANGE_PASSWORD = gql`
+  mutation ChangePassword($input: ChangePasswordInputs!) {
+    changePassword(input: $input) {
+      errors
+      message
+      success
+    }
+  }
+`;

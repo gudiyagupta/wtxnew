@@ -5,7 +5,7 @@ import CloseIcon from '../../assets/Close.png';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import toast from 'react-hot-toast';
-import { SEND_OTP } from '../../graphql/mutation/auth';
+import { SEND_OTP, RESEND_OTP, VERIFY_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import { useRouter } from 'next/navigation';
@@ -23,6 +23,29 @@ const NewPhoneNumber = (props: any) => {
 
   const [sendOtp] = useMutation(SEND_OTP, {
     errorPolicy: 'all',
+    onCompleted: (data) => {
+      toast.success(`${data.sendMobileOtp.message}`);
+    },
+  });
+
+  const [ResendOtp] = useMutation(RESEND_OTP, {
+    errorPolicy: 'all',
+    onCompleted: (data) => {
+      toast.success(`${data.resentMobileOtp.message}`);
+    },
+    onError: (error) => {
+      toast.error(`${error}`);
+    },
+  });
+
+  const [VerifyOtp] = useMutation(VERIFY_OTP, {
+    errorPolicy: 'all',
+    onCompleted: (data) => {
+      toast.success(`${data.signupOtpVerify.message}`);
+    },
+    onError: (error) => {
+      toast.error(`${error}`);
+    },
   });
 
   const formik = useFormik({
@@ -61,17 +84,24 @@ const NewPhoneNumber = (props: any) => {
   };
 
   const resendOtp = async () => {
-    const { data } = await sendOtp({
+    await ResendOtp({
       variables: {
         input: {
-          email: '',
+          email: props?.email,
         },
       },
     });
-    if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
-    else {
-      toast.success('Otp resent succesfully!');
-    }
+  };
+
+  const handleVerifyOTP = async () => {
+    await VerifyOtp({
+      variables: {
+        input: {
+          email: props?.email,
+          otp: otp,
+        },
+      },
+    });
   };
 
   const handleChange = (event: any) => {
@@ -108,11 +138,11 @@ const NewPhoneNumber = (props: any) => {
         <div
           className="modal show d-block"
           style={{
-            background: ' #00000080',
+            background: '#00000080',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 99999,
+            zIndex: '999999 !important',
           }}
           id="exampleModalCenter"
           role="dialog"
@@ -194,6 +224,7 @@ const NewPhoneNumber = (props: any) => {
                         type="submit"
                         disabled={otp.length < 6 || loading}
                         className="btn-custom mb-4 mt-6"
+                        onClick={handleVerifyOTP}
                       >
                         {!loading ? (
                           'Validate'
@@ -212,7 +243,7 @@ const NewPhoneNumber = (props: any) => {
                     <div className="d-flex align-items-center justify-content-center">
                       <p
                         className="checkbox-label d-inline mb-5"
-                        // onClick={!isTimerActive ? handleResend : () => {}}
+                        onClick={!isTimerActive ? resendOtp : () => {}}
                       >
                         Resend OTP {isTimerActive && `(${timer}s)`}
                       </p>
@@ -237,7 +268,7 @@ const NewPhoneNumber = (props: any) => {
                       />
                       {formik.errors.phoneNumber && (
                         <p className="text-danger pt-2 pb-2">
-                          {formik?.errors?.phoneNumber}
+                          {formik?.errors?.phoneNumber?.toString()}
                         </p>
                       )}
 

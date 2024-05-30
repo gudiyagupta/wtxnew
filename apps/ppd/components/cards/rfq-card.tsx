@@ -19,6 +19,7 @@ const RFQCard = (props: any) => {
     onViewPreviousQuote,
     index,
     id,
+    status,
   } = props;
 
   const router = useRouter();
@@ -194,14 +195,18 @@ const RFQCard = (props: any) => {
             </button>
           </div>
         )} */}
-        {type === 'drivers' && index == 0 && (
+        {type === 'drivers' && (
           <div className="d-flex justify-content-end">
-            <button
-              className="vehicle_status_button"
-              style={{ marginRight: '10px' }}
-            >
-              Current
-            </button>
+            {status === 'active' ? (
+              <button
+                className="vehicle_status_button"
+                style={{ marginRight: '10px' }}
+              >
+                Current
+              </button>
+            ) : (
+              ''
+            )}
           </div>
         )}
         {type === 'vehicles' && (
@@ -906,12 +911,16 @@ const RFQCard = (props: any) => {
         )}
         {type === 'drivers' && (
           <div className="d-flex justify-content-start">
-            <button
-              className="vehicle_status_button"
-              style={{ marginRight: '10px' }}
-            >
-              Current
-            </button>
+            {status === 'active' ? (
+              <button
+                className="vehicle_status_button"
+                style={{ marginRight: '10px' }}
+              >
+                Current
+              </button>
+            ) : (
+              ''
+            )}
           </div>
         )}
         {type === 'vehicles' && (
