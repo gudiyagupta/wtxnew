@@ -122,15 +122,29 @@ const OrderMessageModal = (props: any) => {
                         className="form-check-input custom-check"
                         type="checkbox"
                         value=""
-                        checked={tempList?.includes(Number(item?.id))}
+                        checked={
+                          tempList.filter((item1: any) => item1.id === item.id)
+                            ?.length > 0
+                        }
                         onChange={() => {
-                          if (tempList?.includes(Number(item?.id)))
+                          if (
+                            tempList.filter(
+                              (item1: any) => item1.id === item.id
+                            ).length > 0
+                          )
                             setTempList(
                               tempList.filter(
-                                (item1: any) => item1 !== Number(item.id)
+                                (item1: any) => item1.id !== item.id
                               )
                             );
-                          else setTempList([...tempList, Number(item.id)]);
+                          else
+                            setTempList([
+                              ...tempList,
+                              {
+                                id: item.id,
+                                type: item?.poType,
+                              },
+                            ]);
                         }}
                         id={`flexCheckChecked-${index}`}
                         // checked={true}

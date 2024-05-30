@@ -4,31 +4,32 @@ import CloseIcon from '../../assets/Close.png';
 
 const RFDMessageModal = (props: any) => {
   const [tempList, setTempList] = useState(props?.mentionedRfqList);
-  const [rfqList, setRfqList] = useState([])
-  const [searchList, setSearchList] = useState([])
-  const [search, setSearch] = useState('')
+  const [rfqList, setRfqList] = useState([]);
+  const [searchList, setSearchList] = useState([]);
+  const [search, setSearch] = useState('');
 
   const finalList = search.length > 0 ? searchList : rfqList;
 
   useEffect(() => {
-    if(props?.data?.mentionRFQ?.items?.length > 0){
-      setRfqList(props?.data?.mentionRFQ?.items )
+    if (props?.data?.mentionRFQ?.items?.length > 0) {
+      setRfqList(props?.data?.mentionRFQ?.items);
     }
-  },[props?.data])
+  }, [props?.data]);
 
   const searchRfq = () => {
-    const updatedList = rfqList?.filter((item:any) => item?.productName?.toLowerCase().includes(search.toLowerCase()))
+    const updatedList = rfqList?.filter((item: any) =>
+      item?.productName?.toLowerCase().includes(search.toLowerCase())
+    );
     setSearchList(updatedList);
-  
-  }
+  };
 
   useEffect(() => {
-    if(search?.length > 0){
+    if (search?.length > 0) {
       setTimeout(() => {
-          searchRfq()
-      },300)
+        searchRfq();
+      }, 300);
     }
-  },[search])
+  }, [search]);
 
   return (
     <div
@@ -66,7 +67,7 @@ const RFDMessageModal = (props: any) => {
                 aria-label="Search"
                 type="search"
                 value={search}
-                onChange={(e:any) => {
+                onChange={(e: any) => {
                   setSearch(e.target.value);
                 }}
               />
@@ -76,75 +77,88 @@ const RFDMessageModal = (props: any) => {
           {finalList.length > 0 ? (
             <div className="modal-body modal-fixed-container p-5 py-0">
               <div className="flex-column d-flex">
-                {finalList?.map(
-                  (item: any, index: number) => (
-                    <div key={index} className="d-flex align-items-center mb-3">
-                      <div>
-                        <img
-                          className="product-img"
-                          src={
-                            item.productImage ||
-                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                          }
-                          alt="product"
-                        />
-                      </div>
-                      <div className="d-flex flex-column prod-detail1 position-relative h-100">
-                        <p className="mb-2">
-                          <span
-                            className={`tit-1 ${
-                              item.title ? 'visible' : 'invisible'
-                            }`}
-                          >
-                            {item.title ? item.title : 'RFQ ID: '}
-                          </span>
-                          <span
-                            className={`tit-2 ${
-                              item.title ? 'visible' : 'invisible'
-                            }`}
-                          >
-                            {' '}
-                            {item.title_value ? item.title_value : '#xxxxxx'}
-                          </span>
-                        </p>
-                        <p className="tit-3 mb-0">
-                          {item.productName ? item.productName : 'N/A'}
-                        </p>
-                        <p className="rfq-title-4 mb-1">
-                          {item.subtitle2
-                            ? item.subtitle2
-                            : 'Quantity Ordered:'}
-                          {item.quantity
-                            ? item.quantity + ' ' + item?.unit
-                            : 'N/A'}
-                        </p>
-                      </div>
-                      <div className="justify-content-end align-items-center">
-                        <input
-                          className="form-check-input custom-check"
-                          type="checkbox"
-                          value=""
-                          checked={tempList?.includes(Number(item?.id))}
-                          onChange={() => {
-                            if(tempList?.includes(Number(item?.id)))
-                              setTempList(tempList.filter((item1:any) => item1 !== Number(item.id)))
-                            else
-                              setTempList([...tempList, Number(item.id)])
-                          }}
-                          id={`flexCheckChecked-${index}`}
-                          // checked={true}
-                        />
-                      </div>
+                {finalList?.map((item: any, index: number) => (
+                  <div key={index} className="d-flex align-items-center mb-3">
+                    <div>
+                      <img
+                        className="product-img"
+                        src={
+                          item.productImage ||
+                          'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                        }
+                        alt="product"
+                      />
                     </div>
-                  )
-                )}
+                    <div className="d-flex flex-column prod-detail1 position-relative h-100">
+                      <p className="mb-2">
+                        <span
+                          className={`tit-1 ${
+                            item.title ? 'visible' : 'invisible'
+                          }`}
+                        >
+                          {item.title ? item.title : 'RFQ ID: '}
+                        </span>
+                        <span
+                          className={`tit-2 ${
+                            item.title ? 'visible' : 'invisible'
+                          }`}
+                        >
+                          {' '}
+                          {item.title_value ? item.title_value : '#xxxxxx'}
+                        </span>
+                      </p>
+                      <p className="tit-3 mb-0">
+                        {item.productName ? item.productName : 'N/A'}
+                      </p>
+                      <p className="rfq-title-4 mb-1">
+                        {item.subtitle2 ? item.subtitle2 : 'Quantity Ordered:'}
+                        {item.quantity
+                          ? item.quantity + ' ' + item?.unit
+                          : 'N/A'}
+                      </p>
+                    </div>
+                    <div className="justify-content-end align-items-center">
+                      <input
+                        className="form-check-input custom-check"
+                        type="checkbox"
+                        value=""
+                        checked={
+                          tempList.filter((item1: any) => item1.id === item.id)
+                            ?.length > 0
+                        }
+                        onChange={() => {
+                          if (
+                            tempList.filter(
+                              (item1: any) => item1.id === item.id
+                            ).length > 0
+                          )
+                            setTempList(
+                              tempList.filter(
+                                (item1: any) => item1.id !== item.id
+                              )
+                            );
+                          else
+                            setTempList([
+                              ...tempList,
+                              {
+                                id: item.id,
+                                type: item?.rfqType,
+                              },
+                            ]);
+                        }}
+                        id={`flexCheckChecked-${index}`}
+                        // checked={true}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
 
               <div className="w-100 d-flex justify-content-center mb-3">
                 <button
                   onClick={() => {
                     props?.setMentionedRfqList(tempList);
-                    props.onClose()
+                    props.onClose();
                   }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"

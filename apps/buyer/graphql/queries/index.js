@@ -740,7 +740,7 @@ export const GET_PRODUCT = gql`
             addressLine1
             city
             country
-            pincode
+            zipCode
             state
             addressLine2
           }
@@ -811,7 +811,7 @@ export const GET_SELLER_DETAILS =  gql`
           country
           latitude
           longitude
-          pincode
+          zipCode
           state
           usda
         }
@@ -825,7 +825,7 @@ export const GET_SELLER_DETAILS =  gql`
             country
             latitude
             longitude
-            pincode
+            zipCode
             state
             usda
           }
@@ -843,7 +843,7 @@ export const GET_SELLER_DETAILS =  gql`
               city
               state
               country
-              pincode
+              zipCode
               longitude
               latitude
             }
@@ -969,7 +969,7 @@ export const GET_ORDER_DETAILS =  gql`
             city
             state
             country
-            pincode
+            zipCode
             longitude
             latitude
           }
@@ -985,7 +985,7 @@ export const GET_ORDER_DETAILS =  gql`
             city
             state
             country
-            pincode
+            zipCode
             longitude
             latitude
           }
@@ -1001,7 +1001,7 @@ export const GET_ORDER_DETAILS =  gql`
             city
             state
             country
-            pincode
+            zipCode
             longitude
             latitude
           }
@@ -1015,7 +1015,7 @@ export const GET_ORDER_DETAILS =  gql`
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
           phone
@@ -1028,7 +1028,7 @@ export const GET_ORDER_DETAILS =  gql`
           city
           state
           country
-          pincode
+          zipCode
           longitude
           latitude
           phone
@@ -1278,6 +1278,11 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       quoteUpdated
       quoteStatus
       sellerId
+      ppdName
+      ppdImage {
+        image
+      }
+      ppdId
       sellerImage {
         image
       }
@@ -1437,6 +1442,11 @@ query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
         additionalNotes
         estimateTime
         overallPrice
+        ppdId
+        ppdImage {
+          image
+        }
+        ppdName
       }
       sellerPoId
       createdAt
@@ -1536,8 +1546,14 @@ export const GET_MESSAGES=gql`
         createdAt
         updatedAt
         sender
-        mentionedPOs
-        mentionedRFQs
+        mentionedPOs {
+          id
+          type
+        }
+        mentionedRFQs {
+          id
+          type
+        }
       }
       total
     }
@@ -1552,6 +1568,8 @@ export const MENTION_PO=gql`
         productName
         quantity
         unit
+        poType
+        rfqType
       }
       message
       success
@@ -1567,6 +1585,8 @@ export const MENTION_RFQ=gql`
         productName
         quantity
         unit
+        poType
+        rfqType
       }
       success
       message

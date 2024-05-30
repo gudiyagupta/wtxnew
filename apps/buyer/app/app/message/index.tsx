@@ -4,6 +4,7 @@ import { useQuery, useMutation, useSubscription } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
+import { useRouter } from 'next/navigation';
 
 // Static imports
 import searchIcon from '../../../assets/searchIcon.png';
@@ -43,6 +44,7 @@ import {
 const Message = () => {
   const searchRef = useRef<any>(null);
   const chatContainerRef = useRef<any>(null);
+  const router = useRouter();
 
   // States
   const [messageId, setMessageId] = useState('');
@@ -165,7 +167,7 @@ const Message = () => {
             ? item.sellerId === parsedDetails?.sellerId
             : item.ppdId === parsedDetails?.ppdId
         );
-        if (!newUser?.sellerId) {
+        if ((parsedDetails?.sellerId && !newUser?.sellerId) || (parsedDetails?.ppdId && !newUser?.ppdId)) {
           const newUserFormattedData = {
             id: '',
             sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null,
@@ -398,7 +400,7 @@ const Message = () => {
             },
           });
           refetch();
-          setActiveChatIndex(0)
+          setActiveChatIndex(0);
           setValue('');
           setMedia([]);
           setMentionedPoList([]);
@@ -1045,20 +1047,50 @@ const Message = () => {
                                                     {message?.mentionedPOs?.map(
                                                       (item: any) => (
                                                         <span
-                                                          key={item}
+                                                          key={item?.id}
+                                                          onClick={() => {
+                                                            if (
+                                                              item?.type ===
+                                                              'Seller'
+                                                            ) {
+                                                              router.push(
+                                                                `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              );
+                                                            } else {
+                                                              router.push(
+                                                                `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              );
+                                                            }
+                                                          }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
-                                                          @PO_ID_{item}{' '}
+                                                          @PO_ID_{item?.id}{' '}
                                                         </span>
                                                       )
                                                     )}
                                                     {message?.mentionedRFQs?.map(
                                                       (item: any) => (
                                                         <span
-                                                          key={item}
+                                                          key={item?.id}
+                                                          onClick={() => {
+                                                            if (
+                                                              item?.type ===
+                                                                'Open' ||
+                                                              item?.type ===
+                                                                'Invited'
+                                                            ) {
+                                                              router.push(
+                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                              );
+                                                            } else {
+                                                              router.push(
+                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                              );
+                                                            }
+                                                          }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
-                                                          @RFQ_ID_{item}{' '}
+                                                          @RFQ_ID_{item?.id}{' '}
                                                         </span>
                                                       )
                                                     )}
@@ -1081,20 +1113,50 @@ const Message = () => {
                                                     {message?.mentionedPOs?.map(
                                                       (item: any) => (
                                                         <span
-                                                          key={item}
+                                                          key={item?.id}
+                                                          onClick={() => {
+                                                            if (
+                                                              item?.type ===
+                                                              'Seller'
+                                                            ) {
+                                                              router.push(
+                                                                `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              );
+                                                            } else {
+                                                              router.push(
+                                                                `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              );
+                                                            }
+                                                          }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
-                                                          @PO_ID_{item}{' '}
+                                                          @PO_ID_{item?.id}{' '}
                                                         </span>
                                                       )
                                                     )}
                                                     {message?.mentionedRFQs?.map(
                                                       (item: any) => (
                                                         <span
-                                                          key={item}
+                                                          key={item?.id}
+                                                          onClick={() => {
+                                                            if (
+                                                              item?.type ===
+                                                                'Open' ||
+                                                              item?.type ===
+                                                                'Invited'
+                                                            ) {
+                                                              router.push(
+                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                              );
+                                                            } else {
+                                                              router.push(
+                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                              );
+                                                            }
+                                                          }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
-                                                          @RFQ_ID_{item}{' '}
+                                                          @RFQ_ID_{item?.id}{' '}
                                                         </span>
                                                       )
                                                     )}
@@ -1269,7 +1331,7 @@ const Message = () => {
                                     key={item}
                                     className="text-info m-0 p-0 me-2"
                                   >
-                                    @PO_ID_{item}{' '}
+                                    @PO_ID_{item?.id}{' '}
                                   </span>
                                 ))}
                                 {mentionedRfqList?.map((item: any) => (
@@ -1277,7 +1339,7 @@ const Message = () => {
                                     key={item}
                                     className="text-info m-0 p-0 me-2"
                                   >
-                                    @RFQ_ID_{item}{' '}
+                                    @RFQ_ID_{item?.id}{' '}
                                   </span>
                                 ))}
                               </div>

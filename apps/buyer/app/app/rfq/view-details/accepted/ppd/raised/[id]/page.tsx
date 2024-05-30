@@ -4,12 +4,13 @@ import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
-import { GET_ONGOING_OPEN_RFQ_QUOTE } from 'apps/buyer/graphql/queries';
 import moment from 'moment';
+import toast from 'react-hot-toast';
 
 import { TableHeader } from '../../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../../components/cards/rfq-card';
 import AcceptedPpdDetailFilter from '../../../../../../../../components/modal/accepted-ppd-detail-filter';
+import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../../graphql/queries';
 
 type Props = {
   params: { id: string };
@@ -35,7 +36,9 @@ export default function Id({ params }: Props) {
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   const getRaisedList = () => {
-    const list = OnGoing_Rfq_Detail?.filter((item1:any) => item1?.quoteStatus !== "Rejected")?.map((item: any) => {
+    const list = OnGoing_Rfq_Detail?.filter(
+      (item1: any) => item1?.quoteStatus !== 'Rejected'
+    )?.map((item: any) => {
       return {
         successText: item?.quoteUpdated ? 'Quote updated!' : '',
         image: item?.productImage,
@@ -77,7 +80,20 @@ export default function Id({ params }: Props) {
             type: 'outlined',
             name: 'Message',
             handler: () => {
-              //
+              // Handler function for the Message action when item.openRFQ is true
+              if (item?.ppdId) {
+                localStorage.setItem(
+                  'mDetails',
+                  JSON.stringify({
+                    ppdId: item?.ppdId,
+                    name: item?.ppdName,
+                    image: item?.ppdImage?.image,
+                  })
+                );
+                router.push('/app/message');
+              } else {
+                toast.error('No PPD Exist!');
+              }
             },
           },
           {
