@@ -81,121 +81,191 @@ export const GET_ORDER_HISTORY = gql`
 `;
 
 export const GET_RFQ_VIEW_DETAIL = gql`
-  query GetRFQViewDetail($input: GetRfqDetail!) {
-    getRfqViewDetail(input: $input) {
-      data {
-        deliveryAddress
-        id
-        productName
-        quoteAdditionalNotes
-        productImage
-        category
-        subCategory
-        detailRequirements
-        buyerName
-        businessName
-        businessType
-        phoneNo
-        since
-        ordersPerYear
-        expectedPrice
-        estimatedDeliveryTime {
-          address1
-          address2
-          address3
-        }
-        createdAt
-        packageDimensions {
-          boxCount
-          height
-          length
-          measurementUnit
-          unit
-          weight
-          width
-        }
-        quoteId
-        additionalNotes
-        overallPrice
-        currentBids
-        sellerName
+query GetRFQViewDetail($input: GetRfqDetail!) {
+  getRfqViewDetail(input: $input) {
+    data {
+      packageDimensions {
+        width
+        weigth
+        unit
+        length
+        height
+        boxCount
+        measurementUnit
       }
-
-      message
-      success
+      estimatedDeliveryTime {
+        address1
+        address2
+        address3
+      }
+      expectedPrice
+      expiryDate
+      id
+      ordersPerYear
+      overallPrice
+      estimateTime
+      detailRequirements
+      deliveryAddress
+      currentBids
+      createdAt
+      category
+      cancelledReason
+      buyerName
+      buyerId
+      pickUpAddress
+      productId
+      productImage
+      productName
+      quantity
+      quoteAdditionalNotes
+      quoteId
+      quoteStatus
+      reason
+      sellerName
+      since
+      status
+      subCategory
+      businessType
+      businessName
+      attachments
+      additionalNotes
     }
+    message
+    success
   }
+}
 `;
 
 export const VIEW_RFQ_ORDER_HISTORY = gql`
-  query ViewOrderHistory($viewOrderHistoryId: String!) {
-    viewOrderHistory(id: $viewOrderHistoryId) {
-      message
-      success
-      data {
+query ViewOrderHistory($viewOrderHistoryId: String!) {
+  viewOrderHistory(id: $viewOrderHistoryId) {
+    data {
+      id
+      item {
+        HSNCode
         id
-        buyer {
-          address {
-            addressLine1
-            addressLine2
-            city
-            country
-            phone
-            state
-          }
-        }
-        buyerId
-        createdAt
-        currency
-        deliveryTotal
-        item {
-          farmId
-          image
-          name
-          price
-          quantity
-          unit
-        }
-        notes
-        orderStatus
-        paymentId
-        ppd {
-          registeredBusinessName
-          email
-          phone
-        }
-        ppdPo {
-          date
-          poId
-          rfqId
-          date
-        }
-        rfqType
-        seller {
-          address {
-            addressLine1
-            addressLine2
-            city
-            country
-            state
-          }
-        }
-        sellerId
-        sellerPo {
-          poId
-          quoteId
-          rfqId
-          date
-        }
-        subTotal
-        taxTotal
-        total
-        transportedBy
-        updatedAt
-        ppdId
+        image
+        name
+        price
+        quantity
+        unit
       }
+      transportedBy
+      total
+      taxTotal
+      assignedDriverId
+      assignedVehicleId
+      buyer {
+        address {
+          addressLine1
+          addressLine2
+          country
+          city
+          state
+          pincode
+        }
+        email
+        firstName
+        lastName
+        phone
+      }
+      cancelledBy
+      buyerId
+
+      notes
+      updatedAt
+      subTotal
+      sellerPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      createdAt
+      currency
+      currentLocationStatus
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+      }
+      deliveryDate
+      deliveryTotal
+      orderAcceptance
+      orderStatus
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
+      ppd {
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          phone
+          pincode
+          state
+        }
+        email
+        phone
+        registeredBusinessName
+      }
+      paymentId
+      pickupAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+      }
+      pickupDate
+      poType
+      ppdId
+      ppdPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      remarks
+      seller {
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          pincode
+        }
+        businessName
+        email
+        phone
+      }
+      rfqType
+      sellerId
     }
+    message
+    success
   }
+}
 `;
 
 export const GET_VEHICLE_LIST = gql`
@@ -405,8 +475,8 @@ export const GET_VEHICLE_DETAILS_BY_ID = gql`
       }
       message
       success
+    }
   }
-}
 `;
 
 export const GET_DRIVER_DETAILS = gql`
@@ -510,6 +580,138 @@ export const GET_ORDERS_BY_VEHICLE_ID = gql`
         }
         deliveryDate
       }
+    }
+  }
+`;
+
+// Messages Query
+
+export const GET_CHATS = gql`
+  query SearchChats {
+    searchChats {
+      items {
+        id
+        sellerId
+        ppdId
+        updatedAt
+        chatMessageId
+        receiverUser {
+          image
+          fullName
+        }
+        muted {
+          buyer
+          seller
+          ppd
+        }
+        lastMessage {
+          id
+          media {
+            url
+            name
+            type
+          }
+          readBy {
+            buyer
+            seller
+            ppd
+          }
+          createdAt
+          sender
+          content {
+            productQuantity
+            productImage
+            text
+            productId
+            productName
+            type
+          }
+          updatedAt
+        }
+        unreadCount {
+          buyer
+          seller
+          ppd
+        }
+      }
+      message
+      success
+      total
+    }
+  }
+`;
+export const GET_MESSAGES = gql`
+  query SearchMessages($chatId: String!) {
+    searchMessages(chatId: $chatId) {
+      message
+      success
+      items {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          name
+          type
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+        mentionedPOs {
+          id
+          type
+        }
+        mentionedRFQs {
+          id
+          type
+        }
+      }
+      total
+    }
+  }
+`;
+export const MENTION_PO = gql`
+  query MentionPO($chatId: String!) {
+    mentionPO(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        poType
+        rfqType
+      }
+      message
+      success
+    }
+  }
+`;
+export const MENTION_RFQ = gql`
+  query MentionRFQ($chatId: String!) {
+    mentionRFQ(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        poType
+        rfqType
+      }
+      success
+      message
     }
   }
 `;

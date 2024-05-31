@@ -1,10 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
+import { convertAmountToWords } from '../../../../components/number-converter/page';
 
 // Static Imports
 import {
@@ -89,14 +90,6 @@ const RFQDetails = (props: any) => {
     },
     errorPolicy: 'all',
   });
-
-  useEffect(() => {
-    if (acceptedData?.viewOrderHistory?.success === "true") {
-      toast.success(acceptedData?.viewOrderHistory?.message);
-    } else {
-      toast.error(acceptedData?.viewOrderHistory?.message);
-    }
-  }, [acceptedData]);
 
   const handleNavToMessage = () => {
     router.push('/app/message');
@@ -1411,350 +1404,471 @@ const RFQDetails = (props: any) => {
 
       {params?.id === `applied-${ids}` && (
         <Spinner show={isLoading}>
-          <div className="rounded rf-det-container position-relative mt-5">
-            <div className="p-2">
-              <div className="border-bottom-grey">
-                <h2 className="table-title1 mt-2 mb-5 text-center fs-3">
-                  Purchase Order
-                </h2>
-
-                <img
-                  onError={({ currentTarget }) => {
-                    currentTarget.onerror = null; // prevents looping
-                    currentTarget.src =
-                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                  }}
-                  src={
-                    acceptedData?.viewOrderHistory?.data?.item?.image ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                  }
-                  className="purchase-order-img"
-                  alt="product"
-                />
-              </div>
-              <div className="container max-width-none mt-5">
-                <div className="row">
-                  <div className="col-lg-4">
-                    <div className="w-100">
-                      <h2 className="table-title1 mt-n-15 p-0 ">
-                        Purchase Order
-                      </h2>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="titles-8">PO ID</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {
-                                acceptedData?.viewOrderHistory?.data?.sellerPo
-                                  ?.poId
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">PO Date</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {moment(
-                                acceptedData?.viewOrderHistory?.data?.sellerPo
-                                  ?.date
-                              ).format('DD/MM/YYYY')}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">RFQ ID</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {
-                                acceptedData?.viewOrderHistory?.data?.sellerPo
-                                  ?.rfqId
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Quote ID</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">
-                              {
-                                acceptedData?.viewOrderHistory?.data?.sellerPo
-                                  ?.quoteId
-                              }
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="mt-n-15">
-                      <h2 className="table-title1 p-0">To</h2>
-                      <p className="tit-7 m-0">PPD Services Pvt. Ltd.</p>
-                      <p className="tit-7 m-0 mb-3 mt-1">
-                        3269 Evergreen Lane, South Gate, CA, USA 90280
-                      </p>
-                    </div>
-                    <div className="w-100">
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Phone Number</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">+1 760-899-8229</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Email Address</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">lacey.w@gmail.com</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="mt-n-15">
-                      <h2 className="table-title1 p-0">From</h2>
-                      <p className="tit-7 m-0">Willie G. Schneider</p>
-                      <p className="tit-7 m-0 mb-3 mt-1">
-                        4458 Pratt Avenue, Portland, WA 97232
-                      </p>
-                    </div>
-                    <div className="w-100">
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Phone Number</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">+1 360-909-9355</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Email Address</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">willie.s@gmail.com</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="container max-width-none mt-10">
-                <div className="row">
-                  <div className="col-xl-2-3 p-0 m-0">
-                    <div className="">
-                      <h2 className="table-title1 p-0">Sr. No</h2>
-                      <p className="tit-8 m-0">01</p>
-                    </div>
-                  </div>
-                  <div className="col-xl-2-3 p-0 m-0">
-                    <div className="">
-                      <h2 className="table-title1 p-0">Product ID</h2>
-                      <p className="tit-8 m-0">WTXFP0134</p>
-                    </div>
-                  </div>
-                  <div className="col-xl-2-3 p-0 m-0">
-                    <div className="">
-                      <h2 className="table-title1 p-0">Product Name</h2>
-                      <p className="tit-8 m-0">Dragon Fruits</p>
-                    </div>
-                  </div>
-                  <div className="col-xl-2-3 p-0 m-0">
-                    <div className="">
-                      <h2 className="table-title1 p-0">HSN Code</h2>
-                      <p className="tit-8 m-0">123456789</p>
-                    </div>
-                  </div>
-                  <div className="col-xl-2-3 p-0 m-0">
-                    <div className="">
-                      <h2 className="table-title1 p-0">QTY</h2>
-                      <p className="tit-8 m-0">50 Boxes</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* add delievery details */}
-              <div className="container mt-12">
-                <div className="row justify-content-center ps-5 pe-5">
-                  <div className="col-md-12 col-xs-12">
-                    <div className="row">
-                      <div className="col-md-3">
-                        <h5>Delivery address:-</h5>
-                      </div>
-                      <div className="col-md-8">
-                        <div className="d-flex justify-content-between">
-                          <p>Address details 1</p>
-                          <p>
-                            Address line 1, Address line 2, Country, State,
-                            City, Zipcode
-                          </p>
-                        </div>
-
-                        <div className="d-flex justify-content-between">
-                          <p>Address details 1</p>
-                          <p>
-                            Address line 1, Address line 2, Country, State,
-                            City, Zipcode
-                          </p>
-                        </div>
-
-                        <div className="d-flex justify-content-between">
-                          <p>Address details 1</p>
-                          <p>
-                            Address line 1, Address line 2, Country, State,
-                            City, Zipcode
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="container max-width-none mt-7">
-                <div className="row">
-                  <div className="col-12">
-                    <h2 className="table-title1 p-0 mt-n-15">
-                      Billing Details
-                    </h2>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-6">
-                          <p className="tit-8">Overall Amount Paid*</p>
-                        </div>
-                        <div className="col-6">
-                          <p className="tit-7 d-flex justify-content-end">
-                            983.28
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-6">
-                          <p className="tit-8">Total Amount (In Words)</p>
-                        </div>
-                        <div className="col-6 d-flex justify-content-end">
-                          <p className="tit-7 text-end">
-                            Nine Hundred and Eighty Three Dollars And Twenty
-                            Eight Cents only
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="container max-width-none mt-7">
-                <div className="row">
-                  <div className="col-lg-4">
-                    <div className="w-100">
-                      <h2 className="table-title1 mt-n-15 p-0">
-                        Payment Details
-                      </h2>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Payment Terms</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">Full Payment</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Payment Method</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">Online</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-4">
-                    <div className="mt-n-15">
-                      <h2 className="table-title1 p-0">Pickup Details</h2>
-                    </div>
-                    <div className="w-100">
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Seller Name</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">Willie G. Schneider</p>
-                          </div>
-                        </div>
-                      </div>
-                      <p className="tit-7 mt-n-15 mt-1">
-                        3225 Candlelight Drive Houston, TX 77063
-                      </p>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Phone Number</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">+1 360-909-9355</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Ready for Pickup Date</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">04/04/2024</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="container max-width-none">
-                <div className="row">
-                  <h2 className="table-title1 mt-10 p-0">
-                    Packaging Requirements and Additional Notes
+          {acceptedData?.viewOrderHistory?.data == null ? (
+            <div className="text-center py-3">
+              <h3 className="m-0 text-muted py-4">
+                <i className="fa fa-warning me-2" />
+                No Order Found
+              </h3>
+            </div>
+          ) : (
+            <div className="rounded rf-det-container position-relative mt-5">
+              <div className="p-2">
+                <div className="border-bottom-grey">
+                  <h2 className="table-title1 mt-2 mb-5 text-center fs-3">
+                    Purchase Order
                   </h2>
-                  <p className="tit-8 mt-n-15 mt-2">
-                    {acceptedData?.viewOrderHistory?.data?.notes}
-                  </p>
+
+                  <img
+                    onError={({ currentTarget }) => {
+                      currentTarget.onerror = null; // prevents looping
+                      currentTarget.src =
+                        'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                    }}
+                    src={
+                      acceptedData?.viewOrderHistory?.data?.item?.image ||
+                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                    }
+                    className="purchase-order-img"
+                    alt="product"
+                  />
+                </div>
+                <div className="container max-width-none mt-5">
+                  <div className="row">
+                    <div className="col-lg-4 mt-3">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 p-0 ">
+                          Purchase Order
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="titles-8">PO ID</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {
+                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                    ?.poId
+                                }
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">PO Date</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {moment(
+                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                    ?.date
+                                ).format('DD/MM/YYYY')}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">RFQ ID</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {
+                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                    ?.rfqId
+                                }
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Quote ID</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {
+                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                    ?.quoteId
+                                }
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-lg-4 mt-3">
+                      <div className="mt-n-15">
+                        <h2 className="table-title1 p-0">To</h2>
+                        <p className="tit-7 m-0">
+                          {
+                            acceptedData?.viewOrderHistory?.data?.ppd
+                              ?.registeredBusinessName
+                          }
+                        </p>
+                        <p className="tit-7 m-0 mb-3 mt-1">
+                          {
+                            acceptedData?.viewOrderHistory?.data?.ppd?.address
+                              ?.addressLine1
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.ppd?.address
+                              ?.addressLine2
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.ppd?.address
+                              ?.state
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.ppd?.address
+                              ?.city
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.ppd?.address
+                              ?.country
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.ppd?.address
+                              ?.pincode
+                          }
+                        </p>
+                      </div>
+                      <div className="w-100">
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Phone Number</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {
+                                  acceptedData?.viewOrderHistory?.data?.ppd
+                                    ?.phone
+                                }
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Email Address</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {
+                                  acceptedData?.viewOrderHistory?.data?.ppd
+                                    ?.email
+                                }
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-lg-4 mt-3">
+                      <div className="mt-n-15">
+                        <h2 className="table-title1 p-0">From</h2>
+                        <p className="tit-7 m-0">
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer
+                              ?.firstName
+                          }{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer
+                              ?.lastName
+                          }
+                        </p>
+                        <p className="tit-7 m-0 mb-3 mt-1">
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer?.address
+                              ?.addressLine1
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer?.address
+                              ?.addressLine2
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer?.address
+                              ?.state
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer?.address
+                              ?.city
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer?.address
+                              ?.country
+                          }
+                          ,{' '}
+                          {
+                            acceptedData?.viewOrderHistory?.data?.buyer?.address
+                              ?.pincode
+                          }
+                        </p>
+                      </div>
+                      <div className="w-100">
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Phone Number</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {
+                                  acceptedData?.viewOrderHistory?.data?.buyer
+                                    ?.phone
+                                }
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Email Address</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {
+                                  acceptedData?.viewOrderHistory?.data?.buyer
+                                    ?.email
+                                }
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="container max-width-none mt-10">
+                  <div className="row">
+                    <div className="col-xl-2-3 p-0 m-0">
+                      <div className="">
+                        <h2 className="table-title1 p-0">Sr. No</h2>
+                        <p className="tit-8 m-0">01</p>
+                      </div>
+                    </div>
+                    <div className="col-xl-2-3 p-0 m-0">
+                      <div className="">
+                        <h2 className="table-title1 p-0">Product ID</h2>
+                        <p className="tit-8 m-0">
+                          {acceptedData?.viewOrderHistory?.data?.item?.id}{' '}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="col-xl-2-3 p-0 m-0">
+                      <div className="">
+                        <h2 className="table-title1 p-0">Product Name</h2>
+                        <p className="tit-8 m-0">
+                          {acceptedData?.viewOrderHistory?.data?.item?.name}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="col-xl-2-3 p-0 m-0">
+                      <div className="">
+                        <h2 className="table-title1 p-0">HSN Code</h2>
+                        <p className="tit-8 m-0">
+                          {acceptedData?.viewOrderHistory?.data?.item?.HSNCode}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="col-xl-2-3 p-0 m-0">
+                      <div className="">
+                        <h2 className="table-title1 p-0">QTY</h2>
+                        <p className="tit-8 m-0">
+                          {acceptedData?.viewOrderHistory?.data?.item?.quantity}{' '}
+                          {acceptedData?.viewOrderHistory?.data?.item?.unit}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* add delievery details */}
+                <div className="container mt-12">
+                  <div className="row justify-content-center ps-5 pe-5">
+                    <div className="col-md-12 col-xs-12">
+                      <div className="row">
+                        <div className="col-md-3">
+                          <h5>Delivery address:-</h5>
+                        </div>
+                        {acceptedData?.viewOrderHistory?.data
+                          ?.deliveryAddress[0] === null ? (
+                          ''
+                        ) : (
+                          <div className="col-md-8">
+                            <div className="d-flex justify-content-between">
+                              <p>Address details 1</p>
+                              <p>
+                                Address line 1, Address line 2, Country, State,
+                                City, Zipcode
+                              </p>
+                            </div>
+
+                            <div className="d-flex justify-content-between">
+                              <p>Address details 1</p>
+                              <p>
+                                Address line 1, Address line 2, Country, State,
+                                City, Zipcode
+                              </p>
+                            </div>
+
+                            <div className="d-flex justify-content-between">
+                              <p>Address details 1</p>
+                              <p>
+                                Address line 1, Address line 2, Country, State,
+                                City, Zipcode
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="container max-width-none mt-7">
+                  <div className="row">
+                    <div className="col-12">
+                      <h2 className="table-title1 p-0 mt-n-15">
+                        Billing Details
+                      </h2>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-6">
+                            <p className="tit-8">Overall Amount Paid*</p>
+                          </div>
+                          <div className="col-6">
+                            <p className="tit-7 d-flex justify-content-end">
+                              {acceptedData?.viewOrderHistory?.data?.total}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center info-item1">
+                        <div className="row w-100">
+                          <div className="col-6">
+                            <p className="tit-8">Total Amount (In Words)</p>
+                          </div>
+                          <div className="col-6 d-flex justify-content-end">
+                            <p className="tit-7 text-end">
+                              {convertAmountToWords(
+                                acceptedData?.viewOrderHistory?.data?.total
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="container max-width-none mt-7">
+                  <div className="row">
+                    <div className="col-lg-4 mt-5">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 p-0">
+                          Payment Details
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Payment Terms</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">Full Payment</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Payment Method</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">Online</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-lg-4 mt-5">
+                      <div className="mt-n-15">
+                        <h2 className="table-title1 p-0">Pickup Details</h2>
+                      </div>
+                      {acceptedData?.viewOrderHistory?.data?.pickupAddress ===
+                      null ? (
+                        ''
+                      ) : (
+                        <>
+                          <div className="w-100">
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Seller Name</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">Willie G. Schneider</p>
+                                </div>
+                              </div>
+                            </div>
+                            <p className="tit-7 mt-n-15 mt-1">
+                              3225 Candlelight Drive Houston, TX 77063
+                            </p>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Phone Number</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">+1 360-909-9355</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Ready for Pickup Date</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">04/04/2024</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="container max-width-none">
+                  <div className="row">
+                    <h2 className="table-title1 mt-10 p-0">
+                      Packaging Requirements and Additional Notes
+                    </h2>
+                    <p className="tit-8 mt-n-15 mt-2">
+                      {acceptedData?.viewOrderHistory?.data?.notes}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </Spinner>
       )}
 
