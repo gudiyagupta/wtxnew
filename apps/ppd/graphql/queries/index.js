@@ -207,6 +207,7 @@ export const GET_VEHICLE_LIST = gql`
         vehicleNumber
         createdAt
         assignedDriverId
+        previousDrivers
         driverName
         vehicleImages {
           desc

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
+import { useMutation } from '@apollo/client';
+import { CHANGE_PASSWORD } from '../../graphql/mutation/auth/index';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
@@ -10,11 +12,22 @@ const ForgotPassword = (props: any) => {
     old: false,
     new: false,
   });
+
+  const [changePassword] = useMutation(CHANGE_PASSWORD, {
+    errorPolicy: 'all',
+    onCompleted: (data) => {
+      toast.success(`${data.changePassword.message}`);
+    },
+    onError: (error) => {
+      toast.error(`${error}`);
+    },
+  });
+
   return (
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080' }}
+        style={{ background: ' #00000080', zIndex: 99999 }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
@@ -44,16 +57,26 @@ const ForgotPassword = (props: any) => {
             >
               <Formik
                 initialValues={{
-                  reason: '',
-                  description: '',
-                  password: '',
+                  newPassword: '',
+                  oldPassword: '',
                 }}
                 enableReinitialize
                 // validationSchema={addVehicleValidation}
                 onSubmit={(values) => {
-                  toast.success('Success!');
-                  props.onClose();
-                  // handleLoginSubmit(values);
+                  const input = {
+                    newPassword: values.newPassword,
+                    email: props?.email,
+                    oldPassword: values.oldPassword,
+                  };
+
+                  changePassword({
+                    variables: {
+                      input,
+                    },
+                    onCompleted: () => {
+                      props.onClose();
+                    },
+                  });
                 }}
               >
                 {({
@@ -78,13 +101,11 @@ const ForgotPassword = (props: any) => {
                         <div className="input-group flex-nowrap">
                           <input
                             type={`${!show?.new ? 'password' : 'text'}`}
-                            id="password"
+                            id="oldPassword"
                             className="form-control custom-input border-end-0"
-                            // placeholder="email@example.com"
-                            name="password"
+                            name="oldPassword"
                             onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.password}
+                            value={values.oldPassword}
                           />
                           <span
                             onClick={(e) => {
@@ -93,7 +114,7 @@ const ForgotPassword = (props: any) => {
                             }}
                             className="input-group-text cursor-pointer forgot-password bg-transparent"
                             id="addon-wrapping"
-                            style={{backgroundColor: "#fff"}}
+                            style={{ backgroundColor: '#fff' }}
                           >
                             <i
                               className={`feather-icon icon-${
@@ -102,14 +123,17 @@ const ForgotPassword = (props: any) => {
                             ></i>
                           </span>
                         </div>
-                        {errors.password &&
-                          touched.password &&
-                          errors.password && (
-                            <p className="text-danger">{errors?.password}</p>
+                        {errors.oldPassword &&
+                          touched.oldPassword &&
+                          errors.oldPassword && (
+                            <p className="text-danger">{errors?.oldPassword}</p>
                           )}
                       </div>
                       <div>
-                        <label className="form-label-custom mt-2" htmlFor="email">
+                        <label
+                          className="form-label-custom mt-2"
+                          htmlFor="email"
+                        >
                           <span className="form-label-custom">
                             New Password
                           </span>
@@ -117,13 +141,11 @@ const ForgotPassword = (props: any) => {
                         <div className="input-group flex-nowrap">
                           <input
                             type={`${!show?.new ? 'password' : 'text'}`}
-                            id="password"
+                            id="newPassword"
                             className="form-control custom-input border-end-0"
-                            // placeholder="email@example.com"
-                            name="password"
+                            name="newPassword"
                             onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.password}
+                            value={values.newPassword}
                           />
                           <span
                             onClick={(e) => {
@@ -140,50 +162,13 @@ const ForgotPassword = (props: any) => {
                             ></i>
                           </span>
                         </div>
-                        {errors.password &&
-                          touched.password &&
-                          errors.password && (
-                            <p className="text-danger">{errors?.password}</p>
+                        {errors.newPassword &&
+                          touched.newPassword &&
+                          errors.newPassword && (
+                            <p className="text-danger">{errors?.newPassword}</p>
                           )}
                       </div>
-                      <div>
-                        <label className="form-label-custom mt-2" htmlFor="email">
-                          <span className="form-label-custom">
-                            Confirm New Password
-                          </span>
-                        </label>
-                        <div className="input-group flex-nowrap">
-                          <input
-                            type={`${!show?.new ? 'password' : 'text'}`}
-                            id="password"
-                            className="form-control custom-input border-end-0"
-                            // placeholder="email@example.com"
-                            name="password"
-                            onChange={handleChange}
-                            // onBlur={handleBlur}
-                            value={values.password}
-                          />
-                          <span
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setShow({ ...show, new: !show.new });
-                            }}
-                            className="input-group-text cursor-pointer forgot-password bg-transparent"
-                            id="addon-wrapping"
-                          >
-                            <i
-                              className={`feather-icon icon-${
-                                !show?.new ? 'eye' : 'eye-off'
-                              } me-2 eyeIcon`}
-                            ></i>
-                          </span>
-                        </div>
-                        {errors.password &&
-                          touched.password &&
-                          errors.password && (
-                            <p className="text-danger">{errors?.password}</p>
-                          )}
-                      </div>
+
                       <div className="w-100">
                         <button
                           type="submit"

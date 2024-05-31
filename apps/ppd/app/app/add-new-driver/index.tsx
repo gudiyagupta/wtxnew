@@ -51,7 +51,7 @@ const AddNewDriverControl = (props: any) => {
     }, [profilePhoto, setFieldValue]);
 
     useEffect(() => {
-      setFieldValue('VehicleType', allVehicles);
+      setFieldValue('vehicle_type', allVehicles);
     }, [allVehicles, setFieldValue]);
 
     return null;
@@ -209,7 +209,7 @@ const AddNewDriverControl = (props: any) => {
           first_name: '',
           last_name: '',
           email: '',
-          phone: '',
+          phone: undefined,
           country: '',
           state: '',
           city: '',
@@ -221,15 +221,14 @@ const AddNewDriverControl = (props: any) => {
           password: '',
           address1: '',
           address2: '',
-          VehicleType: allVehicles,
+          vehicle_type: allVehicles,
         }}
         validationSchema={addDriverValidation}
-        onSubmit={(values , { setSubmitting }) => {
-          console.log('val', values);
+        onSubmit={(values, { setSubmitting }) => {
           const input = {
             firstName: values.first_name,
             lastName: values.last_name,
-            mobileNumber: values.phone,
+            phone: values.phone,
             country: values.country,
             state: values.state,
             city: values.city,
@@ -238,7 +237,7 @@ const AddNewDriverControl = (props: any) => {
             licenseNumber: values.license_number,
             license: values.license.map((item: any) => item.url),
             profilePhoto: values.profile_photo.map((item: any) => item.url),
-            VehicleType: values.VehicleType,
+            VehicleType: values.vehicle_type,
             email: values.email,
             password: values.password,
             addressLine2: values.address1,
@@ -265,13 +264,9 @@ const AddNewDriverControl = (props: any) => {
           setFieldValue,
           handleSubmit,
           handleBlur,
-          setSubmitting,
-          setTouched,
-          isValid,
-          dirty,
           /* and other goodies */
         }) => (
-          <form onSubmit={handleSubmit} method="POST">
+          <form onSubmit={handleSubmit}>
             <div className="container mt-5">
               <div className="row">
                 <div className="col-lg-5">
@@ -461,8 +456,6 @@ const AddNewDriverControl = (props: any) => {
                     )}
                   </div>
 
-               
-
                   <div className="mb-3 add-vehicle">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Date of birth</span>
@@ -474,7 +467,7 @@ const AddNewDriverControl = (props: any) => {
                           showIcon
                           maxDate={moment().toDate()}
                           name="date_of_birth"
-                          dateFormat="MM/DD/YYYY"
+                          dateFormat="DD/MM/YYYY"
                           icon={
                             <img
                               src={datepickerImage.src}
@@ -712,37 +705,10 @@ const AddNewDriverControl = (props: any) => {
                       <span className="form-label-custom">Vehicle Type</span>
                       <span className="form-label-required">*</span>
                     </label>
-                    {/* <div className="custom-select-dropdown">
-                        <select
-                          className="form-control"
-                          name="vehicleType"
-                          onChange={handleChange}
-                          value={values.vehicleType}
-                        >
-                          <option value="">Select</option>
-                          {vehicleData?.map((vehicle: any, index: number) => (
-                            <option value={vehicle.vehicleType} key={index}>
-                              {vehicle.vehicleType}
-                            </option>
-                          ))}
-                        </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
-                      </div>
-                      {errors.vehicleType &&
-                        touched.vehicleType &&
-                        errors.vehicleType && (
-                          <p className="text-danger mt-2">
-                            {errors?.vehicleType}
-                          </p>
-                        )} */}
 
                     <Select
                       isMulti
-                      name="VehicleType"
+                      name="vehicle_type"
                       options={selectOptions}
                       className="basic-multi-select"
                       classNamePrefix="select"
@@ -751,33 +717,25 @@ const AddNewDriverControl = (props: any) => {
                         `No result found for "${inputValue}"`
                       }
                       value={selectOptions?.filter((option: any) =>
-                        values?.VehicleType?.includes(option?.value)
+                        values?.vehicle_type?.includes(option?.value)
                       )}
                       onChange={(selectedOptions) => {
                         const vehicleValues = selectedOptions
                           ? selectedOptions?.map((option: any) => option?.value)
                           : [];
                         setAllVehicles(vehicleValues);
-                        setFieldValue('VehicleType', vehicleValues);
+                        setFieldValue('vehicle_type', vehicleValues);
                       }}
-                      onBlur={handleBlur('VehicleType')}
-                     
+                      onBlur={handleBlur('vehicle_type')}
                     />
 
-                    {/* <ErrorMessage
-                        name="VehicleType"
-                        component="p"
-                        className="mt-2 text-danger"
-                      /> */}
-                    {errors.VehicleType &&
-                      touched.VehicleType &&
-                      errors.VehicleType && (
-                        <p className="text-danger mt-2">
-                          {errors?.VehicleType}
-                        </p>
-                      )}
+                    <ErrorMessage
+                      name="vehicle_type"
+                      component="p"
+                      className="mt-2 text-danger"
+                    />
                   </div>
-                  {console.log(values)}
+
                   <div className="mb-3">
                     <h5>Credentials</h5>
                   </div>
@@ -819,7 +777,7 @@ const AddNewDriverControl = (props: any) => {
                     )}
                   </div>
 
-                  <button type="submit" className="add-vehicle-update-btn mt-3">
+                  <button type="button" className="add-vehicle-update-btn mt-3">
                     Update Password
                   </button>
                 </div>

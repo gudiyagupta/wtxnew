@@ -4,6 +4,7 @@ import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
@@ -73,7 +74,20 @@ const AcceptedActionNeeded = (props: any) => {
             type: 'outlined',
             name: 'Message',
             handler: () => {
-              //
+              // Handler function for the Message action when item.openRFQ is true
+              if (item?.quote?.sellerId) {
+                localStorage.setItem(
+                  'mDetails',
+                  JSON.stringify({
+                    sellerId: item?.quote?.sellerId,
+                    name: item?.quote?.sellerName,
+                    image: item?.quote?.sellerImage?.image,
+                  })
+                );
+                router.push('/app/message');
+              } else {
+                toast.error('No Seller Exist!');
+              }
             },
           },
           {

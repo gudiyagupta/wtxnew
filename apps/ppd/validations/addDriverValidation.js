@@ -31,7 +31,7 @@ const addDriverValidation = yup.object({
       EMAIL_VALID
     )
     .required(EMAIL_REQUIRED),
-  mobile_number: yup
+  phone: yup
     .string()
     .min(8, PHONE_VALID)
     .max(13, PHONE_VALID)
@@ -40,7 +40,7 @@ const addDriverValidation = yup.object({
   state: yup.string().required(STATE_REQUIRED),
   city: yup.string().required(CITY_REQUIRED),
   date_of_birth: yup.string().required(DATE_OF_BIRTH_REQUIRED),
-  VehicleType: yup
+  vehicle_type: yup
     .array()
     .min(1, 'Please select at least 1 vehicle type')
     .required('Vehicle type is required'),

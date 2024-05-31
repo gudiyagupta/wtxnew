@@ -3,14 +3,19 @@
 import { useRouter, useParams } from 'next/navigation';
 import React, { useState } from 'react';
 
-//Static imports
+// Static imports
 import Tabs from '../../../../components/tabs';
 import RFQCard from '../../../../components/cards/rfq-card';
 import DiscontinueVehicle from '../../../../components/modal/discontinue-vehicle';
 import AssignDriver from '../../../../components/modal/assign-driver';
 import Orders from './orders';
 import { useQuery } from '@apollo/client';
-import { GET_DRIVER_DETAILS, GET_VEHICLE_DETAILS_BY_ID, GET_DRIVER_LIST } from '../../../../graphql/queries/index';
+import {
+  GET_VEHICLE_DETAILS_BY_ID,
+  GET_DRIVER_LIST,
+  GET_VEHICLE_LIST,
+} from '../../../../graphql/queries/index';
+import { Spinner } from '@wtx/shared/ui';
 
 const VehicleDetails = (props: any) => {
   const { params } = props;
@@ -34,6 +39,17 @@ const VehicleDetails = (props: any) => {
     },
   ]);
 
+  const newArray: {
+    subtitle1: string;
+    subtitle2: string;
+    subtitle2_value: string;
+    id: string;
+    status: string;
+    image: string;
+    items: { key: string; value: string }[];
+    features: never[];
+  }[] = [];
+
   const { data: vehicleData } = useQuery(GET_VEHICLE_DETAILS_BY_ID, {
     variables: {
       getVehicleDetailById: id,
@@ -42,16 +58,15 @@ const VehicleDetails = (props: any) => {
 
   const apiData = vehicleData?.getVehicleDetailById?.data;
 
-
-  const { data: allDriverData, loading: driverLoading } = useQuery(
-    GET_DRIVER_LIST,
+  const { data: allVehicleData, loading: vehicleLoading } = useQuery(
+    GET_VEHICLE_LIST,
     {
       variables: {
         filter: {
           vehicleType: null,
-          sort:null,
+          sort: null,
           experience: null,
-          vehicleStatus: null
+          vehicleStatus: null,
         },
         search: null,
       },
@@ -59,36 +74,53 @@ const VehicleDetails = (props: any) => {
     }
   );
 
-  const apiDriverData = allDriverData?.getDriversList?.data;
+  const allVehicleList = allVehicleData?.getAllVehiclesList?.data;
 
-  const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
-    variables: {
-      getDriverDataId: id,
-    },
-  });
+  const filterData = allVehicleList?.filter((item: any) => item.id === id);
 
-  // TODO: FURTHER ENHANCEMENT AS ON HOLD FROM BE
-  const filterVehicle = apiDriverData?.filter(
-    (driver: any) => driver.id == id
+  const previousFilter =
+    filterData?.length > 0 ? filterData[0]?.previousDrivers : null;
+
+  const { data: allDriverData, loading: driverLoading } = useQuery(
+    GET_DRIVER_LIST,
+    {
+      variables: {
+        filter: {
+          vehicleType: null,
+          sort: null,
+          experience: null,
+          vehicleStatus: null,
+          driverId: previousFilter ? previousFilter : ["null"],
+        },
+        search: null,
+      },
+      errorPolicy: 'all',
+    }
+    
   );
 
-
-  const data = {
-    // title: "RFQ ID:",
-    // title_value: "#xxxxxx",
-    subtitle1: 'Driver Name',
-    subtitle2: 'Driver Phone: ',
-    subtitle2_value: '+1 123 456 7890',
-    // image:
-    //   'https://s3-alpha-sig.figma.com/img/d6a6/fffd/2100d987b5946aa1df33cf0f6c34a418?Expires=1711929600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=RtyVOrrQC72kiTtvOwvYwNbN6MUAbclcOE0FQVNBcFd3LfuEq8LRvCZrCCja5bYGKD868JOySiZe6kPKttwGtMa9H-0TSrCN3quu8qkm--ccm92du6Uqwq-t3BeyIXG95fNDM6KR2Us0N0G7jvGr-IQcSJD0yXclJlJVF0N1VunUN7YV7-pig8HUFumKrxsvkBO0i0-Hb54Bgw0ZPFi9-rP10XIMvN3DxQAhWGioIFM3G5Mmkd7zDLPhXHtWFgDo~IbCWBFoXUak57iv2DZOfQsMOlCJtYDzqK3DLVPeHh7gRl3npMTEHJuFTbcjYKCLvvR9qUfaW--fW9uN~Mtk2w__',
-    items: [
-      {
-        key: 'Email: ',
-        value: 'username@gmail.com',
-      },
-    ],
-    features: [],
-  };
+  allDriverData?.getDriversList?.data?.forEach((item: any, index: number) => {
+    const newItem = {
+      subtitle1: `${item?.firstName} ${item?.lastName}`,
+      subtitle2: 'Driver Phone: ',
+      subtitle2_value: item?.phone,
+      id: item?.id,
+      status: item?.status,
+      image: item.profilePhoto.map((item: any) =>
+        item === 'null'
+          ? 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+          : item
+      ),
+      items: [
+        {
+          key: 'Email: ',
+          value: item?.email,
+        },
+      ],
+      features: [],
+    };
+    newArray.push(newItem);
+  });
 
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
@@ -107,7 +139,7 @@ const VehicleDetails = (props: any) => {
         >
           <i
             className="fa fa-angle-left back-arrow"
-            style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
+            style={{ fontSize: '25px', marginRight: '10px', color: '#010101' }}
             aria-hidden="true"
           ></i>
           <h5 className="back-button m-0">Vehicle Details</h5>
@@ -184,16 +216,30 @@ const VehicleDetails = (props: any) => {
             <>
               <div>
                 <div className="container">
-                  {[...new Array(10)]?.map((item, index) => (
-                    <RFQCard
-                      data={data}
-                      key={index}
-                      index={index}
-                      type="drivers"
-                      cancel={true}
-                      onView={() => router.push(`/app/rfq-details/applied`)}
-                    />
-                  ))}
+                  {newArray?.length > 0 ? (
+                    <Spinner show={driverLoading}>
+                      {newArray?.map((item: any, index: number) => (
+                        <RFQCard
+                          data={item}
+                          key={index}
+                          index={index}
+                          type="drivers"
+                          status={item?.status}
+                          cancel={true}
+                          onView={() =>
+                            router.push(`/app/rfq-details/applied/${item.id}`)
+                          }
+                        />
+                      ))}
+                    </Spinner>
+                  ) : (
+                    <div className="text-center py-3">
+                      <h3 className="m-0 text-muted py-4">
+                        <i className="fa fa-warning me-2" />
+                        No List Found
+                      </h3>
+                    </div>
+                  )}
                 </div>
               </div>
             </>
