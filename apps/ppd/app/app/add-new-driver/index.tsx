@@ -209,7 +209,7 @@ const AddNewDriverControl = (props: any) => {
           first_name: '',
           last_name: '',
           email: '',
-          phone: '',
+          phone: undefined,
           country: '',
           state: '',
           city: '',
