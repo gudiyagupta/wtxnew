@@ -1,15 +1,18 @@
 'use client';
 import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
 import Star from '../../../../components/star/star';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_REVIEWS,
   GET_SELLER_DETAIL_FOR_PRODUCT,
+  UPDATE_SELLER_PRODUCT_STATUS,
 } from '../../../../graphql/queries/product';
 import moment from 'moment';
+import toast from 'react-hot-toast';
+import Link from 'next/link';
 
 interface Product {
   id?: string | null;
@@ -70,12 +73,14 @@ interface Rating {
 // type Attribute = { name: string | null; value: string };
 
 const ProductDetailLayout = () => {
+  const router = useRouter();
   const [tab, setTab] = useState('details');
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [attributes, setAttributes] = useState<Attribute[] | Attribute>();
   const [seller, setSeller] = useState<Seller>();
+  const [updateProductStatus] = useMutation(UPDATE_SELLER_PRODUCT_STATUS);
   const [sellerAddress, setSellerAddress] = useState<Seller>();
   const [sellerRating, setSellerRating] = useState<Rating[]>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -135,16 +140,78 @@ const ProductDetailLayout = () => {
       setIsLoading(false);
     }
   };
-
+  const updateProductStatusHandler = async () => {
+    setIsLoading(true);
+    try {
+      const { data } = await updateProductStatus({
+        variables: {
+          productId: Id,
+        },
+      });
+      if (data?.updateProductStatus?.success) {
+        toast.success(data?.updateProductStatus?.message);
+        setTimeout(() => {
+          window.location.reload()
+        }, 100);
+        router.back();
+      } else {
+        toast.error(data?.updateProductStatus?.message);
+      }
+      setIsLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setIsLoading(false);
+    }
+  };
   return (
     <>
       <div className="">
-        <AdminPageHeader
+        <div className="row mb-3 px-5">
+          <div className="col-md-12">
+            <div className="d-md-flex justify-content-between align-items-center">
+              <div>
+                <h2>Product Details</h2>
+              </div>
+              <div className="d-flex">
+                <div className="mx-5">
+                  <button
+                    className="btn btn-outline-secondary sub_button"
+                    disabled={isLoading}
+                    onClick={updateProductStatusHandler}
+                  >
+                    {!isLoading ? (
+                      'Publish Product'
+                    ) : (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm loader-btn"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                        <span className="sr-only"> Loading...</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div>
+                  <Link href="/app/product" className="btn btn-dark mb-1">
+                    Back
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* <AdminPageHeader
+          handler={updateProductStatusHandler()}
+          isloading={isLoading}
           name={'Product Details'}
           buttonName="Back"
           link="/app/product"
           subButton="Publish Product"
-        />
+        /> */}
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">
