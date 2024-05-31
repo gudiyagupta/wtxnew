@@ -13,7 +13,6 @@ import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import { INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
 import { GET__INVITED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../../graphql/queries/rfq';
-import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 
 interface Dimension {
@@ -58,7 +57,7 @@ interface businessProps {
   businessType: string;
   createdAt: string;
   name: string;
-  address: string;
+  address: any;
   phone: string;
 }
 
@@ -73,6 +72,7 @@ interface address {
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
+  console.log("paramId",id)
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const [rfqStatus, setRfqStatus] = useState('');
@@ -194,14 +194,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:formData.furtherNegotiationPossible === 'Yes' ? true : false,
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
-        additionalNotes: formData.additionalNotes,
+        additionalNotes: formData?.additionalNotes,
         pickUpAddress: {
-          zipCode: formData.zipCode,
-          state: formData.state,
-          country: formData.country,
-          city: formData.city,
-          addressLine2: formData.addressLine2,
-          addressLine1: formData.addressLine1,
+          zipCode: formData?.zipCode,
+          state: formData?.state,
+          country: formData?.country,
+          city: formData?.city,
+          addressLine2: formData?.addressLine2,
+          addressLine1: formData?.addressLine1,
         },
         minOrderQuantity:formData?.minOrderQuantity,
         categoryId:formData?.category,
@@ -258,8 +258,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
     try {
       setShowSpinner(true);
       const res = invitedRfqList?.getInvitedRFQList?.data;
+console.log("response data",res)
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
+        console.log("matchedItem",matchedItem )
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
         setRfqStatus(matchedItem?.status)
@@ -275,7 +277,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
           zipCode: matchedItem?.farmLocation?.zipCode,
           minOrderQuantity: matchedItem?.minOrderQuantity
         });
-        setPickupAddress(matchedItem?.farmLocation);
+        // setPickupAddress(matchedItem?.farmLocation);
         setShowSpinner(false);
       }
     } catch (error) {
@@ -327,7 +329,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
-
+  console.log("matchedItem",rfqDetails)
+  console.log("businessDetails",businessDetails)
   return (
     <section className="">
       <div className="container">
@@ -569,9 +572,21 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {businessDetails?.address
-                                  ? businessDetails?.address
+                              {businessDetails?.address?.[0]?.address_line1
+                                  ? `${businessDetails?.address?.[0].address_line1},`
                                   : 'N/A'}
+                                {businessDetails?.address?.[0]?.address_line2 &&
+                                  `${businessDetails?.address?.[0].address_line2}, `}
+                                {businessDetails?.address?.[0]?.city &&
+                                  `${businessDetails?.address?.[0].city}, `}
+                                {businessDetails?.address?.[0]?.state &&
+                                  `${businessDetails?.address?.[0].state}, `}
+                                {businessDetails?.address?.[0]?.country &&
+                                  `${businessDetails?.address?.[0].country}, `}
+                                {businessDetails?.address?.[0]?.postal_code &&
+                                  `${businessDetails?.address?.[0].postal_code}`}
+                         
+                               
                               </p>
                             </div>
                           </div>
@@ -605,7 +620,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Avg orders/year</p>
                             </div>
-                            {/* static data */}
+                           
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">25</p>
                             </div>
@@ -846,7 +861,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     <h5 className="mt-5">
                                       Package dimension/weight
                                     </h5>
-                                    {packages.map((packageItem, index) => (
+                                    {packages?.map((packageItem, index) => (
                                       <>
                                         <div className="row align-items-center mb-3 dimensions_section position-relative">
                                           <div className="col-md-6">
@@ -1041,8 +1056,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                               />
                                             </div>
                                           </div>
-                                          {/* Put delete and other icon here...  */}
-                                          {/* This one is for smaller devices... */}
+                                        
                                           <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                             <img
                                               src={trash.src}
@@ -1052,7 +1066,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                               className="cursor-pointer"
                                             />
                                           </div>
-                                          {/* This one is for bigger screens... */}
+                                       
                                           <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
                                             <img
                                               src={trash.src}
