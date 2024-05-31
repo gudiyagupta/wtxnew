@@ -32,3 +32,25 @@ query GetReviewsByProductId($productId: ID!) {
     }
   }
 }`
+export const GET_SELLER_DASHBOARD = gql`
+query GetDashboardDataBySellerId($sellerId: ID!) {
+  getDashboardDataBySellerId(sellerId: $sellerId) {
+    message
+    success
+    data {
+      orderByStatus
+      ordersPerYearAndMonth
+      recentOrders {
+        buyerName
+        createdAt
+        orderNumber
+        orderStatus
+        total
+        updatedAt
+      }
+      totalCustomers
+      totalOrders
+    }
+  }
+}
+`
