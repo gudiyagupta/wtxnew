@@ -84,6 +84,7 @@ const OngoingRFQ = (props: any) => {
                 name: 'Message',
                 handler: () => {
                   // Handler function for the Message action when item.openRFQ is true
+                  // Need attention
                   if(item?.quote?.sellerId){
                   localStorage.setItem('mDetails', JSON.stringify({
                     sellerId: item?.quote?.sellerId,

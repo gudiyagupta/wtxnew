@@ -106,6 +106,8 @@ const Message = () => {
   useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
     onSubscriptionData: ({ subscriptionData }) => {
       console.log('data from socket', subscriptionData);
+      // chatId
+      // messageId
     },
   });
 
@@ -162,16 +164,28 @@ const Message = () => {
       // If trying to chat with new user for the first time
       if (mDetails) {
         const parsedDetails = JSON.parse(mDetails);
+        {
+          /* Need Atttention */
+        }
         const newUser = cList.find((item: any) =>
           parsedDetails?.sellerId
             ? item.sellerId === parsedDetails?.sellerId
             : item.ppdId === parsedDetails?.ppdId
         );
-        if ((parsedDetails?.sellerId && !newUser?.sellerId) || (parsedDetails?.ppdId && !newUser?.ppdId)) {
+        {
+          /* Need Atttention */
+        }
+        if (
+          (parsedDetails?.sellerId && !newUser?.sellerId) ||
+          (parsedDetails?.ppdId && !newUser?.ppdId)
+        ) {
+          {
+            /* Need Atttention */
+          }
           const newUserFormattedData = {
             id: '',
-            sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null,
-            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null,
+            sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null, // Need attention
+            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
             updatedAt: '',
             chatMessageId: '',
             receiverUser: {
@@ -341,6 +355,7 @@ const Message = () => {
       const { data } = await createChat({
         variables: {
           input: {
+            // Need attention
             ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
             ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
           },
@@ -606,15 +621,18 @@ const Message = () => {
                                     ? moment(user?.updatedAt).format('h:mm A')
                                     : ''}
                                 </small>
+                                {/* Need Atttention */}
                                 {(user?.ppdId && !user?.muted?.ppd) ||
                                   (user?.sellerId && !user?.muted?.seller && (
                                     <small
                                       className={`message-count ${
+                                        // Need attention - unreadCount.[userType]
                                         user?.unreadCount?.buyer > 0
                                           ? 'visible'
                                           : 'invisible'
                                       }`}
                                     >
+                                      {/* Need attention - unreadCount.[userType] */}
                                       {user?.unreadCount?.buyer}
                                     </small>
                                   ))}
@@ -746,15 +764,19 @@ const Message = () => {
                                     <li>
                                       <a
                                         className="dropdown-item"
-                                        onClick={() =>
+                                        onClick={() => {
+                                          {
+                                            /* Need Atttention */
+                                          }
                                           muteUnMuteChatHandler(
                                             selectedUser?.ppdId
                                               ? !selectedUser?.muted?.ppd
                                               : !selectedUser?.muted?.seller
-                                          )
-                                        }
+                                          );
+                                        }}
                                       >
                                         <p className="user-option-text">
+                                          {/* Need Atttention */}
                                           {(selectedUser?.ppdId &&
                                             selectedUser?.muted?.ppd) ||
                                           (selectedUser?.sellerId &&
