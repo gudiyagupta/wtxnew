@@ -7,21 +7,16 @@ import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
-const AcceptedRfq = ({ formData }: any) => {
+const AcceptedRfq = (props: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
-
-  let filter: object = {};
-  if (formData.sortBy !== '') {
-    filter = {
-      sortBy: formData.sortBy,
-    };
-  }
+  const { Acceptedfilter, currentSeller } = props;
 
   const { data, loading } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
-      filter: filter,
+      filter: Acceptedfilter,
+      sellerId: currentSeller,
     },
   });
 
@@ -38,8 +33,9 @@ const AcceptedRfq = ({ formData }: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        // static data
-        subtitle3_value: '$100.00',
+        subtitle3_value: `${
+          item.productUnitPrice ? item.productUnitPrice : 'N/A'
+        }`,
         items: [
           {
             key: 'RFQ Posted By: ',
@@ -54,35 +50,45 @@ const AcceptedRfq = ({ formData }: any) => {
 
           {
             key: 'Send Quotation by: ',
-            // static data
-            value: 'dd/mm/yyyy',
+            value: `${
+              item?.expiryDate
+                ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
         ],
         features: [
           {
             key: 'Expected Ready for pick up',
-            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
+            value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
           },
           {
             key: 'RFQ Posted On',
-            value: moment(item.createdAt).format('DD/MM/YYYY'),
+            value: `${
+              item?.createdAt
+                ? moment(item.createdAt).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
           {
             key: 'RFQ Accepted On',
-            // static data
-            value: 'DD/MM/YYYY',
+            value: `${
+              item?.updatedAt
+                ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                : 'N/A'
+            }`,
           },
         ],
       }));
       setNewArray(updatedArray);
       showSpinner(false);
     }
-  }, [data, loading]);
+  }, [data, loading, Acceptedfilter]);
 
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner}>
+        <Spinner show={spinner || loading}>
           {newArray?.length > 0 ? (
             <>
               {newArray?.map((item: any, index: number) => (

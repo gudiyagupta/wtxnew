@@ -1,17 +1,20 @@
 'use client';
 
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
+import { toast } from 'react-hot-toast';
 
-import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
-import Reject from '../../../../../../../../components/modal/reject-modal';
+import { GET_ONGOING_RFQ_DETAIL } from '../../../../../../../../graphql/queries';
+import CancelOpenRfq from '../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../components/modal/change-request-modal';
 import dropdown from '../../../../../../../../assets/dropdown.png';
+import ConfirmationModal from '../../../../../../../../components/modal/confirmation-modal';
+import { ACCEPT_RFQ } from '../../../../../../.././../graphql/mutation';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -19,10 +22,13 @@ type Props = {
 export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
-  const { loading, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
+  const [acceptRFQ] = useMutation(ACCEPT_RFQ);
+  const { loading:dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
         rfqId: QuoteId,
@@ -37,8 +43,38 @@ export default function Id({ params }: Props) {
   const handleDownload = (url: any) => {
     window.open(url);
   };
+
+    // Create accept Rfq  api call
+    const acceptRFQHandler = async () => {
+      setLoading(true);
+      try {
+        const { data } = await acceptRFQ({
+          variables: {
+            input: {
+              quoteId: QuoteDetail?.id,
+              rfqType: 'Open',
+              rfqId: QuoteId,
+            },
+          },
+        });
+        if (data?.acceptRFQ?.success) {
+          toast.success(data?.acceptRFQ?.success);
+          router.back();
+          setAcceptOpen(false);
+        } else {
+          toast.error(data?.acceptRFQ?.message);
+        }
+        setLoading(false);
+      } catch (err: any) {
+        console.log(err);
+        toast.error(err.message);
+        setLoading(false);
+      }
+    };
+
+    
   return (
-    <Spinner show={loading}>
+    <Spinner show={dataLoader}>
       <div className="table-tabs rounded rf-det-container position-relative">
         <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2 mt-1">
           <div
@@ -53,7 +89,9 @@ export default function Id({ params }: Props) {
             <h5 className="back-button m-0">View Details</h5>
           </div>
           <div className="d-flex mt-5 mt-sm-0">
-            <button className="btn-relative me-2 bg-accept mt-1">Accept</button>
+            <button className="btn-relative me-2 bg-accept mt-1"  onClick={() => {
+                setAcceptOpen(true);
+              }}>Accept</button>
             <button
               className="btn-relative me-2 bg-reject mt-1"
               onClick={() => setOpen(true)}
@@ -159,7 +197,7 @@ export default function Id({ params }: Props) {
             product: QuoteDetail?.productName || 'N/A',
             category: QuoteDetail?.category?.name || 'N/A',
             hsn_code: `#${QuoteDetail?.HSNCode}`,
-            subcategory: QuoteDetail?.subCategory || 'N/A',
+            subcategory: QuoteDetail?.subCategory?.name || 'N/A',
             product_quote_price:
               Math.round(QuoteDetail?.productQuotePrice) || 'N/A',
             overall_invoice_amount:
@@ -170,11 +208,13 @@ export default function Id({ params }: Props) {
             country_label: QuoteDetail?.pickUpAddress?.state || 'N/A',
             city: QuoteDetail?.pickUpAddress?.city || 'N/A',
             address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
-            zipcode: QuoteDetail?.pickUpAddress?.pincode || 'N/A',
+            zipcode: QuoteDetail?.pickUpAddress?.zipCode || 'N/A',
             details: QuoteDetail?.additionalNotes || 'N/A',
           }}
           enableReinitialize
-          onSubmit={(values) => {}}
+          onSubmit={(values) => {
+            //
+          }}
         >
           {({
             values,
@@ -324,9 +364,7 @@ export default function Id({ params }: Props) {
                         <label
                           htmlFor="textarea-input"
                           onClick={() =>
-                            router.push(
-                              `/product/${QuoteDetail?.productId}`
-                            )
+                            router.push(`/product/${QuoteDetail?.productId}`)
                           }
                           className="link-text product-link me-5 cursor-pointer position-absolute"
                         >
@@ -599,7 +637,7 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-50 ms-2 me-2"
                               name="weight"
                               onChange={handleChange}
-                              value={item?.weigth || 'N/A'}
+                              value={item?.weight || 'N/A'}
                               required
                             />
                             <div className="custom-select-dropdown w-50">
@@ -665,8 +703,42 @@ export default function Id({ params }: Props) {
             </>
           )}
         </Formik>
-        {open && <Reject onClose={() => setOpen(false)} />}
-        {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
+        {open && (
+          <CancelOpenRfq
+            quoteId={QuoteDetail?.id}
+            refetch={() => {
+              router.back();
+            }}
+            type="reject"
+            rfqType="Invited"
+            onClose={() => setOpen(false)}
+            onOpen={() => {
+              //
+            }}
+          />
+        )}
+        {requestOpen && (
+          <Request
+            refetch={() => {
+              router.back();
+            }}
+            quoteId={QuoteDetail?.id}
+            onClose={() => setRequestOpen(false)}
+          />
+        )}
+        {acceptOpen && (
+          <ConfirmationModal
+            title="Accept Confirmation"
+            subtitle="Are you sure you want to accept this RFQ?"
+            btnName1="Yes"
+            btnName2="No"
+            onClose={() => setAcceptOpen(false)}
+            loading={loading}
+            successHandler={() => {
+              acceptRFQHandler()
+            }}
+          />
+        )}
       </div>
     </Spinner>
   );

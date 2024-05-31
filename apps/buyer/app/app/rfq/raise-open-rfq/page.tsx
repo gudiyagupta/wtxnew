@@ -1,22 +1,24 @@
 'use client';
 
+import { useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
+import 'react-datepicker/dist/react-datepicker.css';
 
 // Static imports
-import 'react-datepicker/dist/react-datepicker.css';
+import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
 import dropdown from '../../../../assets/dropdown.png';
-
-const ViewRaisedDetails = (props: any) => {
+const ViewRaisedDetails = () => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
-
-  // Upload Registration certificate documents
+  const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
+  const [loading, setLoading] = useState(false);
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -41,20 +43,18 @@ const ViewRaisedDetails = (props: any) => {
         const url = await Storage.get(result.key, { level: 'public' });
         const ImageUrl = url.split('?')[0];
 
-        const newState = structuredClone(values?.reg_certificate);
+        const newState = structuredClone(values?.attachments);
         const temp: any = {};
         temp.id = result.key;
         temp.name = result.key;
         temp.type = file?.type.substring(0, file?.type.indexOf('/'));
         temp.url = ImageUrl;
-        // newState[idx].medias.pop()
-        newState.push(temp);
+        newState?.push(temp);
         toast.success('Uploaded');
-        console.log('upload', newState);
-        setFieldValue('reg_certificate', newState);
+        setFiles(newState);
+        setFieldValue('attachments', newState);
         setIsLoading(false);
       } catch (error) {
-        console.log(error);
         setIsLoading(false);
         toast.error('Failed to upload ! Try again .');
       } finally {
@@ -62,13 +62,39 @@ const ViewRaisedDetails = (props: any) => {
       }
     }
   };
-
+  const handleRaiseRequest = async (values: any) => {
+    try {
+      setLoading(true);
+      const { data } = await createOpenRFQ({
+        variables: {
+          input: {
+            productName: values.productName,
+            quantity: Number(values.quantity),
+            unit: values?.unit,
+            detailRequirements: values.detailRequirements,
+            integrityTracker: values?.integrityTracker === 'Yes' ? true : false,
+            attachments: files,
+          },
+        },
+      });
+      if (!data?.createOpenRFQ?.success)
+        toast.error(data?.createOpenRFQ?.message);
+      else {
+        toast.success('Raise Open RFQ successfully!');
+        setOpen(true);
+      }
+      setLoading(false);
+    } catch (err: any) {
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
   return (
     <>
       <div className="table-tabs rounded rf-det-container position-relative">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
-            className="d-flex align-items-center cursor-pointer back-arrow-container"
+            className="d-flex align-items-center cursor-pointer back-arrow-container mt-1"
             onClick={() => router.back()}
           >
             <i
@@ -81,19 +107,16 @@ const ViewRaisedDetails = (props: any) => {
         </div>
         <Formik
           initialValues={{
-            name: '',
+            detailRequirements: '',
+            integrityTracker: 'No',
+            productName: '',
             quantity: '',
-            details: ``,
+            attachments: [],
             unit: '',
-            reg_certificate: [],
-            integrity_tracker: 'No',
           }}
           enableReinitialize
-          // validationSchema={addDriverValidation}
           onSubmit={(values) => {
-            console.log('values', values);
-            // toast.success('Open RFQ raised successfully!');
-            setOpen(true);
+            handleRaiseRequest(values);
           }}
         >
           {({
@@ -103,7 +126,6 @@ const ViewRaisedDetails = (props: any) => {
             handleChange,
             handleSubmit,
             setFieldValue,
-            /* and other goodies */
           }) => (
             <>
               <form onSubmit={handleSubmit}>
@@ -122,11 +144,11 @@ const ViewRaisedDetails = (props: any) => {
                         </label>
                         <input
                           type="text"
-                          id="name"
+                          id="productName"
                           className="form-control custom-input"
-                          name="name"
+                          name="productName"
                           onChange={handleChange}
-                          value={values.name}
+                          value={values.productName}
                           required
                         />
                       </div>
@@ -157,8 +179,10 @@ const ViewRaisedDetails = (props: any) => {
                               required
                             >
                               <option value="">Units</option>
-                              <option value="kg">KG</option>
-                              <option value="cm">CM</option>
+                              <option value="tons">tons</option>
+                              <option value="kilograms">kilograms</option>
+                              <option value="meters">meters</option>
+                              <option value="units">units</option>
                             </select>
                             <img
                               src={dropdown.src}
@@ -172,19 +196,18 @@ const ViewRaisedDetails = (props: any) => {
                         <span className="form-label-custom">
                           Integrity Tracker required?
                         </span>
-                        {/* <span className="form-label-required">*</span> */}
                       </label>
                       <div className="mb-3">
                         <div className="form-check form-check-inline mt-2">
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="integrity_tracker"
+                            name="integrityTracker"
                             value="Yes"
-                            checked={values.integrity_tracker === 'Yes'} // Check if the value matches 'Yes'
+                            checked={values.integrityTracker === 'Yes'}
                             id="inlineRadio1"
                             onChange={(e) => {
-                              setFieldValue('integrity_tracker', 'Yes'); // Set value to 'Yes' when selected
+                              setFieldValue('integrityTracker', 'Yes');
                             }}
                           />
                           <label
@@ -198,12 +221,12 @@ const ViewRaisedDetails = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="integrity_tracker"
+                            name="integrityTracker"
                             value="No"
                             id="inlineRadio2"
-                            checked={values.integrity_tracker === 'No'} // Check if the value matches 'No'
+                            checked={values.integrityTracker === 'No'}
                             onChange={(e) => {
-                              setFieldValue('integrity_tracker', 'No'); // Set value to 'No' when selected
+                              setFieldValue('integrityTracker', 'No');
                             }}
                           />
                           <label
@@ -225,12 +248,12 @@ const ViewRaisedDetails = (props: any) => {
                     </label>
                     <span className="form-label-required">*</span>
                     <textarea
-                      name="details"
+                      name="detailRequirements"
                       className="form-control"
                       id="textarea-input"
                       rows={10}
                       placeholder="Enter Description"
-                      value={values.details}
+                      value={values.detailRequirements}
                       onChange={handleChange}
                       required
                     />
@@ -289,7 +312,7 @@ const ViewRaisedDetails = (props: any) => {
                             <p className="upload-text ms-2">Upload</p>
                           </label>
                         </>
-                        {values?.reg_certificate?.map((media: any, i: any) => (
+                        {values?.attachments?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">
                             {media?.type === 'image' ? (
                               <div className="position-relative ">
@@ -310,13 +333,10 @@ const ViewRaisedDetails = (props: any) => {
                                   className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
-                                      values?.reg_certificate?.filter(
+                                      values?.attachments?.filter(
                                         (item: any, ind: any) => ind !== i
                                       );
-                                    setFieldValue(
-                                      'reg_certificate',
-                                      updatedMedias
-                                    );
+                                    setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
                               </div>
@@ -341,13 +361,10 @@ const ViewRaisedDetails = (props: any) => {
                                   className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
-                                      values?.reg_certificate?.filter(
+                                      values?.attachments?.filter(
                                         (item: any, ind: any) => ind !== i
                                       );
-                                    setFieldValue(
-                                      'reg_certificate',
-                                      updatedMedias
-                                    );
+                                    setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
                               </div>
@@ -355,18 +372,31 @@ const ViewRaisedDetails = (props: any) => {
                           </div>
                         ))}
                       </div>
-                      {errors.reg_certificate &&
-                        touched.reg_certificate &&
-                        errors.reg_certificate && (
-                          <p className="text-danger">
-                            {errors?.reg_certificate}
-                          </p>
+                      {errors.attachments &&
+                        touched.attachments &&
+                        errors.attachments && (
+                          <p className="text-danger">{errors?.attachments}</p>
                         )}
                     </div>
                   </div>
-                  <div className="mt-5">
-                    <button className="btn-filled w-100 w-sm-20" type="submit">
-                      Raise Open RFQ
+                  <div className=" mt-5">
+                    <button
+                      className="btn-filled w-100 w-sm-20"
+                      type="submit"
+                      disabled={loading}
+                    >
+                      {!loading ? (
+                        'Raise Open RFQ'
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -379,7 +409,6 @@ const ViewRaisedDetails = (props: any) => {
         {open && (
           <SucessModal
             title="RFQ Raised Successfully!"
-            subtitle="RFQ ID: #RFQ2T3FF55"
             btnName="Go back to RFQ Tab"
             successHandler={() => {
               router.back();

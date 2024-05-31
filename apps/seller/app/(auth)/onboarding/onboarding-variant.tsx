@@ -89,7 +89,6 @@ export default function RegisterControl() {
   });
 
 
-  console.log(initialValues, "initialValuesss")
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
     const handleResize = () => {
@@ -147,7 +146,6 @@ export default function RegisterControl() {
         country,
       } = values;
 
-      console.log(values, "values to be console")
       const regCertificates = reg_certificate
         ? await reg_certificate?.map((cert: any) => {
             return {
@@ -358,7 +356,6 @@ export default function RegisterControl() {
                     : step3validationVariant
                 }
                 onSubmit={(values, { setSubmitting }) => {
-                  console.log('values', values);
                   if (isMobile) {
                     step < 3 && setStep(step + 1);
                     window.scrollTo(20, 20);

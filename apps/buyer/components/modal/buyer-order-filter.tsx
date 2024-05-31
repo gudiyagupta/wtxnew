@@ -1,15 +1,22 @@
 import React, { useState } from 'react';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
+import { toast } from 'react-hot-toast';
 
 // Static imports
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
+import {
+  ThisNextWeekDate,
+  ThisWeekDate,
+  isoDateToday,
+} from '../number-converter/utils';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const Filters = (props: any) => {
-  const [min, setMin] = useState('');
-  const [max, setMax] = useState('');
+  const { selectFilter, setSelectFilter } = props;
+  const [localState, setLocalState] = useState(selectFilter);
+
   return (
     <div>
       <div
@@ -62,14 +69,14 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort_by"
-                            checked
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={localState.sortBy === 'oldest_to_latest'}
+                            onChange={() => {
+                              setLocalState({
+                                ...localState,
+                                sortBy: 'oldest_to_latest',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -83,14 +90,16 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort_by"
-                            checked
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={localState.sortBy === 'latest_to_oldest'}
+                            onChange={(e: any) => {
+                              console.log('i am clicked');
+
+                              setLocalState({
+                                ...localState,
+                                sortBy: 'latest_to_oldest',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -111,14 +120,23 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="posted_on"
-                            checked
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              localState?.postedOn?.fromDate === isoDateToday &&
+                              localState?.postedOn?.toDate === isoDateToday
+                            }
+                            value={
+                              localState.postedOn === 'today' ? 'Yes' : 'No'
+                            }
+                            onChange={() => {
+                              setLocalState({
+                                ...localState,
+                                postedOn: {
+                                  fromDate: isoDateToday,
+                                  toDate: isoDateToday,
+                                },
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -132,14 +150,25 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="posted_on"
-                            checked
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              localState?.postedOn?.fromDate ===
+                                ThisWeekDate.startDate &&
+                              localState?.postedOn?.toDate ===
+                                ThisWeekDate.endDate
+                            }
+                            value={
+                              localState.postedOn === 'this_week' ? 'Yes' : 'No'
+                            }
+                            onChange={() => {
+                              setLocalState({
+                                ...localState,
+                                postedOn: {
+                                  fromDate: ThisWeekDate.startDate,
+                                  toDate: ThisWeekDate.endDate,
+                                },
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -153,14 +182,25 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="posted_on"
-                            checked
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={
+                              localState?.postedOn?.fromDate ===
+                                ThisNextWeekDate.startDate &&
+                              localState?.postedOn?.toDate ===
+                                ThisNextWeekDate.endDate
+                            }
+                            value={
+                              localState.postedOn === 'next_week' ? 'Yes' : 'No'
+                            }
+                            onChange={() => {
+                              setLocalState({
+                                ...localState,
+                                postedOn: {
+                                  fromDate: ThisNextWeekDate.startDate,
+                                  toDate: ThisNextWeekDate.endDate,
+                                },
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -174,14 +214,17 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="posted_on"
-                            checked
                             id="inlineRadio1"
-                            value="Yes"
-                            // onChange={(e) => {
-                            //   setFieldValue('representative_yes', 'True');
-                            //   setFieldValue('representative_no', 'False');
-                            //   setPersonal(true);
-                            // }}
+                            checked={localState.postedOn === 'custom'}
+                            value={
+                              localState.postedOn === 'custom' ? 'Yes' : 'No'
+                            }
+                            onChange={() => {
+                              setLocalState({
+                                ...localState,
+                                postedOn: 'custom',
+                              });
+                            }}
                           />
                           <label
                             className="form-check-label-1"
@@ -190,51 +233,83 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        <div className="container">
-                          <div
-                            className="row"
-                            style={{ padding: '0 !important' }}
-                          >
-                            <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={min ? moment(min).format('l') : ''}
-                                  placeholderText="From"
-                                  maxDate={moment().toDate()}
-                                  name="pickup_date"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => setMin(e)}
-                                />
-                              </label>
-                            </div>
-                            <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={max ? moment(max).format('l') : ''}
-                                  placeholderText="To"
-                                  maxDate={moment().toDate()}
-                                  name="pickup_date"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => setMax(e)}
-                                />
-                              </label>
+                        {localState.postedOn === 'custom' && (
+                          <div className="container">
+                            <div
+                              className="row"
+                              style={{ padding: '0 !important' }}
+                            >
+                              <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      localState?.fromDate
+                                        ? moment(localState?.fromDate).format(
+                                            'l'
+                                          )
+                                        : ''
+                                    }
+                                    placeholderText="From"
+                                    autoComplete="off"
+                                    maxDate={moment().toDate()}
+                                    // minDate={
+                                    //   localState?.toDate ?localState?.toDate : ""
+                                    // }
+                                    name="pickup_date"
+                                    icon={
+                                      <img
+                                        src={datePickerImage.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) =>
+                                      setLocalState({
+                                        ...localState,
+                                        fromDate: e,
+                                      })
+                                    }
+                                  />
+                                </label>
+                              </div>
+                              <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      localState?.toDate
+                                        ? moment(localState?.toDate).format('l')
+                                        : ''
+                                    }
+                                    autoComplete="off"
+                                    placeholderText="To"
+                                    maxDate={moment().toDate()}
+                                    minDate={
+                                      localState?.fromDate
+                                        ? localState?.fromDate
+                                        : ''
+                                    }
+                                    name="pickup_date"
+                                    icon={
+                                      <img
+                                        src={datePickerImage.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) =>
+                                      setLocalState({
+                                        ...localState,
+                                        toDate: e,
+                                      })
+                                    }
+                                  />
+                                </label>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -254,12 +329,18 @@ const Filters = (props: any) => {
                         <div className="d-flex flex-column">
                           <div className="form-check form-check-inline mt-2">
                             <input
-                              defaultChecked={true}
+                              checked={localState.transportedBy.includes('PPD')}
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  transportedBy: [
+                                    ...localState.transportedBy,
+                                    'PPD',
+                                  ],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -273,10 +354,19 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
+                              checked={localState.transportedBy.includes(
+                                'Logistics'
+                              )}
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  transportedBy: [
+                                    ...localState.transportedBy,
+                                    'Logistics',
+                                  ],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -284,7 +374,7 @@ const Filters = (props: any) => {
                               className="form-check-label-1"
                               htmlFor="inlineRadio1"
                             >
-                              PPD
+                              Logistics
                             </label>
                           </div>
                         </div>
@@ -298,11 +388,14 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
                               value=""
-                              defaultChecked={true}
+                              checked={localState.status.includes('OPEN')}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [...localState.status, 'OPEN'],
+                                })
+                              }
                               id="flexCheckChecked"
                             />
                             <label
@@ -316,9 +409,18 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              checked={localState.status.includes(
+                                'READY_FOR_PICKUP_SELLER'
+                              )}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [
+                                    ...localState.status,
+                                    'READY_FOR_PICKUP_SELLER',
+                                  ],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -333,9 +435,13 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              checked={localState.status.includes('IN_TRANSIT')}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [...localState.status, 'IN_TRANSIT'],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -350,9 +456,13 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              checked={localState.status.includes('PROCESSING')}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [...localState.status, 'PROCESSING'],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -367,9 +477,18 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              checked={localState.status.includes(
+                                'READY_FOR_PICKUP_PPD'
+                              )}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [
+                                    ...localState.status,
+                                    'READY_FOR_PICKUP_PPD',
+                                  ],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -384,26 +503,13 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
-                              value=""
-                              id="flexCheckChecked"
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Ready for Pickup (PPD)
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              checked={localState.status.includes('DELIVERED')}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [...localState.status, 'DELIVERED'],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -418,9 +524,13 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              checked={localState.status.includes('RETURNED')}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [...localState.status, 'RETURNED'],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -435,9 +545,13 @@ const Filters = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              // onChange={() =>
-                              //   setFieldValue('truck_freight', !values.truck_freight)
-                              // }
+                              checked={localState.status.includes('CANCELLED')}
+                              onChange={() =>
+                                setLocalState({
+                                  ...localState,
+                                  status: [...localState.status, 'CANCELLED'],
+                                })
+                              }
                               value=""
                               id="flexCheckChecked"
                             />
@@ -459,16 +573,38 @@ const Filters = (props: any) => {
                 style={{ justifyContent: 'space-between' }}
               >
                 <button
-                  type="submit"
                   className="btn-internal-4 mb-8"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+                    setLocalState({
+                      sortBy: 'oldest_to_latest',
+                      postedOn: '',
+                      transportedBy: [],
+                      status: [],
+                      fromDate: null,
+                      toDate: null,
+                    });
+                  }}
                 >
                   Reset
                 </button>
                 <button
-                  type="submit"
                   className="btn-internal-5 mb-8"
                   data-dismiss="modal"
+                  onClick={(e: any) => {
+                    e.preventDefault();
+                    const startDate = moment(localState.fromDate);
+                    const endDate = moment(localState.toDate);
+
+                    if (startDate.isAfter(endDate)) {
+                      // Start date is after than end date
+                      toast.error('Start date is greater than End date');
+                      return;
+                    }
+                    setSelectFilter(localState);
+                    props?.onClose();
+                  }}
                 >
                   Apply
                 </button>

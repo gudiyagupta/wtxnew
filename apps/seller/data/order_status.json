@@ -1,13 +1,13 @@
 {
   "data": [
     {
-      "orderStatus": "OPEN",
-      "search_value": "open",
-      "order_css": "badge bg-light-warning text-dark"
+      "orderStatus": "READY_FOR_PICKUP_SELLER",
+      "search_value": "ready for pickup seller",
+      "order_css": "badge bg-gray-200 text-dark"
     },
     {
-      "orderStatus": "READY_FOR_PICKUP",
-      "search_value": "ready for pickup",
+      "orderStatus": "READY_FOR_PICKUP_PPD",
+      "search_value": "ready for pickup ppd",
       "order_css": "badge bg-gray-200 text-dark"
     },
     {
@@ -16,29 +16,14 @@
       "order_css": "badge bg-gray-200 text-dark"
     },
     {
+      "orderStatus": "PROCESSING",
+      "search_value": "returned",
+      "order_css": "badge bg-light-info text-dark"
+    },
+    {
       "orderStatus": "DELIVERED",
       "search_value": "delivered",
       "order_css": "badge bg-light-success text-dark"
-    },
-    {
-      "orderStatus": "RETURN_REQUESTED",
-      "search_value": "Return Requested",
-      "order_css": "badge bg-light-info text-dark"
-    },
-    {
-      "orderStatus": "RETURN_ACCEPTED",
-      "search_value": "Return Accepted",
-      "order_css": "badge bg-light-info text-dark"
-    },
-    {
-      "orderStatus": "RETURN_REJECTED",
-      "search_value": "Return Rejected",
-      "order_css": "badge bg-light-info text-dark"
-    },
-    {
-      "orderStatus": "CLOSED",
-      "search_value": "closed",
-      "order_css": "badge bg-light-danger text-dark"
     },
     {
       "orderStatus": "CANCELLED",
@@ -50,6 +35,7 @@
       "search_value": "returned",
       "order_css": "badge bg-light-info text-dark"
     },
+    
     {
       "options": [
         "All",

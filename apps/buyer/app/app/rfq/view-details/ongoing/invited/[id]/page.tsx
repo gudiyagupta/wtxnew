@@ -1,25 +1,32 @@
 'use client';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
+import { toast } from 'react-hot-toast';
 
-import { GET_ONGOING_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
+import { GET_ONGOING_RFQ_DETAIL } from '../../../../../../../graphql/queries';
 import dropdown from '../../../../../../../assets/dropdown.png';
-import Reject from '../../../../../../../components/modal/reject-modal';
+import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../components/modal/change-request-modal';
+import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
+import { ACCEPT_RFQ } from '../../../../../../.././graphql/mutation';
+
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
-  const RfqId: any = params.id;
-  const { loading, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
+  const RfqId: any = params?.id;
+  const [acceptRFQ] = useMutation(ACCEPT_RFQ);
+  const { loading:dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
         rfqId: RfqId,
@@ -29,8 +36,37 @@ export default function Id({ params }: Props) {
   });
   const OngoingInviteDetail = data?.getRFQDetails?.data;
   const QuoteDetail = data?.getRFQDetails?.data?.quote;
+
+  // Create accept Rfq  api call
+  const acceptRFQHandler = async () => {
+    setLoading(true);
+    try {
+      const { data } = await acceptRFQ({
+        variables: {
+          input: {
+            quoteId: OngoingInviteDetail?.quoteId,
+            rfqType: 'Invited',
+            rfqId: RfqId,
+          },
+        },
+      });
+      if (data?.acceptRFQ?.success) {
+        toast.success(data?.acceptRFQ?.success);
+        router.back();
+        setAcceptOpen(false);
+      } else {
+        toast.error(data?.acceptRFQ?.message);
+      }
+      setLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+
   return (
-    <Spinner show={loading}>
+    <Spinner show={dataLoader}>
       <div className="table-tabs rounded rf-det-container position-relative">
         <div className="d-flex flex-column flex-sm-row justify-content-between detail-top-box2 ms-2">
           <div
@@ -45,7 +81,14 @@ export default function Id({ params }: Props) {
             <h5 className="back-button m-0">Details</h5>
           </div>
           <div className="d-flex mt-5 mt-sm-0">
-            <button className="btn-relative me-2 bg-accept mt-2">Accept</button>
+            <button
+              className="btn-relative me-2 bg-accept mt-2"
+              onClick={() => {
+                setAcceptOpen(true);
+              }}
+            >
+              Accept
+            </button>
             <button
               className="btn-relative me-2 bg-reject mt-2"
               onClick={() => setOpen(true)}
@@ -120,7 +163,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {OngoingInviteDetail?.subCategory || 'N/A'}
+                          {OngoingInviteDetail?.subCategory?.name || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -228,11 +271,13 @@ export default function Id({ params }: Props) {
             country_label: QuoteDetail?.pickUpAddress?.state || 'N/A',
             city: QuoteDetail?.pickUpAddress?.city || 'N/A',
             address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
-            zipcode: QuoteDetail?.pickUpAddress?.pincode || 'N/A',
+            zipcode: QuoteDetail?.pickUpAddress?.zipCode || 'N/A',
             details: QuoteDetail?.additionalNotes || 'N/A',
           }}
           enableReinitialize
-          onSubmit={(values) => {}}
+          onSubmit={(values) => {
+            //
+          }}
         >
           {({ values, errors, touched, handleChange, handleSubmit }) => (
             <>
@@ -271,7 +316,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="product_quote_price"
                           onChange={handleChange}
-                          value={values.product_quote_price}
+                          value={values?.product_quote_price}
                           required
                         />
                       </div>
@@ -288,7 +333,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="overall_invoice_amount"
                           onChange={handleChange}
-                          value={values.overall_invoice_amount}
+                          value={values?.overall_invoice_amount}
                           required
                         />
                       </div>
@@ -305,7 +350,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="estimated_preparation_time"
                           onChange={handleChange}
-                          value={values.estimated_preparation_time}
+                          value={values?.estimated_preparation_time}
                           required
                         />
                       </div>
@@ -323,7 +368,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="street"
                           onChange={handleChange}
-                          value={values.street}
+                          value={values?.street}
                           required
                         />
                       </div>
@@ -335,7 +380,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="country"
                           onChange={handleChange}
-                          value={values.country}
+                          value={values?.country}
                           required
                         />
                       </div>
@@ -347,7 +392,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="country_label"
                           onChange={handleChange}
-                          value={values.country_label}
+                          value={values?.country_label}
                           required
                         />
                       </div>
@@ -359,7 +404,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="address_line"
                           onChange={handleChange}
-                          value={values.address_line}
+                          value={values?.address_line}
                           required
                         />
                       </div>
@@ -371,7 +416,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="city"
                           onChange={handleChange}
-                          value={values.city}
+                          value={values?.city}
                           required
                         />
                       </div>
@@ -383,7 +428,7 @@ export default function Id({ params }: Props) {
                           className="form-control custom-input"
                           name="zipcode"
                           onChange={handleChange}
-                          value={values.zipcode}
+                          value={values?.zipcode}
                           required
                         />
                       </div>
@@ -397,131 +442,130 @@ export default function Id({ params }: Props) {
                   >
                     Package Dimension/Weight
                   </label>
-                  {QuoteDetail?.packageDimensions?.map((item: any) => (
-                    <div key={item} className="container p-0 m-0 mt-2">
-                      <div className="row p-0 m-0">
-                        <div className="col-12 col-sm-6 m-0 p-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">
-                              Dimension (L x W x H Per Box)
-                            </span>
-                            {/* <span className="form-label-required">*</span> */}
-                          </label>
-                          <div className="d-flex align-items-center">
-                            <span className="form-label-custom me-2">L</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="length"
-                              onChange={handleChange}
-                              value={item?.length || 'N/A'}
-                              required
-                            />
-                            <span className="form-label-custom me-2">W</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="width"
-                              onChange={handleChange}
-                              value={item?.width || 'N/A'}
-                              required
-                            />
-                            <span className="form-label-custom me-2">H</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="height"
-                              onChange={handleChange}
-                              value={item?.height || 'N/A'}
-                              required
-                            />
-                            <div className="custom-select-dropdown w-50">
-                              <select
-                                className="form-control"
-                                name="unit"
-                                onChange={handleChange}
-                                value={item?.unit || 'N/A'}
-                                required
+                  {QuoteDetail?.packageDimensions?.map(
+                    (item: any, index: any) => (
+                      <div key={index} className="container p-0 m-0 mt-2">
+                        <div className="row p-0 m-0">
+                          <div className="col-12 col-sm-6 m-0 p-0">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom">
+                                Dimension (L x W x H Per Box)
+                              </span>
+                            </label>
+                            <div className="d-flex align-items-center">
+                              <span className="form-label-custom me-2">L</span>
+                              <input
+                                type="text"
+                                id="quantity"
                                 disabled
-                              >
-                                <option value={item?.unit}>
-                                  {item?.unit || 'N/A'}
-                                </option>
-                              </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
+                                className="form-control custom-input w-50 me-2"
+                                name="length"
+                                onChange={handleChange}
+                                value={item?.length || 'N/A'}
+                                required
                               />
+                              <span className="form-label-custom me-2">W</span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-50 me-2"
+                                name="width"
+                                onChange={handleChange}
+                                value={item?.width || 'N/A'}
+                                required
+                              />
+                              <span className="form-label-custom me-2">H</span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-50 me-2"
+                                name="height"
+                                onChange={handleChange}
+                                value={item?.height || 'N/A'}
+                                required
+                              />
+                              <div className="custom-select-dropdown w-50">
+                                <select
+                                  className="form-control"
+                                  name="unit"
+                                  onChange={handleChange}
+                                  value={item?.unit || 'N/A'}
+                                  required
+                                  disabled
+                                >
+                                  <option value={item?.unit}>
+                                    {item?.unit || 'N/A'}
+                                  </option>
+                                </select>
+                                <img
+                                  src={dropdown.src}
+                                  className="dropdown-icon"
+                                  alt="dropdown"
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom ms-2">
-                              Weight(Per Box)
-                            </span>
-                            {/* <span className="form-label-required">*</span> */}
-                          </label>
-                          <div className="d-flex align-items-center">
+                          <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom ms-2">
+                                Weight(Per Box)
+                              </span>
+                            </label>
+                            <div className="d-flex align-items-center">
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-50 ms-2 me-2"
+                                name="weight"
+                                onChange={handleChange}
+                                value={item?.weight || 'N/A'}
+                                required
+                              />
+                              <div className="custom-select-dropdown w-50">
+                                <select
+                                  className="form-control"
+                                  name="weight_unit"
+                                  onChange={handleChange}
+                                  value={item?.measurementUnit || 'N/A'}
+                                  required
+                                  disabled
+                                >
+                                  <option value={item?.measurementUnit}>
+                                    {item?.measurementUnit || 'N/A'}
+                                  </option>
+                                </select>
+                                <img
+                                  src={dropdown.src}
+                                  className="dropdown-icon"
+                                  alt="dropdown"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom ms-2">
+                                # of Boxes
+                              </span>
+                            </label>
                             <input
                               type="text"
                               id="quantity"
                               disabled
-                              className="form-control custom-input w-50 ms-2 me-2"
-                              name="weight"
+                              className="form-control custom-input w-50 ms-2"
+                              name="no_of_box"
                               onChange={handleChange}
-                              value={item?.weigth || 'N/A'}
+                              value={item?.boxCount || 'N/A'}
                               required
                             />
-                            <div className="custom-select-dropdown w-50">
-                              <select
-                                className="form-control"
-                                name="weight_unit"
-                                onChange={handleChange}
-                                value={item?.measurementUnit || 'N/A'}
-                                required
-                                disabled
-                              >
-                                <option value={item?.measurementUnit}>
-                                  {item?.measurementUnit || 'N/A'}
-                                </option>
-                              </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
-                              />
-                            </div>
                           </div>
-                        </div>
-                        <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom ms-2">
-                              # of Boxes
-                            </span>
-                            {/* <span className="form-label-required">*</span> */}
-                          </label>
-                          <input
-                            type="text"
-                            id="quantity"
-                            disabled
-                            className="form-control custom-input w-50 ms-2"
-                            name="no_of_box"
-                            onChange={handleChange}
-                            value={item?.boxCount || 'N/A'}
-                            required
-                          />
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  )}
                 </div>
                 <div className="mb-3 mt-3">
                   <label htmlFor="textarea-input" className="form-label-custom">
@@ -535,7 +579,7 @@ export default function Id({ params }: Props) {
                     rows={10}
                     disabled
                     placeholder="Enter Description"
-                    value={QuoteDetail.additionalNotes}
+                    value={QuoteDetail?.additionalNotes}
                     onChange={handleChange}
                   />
                 </div>
@@ -543,8 +587,43 @@ export default function Id({ params }: Props) {
             </>
           )}
         </Formik>
-        {open && <Reject onClose={() => setOpen(false)} />}
-        {requestOpen && <Request onClose={() => setRequestOpen(false)} />}
+        {open && (
+          <CancelOpenRfq
+            quoteId={OngoingInviteDetail?.quoteId}
+            refetch={() => {
+              router.back();
+            }}
+            type="reject_cancel"
+            rfqType="Invited"
+            rfqId={RfqId}
+            onClose={() => setOpen(false)}
+            onOpen={() => {
+              //
+            }}
+          />
+        )}
+        {requestOpen && (
+          <Request
+            refetch={() => {
+              router.back();
+            }}
+            quoteId={OngoingInviteDetail?.quoteId}
+            onClose={() => setRequestOpen(false)}
+          />
+        )}
+        {acceptOpen && (
+          <ConfirmationModal
+            title="Accept Confirmation"
+            subtitle="Are you sure you want to accept this RFQ?"
+            btnName1="Yes"
+            btnName2="No"
+            onClose={() => setAcceptOpen(false)}
+            loading={loading}
+            successHandler={() => {
+              acceptRFQHandler()
+            }}
+          />
+        )}
       </div>
     </Spinner>
   );

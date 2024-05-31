@@ -4,7 +4,6 @@ import { API, Storage } from 'aws-amplify';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { jwtDecode } from 'jwt-decode';
 import AddFarm from '../../../../components/modal/add-farm';
 import {
   GET_FARM_DETAILS,
@@ -73,7 +72,7 @@ const CreateProductLayout = () => {
     subCategory: '',
     productName: '',
     productImage: '',
-    minimumQuantity: '',
+    minQuantity: '',
     unit: '',
     imageVideos: [],
     description: '',
@@ -345,11 +344,11 @@ const CreateProductLayout = () => {
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
     }
-    if (formData.discountedPrice > formData.actualPrice) {
+    if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)  ) {
       discountedPriceError =
         "Discounted Price can't be greater than actual price";
     }
-    if (formData.minimumQuantity > formData.availableQuantity) {
+    if (parseInt(formData.minQuantity) > parseInt(formData.availableQuantity)) {
       quantityError =
         "Minimum quantity can't be greater than available quantity";
     }
@@ -420,7 +419,7 @@ const CreateProductLayout = () => {
           documents: formData?.certificates ? formData?.certificates : '',
           unitPrice: parseInt(formData?.actualPrice),
           discountedPrice: parseInt(formData?.discountedPrice),
-          minimumQuantity: parseInt(formData?.minimumQuantity),
+          minQuantity: parseInt(formData?.minQuantity),
           stock: parseInt(formData?.availableQuantity),
           unitType: formData?.unitType.toLowerCase(),
           pickupTime: {
@@ -445,13 +444,13 @@ const CreateProductLayout = () => {
         const { data } = await createProduct({
           variables: {
             input: input,
-            sellerId: currentSellerId?.userId,
+            sellerId: currentSellerId,
           },
         });
       }
-      // setTimeout(() => {
-      //   window.location.href = '/app/product';
-      // }, 2000);
+      setTimeout(() => {
+        window.location.href = '/app/product';
+      }, 2000);
       toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
       setSubmit(false);
     } catch (err: any) {
@@ -479,7 +478,7 @@ const CreateProductLayout = () => {
 
   const { data: getProductDetails } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
-      sellerId: currentSellerId?.userId,
+      sellerId: currentSellerId,
       // sellerId: 'aec26a40-2d02-4bbd-9623-0966bd67c336',
       productId: id,
     },
@@ -507,7 +506,9 @@ const CreateProductLayout = () => {
   const { data: farmData, refetch: refetchFarmData } = useQuery(
     GET_FARM_DETAILS,
     {
-      variables: {},
+      variables: {
+        sellerId: currentSellerId,
+      },
     }
   );
 
@@ -550,6 +551,7 @@ const CreateProductLayout = () => {
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
     }
   }, [getProductDetails]);
+  console.log("selectedSubCategory",selectedSubCategory)
 
   const getProductData = () => {
     showSpinner(true);
@@ -561,7 +563,7 @@ const CreateProductLayout = () => {
         productName: res?.productName,
         farmName: res?.farmId,
         productImage: res?.image,
-        minimumQuantity: res?.minimumQuantity,
+        minQuantity: res?.minQuantity,
         unit: res?.unitPrice,
         imageVideos: res?.images ? res?.images : [],
         description: res?.description,
@@ -603,10 +605,9 @@ const CreateProductLayout = () => {
   };
 
   useEffect(() => {
-    var getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setCurrentSellerId(decoded);
+      setCurrentSellerId(getToken);
     }
   }, []);
 
@@ -1097,18 +1098,18 @@ const CreateProductLayout = () => {
                                   className="form-control"
                                   type="number"
                                   name="availableQuantity"
-                                  value={formData?.minimumQuantity}
+                                  value={formData?.minQuantity}
                                   onChange={(e) => {
                                     setFormData((prev: any) => ({
                                       ...prev,
-                                      minimumQuantity: e.target.value,
+                                      minQuantity: e.target.value,
                                     }));
                                   }}
                                 />
-                                {errors.minimumQuantity &&
-                                  touched.minimumQuantity && (
+                                {errors.minQuantity &&
+                                  touched.minQuantity && (
                                     <p className="text-danger">
-                                      {errors.minimumQuantity}
+                                      {errors.minQuantity}
                                     </p>
                                   )}
                                 {error.quantity && (

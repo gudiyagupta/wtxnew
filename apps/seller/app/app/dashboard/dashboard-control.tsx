@@ -8,7 +8,6 @@ import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
 import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import moment from 'moment';
 import Link from 'next/link';
-import { jwtDecode } from 'jwt-decode';
 
 const DashboardControl = () => {
     const [currentSeller, setCurrentSeller] = useState<any>()
@@ -40,18 +39,14 @@ const DashboardControl = () => {
 
 
     useEffect(() => {
-        // Decode the JWT token when the component mounts
-        const getToken = window.localStorage.getItem('accessToken');
+        const getToken = window.localStorage.getItem('userId');
         if (getToken) {
-
-          const decoded = jwtDecode(getToken);
-          setCurrentSeller(decoded)
+          setCurrentSeller(getToken);
         }
       }, []);
 
-
     useEffect(() => {
-        if (currentSeller?.sellerId) {
+        if (currentSeller) {
             const fetchData = async () => {
                 await getData();
             };
@@ -85,7 +80,7 @@ const DashboardControl = () => {
         try {
             const res = await API.graphql<GraphQLQuery<any>>({
                 query: searchOrders,
-                variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller?.sellerId } } }
+                variables: { limit: 1000, nextToken: token, filter: { sellerId: { eq: currentSeller } } }
             })
             return { data: res?.data?.searchOrders?.items, nextToken: res?.data?.searchOrders?.nextToken, total: res?.data?.searchOrders?.items?.length };
         } catch (err) {

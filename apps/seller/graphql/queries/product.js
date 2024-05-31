@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 export const GET_FARM_DETAILS = gql`
-  query GetFarmDetails {
-    getFarmDetails {
+  query GetFarmDetails($sellerId: ID) {
+    getFarmDetails(sellerId: $sellerId) {
       success
       message
       data {
@@ -163,7 +163,7 @@ export const GET_PRODUCT_DETAILS = gql`
         }
         unitType
         discountedPrice
-        minimumQuantity
+        minQuantity
         unitPrice
         stock
         createdAt

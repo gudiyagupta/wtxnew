@@ -553,6 +553,8 @@ export const SEARCH_MESSAGES = gql`
         updatedAt
         messageParentMessageId
         messageSenderId
+        mentionedPOs
+        mentionedRFQs
       }
       message
       success
@@ -738,7 +740,7 @@ export const GET_PRODUCT = gql`
             addressLine1
             city
             country
-            pincode
+            zipCode
             state
             addressLine2
           }
@@ -767,8 +769,7 @@ export const GET_PRODUCT = gql`
           }
           rating
           buyer {
-            firstName
-            lastName
+            fullName
             image
             address {
               country
@@ -810,7 +811,7 @@ export const GET_SELLER_DETAILS =  gql`
           country
           latitude
           longitude
-          pincode
+          zipCode
           state
           usda
         }
@@ -824,7 +825,7 @@ export const GET_SELLER_DETAILS =  gql`
             country
             latitude
             longitude
-            pincode
+            zipCode
             state
             usda
           }
@@ -842,7 +843,7 @@ export const GET_SELLER_DETAILS =  gql`
               city
               state
               country
-              pincode
+              zipCode
               longitude
               latitude
             }
@@ -899,6 +900,156 @@ export const GET_PROFILE_INFO =  gql`
   }
 `
 
+export const GET_ORDERS =  gql`
+  query SearchOrders($input: OrdersListInput!) {
+    searchOrders(input: $input) {
+      success
+      message
+      items {
+        id
+        item {
+          name
+        }
+        seller {
+          businessName
+          email
+          phone
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+        transportedBy
+        total
+        createdAt
+        orderStatus
+      }
+    }
+  }
+`
+
+export const GET_ORDER_DETAILS =  gql`
+  query GetOrder($getOrderId: String!) {
+    getOrder(id: $getOrderId) {
+      success
+      message
+      data {
+        id
+        createdAt
+        notes
+        currency
+        total
+        subTotal
+        taxTotal
+        deliveryTotal
+        changeLog {
+          userId
+          message
+          timestamp
+        }
+        rfqType
+        item {
+          name
+          price
+          unit
+          quantity
+          id
+          HSNCode
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        ppd {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        transportedBy
+        orderStatus
+        pickupAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+          pickupDate
+        }
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+        ppdPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+      }
+    }
+  }
+`
+
 // aman 
 
 export const BUYER_GET_RFQ_LIST=gql`
@@ -920,6 +1071,33 @@ query Items($input: SearchRFQInput!) {
       productUnitPrice
       minOrderQuantity
       expiryDate
+      ppdRFQId
+      ppdPoId
+      updateType
+      sellerPoId
+      quote {
+        id
+        productId
+        productName
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
+        overallPrice
+        estimateTime
+        additionalNotes
+        quoteStatus
+        sellerId
+        sellerImage {
+          image
+        }
+        sellerName
+        ppdId
+        ppdImage {
+          image
+        }
+        ppdName
+      }
     }
     message
     success
@@ -930,30 +1108,77 @@ export const GET_RAISED_RFQ_DETAIL=gql`
 query GetRFQDetails($input: GetRFQDetailsInput!) {
   getRFQDetails(input: $input) {
     data {
-      HSNCode
-      detailRequirements
-      additionalNotes
+      id
+      createdAt
+      integrityTracker
+      productId
       productName
+      productImage
+      sellerName
+      minOrderQuantity
       quantity
+      productUnitPrice
       unit
-      attachments {
+      categoryId
+      subCategoryId
+      category {
         name
-        type
-        url
       }
+      subCategory {
+        name
+      }
+      HSNCode
+      additionalNotes
       estimateTime
       expiryDate
-      productImage
-      minOrderQuantity
-      sellerName
-      productUnitPrice
+      detailRequirements
+      attachments {
+        url
+        name
+        type
+      }
       quoteId
-      categoryId
-      createdAt
-      id
+      quote {
+        id
+        productId
+        productName
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
+        category {
+          name
+        }
+        subCategory {
+          name
+        }
+        overallPrice
+        estimateTime
+        pickUpAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        additionalNotes
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+        }
+      }
     }
-    message
     success
+    message
   }
 }
 `
@@ -985,7 +1210,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
         id
         packageDimensions {
           length
-          weigth
+          weight
           height
           unit
           measurementUnit
@@ -999,7 +1224,7 @@ query GetRFQDetails($input: GetRFQDetailsInput!) {
           country
           latitude
           longitude
-          pincode
+          zipCode
           state
           usda
         }
@@ -1052,12 +1277,319 @@ query GetQuotesRFQ($input: GetQuotesRFQInput!) {
       newQuote
       quoteUpdated
       quoteStatus
+      sellerId
+      ppdName
+      ppdImage {
+        image
+      }
+      ppdId
+      sellerImage {
+        image
+      }
+      sellerName
     }
   }
 }
 `;
+export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL=gql`
+query GetPoById($poId: String!) {
+  getPoById(poId: $poId) {
+    message
+    success
+    data {
+      id
+      poType
+      rfqType
+      item {
+        name
+        id
+        HSNCode
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      total
+      notes
+      paymentMethod
+      integrityTracker
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      ppdPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+    }
+  }
+}
+`
+export const GET_RFQ_PPD_QUOTE_DETAIL=gql`
+query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getPPDRFQDetails(input: $input) {
+    message
+    success
+    data {
+      additionalNotes
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        zipCode
+        state
+      }
+      estimateTime
+      expectedPrice
+      overallPrice
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      productName
+      quote {
+        additionalNotes
+        estimateTime
+        overallPrice
+        ppdId
+        ppdImage {
+          image
+        }
+        ppdName
+      }
+      sellerPoId
+      createdAt
+    }
+  }
+}
+`
+export const RAISE_OPEN_RFQ=gql`
+mutation CreateOpenRFQ($input: CreateOpenRFQInput!) {
+  createOpenRFQ(input: $input) {
+    message
+    success
+  }
+}
+`
 
 
-
-
-
+export const GET_CHATS=gql`
+  query SearchChats {
+    searchChats {
+      items {
+        id
+        sellerId
+        ppdId
+        updatedAt
+        chatMessageId
+        receiverUser {
+          image
+          fullName
+        }
+        muted {
+          buyer
+          seller
+          ppd
+        }
+        lastMessage {
+          id
+          media {
+            url
+            name
+            type
+          }
+          readBy {
+            buyer
+            seller
+            ppd
+          }
+          createdAt
+          sender
+          content {
+            productQuantity
+            productImage
+            text
+            productId
+            productName
+            type
+          }
+          updatedAt
+        }
+        unreadCount {
+          buyer
+          seller
+          ppd
+        }
+      }
+      message
+      success
+      total
+    }
+  }
+`
+export const GET_MESSAGES=gql`
+  query SearchMessages($chatId: String!) {
+    searchMessages(chatId: $chatId) {
+      message
+      success
+      items {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          name
+          type
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+        mentionedPOs {
+          id
+          type
+        }
+        mentionedRFQs {
+          id
+          type
+        }
+      }
+      total
+    }
+  }
+`
+export const MENTION_PO=gql`
+  query MentionPO($chatId: String!) {
+    mentionPO(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        poType
+        rfqType
+      }
+      message
+      success
+    }
+  }
+`
+export const MENTION_RFQ=gql`
+  query MentionRFQ($chatId: String!) {
+    mentionRFQ(chatId: $chatId) {
+      items {
+        id
+        productImage
+        productName
+        quantity
+        unit
+        poType
+        rfqType
+      }
+      success
+      message
+    }
+  }
+`

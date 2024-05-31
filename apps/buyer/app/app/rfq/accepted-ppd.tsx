@@ -1,265 +1,202 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 'use client';
-import React, { useState } from 'react';
+import { useQuery } from '@apollo/client';
+import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+
 import RFQCard from '../../../components/cards/rfq-card-1';
-import ViewDetailsCard from '../../../components/cards/rfq-card';
+import {
+  BUYER_GET_RFQ_LIST,
+  GET_RFQ_PPD_QUOTE_DETAIL,
+} from '../../../graphql/queries';
 
 const AcceptedPPD = (props: any) => {
-  const { viewDetails, setViewDetails } = props;
+  const { acceptedPpdfilter, viewDetails, setViewDetails } = props;
+  const [ppoId, setPpoId] = useState('');
+
   const router = useRouter();
-  const data = [
-    {
-      successText: 'New quotes received!',
-      title: 'PO ID: ',
-      title_value: '#xxxxxx',
-      subtitle1: 'Dragon Fruit Fresh',
-      items: [
-        {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
-          index: 0,
-        },
-        {
-          key: 'Seller Name: ',
-          value: 'Rush Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 1,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Message',
-          handler: () => {
-            //
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            setViewDetails(true);
-          },
-        },
-      ],
-      labels: [
-        {
-          name: 'Open RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Seller PO Received',
-          type: 'basic',
-        },
-        {
-          name: 'PPD RFQ Raised',
-          type: 'basic',
-        },
-      ],
+  const [data, setData] = useState([]);
+  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+    variables: {
+      input: acceptedPpdfilter,
     },
+  });
+  const { loading: ppoLoader, data: ppdData } = useQuery(
+    GET_RFQ_PPD_QUOTE_DETAIL,
     {
-      title: 'PO ID: ',
-      title_value: '#xxxxxx',
-      subtitle1: 'Dragon Fruit Fresh',
-      items: [
-        {
-          key: 'Sourcing Quantity: ',
-          value: '2 tons',
-          index: 0,
+      variables: {
+        input: {
+          rfqId: ppoId,
         },
-        {
-          key: 'Seller Name: ',
-          value: 'Rush Farms',
-          index: 0,
-        },
-        {
-          key: 'Posted on: ',
-          value: 'MM/DD/YYYY HH:MM',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 1,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Message',
-          handler: () => {
-            //
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Details',
-          handler: () => {
-            router.push('/app/rfq/view-details/ppd-po-received');
-          },
-        },
-      ],
-      labels: [
-        {
-          name: 'Open RFQ',
-          type: 'basic',
-        },
-        {
-          name: 'Seller',
-          type: 'basic',
-        },
-        {
-          name: 'Seller PO Received',
-          type: 'basic',
-        },
-        {
-          name: 'PPD PO Received',
-          type: 'basic',
-        },
-      ],
-    },
-  ];
-  const data1 = [
-    {
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      successText: 'Quote updated!',
-      title: 'Quote ID: ',
-      title_value: '#xxxxxx',
-      // subtitle1: 'Dragon Fruit Fresh',
-      items: [
-        {
-          key: 'Sent By: ',
-          value: 'Hush Packers',
-          index: 0,
-        },
-        {
-          key: 'Sent Date: ',
-          value: 'dd/mm/yy',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 2,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Message',
-          handler: () => {
-            //
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Quote',
-          handler: () => {
-            router.push('/app/rfq/view-details/quote');
-          },
-        },
-      ],
-    },
-    {
-      image:
-        'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-dkd5ssshyum.png',
-      successText: 'Quote updated!',
-      title: 'Quote ID: ',
-      title_value: '#xxxxxx',
-      // subtitle1: 'Dragon Fruit Fresh',
-      items: [
-        {
-          key: 'Sent By: ',
-          value: 'Hush Packers',
-          index: 0,
-        },
-        {
-          key: 'Sent Date: ',
-          value: 'dd/mm/yy',
-          index: 1,
-        },
-        {
-          key: 'Overall Estimated Amount: ',
-          value: '$75',
-          index: 2,
-        },
-      ],
-      actions: [
-        {
-          type: 'outlined',
-          name: 'Message',
-          handler: () => {
-            //
-          },
-        },
-        {
-          type: 'outlined',
-          name: 'View Quote',
-          handler: () => {
-            router.push('/app/rfq/view-details/quote');
-          },
-        },
-      ],
-    },
-  ];
+      },
+      // skip: !ppoId,
+    }
+  );
+
+  useEffect(() => {
+    if (ppdData) {
+      if (ppdData?.getPPDRFQDetails?.data?.quote?.ppdId) {
+        localStorage.setItem(
+          'mDetails',
+          JSON.stringify({
+            ppdId: ppdData?.getPPDRFQDetails?.data?.quote?.ppdId,
+            name: ppdData?.getPPDRFQDetails?.data?.quote?.ppdName,
+            image: ppdData?.getPPDRFQDetails?.data?.quote?.ppdImage?.image,
+          })
+        );
+        router.push('/app/message');
+      } else {
+        // toast.error('No Seller Exist!');
+      }
+    }
+  }, [ppdData]);
+
+  const RaisedProduct = RaisedData?.searchRFQ?.items;
+  const getRaisedList = () => {
+    const list = RaisedProduct?.map((item: any) => {
+      if (item?.ppdRFQId || item?.ppdPoId) {
+        return {
+          successText: item?.updateType,
+          title: 'PO ID:',
+          title_value: `# ${item?.ppdPoId}`,
+          subtitle1: item?.quote?.productName || 'N/A',
+          items: [
+            {
+              key: 'Sourcing Quantity: ',
+              value: `${item?.quantity} ${item?.unit}`,
+              index: 0,
+            },
+            {
+              key: 'Seller Name: ',
+              value: item?.sellerName || 'N/A',
+              index: 0,
+            },
+            {
+              key: 'Posted on: ',
+              value: moment(item?.createdAt)
+                .local()
+                .format('D-MMM-YY, HH:mm')
+                .toString(),
+              index: 1,
+            },
+            {
+              key: 'Overall Estimated Amount: ',
+              value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+              index: 1,
+            },
+          ],
+
+          actions: [
+            !(item.ppdRFQId && !item?.ppdPoId)
+              ? {
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    // Handler function for the Message action when item.openRFQ is true
+                    if (item?.ppdPoId) {
+                      setPpoId(item?.ppdPoId);
+                    } else {
+                      toast.error('No PPD Exist!');
+                    }
+                  },
+                }
+              : null,
+            {
+              type: 'outlined',
+              name: 'View Details',
+              handler: () => {
+                item?.ppdRFQId && !item?.ppdPoId
+                  ? router.push(
+                      `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                    )
+                  : item?.ppdRFQId && item?.ppdPoId
+                  ? router.push(
+                      `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                    )
+                  : item?.ppdPoId
+                  ? router.push(
+                      `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                    )
+                  : '';
+              },
+            },
+          ],
+
+          labels: [
+            {
+              name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
+              type: 'basic',
+            },
+            {
+              name: 'Seller',
+              type: 'basic',
+            },
+            {
+              name: 'Seller PO Received',
+              type: 'basic',
+            },
+            item?.ppdRFQId && {
+              name: 'PPD RFQ Raised',
+              type: 'basic',
+            },
+            item?.ppdPoId && {
+              name: 'PPD PO Received',
+              type: 'basic',
+            },
+          ],
+        };
+      }
+      return null;
+    }).filter((item: any) => item !== null);
+
+    setData(list);
+  };
+  useEffect(() => {
+    getRaisedList();
+  }, [RaisedProduct, acceptedPpdfilter]);
   return (
-    <div className="">
-      <div className="container rfq-container1 p-0 m-0">
-        {viewDetails && (
-          <div className="d-flex justify-content-between detail-top-box2 ms-2 border-0">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container"
-              onClick={() => setViewDetails(false)}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginRight: '10px',
-                  color: '010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h5 className="back-button m-0">Details</h5>
+    <Spinner show={loading}>
+      <div className="">
+        <div className="container rfq-container1 p-0 m-0">
+          {viewDetails && (
+            <div className="d-flex justify-content-between detail-top-box2 ms-2 border-0">
+              <div
+                className="d-flex align-items-center cursor-pointer back-arrow-container"
+                onClick={() => setViewDetails(false)}
+              >
+                <i
+                  className="fa fa-angle-left back-arrow"
+                  style={{
+                    fontSize: '25px',
+                    marginRight: '10px',
+                    color: '010101',
+                  }}
+                  aria-hidden="true"
+                ></i>
+                <h5 className="back-button m-0">Details</h5>
+              </div>
             </div>
-          </div>
-        )}
-        {!viewDetails &&
-          data?.map((item) => (
-            <RFQCard
-              data={item}
-              type="open"
-              key={item}
-              onView={() => router.push('/app/rfq-details/open-rfq')}
-            />
-          ))}
-        {viewDetails &&
-          data1?.map((item) => (
-            <>
-              <ViewDetailsCard
+          )}
+          {!viewDetails && data?.length !== 0 ? (
+            data?.map((item) => (
+              <RFQCard
                 data={item}
                 type="open"
                 key={item}
                 onView={() => router.push('/app/rfq-details/open-rfq')}
               />
-            </>
-          ))}
+            ))
+          ) : (
+            <div className="d-flex align-items-center justify-content-center py-10">
+              <p className="f-16">No Data To Display</p>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </Spinner>
   );
 };
 

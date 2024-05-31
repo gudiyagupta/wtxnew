@@ -2,7 +2,7 @@
 import { useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
@@ -10,8 +10,9 @@ import { Spinner } from '@wtx/shared/ui';
 import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../../../../assets/datepicker.png';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
-import { GET_RAISED_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
+import { GET_RAISED_RFQ_DETAIL } from '../../../../../../../graphql/queries';
 import Counter from '../../../../../../../components/cartCounter/cartCounter';
+import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
 
 type Props = {
   params: { id: string };
@@ -20,6 +21,8 @@ export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const RfqId: any = params.id;
+  const [count, setCount] = useState(0);
+
   const { loading, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
       input: {
@@ -29,6 +32,10 @@ export default function Id({ params }: Props) {
     },
   });
   const RaisedOpenDetail = data?.getRFQDetails?.data;
+
+  useEffect(() => {
+    setCount(RaisedOpenDetail?.quantity);
+  }, [RaisedOpenDetail]);
 
   const initialState = {
     quantity: RaisedOpenDetail?.estimateTime || 'N/A',
@@ -58,7 +65,9 @@ export default function Id({ params }: Props) {
         <Formik
           initialValues={initialState}
           enableReinitialize
-          onSubmit={(values) => {}}
+          onSubmit={(values) => {
+            //
+          }}
         >
           {({
             values,
@@ -103,7 +112,7 @@ export default function Id({ params }: Props) {
                       <p className="rfq-title5">
                         MOQ:{' '}
                         <b>
-                          {RaisedOpenDetail?.minOrderQuantity || 'N/A'}{' '}
+                          {RaisedOpenDetail?.minOrderQuantity}{' '}
                           {RaisedOpenDetail?.unit || 'N/A'}
                         </b>
                       </p>
@@ -124,7 +133,21 @@ export default function Id({ params }: Props) {
                               {RaisedOpenDetail?.unit || 'N/A'}
                             </p>
                           </h6>
-                          <Counter ProductID={RfqId} />
+                          <Counter
+                            price={
+                              // product?.discountedPrice
+                              //   ? product?.discountedPrice
+                              //   : product?.unitPrice
+                              null
+                            }
+                            setItemTotal={() => {
+                              //
+                            }}
+                            count={count}
+                            setCount={setCount}
+                            disabled
+                            ProductID={RfqId}
+                          />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD{' '}
                             {Math.round(
@@ -220,16 +243,15 @@ export default function Id({ params }: Props) {
           )}
         </Formik>
         {open && (
-          <ConfirmationModal
-            title="Cancel Confirmation"
-            subtitle="Are you sure you want to cancel this RFQ?"
-            btnName1="Yes"
-            btnName2="No"
-            onClose={() => setOpen(false)}
-            successHandler={() => {
-              toast.success('RFQ cancelled successfully!');
-              setOpen(false);
+          <CancelOpenRfq
+            rfqId={RfqId}
+            refetch={() => {
               router.back();
+            }}
+            rfqType="Invited"
+            onClose={() => setOpen(false)}
+            onOpen={() => {
+              //
             }}
           />
         )}

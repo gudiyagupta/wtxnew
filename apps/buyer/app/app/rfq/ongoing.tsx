@@ -4,20 +4,18 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+import toast from 'react-hot-toast';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
+import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries/index';
 
 const OngoingRFQ = (props: any) => {
   const router = useRouter();
-  const { viewDetails, setViewDetails } = props;
+  const { OngoingFilter, viewDetails, setViewDetails } = props;
   const [data, setData] = useState([]);
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: {
-        sort: 'NEW_TO_OLD',
-        status: 'Ongoing_Discussion',
-      },
+      input: OngoingFilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
@@ -80,13 +78,27 @@ const OngoingRFQ = (props: any) => {
             ],
 
         actions: [
-          {
-            type: 'outlined',
-            name: 'Message',
-            handler: () => {
-              //
-            },
-          },
+          !item.openRFQ
+            ? {
+                type: 'outlined',
+                name: 'Message',
+                handler: () => {
+                  // Handler function for the Message action when item.openRFQ is true
+                  // Need attention
+                  if(item?.quote?.sellerId){
+                  localStorage.setItem('mDetails', JSON.stringify({
+                    sellerId: item?.quote?.sellerId,
+                    name: item?.quote?.sellerName,
+                    image: item?.quote?.sellerImage?.image
+                  }));
+                  router.push('/app/message');
+                }
+                else{
+                  toast.error("No Seller Exist!")
+                }
+                },
+              }
+            : null, // If item.openRFQ is false, include null for the first action
           {
             type: 'outlined',
             name: 'View Details',
@@ -115,7 +127,7 @@ const OngoingRFQ = (props: any) => {
   };
   useEffect(() => {
     getRaisedList();
-  }, [RaisedProduct]);
+  }, [RaisedProduct, OngoingFilter]);
 
   return (
     <Spinner show={loading}>
@@ -140,7 +152,7 @@ const OngoingRFQ = (props: any) => {
               </div>
             </div>
           )}
-          {!viewDetails &&
+          {!viewDetails && data?.length !== 0 ? (
             data?.map((item) => (
               <RFQCard
                 data={item}
@@ -148,7 +160,12 @@ const OngoingRFQ = (props: any) => {
                 key={item}
                 onView={() => router.push('/app/rfq-details/open-rfq')}
               />
-            ))}
+            ))
+          ) : (
+            <div className="d-flex align-items-center justify-content-center py-10">
+              <p className="f-16">No Data To Display</p>
+            </div>
+          )}
         </div>
       </div>
     </Spinner>

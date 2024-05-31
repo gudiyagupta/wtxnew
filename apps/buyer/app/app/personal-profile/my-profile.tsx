@@ -32,18 +32,15 @@ const MyProfile = () => {
   const [userDetails, setUserDetails] = useState<any>(null);
 
   useEffect(() => {
-    // Decode the JWT token when the component mounts
-    var getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-
-      const decoded = jwtDecode(getToken);
-      setUserDetails(decoded);
+      setUserDetails(getToken);
     }
   }, []);
 
   const { data } = useQuery(GET_USER, {
     variables: {
-      getBuyerId: userDetails?.userId ? userDetails?.userId : userDetails?.user_id,
+      getBuyerId: userDetails ? userDetails: userDetails?.user_id,
     },
   });
   const getUserData = data;

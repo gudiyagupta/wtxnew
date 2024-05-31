@@ -6,12 +6,13 @@ import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
+import { useQuery } from '@apollo/client';
+
 import Counter from '../../../../../components/cartCounter/cartCounter';
 import 'react-datepicker/dist/react-datepicker.css';
 import datepickerImage from '../../../../../assets/datepicker.png';
 import ConfirmationModal from '../../../../../components/modal/confirmation-modal';
-import { useQuery } from '@apollo/client';
-import { GET_RAISED_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
+import { GET_RAISED_RFQ_DETAIL } from '../../../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 
 type Props = {
@@ -64,7 +65,9 @@ export default function Id({ params }: Props) {
         <Formik
           initialValues={initialState}
           enableReinitialize
-          onSubmit={(values) => {}}
+          onSubmit={(values) => {
+            //
+          }}
         >
           {({
             values,

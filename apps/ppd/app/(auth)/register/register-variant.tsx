@@ -94,11 +94,6 @@ export default function RegisterControl() {
   // console.log('ii', initialValues);
 
   const successHandler = () => {
-    // setShowVerification(false);
-    // setInitialValues({ ...initialValues, isMobileVerified: true });
-    // Todo:::Will be replaced by auth token later
-    // localStorage.setItem("accessToken", "temp-token" )
-    // window.location.href = '/app/dashboard';
     router.push('/login');
   };
 

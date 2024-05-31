@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { jwtDecode } from 'jwt-decode';
 import moment from 'moment';
 
 // static imports
@@ -31,10 +30,9 @@ const ReviewList = () => {
   });
 
   useEffect(() => {
-    const getToken = window.localStorage.getItem('accessToken');
+    const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      const decoded = jwtDecode(getToken);
-      setcurrentSeller(decoded);
+      setcurrentSeller(getToken);
     }
   }, []);
 
@@ -43,7 +41,7 @@ const ReviewList = () => {
   };
 
   let productInput: any = {
-    sellerId: currentSeller?.userId,
+    sellerId: currentSeller,
     limit: limit,
     page: page,
   };

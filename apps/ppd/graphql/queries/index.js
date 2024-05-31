@@ -111,7 +111,7 @@ export const GET_RFQ_VIEW_DETAIL = gql`
           length
           measurementUnit
           unit
-          weigth
+          weight
           width
         }
         quoteId
