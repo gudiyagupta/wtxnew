@@ -436,6 +436,7 @@ export const GET_DRIVER_DETAILS = gql`
         type
         updatedAt
         VehicleType
+        previousVehicles
         addressLine1
         addressLine2
       }

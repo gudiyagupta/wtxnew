@@ -9,8 +9,10 @@ import RFQCard from '../../../../components/cards/rfq-card';
 import DiscontinueVehicle from '../../../../components/modal/discontinue-vehicle';
 import Documents from './documents';
 import Orders from './order';
-import { GET_DRIVER_DETAILS } from '../../../../graphql/queries/index';
-import { GET_VEHICLE_LIST } from '../../../../graphql/queries/index';
+import {
+  GET_VEHICLE_LIST,
+  GET_DRIVER_DETAILS,
+} from '../../../../graphql/queries/index';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment, { MomentInput } from 'moment';
@@ -26,6 +28,7 @@ const DriverDetails = (props: any) => {
     subtitle2_value: string;
     id: string;
     image: string;
+    status: string;
     items: never[];
     features: never[];
   }[] = [];
@@ -52,6 +55,17 @@ const DriverDetails = (props: any) => {
     },
   ]);
 
+  const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
+    variables: {
+      getDriverDataId: id,
+    },
+  });
+
+  const apiData1 = driverData?.getDriverData?.data;
+
+  const previousFilter =
+    apiData1?.previousVehicles?.length > 0 ? apiData1?.previousVehicles : null;
+
   const { data: vehicleData, loading: vehicleLoading } = useQuery(
     GET_VEHICLE_LIST,
     {
@@ -60,6 +74,7 @@ const DriverDetails = (props: any) => {
           sort: null,
           vehicleType: null,
           vehicleStatus: null,
+          vehicleId: previousFilter ? previousFilter : ['null'],
         },
         search: null,
       },
@@ -69,26 +84,15 @@ const DriverDetails = (props: any) => {
 
   const apiVehicleData = vehicleData?.getAllVehiclesList?.data;
 
-  const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
-    variables: {
-      getDriverDataId: id,
-    },
-  });
-
-  const apiData1 = driverData?.getDriverData?.data;
-
-  const filterVehicle = apiVehicleData.filter(
-    (vehicle: any) => vehicle.assignedDriverId == id
-  );
-
-  filterVehicle?.forEach((item: any, index: number) => {
+  apiVehicleData?.forEach((item: any, index: number) => {
     const newItem = {
       title: '',
       title_value: '',
       subtitle1: item?.vehicleType,
       subtitle2: 'Vehicle Number: ',
       subtitle2_value: item?.vehicleNumber,
-      type: item?.orderStatus, // Assuming there is a status field in your API data
+      type: item?.orderStatus,
+      status: item.assignedDriverId,
       id: item?.id,
       image:
         item?.vehicleImages?.map((item: { url: any }) => item?.url) === ''
@@ -162,9 +166,13 @@ const DriverDetails = (props: any) => {
             aria-hidden="true"
           ></i>
           <h5 className="back-button m-0">Driver Details</h5>
-          <button className="vehicle_status_button ms-3">
-            {apiData1?.status}
-          </button>
+          {loading ? (
+            ''
+          ) : (
+            <button className="vehicle_status_button ms-3">
+              {apiData1?.status}
+            </button>
+          )}
         </div>
         <div className="h-50 d-flex mt-5 mt-sm-0 detail-top-box1 mobile-margin-left-auto">
           <div>
@@ -226,13 +234,13 @@ const DriverDetails = (props: any) => {
                       : '1000Units'}
                   </p>
                   <div className="position-absolute bottom-0">
-                    {data?.items?.map((item: any) => (
-                      <>
-                        <p className="tit-5 mt-4">
+                    {data?.items?.map((item: any, index: number) => (
+                     
+                        <p className="tit-5 mt-4" key={index}>
                           {item?.key}
                           <b>{item.value}</b>
                         </p>
-                      </>
+                     
                     ))}
                   </div>
                 </div>
@@ -370,6 +378,7 @@ const DriverDetails = (props: any) => {
                             key={index}
                             index={index}
                             type="vehicles"
+                            status={item?.status}
                             cancel={true}
                             onView={() =>
                               router.push(`/app/rfq-details/applied-${item.id}`)
