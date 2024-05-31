@@ -45,8 +45,6 @@ const DashboardControl = () => {
 
   // Extract only the values into a new array
   const valuesArray = dataArray?.map((entry: any) => entry[1]);
-
-  console.log(valuesArray);
   // Given object
 
   // Initialize labels

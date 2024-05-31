@@ -72,7 +72,6 @@ interface address {
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
-  console.log("paramId",id)
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const [rfqStatus, setRfqStatus] = useState('');
@@ -151,7 +150,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     updatedPackages[index].numberOfBoxes = value;
     setPackages(updatedPackages);
   };
-  console.log(formData, "form data  ")
+
 
   const handleFurtherNegotiationChange = (e: any) => {
     setFormData({
@@ -227,7 +226,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
     } catch (err: any) {
       toast.dismiss(toastId);
       toast.error(err?.networkError?.result?.errors?.[0]?.message);
-      console.log(err);
       setLoading(false);
     } finally {
       {
@@ -258,14 +256,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
     try {
       setShowSpinner(true);
       const res = invitedRfqList?.getInvitedRFQList?.data;
-console.log("response data",res)
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        console.log("matchedItem",matchedItem )
+    
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
         setRfqStatus(matchedItem?.status)
-        console.log(matchedItem?.id, ":matchedItem?.id")
+     
         setFormData({
           ...formData,
           product:matchedItem?.id,
@@ -281,7 +278,7 @@ console.log("response data",res)
         setShowSpinner(false);
       }
     } catch (error) {
-      console.log(error);
+    
       setShowSpinner(false);
     } finally {
       setShowSpinner(false);
@@ -312,7 +309,7 @@ console.log("response data",res)
     setShowSpinner(true);
     try {
       const res = productInfo?.getProductByQuoteID?.data;
-      console.log(res, "product info res")
+
       if (res) {
         setFormData({
           ...formData,
@@ -323,14 +320,12 @@ console.log("response data",res)
         });
       }
     } catch (error) {
-      console.log(error);
+     
       setShowSpinner(false);
     } finally {
       setShowSpinner(false);
     }
   };
-  console.log("matchedItem",rfqDetails)
-  console.log("businessDetails",businessDetails)
   return (
     <section className="">
       <div className="container">
