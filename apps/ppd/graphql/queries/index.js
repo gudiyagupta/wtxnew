@@ -597,7 +597,7 @@ export const GET_CHATS = gql`
         chatMessageId
         receiverUser {
           image
-          fullName
+          name
         }
         muted {
           buyer
@@ -608,8 +608,7 @@ export const GET_CHATS = gql`
           id
           media {
             url
-            name
-            type
+            desc
           }
           readBy {
             buyer
@@ -628,11 +627,7 @@ export const GET_CHATS = gql`
           }
           updatedAt
         }
-        unreadCount {
-          buyer
-          seller
-          ppd
-        }
+      
       }
       message
       success
@@ -657,8 +652,7 @@ export const GET_MESSAGES = gql`
         }
         media {
           url
-          name
-          type
+          desc
         }
         readBy {
           buyer
