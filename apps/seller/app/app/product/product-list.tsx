@@ -264,7 +264,7 @@ const ProductList = () => {
                               <td>{product?.stock ? product?.stock : 'n/a'}</td>
                               <td>
                                 {' '}
-                                {product?.active ? (
+                                {product?.status ? (
                                   <span className="text-success">Active</span>
                                 ) : (
                                   <span className="text-danger">In Active</span>

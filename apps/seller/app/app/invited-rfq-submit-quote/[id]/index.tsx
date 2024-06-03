@@ -12,8 +12,9 @@ import { Spinner } from '@wtx/shared/ui';
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import { INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
-import { GET__INVITED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../../graphql/queries/rfq';
+import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
+import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 
 interface Dimension {
   length: string;
@@ -74,10 +75,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
+  const [productId, setProductId] = useState('');
   const [rfqStatus, setRfqStatus] = useState('');
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
-  const [pickupAddress, setPickupAddress] = useState<address>();
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   const [error, setError] = useState('');
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -98,7 +99,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
-    minOrderQuantity:''
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -151,7 +151,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setPackages(updatedPackages);
   };
 
-
   const handleFurtherNegotiationChange = (e: any) => {
     setFormData({
       ...formData,
@@ -187,13 +186,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
         boxCount: parseFloat(obj.numberOfBoxes),
       }));
       const input: any = {
-        subCategoryId:formData?.subCategory,
-        productId: formData?.product,
-        productQuotePrice: parseInt(formData.productQuotePrice),
-        overallPrice: parseInt(formData.estimatedInvoiceAmount),
-        furtherNegotiationPossible:formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        estimateTime: [parseInt(formData.estimatedPreparationTime)],
+        HSNCode: formData?.hsnCode,
         additionalNotes: formData?.additionalNotes,
+        categoryId: formData?.category,
+        estimateTime: [parseInt(formData.estimatedPreparationTime)],
+        furtherNegotiationPossible:
+          formData.furtherNegotiationPossible === 'Yes' ? true : false,
+        overallPrice: parseInt(formData.estimatedInvoiceAmount),
+        packageDimensions: newPackageDimensions,
         pickUpAddress: {
           zipCode: formData?.zipCode,
           state: formData?.state,
@@ -202,16 +202,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
           addressLine2: formData?.addressLine2,
           addressLine1: formData?.addressLine1,
         },
-        minOrderQuantity:formData?.minOrderQuantity,
-        categoryId:formData?.category,
-        packageDimensions: newPackageDimensions,
-        HSNCode:formData?.hsnCode
+        productId: formData?.product,
+        subCategoryId: formData?.subCategory,
+        productQuotePrice: parseInt(formData.productQuotePrice),
       };
       const { data } = await sendForm({
         variables: {
           rfqId: id,
           input: input,
-          sellerId:currentSeller
+          sellerId: currentSeller,
         },
       });
       if (data?.insertInviteRFQQuote?.success === false) {
@@ -258,27 +257,25 @@ const InvitedRfqSumbitQuote = (props: any) => {
       const res = invitedRfqList?.getInvitedRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-    
+
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
-        setRfqStatus(matchedItem?.status)
-     
+        setRfqStatus(matchedItem?.status);
+        setProductId(matchedItem?.productId);
         setFormData({
           ...formData,
-          product:matchedItem?.id,
+          product: matchedItem?.productId,
+          hsnCode: matchedItem?.HSNCode,
           addressLine1: matchedItem?.farmLocation?.addressLine1,
           addressLine2: matchedItem?.farmLocation?.addressLine2,
           country: matchedItem?.farmLocation?.country,
           city: matchedItem?.farmLocation?.city,
           state: matchedItem?.farmLocation?.state,
           zipCode: matchedItem?.farmLocation?.zipCode,
-          minOrderQuantity: matchedItem?.minOrderQuantity
         });
-        // setPickupAddress(matchedItem?.farmLocation);
         setShowSpinner(false);
       }
     } catch (error) {
-    
       setShowSpinner(false);
     } finally {
       setShowSpinner(false);
@@ -292,35 +289,35 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   }, []);
 
-  const { data: productInfo } = useQuery(RFQ_BY_QUOTE_ID, {
-    variables: {
-      rfqId: id,
-      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
-    },
-  });
+  const { data: productDetailData, loading: productInfoLoading } = useQuery(
+    GET_PRODUCT_DETAILS,
+    {
+      variables: {
+        sellerId: currentSeller,
+        productId: productId,
+      },
+    }
+  );
 
   useEffect(() => {
-    if (productInfo) {
+    if (productDetailData) {
       fetchProductInfo();
     }
-  }, [productInfo]);
+  }, [productDetailData]);
 
   const fetchProductInfo = () => {
     setShowSpinner(true);
     try {
-      const res = productInfo?.getProductByQuoteID?.data;
+      const res = productDetailData?.getProductDetailsById?.data;
 
       if (res) {
         setFormData({
           ...formData,
-          category:res?.categoryId,
-          subCategory:res?.subCategoryId,
-          hsnCode: res?.HSNCode,
-          minOrderQuantity:res?.minOrderQuantity
+          category: res?.productCategoryId,
+          subCategory: res?.productSubCategoryId,
         });
       }
     } catch (error) {
-     
       setShowSpinner(false);
     } finally {
       setShowSpinner(false);
@@ -567,7 +564,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                              {businessDetails?.address?.[0]?.address_line1
+                                {businessDetails?.address?.[0]?.address_line1
                                   ? `${businessDetails?.address?.[0].address_line1},`
                                   : 'N/A'}
                                 {businessDetails?.address?.[0]?.address_line2 &&
@@ -580,8 +577,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   `${businessDetails?.address?.[0].country}, `}
                                 {businessDetails?.address?.[0]?.postal_code &&
                                   `${businessDetails?.address?.[0].postal_code}`}
-                         
-                               
                               </p>
                             </div>
                           </div>
@@ -615,7 +610,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Avg orders/year</p>
                             </div>
-                           
+
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">25</p>
                             </div>
@@ -1051,7 +1046,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                               />
                                             </div>
                                           </div>
-                                        
+
                                           <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                             <img
                                               src={trash.src}
@@ -1061,7 +1056,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                               className="cursor-pointer"
                                             />
                                           </div>
-                                       
+
                                           <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
                                             <img
                                               src={trash.src}
