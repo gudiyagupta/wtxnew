@@ -309,7 +309,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setShowSpinner(true);
     try {
       const res = productDetailData?.getProductDetailsById?.data;
-      console.log('res', res);
 
       if (res) {
         setFormData({
