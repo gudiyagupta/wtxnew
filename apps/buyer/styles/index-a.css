@@ -1501,6 +1501,102 @@
   min-height: 10rem;
 }
 
+.nft-card{
+  width: 340px;
+  height: 521px;
+  border-radius: 24px;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  /* opacity: 0px; */
+  border: 2px solid linear-gradient(207.44deg, #00FF00 1.94%, #FFE400 99.05%) !important;
+  position: relative;
+  background: url(/data/nft-front.png);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+  margin: auto;
+  box-sizing: border-box;
+  /* overflow: hidden; */
+  /* To ensure the pseudo-element is properly clipped */
+  /* border-image-source: ; */
+}
+
+.nft-product-card{
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid #61FF00;
+  margin: 5px;
+}
+
+
+.inner-nft-card{
+  /* border: 1px solid red; */
+  height: 100%;
+  width: 100%;
+}
+
+.sub-inner-nft-card-1{
+  height: 75%;
+  backdrop-filter: blur(10px);
+  border: 2px solid #FFFFFF2B;
+  border-radius: 24px;
+}
+
+.sub-inner-nft-card-2{
+  margin-top: 20px;
+  height: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+    /* border: 1px solid yellow; */
+}
+
+.nft-title{
+  font-family: Lalezar;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 30px;
+  text-align: center;
+  color: #FFE500;
+  /* text-shadow: 0px -2px 9.2px 0px #FDC50073; */
+  margin-top: 20px;
+  margin-bottom: 0;
+  text-shadow: 0px 3.94px 3.94px 0px #FFFFFF inset;
+  /* text-shadow: -0px -3.94px 3.94px 0px #FCD300 inset; */
+}
+
+.nft-subtitle{
+  font-family: Lalezar;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  color: white;
+  margin: 0;
+}
+
+.nft-subtitle-1{
+  font-family: Lalezar;
+  font-size: 20px;
+  margin: 0;
+  text-align: left !important;
+  font-weight: 400;
+  line-height: 25px;
+  text-align: center;
+  color: white;
+}
+
+.nft-product-image {
+  height: 100%;
+  width: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+}
 
 @media (max-width: 1200px) {
     .card-3{

@@ -11,7 +11,6 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 
-
 // Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
@@ -24,7 +23,7 @@ import {
   ApolloProvider,
   HttpLink,
   ApolloLink,
-  split
+  split,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
@@ -32,9 +31,9 @@ import { onError } from '@apollo/client/link/error';
 // Function to handle logout
 const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
-  window.location.href = "/login";
+  window.location.href = '/login';
   localStorage.clear();
-  toast.error("Session Timeout! Please Login.");
+  toast.error('Session Timeout! Please Login.');
 };
 
 // Create an error link to handle authentication errors
@@ -44,7 +43,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
       );
-      toast.error(message)
+      toast.error(message);
       // Check if the error is related to authentication
       if (extensions?.code === 'UNAUTHENTICATED') {
         // Perform logout when authentication error is detected
@@ -58,9 +57,11 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
   }
 });
 
-const wsLink = new GraphQLWsLink(createClient({
-  url: 'wss://dev-buyer-api.worldtradex.com/graphql',
-}));
+const wsLink = new GraphQLWsLink(
+  createClient({
+    url: 'wss://dev-buyer-api.worldtradex.com/graphql',
+  })
+);
 
 const authLink = setContext((_, { headers }) => {
   const accessToken = localStorage.getItem('accessToken');
@@ -90,7 +91,7 @@ const splitLink = split(
     );
   },
   wsLink,
-  ApolloLink.from([errorLink, authLink.concat(link)]),
+  ApolloLink.from([errorLink, authLink.concat(link)])
 );
 
 const client = new ApolloClient({
@@ -150,6 +151,12 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
         />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap"
+          rel="stylesheet"
+        ></link>
 
         <script
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
