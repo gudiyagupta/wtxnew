@@ -211,7 +211,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'vehicles' && (
           <div className=" d-flex justify-content-end">
-            {index === 0 ? (
+           {status !== '' ? (
               <button
                 className="vehicle_status_button"
                 style={{ marginRight: '10px' }}
@@ -925,12 +925,16 @@ const RFQCard = (props: any) => {
         )}
         {type === 'vehicles' && (
           <div className="d-flex justify-content-start">
-            <button
-              className="vehicle_status_button"
-              style={{ marginRight: '10px' }}
-            >
-              Current
-            </button>
+           {status !== '' ? (
+              <button
+                className="vehicle_status_button"
+                style={{ marginRight: '10px' }}
+              >
+                Current
+              </button>
+            ) : (
+              ''
+            )}
           </div>
         )}
         {type === 'orders' && (
