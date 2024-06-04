@@ -592,7 +592,6 @@ export const GET_CHATS = gql`
       items {
         id
         sellerId
-        ppdId
         updatedAt
         chatMessageId
         receiverUser {
@@ -636,8 +635,8 @@ export const GET_CHATS = gql`
   }
 `;
 export const GET_MESSAGES = gql`
-  query SearchMessages($chatId: String!) {
-    searchMessages(chatId: $chatId) {
+  query SearchMessages($input: SearchMessageInput!) {
+    searchMessages(input: $input) {
       message
       success
       items {
