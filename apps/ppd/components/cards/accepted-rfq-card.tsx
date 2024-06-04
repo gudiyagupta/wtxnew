@@ -112,7 +112,7 @@ const AcceptedRFQCard = (props: any) => {
                   onClick={onViewRaiseRFQ}
                   disabled={index == 2 ? true : false}
                 >
-                  Raise RFQ
+                  Apply for Logistics
                 </button>
                 <button
                   className="btn-internal-1"
