@@ -408,7 +408,7 @@ const Message = () => {
         if (!data?.createMessage?.success) {
           toast.error(data?.createMessage?.message);
         } else {
-          setMessageList([...messageList, data?.createMessage?.data]);
+          // setMessageList([...messageList, data?.createMessage?.data]);
           refetchMessages({
             variables: {
               chatId,
@@ -1031,7 +1031,7 @@ const Message = () => {
                                                     </a>
                                                   </div>
                                                 ) : (
-                                                  <div className="d-flex gap-2">
+                                                  <div className="d-flex mt-2">
                                                     <a
                                                       href={item?.url}
                                                       target="_blank"

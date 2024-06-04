@@ -87,7 +87,7 @@ const BuyerProfile = () => {
 
   return (
     <Spinner show={loading}>
-      <div className="container">
+      <div className="container mt-5">
         <div className="row">
           <div className="col-lg-12 col-12 p-0">
             {/* card */}
@@ -263,6 +263,18 @@ const BuyerProfile = () => {
                           <div className="row w-100">
                             <div className="col-4">
                               <p className="tit-8">Business Type</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {buyerData?.businessType || 'N/A'}{' '}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Business Address</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
