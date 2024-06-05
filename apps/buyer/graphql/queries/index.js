@@ -836,7 +836,8 @@ export const GET_SELLER_DETAILS =  gql`
     }
   }
 `
-
+export const GET_SELLER_FARM_DETAIL =  gql`
+`
 export const GET_PROFILE_INFO =  gql`
   query GetBuyer($getBuyerId: String!) {
     getBuyer(id: $getBuyerId) {
