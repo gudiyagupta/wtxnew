@@ -101,7 +101,7 @@ const Orders = () => {
                 data={item}
                 key={index}
                 type="orders"
-                onView={() => router.push('/app/rfq-details/invited')}
+                onView={() => router.push(`/app/rfq-details/applied-${item?.id}`)}
               />
             ))}
           </Spinner>

@@ -85,7 +85,9 @@ const Message = () => {
     refetch: refetchMessages,
   } = useQuery(GET_MESSAGES, {
     variables: {
-      chatId: selectedUser?.id,
+      input: {
+        chatId: selectedUser?.id,
+      }
     },
     skip: !selectedUser?.id,
   });
@@ -1382,7 +1384,7 @@ const Message = () => {
                               />
                               <button
                                 className="mic-button"
-                                // onClick={() => setOpenRFD(true)}
+                                onClick={() => setOpenRFD(true)}
                                 id="dropdownRFQ"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"

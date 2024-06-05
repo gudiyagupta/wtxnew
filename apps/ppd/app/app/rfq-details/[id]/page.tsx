@@ -23,6 +23,7 @@ const RFQDetails = (props: any) => {
   const { params } = props;
   const [open, setOpen] = useState<boolean>(false);
   const [open1, setOpen1] = useState<boolean>(false);
+  const [edit, setEdit] = useState<boolean>(false);
 
   const defaultContent =
     '<p className="fw-bold text-dark">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. </p>';
@@ -152,7 +153,7 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
-                  <button className="btn-assign btn-sm me-3">
+                  <button className="btn-assign btn-sm me-3" onClick={() => setEdit(true)}>
                     Update Quote
                   </button>
                   <button
@@ -223,7 +224,7 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
+                    {/* <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100 mb-3">
                         <div className="col-4">
                           <p className="tit-8">Quotation ID</p>
@@ -234,7 +235,7 @@ const RFQDetails = (props: any) => {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100 mb-3">
                         <div className="col-4">
@@ -1323,6 +1324,7 @@ const RFQDetails = (props: any) => {
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
                           defaultValue={`$${data?.getRfqViewDetail?.data?.overallPrice}`}
+                          disabled={edit ? false : true}
                         />
                       </div>
                       <p className="fs-5 text-dark fw-bold">
@@ -1340,6 +1342,7 @@ const RFQDetails = (props: any) => {
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
                           defaultValue="10 Days"
+                          disabled={edit ? false : true}
                         />
                       </div>
 
@@ -1355,6 +1358,7 @@ const RFQDetails = (props: any) => {
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
                           defaultValue="10 Days"
+                          disabled={edit ? false : true}
                         />
                       </div>
 
@@ -1370,6 +1374,7 @@ const RFQDetails = (props: any) => {
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
                           defaultValue="10 Days"
+                          disabled={edit ? false : true}
                         />
                       </div>
                     </div>
@@ -1382,10 +1387,12 @@ const RFQDetails = (props: any) => {
                     className="form-control addition-info-textarea"
                     id="exampleFormControlInput1"
                     defaultValue={data?.getRfqViewDetail?.data?.additionalNotes}
+                    disabled={edit ? false : true}
                   />
                 </div>
 
-                <div className="container mt-3">
+                {edit ? (
+                  <div className="container mt-3">
                   <div className="row">
                     <div className="col-md-3 col-xs-12">
                       <button className="btn-internal-5 w-100 mt-5 fs-6">
@@ -1394,6 +1401,7 @@ const RFQDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
+                ) : ""}
               </div>
             </div>
           </>
