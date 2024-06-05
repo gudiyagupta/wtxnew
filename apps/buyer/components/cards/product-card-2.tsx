@@ -21,7 +21,8 @@ const ProductCard2 = (props: any) => {
               className="card-2-image"
             />
           </div>
-          <div className="col-7 p-0  d-flex justify-content-center align-items-center">
+          <div className="col-7 p-0  d-flex flex-column">
+          <p className="text-truncate card-1-label1 w-100 ms-2 mb-1">{item.name}</p>
             <p className="ms-2 card-2-label">
               Best-reviewed score : {item.rating}
             </p>

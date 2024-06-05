@@ -95,6 +95,13 @@ const BuyerProfile = () => {
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
+              <button
+                  type="submit"
+                  onClick={() => router.push('/app/profile/edit/company-info')}
+                  className="btn-absol  btn-mob-absol btn-save top-10"
+                >
+                  Edit Profile
+                </button>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
                     {buyerData?.image || imgUrl.length ? (
@@ -130,6 +137,7 @@ const BuyerProfile = () => {
                         type="file"
                         id="profile"
                         className="file-input"
+                        accept='image/*'
                         onChange={(e) => {
                           handleImageChange(e);
                         }}
@@ -149,7 +157,7 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                   <div className="ms-3">
-                    <h4 className="h5 ms-2 font-size-22">
+                    <h4 className="h5 ms-2 font-size-22" style={{ width: "85%"}}> 
                       {buyerData?.fullName}
                     </h4>
                     <h4 className="h5 ms-2 font-size-16 d-flex align-items-center">
@@ -191,7 +199,7 @@ const BuyerProfile = () => {
                 </div>
                 <div className="container max-width-none mt-5">
                   <div className="row">
-                    <div className="col-lg-6">
+                    <div className="col-lg-8">
                       <div className="w-100">
                         <h2 className="table-title1 mt-n-15 p-0">
                           Contact Information
@@ -245,7 +253,7 @@ const BuyerProfile = () => {
                 </h2>
                 <div className="container max-width-none">
                   <div className="row">
-                    <div className="col-lg-6">
+                    <div className="col-lg-8">
                       <div className="w-100">
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
@@ -274,7 +282,19 @@ const BuyerProfile = () => {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8">Business Address</p>
+                               <p className="tit-8">Business Description</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {buyerData?.businessDescription || 'N/A'}{' '}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                            <p className="tit-8">Business Address</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
@@ -299,37 +319,6 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                 </div>
-                <div className="container max-width-none">
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <div className="w-100">
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-2">
-                              <p className="tit-8">Business Description</p>
-                            </div>
-                            <div className="col-10">
-                              <p
-                                className="tit-7 text-justify"
-                                style={{ marginLeft: '23px' }}
-                              >
-                                {' '}
-                                {buyerData?.businessDescription || 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="submit"
-                  onClick={() => router.push('/app/profile/edit/company-info')}
-                  className="btn-absol  btn-mob-absol btn-save top-10"
-                >
-                  Edit Profile
-                </button>
               </div>
             </div>
           </div>

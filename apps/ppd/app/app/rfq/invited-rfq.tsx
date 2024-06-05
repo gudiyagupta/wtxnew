@@ -35,7 +35,7 @@ const InvitedRFQ = (props: any) => {
           value: `${item.quantity} Units`,
         },
         {
-          key: 'Send Quotation By: ',
+          key: 'Sent Quotation By: ',
           value: moment(item.expiryDate).format('DD/MM/YYYY'),
         },
       ],

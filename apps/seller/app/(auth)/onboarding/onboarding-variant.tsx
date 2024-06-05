@@ -150,7 +150,10 @@ export default function RegisterControl() {
         ? await reg_certificate?.map((cert: any) => {
             return {
               desc: 'reg_certificate',
-              url: cert.name,
+              url: cert.url,
+              id: cert.id,
+              name: cert.name,
+              type: cert.type
             };
           })
         : [];
@@ -158,7 +161,10 @@ export default function RegisterControl() {
         ? await company_images_videos.map((item: any) => {
             return {
               desc: 'company_images_videos',
-              url: item.name,
+              url: item.url,
+              id: item.id,
+              name: item.name,
+              type: item.type
             };
           })
         : [];
@@ -166,15 +172,22 @@ export default function RegisterControl() {
         ? await awards_recognition.map((item: any) => {
             return {
               desc: 'awards_recognition',
-              url: item.name,
+              url: item.url,
+              id: item.id,
+              name: item.name,
+              type: item.type
             };
           })
         : [];
+        // GG
       const companyLogos = company_logo
         ? [
             {
               desc: 'company_logo',
-              url: company_logo,
+              url: company_logo?.url,
+              id: company_logo.id,
+              name: company_logo.name,
+              type: company_logo.typex
             },
           ]
         : [];
@@ -182,7 +195,10 @@ export default function RegisterControl() {
         ? await gst_certificate?.map((cert: any) => {
             return {
               desc: 'gst_certificate',
-              url: cert.name,
+              url: cert.url,
+              id: cert.id,
+              name: cert.name,
+              type: cert.type
             };
           })
         : [];
@@ -190,7 +206,10 @@ export default function RegisterControl() {
         ? await id_document?.map((ids: any) => {
             return {
               desc: 'id_document',
-              url: ids,
+              url: ids.url,
+              id: ids.id,
+              name: ids.name,
+              type: ids.type
             };
           })
         : [];
@@ -198,7 +217,10 @@ export default function RegisterControl() {
         ? await applicant_id_document?.map((ids: any) => {
             return {
               desc: 'applicant_id_document',
-              url: ids,
+              url: ids.url,
+              id: ids.id,
+              name: ids.name,
+              type: ids.type
             };
           })
         : [];

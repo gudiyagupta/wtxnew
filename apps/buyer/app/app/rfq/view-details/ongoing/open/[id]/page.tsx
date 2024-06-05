@@ -43,6 +43,7 @@ export default function Id({ params }: Props) {
       return {
         successText: item?.quoteUpdated ? 'Quote updated!' : '',
         image: item?.productImage,
+        productId: item?.productId,
         title: 'Quote ID: ',
         title_value: `# ${item?.id}` || 'N/A',
         items: [

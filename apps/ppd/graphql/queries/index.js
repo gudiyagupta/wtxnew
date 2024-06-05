@@ -592,12 +592,11 @@ export const GET_CHATS = gql`
       items {
         id
         sellerId
-        ppdId
         updatedAt
         chatMessageId
         receiverUser {
           image
-          fullName
+          name
         }
         muted {
           buyer
@@ -608,8 +607,7 @@ export const GET_CHATS = gql`
           id
           media {
             url
-            name
-            type
+            desc
           }
           readBy {
             buyer
@@ -628,11 +626,7 @@ export const GET_CHATS = gql`
           }
           updatedAt
         }
-        unreadCount {
-          buyer
-          seller
-          ppd
-        }
+      
       }
       message
       success
@@ -641,8 +635,8 @@ export const GET_CHATS = gql`
   }
 `;
 export const GET_MESSAGES = gql`
-  query SearchMessages($chatId: String!) {
-    searchMessages(chatId: $chatId) {
+  query SearchMessages($input: SearchMessageInput!) {
+    searchMessages(input: $input) {
       message
       success
       items {
@@ -657,8 +651,7 @@ export const GET_MESSAGES = gql`
         }
         media {
           url
-          name
-          type
+          desc
         }
         readBy {
           buyer

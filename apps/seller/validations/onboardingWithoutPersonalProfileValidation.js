@@ -39,7 +39,7 @@ const registerValidationSchema = yup.object({
   // additional_certificate: yup.string().required("Additional Certificate is required"),
   // additional_certificate_document: yup.array().min(1, "Please select at least 1").required("Additional Certificate Document is required"),
   // certificate_number: yup.string().required("Certificate Number is required"),
-  company_logo: yup.string(),
+  company_logo: yup.object(),
   company_images_videos: yup.array(),
   awards_recognition: yup.array(),
   representative_yes: yup.string(),

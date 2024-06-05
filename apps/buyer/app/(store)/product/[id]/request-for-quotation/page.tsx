@@ -58,6 +58,11 @@ const RequestForQuotation = (props: any) => {
   };
 
   const handleRaiseRequest = async (values: any) => {
+    if(Number(count) < product?.minQuantity)
+      {
+        toast.error("Please add quantity greater than minimum order quantity")
+        return;
+      }
     try {
       setLoading(true)
       const { data } = await createInvitedRFQ({
@@ -310,6 +315,8 @@ const RequestForQuotation = (props: any) => {
                               showTimeSelect
                               timeFormat="HH:mm:ss"
                               timeIntervals={15}
+                              minDate={new Date()}
+                              autoComplete='off'
                               // minDate=}
                               name="reg_date"
                               dateFormat="dd/MM/YYYY HH:mm:ss"

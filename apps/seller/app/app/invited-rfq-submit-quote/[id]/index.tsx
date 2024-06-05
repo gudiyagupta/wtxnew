@@ -558,28 +558,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Delivery Address</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.address?.[0]?.address_line1
-                                  ? `${businessDetails?.address?.[0].address_line1},`
-                                  : 'N/A'}
-                                {businessDetails?.address?.[0]?.address_line2 &&
-                                  `${businessDetails?.address?.[0].address_line2}, `}
-                                {businessDetails?.address?.[0]?.city &&
-                                  `${businessDetails?.address?.[0].city}, `}
-                                {businessDetails?.address?.[0]?.state &&
-                                  `${businessDetails?.address?.[0].state}, `}
-                                {businessDetails?.address?.[0]?.country &&
-                                  `${businessDetails?.address?.[0].country}, `}
-                                {businessDetails?.address?.[0]?.postal_code &&
-                                  `${businessDetails?.address?.[0].postal_code}`}
-                              </p>
-                            </div>
-                          </div>
+                         
                         </div>
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">

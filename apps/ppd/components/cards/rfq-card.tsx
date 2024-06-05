@@ -107,7 +107,7 @@ const RFQCard = (props: any) => {
                 )}
 
                 {type === 'orders' ? (
-                  <button className="ms-md-3 vehicle_status_button">
+                  <button className="ms-md-3 vehicle_status_button" onClick={onView}>
                     {data?.type}
                   </button>
                 ) : (
@@ -943,7 +943,7 @@ const RFQCard = (props: any) => {
             style={{ justifyContent: 'space-between' }}
           >
             <div>
-              <button className="btn-internal-1">View Details</button>
+              <button className="btn-internal-1" onClick={onView}>View Details</button>
             </div>
           </div>
         )}

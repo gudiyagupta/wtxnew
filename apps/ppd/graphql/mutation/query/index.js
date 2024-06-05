@@ -67,9 +67,8 @@ export const CREATE_CHAT = gql`
             type
           }
           media {
+            desc
             url
-            name
-            type
           }
           readBy {
             buyer
@@ -98,9 +97,8 @@ export const CREATE_MESSAGE = gql`
           type
         }
         media {
+          desc
           url
-          name
-          type
         }
         readBy {
           buyer

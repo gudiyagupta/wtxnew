@@ -1,15 +1,8 @@
 'use client';
 
-import { PAGE_TITLE } from '@wtx/helper';
-import { Metadata } from 'next';
 import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
-
-export const metadata: Metadata = {
-  title: `NFT Card - ${PAGE_TITLE}`,
-  description: '',
-};
 
 function NftCard() {
   const [isFlipped, setIsFlipped] = useState(false);

@@ -208,7 +208,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">NFT card</p>
                       </div>
                       <div className="col-8">
-                        <p className="link_button view-link nft-card">
+                        <p className="link_button view-link">
                           https://etherscan.iotoken/0xf4
                           ecc1c74d120649f6598c7a217abaffdf76cd4f
                         </p>
