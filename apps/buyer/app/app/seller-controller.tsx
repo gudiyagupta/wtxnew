@@ -157,9 +157,13 @@ const SellerController = () => {
                 alt=""
                 className="avatar avatar-md rounded-circle"
               />
-              <p className="m-0 ms-2 text-primary d-none d-sm-block">
-                {buyerData?.fullName}
-              </p>
+              {buyerData?.fullName && (
+                <p className="m-0 ms-2 text-primary d-none d-sm-block">
+                  {`${buyerData?.fullName?.slice(0, 20)}${
+                    buyerData?.fullName.length > 20 ? '...' : ''
+                  }`}
+                </p>
+              )}
             </div>
           </a>
           <div className="dropdown-menu dropdown-menu-end p-0">

@@ -31,6 +31,7 @@ const BuyerProfile = () => {
   const [open, setOpen] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
   const [email, setEmail] = useState('');
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
 
   const getBuyerID = () => {
     const userID = localStorage.getItem('userId') || '';
@@ -39,6 +40,23 @@ const BuyerProfile = () => {
 
   useEffect(() => {
     getBuyerID();
+
+    // Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCountriesAndStates(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+    // Get list of countries and states logic end here
   }, []);
 
   const backToSignup = () => {
@@ -95,7 +113,7 @@ const BuyerProfile = () => {
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
-              <button
+                <button
                   type="submit"
                   onClick={() => router.push('/app/profile/edit/company-info')}
                   className="btn-absol  btn-mob-absol btn-save top-10"
@@ -137,7 +155,7 @@ const BuyerProfile = () => {
                         type="file"
                         id="profile"
                         className="file-input"
-                        accept='image/*'
+                        accept="image/*"
                         onChange={(e) => {
                           handleImageChange(e);
                         }}
@@ -157,7 +175,10 @@ const BuyerProfile = () => {
                     </div>
                   </div>
                   <div className="ms-3">
-                    <h4 className="h5 ms-2 font-size-22" style={{ width: "85%"}}> 
+                    <h4
+                      className="h5 ms-2 font-size-22"
+                      style={{ width: '85%' }}
+                    >
                       {buyerData?.fullName}
                     </h4>
                     <h4 className="h5 ms-2 font-size-16 d-flex align-items-center">
@@ -187,7 +208,7 @@ const BuyerProfile = () => {
                         return (
                           <button
                             key={item}
-                            className="basic-button mt-2 mt-sm-0"
+                            className="basic-button mt-2"
                             style={{ marginLeft: '10px' }}
                           >
                             {item}
@@ -282,7 +303,7 @@ const BuyerProfile = () => {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                               <p className="tit-8">Business Description</p>
+                              <p className="tit-8">Business Description</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
@@ -294,11 +315,47 @@ const BuyerProfile = () => {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                            <p className="tit-8">Business Address</p>
+                              <p className="tit-8">Business Address</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {buyerData?.businessType || 'N/A'}{' '}
+                                {buyerData?.address?.addressLine1
+                                  ? `${buyerData?.address?.addressLine1} ${
+                                      buyerData?.address?.addressLine2
+                                        ? buyerData?.address?.addressLine2
+                                        : ''
+                                    } ${
+                                      buyerData?.address?.country ? ', ' : ''
+                                    } ${
+                                      buyerData?.address?.country
+                                        ? countriesAndStates?.filter(
+                                            (item: any) =>
+                                              item.iso2 ===
+                                              buyerData?.address?.country
+                                          )[0]?.name
+                                        : ''
+                                    } ${
+                                      buyerData?.address?.state ? ', ' : ''
+                                    } ${
+                                      buyerData?.address?.country
+                                        ? countriesAndStates
+                                            ?.filter(
+                                              (item: any) =>
+                                                item.iso2 ===
+                                                buyerData?.address?.country
+                                            )[0]
+                                            ?.states?.filter(
+                                              (item: any) =>
+                                                item.state_code ===
+                                                buyerData?.address?.state
+                                            )[0]?.name
+                                        : ''
+                                    } ${
+                                      buyerData?.address?.city
+                                        ? ', ' + buyerData?.address?.city
+                                        : ''
+                                    }`
+                                  : 'N/A'}{' '}
                               </p>
                             </div>
                           </div>
