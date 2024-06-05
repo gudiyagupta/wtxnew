@@ -62,7 +62,7 @@ const AppliedRFQ = (props: any) => {
       subtitle4_value: `${item?.sellerName}`,
       subtitle5: 'Overall Estimated Amount: ',
       subtitle5_value: `$${item?.expectedPrice}`,
-      id: item?.id
+      id: item?.id,
     };
     newArray.push(newItem);
   });
@@ -98,9 +98,13 @@ const AppliedRFQ = (props: any) => {
                 key={index}
                 type="applied"
                 onViewQuote={() => router.push('/app/rfq/view-quote')}
-                onViewRaiseRFQ={() => router.push('/app/rfq/raise-rfq')}
+                onViewRaiseRFQ={() =>
+                  router.push(`/app/rfq/raise-rfq/${item?.title_value}`)
+                }
                 cancel={true}
-                onView={() => router.push(`/app/rfq-details/applied-${item?.id}`)}
+                onView={() =>
+                  router.push(`/app/rfq-details/applied-${item?.id}`)
+                }
                 options={options}
                 selctedTabIndex={selctedTabIndex}
               />

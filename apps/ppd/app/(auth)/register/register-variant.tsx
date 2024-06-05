@@ -8,7 +8,6 @@ import validationSchema from '../../../validations/registerValidation';
 import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
-import countriesList from '../../../data/countries.json';
 import toast from 'react-hot-toast';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
@@ -30,6 +29,7 @@ export default function RegisterControl() {
   const [verifiedEmail, setVerifiedEmail] = useState('');
   const [showVerification, setShowVerification] = useState(false);
   const [termsToggler, setTermsToggler] = useState(false);
+  const [countryList, setCountryList] = useState([]);
   const [show, setShow] = useState({
     old: false,
     new: false,
@@ -97,6 +97,28 @@ export default function RegisterControl() {
     router.push('/login');
   };
 
+  useEffect(() => {
+    getCountry();
+  }, []);
+
+  const getCountry = async () => {
+    const requestOptions = {
+      method: 'GET',
+      redirect: 'follow' as RequestRedirect,
+    };
+
+    try {
+      const response = await fetch(
+        'https://countriesnow.space/api/v0.1/countries/states',
+        requestOptions
+      );
+      const result = await response.json();
+      setCountryList(result?.data);
+    } catch (error) {
+      console.log('error', error);
+    }
+  };
+
   const showOtpModal = async (values: any) => {
     const { data } = await sendOtp({
       variables: {
@@ -126,7 +148,7 @@ export default function RegisterControl() {
       } = values;
       const body = {
         fullName: name,
-        phoneNo: mobileNumber,
+        phone: mobileNumber,
         businessName: business_name,
         email,
         password,
@@ -210,8 +232,8 @@ export default function RegisterControl() {
                         required
                       >
                         <option value="">Select</option>
-                        {countriesList?.map((country) => (
-                          <option key={country.code} value={country.code}>
+                        {countryList?.map((country: any) => (
+                          <option key={country.iso2} value={country.iso2}>
                             {country.name}
                           </option>
                         ))}
@@ -436,7 +458,7 @@ export default function RegisterControl() {
                       name="tc"
                       checked={values.tc}
                       onChange={(e) => {
-                        console.log(e,'handleChange called');
+                        console.log(e, 'handleChange called');
                         handleChange(e);
                       }}
                       // onBlur={handleBlur}

@@ -110,7 +110,7 @@ const AcceptedRFQCard = (props: any) => {
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
                   onClick={onViewRaiseRFQ}
-                  disabled={index == 2 ? true : false}
+                  // disabled={index == 2 ? true : false}
                 >
                   Apply for Logistics
                 </button>

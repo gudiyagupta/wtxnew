@@ -177,7 +177,7 @@
   width: 24px;
   height: 24px;
   margin-top: 10px;
-  z-index: 99999;
+  /* z-index: 99999; */
 }
 
 .mentionIcon {
@@ -1229,6 +1229,18 @@
 
 .shipment-title{
   margin-top: 28px;
+}
+
+.prod-detail {
+  /* margin-left: 20px; */
+  height: 100%;
+  width: 100%;
+}
+
+.prod-detail1 {
+  margin-left: 20px;
+  height: 100%;
+  width: 100%;
 }
 
 /* 09-04-2024 - Akshay CSS ENDS */
