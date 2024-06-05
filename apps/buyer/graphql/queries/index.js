@@ -1669,3 +1669,19 @@ export const GET_DASHBOARD_DATA = gql`
     }
   }
 `;
+
+export const GET_TRANSACTIONS = gql`
+query GetTransactions($transactionStatus: PaymentStatusKey) {
+  getTransactions(transactionStatus: $transactionStatus) {
+    success
+    message
+    items {
+      orderId
+      amount
+      currency
+      transactionStatus
+      createdAt
+    }
+  }
+}
+`
