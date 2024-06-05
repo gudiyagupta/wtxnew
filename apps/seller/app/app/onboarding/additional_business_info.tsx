@@ -60,6 +60,9 @@ const AdditionalBusinessInfo = (props: any) => {
           {
             url: temp.url,
             desc: 'additional_certificate_document',
+            id: temp.id,
+            name: temp.name,
+            type: temp.type,
           },
         ]);
         const updatedDetails = additionalDetails.map((d: any, i: any) => {
@@ -164,9 +167,17 @@ const AdditionalBusinessInfo = (props: any) => {
         );
         const url = await Storage.get(result.key, { level: 'public' });
         const imgUrl = url.split('?')[0];
-        setFieldValue('company_logo', imgUrl);
+        const newState = structuredClone(values[`company_logo`]);
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = imgUrl;
+        setFieldValue('company_logo', temp);
         toast.success('Uploaded');
       } catch (error) {
+        console.log('err', error);
+
         toast.error('Failed to Uploaded.Try Again !');
       } finally {
         toast.dismiss(toastId);
@@ -556,7 +567,7 @@ const AdditionalBusinessInfo = (props: any) => {
         {values?.company_logo && (
           <div className="pb-2">
             <img
-              src={values?.company_logo}
+              src={values?.company_logo?.url}
               height={100}
               width={160}
               style={{ cursor: 'pointer', objectFit: 'cover', borderRadius: 7 }}
