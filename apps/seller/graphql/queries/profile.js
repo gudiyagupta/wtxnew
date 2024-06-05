@@ -1,9 +1,8 @@
 import { gql } from '@apollo/client';
 
 export const GET_USER_DETAILS =  gql`
-query GetSellerDetailsById($sellerId: ID!) {
+query getSellerDetailsById($sellerId: ID!){
   getSellerDetailsById(sellerId: $sellerId) {
-    success
     data {
       id
       aboutYouInformation {
@@ -23,26 +22,44 @@ query GetSellerDetailsById($sellerId: ID!) {
         typeOfBusiness
         typeOfIndustry
       }
+      address {
+        addressLine1
+        addressLine2
+        city
+        country
+        countryCode
+        label
+        latitude
+        longitude
+        postalCode
+        state
+        stateCode
+      }
       businessName
       country
       createdAt
       documents {
+        id
         desc
+        name
+        type
         url
       }
       email
       fullName
       images {
+        id
         desc
+        name
+        type
         url
       }
       legalRepresentation
       onboardedStatus
+      password
       phoneNo
       registeredEmail
       registrationInformation {
-        addressLine1
-        addressLine2
         businessName
         businessRegistrationNo
         city
@@ -61,9 +78,10 @@ query GetSellerDetailsById($sellerId: ID!) {
         vatGstApplicable
         vatGstRegistrationNo
       }
-      userStatus
-      usdaNumber
       updatedAt
+      usdaNumber
+      userStatus
+      website
     }
   }
 }
