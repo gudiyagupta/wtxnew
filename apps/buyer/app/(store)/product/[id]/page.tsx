@@ -9,6 +9,7 @@ import ReactImageGallery from 'react-image-gallery';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
 import { Paginator, PaginatorPageChangeEvent } from 'primereact/paginator';
+import toast from 'react-hot-toast';
 
 // Static imports
 import MoreProducts from './MoreProducts';
@@ -73,6 +74,13 @@ export default function Id(props: Props) {
   const product = data?.getProduct?.data;
 
   useEffect(() => {
+    if (product?.minQuantity) {
+      const itemUnit = localStorage.getItem('itemUnit');
+      if (Number(itemUnit) < product?.minQuantity) {
+        setCount(product?.minQuantity);
+        localStorage.setItem('itemUnit', product?.minQuantity);
+      } else setCount(Number(itemUnit));
+    }
     setItemTotal(
       product?.discountedPrice ? product?.discountedPrice : product?.unitPrice
     );
@@ -94,16 +102,24 @@ export default function Id(props: Props) {
   };
 
   const images = product?.images
-    ? product?.images?.map((item: any) => {
+    ? [
+        product.image
+          ? {
+              name: 'cover',
+              url: product?.image,
+            }
+          : null,
+        ...product.images,
+      ]?.map((item: any) => {
         return {
-          original: item.url,
-          thumbnail: item.url.includes('.mp4')
+          original: item?.url,
+          thumbnail: item?.url?.includes('.mp4')
             ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
-            : item.url,
-          ...(item.url.includes('.mp4') && {
+            : item?.url,
+          ...(item?.url?.includes('.mp4') && {
             renderItem: renderVideo.bind(this),
           }), // Use renderItem only if it's defined
-          embedUrl: item.url,
+          embedUrl: item?.url,
           onError: (e: any) => {
             e.target.src =
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'; // URL of your alternate image
@@ -219,7 +235,9 @@ export default function Id(props: Props) {
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
       case 'media':
-        const list = product?.feedbacks?.filter((item: any) => item?.media?.length);
+        const list = product?.feedbacks?.filter(
+          (item: any) => item?.media?.length
+        );
         return rawData ? list : list?.length;
       case '5':
         const list1 = product?.feedbacks?.filter(
@@ -338,7 +356,12 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        router.push(`/product//${id}/request-for-quotation`);
+                        if (count < product?.minQuantity)
+                          toast.error(
+                            'Please add quantity greater than minimum order quantity'
+                          );
+                        else
+                          router.push(`/product//${id}/request-for-quotation`);
                       }}
                     >
                       Request For Quotation

@@ -1,14 +1,17 @@
 'use client';
 import React from 'react';
+import { useRouter } from 'next/navigation';
+
 import Star from '../star/star';
 
 const RFQCard = (props: any) => {
   const { data } = props;
+  const router = useRouter();
 
   return (
     <div className="row rfq-container">
       <div
-        className={`col-sm-12 col-md-12 col-lg-7 col-xl-7 right-grid1 d-flex`}
+        className={`col-sm-12 col-md-12 col-lg-8 col-xl-8 right-grid1 d-flex`}
       >
         <div className="h-100 p-0">
           <img
@@ -95,7 +98,7 @@ const RFQCard = (props: any) => {
                 ?.filter((item1: any) => item1.index === 0)
                 .map((item: any) => (
                   <div
-                    className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0"
+                    className="col-12 col-md-6 col-lg-6 col-xl-6 m-0 p-0"
                     key={item.key}
                   >
                     <p className="tit-5">
@@ -123,12 +126,20 @@ const RFQCard = (props: any) => {
                 ?.filter((item1: any) => item1.index === 1)
                 .map((item: any) => (
                   <div
-                    className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0"
+                    className="col-12 col-md-6 col-lg-6 col-xl-6 m-0 p-0"
                     key={item.key}
                   >
                     <p className="tit-5">
                       {item?.key}
-                      <b>{item.value}</b>
+                      <b className={`${item.key === 'Product Name: ' ? 'cursor-pointer' : ''}`}
+                        onClick={() => {
+                          if (item.key === 'Product Name: ') {
+                            router.push(`/product/${data.productId}`)
+                          }
+                        }}
+                      >
+                        {item.value}
+                      </b>
                     </p>
                   </div>
                 ))}
@@ -140,7 +151,7 @@ const RFQCard = (props: any) => {
                 ?.filter((item1: any) => item1.index === 2)
                 .map((item: any) => (
                   <div
-                    className="col-12 col-md-6 col-lg-6 col-xl-5 m-0 p-0"
+                    className="col-12 col-md-6 col-lg-6 col-xl-6 m-0 p-0"
                     key={item.key}
                   >
                     <p className="tit-5 d-flex align-items-center">
@@ -161,7 +172,7 @@ const RFQCard = (props: any) => {
       </div>
       {/* Desktop View */}
       <div
-        className={`d-none d-lg-block col-md-12 col-lg-5 col-xl-5 d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
+        className={`d-none d-lg-block col-md-12 col-lg-4 col-xl-4 d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
         <div className="h-50 d-flex justify-content-end">
           {data.actions?.map((item: any) => {

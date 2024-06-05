@@ -51,7 +51,7 @@ const RaiseRFQ = (props: any) => {
           </label>
           <div className="container max-width-none">
             <div className="row">
-              <div className="col-lg-4">
+              <div className="col-lg-6">
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
