@@ -140,9 +140,7 @@ const RFQ = () => {
             />
           </div>
           {(options[0]?.status ||
-            selctedTabIndex === '0' ||
-            options[1]?.status ||
-            selctedTabIndex === '1') && (
+            selctedTabIndex === '0') && (
             <button
               onClick={() => router.push('/app/rfq/raise-open-rfq')}
               className="btn-filled width-140px ms-1"

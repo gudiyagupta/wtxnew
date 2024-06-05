@@ -80,11 +80,7 @@ const CancelledRFQ = (props: any) => {
           {
             name: 'Seller',
             type: 'basic',
-          },
-          item?.stage && {
-            name: item?.stage,
-            type: 'basic',
-          },
+          }
         ],
       };
     });
