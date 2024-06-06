@@ -34,7 +34,7 @@ const BuyerProfile = () => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
 
   const getBuyerID = () => {
-    const userID = localStorage.getItem('userId') || '';
+    const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
 

@@ -17,7 +17,7 @@ import Counter from '../../../../../components/cartCounter/cartCounter';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
-  const totalItems = localStorage.getItem('itemUnit') || 1;
+  const totalItems = window.localStorage.getItem('itemUnit') || 1;
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);

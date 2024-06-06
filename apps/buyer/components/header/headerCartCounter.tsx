@@ -9,7 +9,7 @@ const HeaderCartCounter = () => {
     const [cartItems, setCartItems] = useState<any[]>([]);
 
     useEffect(() => {
-        const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+        const existingCartItems = JSON.parse(window.localStorage.getItem('cartItems') || '[]');
         setCartItems(existingCartItems);
     }, []);
 

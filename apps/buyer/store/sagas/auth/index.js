@@ -323,7 +323,7 @@ export function* emailVerificationSaga(action) {
     },
     failHandler: yield function* (response) {
       yield put(emailVerificationFail(response));
-      const errMsg = yield localStorage.getItem("toaster-message");
+      const errMsg = yield window.localStorage.getItem("toaster-message");
       toaster.error(errMsg);
     },
 
@@ -470,7 +470,7 @@ export function* userCheckSaga(action) {
 
 export function* authenticationValidatorSaga() {
   yield put(loginStart());
-  const token = yield localStorage.getItem("authToken");
+  const token = yield window.localStorage.getItem("authToken");
   if (!token) {
     // yield put(logout()); // logout action
     // alert("You are not logged in");

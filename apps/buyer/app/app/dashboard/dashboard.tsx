@@ -31,7 +31,7 @@ const Dashboard = () => {
   const buyerData = profileData?.getBuyer?.data;
 
   const getBuyerID = () => {
-    const userID = localStorage.getItem('userId') || '';
+    const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
 
@@ -46,7 +46,7 @@ const Dashboard = () => {
   }, [getData]);
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
+    const loggedIn = window.localStorage.getItem('accessToken');
     return loggedIn;
   };
 

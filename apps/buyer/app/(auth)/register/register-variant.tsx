@@ -58,7 +58,7 @@ export default function RegisterControl() {
   };
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = window.localStorage.getItem("accessToken")
     return loggedIn;
   }
 

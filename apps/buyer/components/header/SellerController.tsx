@@ -30,7 +30,7 @@ const SellerController = () => {
   }, [buyerData]);
 
   const getBuyerID = () => {
-    const userID = localStorage.getItem('userId') || '';
+    const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
 
