@@ -1155,6 +1155,16 @@ export const GET_RAISED_RFQ_DETAIL = gql`
           HSNCode
           categoryId
           subCategoryId
+          sellerId
+          sellerImage {
+            image
+          }
+          sellerName
+          ppdId
+          ppdName
+          ppdImage {
+            image
+          }
           category {
             name
           }
@@ -1214,6 +1224,16 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         sellerName
         productUnitPrice
         quote {
+          sellerId
+          sellerImage {
+            image
+          }
+          sellerName
+          ppdId
+          ppdName
+          ppdImage {
+            image
+          }
           additionalNotes
           HSNCode
           id

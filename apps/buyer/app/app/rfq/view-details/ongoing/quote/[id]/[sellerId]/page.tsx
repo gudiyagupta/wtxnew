@@ -5,16 +5,26 @@ import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-hot-toast';
+import { usePlaidLink } from 'react-plaid-link';
 
-import { GET_ONGOING_RFQ_DETAIL } from '../../../../../../../../graphql/queries';
+import {
+  GET_ONGOING_RFQ_DETAIL,
+  GET_LINK_TOKEN,
+  FETCH_BANK_LIST,
+} from '../../../../../../../../graphql/queries';
 import CancelOpenRfq from '../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../components/modal/change-request-modal';
 import dropdown from '../../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../../components/modal/confirmation-modal';
-import { ACCEPT_RFQ } from '../../../../../../.././../graphql/mutation';
+import {
+  ACCEPT_RFQ,
+  STORE_PLAID_CREDENTIALS,
+  MAKE_TRANSFER,
+} from '../../../../../../.././../graphql/mutation';
+import BankListModal from '../../../../../../../../components/modal/select-bank';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -25,10 +35,18 @@ export default function Id({ params }: Props) {
   const [loading, setLoading] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [bankList, setBankList] = useState([]);
+  const [transferLoader, setTranferLoader] = useState(false);
+
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
-  const { loading:dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
+
+  const { loading: dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
         rfqId: QuoteId,
@@ -44,35 +62,153 @@ export default function Id({ params }: Props) {
     window.open(url);
   };
 
-    // Create accept Rfq  api call
-    const acceptRFQHandler = async () => {
-      setLoading(true);
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  const [makeTransfer] = useMutation(MAKE_TRANSFER, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // Plaid logic starts here
+
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      console.log('metadata', metadata);
+      setFetchToken('');
+      refetch();
       try {
-        const { data } = await acceptRFQ({
+        const { data } = await storePlaidCreds({
           variables: {
-            input: {
-              quoteId: QuoteDetail?.id,
-              rfqType: 'Open',
-              rfqId: QuoteId,
-            },
+            publicToken: metadata?.public_token,
+            userType: 'BUYER',
           },
         });
-        if (data?.acceptRFQ?.success) {
-          toast.success(data?.acceptRFQ?.success);
-          router.back();
-          setAcceptOpen(false);
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+          setBankListOpen(true);
         } else {
-          toast.error(data?.acceptRFQ?.message);
+          toast.error(data?.storePlaidCredentials?.message);
         }
-        setLoading(false);
       } catch (err: any) {
-        console.log(err);
-        toast.error(err.message);
-        setLoading(false);
+        console.log(err.message);
       }
-    };
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setBankListOpen(true);
+    },
+  };
 
-    
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  const makeTransferApiCall = async () => {
+    if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    const toastId = toast.loading('Payment in progress...');
+    setTranferLoader(true);
+    try {
+      const { data } = await makeTransfer({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            amount: parseFloat('10').toFixed(2).toString(),
+            receipientEmail: 'vani@yopmail.com',
+            receipientId: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerId
+              : QuoteDetail?.ppdId,
+            receipientName: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerName
+              : QuoteDetail?.ppdName,
+            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+          },
+          userType: 'BUYER',
+        },
+      });
+      if (data?.makeTransfer?.success) {
+        acceptRFQHandler(data?.makeTransfer?.paymentId);
+      } else {
+        toast.error(data?.makeTransfer?.message);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+    toast.dismiss(toastId);
+    setTranferLoader(false);
+  };
+
+  const addBankHandler = () => {
+    if (ready && fetchToken.length) {
+      setAcceptOpen(false);
+      if (bankList?.length) setBankListOpen(true);
+      else openPlaid();
+    }
+  };
+
+  // Create accept Rfq  api call
+  const acceptRFQHandler = async (paymentId: any) => {
+    setLoading(true);
+    try {
+      const { data } = await acceptRFQ({
+        variables: {
+          input: {
+            paymentId,
+            quoteId: QuoteDetail?.id,
+            rfqType: 'Open',
+            rfqId: QuoteId,
+          },
+        },
+      });
+      if (data?.acceptRFQ?.success) {
+        toast.success(data?.acceptRFQ?.success);
+        router.back();
+        refetchBankList();
+        setAcceptOpen(false);
+      } else {
+        toast.error(data?.acceptRFQ?.message);
+      }
+      setLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+
   return (
     <Spinner show={dataLoader}>
       <div className="table-tabs rounded rf-det-container position-relative">
@@ -89,16 +225,24 @@ export default function Id({ params }: Props) {
             <h5 className="back-button m-0">View Details</h5>
           </div>
           <div className="d-flex mt-5 mt-sm-0">
-            <button className="btn-relative me-2 bg-accept mt-1"  onClick={() => {
-                setAcceptOpen(true);
-              }}>Accept</button>
             <button
+              className="btn-relative me-2 bg-accept mt-1"
+              onClick={() => {
+                setAcceptOpen(true);
+              }}
+              disabled={transferLoader}
+            >
+              Accept
+            </button>
+            <button
+              disabled={transferLoader}
               className="btn-relative me-2 bg-reject mt-1"
               onClick={() => setOpen(true)}
             >
               Reject
             </button>
             <button
+              disabled={transferLoader}
               className="btn-relative me-2 mt-1"
               onClick={() => setRequestOpen(true)}
             >
@@ -735,8 +879,28 @@ export default function Id({ params }: Props) {
             onClose={() => setAcceptOpen(false)}
             loading={loading}
             successHandler={() => {
-              acceptRFQHandler()
+              addBankHandler();
             }}
+          />
+        )}
+        {bankListOpen && (
+          <BankListModal
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setBankListOpen(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setBankListOpen(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              makeTransferApiCall();
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
           />
         )}
       </div>

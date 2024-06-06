@@ -8,17 +8,9 @@ import { useMutation, useQuery } from '@apollo/client';
 // Static imports
 import validationSchema from '../../../validations/onboardingValidation';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
-import { GET_PROFILE_INFO } from '../../../graphql/queries';
+import { GET_PROFILE_INFO, LIST_PRODUCT_CATEGORIES } from '../../../graphql/queries';
 
 export default function RegisterControl() {
-  const categories = [
-    'Chemicals',
-    'Metal & Alloys',
-    'Rubber',
-    'Plastics',
-    'Fabric & Textile',
-    'Agriculture',
-  ];
   const markets = [
     'North America',
     'South America',
@@ -44,6 +36,16 @@ export default function RegisterControl() {
     categories: [],
     markets: [],
   });
+
+    // List out of all categories api call
+    const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
+      variables: {
+        input: {
+          // limit: 100,
+        },
+      },
+    });
+    const categories = productCategories?.listProductCategories?.items || [];
 
   const { data } = useQuery(GET_PROFILE_INFO, {
     variables: {
@@ -263,16 +265,16 @@ export default function RegisterControl() {
                             <button
                               key={index}
                               className={`btn-outline-secondary mb-2 me-2 chip-btn ${
-                                selectedCategories.includes(category)
+                                selectedCategories.includes(category?.id)
                                   ? 'chip-btn-selected'
                                   : ''
                               }`}
                               onClick={(e) => {
                                 e.preventDefault();
-                                !loading && handleSelectCategories(category, setFieldValue);
+                                !loading && handleSelectCategories(category?.id, setFieldValue);
                               }}
                             >
-                              {category}
+                              {category?.name}
                             </button>
                           );
                         })}

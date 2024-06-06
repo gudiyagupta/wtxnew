@@ -22,6 +22,7 @@ import ConfirmationModal from '../../../../../../../components/modal/confirmatio
 import {
   ACCEPT_RFQ,
   STORE_PLAID_CREDENTIALS,
+  MAKE_TRANSFER,
 } from '../../../../../../.././graphql/mutation';
 
 type Props = {
@@ -36,11 +37,16 @@ export default function Id({ params }: Props) {
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [transferLoader, setTranferLoader] = useState(false);
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  const [makeTransfer] = useMutation(MAKE_TRANSFER, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
   const { loading: dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
@@ -112,24 +118,59 @@ export default function Id({ params }: Props) {
       }
     },
     onExit: (error: any, metadata: any) => {
-      console.log('i am ain', existingModal);
-
       existingModal && setBankListOpen(true);
     },
   };
 
   const { open: openPlaid, ready } = usePlaidLink(config);
 
+  const makeTransferApiCall = async () => {
+    if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    const toastId = toast.loading('Payment in progress...');
+    setTranferLoader(true);
+    try {
+      const { data } = await makeTransfer({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            receipientEmail: 'vani@yopmail.com',
+            receipientId: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerId
+              : QuoteDetail?.ppdId,
+            receipientName: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerName
+              : QuoteDetail?.ppdName,
+            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+          },
+          userType: 'BUYER',
+        },
+      });
+      if (data?.makeTransfer?.success) {
+        acceptRFQHandler(data?.makeTransfer?.paymentId);
+      } else {
+        toast.error(data?.makeTransfer?.message);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+    toast.dismiss(toastId);
+    setTranferLoader(false);
+  };
+
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
       setAcceptOpen(false);
-      if (!bankList?.length) setBankListOpen(true);
+      if (bankList?.length) setBankListOpen(true);
       else openPlaid();
     }
   };
 
   // Create accept Rfq  api call
-  const acceptRFQHandler = async () => {
+  const acceptRFQHandler = async (paymentId: any) => {
     setLoading(true);
     try {
       const { data } = await acceptRFQ({
@@ -138,12 +179,14 @@ export default function Id({ params }: Props) {
             quoteId: OngoingInviteDetail?.quoteId,
             rfqType: 'Invited',
             rfqId: RfqId,
+            paymentId,
           },
         },
       });
       if (data?.acceptRFQ?.success) {
         toast.success(data?.acceptRFQ?.success);
         router.back();
+        refetchBankList()
         setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
@@ -174,6 +217,7 @@ export default function Id({ params }: Props) {
           <div className="d-flex mt-5 mt-sm-0">
             <button
               className="btn-relative me-2 bg-accept mt-2"
+              disabled={transferLoader}
               onClick={() => {
                 setAcceptOpen(true);
               }}
@@ -183,12 +227,14 @@ export default function Id({ params }: Props) {
             <button
               className="btn-relative me-2 bg-reject mt-2"
               onClick={() => setOpen(true)}
+              disabled={transferLoader}
             >
               Reject
             </button>
             <button
               className="btn-relative me-2 mt-2"
               onClick={() => setRequestOpen(true)}
+              disabled={transferLoader}
             >
               Change Request
             </button>
@@ -730,8 +776,10 @@ export default function Id({ params }: Props) {
               setExistingModal(false);
             }}
             successHandler={() => {
-              acceptRFQHandler();
+              makeTransferApiCall();
             }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
           />
         )}
       </div>
