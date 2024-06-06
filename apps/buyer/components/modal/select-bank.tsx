@@ -5,7 +5,6 @@ import { Spinner } from '@wtx/shared/ui';
 
 const SelectBankAccounts = (props: any) => {
   const [tempList, setTempList] = useState([]);
-  const [selectedBank, setSelectedBank] = useState<any>(null);
 
   useEffect(() => {
     setTempList(props?.banks);
@@ -49,7 +48,7 @@ const SelectBankAccounts = (props: any) => {
                   {tempList?.map((item: any, index: number) => (
                     <div
                       key={index}
-                      onClick={() => setSelectedBank(item)}
+                      onClick={() => props?.setSelectedBank(item)}
                       className="d-flex align-items-center mb-2 bank-card"
                     >
                       <div></div>
@@ -76,10 +75,10 @@ const SelectBankAccounts = (props: any) => {
                           id={`bank${item?.account_id}`}
                           value="Yes"
                           checked={
-                            item?.account_id === selectedBank?.account_id
+                            item?.account_id === props?.selectedBank?.account_id
                           }
                           onChange={() => {
-                            setSelectedBank(item);
+                            props?.setSelectedBank(item);
                           }}
                         />
                       </div>
@@ -103,7 +102,7 @@ const SelectBankAccounts = (props: any) => {
                       props?.successHandler();
                       props.onClose();
                     }}
-                    disabled={!selectedBank}
+                    disabled={!props?.selectedBank}
                     className="btn-internal-submit-button mb-4 mt-4"
                     data-dismiss="modal"
                   >

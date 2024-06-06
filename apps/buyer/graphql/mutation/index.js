@@ -221,3 +221,12 @@ mutation StorePlaidCredentials($publicToken: String!, $userType: UserTypes) {
   }
 }
 `
+export const MAKE_TRANSFER=gql`
+mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
+  makeTransfer(input: $input, userType: $userType) {
+    paymentId
+    success
+    message
+  }
+}
+`
