@@ -12,6 +12,7 @@ import validationSchema from '../../../../../validations/updateProfileValidation
 import { UPDATE_BUYER } from '../../../../../graphql/mutation/index';
 import { GET_PROFILE_INFO } from '../../../../../graphql/queries';
 import countriesList from '../../../../../data/countries.json';
+import dropdown from '../../../../../assets/dropdown.png';
 
 export default function RegisterControl() {
   const categories = [
@@ -34,7 +35,9 @@ export default function RegisterControl() {
     'Africa',
   ];
   const router = useRouter();
-  const[buyerId, setBuyerId] = useState("")
+  const [buyerId, setBuyerId] = useState('');
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [cities, setCities] = useState<any>([]);
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const { data, loading: getProfileLoader } = useQuery(GET_PROFILE_INFO, {
     variables: {
@@ -51,12 +54,21 @@ export default function RegisterControl() {
     phone,
     businessType,
     businessDescription,
+    address
   } = buyerData || '';
   const [initialValues, setInitialValues] = useState({
     business_type: businessType,
     description: businessDescription,
     name: businessName,
     full_name: fullName,
+    address: {
+      addressLine1: '',
+      addressLine2: '',
+      country: '',
+      state: '',
+      city: '',
+      zipCode: '',
+    },
     categories: categoriesList?.length ? categoriesList : [],
     markets: mainMarket?.length ? mainMarket : [],
     mobileNumber: phone,
@@ -66,16 +78,68 @@ export default function RegisterControl() {
   const [loading, setLoading] = useState(false);
 
   const getBuyerID = () => {
-    const userID = localStorage.getItem('userId') || "";
-    setBuyerId(userID)
-  }
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
+  };
 
   useEffect(() => {
-    getBuyerID()
-  },[])
+    getBuyerID();
 
+    // Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCountriesAndStates(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+    // Get list of countries and states logic end here
+  }, []);
+
+  // Get list of cities based on country and state
+  const fetchCity = (country: string, state: string) => {
+    const mappingOfCountryCode = countriesAndStates.find(
+      (item: any) => item?.iso2 === country
+    );
+    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
+      (item1: any) => item1?.state_code === state
+    );
+    const raw = {
+      country: mappingOfCountryCode?.name,
+      state: mappingOfStateCode?.name,
+    };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/state/cities',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCities(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+  };
 
   useEffect(() => {
+    if(address?.city)
+      {        
+        fetchCity(address?.country, address?.state)
+      }
     setInitialValues({
       business_type: businessType,
       description: businessDescription,
@@ -85,6 +149,7 @@ export default function RegisterControl() {
       markets: mainMarket?.length ? mainMarket : [],
       mobileNumber: phone,
       country: country,
+      address: address
     });
   }, [buyerData]);
 
@@ -131,6 +196,7 @@ export default function RegisterControl() {
         country,
         mobileNumber,
         full_name,
+        address
       } = values;
       setLoading(true);
       const { data } = await updateBuyer({
@@ -145,6 +211,7 @@ export default function RegisterControl() {
             businessType: business_type,
             mainMarket: markets,
             categories: categories.length ? categories : '',
+            address,
           },
         },
       });
@@ -152,7 +219,7 @@ export default function RegisterControl() {
         toast.error(data?.updateBuyer?.message);
         setLoading(false);
       } else {
-        toast.success("Profile updated successfully!");
+        toast.success('Profile updated successfully!');
         window.location.href = '/app/profile';
       }
     } catch (err: any) {
@@ -329,6 +396,128 @@ export default function RegisterControl() {
                             <p className="text-danger">{errors?.description}</p>
                           )}
                       </div>
+                      <div>
+                        <label
+                          htmlFor="textarea-input"
+                          className="form-big-label mb-3"
+                        >
+                          Business Address
+                        </label>
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="name"
+                            placeholder="Address Line 1"
+                            className="form-control custom-input"
+                            name="address.addressLine1"
+                            onChange={handleChange}
+                            value={values.address?.addressLine1}
+                            // required
+                          />
+                        </div>
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="name"
+                            placeholder="Address Line 2"
+                            className="form-control custom-input"
+                            name="address.addressLine2"
+                            onChange={handleChange}
+                            value={values.address?.addressLine2}
+                          />
+                        </div>
+                        <div className="mb-3 custom-select-dropdown">
+                          <select
+                            placeholder="Country"
+                            className="form-control custom-input"
+                            name={`address.country`}
+                            onChange={handleChange}
+                            value={values.address?.country}
+                            // required
+                          >
+                            <option value="">Select Country</option>
+                            {countriesAndStates?.map((item: any) => (
+                              <option key={item?.id} value={item?.iso2}>
+                                {item?.name}
+                              </option>
+                            ))}
+                          </select>
+                          <img
+                            src={dropdown.src}
+                            className="dropdown-icon"
+                            alt="dropdown"
+                          />
+                        </div>
+                        <div className="mb-3 custom-select-dropdown">
+                          <select
+                            placeholder="State"
+                            className="form-control custom-input"
+                            name={`address.state`}
+                            onChange={(e: any) => {
+                              handleChange(e);
+                              fetchCity(
+                                values.address?.country,
+                                e?.target?.value
+                              );
+                            }}
+                            value={values.address?.state}
+                            required
+                            disabled={!values.address?.country?.length}
+                          >
+                            <option value="">Select State</option>
+                            {countriesAndStates
+                              ?.find(
+                                (item1: any) =>
+                                  item1.iso2 === values.address?.country
+                              )
+                              ?.states?.map((item: any) => (
+                                <option key={item?.id} value={item?.state_code}>
+                                  {item?.name}
+                                </option>
+                              ))}
+                          </select>
+                          <img
+                            src={dropdown.src}
+                            className="dropdown-icon"
+                            alt="dropdown"
+                          />
+                        </div>
+                        <div className="mb-3 custom-select-dropdown">
+                          <select
+                            placeholder="City"
+                            className="form-control custom-input"
+                            name={`address.city`}
+                            onChange={handleChange}
+                            value={values.address?.city}
+                            disabled={!values.address?.state?.length}
+                            // required
+                          >
+                            <option value="">Select City</option>
+                            {cities?.map((item: any) => (
+                              <option key={item?.id} value={item}>
+                                {item}
+                              </option>
+                            ))}
+                          </select>
+                          <img
+                            src={dropdown.src}
+                            className="dropdown-icon"
+                            alt="dropdown"
+                          />
+                        </div>
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="name"
+                            placeholder="zipCode"
+                            className="form-control custom-input"
+                            name={`address.zipCode`}
+                            onChange={handleChange}
+                            value={values.address?.zipCode}
+                            // required
+                          />
+                        </div>
+                      </div>
 
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="email">
@@ -345,8 +534,8 @@ export default function RegisterControl() {
                           value={values.business_type}
                         >
                           <option value="">Select</option>
-                          <option value="Others">Others</option>
-                          <option value="Farmers">Farmers</option>
+                          <option value="Other">Other</option>
+                          <option value="Farmer">Farmer</option>
                           <option value="Producer">Producer</option>
                           <option value="Distributor">Distributor</option>
                           <option value="Reseller">Reseller</option>

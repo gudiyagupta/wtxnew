@@ -213,7 +213,7 @@ const AddReview: React.FC<AddReviewProps> = ({
                         htmlFor="textarea-input "
                         className="form-label-custom"
                       >
-                        Attachement
+                        Attachment
                       </label>
                       <label
                         htmlFor={'idx_reg'}

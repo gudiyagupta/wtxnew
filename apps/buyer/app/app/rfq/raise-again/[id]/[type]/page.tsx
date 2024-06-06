@@ -55,6 +55,11 @@ const ViewRaisedDetails = (props: any) => {
 
   const raiseRfqAgainHandler = async (values: any) => {
     try {
+      if(Number(count) < raisedDetails?.quantity)
+        {
+          toast.error("Please add quantity greater than minimum order quantity")
+          return;
+        }
       setLoading(true);
       const { data } = await raiseRfqAgain({
         variables: {

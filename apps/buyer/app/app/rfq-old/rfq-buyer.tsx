@@ -91,7 +91,7 @@ const RfqBuyer = () => {
 
         if (prod.stock > count) {
             // Call handleAddToCart from your store.js file
-            const existingCartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+            const existingCartItems = JSON.parse(window.localStorage.getItem('cartItems') || '[]');
             const existingCartItem = existingCartItems.find((item: any) => item.id === prod.id);
             if (existingCartItem) {
                 // existingCartItem.quantity += count;

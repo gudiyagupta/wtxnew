@@ -226,3 +226,11 @@ export const GET_SELLER_DETAIL_FOR_PRODUCT = gql`
     }
   }
 `;
+export const UPDATE_SELLER_PRODUCT_STATUS=gql`
+mutation UpdateProductStatus($productId: ID!) {
+  updateProductStatus(productId: $productId) {
+    message
+    success
+  }
+}
+`

@@ -140,7 +140,7 @@ const OrderList = () => {
                       <td colSpan={9}>
                         <h3 className="m-0 text-muted py-4">
                           <i className="fa fa-warning me-2" />
-                          No Products Available
+                          No Orders Available
                         </h3>
                       </td>
                     </tr>

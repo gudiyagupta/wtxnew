@@ -9,18 +9,16 @@ import moment from 'moment';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
 
-const OnGoingRfq = (props:any) => {
+const OnGoingRfq = (props: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
-  const {currentSeller,Ongoingfilter}=props
-
-  
+  const { currentSeller, Ongoingfilter } = props;
 
   const { data, loading } = useQuery(GET_ONGOING_RFQ_LIST, {
     variables: {
       filter: Ongoingfilter,
-      sellerId:currentSeller
+      sellerId: currentSeller,
     },
   });
 
@@ -37,33 +35,55 @@ const OnGoingRfq = (props:any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        subtitle3_value: `${item.productUnitPrice ? item.productUnitPrice : "N/A"}`,
-        items: [
-          {
-            key: 'RFQ Posted By: ',
-            value: `${item?.buyerName ? item?.buyerName : "N/A" }`,
-          },
-          {
-            key: 'Send Quotation by: ',
-            // static data
-            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY') : "N/A"}`,
-          },
-        ],
-        features: [
-          {
-            key: 'Expected Ready for pick up',
-            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
-          },
-          {
-            key: 'RFQ Posted On',
-            value: moment(item.createdAt).format('DD/MM/YYYY'),
-          },
-        ],
+        subtitle3_value: `${Math.round(item?.productUnitPrice * item?.quantity)}`||'N/A',
+        items:
+          item?.status === 'Invited'
+            ? [
+                {
+                  key: 'RFQ Posted By: ',
+                  value: `${item?.buyerName ? item?.buyerName : 'N/A'}`,
+                },
+                {
+                  key: 'Send Quotation by: ',
+                  // static data
+                  value: `${
+                    item?.expiryDate
+                      ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                      : 'N/A'
+                  }`,
+                },
+              ]
+            : [
+                {
+                  key: 'RFQ Posted By: ',
+                  value: `${item?.buyerName ? item?.buyerName : 'N/A'}`,
+                },
+              ],
+        features:
+          item?.status === 'Invited'
+            ? [
+                {
+                  key: 'Expected Ready for pick up',
+                  value: item?.estimateTime
+                    ? `${item.estimateTime} days`
+                    : 'N/A',
+                },
+                {
+                  key: 'RFQ Posted On',
+                  value: moment(item.createdAt).format('DD/MM/YYYY'),
+                },
+              ]
+            : [
+                {
+                  key: 'RFQ Posted On',
+                  value: moment(item.createdAt).format('DD/MM/YYYY'),
+                },
+              ],
       }));
       setNewArray(updatedArray);
       showSpinner(false);
     }
-  }, [data, loading,Ongoingfilter]);
+  }, [data, loading, Ongoingfilter]);
 
   return (
     <div>

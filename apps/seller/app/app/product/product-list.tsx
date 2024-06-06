@@ -31,7 +31,7 @@ const ProductList = () => {
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [limit, setLimit] = useState(15);
+  const [limit, setLimit] = useState(100);
   const [page, setPage] = useState(1);
   const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>('');
@@ -264,7 +264,7 @@ const ProductList = () => {
                               <td>{product?.stock ? product?.stock : 'n/a'}</td>
                               <td>
                                 {' '}
-                                {product?.active ? (
+                                {product?.status ? (
                                   <span className="text-success">Active</span>
                                 ) : (
                                   <span className="text-danger">In Active</span>

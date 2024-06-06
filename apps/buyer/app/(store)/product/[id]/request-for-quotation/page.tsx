@@ -17,7 +17,7 @@ import Counter from '../../../../../components/cartCounter/cartCounter';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
-  const totalItems = localStorage.getItem('itemUnit') || 1;
+  const totalItems = window.localStorage.getItem('itemUnit') || 1;
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
@@ -58,6 +58,11 @@ const RequestForQuotation = (props: any) => {
   };
 
   const handleRaiseRequest = async (values: any) => {
+    if(Number(count) < product?.minQuantity)
+      {
+        toast.error("Please add quantity greater than minimum order quantity")
+        return;
+      }
     try {
       setLoading(true)
       const { data } = await createInvitedRFQ({
@@ -310,6 +315,8 @@ const RequestForQuotation = (props: any) => {
                               showTimeSelect
                               timeFormat="HH:mm:ss"
                               timeIntervals={15}
+                              minDate={new Date()}
+                              autoComplete='off'
                               // minDate=}
                               name="reg_date"
                               dateFormat="dd/MM/YYYY HH:mm:ss"

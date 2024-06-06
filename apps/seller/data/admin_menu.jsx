@@ -57,7 +57,7 @@ const data =
     name: "Messages",
     iconBlack: messagesBlack,
     iconWhite: messagesWhite,
-    href: "/app/chat"
+    href: "/app/message"
   },
   {
     name: "Profile",

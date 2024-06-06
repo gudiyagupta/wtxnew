@@ -10,6 +10,139 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
-
-
-
+//  Seller message
+export const MENTION_PO = gql`
+query MentionPO($chatId: String!) {
+  mentionPO(chatId: $chatId) {
+    items {
+      id
+      productImage
+      productName
+      quantity
+      unit
+      rfqType
+      poType
+    }
+    success
+    message
+  }
+}
+`
+export const MENTION_RFQ = gql`
+query MentionRFQ($chatId: String!) {
+  mentionRFQ(chatId: $chatId) {
+    items {
+      id
+      productImage
+      productName
+      quantity
+      unit
+      rfqType
+      poType
+    }
+    success
+    message
+  }
+}
+`
+export const GET_CHATS=gql`
+query LastMessage {
+  searchChats {
+    items {
+      lastMessage {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          desc
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+        mentionedRFQs {
+          id
+          type
+        }
+        mentionedPOs {
+          id
+          type
+        }
+      }
+      id
+      buyerId
+      ppdId
+      updatedAt
+      chatMessageId
+      muted {
+        buyer
+        seller
+        ppd
+      }
+      unreadCount {
+        buyer
+        seller
+        ppd
+      }
+      receiverUser {
+        fullName
+        image
+      }
+    }
+    message
+    success
+    total
+  }
+}
+`
+export const GET_MESSAGES = gql`
+query SearchMessages($chatId: String!) {
+  searchMessages(chatId: $chatId) {
+    message
+    success
+    total
+    items {
+      id
+      content {
+        productQuantity
+        productImage
+        text
+        productId
+        productName
+        type
+      }
+      media {
+        url
+        desc
+      }
+      readBy {
+        buyer
+        seller
+        ppd
+      }
+      createdAt
+      updatedAt
+      sender
+      mentionedRFQs {
+        id
+        type
+      }
+      mentionedPOs {
+        id
+        type
+      }
+    }
+  }
+}
+`
