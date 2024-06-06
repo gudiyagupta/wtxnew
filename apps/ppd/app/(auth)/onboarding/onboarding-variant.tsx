@@ -280,19 +280,19 @@ export default function RegisterControl() {
 
   // Additinal certificates validation manually without use of formik validator
   const validateAdditionalCertificates = (values: any) => {
-    const validation = additionalDetails?.map((item: any) => {
-      if (
-        item.additional_certificate.length &&
-        item.additional_certificate_document[0].medias.length &&
-        item.certificate_number.length
-      )
-        return true;
-      else return false;
-    });
+    // const validation = additionalDetails?.map((item: any) => {
+    //   if (
+    //     item.additional_certificate.length &&
+    //     item.additional_certificate_document[0].medias.length &&
+    //     item.certificate_number.length
+    //   )
+    //     return true;
+    //   else return false;
+    // });
 
-    if (!validation.includes(false)) {
+    // if (!validation.includes(false)) {
       submitForm(values);
-    }
+    // }
   };
 
   return (
