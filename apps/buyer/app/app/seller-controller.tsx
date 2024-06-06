@@ -2,12 +2,14 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
+import { useRouter } from 'next/navigation';
 
 import { GET_PROFILE_INFO } from '../../graphql/queries';
 import messageIcon from '../../assets/messageIcon.png';
 import notsIconDot from '../../assets/messageIconDot.png';
 
 const SellerController = () => {
+  const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
@@ -48,11 +50,11 @@ const SellerController = () => {
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         <li className="dropdown ms-4">
           <a
-            href=""
-            className="d-flex align-items-center w-auto"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
+            className="d-flex align-items-center w-auto cursor-pointer"
+            onClick={(e: any) => {
+              e.preventDefault();
+              router.push('/app/notification');
+            }}
           >
             <img src={notsIconDot?.src} alt="bell" />
             <p className="m-0 ms-2 text-primary d-none d-sm-block">
@@ -178,7 +180,10 @@ const SellerController = () => {
                         borderBottom: '1px solid #dfe2e1',
                       }}
                     >
-                      Hi {buyerData?.fullName}
+                      Hi{' '}
+                      {`${buyerData?.fullName?.slice(0, 20)}${
+                        buyerData?.fullName.length > 20 ? '...' : ''
+                      }`}
                     </p>
                   </li>
                   <li>

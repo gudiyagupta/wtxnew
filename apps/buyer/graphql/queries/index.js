@@ -1685,3 +1685,19 @@ query GetTransactions($transactionStatus: PaymentStatusKey) {
   }
 }
 `
+export const GET_NOTIFICATIONS = gql`
+query ListNotifications {
+  listNotifications {
+    items {
+      app
+      content
+      createdAt
+      title
+      type
+      typeId
+    }
+    success
+    message
+  }
+}
+`

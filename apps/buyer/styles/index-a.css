@@ -1650,6 +1650,10 @@
   align-items: center;
 }
 
+.nots-container{
+  border-bottom: 1px solid #dfe2e1;
+  padding-top: 10px !important;
+}
 
 @media (max-width: 1200px) {
     .card-3{
