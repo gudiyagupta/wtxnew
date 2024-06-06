@@ -1615,7 +1615,11 @@ export const FETCH_BANK_LIST = gql`
     fetchPlaidDetail(userType: $userType) {
       accounts {
         account_id
-        balances
+        balances {
+          available
+          current
+          iso_currency_code
+        }
         name
       }
       success
