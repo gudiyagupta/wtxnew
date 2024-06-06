@@ -539,6 +539,23 @@
     background-color: #183b59;
   }
 
+  .btn-absol1 {
+    position: absolute;
+    top: 0px;
+    right: 120px;
+    height: 32px;
+    padding: 8px 15px !important;
+    border-radius: 4px;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0em;
+    border: none;
+    color: white;
+    background-color: #183b59;
+  }
+
   .btn-relative {
     height: 32px;
     padding: 8px 15px !important;
@@ -1664,10 +1681,21 @@
 }
 
 .fixed-bank-height{
-  height:58vh;
+  min-height: 40vh;
+  max-height:58vh;
+  height: auto;
   overflow: scroll;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+
+.del-icon{
+  height: 20px;
+  width: 20px;
+}
+
+.h-25-custom{
+  height: 25vh !important;
 }
 
 @media (max-width: 1200px) {
