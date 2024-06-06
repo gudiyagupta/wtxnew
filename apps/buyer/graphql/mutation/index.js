@@ -230,3 +230,11 @@ mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
   }
 }
 `
+export const DELETE_BANK=gql`
+mutation DeleteBankAccount($accountId: String!, $userType: UserTypes) {
+  deleteBankAccount(accountId: $accountId, userType: $userType) {
+    success
+    message
+  }
+}
+`

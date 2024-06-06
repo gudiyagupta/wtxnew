@@ -7,19 +7,32 @@ import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import ReactCountryFlag from 'react-country-flag';
+import { usePlaidLink } from 'react-plaid-link';
 
 // Static imports
 import { UPDATE_BUYER } from '../../../graphql/mutation/index';
 import countriesList from '../../../data/countries.json';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
-import { GET_PROFILE_INFO } from '../../../graphql/queries';
+import {
+  GET_PROFILE_INFO,
+  GET_LINK_TOKEN,
+  FETCH_BANK_LIST,
+} from '../../../graphql/queries';
+import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
+import BankListModal from '../../../components/modal/bank-list-modal';
 import 'react-toastify/dist/ReactToastify.css';
 
 const BuyerProfile = () => {
   const router = useRouter();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [bankList, setBankList] = useState([]);
+
   const { data, loading } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
@@ -37,6 +50,74 @@ const BuyerProfile = () => {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
+
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // Plaid logic starts here
+
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      console.log('metadata', metadata);
+      setFetchToken('');
+      refetch();
+      try {
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'BUYER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+      } catch (err: any) {
+        console.log(err.message);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setBankListOpen(true);
+    },
+  };
+
+  const { open: openPlaid, ready } = usePlaidLink(config);
 
   useEffect(() => {
     getBuyerID();
@@ -120,6 +201,13 @@ const BuyerProfile = () => {
                 >
                   Edit Profile
                 </button>
+                <button
+                  type="submit"
+                  onClick={() => setBankListOpen(true)}
+                  className="btn-absol1 btn-mob-absol btn-save top-10 mb-5 mb-sm-0"
+                >
+                  Manage Account
+                </button>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
                     {buyerData?.image || imgUrl.length ? (
@@ -182,7 +270,7 @@ const BuyerProfile = () => {
                   <div className="ms-3">
                     <h4
                       className="h5 ms-2 font-size-22"
-                      style={{ width: '85%' }}
+                      style={{ width: '80%' }}
                     >
                       {buyerData?.fullName}
                     </h4>
@@ -365,18 +453,6 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
-                        {/* <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Registered Address</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {buyerData?.registeredAddress || 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div> */}
                       </div>
                     </div>
                   </div>
@@ -402,6 +478,27 @@ const BuyerProfile = () => {
               setShowVerification(false);
               setOpen(false);
             }}
+          />
+        )}
+        {bankListOpen && (
+          <BankListModal
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setBankListOpen(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setBankListOpen(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              refetchBankList();
+              setBankListOpen(false)
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
           />
         )}
       </div>
