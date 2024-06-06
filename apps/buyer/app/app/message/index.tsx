@@ -134,7 +134,7 @@ const Message = () => {
     media,
     chatList,
     activeChatIndex,
-    searchMessageList,
+    searchMessageList, mentionedPoList, mentionedRfqList
   ]);
 
   // Updating messageList in new message list
@@ -316,7 +316,8 @@ const Message = () => {
       const { data } = await muteChat({
         variables: {
           chatId: selectedUser?.id,
-          muteSeller: mute,
+          muteSeller: selectedUser?.sellerId ? mute : false,
+          mutePpd: selectedUser?.ppdId ? mute : false,
         },
       });
       if (!data?.muteChat?.success) {
@@ -611,7 +612,13 @@ const Message = () => {
                                     {user.receiverUser?.fullName || 'N/A'}
                                   </p>
                                   <p className="greeting-text">
-                                    {user?.lastMessage?.content?.text || ''}
+                                    {user?.lastMessage?.content?.text?.length >
+                                    50
+                                      ? user?.lastMessage?.content?.text?.slice(
+                                          0,
+                                          50
+                                        ) + '....'
+                                      : user?.lastMessage?.content?.text || ''}
                                   </p>
                                 </div>
                               </div>
@@ -809,7 +816,7 @@ const Message = () => {
                               ? 'message-fixed-height1'
                               : searchMessage?.length > 0
                               ? ''
-                              : 'message-fixed-height'
+                              : mentionedPoList?.length || mentionedRfqList?.length ? 'message-fixed-height2' : 'message-fixed-height'
                           } pb-2`}
                           ref={chatContainerRef}
                         >
