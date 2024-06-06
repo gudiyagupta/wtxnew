@@ -633,13 +633,13 @@ const UserProfile = () => {
                                         </p>
                                       </div>
                                     </div>
-                                    <div onClick={() => deleteFarm(item?.id)}>
+                                    {/* <div onClick={() => deleteFarm(item?.id)}>
                                       <img
                                         src={trash.src}
                                         alt="trash"
                                         className="ms-2"
                                       />
-                                    </div>
+                                    </div> */}
                                   </div>
                                 </>
                               );

@@ -18,20 +18,26 @@ query GetProductWiseReviewBySellerId($sellerId: ID!, $page: Int, $limit: Int, $f
 `
 
 export const GET_REVIEW_BY_PRODUCT_ID = gql`
-query GetReviewsByProductId($productId: ID!) {
-  getReviewsByProductId(productId: $productId) {
+query GetSellerRatingsAndReviewsForProduct($productId: ID!) {
+  getSellerRatingsAndReviewsForProduct(productId: $productId) {
+    data {
+      id
+      title
+      comment
+      createdAt
+      isVerified
+      media
+      rating
+      updatedAt
+      productName
+      buyerName
+    }
     success
     message
-    data {
-      ratingId
-      productId
-      productImage
-      productName
-      status
-      rating
-    }
   }
-}`
+}
+`
+
 export const GET_SELLER_DASHBOARD = gql`
 query GetDashboardDataBySellerId($sellerId: ID!) {
   getDashboardDataBySellerId(sellerId: $sellerId) {
