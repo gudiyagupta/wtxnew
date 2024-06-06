@@ -1,20 +1,20 @@
 import { gql } from '@apollo/client';
 
 export const GET_REVIEW_LIST = gql`
-query GetProductWiseReviewBySellerId($sellerId: ID!, $page: Int, $limit: Int) {
-    getProductWiseReviewBySellerId(sellerId: $sellerId, page: $page, limit: $limit) {
-      success
-      data {
-        ratingId
-        productId
-        productImage
-        productName
-        status
-        rating
-      }
-      message
+query GetProductWiseReviewBySellerId($sellerId: ID!, $page: Int, $limit: Int, $filter: FilterInput) {
+  getProductWiseReviewBySellerId(sellerId: $sellerId, page: $page, limit: $limit, filter: $filter) {
+    data {
+      ratingId
+      productId
+      productImage
+      productName
+      status
+      rating
     }
+    success
+    message
   }
+}
 `
 
 export const GET_REVIEW_BY_PRODUCT_ID = gql`

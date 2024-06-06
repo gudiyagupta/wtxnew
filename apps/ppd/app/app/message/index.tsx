@@ -40,6 +40,9 @@ import {
   ThisPrev6Month,
   ThisPrevYear,
 } from '../../../components/number-converter/utils';
+import Lightbox, { PLUGIN_ZOOM } from 'yet-another-react-lightbox';
+import Zoom from 'yet-another-react-lightbox/plugins/zoom';
+import 'yet-another-react-lightbox/styles.css';
 
 const Message = () => {
   const searchRef = useRef<any>(null);
@@ -72,6 +75,10 @@ const Message = () => {
     mentionedRfq: false,
   });
 
+  // States for Image Open and Close
+  const [open, setOpen] = useState<boolean>(false);
+  const [open1, setOpen1] = useState<boolean>(false);
+
   // Mutations / Queries and Subscriptions
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
@@ -87,7 +94,7 @@ const Message = () => {
     variables: {
       input: {
         chatId: selectedUser?.id,
-      }
+      },
     },
     skip: !selectedUser?.id,
   });
@@ -458,6 +465,7 @@ const Message = () => {
 
             return {
               id: result.key,
+              desc: result.key,
               name: result.key,
               type: file?.type.includes('application')
                 ? file.type
@@ -543,7 +551,7 @@ const Message = () => {
 
   return (
     <Spinner show={(loading || messageLoader) && chatList.length == 0}>
-      {/* {chatList?.length > 0 ? ( */}
+      {chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-5 h-100">
@@ -576,7 +584,7 @@ const Message = () => {
                         <ul className="custom-list-group">
                           {mainChatList?.map((user: any, index: number) => (
                             <li
-                              key={user.id}
+                              key={index}
                               className={`list-group-item d-flex align-items-center ${
                                 user.id === selectedUser?.id
                                   ? 'active selected-user'
@@ -594,12 +602,33 @@ const Message = () => {
                                 justifyContent: 'space-between',
                               }}
                             >
+                              <Lightbox
+                                open={open}
+                                close={() => setOpen(false)}
+                                plugins={[Zoom]}
+                                render={{
+                                  buttonPrev: () => {
+                                    return null;
+                                  },
+                                  buttonNext: () => {
+                                    return null;
+                                  },
+                                }}
+                                slides={[
+                                  {
+                                    src:
+                                      user?.receiverUser?.image ||
+                                      'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png',
+                                  },
+                                ]}
+                              />
                               <div className="d-flex align-items-center">
                                 <img
                                   src={
                                     user.receiverUser?.image ||
                                     'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
                                   }
+                                  onClick={() => setOpen(true)}
                                   alt={user.name}
                                   className="avatar rounded-circle me-2"
                                 />
@@ -624,7 +653,8 @@ const Message = () => {
                                     : ''}
                                 </small>
                                 {/* Need Atttention */}
-                                {(user?.ppdId && !user?.muted?.ppd) ||
+
+                                {(user?.buyerId && !user?.muted?.buyer) ||
                                   (user?.sellerId && !user?.muted?.seller && (
                                     <small
                                       className={`message-count ${
@@ -643,6 +673,7 @@ const Message = () => {
                           ))}
                         </ul>
                       </div>
+
                       {/* Main Chat */}
                       <div
                         className={`col-md-12 col-lg-9 chat chat-fixed-height ${
@@ -663,13 +694,36 @@ const Message = () => {
                               />
                             </button>
                             <img
-                              className="avatar rounded-circle me-2"
+                              className="avatar rounded-circle me-2 cursor-pointer"
                               src={
                                 selectedUser?.receiverUser?.image ||
                                 'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
                               }
                               alt="userImage"
+                              onClick={() => setOpen1(true)}
                             />
+
+                            <Lightbox
+                              open={open1}
+                              close={() => setOpen1(false)}
+                              plugins={[Zoom]}
+                              render={{
+                                buttonPrev: () => {
+                                  return null;
+                                },
+                                buttonNext: () => {
+                                  return null;
+                                },
+                              }}
+                              slides={[
+                                {
+                                  src:
+                                    selectedUser?.receiverUser?.image ||
+                                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png',
+                                },
+                              ]}
+                            />
+
                             {selectedUser?.status === 'online' && (
                               <div className="online header-online"></div>
                             )}
@@ -941,266 +995,284 @@ const Message = () => {
                                     : 'chat-content'
                                 }`}
                               >
-                                {commonDates?.map((date: any) => (
-                                  <div key={date}>
-                                    <small
-                                      className={`d-block pt-1 me-1 text-center text-dark mt-1`}
-                                    >
-                                      {formatDate(date)}
-                                    </small>
-                                    {commonMessages[date]?.map(
-                                      (message: any) => (
-                                        <div
-                                          key={message?.id}
-                                          className={`chat-container d-flex flex-column ${
-                                            message?.sender === 'buyer'
-                                              ? 'align-items-end'
-                                              : 'align-items-start'
-                                          }`}
-                                        >
-                                          {message?.media?.map(
-                                            (item: any, index: any) => (
-                                              <div
-                                                key={index}
-                                                className="mx-2 position-relative"
-                                              >
-                                                {item?.type === 'image' ? (
-                                                  <div className="d-flex gap-2 mb-2">
-                                                    <a
-                                                      href={item?.url}
-                                                      target="_blank"
-                                                    >
-                                                      <img
-                                                        alt="product_image"
-                                                        src={item?.url}
-                                                        height={100}
-                                                        width={160}
-                                                        style={{
-                                                          cursor: 'pointer',
-                                                          objectFit: 'cover',
-                                                          borderRadius: 7,
-                                                        }}
-                                                      />
-                                                    </a>
-                                                  </div>
-                                                ) : item?.type === 'video' ? (
-                                                  <a
-                                                    href={item?.url}
-                                                    target="_blank"
-                                                    className="d-flex gap-2 mb-2 mx-2 position-relative bg-light rounded-2 text-dark"
-                                                    key={index}
-                                                  >
-                                                    <video
-                                                      autoPlay
-                                                      muted
-                                                      loop
-                                                      className="d-block "
-                                                      style={{
-                                                        width: '160px',
-                                                        height: '100px',
-                                                        borderRadius: '10px',
-                                                      }}
-                                                    >
-                                                      <source
-                                                        src={item?.url}
-                                                        type="video/mp4"
-                                                      />
-                                                    </video>
-                                                  </a>
-                                                ) : item?.type ===
-                                                    'application/msword' ||
-                                                  item?.type ==
-                                                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
-                                                  <div className="d-flex gap-2">
-                                                    <a
-                                                      href={item?.url}
-                                                      target="_blank"
-                                                      className="mb-2"
-                                                    >
-                                                      <img
-                                                        alt="product_image"
-                                                        src={
-                                                          'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                                        }
-                                                        height={100}
-                                                        width={100}
-                                                        style={{
-                                                          cursor: 'pointer',
-                                                          objectFit: 'contain',
-                                                          borderRadius: 7,
-                                                        }}
-                                                      />
-                                                    </a>
-                                                  </div>
-                                                ) : (
-                                                  <div className="d-flex gap-2">
-                                                    <a
-                                                      href={item?.url}
-                                                      target="_blank"
-                                                    >
-                                                      <img
-                                                        alt="product_image"
-                                                        src={
-                                                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                        }
-                                                        height={100}
-                                                        width={100}
-                                                        style={{
-                                                          cursor: 'pointer',
-                                                          objectFit: 'contain',
-                                                          borderRadius: 7,
-                                                        }}
-                                                      />
-                                                    </a>
-                                                  </div>
-                                                )}
-                                              </div>
-                                            )
-                                          )}
-                                          {message.media?.length &&
-                                            !message?.content?.text && (
-                                              <p className="mb-0 text-right">
-                                                {(message?.mentionedPOs
-                                                  ?.length > 0 ||
-                                                  message?.mentionedRFQs
-                                                    ?.length > 0) && (
-                                                  <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
-                                                      Mentions -{' '}
-                                                    </span>
-                                                    {message?.mentionedPOs?.map(
-                                                      (item: any) => (
-                                                        <span
-                                                          key={item?.id}
-                                                          onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                              'Seller'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/seller/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
-                                                              );
-                                                            }
-                                                          }}
-                                                          className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                        >
-                                                          @PO_ID_{item?.id}{' '}
-                                                        </span>
-                                                      )
-                                                    )}
-                                                    {message?.mentionedRFQs?.map(
-                                                      (item: any) => (
-                                                        <span
-                                                          key={item?.id}
-                                                          onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
-                                                          }}
-                                                          className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                        >
-                                                          @RFQ_ID_{item?.id}{' '}
-                                                        </span>
-                                                      )
-                                                    )}
-                                                  </div>
-                                                )}
-                                              </p>
-                                            )}
-                                          {message?.content?.text && (
-                                            <div className={`chat-bubble mb-2`}>
-                                              <p className="mb-0 text-right">
-                                                {message?.content?.text}
-                                                {(message?.mentionedPOs
-                                                  ?.length > 0 ||
-                                                  message?.mentionedRFQs
-                                                    ?.length > 0) && (
-                                                  <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
-                                                      Mentions -{' '}
-                                                    </span>
-                                                    {message?.mentionedPOs?.map(
-                                                      (item: any) => (
-                                                        <span
-                                                          key={item?.id}
-                                                          onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                              'Seller'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/seller/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
-                                                              );
-                                                            }
-                                                          }}
-                                                          className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                        >
-                                                          @PO_ID_{item?.id}{' '}
-                                                        </span>
-                                                      )
-                                                    )}
-                                                    {message?.mentionedRFQs?.map(
-                                                      (item: any) => (
-                                                        <span
-                                                          key={item?.id}
-                                                          onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
-                                                          }}
-                                                          className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                        >
-                                                          @RFQ_ID_{item?.id}{' '}
-                                                        </span>
-                                                      )
-                                                    )}
-                                                  </div>
-                                                )}
-                                              </p>
-                                            </div>
-                                          )}
-                                          <small
-                                            className={`d-block pt-0 me-1`}
+                                {commonDates?.map(
+                                  (date: any, index: number) => (
+                                    <div key={index}>
+                                      <small
+                                        className={`d-block pt-1 me-1 text-center text-dark mt-1`}
+                                      >
+                                        {formatDate(date)}
+                                      </small>
+                                      {commonMessages[date]?.map(
+                                        (message: any) => (
+                                          <div
+                                            key={message?.id}
+                                            className={`chat-container d-flex flex-column ${
+                                              message?.sender === 'buyer'
+                                                ? 'align-items-end'
+                                                : 'align-items-start'
+                                            }`}
                                           >
-                                            {moment(message?.updatedAt).format(
-                                              'h:mm A'
+                                            {message?.media?.map(
+                                              (item: any, index: any) => (
+                                                <div
+                                                  key={index}
+                                                  className="mx-2 position-relative"
+                                                >
+                                                  {item?.type === 'image' ? (
+                                                    <div className="d-flex gap-2 mb-2">
+                                                      <a
+                                                        href={item?.url}
+                                                        target="_blank"
+                                                      >
+                                                        <img
+                                                          alt="product_image"
+                                                          src={item?.url}
+                                                          height={100}
+                                                          width={160}
+                                                          style={{
+                                                            cursor: 'pointer',
+                                                            objectFit: 'cover',
+                                                            borderRadius: 7,
+                                                          }}
+                                                        />
+                                                      </a>
+                                                    </div>
+                                                  ) : item?.type === 'video' ? (
+                                                    <a
+                                                      href={item?.url}
+                                                      target="_blank"
+                                                      className="d-flex gap-2 mb-2 mx-2 position-relative bg-light rounded-2 text-dark"
+                                                      key={index}
+                                                    >
+                                                      <video
+                                                        autoPlay
+                                                        muted
+                                                        loop
+                                                        className="d-block "
+                                                        style={{
+                                                          width: '160px',
+                                                          height: '100px',
+                                                          borderRadius: '10px',
+                                                        }}
+                                                      >
+                                                        <source
+                                                          src={item?.url}
+                                                          type="video/mp4"
+                                                        />
+                                                      </video>
+                                                    </a>
+                                                  ) : item?.type ===
+                                                      'application/msword' ||
+                                                    item?.type ==
+                                                      'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
+                                                    <div className="d-flex gap-2">
+                                                      <a
+                                                        href={item?.url}
+                                                        target="_blank"
+                                                        className="mb-2"
+                                                      >
+                                                        <img
+                                                          alt="product_image"
+                                                          src={
+                                                            'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+                                                          }
+                                                          height={100}
+                                                          width={100}
+                                                          style={{
+                                                            cursor: 'pointer',
+                                                            objectFit:
+                                                              'contain',
+                                                            borderRadius: 7,
+                                                          }}
+                                                        />
+                                                      </a>
+                                                    </div>
+                                                  ) : (
+                                                    <div className="d-flex gap-2">
+                                                      <a
+                                                        href={item?.url}
+                                                        target="_blank"
+                                                      >
+                                                        <img
+                                                          alt="product_image"
+                                                          src={
+                                                            'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                                          }
+                                                          height={100}
+                                                          width={100}
+                                                          style={{
+                                                            cursor: 'pointer',
+                                                            objectFit:
+                                                              'contain',
+                                                            borderRadius: 7,
+                                                          }}
+                                                        />
+                                                      </a>
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              )
                                             )}
-                                          </small>
-                                        </div>
-                                      )
-                                    )}
-                                  </div>
-                                ))}
+                                            {message.media?.length &&
+                                              !message?.content?.text && (
+                                                <p className="mb-0 text-right">
+                                                  {(message?.mentionedPOs
+                                                    ?.length > 0 ||
+                                                    message?.mentionedRFQs
+                                                      ?.length > 0) && (
+                                                    <div className="">
+                                                      <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                        Mentions -{' '}
+                                                      </span>
+                                                      {message?.mentionedPOs?.map(
+                                                        (
+                                                          item: any,
+                                                          index: number
+                                                        ) => (
+                                                          <span
+                                                            key={index}
+                                                            onClick={() => {
+                                                              if (
+                                                                item?.type ===
+                                                                'Seller'
+                                                              ) {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                                );
+                                                              } else {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                                );
+                                                              }
+                                                            }}
+                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                                                          >
+                                                            @PO_ID_{item?.id}{' '}
+                                                          </span>
+                                                        )
+                                                      )}
+                                                      {message?.mentionedRFQs?.map(
+                                                        (
+                                                          item: any,
+                                                          index: number
+                                                        ) => (
+                                                          <span
+                                                            key={index}
+                                                            onClick={() => {
+                                                              if (
+                                                                item?.type ===
+                                                                  'Open' ||
+                                                                item?.type ===
+                                                                  'Invited'
+                                                              ) {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                                );
+                                                              } else {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                                );
+                                                              }
+                                                            }}
+                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                                                          >
+                                                            @RFQ_ID_{item?.id}{' '}
+                                                          </span>
+                                                        )
+                                                      )}
+                                                    </div>
+                                                  )}
+                                                </p>
+                                              )}
+                                            {message?.content?.text && (
+                                              <div
+                                                className={`chat-bubble mb-2`}
+                                              >
+                                                <p className="mb-0 text-right">
+                                                  {message?.content?.text}
+                                                  {(message?.mentionedPOs
+                                                    ?.length > 0 ||
+                                                    message?.mentionedRFQs
+                                                      ?.length > 0) && (
+                                                    <div className="">
+                                                      <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                        Mentions -{' '}
+                                                      </span>
+                                                      {message?.mentionedPOs?.map(
+                                                        (
+                                                          item: any,
+                                                          index: number
+                                                        ) => (
+                                                          <span
+                                                            key={index}
+                                                            onClick={() => {
+                                                              if (
+                                                                item?.type ===
+                                                                'Seller'
+                                                              ) {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                                );
+                                                              } else {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                                );
+                                                              }
+                                                            }}
+                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                                                          >
+                                                            @PO_ID_{item?.id}{' '}
+                                                          </span>
+                                                        )
+                                                      )}
+                                                      {message?.mentionedRFQs?.map(
+                                                        (
+                                                          item: any,
+                                                          index: number
+                                                        ) => (
+                                                          <span
+                                                            key={index}
+                                                            onClick={() => {
+                                                              if (
+                                                                item?.type ===
+                                                                  'Open' ||
+                                                                item?.type ===
+                                                                  'Invited'
+                                                              ) {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                                );
+                                                              } else {
+                                                                router.push(
+                                                                  `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                                );
+                                                              }
+                                                            }}
+                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                                                          >
+                                                            @RFQ_ID_{item?.id}{' '}
+                                                          </span>
+                                                        )
+                                                      )}
+                                                    </div>
+                                                  )}
+                                                </p>
+                                              </div>
+                                            )}
+                                            <small
+                                              className={`d-block pt-0 me-1`}
+                                            >
+                                              {moment(
+                                                message?.updatedAt
+                                              ).format('h:mm A')}
+                                            </small>
+                                          </div>
+                                        )
+                                      )}
+                                    </div>
+                                  )
+                                )}
                               </div>
                             </div>
                           </div>
@@ -1350,22 +1422,26 @@ const Message = () => {
                                 <span className="mb-0 text-black ms-5">
                                   Mentions -{' '}
                                 </span>
-                                {mentionedPoList?.map((item: any) => (
-                                  <span
-                                    key={item}
-                                    className="text-info m-0 p-0 me-2"
-                                  >
-                                    @PO_ID_{item?.id}{' '}
-                                  </span>
-                                ))}
-                                {mentionedRfqList?.map((item: any) => (
-                                  <span
-                                    key={item}
-                                    className="text-info m-0 p-0 me-2"
-                                  >
-                                    @RFQ_ID_{item?.id}{' '}
-                                  </span>
-                                ))}
+                                {mentionedPoList?.map(
+                                  (item: any, index: number) => (
+                                    <span
+                                      key={index}
+                                      className="text-info m-0 p-0 me-2"
+                                    >
+                                      @PO_ID_{item?.id}{' '}
+                                    </span>
+                                  )
+                                )}
+                                {mentionedRfqList?.map(
+                                  (item: any, index: number) => (
+                                    <span
+                                      key={index}
+                                      className="text-info m-0 p-0 me-2"
+                                    >
+                                      @RFQ_ID_{item?.id}{' '}
+                                    </span>
+                                  )
+                                )}
                               </div>
                             )}
                             <div className="d-flex">
@@ -1384,7 +1460,7 @@ const Message = () => {
                               />
                               <button
                                 className="mic-button"
-                                onClick={() => setOpenRFD(true)}
+                                // onClick={() => setOpenRFD(true)}
                                 id="dropdownRFQ"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"
@@ -1470,6 +1546,7 @@ const Message = () => {
                 setMentionedRfqList={setMentionedRfqList}
                 mentionedRfqList={mentionedRfqList}
                 onClose={() => setOpenRFD(false)}
+                rfqLoader={rfqLoader}
               />
             )}
             {openMessageOrder && (
@@ -1478,11 +1555,18 @@ const Message = () => {
                 setMentionedPoList={setMentionedPoList}
                 data={poData}
                 onClose={() => setOpenMessageOrder(false)}
+                poLoader={poLoader}
               />
             )}
           </div>
         </div>
-     
+      ) : (
+        chatList && (
+          <div className="d-flex h-50-custom justify-content-center align-items-center">
+            <h2>No Messages found !</h2>
+          </div>
+        )
+      )}
     </Spinner>
   );
 };

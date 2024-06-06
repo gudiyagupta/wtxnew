@@ -13,21 +13,15 @@ import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
 
 const ReviewList = () => {
   const [page, setPage] = useState(1);
+  const [ProductReviewData, setProductReviewData] = useState([]);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [ReviewStatus, SetReviewStatus] = useState(undefined);
   const [modal, showModal] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  const [searchParam, setSearchParam] = useState<string>('');
   const [feedback, setFeedback] = useState<any>();
   const [keyName, setKeyName] = useState('');
   const [productId, setProductId] = useState<boolean>(false);
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
-  const [limit, setLimit] = useState(10);
-  const [selectFilter, setSelectFilter] = useState<any>('all');
-  const [sortingParam, setSortingParam] = useState<any>({
-    direction: 'desc',
-    field: 'createdAt',
-  });
+  const [limit, setLimit] = useState(100);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -40,94 +34,107 @@ const ReviewList = () => {
     showModal(false);
   };
 
-  let productInput: any = {
-    sellerId: currentSeller,
-    limit: limit,
-    page: page,
-  };
+  // let productInput: any = {
+  //   sellerId: currentSeller,
+  //   limit: limit,
+  //   page: page,
+  // };
 
-  const sortTable = (keyName: string) => {
-    const params = {
-      order:
-        sortingParam?.field === keyName
-          ? sortingParam?.direction === 'asc'
-            ? 'desc'
-            : 'asc'
-          : 'asc',
-    };
-    setSortingParam(params);
-  };
+  // const sortTable = (keyName: string) => {
+  //   const params = {
+  //     order:
+  //       sortingParam?.field === keyName
+  //         ? sortingParam?.direction === 'asc'
+  //           ? 'desc'
+  //           : 'asc'
+  //         : 'asc',
+  //   };
+  //   setSortingParam(params);
+  // };
 
-  if (selectFilter !== 'all') {
-    productInput = {
-      ...productInput,
+  // if (selectFilter !== 'all') {
+  //   productInput = {
+  //     ...productInput,
+  //     filter: {
+  //       status: selectFilter.toUpperCase(),
+  //     },
+  //   };
+  // }
+
+  // if (keyName !== '') {
+  //   productInput = {
+  //     ...productInput,
+  //     filter: {
+  //       ...productInput.filter,
+  //       // order: sortingParam?.field === keyName ? sortingParam?.direction === 'asc' ? 'DESCENDING' : 'ASCENDING' : 'ASCENDING',
+  //       order: statusToggle === true ? 'ASCENDING' : 'DESCENDING',
+  //       field: keyName,
+  //     },
+  //   };
+  // }
+
+  const { loading, data } = useQuery(GET_REVIEW_LIST, {
+    variables: {
+      sellerId: currentSeller,
+      page: page,
+      limit: limit,
       filter: {
-        status: selectFilter.toUpperCase(),
+        status: ReviewStatus === 'All' ? undefined : ReviewStatus,
       },
-    };
-  }
-
-  if (keyName !== '') {
-    productInput = {
-      ...productInput,
-      filter: {
-        ...productInput.filter,
-        // order: sortingParam?.field === keyName ? sortingParam?.direction === 'asc' ? 'DESCENDING' : 'ASCENDING' : 'ASCENDING',
-        order: statusToggle === true ? 'ASCENDING' : 'DESCENDING',
-        field: keyName,
-      },
-    };
-  }
-
-  const { data } = useQuery(GET_REVIEW_LIST, {
-    variables: productInput,
+    },
   });
-
-  useEffect(() => {
-    if (data) {
-      const timer = setTimeout(() => {
-        fetchReviews(null, null);
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [searchParam, selectFilter, data, page]);
-
-  const fetchReviews = async (params: any, pageCount: any) => {
-    try {
-      if (data) {
-        if (searchParam === '') {
-          const updatedProductList =
-            data?.getProductWiseReviewBySellerId?.data.map((item: any) => {
-              if (item?.createdAt) {
-                return {
-                  ...item,
-                  createdAt: moment(item?.createdAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm'),
-                };
-              } else {
-                return item;
-              }
-            });
-          setIsLoading(false);
-          setFeedback(updatedProductList);
-        } else {
-          const filtered = data?.getProductWiseReviewBySellerId?.data.filter(
-            (product: any) => {
-              return product.productName
-                .toLowerCase()
-                .includes(searchParam.toLowerCase());
-            }
-          );
-          setIsLoading(false);
-          setFeedback(filtered);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      setIsLoading(false);
-    }
+  const FetchDetail = () => {
+    setProductReviewData(data?.GetProductWiseReviewBySellerId?.data);
   };
+  useEffect(() => {
+    FetchDetail();
+  }, [ReviewStatus, page, limit]);
+
+  // useEffect(() => {
+  //   if (data) {
+  //     const timer = setTimeout(() => {
+  //       fetchReviews(null, null);
+  //     }, 250);
+  //     return () => clearTimeout(timer);
+  //   }
+  // }, [searchParam, selectFilter, data, page]);
+
+  // const fetchReviews = async (params: any, pageCount: any) => {
+  //   try {
+  //     if (data) {
+  //       if (searchParam === '') {
+  //         const updatedProductList =
+  //           data?.getProductWiseReviewBySellerId?.data.map((item: any) => {
+  //             if (item?.createdAt) {
+  //               return {
+  //                 ...item,
+  //                 createdAt: moment(item?.createdAt)
+  //                   .local()
+  //                   .format('D-MMM-YY, HH:mm'),
+  //               };
+  //             } else {
+  //               return item;
+  //             }
+  //           });
+  //         setIsLoading(false);
+  //         setFeedback(updatedProductList);
+  //       } else {
+  //         const filtered = data?.getProductWiseReviewBySellerId?.data.filter(
+  //           (product: any) => {
+  //             return product.productName
+  //               .toLowerCase()
+  //               .includes(searchParam.toLowerCase());
+  //           }
+  //         );
+  //         setIsLoading(false);
+  //         setFeedback(filtered);
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.log(error);
+  //     setIsLoading(false);
+  //   }
+  // };
 
   return (
     <section>
@@ -135,20 +142,36 @@ const ReviewList = () => {
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg py-3">
-              <TableHeader
-                dropdown={true}
-                statusOptions={
-                  feesbackStatus?.data[feesbackStatus?.data?.length - 2]
-                    ?.options || []
-                }
-                onChange={(e: any) => {
-                  setSearchParam(e.target.value);
-                }}
-                handleChange={(e: any) => setSelectFilter(e.target.value)}
-                searchPlaceholder="Search product"
-              />
+              <div className="w-100">
+                <div className="px-6 pe-sm-0">
+                  <div className="d-flex justify-content-end mobile-filters px-4">
+                    {/* form */}
 
-              {isLoading ? (
+                    <div className="mb-lg-0 col-xs-12 ">
+                      <input
+                        className="form-control cursor-pointer"
+                        type="search"
+                        placeholder="Search"
+                        aria-label="Search"
+                        // onChange={handleOnChange}
+                      />
+                    </div>
+
+                    <div className="col-lg-2 col-md-4 mar10 col-xs-12">
+                      <select
+                        className="form-select mx-2"
+                        onChange={(e: any) => SetReviewStatus(e.target.value)}
+                      >
+                        <option value="All">All</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">In Active</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {loading ? (
                 <div
                   className="d-flex justify-content-center align-items-lg-center"
                   style={{ height: '30rem' }}
@@ -180,7 +203,7 @@ const ReviewList = () => {
                                 style={{ marginLeft: '5px' }}
                                 onClick={() => {
                                   setKeyName(column?.key);
-                                  sortTable(column?.key);
+                                  // sortTable(column?.key);
                                 }}
                               >
                                 <i
@@ -225,9 +248,9 @@ const ReviewList = () => {
                                     data-bs-toggle="dropdown"
                                     aria-expanded="false"
                                     onClick={
-                                      (e) =>{ 
-                                        setProductId(data?.productId)
-                                        showModal(true)
+                                      (e) => {
+                                        setProductId(data?.productId);
+                                        showModal(true);
                                       }
                                       // handleGetProductFeedback(e)
                                     }
