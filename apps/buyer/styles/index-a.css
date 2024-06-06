@@ -1663,6 +1663,13 @@
   padding-top: 10px !important;
 }
 
+.fixed-bank-height{
+  height:58vh;
+  overflow: scroll;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
 @media (max-width: 1200px) {
     .card-3{
         height: 300px !important;

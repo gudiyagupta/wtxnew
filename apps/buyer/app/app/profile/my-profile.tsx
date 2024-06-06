@@ -124,6 +124,11 @@ const BuyerProfile = () => {
                   <div className="position-relative">
                     {buyerData?.image || imgUrl.length ? (
                       <img
+                        onError={({ currentTarget }) => {
+                          currentTarget.onerror = null; // prevents looping
+                          currentTarget.src =
+                            'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png';
+                        }}
                         className="image icon-shape icon-xxxl bg-light rounded-50"
                         style={{ objectFit: 'cover' }}
                         src={imgUrl?.length ? imgUrl : buyerData?.image}

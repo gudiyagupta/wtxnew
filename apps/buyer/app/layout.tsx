@@ -43,7 +43,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
       );
-      toast.error(message);
+      message !== 'Authentication token missing' && toast.error(message);
       // Check if the error is related to authentication
       if (extensions?.code === 'UNAUTHENTICATED') {
         // Perform logout when authentication error is detected

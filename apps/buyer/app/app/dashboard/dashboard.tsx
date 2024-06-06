@@ -58,13 +58,18 @@ const Dashboard = () => {
   return (
     <Spinner show={profileLoader || dashboardLoader}>
       <div className="pt-5" style={{ height: '80vh' }}>
-        <div className="stat-card-container">
-          <div className="container h-100">
-            <div className="row h-100">
-              <div className="col-12 col-md-12 col-lg-4 col-xl-4 d-flex align-items-center h-100 ps-5 pt-2 pt-lg-0">
+        <div className="stat-card-container w-100">
+          <div className="container h-100 w-100">
+            <div className="row h-100 w-100">
+              <div className="col-12 col-md-12 col-lg-3 col-xl-4 d-flex align-items-center h-100 ps-5 pt-2 pt-lg-0">
                 <img
                   className="image icon-shape icon-xxxl bg-light rounded-50"
                   style={{ objectFit: 'cover' }}
+                  onError={({ currentTarget }) => {
+                    currentTarget.onerror = null; // prevents looping
+                    currentTarget.src =
+                      'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png';
+                  }}
                   src={
                     buyerData?.image ||
                     'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
@@ -73,7 +78,9 @@ const Dashboard = () => {
                 />
                 <div className="d-flex flex-column">
                   <h4 className="h5 ms-3 font-size-22">
-                    {buyerData?.fullName}
+                    {`${buyerData?.fullName?.slice(0, 20)}${
+                      buyerData?.fullName.length > 20 ? '...' : ''
+                    }`}
                   </h4>
                   <button
                     type="submit"
@@ -84,13 +91,13 @@ const Dashboard = () => {
                   </button>
                 </div>
               </div>
-              <div className="col-12 col-md-12 col-lg-8 col-xl-8 d-flex h-100 align-items-center justify-content-md-end px-2 px-lg-0 flex-column flex-md-row my-2 my-lg-0">
+              <div className="col-12 col-md-12 col-lg-9 col-xl-8 d-flex h-100 align-items-center justify-content-md-end px-2 px-lg-0 flex-column flex-md-row my-2 my-lg-0">
                 <div className="stat-card me-2">
-                <h2>{getData?.invitedRFQs || 0}</h2>
+                  <h2>{getData?.invitedRFQs || 0}</h2>
                   <p className="m-0">Invited RFQs</p>
                 </div>
                 <div className="stat-card me-2">
-                <h2>{getData?.ongoingRFQs || 0}</h2>
+                  <h2>{getData?.ongoingRFQs || 0}</h2>
                   <p className="m-0">Ongoing RFQs</p>
                 </div>
                 <div className="stat-card me-2">
@@ -98,18 +105,18 @@ const Dashboard = () => {
                   <p className="m-0">Accepted RFQs</p>
                 </div>
                 <div className="stat-card me-2">
-                <h2>{getData?.poRecived || 0}</h2>
+                  <h2>{getData?.poRecived || 0}</h2>
                   <p className="m-0">PO Recieved</p>
                 </div>
                 <div className="stat-card">
-                <h2>{getData?.unreadMessages || 0}</h2>
+                  <h2>{getData?.unreadMessages || 0}</h2>
                   <p className="m-0">Unread Messages</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div className="stat-card-container-1 mt-5 justify-content-between ps-3 pe-3">
+        <div className="stat-card-container-1 mt-5 justify-content-between ps-3 pe-3 w-100">
           <div className="d-flex flex-column">
             <h4>Stay connected and competitive!</h4>
             <p className="m-0">
@@ -124,7 +131,7 @@ const Dashboard = () => {
             Verify Business Information
           </button>
         </div>
-        <div className="container mt-4 mb-4 bg-white p-0">
+        <div className="container mt-4 mb-4 bg-white p-0 w-100">
           <div className="w-100">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div>

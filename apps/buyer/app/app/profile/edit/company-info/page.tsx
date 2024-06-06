@@ -534,7 +534,7 @@ export default function RegisterControl() {
                           value={values.business_type}
                         >
                           <option value="">Select</option>
-                          <option value="Others">Others</option>
+                          <option value="Other">Other</option>
                           <option value="Farmer">Farmer</option>
                           <option value="Producer">Producer</option>
                           <option value="Distributor">Distributor</option>

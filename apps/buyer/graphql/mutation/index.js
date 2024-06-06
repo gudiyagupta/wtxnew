@@ -214,10 +214,10 @@ mutation DeleteChat($chatId: String!) {
 }
 `
 export const STORE_PLAID_CREDENTIALS=gql`
-  mutation StorePlaidCredentials($input: PlaidCredentialsInput!, $userType: UserTypes) {
-    storePlaidCredentials(input: $input, userType: $userType) {
-      message
-      success
-    }
+mutation StorePlaidCredentials($publicToken: String!, $userType: UserTypes) {
+  storePlaidCredentials(public_token: $publicToken, userType: $userType) {
+    success
+    message
   }
+}
 `
