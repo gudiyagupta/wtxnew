@@ -12,12 +12,16 @@ import ViewBrowsingHistory from '../../components/browsing-history/page';
 export default function Home() {
   const [name, setName] = useState<any>('');
 
+  const getProfile = () => {
+    const profile = window.localStorage.getItem('profile');
+    if (profile) {
+      const parsedData = JSON.parse(profile);
+      setName(parsedData?.fullName);
+    }
+  };
+
   useEffect(() => {
-    const profile: any = window.localStorage.getItem('profile') || "";
-    const parsedData = JSON.parse(profile);
-    console.log("aa", parsedData);
-    
-    setName(parsedData?.fullName);
+    getProfile();
   }, []);
   return (
     <>
