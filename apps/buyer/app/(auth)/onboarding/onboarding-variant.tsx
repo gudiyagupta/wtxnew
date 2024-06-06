@@ -3,19 +3,38 @@ import { Toaster, toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
-import { useMutation } from '@apollo/client';
-
+import { useMutation, useQuery } from '@apollo/client';
 
 // Static imports
 import validationSchema from '../../../validations/onboardingValidation';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
+import { GET_PROFILE_INFO } from '../../../graphql/queries';
 
 export default function RegisterControl() {
-  const categories = ["Chemicals", "Metal & Alloys", "Rubber", "Plastics", "Fabric & Textile", "Agriculture"]
-  const markets = ["North America", "South America", "Western Europe", "Eastern Europe", "Asia", "Southeast Asia", "Pacific Asia", "Middle East", "Africa"]
+  const categories = [
+    'Chemicals',
+    'Metal & Alloys',
+    'Rubber',
+    'Plastics',
+    'Fabric & Textile',
+    'Agriculture',
+  ];
+  const markets = [
+    'North America',
+    'South America',
+    'Western Europe',
+    'Eastern Europe',
+    'Asia',
+    'Southeast Asia',
+    'Pacific Asia',
+    'Middle East',
+    'Africa',
+  ];
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [onboardingUser] = useMutation(ONBOARDING_USER);
   const [loading, setLoading] = useState(false);
+  const [buyerId, setBuyerId] = useState<any>('')
+  const [user, setUser] = useState<any>({});
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [initialValues, setInitialValues] = useState({
@@ -24,87 +43,109 @@ export default function RegisterControl() {
     name: '',
     categories: [],
     markets: [],
-  })
+  });
 
-    const validateAuth = () => {
-      const loggedIn = localStorage.getItem("accessToken")
-      return loggedIn;
+  const { data } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+    skip: !buyerId
+  });
+
+  const buyerData = data?.getBuyer?.data;
+
+  const validateAuth = () => {
+    const loggedIn = window.localStorage.getItem('accessToken');
+    const id = window.localStorage.getItem('userId');
+    setBuyerId(id);
+    return loggedIn;
+  };
+
+  useEffect(() => {
+    if (!validateAuth()) {
+      router.push('/login');
     }
+  }, []);
 
-    useEffect(() => {
-      if(!validateAuth()){
-        router.push("/login")
-      }
-    }, [])
+  useEffect(() => {
+    if (buyerData) {
+      setInitialValues({
+        ...initialValues,
+        name: buyerData?.businessName,
+      });
+    }
+  }, [buyerData]);
 
-  const handleSelectCategories = (categoryName:any, setFieldValue:any) =>{
-    const isCategorySelected = selectedCategories.includes(categoryName)
-    if(isCategorySelected){
-       const updatedCategories = selectedCategories.filter((category:any) => category != categoryName)
-       setSelectedCategories(updatedCategories);
-       setFieldValue("categories", updatedCategories);
+  const handleSelectCategories = (categoryName: any, setFieldValue: any) => {
+    const isCategorySelected = selectedCategories.includes(categoryName);
+    if (isCategorySelected) {
+      const updatedCategories = selectedCategories.filter(
+        (category: any) => category != categoryName
+      );
+      setSelectedCategories(updatedCategories);
+      setFieldValue('categories', updatedCategories);
     } else {
-       setSelectedCategories([...selectedCategories, categoryName]);
-       setFieldValue("categories", [...selectedCategories, categoryName]);
+      setSelectedCategories([...selectedCategories, categoryName]);
+      setFieldValue('categories', [...selectedCategories, categoryName]);
     }
-   }
+  };
 
-  const handleSelectMarkets = (marketName:any, setFieldValue:any) =>{
-    const isMarketSelected = selectedMarkets.includes(marketName)
-    if(isMarketSelected){
-        const updatedMarkets = selectedMarkets.filter((market:any) => market != marketName)
-        setSelectedMarkets(updatedMarkets);
-        setFieldValue("markets", updatedMarkets);
+  const handleSelectMarkets = (marketName: any, setFieldValue: any) => {
+    const isMarketSelected = selectedMarkets.includes(marketName);
+    if (isMarketSelected) {
+      const updatedMarkets = selectedMarkets.filter(
+        (market: any) => market != marketName
+      );
+      setSelectedMarkets(updatedMarkets);
+      setFieldValue('markets', updatedMarkets);
     } else {
       setSelectedMarkets([...selectedMarkets, marketName]);
-      setFieldValue("markets", [...selectedMarkets, marketName]);
+      setFieldValue('markets', [...selectedMarkets, marketName]);
     }
-   }
+  };
 
-   const submitForm = async(values:any) => {
-    try{
-      const {  business_type, description, name, categories, markets} = values;
+  const submitForm = async (values: any) => {
+    try {
+      const { business_type, description, name, categories, markets } = values;
       setLoading(true);
       const { data } = await onboardingUser({
         variables: {
-          input :{
+          input: {
             businessName: name,
             businessDescription: description,
             businessType: business_type,
             mainMarket: markets,
-            categories: categories.length ? categories : "",
-            }
+            categories: categories.length ? categories : '',
           },
+        },
       });
-      if (!data?.buyerOnboarding?.success){
-          toast.error(data?.buyerOnboarding?.message);
-          setLoading(false);
+      if (!data?.buyerOnboarding?.success) {
+        toast.error(data?.buyerOnboarding?.message);
+        setLoading(false);
+      } else {
+        toast.success(data?.buyerOnboarding?.message);
+        // localStorage.setItem("accessToken", "temp-value");
+        router.push('/app/dashboard');
       }
-        else {
-          toast.success(data?.buyerOnboarding?.message);
-          // localStorage.setItem("accessToken", "temp-value");
-          router.push('/app/dashboard');
-        }
-    }
-    catch(err:any){
+    } catch (err: any) {
       console.log(err);
-      toast.error(err.message)
+      toast.error(err.message);
       setLoading(false);
     }
-   }
-
+  };
 
   return (
     <>
-      <div
-        className="col-12 col-md-12 col-xl-12 onboarding_container p-4"
-      >
+      <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4">
         <div
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
           style={{ margin: '20px 20px' }}
         >
           <div className="col-lg-12 mx-auto bac pad-container">
-            <div className="mb-10 mt-6" style={{ borderBottom: "1px solid #E0E0E0" }}>
+            <div
+              className="mb-10 mt-6"
+              style={{ borderBottom: '1px solid #E0E0E0' }}
+            >
               <h2 className="fs-1 header-main-2">Buyer Onboarding</h2>
             </div>
             <div
@@ -119,10 +160,19 @@ export default function RegisterControl() {
                   console.log('values', values);
                   submitForm(values);
                   // toast.success("Profile Created Successfully!")
-                } }
+                }}
               >
                 {({
-                  values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting, setFieldValue, isValid, dirty
+                  values,
+                  errors,
+                  touched,
+                  handleChange,
+                  handleBlur,
+                  handleSubmit,
+                  isSubmitting,
+                  setFieldValue,
+                  isValid,
+                  dirty,
                   /* and other goodies */
                 }) => (
                   <form onSubmit={handleSubmit}>
@@ -134,11 +184,13 @@ export default function RegisterControl() {
                       <input
                         type="text"
                         id="name"
+                        disabled
                         className="form-control custom-input"
                         name="name"
                         onChange={handleChange}
                         // onBlur={handleBlur}
-                        value={values.name} />
+                        value={values.name}
+                      />
                       {errors.name && touched.name && errors.name && (
                         <p className="text-danger">{errors?.name}</p>
                       )}
@@ -146,7 +198,9 @@ export default function RegisterControl() {
 
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Business Description</span>
+                        <span className="form-label-custom">
+                          Business Description
+                        </span>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input
@@ -157,10 +211,13 @@ export default function RegisterControl() {
                         name="description"
                         onChange={handleChange}
                         // onBlur={handleBlur}
-                        value={values.description} />
-                      {errors.description && touched.description && errors.description && (
-                        <p className="text-danger">{errors?.description}</p>
-                      )}
+                        value={values.description}
+                      />
+                      {errors.description &&
+                        touched.description &&
+                        errors.description && (
+                          <p className="text-danger">{errors?.description}</p>
+                        )}
                     </div>
 
                     <div className="mb-3">
@@ -176,7 +233,7 @@ export default function RegisterControl() {
                         value={values.business_type}
                       >
                         <option value="">Select</option>
-                        <option value="Others">Others</option>
+                        <option value="Other">Other</option>
                         <option value="Farmer">Farmer</option>
                         <option value="Producer">Producer</option>
                         <option value="Distributor">Distributor</option>
@@ -185,11 +242,12 @@ export default function RegisterControl() {
                         <option value="Trading Company">Trading Company</option>
                         <option value="Manufacturer">Manufacturer</option>
                         <option value="Individual">Individual</option>
-
                       </select>
-                      {errors.business_type && touched.business_type && errors.business_type && (
-                        <p className="text-danger">{errors?.business_type}</p>
-                      )}
+                      {errors.business_type &&
+                        touched.business_type &&
+                        errors.business_type && (
+                          <p className="text-danger">{errors?.business_type}</p>
+                        )}
                     </div>
 
                     <div className="mb-3">
@@ -201,43 +259,59 @@ export default function RegisterControl() {
                       </label>
                       <div className="d-flex flex-wrap justify-content-start">
                         {categories?.map((category: any, index: any) => {
-                          return <button key={index} className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedCategories.includes(category) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
-                              e.preventDefault();
-                              handleSelectCategories(category, setFieldValue);
-                            } }>{category}</button>;
+                          return (
+                            <button
+                              key={index}
+                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${
+                                selectedCategories.includes(category)
+                                  ? 'chip-btn-selected'
+                                  : ''
+                              }`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                !loading && handleSelectCategories(category, setFieldValue);
+                              }}
+                            >
+                              {category}
+                            </button>
+                          );
                         })}
                       </div>
                       {errors.categories &&
                         touched.categories &&
                         errors.categories && (
-                          <p className="text-danger">
-                            {errors?.categories}
-                          </p>
+                          <p className="text-danger">{errors?.categories}</p>
                         )}
                     </div>
 
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">
-                          Main Market
-                        </span>
+                        <span className="form-label-custom">Main Market</span>
                         <span className="form-label-required">*</span>
                       </label>
                       <div className="d-flex flex-wrap justify-content-start">
                         {markets?.map((market: any, index: any) => {
-                          return <button key={index} className={`btn-outline-secondary mb-2 me-2 chip-btn ${selectedMarkets.includes(market) ? 'chip-btn-selected' : ''}`} onClick={(e) => {
-                              e.preventDefault();
-                              handleSelectMarkets(market, setFieldValue);
-                            } }>{market}</button>;
+                          return (
+                            <button
+                              key={index}
+                              className={`btn-outline-secondary mb-2 me-2 chip-btn ${
+                                selectedMarkets.includes(market)
+                                  ? 'chip-btn-selected'
+                                  : ''
+                              }`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                !loading && handleSelectMarkets(market, setFieldValue);
+                              }}
+                            >
+                              {market}
+                            </button>
+                          );
                         })}
                       </div>
-                      {errors.markets &&
-                        touched.markets &&
-                        errors.markets && (
-                          <p className="text-danger">
-                            {errors?.markets}
-                          </p>
-                        )}
+                      {errors.markets && touched.markets && errors.markets && (
+                        <p className="text-danger">{errors?.markets}</p>
+                      )}
                     </div>
                     <div className="d-grid gap-2">
                       <button
@@ -245,10 +319,18 @@ export default function RegisterControl() {
                         disabled={loading}
                         className="btn-custom mb-10 mt-6"
                       >
-                        {!loading ? 'Submit' : <>
-                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
-                      <span className="sr-only">     Loading...</span>
-                      </> }
+                        {!loading ? (
+                          'Submit'
+                        ) : (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm loader-btn"
+                              role="status"
+                              aria-hidden="true"
+                            ></span>
+                            <span className="sr-only"> Loading...</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </form>

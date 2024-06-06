@@ -25,7 +25,7 @@ const RaiseRFQ = (props: any) => {
   const raisedDetails = data?.getRFQDetails?.data;
 
   useEffect(() => {
-    const details = JSON.parse(localStorage.getItem('raise-rfq-details') || '');
+    const details = JSON.parse(window.localStorage.getItem('raise-rfq-details') || '');
     setProductData(details);
   }, []);
 

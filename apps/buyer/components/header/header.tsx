@@ -13,7 +13,7 @@ function Header() {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = window.localStorage.getItem('accessToken');
       // console.log("token", token);
       if (token) setLoggedIn(true);
 

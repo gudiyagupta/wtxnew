@@ -47,7 +47,7 @@ const RaiseRFQ = (props: any) => {
   // Get list of countries and states
   useEffect(() => {
     const details = JSON.parse(
-      localStorage.getItem('raise-rfq-details') || '{}'
+      window.localStorage.getItem('raise-rfq-details') || '{}'
     );
     setProductData(details);
 

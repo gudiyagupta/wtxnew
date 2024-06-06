@@ -198,7 +198,7 @@ const ViewAcceptedDetails = (props: any) => {
               <div className="d-flex align-items-center info-item1">
                 <div className="row w-100">
                   <div className="col-6">
-                    <p className="tit-8">Overall Amount Paid*</p>
+                    <p className="tit-8">Overall Amount Paid*:</p>
                   </div>
                   <div className="col-6">
                     <p className="tit-7 d-flex justify-content-end">983.28</p>

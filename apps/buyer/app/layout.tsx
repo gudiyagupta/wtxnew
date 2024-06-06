@@ -43,7 +43,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
       );
-      toast.error(message);
+      message !== 'Authentication token missing' && toast.error(message);
       // Check if the error is related to authentication
       if (extensions?.code === 'UNAUTHENTICATED') {
         // Perform logout when authentication error is detected
@@ -64,8 +64,8 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = localStorage.getItem('accessToken');
-  const idToken = localStorage.getItem('idToken');
+  const accessToken = window.localStorage.getItem('accessToken');
+  const idToken = window.localStorage.getItem('idToken');
   return {
     headers: {
       ...headers,
@@ -75,14 +75,18 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-const link = new HttpLink({
+const httpLink = new HttpLink({
   uri:
     process.env.NODE_ENV === 'development'
       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
-const splitLink = split(
+const plaidLink = new HttpLink({
+  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+});
+
+const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
     return (
@@ -91,11 +95,15 @@ const splitLink = split(
     );
   },
   wsLink,
-  ApolloLink.from([errorLink, authLink.concat(link)])
+  ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'plaid',
+    plaidLink,
+    httpLink
+  )
 );
 
 const client = new ApolloClient({
-  link: splitLink,
+  link: ApolloLink.from([errorLink, authLink, link]),
   cache: new InMemoryCache({
     addTypename: false,
   }),

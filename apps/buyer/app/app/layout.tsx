@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
@@ -8,9 +8,8 @@ export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-})
-{
-   const pathname = usePathname()
+}) {
+  const pathname = usePathname();
   return (
     <>
       {/* <PublicHeader /> */}
@@ -175,8 +174,16 @@ export default function RootLayout({
               </div>
             </div>
           </nav>
-          <main className={pathname.includes("/orders")?"w-100 overflow-x-scroll bg-grey ":"w-100 "} >
-            <section className="container-fluid back-content">{children}</section>
+          <main
+            className={
+              pathname.includes('/orders') || pathname.includes('/dashboard')
+                ? `w-100 overflow-x-scroll ${pathname.includes('/orders') ? 'bg-grey' : '' }`
+                : 'w-100 '
+            }
+          >
+            <section className="container-fluid back-content">
+              {children}
+            </section>
           </main>
         </div>
       </div>
