@@ -296,7 +296,6 @@ const AdditionalBusinessInfo = (props: any) => {
           <div className="mb-3 position-relative">
             <label className="form-label-custom" htmlFor="email">
               <span className="form-label-custom">Additional Certificate</span>
-              <span className="form-label-required">*</span>
               {mainIndex !== 0 && (
                 <i
                   className="bi bi-trash-fill ms-auto text-danger cursor-pointer remove-image"
@@ -346,9 +345,9 @@ const AdditionalBusinessInfo = (props: any) => {
               />
             </div>
 
-            {!item.additional_certificate && isValid && (
+            {/* {!item.additional_certificate && isValid && (
               <p className="text-danger">Please select any certificate</p>
-            )}
+            )} */}
           </div>
           {item?.additional_certificate_document?.map(
             (item1: any, index1: any) => (
@@ -479,11 +478,11 @@ const AdditionalBusinessInfo = (props: any) => {
                     </div>
                   ))}
                 </div>
-                {!item1?.medias?.length && isValid && (
+                {/* {!item1?.medias?.length && isValid && (
                   <p className="text-danger">
                     Please upload any additional certificate document
                   </p>
-                )}
+                )} */}
               </>
             )
           )}

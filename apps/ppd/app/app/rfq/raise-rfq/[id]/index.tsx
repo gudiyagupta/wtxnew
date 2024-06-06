@@ -204,6 +204,12 @@ const ViewRaiseRFQ = (props: any) => {
       boxCount: boxCount,
       deliveryAddress: '',
       shipmentDate: date,
+      phone: acceptedData?.viewOrderHistory?.data?.pickupAddress?.pincode,
+      latitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.latitude,
+      longitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.longitude,
+      measurementUnit:
+        acceptedData?.viewOrderHistory?.data?.pickupAddress?.measurementUnit,
+      unit: acceptedData?.viewOrderHistory?.data?.pickupAddress?.unit,
     },
     validationSchema: validationSchema,
     enableReinitialize: true,

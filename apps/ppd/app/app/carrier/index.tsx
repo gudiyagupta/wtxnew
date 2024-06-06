@@ -8,24 +8,19 @@ const Carrier = () => {
   const router = useRouter();
   const [isLoading, setLoading] = useState<boolean>(false);
   const [carrierList, setCarrierList] = useState([]);
-  const [orderData, setOrderData] = useState<any>({});
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const shipmentDetails = window.localStorage.getItem('shipmentDetails');
+      const shipmentDetails = window?.localStorage?.getItem('shipmentDetails');
       const extractedShipmentData = shipmentDetails
         ? JSON.parse(shipmentDetails)
         : null;
-
-      setOrderData(extractedShipmentData);
+      carrierData(extractedShipmentData);
     }
-
-    carrierData();
   }, []);
 
-  const carrierData = async () => {
+  const carrierData = async (orderData: any) => {
     setLoading(true);
-
     const data = {
       pickupAddress: {
         addressLine1: orderData?.addressLine1,
@@ -33,49 +28,36 @@ const Carrier = () => {
         city: orderData?.city,
         country: orderData?.country,
         countryCode: orderData?.country,
-        latitude: 12.9377075,
-        longitude: 77.6996975,
-        phone: '+911234567890',
+        latitude: orderData?.latitude,
+        longitude: orderData?.longitude,
+        phone: orderData?.phone,
         pincode: orderData?.pincode,
         state: orderData?.state,
       },
       dimensions: [
         {
-          boxCount: 2,
-          height: 5,
-          length: 5,
-          measurementUnit: 'inch',
-          unit: 'ounce',
-          weight: 1,
-          width: 5,
+          unit: orderData?.unit ? orderData?.unit : 'ounce',
+          length: orderData?.length,
+          width: orderData?.width ,
+          height: orderData?.height,
+          boxCount: orderData?.boxCount,
+          weight: orderData?.weight,
+          measurementUnit: orderData?.measurementUnit
+            ? orderData?.measurementUnit
+            : 'inch',
         },
       ],
-    };
-    const raw = {
-      pickupAddress: {
-        country: orderData?.country,
-        state: orderData?.state,
-        city: orderData?.city,
-        pincode: orderData?.pincode,
-      },
-      dimensions: {
-        unit: 'ounce',
-        length: orderData?.length,
-        width: orderData?.width,
-        height: orderData?.height,
-        boxCount: orderData?.boxCount,
-      },
     };
 
     try {
       const response = await fetch(
-        `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=12345`,
+        `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=1234567`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(raw),
+          body: JSON.stringify(data),
         }
       );
 

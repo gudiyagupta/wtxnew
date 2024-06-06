@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import deleteIcon from '../../../../assets/deleteIcon.png';
 import copyIcon from '../../../../assets/copyIcon.png';
@@ -10,17 +10,21 @@ import datepickerImage from '../../../../assets/datepicker.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../assets/dropdown.png';
 import Filters from '../../../../components/modal/plaid-payment';
+import toast from 'react-hot-toast';
 
 const VerifyShipmentDetails = (props: any) => {
   const { params } = props;
   const router = useRouter();
+  const { id } = useParams();
   const [open, setOpen] = useState<boolean>(false);
   const [carrier, setCarrier] = useState<any>({});
   const [orderData, setOrderData] = useState<any>({});
+  const [isAgreementChecked, setIsAgreementChecked] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const carrierData = window.localStorage.getItem('carriedData');
+      const carrierData = window?.localStorage?.getItem('carriedData');
       const extractedCarrierData = carrierData ? JSON.parse(carrierData) : null;
 
       setCarrier(extractedCarrierData);
@@ -31,26 +35,38 @@ const VerifyShipmentDetails = (props: any) => {
         : null;
 
       setOrderData(extractedShipmentData);
-    }
 
-    shipmentData();
+      shipmentData(extractedShipmentData, extractedCarrierData);
+    }
   }, []);
 
-  const shipmentData = async () => {
-    const raw = {
+  const shipmentData = async (orderStateData: any, shipmentData: any) => {
+    const data = {
       pickupAddress: {
-        country: orderData?.country,
-        state: orderData?.state,
-        city: orderData?.city,
-        pincode: orderData?.pincode,
+        addressLine1: orderStateData?.addressLine1,
+        addressLine2: orderStateData?.addressLine2,
+        city: orderStateData?.city,
+        country: orderStateData?.country,
+        countryCode: orderStateData?.country,
+        latitude: orderStateData?.latitude,
+        longitude: orderStateData?.longitude,
+        phone: orderStateData?.phone,
+        pincode: orderStateData?.pincode,
+        state: orderStateData?.state,
       },
-      dimensions: {
-        unit: 'ounce',
-        length: orderData?.length,
-        width: orderData?.width,
-        height: orderData?.height,
-        boxCount: orderData?.boxCount,
-      },
+      dimensions: [
+        {
+          unit: orderStateData?.unit ? orderStateData?.unit : 'ounce',
+          length: orderStateData?.length,
+          width: orderStateData?.width,
+          height: orderStateData?.height,
+          boxCount: orderStateData?.boxCount,
+          weight: orderStateData?.weight,
+          measurementUnit: orderStateData?.measurementUnit
+            ? orderStateData?.measurementUnit
+            : 'inch',
+        },
+      ],
     };
 
     const requestOptions: any = {
@@ -58,18 +74,50 @@ const VerifyShipmentDetails = (props: any) => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(raw),
+      body: JSON.stringify(data),
+    };
+
+    try {
+      await fetch(
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${shipmentData?.id}/${shipmentData?.serviceCode}/1234567`,
+        requestOptions
+      );
+    } catch (error) {
+      console.log('error', error);
+    }
+  };
+
+  const handleBack = async () => {
+    const requestOptions: any = {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     };
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrier?.id}/${carrier?.serviceCode}/12345`,
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${id}/cancel`,
         requestOptions
       );
       const result = await response.json();
-      console.log(result?.shipment?.shipments);
+      toast.error('Your shipment has been cancelled');
+      if (result) {
+        router.back();
+      }
     } catch (error) {
       console.log('error', error);
+    }
+  };
+
+  const handleProceedToPay = () => {
+    if (isAgreementChecked) {
+      setOpen(true);
+      setError('');
+    } else {
+      setError(
+        'Please confirm your shipment details before proceeding to pay.'
+      );
     }
   };
 
@@ -79,7 +127,7 @@ const VerifyShipmentDetails = (props: any) => {
         <div className="d-flex justify-content-between detail-top-box">
           <div
             className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
-            onClick={() => router.back()}
+            onClick={handleBack}
           >
             <i
               className="fa fa-angle-left back-arrow"
@@ -380,10 +428,27 @@ const VerifyShipmentDetails = (props: any) => {
             </div>
           </div>
 
+          <div className="my-4">
+            <div className="form-check">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="confirmCheck"
+                checked={isAgreementChecked}
+                onChange={() => setIsAgreementChecked(!isAgreementChecked)}
+              />
+              <label className="form-check-label" htmlFor="confirmCheck">
+                I confirm that the details above are correct and ready to
+                proceed to payment.
+              </label>
+            </div>
+            {error && <p className="text-danger mt-2">{error}</p>}
+          </div>
+
           <div className="mt-5 mb-10 d-flex justify-content-center">
             <button
               className="btn btn-outline-dark"
-              onClick={() => setOpen(true)}
+              onClick={handleProceedToPay}
             >
               Proceed to Pay
             </button>

@@ -26,7 +26,7 @@ const logout = () => {
 const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      toast.error(message);
+      message !== 'Authentication token missing' && toast.error(message);
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
       );
