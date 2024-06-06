@@ -1,0 +1,128 @@
+import { gql } from '@apollo/client';
+// seller message 
+
+export const CREATE_CHAT = gql`
+mutation CreateChat($input: CreateChatInput!) {
+  createChat(input: $input) {
+    success
+    message
+    data {
+      id
+      buyerId
+      ppdId
+      updatedAt
+      chatMessageId
+      muted {
+        buyer
+        seller
+        ppd
+      }
+      unreadCount {
+        buyer
+        seller
+        ppd
+      }
+      receiverUser {
+        fullName
+        image
+      }
+      lastMessage {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
+        }
+        media {
+          url
+          desc
+        }
+        readBy {
+          buyer
+          seller
+          ppd
+        }
+        createdAt
+        updatedAt
+        sender
+        mentionedRFQs {
+          id
+          type
+        }
+        mentionedPOs {
+          id
+          type
+        }
+      }
+    }
+  }
+}
+`
+export const CREATE_MESSAGE = gql`
+mutation CreateMessage($input: CreateMessageInput!) {
+  createMessage(input: $input) {
+    message
+    success
+    data {
+      id
+      content {
+        productQuantity
+        productImage
+        text
+        productId
+        productName
+        type
+      }
+      media {
+        url
+        desc
+      }
+      readBy {
+        buyer
+        seller
+        ppd
+      }
+      createdAt
+      updatedAt
+      sender
+      mentionedRFQs {
+        id
+        type
+      }
+      mentionedPOs {
+        id
+        type
+      }
+    }
+  }
+}
+`
+export const CLEAR_CHAT = gql`
+mutation ClearChat($chatId: String!) {
+  clearChat(chatId: $chatId) {
+    success
+    message
+  }
+}
+`
+
+
+export const MUTE_CHAT = gql`
+mutation MuteChat($chatId: String!, $muteBuyer: Boolean!) {
+  muteChat(chatId: $chatId, muteBuyer: $muteBuyer) {
+    success
+    message
+  }
+}
+`
+export const DELETE_CHAT = gql`
+mutation DeleteChat($chatId: String!) {
+  deleteChat(chatId: $chatId) {
+    success
+    message
+  }
+}
+`

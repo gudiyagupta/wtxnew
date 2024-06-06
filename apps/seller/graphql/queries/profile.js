@@ -1,16 +1,15 @@
 import { gql } from '@apollo/client';
 
 export const GET_USER_DETAILS =  gql`
-query getSellerDetailsById($sellerId: ID!){
+query GetSellerDetailsById($sellerId: ID!) {
   getSellerDetailsById(sellerId: $sellerId) {
     data {
       id
       aboutYouInformation {
-        fullname
         email
+        fullName
+        identityDocumentNo
         position
-        registeredOn
-        identityDocument
       }
       additionalBusinessInformation {
         aboutCompany
@@ -56,7 +55,6 @@ query getSellerDetailsById($sellerId: ID!){
       }
       legalRepresentation
       onboardedStatus
-      password
       phoneNo
       registeredEmail
       registrationInformation {
