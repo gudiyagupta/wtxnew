@@ -13,11 +13,11 @@ export default function Home() {
   const [name, setName] = useState<any>('');
 
   useEffect(() => {
-    const profile: any = window.localStorage.getItem('profile') || "";
-    const parsedData = JSON.parse(profile);
-    console.log("aa", parsedData);
-    
-    setName(parsedData?.fullName);
+    const profile: any = window.localStorage.getItem('profile');
+    if (profile) {
+      const parsedData = JSON.parse(profile);
+      setName(parsedData?.fullName);
+    }
   }, []);
   return (
     <>
