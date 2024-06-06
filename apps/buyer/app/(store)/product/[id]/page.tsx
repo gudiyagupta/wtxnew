@@ -75,7 +75,7 @@ export default function Id(props: Props) {
 
   useEffect(() => {
     if (product?.minQuantity) {
-      const itemUnit = localStorage.getItem('itemUnit');
+      const itemUnit = window.localStorage.getItem('itemUnit');
       if (Number(itemUnit) < product?.minQuantity) {
         setCount(product?.minQuantity);
         localStorage.setItem('itemUnit', product?.minQuantity);

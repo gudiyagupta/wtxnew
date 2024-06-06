@@ -78,7 +78,7 @@ export default function RegisterControl() {
   const [loading, setLoading] = useState(false);
 
   const getBuyerID = () => {
-    const userID = localStorage.getItem('userId') || '';
+    const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
 

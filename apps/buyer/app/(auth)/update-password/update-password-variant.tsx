@@ -26,7 +26,7 @@ export default function RegisterControl() {
   });
 
   const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
+    const loggedIn = window.localStorage.getItem("accessToken")
     return loggedIn;
   }
 
@@ -48,7 +48,7 @@ export default function RegisterControl() {
     try{
       const { password, code } = values;
       setLoading(true);
-      const email = localStorage.getItem('email');
+      const email = window.localStorage.getItem('email');
       const { data } = await updatePassword({
         variables: {
           input :{

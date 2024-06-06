@@ -13,7 +13,7 @@ export default function Home() {
   const [name, setName] = useState<any>('');
 
   useEffect(() => {
-    const profile: any = localStorage.getItem('profile') || "";
+    const profile: any = window.localStorage.getItem('profile') || "";
     const parsedData = JSON.parse(profile);
     console.log("aa", parsedData);
     

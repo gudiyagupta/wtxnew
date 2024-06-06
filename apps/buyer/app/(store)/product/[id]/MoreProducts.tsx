@@ -19,7 +19,7 @@ export default function MoreProducts(props: any) {
 
   // async function checkAuth() {
   //   try {
-  //     const token = localStorage.getItem("accessToken")
+  //     const token = window.localStorage.getItem("accessToken")
   //     if(token)
   //     setLoggedIn(true)
 

@@ -160,7 +160,7 @@ const Message = () => {
     const cList: any = data?.searchChats?.items || null;
 
     if (cList) {
-      const mDetails = localStorage.getItem('mDetails');
+      const mDetails = window.localStorage.getItem('mDetails');
       // If trying to chat with new user for the first time
       if (mDetails) {
         const parsedDetails = JSON.parse(mDetails);
