@@ -1,167 +1,97 @@
-/* eslint-disable*/
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { API, Auth } from 'aws-amplify';
 import { useState, useEffect } from 'react';
-import { paymentsByBuyerId } from 'src/graphql/queries';
 import { useQuery } from '@apollo/client';
-import { GET_TRANSACTION } from '../../../graphql/queries';
+import moment from 'moment';
 
-interface TransactionInput {
-  buyerId: any;
-  limit: number;
-  status?: string; // Make status property optional
-}
-
-let index = 1;
+import { GET_TRANSACTIONS } from '../../../graphql/queries';
+import { Spinner } from '@wtx/shared/ui';
 
 const TransactionList = () => {
-  const [buyerid, setBuyerId] = useState(null);
   const [listTransactions, setListTransactions] = useState([]);
-  const [selectFilter, setSelectFilter] = useState<any>('ALL');
-  const [loading, setLoading] = useState(false);
-  const [userDetails, setUserDetails] = useState<any>(null);
+  const [selectFilter, setSelectFilter] = useState<any>('');
 
-  // useEffect(() => {
-  //   const buyerUser = JSON.parse(
-  //     JSON.stringify(window.localStorage.getItem('buyer') || '')
-  //   );
-  //   if (buyerUser) {
-  //     setBuyerId(buyerUser?.buyerId);
-  //   }
-  // }, [buyerid, selectFilter]);
-
-  // useEffect(() => {
-  //   if (buyerid) {
-  //     getTransaction();
-  //   }
-  // }, [buyerid, selectFilter]);
-
-  // const getTransaction = async () => {
-  //   setLoading(true);
-  //   try {
-  //     let filter: any = {};
-  //     if (selectFilter !== 'ALL') {
-  //       filter = { ...filter, status: { eq: selectFilter } };
-  //     }
-  //     const response = await API.graphql<GraphQLQuery<any>>({
-  //       query: paymentsByBuyerId,
-  //       variables: {
-  //         buyerId: buyerid,
-  //         filter: filter,
-  //       },
-  //     });
-  //     setLoading(false);
-  //     setListTransactions(response?.data?.paymentsByBuyerId?.items);
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // };
-
-  useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
-    if (getToken) {
-      setUserDetails(getToken);
-    }
-  }, []);
-
-  // let filter: any = {};
-
-  const variables: { input: TransactionInput } = {
-    input: {
-      buyerId: userDetails ? userDetails : userDetails?.user_id,
-      limit: 50,
-    },
-  };
-
-  if (selectFilter !== 'ALL') {
-    variables.input.status = selectFilter;
-  }
-
-  const { data } = useQuery(GET_TRANSACTION, {
-    variables,
+  const { data, loading } = useQuery(GET_TRANSACTIONS, {
+    variables: selectFilter.length
+      ? {
+          transactionStatus: selectFilter,
+        }
+      : {},
   });
 
-  const getData = data?.paymentsByBuyerId?.items;
+  const getData = data?.getTransactions?.items;
 
   useEffect(() => {
     if (getData) {
       setListTransactions(getData);
     }
-  }, [getData, selectFilter]);
-
-  const staticData = {
-    id: '1494209876',
-    amount: '$660',
-    currency: 'usd',
-    status: 'Initiated',
-    createdAt: '2023-11-14',
-  };
+  }, [getData]);
 
   return (
-    <>
-      <div className="row mb-5">
-        <div className="col-6">
-          <h2>Transaction History</h2>
+    <Spinner show={loading}>
+      <>
+        <div className="row mb-5 mt-5">
+          <div className="col-6">
+            <h2>Transaction History</h2>
+          </div>
+          <div className="col-6">
+            <select
+              className="form-select w-50 ms-auto"
+              value={selectFilter}
+              onChange={(e) => setSelectFilter(e.target.value)}
+            >
+              <option value="">All</option>
+              <option value="INITIATED">Initiated</option>
+              <option value="IN_ESCROW"> In Escrow</option>
+              <option value="PROCESSING">Processing</option>
+              <option value="PAID">Paid</option>
+              <option value="REFUNDED">Refunded</option>
+            </select>
+          </div>
         </div>
-        <div className="col-6">
-          <select
-            className="form-select w-50 ms-auto"
-            value={selectFilter}
-            onChange={(e) => setSelectFilter(e.target.value)}
-          >
-            <option value="ALL">All</option>
-            <option value="INITIATED">Initiated</option>
-            <option value="IN ESCROW"> In Escrow</option>
-            <option value="PROCESSING">Processing</option>
-            <option value="PAID">Paid</option>
-          </select>
-        </div>
-      </div>
 
-      {loading ? (
-        <h2>Loading...</h2>
-      ) : (
-        <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-          <thead>
-            <tr>
-              <th scope="col">PO ID</th>
-              <th scope="col">Amount</th>
-              <th scope="col">Currency</th>
-              <th scope="col">Payment Status</th>
-              <th scope="col">Created On</th>
-            </tr>
-          </thead>
-          {/* {listTransactions.length !== 0 ? ( */}
-          <tbody>
-            {Array.from({ length: 10 }, (_, index) => ({
-              ...staticData,
-            }))?.map((listTransaction: any, i: number) => {
-              return (
-                <tr key={i}>
-                  <th className='w-20'>{listTransaction.id}</th>
-                  <td>{listTransaction?.amount}</td>
-                  <td>{listTransaction?.currency}</td>
-                  <td>{listTransaction?.status}</td>
-                  <td>{listTransaction?.createdAt.slice(0, 10)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-          {/* ) : (
-            <>
+        {loading ? (
+          <h2>Loading...</h2>
+        ) : (
+          <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
+            <thead>
+              <tr>
+                <th scope="col">PO ID</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Currency</th>
+                <th scope="col">Payment Status</th>
+                <th scope="col">Created On</th>
+              </tr>
+            </thead>
+            {listTransactions.length !== 0 ? (
               <tbody>
-                <tr>
-                  <td>
-                    <h2 className="mt-4">No Transactions</h2>
-                  </td>
-                </tr>
+                {listTransactions?.map((listTransaction: any, i: number) => {
+                  return (
+                    <tr key={i}>
+                      <td className="w-20">{listTransaction.orderId}</td>
+                      <td>{listTransaction?.amount}</td>
+                      <td>{listTransaction?.currency}</td>
+                      <td>{listTransaction?.transactionStatus}</td>
+                      <td>
+                        {moment(listTransaction?.createdAt)?.format('lll')}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
-            </>
-          )} */}
-        </table>
-      )}
-    </>
+            ) : (
+              <tr className="text-center py-3">
+                <td colSpan={9}>
+                  <h3 className="m-0 text-muted py-4">
+                    <i className="fa fa-warning me-2" />
+                    No Transactions Available
+                  </h3>
+                </td>
+              </tr>
+            )}
+          </table>
+        )}
+      </>
+    </Spinner>
   );
 };
 

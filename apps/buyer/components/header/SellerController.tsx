@@ -1,67 +1,42 @@
 'use client';
-import { GraphQLQuery } from '@aws-amplify/api';
-import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useQuery } from '@apollo/client';
+import { useRouter } from 'next/navigation';
+
+import { GET_PROFILE_INFO } from '../../graphql/queries';
 import messageIcon from '../../assets/messageIcon.png';
 import notsIconDot from '../../assets/messageIconDot.png';
 
 const SellerController = () => {
-  const [seller, setSeller] = useState<any>({});
-  const [sellers, setSellers] = useState<any>({});
-  const [user, setUser] = useState<any>({});
-
-  // useEffect(() => {
-  //     try {
-  //         if (typeof window !== 'undefined' && window.localStorage) {
-  //             let currentSellerId = JSON.parse(window.localStorage.getItem("seller") || '');
-  //             let allSellers = JSON.parse(window.localStorage.getItem("sellers") || '');
-  //             setSeller(currentSellerId)
-  //             setSellers(allSellers)
-  //         } else {
-  //             console.log("not avaialable");
-  //         }
-  //         getUserInfo()
-  //     } catch (error) {
-  //         window.location.href = "/"
-  //       console.log(error)
-  //     }
-  // }, [])
-
-  async function getUserInfo() {
-    try {
-      const user: any = await Auth.currentAuthenticatedUser();
-      const currentUser = await API.graphql<GraphQLQuery<any>>({
-        query: customGetUser,
-        variables: {
-          id: user?.attributes?.sub,
-        },
-      });
-      setUser(currentUser?.data?.getUser);
-    } catch (error) {
-      console.log(error);
-      window.location.href = '/';
+  const [buyerId, setBuyerId] = useState('');
+  const router = useRouter();
+  const { data: profileData, loading: profileLoader } = useQuery(
+    GET_PROFILE_INFO,
+    {
+      variables: {
+        getBuyerId: buyerId,
+      },
+      skip: !buyerId,
     }
-  }
+  );
 
-  const handleGetPresentSeller = async (data: any) => {
-    try {
-      const presentSellerData: any = await API.graphql<GraphQLQuery<any>>({
-        query: sellerUsersByUserId,
-        variables: {
-          filter: { sellerId: { eq: data?.sellerId } },
-          userId: seller?.userId,
-        },
-      });
-      localStorage.setItem(
-        'seller',
-        JSON.stringify(presentSellerData?.data?.sellerUsersByUserId?.items[0])
-      );
-      window.location.reload();
-    } catch (err) {
-      console.log(err);
+  const buyerData = profileData?.getBuyer?.data;
+
+  useEffect(() => {
+    if (buyerData) {
+      localStorage.setItem('profile', JSON.stringify(buyerData));
     }
+  }, [buyerData]);
+
+  const getBuyerID = () => {
+    const userID = localStorage.getItem('userId') || '';
+    setBuyerId(userID);
   };
+
+  useEffect(() => {
+    getBuyerID();
+  }, []);
 
   const handleLogout = async () => {
     localStorage.clear();
@@ -71,15 +46,15 @@ const SellerController = () => {
 
   return (
     <div>
-      <ul className="list-unstyled d-flex align-items-center mb-0">
+      <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         <li className="dropdown ms-4">
           <a
-            href=""
-            className="d-flex align-items-center w-auto"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
+            className="d-flex align-items-center w-aut cursor-pointer"
+            onClick={(e: any) => {
+              e.preventDefault();
+              router.push('/app/notification');
+            }}
           >
             <img src={notsIconDot?.src} alt="bell" />
             <p className="m-0 ms-2 text-primary d-none d-sm-block">
@@ -174,62 +149,42 @@ const SellerController = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {seller?.seller?.image ? (
+            <div className="d-flex align-items-center">
               <img
-                src={seller?.seller?.image}
+                src={
+                  buyerData?.image ||
+                  'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+                }
                 width={200}
                 alt=""
                 className="avatar avatar-md rounded-circle"
               />
-            ) : (
-              <div className="d-flex align-items-center">
-                <img
-                  src="https://wtx-cdn.s3.amazonaws.com/img/profile.png"
-                  width={200}
-                  alt=""
-                  className="avatar avatar-md rounded-circle"
-                />
+              {buyerData?.fullName && (
                 <p className="m-0 ms-2 text-primary d-none d-sm-block">
-                  John Smith
+                  {`${buyerData?.fullName?.slice(0, 20)}${
+                    buyerData?.fullName.length > 20 ? '...' : ''
+                  }`}
                 </p>
-              </div>
-            )}
+              )}
+            </div>
           </a>
           <div className="dropdown-menu dropdown-menu-end p-0">
             <div className="border-top px-1 py-1">
               <div>
-                {sellers?.length > 0 && (
-                  <>
-                    <ul className="list-unstyled px-2 py-3">
-                      {sellers?.map((item: any, index: number) => (
-                        <li key={index} className="mb-1">
-                          <div
-                            className="d-flex gap-1 align-items-center cursor-pointer"
-                            onClick={() => handleGetPresentSeller(item)}
-                          >
-                            <img
-                              src={
-                                item?.seller?.image ||
-                                'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                              }
-                              alt=""
-                              width={200}
-                              className="avatar avatar-md rounded-circle"
-                            />
-                            <p>{item?.seller?.name}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                    <hr />
-                  </>
-                )}
                 <ul className="list-unstyled py-3">
                   <li>
-                    <p className="dropdown-item dropdown-item1 m-0">
-                      Hi John Smith
+                    <p
+                      className="dropdown-item m-0"
+                      style={{
+                        cursor: 'pointer',
+                        borderBottom: '1px solid #dfe2e1',
+                      }}
+                    >
+                      Hi{' '}
+                      {`${buyerData?.fullName?.slice(0, 20)}${
+                        buyerData?.fullName.length > 20 ? '...' : ''
+                      }`}
                     </p>
-                    <hr className="p-0 horizontal-line mt-0 mb-0" />
                   </li>
                   <li>
                     <Link
@@ -286,11 +241,11 @@ const SellerController = () => {
                     </Link>
                   </li>
                   <li>
-                    <hr className="p-0 horizontal-line mt-0 mb-0" />
                     <button
                       className="dropdown-item"
                       style={{
                         cursor: 'pointer',
+                        borderTop: '1px solid #dfe2e1',
                       }}
                       onClick={handleLogout}
                     >
@@ -308,64 +263,3 @@ const SellerController = () => {
 };
 
 export default SellerController;
-
-const sellerUsersByUserId = /* GraphQL */ `
-  query SellerUsersByUserId(
-    $userId: ID!
-    $sortDirection: ModelSortDirection
-    $filter: ModelSellerUserFilterInput
-    $limit: Int
-    $nextToken: String
-  ) {
-    sellerUsersByUserId(
-      userId: $userId
-      sortDirection: $sortDirection
-      filter: $filter
-      limit: $limit
-      nextToken: $nextToken
-    ) {
-      items {
-        id
-        sellerId
-        userId
-        role
-        seller {
-          age
-          address
-          email
-          image
-          documents
-          name
-          phone
-          profile
-          rating
-          verified
-          active
-        }
-        user {
-          email
-          id
-          deleted
-          phone
-          photo
-          role
-          name
-        }
-        createdAt
-        updatedAt
-        __typename
-      }
-      nextToken
-      __typename
-    }
-  }
-`;
-
-const customGetUser = /* GraphQL */ `
-  query GetUser($id: ID!) {
-    getUser(id: $id) {
-      id
-      name
-    }
-  }
-`;

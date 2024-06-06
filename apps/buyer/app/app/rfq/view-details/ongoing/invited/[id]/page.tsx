@@ -2,18 +2,27 @@
 import { useQuery, useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
+import { usePlaidLink } from 'react-plaid-link';
 
-import { GET_ONGOING_RFQ_DETAIL } from '../../../../../../../graphql/queries';
+import {
+  GET_ONGOING_RFQ_DETAIL,
+  GET_LINK_TOKEN,
+  FETCH_BANK_LIST,
+} from '../../../../../../../graphql/queries';
 import dropdown from '../../../../../../../assets/dropdown.png';
 import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../components/modal/change-request-modal';
+import BankListModal from '../../../../../../../components/modal/select-bank';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
-import { ACCEPT_RFQ } from '../../../../../../.././graphql/mutation';
+import {
+  ACCEPT_RFQ,
+  STORE_PLAID_CREDENTIALS,
+} from '../../../../../../.././graphql/mutation';
 
 type Props = {
   params: { id: string };
@@ -24,9 +33,15 @@ export default function Id({ params }: Props) {
   const [loading, setLoading] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
-  const { loading:dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  const { loading: dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
         rfqId: RfqId,
@@ -34,35 +49,115 @@ export default function Id({ params }: Props) {
       },
     },
   });
+  const { loading: bankLoader, data: bankListData } = useQuery(
+    FETCH_BANK_LIST,
+    {
+      variables: {
+        userType: 'BUYER',
+      },
+      context: { clientName: 'plaid' }, // Set the endpoint context
+    }
+  );
+  const { loading: linkTokenLoader, data: linkTokenData } = useQuery(
+    GET_LINK_TOKEN,
+    {
+      variables: {
+        userType: 'BUYER',
+      },
+      context: { clientName: 'plaid' }, // Set the endpoint context
+    }
+  );
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
   const OngoingInviteDetail = data?.getRFQDetails?.data;
   const QuoteDetail = data?.getRFQDetails?.data?.quote;
 
+  // Plaid logic starts here
+
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      console.log('metadata', metadata);
+      try {
+        const { data } = await storePlaidCreds({
+          variables: {
+            input: {
+              plaid_accessToken: metadata?.public_token,
+              plaid_accountId: metadata?.account_id,
+            },
+            userType: null,
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+      } catch (err: any) {
+        console.log(err.message);
+      }
+      // send public_token to server
+      // dispatch(commonSaga({
+      //   endPoint: addBankLink , type: "post", stateObj: "plaidState", dataToPost: { public_token: public_token, ...(isDwolla && {account_id: metadata?.account_id, subtype: metadata?.account?.subtype}) }, baseEP: "PAYMENT", showAlert: true, successHandler: (data) => {
+      //     dispatch(getListOfBankAccount({ page: 1, limit: 3 }));
+      //     setListBank(data?._id);
+      //     // setDefaultState(true);
+      //     // setOpen(true);
+      //   }
+      // }));
+      // console.log("publicToken", public_token);
+    },
+    onExit: (error: any, metadata: any) => {
+      // Using the console for debugging the error if any errors occur
+      // console.log("data", error, metadata);
+      // setFetchToken("");
+      // toaster?.error(error);
+    },
+  };
+
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  // Get plaid token link from api
+  const getPlaidTokenHandler = async () => {
+    // await dispatch(getPlaidTokenSaga({ handleSuccess: setFetchToken }));
+  };
+
   // Create accept Rfq  api call
   const acceptRFQHandler = async () => {
-    setLoading(true);
-    try {
-      const { data } = await acceptRFQ({
-        variables: {
-          input: {
-            quoteId: OngoingInviteDetail?.quoteId,
-            rfqType: 'Invited',
-            rfqId: RfqId,
-          },
-        },
-      });
-      if (data?.acceptRFQ?.success) {
-        toast.success(data?.acceptRFQ?.success);
-        router.back();
-        setAcceptOpen(false);
-      } else {
-        toast.error(data?.acceptRFQ?.message);
-      }
-      setLoading(false);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setLoading(false);
+    if (ready && fetchToken.length) {
+      setAcceptOpen(false);
+      if (bankListData?.fetchPlaidDetail?.accounts?.length)
+        setBankListOpen(true);
+      else openPlaid();
     }
+    // setLoading(true);
+    // try {
+    //   const { data } = await acceptRFQ({
+    //     variables: {
+    //       input: {
+    //         quoteId: OngoingInviteDetail?.quoteId,
+    //         rfqType: 'Invited',
+    //         rfqId: RfqId,
+    //       },
+    //     },
+    //   });
+    //   if (data?.acceptRFQ?.success) {
+    //     toast.success(data?.acceptRFQ?.success);
+    //     router.back();
+    //     setAcceptOpen(false);
+    //   } else {
+    //     toast.error(data?.acceptRFQ?.message);
+    //   }
+    //   setLoading(false);
+    // } catch (err: any) {
+    //   console.log(err);
+    //   toast.error(err.message);
+    //   setLoading(false);
+    // }
   };
 
   return (
@@ -620,7 +715,22 @@ export default function Id({ params }: Props) {
             onClose={() => setAcceptOpen(false)}
             loading={loading}
             successHandler={() => {
-              acceptRFQHandler()
+              acceptRFQHandler();
+            }}
+          />
+        )}
+
+        {bankListOpen && (
+          <BankListModal
+            banks={
+              bankListData?.fetchPlaidDetail?.accounts
+                ? bankListData?.fetchPlaidDetail?.accounts
+                : []
+            }
+            onClose={() => setBankListOpen(false)}
+            loading={loading}
+            successHandler={() => {
+              // acceptRFQHandler();
             }}
           />
         )}

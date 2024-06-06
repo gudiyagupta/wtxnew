@@ -1,4 +1,4 @@
-"use client"
+'use client';
 
 import { useEffect, useState } from 'react';
 // import { useSelector } from 'react-redux';
@@ -9,30 +9,16 @@ import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
 import ViewBrowsingHistory from '../../components/browsing-history/page';
 
-export default async function Index() {
-  // const { auth } :any = useSelector((state) => state)
-  // console.log("auth", auth);
-  
-  // const [loggedIn, setLoggedIn] = useState(false);
-  // useEffect(() => {
-  //   // getCurrentUser()
-  //   checkAuth();
-  // }, []);
+export default function Home() {
+  const [name, setName] = useState<any>('');
 
-  // async function checkAuth() {
-  //   try {
-  //     const token = localStorage.getItem('accessToken');
-  //     // console.log("token", token);
-      
-  //     if (token) setLoggedIn(true);
-
-  //     // else{
-  //     //   window.location.href = "/login"
-  //     // }
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // }
+  useEffect(() => {
+    const profile: any = localStorage.getItem('profile') || "";
+    const parsedData = JSON.parse(profile);
+    console.log("aa", parsedData);
+    
+    setName(parsedData?.fullName);
+  }, []);
   return (
     <>
       <div className="position-relative">
@@ -186,7 +172,7 @@ export default async function Index() {
           <div className="mt-10 container" id="new-arrivals">
             <div className="mx-3 ">
               <h1 className="p-0 mb-5 main-banner-title">
-                Welcome to WorldTradeX, John
+                Welcome to WorldTradeX, {name}
               </h1>
               <div className="w-100 d-flex justify-content-center search-container1">
                 <div className="w-100 w-lg-50">
@@ -202,7 +188,6 @@ export default async function Index() {
         <div className="mt-7 container" id="new-arrivals">
           {/* {loggedIn && <ViewBrowsingHistory limit={6} />} */}
           <ViewBrowsingHistory limit={6} />
-
         </div>
         <div className="mt-7 container" id="top-ranking">
           <TopRanking limit={4} />
@@ -219,7 +204,7 @@ export default async function Index() {
           </h1>
           <div className="row mt-10">
             <div className="col-4">
-              <div className="card position-relative">
+              <div className="card position-relative p-0">
                 <img
                   className="rounded"
                   // src="https://cdn.worldtradex.com/img/factories.jpg"
@@ -249,7 +234,7 @@ export default async function Index() {
               </div>
             </div>
             <div className="col-4">
-              <div className="card position-relative rounded">
+              <div className="card position-relative rounded p-0">
                 <img
                   // src="https://cdn.worldtradex.com/img/samples.jpg"
                   className="rounded"
@@ -279,7 +264,7 @@ export default async function Index() {
               </div>
             </div>
             <div className="col-4">
-              <div className="card position-relative">
+              <div className="card position-relative p-0">
                 <img
                   className="rounded"
                   // src="https://cdn.worldtradex.com/img/most-popular.jpg"
@@ -431,7 +416,7 @@ export default async function Index() {
           </p>
           <div className="row mt-10 mb-10">
             <div className="col-4">
-              <div className="card position-relative">
+              <div className="card position-relative p-0">
                 <img
                   className="rounded"
                   // src="https://s.alicdn.com/@sc02/kf/S53803b89b44d4afdaed8fcc693395a00h.jpg_720x720.jpg"
@@ -461,7 +446,7 @@ export default async function Index() {
               </div>
             </div>
             <div className="col-4">
-              <div className="card position-relative">
+              <div className="card position-relative p-0">
                 <img
                   className="rounded"
                   // src="https://s.alicdn.com/@sc02/kf/Sbb30aa5ba0054e46814ac26b09a15243T.jpg_720x720.jpg"
@@ -492,7 +477,7 @@ export default async function Index() {
               </div>
             </div>
             <div className="col-4">
-              <div className="card position-relative">
+              <div className="card position-relative p-0">
                 <img
                   className="rounded"
                   // src="https://s.alicdn.com/@sc02/kf/Sfc4190d1ef184ed6a390de72b806f1d1D.png_720x720.jpg"
