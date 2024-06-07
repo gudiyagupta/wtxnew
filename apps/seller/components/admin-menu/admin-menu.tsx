@@ -45,24 +45,13 @@ export function AdminMenu() {
                       <span className="nav-link-icon">
                         <img
                           src={
-                            (pathname === item?.href || isHovered === index)
-                              ? item.iconWhite.src
+                            pathname === item?.href || isHovered === index
+                              ? item.iconBlack.src
                               : item?.iconBlack.src
                           }
+                             
+                          
                         />
-                        {/* <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          width="50"
-                          height="50"
-                          onMouseEnter={handleMouseEnter}
-                          onMouseLeave={handleMouseLeave}
-                        >
-                          <path
-                            fill={isHovered ? 'red' : 'black'}
-                            d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm-1 16.248V15h2v3.248c-.331.063-.672.096-1 .096s-.669-.033-1-.096zm6.741-6.13L15 11.75v-4.62l2.742-1.37c.295.536.481 1.141.481 1.79v2.728c0 .651-.191 1.251-.519 1.763zm-11.482 0c-.328-.512-.519-1.112-.519-1.763V6.77c0-.649.189-1.248.518-1.76L8 7.13v4.62l-2.741 1.372zm4.726-6.128l-.743-.74-3.87 3.872-.797-.796 4.667-4.664.743.74-1.26 1.258c.431.347.824.75 1.259 1.146l1.16-1.147.743.74-1.162 1.151c1.486 1.138 3.276 2.508 4.891 4.017l-1.17 1.17c-2.016-1.38-3.815-2.672-5.28-3.782l-1.182 1.179-.743-.74 1.194-1.19c-1.65-1.54-3.387-3.045-5.059-4.562l1.177-1.177c1.215 1.41 2.916 3.076 5.148 5.31l-1.182 1.181z"
-                          />
-                        </svg> */}
                       </span>
                       <span
                         className={`nav-link-text ${

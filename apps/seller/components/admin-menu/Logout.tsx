@@ -17,9 +17,9 @@ export default function LogoutBtn() {
       // }}
     >
       <a className="nav-link logout-btn">
-        <div className="d-flex align-items-center">
+        {/* <div className="d-flex align-items-center">
           <span className="nav-link-icon">
-            {/* <i className="bi bi-box-arrow-left" /> */}
+           
             <img
               src={logoutToggle ? logoutWhite.src : logout.src }
             />
@@ -31,8 +31,8 @@ export default function LogoutBtn() {
           style={{color:"red"}}
            onClick={() => setLogoutToggle(true)}>Logout</span>
 
-          {/* <span className="nav-link-text logout" onClick={() => setLogoutToggle(true)}>Logout</span> */}
-        </div>
+    
+        </div> */}
       </a>
     </li>
   );

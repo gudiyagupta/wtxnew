@@ -26,7 +26,10 @@ const AcceptedRfq = (props: any) => {
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',
-        image: `${item.productImage ?? ''}`,
+        image:
+          item?.status === 'Invited'
+            ? `${item.productImage}`
+            : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
         title_value: `${item.id}`,
         btn_value: `${item.status}`,
         subtitle1: `${item.productName}`,
@@ -132,6 +135,7 @@ const AcceptedRfq = (props: any) => {
                   data={item}
                   type="accepted-rfq"
                   key={item}
+                  status="seller-ongoing-rfq"
                   index={index}
                   onSendQuote={() =>
                     router.push(`/app/accepted-rfq-view-quote/${item.id}`)

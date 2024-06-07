@@ -111,3 +111,11 @@ mutation DeleteFarmDetails($farmId: ID!) {
   }
 }
 `
+export const UPDATE_SELLER_PROFILE=gql`
+mutation UpdateSellerDetailsById($sellerId: ID!, $input: SellerApiInput!) {
+  updateSellerDetailsById(sellerId: $sellerId, input: $input) {
+    success
+    message
+  }
+}
+`

@@ -9,9 +9,9 @@ const RFQCard = (props: any) => {
     type,
     onSendQuote,
     index,
+    status,
     onSubmitInvitedQuote,
   } = props;
-
   return (
     <div className={`${index < 1 ? 'card_first_item' : ''} row rfq-container`}>
       <div
@@ -30,7 +30,7 @@ const RFQCard = (props: any) => {
               data?.image ||
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
-            className="p-image"
+            className={props?.status==="seller-ongoing-rfq"?"rfq-seller-image":"p-image"}
             alt="product"
           />
         </div>

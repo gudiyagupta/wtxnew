@@ -302,7 +302,7 @@ export default function OrderDetails({ params }: any) {
                               <br />
                               Order Total:{' '}
                               <span className="text-dark">
-                              ${(orderDetails?.total ?? 0).toFixed(2)}
+                                ${(orderDetails?.total ?? 0).toFixed(2)}
                               </span>
                               <br />
                               Integrity Tracker Required:{' '}
