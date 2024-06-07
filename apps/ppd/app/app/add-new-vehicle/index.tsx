@@ -28,6 +28,41 @@ const AddNewVehicle = (props: any) => {
     }
   }, []);
 
+  const VehicleType = [
+    {
+      vehicleType: 'DRY_VAN',
+      vehicleName: 'Dry van',
+    },
+    {
+      vehicleType: 'FLATBED_48',
+      vehicleName: 'Flatbed 48',
+    },
+    {
+      vehicleType: 'CONESTOGA_48',
+      vehicleName: 'Conestoga 48',
+    },
+    {
+      vehicleType: 'STEP_DECK_48',
+      vehicleName: 'Step deck 48',
+    },
+    {
+      vehicleType: 'REEFER_53',
+      vehicleName: 'Reefer 53',
+    },
+    {
+      vehicleType: 'FLATBED_53',
+      vehicleName: 'Flatbed 53',
+    },
+    {
+      vehicleType: 'CONESTOGA_53',
+      vehicleName: 'Conestoga 53',
+    },
+    {
+      vehicleType: 'STEP_DECK_53',
+      vehicleName: 'Step deck 48',
+    },
+  ];
+
   const [createVehicle] = useMutation(CREATE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
     onCompleted: () => {
@@ -160,12 +195,12 @@ const AddNewVehicle = (props: any) => {
                           value={values.type}
                         >
                           <option value="">Select</option>
-                          {data?.map((items: any) => (
+                          {VehicleType?.map((items: any, index: number) => (
                             <option
-                              key={items.id}
+                              key={index}
                               value={`${items.vehicleType}`}
                             >
-                              {items.vehicleType}
+                              {items.vehicleName}
                             </option>
                           ))}
                         </select>

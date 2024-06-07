@@ -5,6 +5,7 @@ export const SIGNUP_USER = gql`
     ppdSignup(input: $input) {
       success
       message
+      errors
     }
   }
 `;
@@ -14,6 +15,7 @@ export const ONBOARDING_USER = gql`
     ppdOnboarding(input: $input) {
       success
       message
+      errors
     }
   }
 `;
@@ -43,6 +45,7 @@ export const FORGOT_PASSWORD = gql`
     forgotPassword(email: $email) {
       success
       message
+      errors
     }
   }
 `;
@@ -65,6 +68,7 @@ export const LOGIN_USER = gql`
       idToken
       success
       message
+      errors
       onboardedStatus
       userId
     }
@@ -76,6 +80,7 @@ export const LOGOUT_USER = gql`
     sellerLogout(token: $token) {
       success
       message
+      errors
     }
   }
 `;
@@ -85,6 +90,7 @@ export const CONFIRM_NEW_PASSWORD = gql`
     confirmNewPassword(input: $input) {
       success
       message
+      errors
     }
   }
 `;

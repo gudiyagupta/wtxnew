@@ -1,37 +1,81 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Spinner } from '@wtx/shared/ui';
 
 const Carrier = () => {
   const router = useRouter();
+  const [isLoading, setLoading] = useState<boolean>(false);
+  const [carrierList, setCarrierList] = useState([]);
 
-  const data = [
-    {
-      carrier: 'Carrier Name 1',
-      price: '$500',
-      id: 1
-    },
-    {
-      carrier: 'Carrier Name 1',
-      price: '$500',
-      id: 2
-    },
-    {
-      carrier: 'Carrier Name 1',
-      price: '$500',
-      id: 3
-    },
-    {
-      carrier: 'Carrier Name 1',
-      price: '$500',
-      id: 4
-    },
-  ];
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const shipmentDetails = window?.localStorage?.getItem('shipmentDetails');
+      const extractedShipmentData = shipmentDetails
+        ? JSON.parse(shipmentDetails)
+        : null;
+      carrierData(extractedShipmentData);
+    }
+  }, []);
 
-  const handleNavigate = (id: string) => {
-    router.push(`/app/verify-details/${id}`)
-  }
+  const carrierData = async (orderData: any) => {
+    setLoading(true);
+    const data = {
+      pickupAddress: {
+        addressLine1: orderData?.addressLine1,
+        addressLine2: orderData?.addressLine2,
+        city: orderData?.city,
+        country: orderData?.country,
+        countryCode: orderData?.country,
+        latitude: orderData?.latitude,
+        longitude: orderData?.longitude,
+        phone: orderData?.phone,
+        pincode: orderData?.pincode,
+        state: orderData?.state,
+      },
+      dimensions: [
+        {
+          unit: orderData?.unit ? orderData?.unit : 'ounce',
+          length: orderData?.length,
+          width: orderData?.width ,
+          height: orderData?.height,
+          boxCount: orderData?.boxCount,
+          weight: orderData?.weight,
+          measurementUnit: orderData?.measurementUnit
+            ? orderData?.measurementUnit
+            : 'inch',
+        },
+      ],
+    };
+
+    try {
+      const response = await fetch(
+        `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=1234567`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        }
+      );
+
+      const result = await response.json();
+      if (result) {
+        setLoading(false);
+        setCarrierList(result);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
+  const handleNavigate = (selectedCarrier: any) => {
+    const carrierData = JSON.stringify(selectedCarrier);
+    window?.localStorage?.setItem('carriedData', carrierData);
+    router.push(`/app/verify-details/${selectedCarrier?.id}`);
+  };
 
   return (
     <div className="container">
@@ -56,14 +100,19 @@ const Carrier = () => {
         </div>
 
         {/* Carrier Divs */}
-        {data.map((item: any, index: number) => (
-          <div className="border p-5 w-md-75 w-sm-100 mx-auto mb-2 mt-4 carrier-div" onClick={() => handleNavigate(item?.id)}>
-            <div key={index} className="d-flex justify-content-between ">
-              <div>{item.carrier}</div>
-              <div>Estimated Price: {item.price}</div>
+        <Spinner show={isLoading}>
+          {carrierList?.map((item: any, index: number) => (
+            <div
+              className="border p-5 w-md-75 w-sm-100 mx-auto mb-2 mt-4 carrier-div"
+              onClick={() => handleNavigate(item)}
+            >
+              <div key={index} className="d-flex justify-content-between ">
+                <div>{item?.friendly_name}</div>
+                <div>Estimated Price: ${item?.rates}</div>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </Spinner>
         {/* Carrier Divs */}
       </div>
     </div>

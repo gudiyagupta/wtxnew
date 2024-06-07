@@ -16,6 +16,7 @@ import step3validationVariant from '../../../validations/step3WithoutPersonalVal
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
+import { containsComponentDeclaration } from '@nx/react/src/generators/stories/stories';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER, {
@@ -203,23 +204,43 @@ export default function RegisterControl() {
             };
           })
         : [];
-      const additionalCertificates = additionalDetails?.map(
-        (cert: any) => cert.additional_certificate
-      );
+      // const additionalCertificates = additionalDetails?.map(
+      //   (cert: any) => cert.additional_certificate
+      // );
+
+      const additionalCertificates = additionalDetails
+        ?.map((cert: any) => cert.additional_certificate)
+        ?.filter((cert: string) => cert !== '');
+
       const additionalCertificateNumbers = additionalDetails?.map(
         (cert: any) => cert.certificate_number
       );
+
+      const taxInformation = gst_number
+        ? {
+            vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
+            vatGstRegistrationNo: gst_number,
+          }
+        : {
+            vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
+          };
+
+          console.log(additionalCertificates.length);
+
       const body = {
         businessAssociationNumber: farm_number,
         images: [
           ...companyLogos,
-          ...regCertificates,
           ...copmanyImageDocuments,
           ...copmanyAwardsDocuments,
           ...idDocuments,
           ...appilicationIdDocuments,
         ],
-        documents: [...gstCerificates, ...additionalDocuments],
+        documents: [
+          ...gstCerificates,
+          ...additionalDocuments,
+          ...regCertificates,
+        ],
         registrationInformation: {
           businessName: business_name,
           country,
@@ -230,10 +251,7 @@ export default function RegisterControl() {
           businessRegistrationNo: reg_number,
         },
         serviceProvidedIn: 'ppd',
-        taxInformation: {
-          vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
-          vatGstRegistrationNo: gst_number,
-        },
+        taxInformation,
         additionalBusinessInformation: {
           typeOfBusiness: business_type,
           typeOfIndustry: industry_type,
@@ -241,7 +259,11 @@ export default function RegisterControl() {
           businessPhone: business_phone.toString(),
           companyWebsite: company_website,
           aboutCompany: company_description,
-          additionalCertificate: additionalCertificates,
+          ...(additionalCertificates.length === 0
+            ? { additionalCertificate: additionalCertificateNumbers }
+            : {
+                additionalCertificate: additionalCertificates,
+              }),
           certificateNo: additionalCertificateNumbers,
         },
         legalRepresentation: representative_yes === 'True' ? 'YES' : 'NO',
@@ -280,19 +302,19 @@ export default function RegisterControl() {
 
   // Additinal certificates validation manually without use of formik validator
   const validateAdditionalCertificates = (values: any) => {
-    const validation = additionalDetails?.map((item: any) => {
-      if (
-        item.additional_certificate.length &&
-        item.additional_certificate_document[0].medias.length &&
-        item.certificate_number.length
-      )
-        return true;
-      else return false;
-    });
+    // const validation = additionalDetails?.map((item: any) => {
+    //   if (
+    //     item.additional_certificate.length &&
+    //     item.additional_certificate_document[0].medias.length &&
+    //     item.certificate_number.length
+    //   )
+    //     return true;
+    //   else return false;
+    // });
 
-    if (!validation.includes(false)) {
-      submitForm(values);
-    }
+    // if (!validation.includes(false)) {
+    submitForm(values);
+    // }
   };
 
   return (

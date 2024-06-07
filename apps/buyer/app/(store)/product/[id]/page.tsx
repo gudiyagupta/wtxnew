@@ -76,14 +76,18 @@ export default function Id(props: Props) {
   useEffect(() => {
     if (product?.minQuantity) {
       const itemUnit = window.localStorage.getItem('itemUnit');
+      const price = product?.discountedPrice
+        ? product?.discountedPrice
+        : product?.unitPrice;
       if (Number(itemUnit) < product?.minQuantity) {
         setCount(product?.minQuantity);
         localStorage.setItem('itemUnit', product?.minQuantity);
-      } else setCount(Number(itemUnit));
+        setItemTotal(price * product?.minQuantity);
+      } else {
+        setCount(Number(itemUnit));
+        setItemTotal(price * Number(itemUnit));
+      }
     }
-    setItemTotal(
-      product?.discountedPrice ? product?.discountedPrice : product?.unitPrice
-    );
   }, [product]);
 
   const renderVideo = (item: any) => {

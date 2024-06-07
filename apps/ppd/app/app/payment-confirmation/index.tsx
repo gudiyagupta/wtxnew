@@ -18,10 +18,10 @@ const Carrier = () => {
   return (
     <div className="container">
       <div className="table-tabs rounded rf-det-container bg-white">
-        <div ref={targetRef} className='shipment-title'>
-        <div style={{ height: '50px' }}></div>
+        <div ref={targetRef} className="shipment-title">
+          <div style={{ height: '50px' }}></div>
           <h5 className="text-center mb-10">Shipment Confirmation</h5>
-          
+
           <div className="p-10">
             <h5 className="mb-10 fw-medium">
               Congratulations your shipment order has been confirmed!
@@ -70,7 +70,7 @@ const Carrier = () => {
         </div>
         <div className="d-flex ps-10">
           <button className="btn btn-outline-dark me-4" onClick={() => toPDF()}>
-            Download as PDF
+            Download Shipment Label
           </button>
           <button className="btn btn-outline-dark" onClick={handleNavigate}>
             Redirect to Order History
