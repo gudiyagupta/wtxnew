@@ -8,6 +8,15 @@ mutation InsertFarmDetails($input: FarmInput!, $sellerId: ID!) {
   }
 }
 `;
+export const SELLER_CHANGE_PASSWORD=gql`
+mutation ChangePassword($input: ChangePasswordInputs!) {
+  changePassword(input: $input) {
+    success
+    message
+  }
+}
+`
+
 
 export const CREATE_PRODUCT = gql`
 mutation CreateProduct($sellerId: ID!, $input: ProductInput) {

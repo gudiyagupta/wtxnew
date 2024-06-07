@@ -33,6 +33,7 @@ export default function Id({ params }: Props) {
     variables: {
       input: ppdDetailFilter,
     },
+    skip: !ppdDetailFilter?.rfqId
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   const getRaisedList = () => {
@@ -42,6 +43,7 @@ export default function Id({ params }: Props) {
       return {
         successText: item?.quoteUpdated ? 'Quote updated!' : '',
         image: item?.productImage,
+        productId: item?.productId,
         title: 'Quote ID: ',
         title_value: `# ${item?.id}` || 'N/A',
         items: [

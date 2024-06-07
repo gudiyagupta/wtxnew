@@ -181,7 +181,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Total Amount</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">{order?.total || 'N/A'}</p>
+                        <p className="tit-7">${order?.total || 'N/A'}</p>
                       </div>
                     </div>
                   </div>
@@ -198,7 +198,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Current Owner</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7 ms-0">Buyer</p>
+                        <p className="tit-7 ms-0">N/A</p>
                       </div>
                     </div>
                   </div>
@@ -208,9 +208,8 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">NFT card</p>
                       </div>
                       <div className="col-8">
-                        <p className="link_button view-link nft-card">
-                          https://etherscan.iotoken/0xf4
-                          ecc1c74d120649f6598c7a217abaffdf76cd4f
+                        <p className="tit-7 ms-0">
+                         N/A
                         </p>
                       </div>
                     </div>

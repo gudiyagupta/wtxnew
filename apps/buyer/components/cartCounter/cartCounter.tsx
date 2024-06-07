@@ -135,7 +135,7 @@ const Counter = ({
     if (prod.stock > count) {
       // Call handleAddToCart from your store.js file
       const existingCartItems = JSON.parse(
-        localStorage.getItem('cartItems') || '[]'
+        window.localStorage.getItem('cartItems') || '[]'
       );
       const existingCartItem = existingCartItems.find(
         (item: any) => item.id === prod.id

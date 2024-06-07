@@ -11,7 +11,6 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 
-
 // Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
@@ -24,7 +23,7 @@ import {
   ApolloProvider,
   HttpLink,
   ApolloLink,
-  split
+  split,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
@@ -32,9 +31,9 @@ import { onError } from '@apollo/client/link/error';
 // Function to handle logout
 const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
-  window.location.href = "/login";
+  window.location.href = '/login';
   localStorage.clear();
-  toast.error("Session Timeout! Please Login.");
+  toast.error('Session Timeout! Please Login.');
 };
 
 // Create an error link to handle authentication errors
@@ -44,7 +43,7 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
       );
-      toast.error(message)
+      message !== 'Authentication token missing' && toast.error(message);
       // Check if the error is related to authentication
       if (extensions?.code === 'UNAUTHENTICATED') {
         // Perform logout when authentication error is detected
@@ -58,13 +57,15 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
   }
 });
 
-const wsLink = new GraphQLWsLink(createClient({
-  url: 'wss://dev-buyer-api.worldtradex.com/graphql',
-}));
+const wsLink = new GraphQLWsLink(
+  createClient({
+    url: 'wss://dev-buyer-api.worldtradex.com/graphql',
+  })
+);
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = localStorage.getItem('accessToken');
-  const idToken = localStorage.getItem('idToken');
+  const accessToken = window.localStorage.getItem('accessToken');
+  const idToken = window.localStorage.getItem('idToken');
   return {
     headers: {
       ...headers,
@@ -74,14 +75,18 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-const link = new HttpLink({
+const httpLink = new HttpLink({
   uri:
     process.env.NODE_ENV === 'development'
       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
-const splitLink = split(
+const plaidLink = new HttpLink({
+  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+});
+
+const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
     return (
@@ -90,11 +95,15 @@ const splitLink = split(
     );
   },
   wsLink,
-  ApolloLink.from([errorLink, authLink.concat(link)]),
+  ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'plaid',
+    plaidLink,
+    httpLink
+  )
 );
 
 const client = new ApolloClient({
-  link: splitLink,
+  link: ApolloLink.from([errorLink, authLink, link]),
   cache: new InMemoryCache({
     addTypename: false,
   }),
@@ -150,6 +159,12 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
         />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap"
+          rel="stylesheet"
+        ></link>
 
         <script
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"

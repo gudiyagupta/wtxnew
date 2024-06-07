@@ -50,7 +50,7 @@ export default function* errorHandler({
         response = yield axiosMain.delete(createBaseUrl(subDomin) + endpoint);
       }
     } else {
-      const authToken = yield localStorage.getItem("authToken");
+      const authToken = yield window.localStorage.getItem("authToken");
       const config = {
         headers: {
           Authorization: `Bearer ${authToken}`,

@@ -51,7 +51,7 @@ const OpenRFQ = (props: any) => {
             key: 'Current Bids',
             value: item?.currentBids?.toString()
               ? item?.currentBids?.toString()
-              : '29',
+              : '0',
           },
           {
             key: 'RFQ Posted On',

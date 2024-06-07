@@ -198,8 +198,8 @@ mutation ClearChat($chatId: String!) {
 }
 `
 export const MUTE_CHAT=gql`
-mutation MuteChat($chatId: String!, $muteSeller: Boolean!) {
-  muteChat(chatId: $chatId, muteSeller: $muteSeller) {
+mutation MuteChat($chatId: String!, $muteSeller: Boolean!, $mutePpd: Boolean!) {
+  muteChat(chatId: $chatId, muteSeller: $muteSeller, mutePPD: $mutePpd) {
     message
     success
   }
@@ -208,6 +208,23 @@ mutation MuteChat($chatId: String!, $muteSeller: Boolean!) {
 export const DELETE_CHAT=gql`
 mutation DeleteChat($chatId: String!) {
   deleteChat(chatId: $chatId) {
+    success
+    message
+  }
+}
+`
+export const STORE_PLAID_CREDENTIALS=gql`
+mutation StorePlaidCredentials($publicToken: String!, $userType: UserTypes) {
+  storePlaidCredentials(public_token: $publicToken, userType: $userType) {
+    success
+    message
+  }
+}
+`
+export const MAKE_TRANSFER=gql`
+mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
+  makeTransfer(input: $input, userType: $userType) {
+    paymentId
     success
     message
   }

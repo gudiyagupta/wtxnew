@@ -36,49 +36,85 @@ const AcceptedRfq = (props: any) => {
         subtitle3_value: `${
           item.productUnitPrice ? item.productUnitPrice : 'N/A'
         }`,
-        items: [
-          {
-            key: 'RFQ Posted By: ',
-            value: `${
-              item.buyerData?.name
-                ? item.buyerData?.name
-                : item?.buyerName
-                ? item?.buyerName
-                : 'N/A'
-            }`,
-          },
+        items:
+          item.status === 'Invited'
+            ? [
+                {
+                  key: 'RFQ Posted By: ',
+                  value: `${
+                    item.buyerData?.name
+                      ? item.buyerData?.name
+                      : item?.buyerName
+                      ? item?.buyerName
+                      : 'N/A'
+                  }`,
+                },
 
-          {
-            key: 'Send Quotation by: ',
-            value: `${
-              item?.expiryDate
-                ? moment(item?.expiryDate).format('DD/MM/YYYY')
-                : 'N/A'
-            }`,
-          },
-        ],
-        features: [
-          {
-            key: 'Expected Ready for pick up',
-            value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
-          },
-          {
-            key: 'RFQ Posted On',
-            value: `${
-              item?.createdAt
-                ? moment(item.createdAt).format('DD/MM/YYYY')
-                : 'N/A'
-            }`,
-          },
-          {
-            key: 'RFQ Accepted On',
-            value: `${
-              item?.updatedAt
-                ? moment(item?.updatedAt).format('DD/MM/YYYY')
-                : 'N/A'
-            }`,
-          },
-        ],
+                {
+                  key: 'Send Quotation by: ',
+                  value: `${
+                    item?.expiryDate
+                      ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                      : 'N/A'
+                  }`,
+                },
+              ]
+            : [
+                {
+                  key: 'RFQ Posted By: ',
+                  value: `${
+                    item.buyerData?.name
+                      ? item.buyerData?.name
+                      : item?.buyerName
+                      ? item?.buyerName
+                      : 'N/A'
+                  }`,
+                },
+              ],
+        features:
+          item.status === 'Invited'
+            ? [
+                {
+                  key: 'Expected Ready for pick up',
+                  value: item?.estimateTime
+                    ? `${item.estimateTime} days`
+                    : 'N/A',
+                },
+                {
+                  key: 'RFQ Posted On',
+                  value: `${
+                    item?.createdAt
+                      ? moment(item.createdAt).format('DD/MM/YYYY')
+                      : 'N/A'
+                  }`,
+                },
+                {
+                  key: 'RFQ Accepted On',
+                  value: `${
+                    item?.updatedAt
+                      ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                      : 'N/A'
+                  }`,
+                },
+              ]
+            : [
+                {
+                  key: 'RFQ Posted On',
+                  value: `${
+                    item?.createdAt
+                      ? moment(item.createdAt).format('DD/MM/YYYY')
+                      : 'N/A'
+                  }`,
+                },
+                {
+                  key: 'RFQ Accepted On',
+                  value: `${
+                    item?.updatedAt
+                      ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                      : 'N/A'
+                  }`,
+                },
+              ],
       }));
       setNewArray(updatedArray);
       showSpinner(false);
