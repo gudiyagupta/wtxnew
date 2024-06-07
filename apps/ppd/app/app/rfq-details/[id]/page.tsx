@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import dynamic from 'next/dynamic';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { convertAmountToWords } from '../../../../components/number-converter/page';
@@ -13,11 +12,7 @@ import {
   VIEW_RFQ_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
 import { Spinner } from '@wtx/shared/ui';
-import 'react-quill/dist/quill.snow.css';
 import Filters from '../../../../components/modal/view-full-screen';
-import toast from 'react-hot-toast';
-
-const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
 const RFQDetails = (props: any) => {
   const { params } = props;
@@ -25,45 +20,17 @@ const RFQDetails = (props: any) => {
   const [open1, setOpen1] = useState<boolean>(false);
   const [edit, setEdit] = useState<boolean>(false);
 
-  const defaultContent =
-    '<p className="fw-bold text-dark">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. </p>';
-
-  const [content, setContent] = useState(defaultContent);
-
-  const quillModules = {
-    toolbar: [
-      [{ header: [1, 2, 3, false] }],
-      ['bold', 'italic', 'underline', 'strike', 'blockquote'],
-      [{ list: 'ordered' }, { list: 'bullet' }],
-      ['link', 'image'],
-      [{ align: [] }],
-      [{ color: [] }],
-      ['code-block'],
-      ['clean'],
-    ],
-  };
-
-  const quillFormats = [
-    'header',
-    'bold',
-    'italic',
-    'underline',
-    'strike',
-    'blockquote',
-    'list',
-    'bullet',
-    'link',
-    'image',
-    'align',
-    'color',
-    'code-block',
-  ];
-
-  const handleEditorChange = (newContent: React.SetStateAction<string>) => {
-    setContent(newContent);
-  };
-
   const router = useRouter();
+
+  const OpenStatus = params.id.includes('open');
+
+  const truncateText = (text: string, wordLimit: number) => {
+    const words = text?.split(' ');
+    if (words?.length > wordLimit) {
+      return words?.slice(0, wordLimit)?.join(' ') + '...';
+    }
+    return text;
+  };
 
   const ids =
     params?.id === `invited-${params?.id?.split('-')[1]}`
@@ -76,6 +43,7 @@ const RFQDetails = (props: any) => {
     variables: {
       input: {
         id: ids,
+        type: OpenStatus === true ? false : true,
       },
     },
     errorPolicy: 'all',
@@ -153,7 +121,10 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
-                  <button className="btn-assign btn-sm me-3" onClick={() => setEdit(true)}>
+                  <button
+                    className="btn-assign btn-sm me-3"
+                    onClick={() => setEdit(true)}
+                  >
                     Update Quote
                   </button>
                   <button
@@ -614,13 +585,7 @@ const RFQDetails = (props: any) => {
                 </div>
                 <div className="row">
                   <div className="col-12">
-                    <QuillEditor
-                      value={content}
-                      onChange={handleEditorChange}
-                      modules={quillModules}
-                      formats={quillFormats}
-                      className="w-100 h-70 bg-white"
-                    />
+                    <p>{data?.getRfqViewDetail?.data?.quoteAdditionalNotes}</p>
                   </div>
                 </div>
               </div>
@@ -1231,13 +1196,10 @@ const RFQDetails = (props: any) => {
                 </div>
                 <div className="row">
                   <div className="col-12">
-                    <QuillEditor
-                      value={content}
-                      onChange={handleEditorChange}
-                      modules={quillModules}
-                      formats={quillFormats}
-                      className="w-100 h-70 bg-white"
-                    />
+                    {truncateText(
+                      data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
+                      50
+                    )}
                   </div>
                 </div>
               </div>
@@ -1393,15 +1355,17 @@ const RFQDetails = (props: any) => {
 
                 {edit ? (
                   <div className="container mt-3">
-                  <div className="row">
-                    <div className="col-md-3 col-xs-12">
-                      <button className="btn-internal-5 w-100 mt-5 fs-6">
-                        Submit Updated Quote
-                      </button>
+                    <div className="row">
+                      <div className="col-md-3 col-xs-12">
+                        <button className="btn-internal-5 w-100 mt-5 fs-6">
+                          Submit Updated Quote
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-                ) : ""}
+                ) : (
+                  ''
+                )}
               </div>
             </div>
           </>
@@ -2121,14 +2085,11 @@ const RFQDetails = (props: any) => {
                       <div className="mt-4">
                         <p>Packaging Requirements and additional notes</p>
                       </div>
-                      <QuillEditor
-                        value={content}
-                        onChange={handleEditorChange}
-                        modules={quillModules}
-                        formats={quillFormats}
-                        className="w-100 h-70 mt-10 bg-white"
-                      />
 
+                      {truncateText(
+                        data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
+                        50
+                      )}
                       <div className="d-block text-end mt-2">
                         <button>View on full screen</button>
                       </div>
@@ -2159,16 +2120,14 @@ const RFQDetails = (props: any) => {
       {open && (
         <Filters
           onClose={() => setOpen(false)}
-          content={content}
-          setContent={setContent}
+          content={data?.getRfqViewDetail?.data?.quoteAdditionalNotes}
         />
       )}
 
       {open1 && (
         <Filters
           onClose={() => setOpen1(false)}
-          content={content}
-          setContent={setContent}
+          content={data?.getRfqViewDetail?.data?.quoteAdditionalNotes}
         />
       )}
       {/* VIEW FULL SCREEN MODDAL */}

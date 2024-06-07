@@ -1227,7 +1227,7 @@
   cursor: pointer;
 }
 
-.shipment-title{
+.shipment-title {
   margin-top: 28px;
 }
 
@@ -1241,6 +1241,22 @@
   margin-left: 20px;
   height: 100%;
   width: 100%;
+}
+
+.cardDiv {
+  border: 1px solid black;
+  background: white;
+  text-align: center;
+  padding-top: 12px;
+  /* padding: 20px 30px; */
+}
+.recentDiv {
+  border: 1px solid black;
+  background: white;
+  padding: 10px;
+  height: 500px;
+  overflow: hidden;
+  overflow-y: scroll;
 }
 
 /* 09-04-2024 - Akshay CSS ENDS */
@@ -1592,8 +1608,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   }
 }
 
-.confirmationText{
-font-size: 12px;
+.confirmationText {
+  font-size: 12px;
 }
 
 /* Onboarding Css */

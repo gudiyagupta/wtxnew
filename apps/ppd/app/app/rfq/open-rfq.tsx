@@ -11,6 +11,7 @@ const OpenRFQ = (props: any) => {
   const newArray: {
     title: string;
     title_value: string;
+    id: string;
     subtitle1: string;
     subtitle2: string;
     subtitle2_value: string;
@@ -23,6 +24,7 @@ const OpenRFQ = (props: any) => {
       title: 'RFQ ID:',
       image: `${item?.productImage ?? ''}`,
       title_value: `#${item?.id}`,
+      id: item?.id,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} Units`,
@@ -78,7 +80,7 @@ const OpenRFQ = (props: any) => {
                 index={index}
                 id={item.title_value}
                 onView={() => {
-                  router.push(`/app/rfq-details/open-rfq-${item.title_value}/`);
+                  router.push(`/app/rfq-details/open-rfq-${item.id}/`);
                 }}
               />
             ))}

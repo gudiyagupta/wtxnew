@@ -173,7 +173,7 @@ const VehicleDetails = (props: any) => {
                 apiData?.vehicleImages.map((item: any) => item?.url) ||
                 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
               }
-              className="p-image1"
+              className="p-image1 object-fit-cover"
               alt="product"
             />
           </div>

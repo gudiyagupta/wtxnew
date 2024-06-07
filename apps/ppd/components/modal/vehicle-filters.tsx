@@ -31,10 +31,26 @@ const Filters = (props: any) => {
       vehicleStatus: null,
     });
   };
+
+  const vehicleTypes = [
+    'DRY_VAN',
+    'FLATBED_48',
+    'CONESTOGA_48',
+    'STEP_DECK_48',
+    'REEFER_53',
+    'FLATBED_53',
+    'CONESTOGA_53',
+    'STEP_DECK_53',
+  ];
+
+  const vehicleStatuses = ['ASSIGNED', 'FREE'];
+
+  const halfIndex = Math.ceil(vehicleTypes.length / 2);
+
   return (
     <div>
       <div
-        className="modal show d-block"
+        className="modal  show d-block"
         style={{ background: ' #00000080', zIndex: 99999 }}
         id="exampleModalCenter"
         role="dialog"
@@ -61,7 +77,7 @@ const Filters = (props: any) => {
             </div>
             <div
               className="modal-body"
-              style={{ marginTop: '-20px', padding: '0px 30px' }}
+              style={{ marginTop: '-40px', padding: '0px 30px' }}
             >
               <div className="container mb-5">
                 <Formik
@@ -135,47 +151,62 @@ const Filters = (props: any) => {
                           </div>
                           <div className="mb-4">
                             <h2 className="sort-title">Vehicle Type</h2>
-                            <div className="d-flex flex-column">
-                              {[
-                                'DRY_VAN',
-                                'FLATBED_48',
-                                'CONESTOGA_48',
-                                'STEP_DECK_48',
-                                'REEFER_53',
-                                'FLATBED_53',
-                                'CONESTOGA_53',
-                                'STEP_DECK_53',
-                              ].map((type, index) => (
-                                <div
-                                  className="form-check form-check-inline mt-2"
-                                  key={index}
-                                >
-                                  <Field
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    name="vehicleTypes"
-                                    id={type}
-                                    value={type}
-                                  />
-                                  <label
-                                    className="form-check-label-1"
-                                    htmlFor={type}
+                            <div className="d-flex flex-wrap">
+                              <div className="col-6">
+                                {vehicleTypes.slice(0, halfIndex).map((type, index) => (
+                                  <div
+                                    className="form-check mt-2"
+                                    key={index}
                                   >
-                                    {formatText(type)}
-                                  </label>
-                                </div>
-                              ))}
+                                    <Field
+                                      className="form-check-input"
+                                      type="checkbox"
+                                      name="vehicleTypes"
+                                      id={type}
+                                      value={type}
+                                    />
+                                    <label
+                                      className="form-check-label-1"
+                                      htmlFor={type}
+                                    >
+                                      {formatText(type)}
+                                    </label>
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="col-6">
+                                {vehicleTypes.slice(halfIndex).map((type, index) => (
+                                  <div
+                                    className="form-check mt-2"
+                                    key={index}
+                                  >
+                                    <Field
+                                      className="form-check-input"
+                                      type="checkbox"
+                                      name="vehicleTypes"
+                                      id={type}
+                                      value={type}
+                                    />
+                                    <label
+                                      className="form-check-label-1"
+                                      htmlFor={type}
+                                    >
+                                      {formatText(type)}
+                                    </label>
+                                  </div>
+                                ))}
+                              </div>
                               <ErrorMessage
                                 name="vehicleTypes"
                                 component="div"
-                                className="text-danger"
+                                className="text-danger mt-3"
                               />
                             </div>
                           </div>
                           <div className="mb-4">
                             <h2 className="sort-title">Vehicle Status</h2>
                             <div className="d-flex flex-column">
-                              {['ASSIGNED', 'FREE'].map((status, index) => (
+                              {vehicleStatuses.map((status, index) => (
                                 <div
                                   className="form-check form-check-inline mt-2"
                                   key={index}
@@ -210,12 +241,12 @@ const Filters = (props: any) => {
                       >
                         <button
                           type="button"
-                          className="btn-internal-4 mb-8"
+                          className="btn-internal-4 mb-2"
                           onClick={() => handleReset(resetForm)}
                         >
                           Reset
                         </button>
-                        <button type="submit" className="btn-internal-5 mb-8">
+                        <button type="submit" className="btn-internal-5 mb-2">
                           Apply
                         </button>
                       </div>
