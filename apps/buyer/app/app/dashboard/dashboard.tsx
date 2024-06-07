@@ -131,7 +131,7 @@ const Dashboard = () => {
             Verify Business Information
           </button>
         </div>
-        <div className="container mt-4 mb-4 bg-white p-0 w-100">
+        <div className="container mt-4 mb-4 bg-white p-0 w-100 max-width-none">
           <div className="w-100">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div>
@@ -177,7 +177,7 @@ const Dashboard = () => {
                               {product?.item?.name || 'N/A'}
                             </td>
                             <td>{product?.seller?.businessName || 'N/A'}</td>
-                            <td>{product?.transportedBy || 'N/A'}</td>
+                            <td>{product?.transportedBy || 'Action Needed'}</td>
                             <td>{`$ ${product?.total}`}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
                             <td>{product?.orderStatus || 'N/A'}</td>

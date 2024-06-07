@@ -10,19 +10,23 @@ import { Spinner } from '@wtx/shared/ui';
 // Static imports
 import validationSchema from '../../../../../validations/updateProfileValidation';
 import { UPDATE_BUYER } from '../../../../../graphql/mutation/index';
-import { GET_PROFILE_INFO } from '../../../../../graphql/queries';
+import {
+  GET_PROFILE_INFO,
+  LIST_PRODUCT_CATEGORIES,
+} from '../../../../../graphql/queries';
 import countriesList from '../../../../../data/countries.json';
 import dropdown from '../../../../../assets/dropdown.png';
 
 export default function RegisterControl() {
-  const categories = [
-    'Chemicals',
-    'Metal & Alloys',
-    'Rubber',
-    'Plastics',
-    'Fabric & Textile',
-    'Agriculture',
-  ];
+  // List out of all categories api call
+  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
+    variables: {
+      input: {
+        // limit: 100,
+      },
+    },
+  });
+  const categories = productCategories?.listProductCategories?.items || [];
   const markets = [
     'North America',
     'South America',
@@ -54,7 +58,8 @@ export default function RegisterControl() {
     phone,
     businessType,
     businessDescription,
-    address
+    address,
+    otherBusinessType,
   } = buyerData || '';
   const [initialValues, setInitialValues] = useState({
     business_type: businessType,
@@ -73,6 +78,7 @@ export default function RegisterControl() {
     markets: mainMarket?.length ? mainMarket : [],
     mobileNumber: phone,
     country: country,
+    other_reason: otherBusinessType,
   });
 
   const [loading, setLoading] = useState(false);
@@ -136,10 +142,9 @@ export default function RegisterControl() {
   };
 
   useEffect(() => {
-    if(address?.city)
-      {        
-        fetchCity(address?.country, address?.state)
-      }
+    if (address?.city) {
+      fetchCity(address?.country, address?.state);
+    }
     setInitialValues({
       business_type: businessType,
       description: businessDescription,
@@ -149,7 +154,8 @@ export default function RegisterControl() {
       markets: mainMarket?.length ? mainMarket : [],
       mobileNumber: phone,
       country: country,
-      address: address
+      address: address,
+      other_reason: otherBusinessType,
     });
   }, [buyerData]);
 
@@ -196,7 +202,8 @@ export default function RegisterControl() {
         country,
         mobileNumber,
         full_name,
-        address
+        address,
+        other_reason
       } = values;
       setLoading(true);
       const { data } = await updateBuyer({
@@ -212,6 +219,7 @@ export default function RegisterControl() {
             mainMarket: markets,
             categories: categories.length ? categories : '',
             address,
+            otherBusinessType: other_reason
           },
         },
       });
@@ -552,7 +560,28 @@ export default function RegisterControl() {
                             </p>
                           )}
                       </div>
-
+                      {values.business_type === 'Other' && (
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="description"
+                            required
+                            className="form-control custom-input"
+                            placeholder="Enter business type"
+                            name="other_reason"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.other_reason}
+                          />
+                          {errors.other_reason &&
+                            touched.other_reason &&
+                            errors.other_reason && (
+                              <p className="text-danger">
+                                {errors?.other_reason}
+                              </p>
+                            )}
+                        </div>
+                      )}
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="email">
                           <span className="form-label-custom">
@@ -566,20 +595,20 @@ export default function RegisterControl() {
                               <button
                                 key={index}
                                 className={`btn-outline-secondary mb-2 me-2 chip-btn ${
-                                  values.categories.includes(category)
+                                  values.categories.includes(category?.id)
                                     ? 'chip-btn-selected'
                                     : ''
                                 }`}
                                 onClick={(e) => {
                                   e.preventDefault();
                                   handleSelectCategories(
-                                    category,
+                                    category?.id,
                                     setFieldValue,
                                     values.categories
                                   );
                                 }}
                               >
-                                {category}
+                                {category?.name}
                               </button>
                             );
                           })}

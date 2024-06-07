@@ -1698,6 +1698,12 @@
   height: 25vh !important;
 }
 
+.tooltip-1{
+  width: 500px !important;
+  right: -745px !important;
+  height: 330px !important;
+}
+
 @media (max-width: 1200px) {
     .card-3{
         height: 300px !important;

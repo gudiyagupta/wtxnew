@@ -10,6 +10,7 @@ import { useQuery, useMutation } from '@apollo/client';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
+import ToolTip from '../../../../../components/tooltip/variant';
 import datepickerImage from '../../../../../assets/datepicker.png';
 import { GET_PRODUCT } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
@@ -58,13 +59,12 @@ const RequestForQuotation = (props: any) => {
   };
 
   const handleRaiseRequest = async (values: any) => {
-    if(Number(count) < product?.minQuantity)
-      {
-        toast.error("Please add quantity greater than minimum order quantity")
-        return;
-      }
+    if (Number(count) < product?.minQuantity) {
+      toast.error('Please add quantity greater than minimum order quantity');
+      return;
+    }
     try {
-      setLoading(true)
+      setLoading(true);
       const { data } = await createInvitedRFQ({
         variables: {
           input: {
@@ -73,7 +73,8 @@ const RequestForQuotation = (props: any) => {
             expiryDate: values?.date,
             productId: id,
             quantity: Number(count),
-            integrityTracker: values?.integrity_tracker === "Yes" ? true: false
+            integrityTracker:
+              values?.integrity_tracker === 'Yes' ? true : false,
           },
         },
       });
@@ -83,11 +84,11 @@ const RequestForQuotation = (props: any) => {
         toast.success('Raise request for quotation added successfully!');
         router.push(`/product/${id}`);
       }
-      setLoading(false)
+      setLoading(false);
     } catch (err: any) {
       toast.error(err.message);
       console.log('error', err);
-      setLoading(false)
+      setLoading(false);
     }
   };
 
@@ -234,11 +235,52 @@ const RequestForQuotation = (props: any) => {
                   {/* <span className="text-danger">{errors && errors?.details}</span> */}
                 </div>
                 <label className="form-label-custom mt-1" htmlFor="name">
-                  <span className="form-big-label">
-                    Integrity Tracker required?
-                  </span>
+                  <div className="d-flex align-items-center">
+                    <span className="form-big-label me-2">
+                      Integrity Tracker required?
+                    </span>
+                    <ToolTip text="aaa">
+                      <div>
+                        {/* <span className="form-label-custom me-2 fw-bold">
+                          Make sure you include:
+                        </span> */}
+                        <p className="form-label-custom me-2">
+                          The Integrity Tracker is a feature that ensures the
+                          security and accuracy of your shipment data. By opting
+                          in, you can:
+                        </p>
+                        <p className="form-label-custom me-2 m-0">
+                          <b>Monitor Changes</b>: Keep track of any
+                          modifications to your shipment details in real-time.
+                        </p>
+                        <p className="form-label-custom me-2 m-0">
+                          <b>Ensure Accuracy</b>: Verify that your data remains
+                          consistent and unaltered from origin to destination.
+                        </p>
+                        <p className="form-label-custom me-2 m-0">
+                          <b>Receive Alerts</b>: Get immediate notifications if
+                          any unexpected changes occur, helping to prevent
+                          potential issues.
+                        </p>
+                        <p className="form-label-custom me-2 m-0">
+                          <b>Maintain Records</b>: Access detailed logs for
+                          auditing and compliance purposes.
+                        </p>
+                        <p className="form-label-custom me-2 mb-2 mt-2">
+                          Opting in enhances the reliability of your shipment
+                          information, providing peace of mind and safeguarding
+                          your goods.
+                        </p>
+                        <p className="form-label-custom me-2">
+                          Note: Opting for integrity tracker may result
+                          in higher quotation amount
+                        </p>
+                      </div>
+                    </ToolTip>
+                  </div>
                   {/* <span className="form-label-required">*</span> */}
                 </label>
+
                 <div className="mb-3">
                   <div className="form-check form-check-inline mt-2">
                     <input
@@ -316,7 +358,7 @@ const RequestForQuotation = (props: any) => {
                               timeFormat="HH:mm:ss"
                               timeIntervals={15}
                               minDate={new Date()}
-                              autoComplete='off'
+                              autoComplete="off"
                               // minDate=}
                               name="reg_date"
                               dateFormat="dd/MM/YYYY HH:mm:ss"
@@ -348,7 +390,7 @@ const RequestForQuotation = (props: any) => {
                     type="submit"
                     // disabled={loading}
                     disabled={loading}
-                    className="btn btn-dark mb-2 w-100 w-md-50 w-lg-50 w-xl-25"
+                    className="btn btn-dark mb-2 w-100 w-md-50 w-lg-50 w-xl-25 d-flex justify-content-center align-items-center"
                   >
                     {!loading ? (
                       'Raise Request for Quotation to Seller'
@@ -359,7 +401,7 @@ const RequestForQuotation = (props: any) => {
                           role="status"
                           aria-hidden="true"
                         ></span>
-                        <span className="sr-only"> Loading...</span>
+                        <span className="sr-only ms-2"> Loading...</span>
                       </>
                     )}
                   </button>
@@ -374,4 +416,3 @@ const RequestForQuotation = (props: any) => {
 };
 
 export default RequestForQuotation;
-

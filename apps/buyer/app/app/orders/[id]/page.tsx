@@ -26,7 +26,7 @@ export default function Id({ params }: Props) {
     variables: {
       getOrderId: orderId.toString(),
     },
-  });  
+  });
 
   const order = data?.getOrder?.data;
 
@@ -49,7 +49,7 @@ export default function Id({ params }: Props) {
       case 'CANCELLED':
         return { name: 'Cancelled', class: 'status_returned' };
       default:
-        return ;
+        return;
     }
   };
 
@@ -88,7 +88,14 @@ export default function Id({ params }: Props) {
                 </div>
                 <div>
                   {' '}
-                  <button onClick={() => toast.success("Will be redirected to Zendesk")} className="btn-filter w-100">Refund Order</button>
+                  <button
+                    onClick={() =>
+                      toast.success('Will be redirected to Zendesk')
+                    }
+                    className="btn-filter w-100"
+                  >
+                    Refund Order
+                  </button>
                 </div>
               </div>
             </div>
@@ -98,9 +105,7 @@ export default function Id({ params }: Props) {
           <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
             <div className="id-title">PO ID: {order?.sellerPo?.poId}</div>
 
-            <span
-              className={`badge ms-2 ${getOrderStatus()?.class}`}
-            >
+            <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
               {getOrderStatus()?.name}
             </span>
           </div>
@@ -208,9 +213,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">NFT card</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7 ms-0">
-                         N/A
-                        </p>
+                        <p className="tit-7 ms-0">N/A</p>
                       </div>
                     </div>
                   </div>
@@ -254,24 +257,32 @@ export default function Id({ params }: Props) {
           </div>
         </div>
         <div className="mt-4 ms-3">
-          <div className="d-flex align-items-center gap-9">
-            <p className="purchase-title">Seller Purchase Order</p>
-            <p>
-              {' '}
-              <Link href="/app/rfq/view-details/accepted" className="view-link">
-                Click here to View
-              </Link>
-            </p>
-          </div>
-          <div className="d-flex align-items-center gap-10">
+          {order?.sellerPo && (
+            <div className="d-flex align-items-center gap-9">
+              <p className="purchase-title">Seller Purchase Order</p>
+              <p>
+                {' '}
+                <Link
+                  href={`/app/rfq/view-details/accepted/seller/${order?.sellerPo?.poId}`}
+                  className="view-link"
+                >
+                  Click here to View
+                </Link>
+              </p>
+            </div>
+          )}
+          {order?.ppdPo && <div className="d-flex align-items-center gap-10">
             <p className="purchase-title">PPD Purchase Order</p>
             <p>
               {' '}
-              <Link href="/app/rfq/view-details/ppd-po-received" className="view-link">
+              <Link
+                href={`/app/rfq/view-details/accepted/ppd/received/${order?.ppdPo?.poId}`}
+                className="view-link"
+              >
                 Click here to View
               </Link>
             </p>
-          </div>
+          </div>}
         </div>
         {orderId === 4 && (
           <div className="d-flex align-items-center gap-5 mt-2">

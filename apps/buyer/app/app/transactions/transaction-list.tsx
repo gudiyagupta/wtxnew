@@ -26,6 +26,23 @@ const TransactionList = () => {
     }
   }, [getData]);
 
+  const getTransactionStatus = (value:any) => {
+    switch (value) {
+      case 'INITIATED':
+        return { name: 'Initiated', class: 'status_open' };
+      case 'IN_ESCROW':
+        return { name: 'In Escrow', class: 'status_pickup' };
+      case 'PROCESSING':
+        return { name: 'Processing', class: 'status_transnit' };
+      case 'PAID':
+        return { name: 'Paid', class: 'status_open' };
+      case 'REFUNDED':
+        return { name: 'Refunded', class: 'status_pickup' };
+      default:
+        return ;
+    }
+  };
+
   return (
     <Spinner show={loading}>
       <>
@@ -70,7 +87,7 @@ const TransactionList = () => {
                       <td className="w-20">{listTransaction.orderId}</td>
                       <td>{listTransaction?.amount}</td>
                       <td>{listTransaction?.currency}</td>
-                      <td>{listTransaction?.transactionStatus}</td>
+                      <td>{getTransactionStatus(listTransaction?.transactionStatus)?.name}</td>
                       <td>
                         {moment(listTransaction?.createdAt)?.format('lll')}
                       </td>

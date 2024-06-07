@@ -11,6 +11,7 @@ import notsIconDot from '../../assets/messageIconDot.png';
 const SellerController = () => {
   const [buyerId, setBuyerId] = useState('');
   const router = useRouter();
+  const [profileName, setProfileName] = useState("")
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -26,6 +27,7 @@ const SellerController = () => {
   useEffect(() => {
     if (buyerData) {
       localStorage.setItem('profile', JSON.stringify(buyerData));
+      setProfileName(buyerData?.fullName)
     }
   }, [buyerData]);
 
@@ -159,10 +161,10 @@ const SellerController = () => {
                 alt=""
                 className="avatar avatar-md rounded-circle"
               />
-              {buyerData?.fullName && (
+              {profileName?.length > 0 && (
                 <p className="m-0 ms-2 text-primary d-none d-sm-block">
-                  {`${buyerData?.fullName?.slice(0, 20)}${
-                    buyerData?.fullName.length > 20 ? '...' : ''
+                  {`${profileName?.slice(0, 20)}${
+                    profileName.length > 20 ? '...' : ''
                   }`}
                 </p>
               )}
@@ -181,8 +183,8 @@ const SellerController = () => {
                       }}
                     >
                       Hi{' '}
-                      {`${buyerData?.fullName?.slice(0, 20)}${
-                        buyerData?.fullName.length > 20 ? '...' : ''
+                      {`${profileName?.slice(0, 20)}${
+                        profileName.length > 20 ? '...' : ''
                       }`}
                     </p>
                   </li>
