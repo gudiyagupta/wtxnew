@@ -597,7 +597,7 @@ const EditProfile = () => {
                                     touched.company &&
                                     errors.company && (
                                       <p className="text-danger">
-                                        {errors?.company}
+                                        {errors?.website}
                                       </p>
                                     )}
                                 </div>
@@ -671,14 +671,14 @@ const EditProfile = () => {
                                   disabled={isLoading}
                                   style={{ display: 'none' }}
                                   accept=".png, .jpeg,.pdf"
-                                  onChange={(e) =>
-                                    handleUploadDocx(
-                                      e,
-                                      values.company_certficate,
-                                      setFieldValue,
-                                      'company_certficate'
-                                    )
-                                  }
+                                  // onChange={(e) =>
+                                  //   handleUploadDocx(
+                                  //     e,
+                                  //     values.company_certficate,
+                                  //     setFieldValue,
+                                  //     'company_certficate'
+                                  //   )
+                                  // }
                                 />
 
                                 <label
@@ -708,7 +708,7 @@ const EditProfile = () => {
                               </div>
 
                               {/* Display uploaded images */}
-                              {values?.company_certficate?.map(
+                              {/* {values?.company_certficate?.map(
                                 (media: any, i: any) => (
                                   <div key={i} className="mb-6">
                                     <div className="position-relative">
@@ -758,15 +758,15 @@ const EditProfile = () => {
                                     </div>
                                   </div>
                                 )
-                              )}
+                              )} */}
 
-                              {errors.documents &&
+                              {/* {errors.documents &&
                                 touched.documents &&
                                 errors.documents && (
                                   <p className="text-danger">
                                     {errors?.documents}
                                   </p>
-                                )}
+                                )} */}
                             </div>
                             <div className="form-group d-flex flex-wrap gap-2 mb-3">
                               <label
@@ -982,14 +982,14 @@ const EditProfile = () => {
                                   disabled={isLoading}
                                   style={{ display: 'none' }}
                                   accept=".png, .jpeg,.pdf"
-                                  onChange={(e) =>
-                                    handleUploadDocx(
-                                      e,
-                                      values.certificates,
-                                      setFieldValue,
-                                      'certificates'
-                                    )
-                                  }
+                                  // onChange={(e) =>
+                                  //   handleUploadDocx(
+                                  //     e,
+                                  //     values.certificates,
+                                  //     setFieldValue,
+                                  //     'certificates'
+                                  //   )
+                                  // }
                                 />
 
                                 <label
@@ -1018,7 +1018,7 @@ const EditProfile = () => {
                                 </label>
                               </div>
                               {/* Display uploaded images */}
-                              {values?.certificates?.map(
+                              {/* {values?.certificates?.map(
                                 (media: any, i: any) => (
                                   <div key={i} className="mb-6">
                                     <div className="position-relative">
@@ -1068,15 +1068,15 @@ const EditProfile = () => {
                                     </div>
                                   </div>
                                 )
-                              )}
+                              )} */}
 
-                              {errors.certificates &&
+                              {/* {errors.certificates &&
                                 touched.certificates &&
                                 errors.certificates && (
                                   <p className="text-danger">
                                     {errors?.certificates}
                                   </p>
-                                )}
+                                )} */}
                             </div>
                           </div>
                         </form>
