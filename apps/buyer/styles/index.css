@@ -899,7 +899,7 @@
 }
 
 .card-product{
-  min-height: 260px !important;
+  min-height: 150px !important;
   max-height: 400px !important;
   height: auto !important;
 }

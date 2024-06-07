@@ -57,7 +57,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Seller_Deytail?.ppdPo?.poId}
+                          # {Accepted_Seller_Deytail?.poType === "Ppd" ? Accepted_Seller_Deytail?.ppdPo?.poId : Accepted_Seller_Deytail?.sellerPo?.poId }
                         </p>
                       </div>
                     </div>
@@ -69,7 +69,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {moment(Accepted_Seller_Deytail?.ppdPo?.date)
+                          {moment(Accepted_Seller_Deytail?.poType === "Ppd" ? Accepted_Seller_Deytail?.ppdPo?.date : Accepted_Seller_Deytail?.sellerPo?.date)
                             .local()
                             .format('D-MMM-YY')
                             .toString()}
@@ -84,7 +84,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Seller_Deytail?.ppdPo?.rfqId}
+                          # {Accepted_Seller_Deytail?.poType === "Ppd" ? Accepted_Seller_Deytail?.ppdPo?.rfqId : Accepted_Seller_Deytail?.sellerPo?.rfqId}
                         </p>
                       </div>
                     </div>
@@ -96,7 +96,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Seller_Deytail?.ppdPo?.quoteId}
+                          # {Accepted_Seller_Deytail?.poType === "Ppd" ? Accepted_Seller_Deytail?.ppdPo?.quoteId : Accepted_Seller_Deytail?.sellerPo?.quoteId}
                         </p>
                       </div>
                     </div>
@@ -330,14 +330,15 @@ export default function Id({ params }: Props) {
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-4">
+                      <div className="col-12">
                         <p className="tit-8">
-                          {Accepted_Seller_Deytail?.seller?.email || 'N/A'}
+                          {Accepted_Seller_Deytail?.seller?.email}
+                          <br />
                         </p>
                       </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {Accepted_Seller_Deytail?.seller?.phone || 'N/A'}
+                      <div className="col-12">
+                        <p className="tit-8">
+                          {Accepted_Seller_Deytail?.seller?.phone}
                         </p>
                       </div>
                     </div>

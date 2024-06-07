@@ -57,39 +57,115 @@ export const TopRankings = gql`
 
 // AKSHAY QUERIES STARTS HERE
 export const GET_PRODUCT_CATEGORY = gql`
-  query getProduct($getProductId: String!) {
-    getProduct(id: $getProductId) {
-      data {
-        id
-        code
+    query GetProduct($getProductId: String!) {
+  getProduct(id: $getProductId) {
+    data {
+      id
+      name
+      description
+      image
+      images {
+        url
         name
-        description
+        type
+      }
+      documents {
+        url
+        name
+        type
+      }
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      attributes
+      active
+      deleted
+      taxExempt
+      keywords
+      rating
+      stock
+      sellerId
+      farmId
+      productSubCategoryId
+      productCategoryId
+      createdAt
+      updatedAt
+      productCategory {
+        name
+      }
+      productSubCategory {
+        name
+      }
+      seller {
+        id
         image
-        documents
+        verified
+        registrationInformation {
+          businessName
+        }
+        additionalBusinessInformation {
+          businessPhone
+          businessEmailId
+          companyWebsite
+        }
+      }
+      feedbacks {
+        id
+        comment
+        createdAt
+        media {
+          url
+          name
+          type
+        }
+        rating
+        buyer {
+          fullName
+          image
+          address {
+            country
+          }
+        }
+        buyerId
+      }
+      farm {
+        id
+        description
+        farmName
+        sellerId
+        location {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        contactInfo {
+          phone
+          email
+        }
+      }
+      moreProducts {
+        id
+        name
+        image
         unitPrice
         discountedPrice
-        tierPrice
+        minQuantity
         unitType
-        taxCategoryId
-        attributes
-        weight
-        active
-        verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        sellerId
-        productSubCategoryId
-        productCategoryId
         createdAt
-        updatedAt
+        rating
       }
-      message
-      success
     }
+    success
+    message
   }
+}
 `;
 
 export const PRODUCT_SUBCATEGORIES_BY_PRODUCT_CATEGORY_ID = gql`
@@ -264,112 +340,115 @@ export const LIST_PRODUCT_CATEGORIES = gql`
 `;
 
 export const GET_PRODUCTS = gql`
-  query GetProduct($getProductId: String!) {
-    getProduct(id: $getProductId) {
-      data {
-        id
-        code
+   query GetProduct($getProductId: String!) {
+  getProduct(id: $getProductId) {
+    data {
+      id
+      name
+      description
+      image
+      images {
+        url
         name
-        description
+        type
+      }
+      documents {
+        url
+        name
+        type
+      }
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      attributes
+      active
+      deleted
+      taxExempt
+      keywords
+      rating
+      stock
+      sellerId
+      farmId
+      productSubCategoryId
+      productCategoryId
+      createdAt
+      updatedAt
+      productCategory {
+        name
+      }
+      productSubCategory {
+        name
+      }
+      seller {
+        id
         image
-        documents
-        unitPrice
-        discountedPrice
-        tierPrice
-        unitType
-        taxCategoryId
-        attributes
-        weight
-        active
         verified
-        taxExempt
-        keywords
-        leadTime
-        rating
-        stock
-        productCategory {
-          createdAt
-          updatedAt
-          name
-          sort
-          productType
-          image
-          updatedAt
-          __typename
-          id
-          active
+        registrationInformation {
+          businessName
         }
-        productSubCategory {
-          createdAt
-          updatedAt
-          name
-          sort
-          image
-          updatedAt
-          __typename
-          productCategoryId
-          id
-          active
-        }
-        seller {
-          id
-          name
-          profile
-          image
-          taxId
-          active
-          verified
-          phone
-          email
-          website
-          address
-          attributes
-          images {
-            name
-            url
-            __typename
-          }
-          documents
-          rating
-          bank
-          age
-          gender
-          createdAt
-          updatedAt
-          __typename
-        }
-        feedbacks {
-          comment
-          isVerified
-          media
-          productFeebackSellerId
-          rating
-          productId
-          __typename
-          buyerUserId
-          createdAt
-          id
-          updatedAt
-          buyerUser {
-            buyer {
-              image
-              name
-            }
-            buyerId
-          }
-        }
-        sellerId
-        productCategoryId
-        productSubCategoryId
-        images {
-          url
-          name
+        additionalBusinessInformation {
+          businessPhone
+          businessEmailId
+          companyWebsite
         }
       }
-      message
-      success
+      feedbacks {
+        id
+        comment
+        createdAt
+        media {
+          url
+          name
+          type
+        }
+        rating
+        buyer {
+          fullName
+          image
+          address {
+            country
+          }
+        }
+        buyerId
+      }
+      farm {
+        id
+        description
+        farmName
+        sellerId
+        location {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        contactInfo {
+          phone
+          email
+        }
+      }
+      moreProducts {
+        id
+        name
+        image
+        unitPrice
+        discountedPrice
+        minQuantity
+        unitType
+        createdAt
+        rating
+      }
     }
+    success
+    message
   }
+}
 `;
 
 export const GET_USER = gql`
@@ -379,6 +458,7 @@ export const GET_USER = gql`
       message
       data {
         id
+        otherBusinessType
         name
         profile
         image
@@ -695,183 +775,221 @@ export const LIST_PRODUCTS = gql`
 `;
 
 export const GET_PRODUCT = gql`
-  query GetProduct($getProductId: String!) {
-    getProduct(id: $getProductId) {
-      data {
-        id
+    query GetProduct($getProductId: String!) {
+  getProduct(id: $getProductId) {
+    data {
+      id
+      name
+      description
+      image
+      images {
+        url
         name
-        description
-        minQuantity
-        discountedPrice
+        type
+      }
+      documents {
+        url
+        name
+        type
+      }
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      attributes
+      active
+      deleted
+      taxExempt
+      keywords
+      rating
+      stock
+      sellerId
+      farmId
+      productSubCategoryId
+      productCategoryId
+      createdAt
+      updatedAt
+      productCategory {
+        name
+      }
+      productSubCategory {
+        name
+      }
+      seller {
+        id
         image
-        images {
-          url
-          name
+        verified
+        registrationInformation {
+          businessName
         }
-        documents {
-          name
-          type
-          url
-        }
-        unitPrice
-        unitType
-        attributes
-        active
-        taxExempt
-        keywords
-        rating
-        stock
-        sellerId
-        productSubCategoryId
-        productCategoryId
-        createdAt
-        updatedAt
-        farmId
-        farm {
-          contactInfo {
-            email
-            phone
-          }
-          description
-          id
-          location {
-            addressLine1
-            city
-            country
-            zipCode
-            state
-            addressLine2
-          }
-          name
-          sellerId
-        }
-        productCategory {
-          name
-        }
-        productSubCategory {
-          name
-        }
-        seller {
-          id
-          registrationInformation {
-            businessName
-          }
-          verified
-        }
-        feedbacks {
-          comment
-          createdAt
-          media {
-            url
-            name
-          }
-          rating
-          buyer {
-            fullName
-            image
-            address {
-              country
-            }
-          }
-          buyerId
-        }
-        moreProducts {
-          id
-          name
-          image
-          minQuantity
-          unitType
-          createdAt
-          discountedPrice
-          rating
+        additionalBusinessInformation {
+          businessPhone
+          businessEmailId
+          companyWebsite
         }
       }
-      success
-      message
-    }
-  }
-`;
-
-export const GET_SELLER_DETAILS = gql`
-  query ContactInfo($farmId: String!) {
-    getFarmSeller(farmId: $farmId) {
-      data {
-        contactInfo {
-          email
-          phone
-        }
-        description
+      feedbacks {
         id
+        comment
+        createdAt
+        media {
+          url
+          name
+          type
+        }
+        rating
+        buyer {
+          fullName
+          image
+          address {
+            country
+          }
+        }
+        buyerId
+      }
+      farm {
+        id
+        description
+        farmName
+        sellerId
         location {
+          usda
           addressLine1
           addressLine2
           city
-          country
-          latitude
-          longitude
-          zipCode
           state
-          usda
+          country
+          zipCode
+          longitude
+          latitude
         }
+        contactInfo {
+          phone
+          email
+        }
+      }
+      moreProducts {
+        id
         name
-        seller {
-          active
-          address {
-            city
-            addressLine1
-            addressLine2
-            country
-            latitude
-            longitude
-            zipCode
-            state
-            usda
-          }
-          farms {
-            contactInfo {
-              email
-              phone
-            }
-            description
-            id
-            location {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-            name
-            sellerId
-          }
-          id
-          image
-          images {
-            certificates {
-              url
-              name
-              type
-            }
-            gallery {
-              url
-              name
-              type
-            }
-            awards {
-              url
-              name
-              type
-            }
-          }
-        }
-        sellerId
+        image
+        unitPrice
+        discountedPrice
+        minQuantity
+        unitType
+        createdAt
+        rating
       }
     }
+    success
+    message
   }
+}
+`;
+
+export const GET_SELLER_DETAILS = gql`
+ query GetFarmSeller($farmId: String!) {
+  getFarmSeller(farmId: $farmId) {
+    data {
+      id
+      description
+      farmName
+      sellerId
+      location {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      contactInfo {
+        phone
+        email
+      }
+      seller {
+        id
+        active
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        bank {
+          bankName
+          accountNumber
+          routingNumber
+          accountName
+        }
+        image
+        images {
+          certificates {
+            url
+            name
+            type
+          }
+          gallery {
+            url
+            name
+            type
+          }
+          awards {
+            url
+            name
+            type
+          }
+        }
+        farms {
+          id
+          description
+          farmName
+          sellerId
+          contactInfo {
+            phone
+            email
+          }
+          location {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        registrationInformation {
+          businessName
+          street
+          city
+          country
+          state
+          zipcode
+        }
+        additionalBusinessInformation {
+          businessPhone
+          aboutCompany
+          businessEmailId
+          companyWebsite
+        }
+        verified
+      }
+      farmName
+    }
+    success
+    message
+  }
+}
 `;
 
 export const GET_PROFILE_INFO = gql`
@@ -879,6 +997,7 @@ export const GET_PROFILE_INFO = gql`
     getBuyer(id: $getBuyerId) {
       data {
         fullName
+        otherBusinessType
         phone
         email
         country
@@ -1326,6 +1445,7 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
       message
       success
       data {
+        pickupDate
         id
         poType
         rfqType

@@ -390,7 +390,7 @@ const RequestForQuotation = (props: any) => {
                     type="submit"
                     // disabled={loading}
                     disabled={loading}
-                    className="btn btn-dark mb-2 w-100 w-md-50 w-lg-50 w-xl-25"
+                    className="btn btn-dark mb-2 w-100 w-md-50 w-lg-50 w-xl-25 d-flex justify-content-center align-items-center"
                   >
                     {!loading ? (
                       'Raise Request for Quotation to Seller'
@@ -401,7 +401,7 @@ const RequestForQuotation = (props: any) => {
                           role="status"
                           aria-hidden="true"
                         ></span>
-                        <span className="sr-only"> Loading...</span>
+                        <span className="sr-only ms-2"> Loading...</span>
                       </>
                     )}
                   </button>

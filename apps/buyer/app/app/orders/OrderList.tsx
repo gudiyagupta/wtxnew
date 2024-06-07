@@ -60,6 +60,29 @@ const OrderList = () => {
     }
   }, [getData, selectFilter]);
 
+  const getOrderStatus = (value:any) => {
+    switch (value) {
+      case 'OPEN':
+        return { name: 'Open', class: 'status_open' };
+      case 'READY_FOR_PICKUP_SELLER':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'IN_TRANSIT':
+        return { name: 'In transit', class: 'status_transnit' };
+      case 'PROCESSING':
+        return { name: 'Processing', class: 'status_open' };
+      case 'READY_FOR_PICKUP_PPD':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'DELIVERED':
+        return { name: 'Delivered', class: 'status_delivered' };
+      case 'RETURNED':
+        return { name: 'Returned', class: 'status_returned' };
+      case 'CANCELLED':
+        return { name: 'Cancelled', class: 'status_returned' };
+      default:
+        return ;
+    }
+  };
+
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -120,10 +143,10 @@ const OrderList = () => {
                             {product?.item?.name || 'N/A'}
                           </td>
                           <td>{product?.seller?.businessName || 'N/A'}</td>
-                          <td>{product?.transportedBy || 'N/A'}</td>
+                          <td>{product?.transportedBy || "Action Needed"}</td>
                           <td>{`$ ${product?.total}`}</td>
                           <td>{moment(product?.createdAt).format('lll')}</td>
-                          <td>{product?.orderStatus || 'N/A'}</td>
+                          <td>{getOrderStatus(product?.orderStatus)?.name}</td>
                           <td
                             className="link_button view-link"
                             onClick={() => {

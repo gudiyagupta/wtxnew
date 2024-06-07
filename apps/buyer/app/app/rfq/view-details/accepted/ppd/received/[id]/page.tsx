@@ -115,16 +115,16 @@ export default function Id({ params }: Props) {
                     {' '}
                     {Accepted_Ppd_Po_Detail?.ppd?.businessName || 'N/A'}
                   </p>
-                  <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2 ||
-                      'N/A'}
-                    ,{Accepted_Ppd_Po_Detail?.ppd?.address?.city || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.ppd?.address?.country || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode || 'N/A'},
-                  </p>
+                  {Accepted_Ppd_Po_Detail?.ppd?.address ? (
+                    <p className="tit-7 m-0 mb-3 mt-1">
+                      {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1}
+                      ,
+                      {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2}
+                      ,{Accepted_Ppd_Po_Detail?.ppd?.address?.city},
+                      {Accepted_Ppd_Po_Detail?.ppd?.address?.country},
+                      {Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode},
+                    </p>
+                  ) : <p className="tit-7 m-0 mb-3 mt-1">N/A</p>}
                 </div>
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
@@ -352,8 +352,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {Accepted_Ppd_Po_Detail?.pickupAddress?.pickupDate ||
-                            'N/A'}
+                          {Accepted_Ppd_Po_Detail?.pickupDate || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -385,7 +384,7 @@ export default function Id({ params }: Props) {
                         className="form-control custom-input w-50 me-2"
                         name="length"
                         // onChange={handleChange}
-                        value={item.length || 'N/A'}
+                        value={item.length}
                         required
                       />
                       <span className="form-label-custom me-2">W</span>
@@ -396,7 +395,7 @@ export default function Id({ params }: Props) {
                         className="form-control custom-input w-50 me-2"
                         name="width"
                         // onChange={handleChange}
-                        value={item.width || 'N/A'}
+                        value={item.width}
                         required
                       />
                       <span className="form-label-custom me-2">H</span>
@@ -407,7 +406,7 @@ export default function Id({ params }: Props) {
                         className="form-control custom-input w-50 me-2"
                         name="height"
                         // onChange={handleChange}
-                        value={item.height || 'N/A'}
+                        value={item.height}
                         required
                       />
                       <div className="custom-select-dropdown w-50">
@@ -444,7 +443,7 @@ export default function Id({ params }: Props) {
                         className="form-control custom-input w-50 ms-2 me-2"
                         name="weight"
                         // onChange={handleChange}
-                        value={item.weight || 'N/A'}
+                        value={item.weight}
                         required
                       />
                       <div className="custom-select-dropdown w-50">
@@ -480,7 +479,7 @@ export default function Id({ params }: Props) {
                       className="form-control custom-input w-50 ms-2"
                       name="no_of_box"
                       // onChange={handleChange}
-                      value={item.boxCount || 'N/A'}
+                      value={item.boxCount}
                       required
                     />
                   </div>

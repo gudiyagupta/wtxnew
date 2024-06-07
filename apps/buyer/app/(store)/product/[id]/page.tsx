@@ -74,19 +74,14 @@ export default function Id(props: Props) {
   const product = data?.getProduct?.data;
 
   useEffect(() => {
+    const itemUnit = window.localStorage.getItem('itemUnit');
     if (product?.minQuantity) {
-      const itemUnit = window.localStorage.getItem('itemUnit');
       const price = product?.discountedPrice
         ? product?.discountedPrice
         : product?.unitPrice;
-      if (Number(itemUnit) < product?.minQuantity) {
-        setCount(product?.minQuantity);
-        localStorage.setItem('itemUnit', product?.minQuantity);
-        setItemTotal(price * product?.minQuantity);
-      } else {
-        setCount(Number(itemUnit));
-        setItemTotal(price * Number(itemUnit));
-      }
+      setCount(product?.minQuantity);
+      localStorage.setItem('itemUnit', product?.minQuantity);
+      setItemTotal(price * product?.minQuantity);
     }
   }, [product]);
 
@@ -187,7 +182,7 @@ export default function Id(props: Props) {
     },
     {
       name: 'Storage type ',
-      key: 'storageType',
+      key: 'storageTypeId',
       id: '8xzVIxxI0M',
       type: 'text',
       value: 'Dry Place',
@@ -545,7 +540,10 @@ export default function Id(props: Props) {
                   <div className="col-md-12">
                     <div className="d-flex justify-content-between align-items-center mb-3">
                       <div className="d-flex">
-                        <h4>Product Rating: {product?.rating}/5</h4>
+                        <h4>
+                          Product Rating:{' '}
+                          {!product?.rating ? 0 : product?.rating.toFixed(1)}/5
+                        </h4>
                         <span className="ms-3">
                           <Star rating={product?.rating} maxRating={5} />
                         </span>
@@ -603,9 +601,7 @@ export default function Id(props: Props) {
                             <div className="ms-5 mt-2">
                               <div className="d-flex">
                                 <h6 className="mb-1">
-                                  {item?.buyer?.firstName +
-                                    ' ' +
-                                    item?.buyer?.lastName}
+                                  {item?.buyer?.fullName}
                                 </h6>
 
                                 <span className="ms-3">
@@ -688,10 +684,9 @@ export default function Id(props: Props) {
               <table className="table no-border">
                 <tbody>
                   <tr className="bg-white">
-                    <td colSpan={2}>Farm Name</td>
+                    <td colSpan={3}>Farm Name</td>
                     <td>
-                      {product?.seller?.registrationInformation?.businessName ||
-                        'N/A'}
+                      {product?.farm?.farmName || 'N/A'}
                       {product?.seller?.verified && (
                         <span className="verified-Circle d-inline-block ms-2">
                           <p className="mb-0 fw-bold">Verified</p>
@@ -702,7 +697,7 @@ export default function Id(props: Props) {
                       <div>
                         <Link
                           href={`/product/${id}/${product?.farmId}`}
-                          className="btn-contained custom-mobile-btn"
+                          className="btn-contained custom-mobile-btn m-0"
                         >
                           View Seller Profile
                         </Link>
@@ -719,14 +714,15 @@ export default function Id(props: Props) {
                   <tr className="w-100">
                     <td colSpan={2}>Phone Number</td>
                     <td colSpan={10}>
-                      {/* Seller info */}
-                      {product?.farm?.contactInfo?.phone || 'N/A'}
+                      {product?.seller?.additionalBusinessInformation
+                        ?.businessPhone || 'N/A'}
                     </td>
                   </tr>
                   <tr>
                     <td colSpan={2}>Email</td>
                     <td colSpan={10}>
-                      {product?.farm?.contactInfo?.email || 'N/A'}
+                      {product?.seller?.additionalBusinessInformation
+                        ?.businessEmailId || 'N/A'}
                     </td>
                   </tr>
                 </tbody>
