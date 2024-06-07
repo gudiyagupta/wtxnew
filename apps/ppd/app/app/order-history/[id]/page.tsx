@@ -71,12 +71,16 @@ const page = (props: any) => {
   const [processingDrivers1, setProcessingDrivers1] = useState<string[]>([]);
 
   const router = useRouter();
-  // console.log(props?.params?.id);
-  // console.log(props?.searchParams?.status);
+
+  const [id, queryString] = props?.searchParams?.id?.split('?');
+
+  // Parse the query string to get the status parameter
+  const params = new URLSearchParams(queryString);
+  const status = params.get('status');
 
   const { data, loading } = useQuery(VIEW_ORDER_HISTORY, {
     variables: {
-      viewOrderHistoryId: props?.searchParams?.id,
+      viewOrderHistoryId: id,
     },
     errorPolicy: 'all',
   });
@@ -1131,138 +1135,137 @@ const page = (props: any) => {
         </div>
       )}
 
-      {props?.searchParams?.status === 'delivered (logistics)' &&
-        deliveredBy == 'logistics' && (
-          <div className="card mt-5 p-4">
-            <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-              <div
-                className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-                onClick={handleBack}
-              >
-                <i
-                  className="fa fa-angle-left back-arrow"
-                  style={{
-                    fontSize: '25px',
-                    marginRight: '10px',
-                    color: '#010101',
-                  }}
-                  aria-hidden="true"
-                ></i>
-                <h4 className="back-button m-0">Order Details</h4>
-              </div>
+      {status === 'delivered (logistics)' && deliveredBy == 'logistics' && (
+        <div className="card mt-5 p-4">
+          <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
+            <div
+              className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
+              onClick={handleBack}
+            >
+              <i
+                className="fa fa-angle-left back-arrow"
+                style={{
+                  fontSize: '25px',
+                  marginRight: '10px',
+                  color: '#010101',
+                }}
+                aria-hidden="true"
+              ></i>
+              <h4 className="back-button m-0">Order Details</h4>
             </div>
+          </div>
 
-            <div className="container">
-              <div className="row">
-                <div className="d-flex align-items-center">
-                  <h2 className="mb-0">PO ID: #12323</h2>
-                  <p className="mb-0 status-box">Delivered</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="container mt-4">
-              <div className="row">
-                <div className="col-md-4 col-xs-12">
-                  <h5>Seller Details</h5>
-                  <p className="mb-1">Seller Name: Rush Farms</p>
-                  <p className="mb-1">Email ID: rushfarms@hotmail.com</p>
-                  <p>Phone Number: +01XXXXXXXXXX</p>
-                </div>
-
-                <div className="col-md-4 col-xs-12">
-                  <h5>Order Details</h5>
-                  <p className="mb-1">PO ID: #12323</p>
-                  <p className="mb-1">Order Date: 04-11-2024 14:00</p>
-                  <p>Total Amount: $1000</p>
-                </div>
-                <div className="col-md-4 col-xs-12">
-                  <h5>NFT Card Details</h5>
-                  <p className="mb-1">Current Owner: Buyer</p>
-                  <p className="mb-1">NFT Card:</p>
-                  <Link
-                    href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                    target="_blank"
-                    className="order-history-link"
-                  >
-                    https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                    c7a217abafdf76cd4f
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <div className="table-responsive mt-4 p-4">
-              <table className="table table-striped table-hover table-bordered">
-                <thead>
-                  <tr>
-                    <th scope="col">Product ID</th>
-                    <th scope="col">Product</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Quantity</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>#XXXXXX</td>
-                    <td>Fresh Onions</td>
-                    <td>$10</td>
-                    <td>50 Tons</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div className="container mb-3">
-              <div className="row">
-                <div className="d-flex align-items-center justify-content-between">
-                  <h5 className="mb-0">
-                    Seller Purchase Order:{' '}
-                    <span>
-                      <Link
-                        href="/app/rfq-details/applied-0"
-                        className="fs-6 order-history-link"
-                      >
-                        Click here to view
-                      </Link>
-                    </span>
-                  </h5>
-
-                  <button
-                    className="btn-order-history"
-                    onClick={handleTrackOrderNav}
-                  >
-                    <img
-                      src={mapsIcon?.src}
-                      alt="map_icon"
-                      width={32}
-                      height={32}
-                    />
-                    Track Order
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="container mb-3">
-              <div className="row">
-                <div className="d-flex align-items-center">
-                  <h5 className="mb-0">
-                    Logistics Purchase Order:{' '}
-                    <span>
-                      <Link
-                        href="/app/rfq-details/applied-0"
-                        className="fs-6 order-history-link"
-                      >
-                        Click here to view
-                      </Link>
-                    </span>
-                  </h5>
-                </div>
+          <div className="container">
+            <div className="row">
+              <div className="d-flex align-items-center">
+                <h2 className="mb-0">PO ID: #12323</h2>
+                <p className="mb-0 status-box">Delivered</p>
               </div>
             </div>
           </div>
-        )}
+
+          <div className="container mt-4">
+            <div className="row">
+              <div className="col-md-4 col-xs-12">
+                <h5>Seller Details</h5>
+                <p className="mb-1">Seller Name: Rush Farms</p>
+                <p className="mb-1">Email ID: rushfarms@hotmail.com</p>
+                <p>Phone Number: +01XXXXXXXXXX</p>
+              </div>
+
+              <div className="col-md-4 col-xs-12">
+                <h5>Order Details</h5>
+                <p className="mb-1">PO ID: #12323</p>
+                <p className="mb-1">Order Date: 04-11-2024 14:00</p>
+                <p>Total Amount: $1000</p>
+              </div>
+              <div className="col-md-4 col-xs-12">
+                <h5>NFT Card Details</h5>
+                <p className="mb-1">Current Owner: Buyer</p>
+                <p className="mb-1">NFT Card:</p>
+                <Link
+                  href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
+                  target="_blank"
+                  className="order-history-link"
+                >
+                  https://etherscan.io/token/0xf4ecc1c74d120649f6598
+                  c7a217abafdf76cd4f
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="table-responsive mt-4 p-4">
+            <table className="table table-striped table-hover table-bordered">
+              <thead>
+                <tr>
+                  <th scope="col">Product ID</th>
+                  <th scope="col">Product</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Quantity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#XXXXXX</td>
+                  <td>Fresh Onions</td>
+                  <td>$10</td>
+                  <td>50 Tons</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="container mb-3">
+            <div className="row">
+              <div className="d-flex align-items-center justify-content-between">
+                <h5 className="mb-0">
+                  Seller Purchase Order:{' '}
+                  <span>
+                    <Link
+                      href="/app/rfq-details/applied-0"
+                      className="fs-6 order-history-link"
+                    >
+                      Click here to view
+                    </Link>
+                  </span>
+                </h5>
+
+                <button
+                  className="btn-order-history"
+                  onClick={handleTrackOrderNav}
+                >
+                  <img
+                    src={mapsIcon?.src}
+                    alt="map_icon"
+                    width={32}
+                    height={32}
+                  />
+                  Track Order
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="container mb-3">
+            <div className="row">
+              <div className="d-flex align-items-center">
+                <h5 className="mb-0">
+                  Logistics Purchase Order:{' '}
+                  <span>
+                    <Link
+                      href="/app/rfq-details/applied-0"
+                      className="fs-6 order-history-link"
+                    >
+                      Click here to view
+                    </Link>
+                  </span>
+                </h5>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {deliveredBy === 'logistics' &&
         props?.searchParams?.status === 'in transit (ppd)' && (

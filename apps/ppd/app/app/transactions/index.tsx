@@ -35,11 +35,13 @@ const RFQ = () => {
             <table className="table table-centered text-nowrap table-borderless mb-0 ">
               <thead className="transaction-table-head">
                 <tr>
-                  {transactionData?.tableColumn?.map((column: any, index: number) => (
-                    <th key={index}>
-                      <span>{column?.name}</span>
-                    </th>
-                  ))}
+                  {transactionData?.tableColumn?.map(
+                    (column: any, index: number) => (
+                      <th key={index}>
+                        <span>{column?.name}</span>
+                      </th>
+                    )
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -54,7 +56,9 @@ const RFQ = () => {
                               {transaction?.id_Type}
                             </p>
                           ) : (
-                            <Link href="app/order-history/logistics?status=delivered+%28logistics%29">
+                            <Link
+                              href={`app/order-history/logistics?id=${transaction?.id}?status=delivered+%28logistics%29`}
+                            >
                               <p className="ps-3 transaction-type">
                                 {transaction?.id_Type}
                               </p>
