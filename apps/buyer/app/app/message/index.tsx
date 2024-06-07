@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
+import DatePicker from 'react-datepicker';
 
 // Static imports
 import searchIcon from '../../../assets/searchIcon.png';
@@ -16,6 +17,8 @@ import backIcon from '../../../assets/Chevron-left.png';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 import dropdown from '../../../assets/dropdown.png';
+import datePickerImage from '../../../assets/datepicker.png';
+
 import {
   GET_CHATS,
   GET_MESSAGES,
@@ -67,6 +70,9 @@ const Message = () => {
   const mainChatList = searchChat.length > 0 ? searchChatList : chatList;
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
+  const [customSelected, setCustomSelected] = useState<any>(false);
+  const [startDate, SetStartDate] = useState('');
+  const [endDate, SetEndDate] = useState('');
   const [filters, setFilters] = useState({
     mentionedPo: false,
     mentionedRfq: false,
@@ -134,7 +140,9 @@ const Message = () => {
     media,
     chatList,
     activeChatIndex,
-    searchMessageList, mentionedPoList, mentionedRfqList
+    searchMessageList,
+    mentionedPoList,
+    mentionedRfqList,
   ]);
 
   // Updating messageList in new message list
@@ -219,6 +227,11 @@ const Message = () => {
       }
     }
   }, [data]);
+
+  // Function to normalize the date to remove time components
+  function normalizeDate(date: any) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
 
   // Making mesage List as per our requirement i.e on basis of dates - show the messages with time
 
@@ -716,6 +729,11 @@ const Message = () => {
                                       value={searchMessage}
                                       onChange={(e: any) => {
                                         setSearchMessage(e.target.value);
+                                        if(e.target.value === ""){
+                                          SetStartDate("");
+                                          SetEndDate("")
+                                          setCustomSelected(false);
+                                        }
                                         if (e.target.value) {
                                           setFilters({
                                             mentionedPo: false,
@@ -816,7 +834,10 @@ const Message = () => {
                               ? 'message-fixed-height1'
                               : searchMessage?.length > 0
                               ? ''
-                              : mentionedPoList?.length || mentionedRfqList?.length ? 'message-fixed-height2' : 'message-fixed-height'
+                              : mentionedPoList?.length ||
+                                mentionedRfqList?.length
+                              ? 'message-fixed-height2'
+                              : 'message-fixed-height'
                           } pb-2`}
                           ref={chatContainerRef}
                         >
@@ -824,7 +845,7 @@ const Message = () => {
                             <div className="pt-2 ms-1 chat-container">
                               {searchMessage?.length > 0 && (
                                 <div
-                                  className=""
+                                  className="d-flex"
                                   style={{ marginTop: '0px !important' }}
                                 >
                                   <div className="custom-select-dropdown w-25">
@@ -837,15 +858,22 @@ const Message = () => {
                                         switch (dateFilter) {
                                           case 'Older Than Week':
                                             date = ThisNextWeekDate.endDate;
+                                            setCustomSelected(false);
                                             return;
                                           case 'Older than Month':
                                             date = ThisPrevMonth.endDate;
+                                            setCustomSelected(false);
                                             return;
                                           case 'Older than 6 Month':
                                             date = ThisPrev6Month.endDate;
+                                            setCustomSelected(false);
                                             return;
                                           case 'Older than a Year':
                                             date = ThisPrevYear.endDate;
+                                            setCustomSelected(false);
+                                            return;
+                                          case 'Custom Date':
+                                            setCustomSelected(true);
                                             return;
                                         }
                                         const updatedMessageList =
@@ -874,6 +902,9 @@ const Message = () => {
                                       <option value="Older than a Year">
                                         Older than a Year
                                       </option>
+                                      <option value="Custom Date">
+                                        Custom Date
+                                      </option>
                                     </select>
                                     <img
                                       src={dropdown.src}
@@ -881,6 +912,126 @@ const Message = () => {
                                       alt="dropdown"
                                     />
                                   </div>
+                                  {customSelected && (
+                                    <>
+                                      <div className="p-0 add-vehicle w-20 ms-2">
+                                        <label className="w-100">
+                                          <DatePicker
+                                            showIcon
+                                            value={
+                                              startDate
+                                                ? moment(startDate)?.format('l')
+                                                : ''
+                                            }
+                                            placeholderText="From"
+                                            autoComplete="off"
+                                            // maxDate={moment()?.toDate()}
+                                            name="startDate"
+                                            icon={
+                                              <img
+                                                src={datePickerImage?.src}
+                                                alt="datePciker"
+                                                className="cursor-pointer"
+                                              />
+                                            }
+                                            onChange={(e: any) => {
+                                              if (endDate) {
+                                                const currentDateStart =
+                                                  normalizeDate(new Date(e));
+
+                                                // Step 2: Create another date for comparison and normalize it
+                                                const currentDateEnd =
+                                                  normalizeDate(
+                                                    new Date(endDate)
+                                                  );
+
+                                                if (
+                                                  currentDateStart <
+                                                  currentDateEnd
+                                                ) {
+                                                  toast.error(
+                                                    'Start date cannot be less than End date'
+                                                  );
+                                                  return;
+                                                }
+
+                                                const updatedMessageList =
+                                                  messageList?.filter(
+                                                    (item: any) =>
+                                                      normalizeDate(
+                                                        new Date(item.updatedAt)
+                                                      ) <= currentDateEnd &&
+                                                      normalizeDate(
+                                                        new Date(item.updatedAt)
+                                                      ) >= currentDateStart
+                                                  );
+                                                setSearchMessageList(
+                                                  updatedMessageList
+                                                );
+                                              }
+                                              SetStartDate(e);
+                                            }}
+                                          />
+                                        </label>
+                                      </div>
+                                      <div className="p-0 w-20 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                        <label className="w-100">
+                                          <DatePicker
+                                            showIcon
+                                            value={
+                                              endDate
+                                                ? moment(endDate)?.format('l')
+                                                : ''
+                                            }
+                                            autoComplete="off"
+                                            placeholderText="To"
+                                            maxDate={moment().toDate()}
+                                            // minDate={startDate ? moment(startDate).toISOString() : ""}
+                                            name="endDate"
+                                            icon={
+                                              <img
+                                                src={datePickerImage.src}
+                                                alt="datePciker"
+                                                className="cursor-pointer"
+                                              />
+                                            }
+                                            onChange={(e: any) => {
+                                              console.log(
+                                                'aa',
+                                                new Date(e),
+                                                new Date(startDate),
+                                                messageList
+                                              );
+
+                                              const currentDateStart =
+                                                normalizeDate(
+                                                  new Date(startDate)
+                                                );
+
+                                              // Step 2: Create another date for comparison and normalize it
+                                              const currentDateEnd =
+                                                normalizeDate(new Date(e));
+
+                                              const updatedMessageList =
+                                                messageList?.filter(
+                                                  (item: any) =>
+                                                    normalizeDate(
+                                                      new Date(item.updatedAt)
+                                                    ) <= currentDateEnd &&
+                                                    normalizeDate(
+                                                      new Date(item.updatedAt)
+                                                    ) >= currentDateStart
+                                                );
+                                              setSearchMessageList(
+                                                updatedMessageList
+                                              );
+                                              SetEndDate(e);
+                                            }}
+                                          />
+                                        </label>
+                                      </div>
+                                    </>
+                                  )}
                                   <button
                                     onClick={() => {
                                       setFilters({

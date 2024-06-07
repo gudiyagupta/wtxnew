@@ -8,7 +8,10 @@ import { useMutation, useQuery } from '@apollo/client';
 // Static imports
 import validationSchema from '../../../validations/onboardingValidation';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
-import { GET_PROFILE_INFO, LIST_PRODUCT_CATEGORIES } from '../../../graphql/queries';
+import {
+  GET_PROFILE_INFO,
+  LIST_PRODUCT_CATEGORIES,
+} from '../../../graphql/queries';
 
 export default function RegisterControl() {
   const markets = [
@@ -25,7 +28,7 @@ export default function RegisterControl() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [onboardingUser] = useMutation(ONBOARDING_USER);
   const [loading, setLoading] = useState(false);
-  const [buyerId, setBuyerId] = useState<any>('')
+  const [buyerId, setBuyerId] = useState<any>('');
   const [user, setUser] = useState<any>({});
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
@@ -35,23 +38,24 @@ export default function RegisterControl() {
     name: '',
     categories: [],
     markets: [],
+    other_reason: '',
   });
 
-    // List out of all categories api call
-    const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
-      variables: {
-        input: {
-          // limit: 100,
-        },
+  // List out of all categories api call
+  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
+    variables: {
+      input: {
+        // limit: 100,
       },
-    });
-    const categories = productCategories?.listProductCategories?.items || [];
+    },
+  });
+  const categories = productCategories?.listProductCategories?.items || [];
 
   const { data } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
-    skip: !buyerId
+    skip: !buyerId,
   });
 
   const buyerData = data?.getBuyer?.data;
@@ -108,7 +112,14 @@ export default function RegisterControl() {
 
   const submitForm = async (values: any) => {
     try {
-      const { business_type, description, name, categories, markets } = values;
+      const {
+        business_type,
+        description,
+        name,
+        categories,
+        markets,
+        other_reason,
+      } = values;
       setLoading(true);
       const { data } = await onboardingUser({
         variables: {
@@ -118,6 +129,7 @@ export default function RegisterControl() {
             businessType: business_type,
             mainMarket: markets,
             categories: categories.length ? categories : '',
+            otherBusinessType: other_reason ? other_reason : '',
           },
         },
       });
@@ -252,6 +264,29 @@ export default function RegisterControl() {
                         )}
                     </div>
 
+                    {values.business_type === 'Other' && (
+                      <div className="mb-3">
+                        <input
+                          type="text"
+                          id="description"
+                          required
+                          className="form-control custom-input"
+                          placeholder="Enter business type"
+                          name="other_reason"
+                          onChange={handleChange}
+                          // onBlur={handleBlur}
+                          value={values.other_reason}
+                        />
+                        {errors.other_reason &&
+                          touched.other_reason &&
+                          errors.other_reason && (
+                            <p className="text-danger">
+                              {errors?.other_reason}
+                            </p>
+                          )}
+                      </div>
+                    )}
+
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">
@@ -271,7 +306,11 @@ export default function RegisterControl() {
                               }`}
                               onClick={(e) => {
                                 e.preventDefault();
-                                !loading && handleSelectCategories(category?.id, setFieldValue);
+                                !loading &&
+                                  handleSelectCategories(
+                                    category?.id,
+                                    setFieldValue
+                                  );
                               }}
                             >
                               {category?.name}
@@ -303,7 +342,8 @@ export default function RegisterControl() {
                               }`}
                               onClick={(e) => {
                                 e.preventDefault();
-                                !loading && handleSelectMarkets(market, setFieldValue);
+                                !loading &&
+                                  handleSelectMarkets(market, setFieldValue);
                               }}
                             >
                               {market}

@@ -719,6 +719,7 @@ export default function Id(props: Props) {
                   <tr className="w-100">
                     <td colSpan={2}>Phone Number</td>
                     <td colSpan={10}>
+                      {/* Seller info */}
                       {product?.farm?.contactInfo?.phone || 'N/A'}
                     </td>
                   </tr>
