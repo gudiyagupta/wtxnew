@@ -30,6 +30,7 @@ interface Product {
   stock?: number | null;
   seller?: Seller;
   farmId?: string | null;
+  status:any,
 }
 interface Attribute {
   name: string;
@@ -140,12 +141,14 @@ const ProductDetailLayout = () => {
       setIsLoading(false);
     }
   };
-  const updateProductStatusHandler = async () => {
+  const updateProductStatusHandler = async (StatusFlag:any) => {
     setIsLoading(true);
+    console.log("StatusFlag",StatusFlag)
     try {
       const { data } = await updateProductStatus({
         variables: {
           productId: Id,
+          status:StatusFlag===true?false:true
         },
       });
       if (data?.updateProductStatus?.success) {
@@ -174,14 +177,17 @@ const ProductDetailLayout = () => {
                 <h2>Product Details</h2>
               </div>
               <div className="d-flex">
+              
                 <div className="mx-5">
                   <button
                     className="btn btn-outline-secondary sub_button"
                     disabled={isLoading}
-                    onClick={updateProductStatusHandler}
+                    onClick={()=>updateProductStatusHandler(product?.status)}
                   >
                     {!isLoading ? (
-                      'Publish Product'
+                      <>
+                    {product?.status?'UnPublish Product':"Publish Product"}
+                      </>
                     ) : (
                       <>
                         <span

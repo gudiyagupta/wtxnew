@@ -28,14 +28,18 @@ const OnGoingRfq = (props: any) => {
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',
-        image: `${item.productImage ?? ''}`,
+        image:
+          item?.status === 'Invited'
+            ? `${item.productImage}`
+            : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
         title_value: `${item.id}`,
         btn_value: `${item.status}`,
         subtitle1: `${item.productName}`,
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
-        subtitle3_value: `${Math.round(item?.productUnitPrice * item?.quantity)}`||'N/A',
+        subtitle3_value:
+          `${Math.round(item?.productUnitPrice * item?.quantity)}` || 'N/A',
         items:
           item?.status === 'Invited'
             ? [
@@ -96,6 +100,7 @@ const OnGoingRfq = (props: any) => {
                   data={item}
                   type="on-going-rfq"
                   key={item}
+                  status="seller-ongoing-rfq"
                   index={index}
                   onSendQuote={() =>
                     router.push(`/app/onGoing-rfq-view-quote/${item.id}`)
