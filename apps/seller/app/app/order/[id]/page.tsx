@@ -180,7 +180,7 @@ export default function OrderDetails({ params }: any) {
                       </div>
 
                       {/* select option */}
-                      <div className="mb-2 mb-md-0">
+                      <div className="mb-2" style={{width:"180px"}}>
                         {orderDetails?.orderStatus !== 'OPEN' && (
                           <Select
                             placeholder="Change Order Status"
