@@ -1,20 +1,18 @@
 'use client';
+import { Spinner } from '@wtx/shared/ui';
 import { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
+
 import {
   GET_USER_DETAILS,
   UPDATE_SELLER_PROFILE,
 } from '../../../graphql/queries/profile';
-import { Spinner } from '@wtx/shared/ui';
-import { useRouter } from 'next/navigation';
 
 const EditProfile = () => {
-  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [imgUrl, setImgUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [profile, SetProfile] = useState('');
   const [updateSeller] = useMutation(UPDATE_SELLER_PROFILE);
@@ -88,7 +86,6 @@ const EditProfile = () => {
       });
     }
   }, [SellerDetail]);
-  console.log('initialvalue', initialValues);
   // Document Upload
   const handleProfile = async (e: any, setFieldValue: any, values: any) => {
     if (e.target.files && e.target.files[0]) {
@@ -383,7 +380,6 @@ const EditProfile = () => {
       setIsLoading(false);
     }
   };
-  console.log('SellerDetail', SellerDetail);
   return (
     <Spinner show={loading}>
       <section className="">
