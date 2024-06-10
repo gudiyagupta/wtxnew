@@ -186,7 +186,7 @@ const ProductDetailLayout = () => {
                   >
                     {!isLoading ? (
                       <>
-                    {product?.status?'UnPublish Product':"Publish Product"}
+                    {product?.status?'Unpublish Product':"Publish Product"}
                       </>
                     ) : (
                       <>

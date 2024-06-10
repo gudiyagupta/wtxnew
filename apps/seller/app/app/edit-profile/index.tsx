@@ -1,19 +1,22 @@
 'use client';
+import { Spinner } from '@wtx/shared/ui';
 import { useEffect, useState } from 'react';
-import trash2 from '../../../assets/trash2.png';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
-import { useQuery } from '@apollo/client';
-import { GET_USER_DETAILS } from '../../../graphql/queries/profile';
-import { Spinner } from '@wtx/shared/ui';
+import { useMutation, useQuery } from '@apollo/client';
+
+import {
+  GET_USER_DETAILS,
+  UPDATE_SELLER_PROFILE,
+} from '../../../graphql/queries/profile';
 
 const EditProfile = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [imgUrl, setImgUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [profile, SetProfile] = useState('');
+  const [updateSeller] = useMutation(UPDATE_SELLER_PROFILE);
   const [initialValues, setInitialValues] = useState({
-    businessName: '',
     email: '',
     fullName: '',
     position: '',
@@ -22,6 +25,12 @@ const EditProfile = () => {
     businessPhone: '',
     website: '',
     company: '',
+    applicant_id_document: [],
+    company_logo: [],
+    company_images_videos: [],
+    awards_recognition: [],
+    reg_certificate: [],
+    image: [],
   });
 
   useEffect(() => {
@@ -57,7 +66,6 @@ const EditProfile = () => {
   useEffect(() => {
     if (SellerDetail) {
       setInitialValues({
-        businessName: SellerDetail?.businessName,
         email: SellerDetail?.email,
         fullName: SellerDetail?.fullName,
         position: SellerDetail?.representativeInformation?.position,
@@ -69,21 +77,21 @@ const EditProfile = () => {
           SellerDetail?.additionalBusinessInformation?.businessPhone,
         website: SellerDetail?.website,
         company: SellerDetail?.additionalBusinessInformation?.aboutCompany,
+        applicant_id_document: IdDocument,
+        company_logo: CompanyLogo,
+        company_images_videos: CompanyImageVideo,
+        awards_recognition: AwardRecognisation,
+        reg_certificate: RegCertificate,
+        image: SellerDetail?.image || [],
       });
     }
   }, [SellerDetail]);
-  console.log('initialvalue', initialValues);
-  const handleUploadDocx = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    values: any,
-    setFieldValue: any,
-    type: any
-  ) => {
-    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
-      let toastId;
+  // Document Upload
+  const handleProfile = async (e: any, setFieldValue: any, values: any) => {
+    if (e.target.files && e.target.files[0]) {
+      const toastId = toast.loading('Uploading...');
       try {
-        toastId = toast.loading('Uploading...');
-        setIsLoading(true);
+        e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
@@ -93,60 +101,285 @@ const EditProfile = () => {
           { contentType: file.type }
         );
         const url = await Storage.get(result.key, { level: 'public' });
-        const ImageUrl = url.split('?')[0];
-
-        const newState = structuredClone(values);
+        const imgUrl = url.split('?')[0];
         const temp: any = {};
         temp.id = result.key;
         temp.name = result.key;
         temp.type = file?.type.substring(0, file?.type.indexOf('/'));
-        temp.url = ImageUrl;
-        newState.push(temp);
+        temp.url = imgUrl;
+        temp.desc = 'image';
+        SetProfile(imgUrl);
+        setFieldValue('image', [...values.image, temp]);
         toast.success('Uploaded');
-        console.log('upload', newState);
-        setFieldValue(type, newState);
-        setIsLoading(false);
       } catch (error) {
-        console.log(error);
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
+        toast.error('Failed to Uploaded.Try Again !');
       } finally {
         toast.dismiss(toastId);
       }
     }
   };
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const toastId = toast.loading('Uploading...');
-    if (e.target.files) {
-      const file = e.target.files[0];
-      const stored = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${
-          file.name.split('.')[1]
-        }`,
-        file,
-        { contentType: file.type }
-      );
-      const url = await Storage.get(stored.key, { level: 'public' });
-      const ImageUrl = url.split('?')[0];
-      // const { data } = await updateBuyer({
-      //   variables: {
-      //     input: {
-      //       image: ImageUrl,
-      //       id: buyerId,
-      //     },
-      //   },
-      // });
-      if (!data?.updateBuyer?.success) {
-        toast.error(data?.updateBuyer?.message);
-      } else {
-        toast.success('Profile picture updated successfully!');
-        setImgUrl(ImageUrl);
+  const handleCertificate = async (e: any, setFieldValue: any, values: any) => {
+    if (e.target.files && e.target.files[0]) {
+      const toastId = toast.loading('Uploading...');
+      try {
+        e.preventDefault();
+        const file = e.target.files[0];
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
+          }`,
+          file,
+          { contentType: file.type }
+        );
+        const url = await Storage.get(result.key, { level: 'public' });
+        const imgUrl = url.split('?')[0];
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = imgUrl;
+        temp.desc = 'reg_certificate';
+        setFieldValue('reg_certificate', [...values.reg_certificate, temp]);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('Failed to Uploaded.Try Again !');
+      } finally {
+        toast.dismiss(toastId);
       }
-      toast.dismiss(toastId);
     }
   };
-  console.log('SellerDetail', SellerDetail);
+  const handleChangeProfile1 = async (
+    e: any,
+    setFieldValue: any,
+    values: any
+  ) => {
+    if (e.target.files && e.target.files[0]) {
+      const toastId = toast.loading('Uploading...');
+      try {
+        e.preventDefault();
+        const file = e.target.files[0];
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
+          }`,
+          file,
+          { contentType: file.type }
+        );
+        const url = await Storage.get(result.key, { level: 'public' });
+        const imgUrl = url.split('?')[0];
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = imgUrl;
+        temp.desc = 'applicant_id_document';
+        setFieldValue('applicant_id_document', [
+          ...values.applicant_id_document,
+          temp,
+        ]);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('Failed to Uploaded.Try Again !');
+      } finally {
+        toast.dismiss(toastId);
+      }
+    }
+  };
+  const handleCompanyLogo = async (e: any, setFieldValue: any, values: any) => {
+    if (e.target.files && e.target.files[0]) {
+      const toastId = toast.loading('Uploading...');
+      try {
+        e.preventDefault();
+        const file = e.target.files[0];
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
+          }`,
+          file,
+          { contentType: file.type }
+        );
+        const url = await Storage.get(result.key, { level: 'public' });
+        const imgUrl = url.split('?')[0];
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = imgUrl;
+        temp.desc = 'company_logo';
+        setFieldValue('company_logo', [...values.company_logo, temp]);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('Failed to Uploaded.Try Again !');
+      } finally {
+        toast.dismiss(toastId);
+      }
+    }
+  };
+  const handleUploadImgVideo = async (
+    e: any,
+    setFieldValue: any,
+    values: any
+  ) => {
+    if (e.target.files && e.target.files[0]) {
+      const toastId = toast.loading('Uploading...');
+      try {
+        e.preventDefault();
+        const file = e.target.files[0];
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
+          }`,
+          file,
+          { contentType: file.type }
+        );
+        const url = await Storage.get(result.key, { level: 'public' });
+        const imgUrl = url.split('?')[0];
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = imgUrl;
+        temp.desc = 'company_images_videos';
+        setFieldValue('company_images_videos', [
+          ...values.company_images_videos,
+          temp,
+        ]);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('Failed to Uploaded.Try Again !');
+      } finally {
+        toast.dismiss(toastId);
+      }
+    }
+  };
+  const handleUploadReward = async (
+    e: any,
+    setFieldValue: any,
+    values: any
+  ) => {
+    if (e.target.files && e.target.files[0]) {
+      const toastId = toast.loading('Uploading...');
+      try {
+        e.preventDefault();
+        const file = e.target.files[0];
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
+          }`,
+          file,
+          { contentType: file.type }
+        );
+        const url = await Storage.get(result.key, { level: 'public' });
+        const imgUrl = url.split('?')[0];
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = imgUrl;
+        temp.desc = 'awards_recognition';
+        setFieldValue('awards_recognition', [
+          ...values.awards_recognition,
+          temp,
+        ]);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('Failed to Uploaded.Try Again !');
+      } finally {
+        toast.dismiss(toastId);
+      }
+    }
+  };
+  const handleRemoveImage = (
+    url: any,
+    type: any,
+    setFieldValue: any,
+    values: any
+  ) => {
+    const updatedFiles = values[`${type}`].filter(
+      (item: any) => item.url !== url
+    );
+    setFieldValue(type, updatedFiles);
+  };
+  const submitForm = async (values: any) => {
+    try {
+      setIsLoading(true);
+      const {
+        email,
+        fullName,
+        position,
+        identityDocumentNo,
+        businessEmailId,
+        businessPhone,
+        website,
+        company,
+        applicant_id_document,
+        company_logo,
+        company_images_videos,
+        awards_recognition,
+        reg_certificate,
+        image,
+      } = values;
+
+      const body = {
+        images: [
+          ...company_logo,
+          ...reg_certificate,
+          ...awards_recognition,
+          ...company_images_videos,
+          ...applicant_id_document,
+        ],
+
+        website: website ? website : undefined,
+
+        representativeInformation: {
+          position: position,
+          identityDocumentNo: identityDocumentNo,
+          fullName: SellerDetail?.representativeInformation?.fullName || '',
+          email: SellerDetail?.representativeInformation?.email || '',
+        },
+
+        image: image?.[0],
+        fullName: fullName,
+        email: email,
+        additionalBusinessInformation: {
+          typeOfIndustry:
+            SellerDetail?.additionalBusinessInformation?.typeOfIndustry || '',
+          typeOfBusiness:
+            SellerDetail?.additionalBusinessInformation?.typeOfBusiness || '',
+          companyWebsite:
+            SellerDetail?.additionalBusinessInformation?.companyWebsite || '',
+          certificateNo:
+            SellerDetail?.additionalBusinessInformation?.certificateNo || [],
+          businessPhone: businessPhone || '',
+          businessEmailId: businessEmailId || '',
+          additionalCertificate:
+            SellerDetail?.additionalBusinessInformation
+              ?.additionalCertificate || [],
+          aboutCompany: company,
+        },
+      };
+      const { data } = await updateSeller({
+        variables: {
+          sellerId: currentSeller,
+          input: body,
+        },
+      });
+
+      if (!data?.updateSellerDetailsById?.success)
+        toast.error(data?.updateSellerDetailsById?.message);
+      else {
+        toast.success(data?.updateSellerDetailsById?.message);
+        setTimeout(() => {
+          window.location.href = '/app/profile';
+        }, 1000);
+      }
+      setIsLoading(false);
+    } catch (err: any) {
+      console.log('data api error', err);
+      toast.error(err?.message);
+      setIsLoading(false);
+    }
+  };
   return (
     <Spinner show={loading}>
       <section className="">
@@ -168,7 +401,7 @@ const EditProfile = () => {
                     initialValues={initialValues}
                     enableReinitialize
                     onSubmit={(values) => {
-                      console.log('values', values);
+                      submitForm(values);
                     }}
                   >
                     {({
@@ -176,18 +409,16 @@ const EditProfile = () => {
                       errors,
                       touched,
                       handleChange,
-                      setFieldValue,
+                      validateForm,
                       handleSubmit,
-                      isValid,
-                      dirty,
-                      /* and other goodies */
+                      setFieldValue,
                     }) => (
                       <>
                         <form onSubmit={handleSubmit}>
                           <div className="row py-0 px-5">
                             <div className="col-lg-2 col-md-3">
                               <div className="position-relative">
-                                {SellerDetail?.image || imgUrl.length ? (
+                                {SellerDetail?.image?.url || profile ? (
                                   <img
                                     onError={({ currentTarget }) => {
                                       currentTarget.onerror = null; // prevents looping
@@ -197,9 +428,9 @@ const EditProfile = () => {
                                     className="image icon-shape icon-xxxl bg-light rounded-50"
                                     style={{ objectFit: 'cover' }}
                                     src={
-                                      imgUrl?.length
-                                        ? imgUrl
-                                        : SellerDetail?.image
+                                      SellerDetail?.image?.url
+                                        ? SellerDetail?.image?.url
+                                        : profile
                                     }
                                     alt="Image"
                                   />
@@ -235,11 +466,11 @@ const EditProfile = () => {
                                 >
                                   <input
                                     type="file"
-                                    id="profile"
+                                    id="profileImage"
                                     className="file-input"
                                     accept="image/*"
                                     onChange={(e) => {
-                                      handleImageChange(e);
+                                      handleProfile(e, setFieldValue, values);
                                     }}
                                   />
                                   <span className="icon-shape icon-sm rounded-circle bg-white">
@@ -350,10 +581,6 @@ const EditProfile = () => {
                                     </p>
                                   )}
                               </div>
-                              <div className="d-flex justify-content-between mt-2">
-                                <span className="tit-8">Identity Document</span>
-                                <div className="flex-column"></div>
-                              </div>
                               <div className="mb-3">
                                 <label
                                   className="form-label-custom"
@@ -379,7 +606,13 @@ const EditProfile = () => {
                                   width={100}
                                   type="file"
                                   id="profile12"
-                                  // onChange={(e) => handleChangeProfile1(e)}
+                                  onChange={(e) =>
+                                    handleChangeProfile1(
+                                      e,
+                                      setFieldValue,
+                                      values
+                                    )
+                                  }
                                 />
                                 <label
                                   htmlFor="profile12"
@@ -405,39 +638,51 @@ const EditProfile = () => {
                                   <p className="upload-text">Upload</p>
                                 </label>
                                 <div className="d-flex gap-2">
-                                  {/* {values?.applicant_id_document.map((img: any, ind: any) => (
-                <div key={img} className="mx-2 position-relative mb-3">
-                  <div className="d-flex gap-2">
-                    <a href={img} target="_blank">
-                      <img
-                        alt="product_image"
-                        src={img.url}
-                        height={100}
-                        width={160}
-                        style={{
-                          cursor: 'pointer',
-                          objectFit: 'cover',
-                          borderRadius: 7,
-                        }}
-                      />
-                    </a>
-                    <i
-                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                      key={ind}
-                      onClick={() =>
-                        // handleRemoveImage(img.url, 'applicant_id_document')
-                      }
-                    ></i>
-                  </div>
-                </div>
-              ))} */}
+                                  {values?.applicant_id_document.map(
+                                    (img: any, ind: any) => (
+                                      <div
+                                        key={img}
+                                        className="mx-2 position-relative mb-3"
+                                      >
+                                        <div className="d-flex gap-2">
+                                          <a href={img} target="_blank">
+                                            <img
+                                              alt="product_image"
+                                              src={img.url}
+                                              height={100}
+                                              width={160}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'cover',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={ind}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                img.url,
+                                                'applicant_id_document',
+                                                setFieldValue,
+                                                values
+                                              )
+                                            }
+                                          ></i>
+                                        </div>
+                                      </div>
+                                    )
+                                  )}
                                 </div>
                               </div>
-                              {/* {errors.applicant_id_document &&
-            touched.applicant_id_document &&
-            errors.applicant_id_document && (
-              <p className="text-danger">{errors?.applicant_id_document}</p>
-            )} */}
+                              {errors.applicant_id_document &&
+                                touched.applicant_id_document &&
+                                errors.applicant_id_document && (
+                                  <p className="text-danger">
+                                    {errors?.applicant_id_document}
+                                  </p>
+                                )}
                             </div>
                             <div className="col-md-6 px-5 user_info">
                               <h5>Business Details</h5>
@@ -604,8 +849,8 @@ const EditProfile = () => {
                               </div>
                             </div>
                           </div>
-                          <div className="row py-5 px-5">
-                            <div>
+                          <div className="row py-0 px-5">
+                            <div className="mb-3">
                               <label
                                 className="form-label-custom"
                                 htmlFor="name"
@@ -614,18 +859,23 @@ const EditProfile = () => {
                                   Company Logo
                                 </h4>
                               </label>
+                            </div>
+
+                            <div>
                               <input
                                 name="image"
                                 style={{ display: 'none' }}
                                 className="form-control"
-                                accept=".png, .jpg, .jpeg"
+                                accept="image/*"
                                 width={100}
                                 type="file"
-                                id="profile"
-                                // onChange={(e) => handleChangeProfile(e)}
+                                id="profile13"
+                                onChange={(e) =>
+                                  handleCompanyLogo(e, setFieldValue, values)
+                                }
                               />
                               <label
-                                htmlFor="profile"
+                                htmlFor="profile13"
                                 style={{
                                   height: 60,
                                   width: 60,
@@ -641,48 +891,80 @@ const EditProfile = () => {
                                 </strong>
                               </label>
                               <label
-                                htmlFor="profile"
+                                htmlFor="profilelogo"
                                 style={{ cursor: 'pointer' }}
                                 className="bg-white d-block w-100"
                               >
                                 <p className="upload-text">Upload</p>
-                              </label>{' '}
-                              {/* {values?.company_logo && (
-          <div className="pb-2">
-            <img
-              src={values?.company_logo?.url}
-              height={100}
-              width={160}
-              style={{ cursor: 'pointer', objectFit: 'cover', borderRadius: 7 }}
-              alt=""
-              className="preview"
-            />
-          </div>
-        )} */}
+                              </label>
+                              <div className="d-flex gap-2">
+                                {values?.company_logo?.map(
+                                  (img: any, ind: any) => (
+                                    <div
+                                      key={img}
+                                      className="mx-2 position-relative mb-3"
+                                    >
+                                      <div className="d-flex gap-2">
+                                        <a href={img} target="_blank">
+                                          <img
+                                            alt="product_image"
+                                            src={img?.url}
+                                            height={100}
+                                            width={160}
+                                            style={{
+                                              cursor: 'pointer',
+                                              objectFit: 'cover',
+                                              borderRadius: 7,
+                                            }}
+                                          />
+                                        </a>
+                                        <i
+                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                          key={ind}
+                                          onClick={() =>
+                                            handleRemoveImage(
+                                              img?.url,
+                                              'company_logo',
+                                              setFieldValue,
+                                              values
+                                            )
+                                          }
+                                        ></i>
+                                      </div>
+                                    </div>
+                                  )
+                                )}
+                              </div>
                             </div>
-                            <h4 className="table-title1 mt-4">
-                              Company Registration Certficate
-                            </h4>
-                            <div className="d-flex gap-2 cursor-pointer align-items-center">
-                              <div className="flex-wrap">
+                            {errors.company_logo &&
+                              touched.company_logo &&
+                              errors.company_logo && (
+                                <p className="text-danger">
+                                  {errors?.company_logo}
+                                </p>
+                              )}
+                            <div className="form-group d-flex flex-wrap gap-2 mb-3">
+                              <label
+                                className="form-label-custom w-100"
+                                htmlFor="name"
+                              >
+                                <h4 className="table-title1 mt-4">
+                                  Company Registration Certificate
+                                </h4>
+                              </label>
+                              <div>
                                 <input
-                                  id={'company_certficate'}
+                                  id="Additional_certificate"
                                   type="file"
-                                  disabled={isLoading}
                                   style={{ display: 'none' }}
-                                  accept=".png, .jpeg,.pdf"
-                                  // onChange={(e) =>
-                                  //   handleUploadDocx(
-                                  //     e,
-                                  //     values.company_certficate,
-                                  //     setFieldValue,
-                                  //     'company_certficate'
-                                  //   )
-                                  // }
+                                  // multiple
+                                  accept="image/*,video/mp4"
+                                  onChange={(e) =>
+                                    handleCertificate(e, setFieldValue, values)
+                                  }
                                 />
-
                                 <label
-                                  htmlFor={'company_certficate'}
+                                  htmlFor="Additional_certificate"
                                   style={{
                                     height: 60,
                                     width: 60,
@@ -697,35 +979,22 @@ const EditProfile = () => {
                                     <i className="fs-5 pe-1 bi bi-upload" />{' '}
                                   </strong>
                                 </label>
-
                                 <label
-                                  htmlFor={'company_certficate'}
+                                  htmlFor="Additional_certificate"
                                   style={{ cursor: 'pointer' }}
                                   className="bg-white d-block w-100"
                                 >
                                   <p className="upload-text">Upload</p>
                                 </label>
                               </div>
-
-                              {/* Display uploaded images */}
-                              {/* {values?.company_certficate?.map(
-                                (media: any, i: any) => (
-                                  <div key={i} className="mb-6">
-                                    <div className="position-relative">
-                                      <a href={media?.url} target="_blank">
-                                        {media?.type === 'image' ? (
-                                          <img
-                                            alt="docx"
-                                            src={media?.url}
-                                            height={100}
-                                            width={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'cover',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        ) : (
+                            </div>
+                            <div className="d-flex gap-2">
+                              {values?.reg_certificate?.map(
+                                (item: any, index: any) =>
+                                  item?.type === 'application' ? (
+                                    <>
+                                      <div className="position-relative ">
+                                        <a href={item?.url} target="_blank">
                                           <img
                                             alt="docx"
                                             src={
@@ -739,34 +1008,56 @@ const EditProfile = () => {
                                               borderRadius: 7,
                                             }}
                                           />
-                                        )}
-                                      </a>
-                                      <img
-                                        src={trash2.src}
-                                        className="p-1 cursor-pointer trash-icon mb-2"
-                                        onClick={() => {
-                                          const updatedMedias =
-                                            values?.documents?.filter(
-                                              (item: any, ind: any) => ind !== i
-                                            );
-                                          setFieldValue(
-                                            'company_certficate',
-                                            updatedMedias
-                                          );
-                                        }}
-                                      />
+                                        </a>
+                                        <i
+                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                          key={item?.id}
+                                          onClick={() =>
+                                            handleRemoveImage(
+                                              item?.url,
+                                              'reg_certificate',
+                                              setFieldValue,
+                                              values
+                                            )
+                                          }
+                                        ></i>
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <div
+                                      key={index}
+                                      className="mx-2 position-relative "
+                                    >
+                                      <div className="d-flex gap-2">
+                                        <a href={item?.url} target="_blank">
+                                          <img
+                                            alt="product_image"
+                                            src={item?.url}
+                                            height={100}
+                                            width={160}
+                                            style={{
+                                              cursor: 'pointer',
+                                              objectFit: 'cover',
+                                              borderRadius: 7,
+                                            }}
+                                          />
+                                        </a>
+                                        <i
+                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                          key={item?.id}
+                                          onClick={() =>
+                                            handleRemoveImage(
+                                              item?.url,
+                                              'reg_certificate',
+                                              setFieldValue,
+                                              values
+                                            )
+                                          }
+                                        ></i>
+                                      </div>
                                     </div>
-                                  </div>
-                                )
-                              )} */}
-
-                              {/* {errors.documents &&
-                                touched.documents &&
-                                errors.documents && (
-                                  <p className="text-danger">
-                                    {errors?.documents}
-                                  </p>
-                                )} */}
+                                  )
+                              )}
                             </div>
                             <div className="form-group d-flex flex-wrap gap-2 mb-3">
                               <label
@@ -784,7 +1075,13 @@ const EditProfile = () => {
                                   style={{ display: 'none' }}
                                   // multiple
                                   accept="image/*,video/mp4"
-                                  // onChange={(e) => handleUploadImg(e, 'company_images_videos')}
+                                  onChange={(e) =>
+                                    handleUploadImgVideo(
+                                      e,
+                                      setFieldValue,
+                                      values
+                                    )
+                                  }
                                 />
                                 <label
                                   htmlFor="VideoUpload"
@@ -810,65 +1107,93 @@ const EditProfile = () => {
                                   <p className="upload-text">Upload</p>
                                 </label>
                               </div>
-                              {/* {values?.company_images_videos?.map((item: any, index: any) =>
-          item?.type === 'video' ? (
-            <a
-              href={item?.url}
-              target="_blank"
-              className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
-              key={index}
-            >
-              <video
-                autoPlay
-                muted
-                loop
-                className="d-block "
-                height={100}
-                width={160}
-                style={{
-                  cursor: 'pointer',
-                  objectFit: 'cover',
-                  borderRadius: 7,
-                }}
-              >
-                <source src={item?.url} type="video/mp4" />
-              </video>
-              <i
-                className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                key={item?.url}
-                // onClick={() =>
-                //   handleRemoveImage(item?.url, 'company_images_videos')
-                // }
-              ></i>
-            </a>
-          ) : (
-            <div key={index} className="mx-2 position-relative ">
-              <div className="d-flex gap-2">
-                <a href={item?.url} target="_blank">
-                  <img
-                    alt="product_image"
-                    src={item?.url}
-                    height={100}
-                    width={160}
-                    style={{
-                      cursor: 'pointer',
-                      objectFit: 'cover',
-                      borderRadius: 7,
-                    }}
-                  />
-                </a>
-                <i
-                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                  key={item?.id}
-                  // onClick={() =>
-                  //   handleRemoveImage(item?.url, 'company_images_videos')
-                  // }
-                ></i>
-              </div>
-            </div>
-          )
-        )} */}
                             </div>
+                            <div className="d-flex gap-2">
+                              {values?.company_images_videos?.map(
+                                (item: any, index: any) =>
+                                  item?.type === 'video' ? (
+                                    <a
+                                      href={item?.url}
+                                      target="_blank"
+                                      className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
+                                      key={index}
+                                    >
+                                      <video
+                                        autoPlay
+                                        muted
+                                        loop
+                                        className="d-block "
+                                        height={100}
+                                        width={160}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'cover',
+                                          borderRadius: 7,
+                                        }}
+                                      >
+                                        <source
+                                          src={item?.url}
+                                          type="video/mp4"
+                                        />
+                                      </video>
+                                      <i
+                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                        key={item?.url}
+                                        onClick={() =>
+                                          handleRemoveImage(
+                                            item?.url,
+                                            'company_images_videos',
+                                            setFieldValue,
+                                            values
+                                          )
+                                        }
+                                      ></i>
+                                    </a>
+                                  ) : (
+                                    <div
+                                      key={index}
+                                      className="mx-2 position-relative "
+                                    >
+                                      <div className="d-flex gap-2">
+                                        <a href={item?.url} target="_blank">
+                                          <img
+                                            alt="product_image"
+                                            src={item?.url}
+                                            height={100}
+                                            width={160}
+                                            style={{
+                                              cursor: 'pointer',
+                                              objectFit: 'cover',
+                                              borderRadius: 7,
+                                            }}
+                                          />
+                                        </a>
+                                        <i
+                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                          key={item?.id}
+                                          onClick={() =>
+                                            handleRemoveImage(
+                                              item?.url,
+                                              'company_images_videos',
+                                              setFieldValue,
+                                              values
+                                            )
+                                          }
+                                        ></i>
+                                      </div>
+                                    </div>
+                                  )
+                              )}
+                            </div>
+
+                            {errors.company_images_videos &&
+                              touched.company_images_videos &&
+                              errors.company_images_videos && (
+                                <p className="text-danger">
+                                  {errors?.company_images_videos}
+                                </p>
+                              )}
+
                             <div className="form-group d-flex flex-wrap gap-2 mb-3">
                               <label
                                 className="form-label-custom w-100"
@@ -885,7 +1210,9 @@ const EditProfile = () => {
                                   style={{ display: 'none' }}
                                   // multiple
                                   accept="image/*,video/mp4"
-                                  // onChange={(e) => handleUploadImg(e, 'awards_recognition')}
+                                  onChange={(e) =>
+                                    handleUploadReward(e, setFieldValue, values)
+                                  }
                                 />
                                 <label
                                   htmlFor="fileUpload"
@@ -911,173 +1238,111 @@ const EditProfile = () => {
                                   <p className="upload-text">Upload</p>
                                 </label>
                               </div>
-                              {/* {values?.awards_recognition?.map((item: any, index: any) =>
-          item?.type === 'video' ? (
-            <a
-              href={item?.url}
-              target="_blank"
-              className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
-              key={index}
-            >
-              <video
-                autoPlay
-                muted
-                loop
-                className="d-block "
-                height={100}
-                width={160}
-                style={{
-                  cursor: 'pointer',
-                  objectFit: 'cover',
-                  borderRadius: 7,
-                }}
-              >
-                <source src={item?.url} type="video/mp4" />
-              </video>
-              <i
-                className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                key={item?.url}
-                // onClick={() =>
-                //   handleRemoveImage(item?.url, 'awards_recognition')
-                // }
-              ></i>
-            </a>
-          ) : (
-            <div key={index} className="mx-2 position-relative ">
-              <div className="d-flex gap-2">
-                <a href={item?.url} target="_blank">
-                  <img
-                    alt="product_image"
-                    src={item?.url}
-                    height={100}
-                    width={160}
-                    style={{
-                      cursor: 'pointer',
-                      objectFit: 'cover',
-                      borderRadius: 7,
-                    }}
-                  />
-                </a>
-                <i
-                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                  key={item?.id}
-                  // onClick={() =>
-                  //   handleRemoveImage(item?.url, 'awards_recognition')
-                  // }
-                ></i>
-              </div>
-            </div>
-          )
-        )} */}
                             </div>
-
-                            <h4 className="table-title1 mt-4">
-                              Additional Certificate
-                            </h4>
-                            <div className="d-flex gap-2 cursor-pointer align-items-center">
-                              <div className="flex-wrap">
-                                <input
-                                  id={'certificates'}
-                                  type="file"
-                                  disabled={isLoading}
-                                  style={{ display: 'none' }}
-                                  accept=".png, .jpeg,.pdf"
-                                  // onChange={(e) =>
-                                  //   handleUploadDocx(
-                                  //     e,
-                                  //     values.certificates,
-                                  //     setFieldValue,
-                                  //     'certificates'
-                                  //   )
-                                  // }
-                                />
-
-                                <label
-                                  htmlFor={'certificates'}
-                                  style={{
-                                    height: 60,
-                                    width: 60,
-                                    borderRadius: '50%',
-                                    boxShadow: '0px 4px 4px 0px #00000012',
-                                    border: '1px solid #00000012',
-                                    cursor: 'pointer',
-                                  }}
-                                  className="bg-white d-flex justify-content-center align-items-center"
-                                >
-                                  <strong>
-                                    <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                                  </strong>
-                                </label>
-
-                                <label
-                                  htmlFor={'certificates'}
-                                  style={{ cursor: 'pointer' }}
-                                  className="bg-white d-block w-100"
-                                >
-                                  <p className="upload-text">Upload</p>
-                                </label>
-                              </div>
-                              {/* Display uploaded images */}
-                              {/* {values?.certificates?.map(
-                                (media: any, i: any) => (
-                                  <div key={i} className="mb-6">
-                                    <div className="position-relative">
-                                      <a href={media?.url} target="_blank">
-                                        {media?.type === 'image' ? (
+                            <div className="d-flex gap-2">
+                              {values?.awards_recognition?.map(
+                                (item: any, index: any) =>
+                                  item?.type === 'video' ? (
+                                    <a
+                                      href={item?.url}
+                                      target="_blank"
+                                      className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
+                                      key={index}
+                                    >
+                                      <video
+                                        autoPlay
+                                        muted
+                                        loop
+                                        className="d-block "
+                                        height={100}
+                                        width={160}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'cover',
+                                          borderRadius: 7,
+                                        }}
+                                      >
+                                        <source
+                                          src={item?.url}
+                                          type="video/mp4"
+                                        />
+                                      </video>
+                                      <i
+                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                        key={item?.url}
+                                        onClick={() =>
+                                          handleRemoveImage(
+                                            item?.url,
+                                            'awards_recognition',
+                                            setFieldValue,
+                                            values
+                                          )
+                                        }
+                                      ></i>
+                                    </a>
+                                  ) : (
+                                    <div
+                                      key={index}
+                                      className="mx-2 position-relative "
+                                    >
+                                      <div className="d-flex gap-2">
+                                        <a href={item?.url} target="_blank">
                                           <img
-                                            alt="docx"
-                                            src={media?.url}
+                                            alt="product_image"
+                                            src={item?.url}
                                             height={100}
-                                            width={100}
+                                            width={160}
                                             style={{
                                               cursor: 'pointer',
                                               objectFit: 'cover',
                                               borderRadius: 7,
                                             }}
                                           />
-                                        ) : (
-                                          <img
-                                            alt="docx"
-                                            src={
-                                              'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                            }
-                                            height={100}
-                                            width={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'contain',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        )}
-                                      </a>
-                                      <img
-                                        src={trash2.src}
-                                        className="p-1 cursor-pointer trash-icon mb-2"
-                                        onClick={() => {
-                                          const updatedMedias =
-                                            values?.certificates?.filter(
-                                              (item: any, ind: any) => ind !== i
-                                            );
-                                          setFieldValue(
-                                            'certificates',
-                                            updatedMedias
-                                          );
-                                        }}
-                                      />
+                                        </a>
+                                        <i
+                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                          key={item?.id}
+                                          onClick={() =>
+                                            handleRemoveImage(
+                                              item?.url,
+                                              'awards_recognition',
+                                              setFieldValue,
+                                              values
+                                            )
+                                          }
+                                        ></i>
+                                      </div>
                                     </div>
-                                  </div>
-                                )
-                              )} */}
-
-                              {/* {errors.certificates &&
-                                touched.certificates &&
-                                errors.certificates && (
-                                  <p className="text-danger">
-                                    {errors?.certificates}
-                                  </p>
-                                )} */}
+                                  )
+                              )}
                             </div>
+                          </div>
+
+                          <div className="d-flex align-content-start justify-content-start ms-4">
+                            <button
+                              type="submit"
+                              disabled={loading}
+                              onClick={() =>
+                                validateForm().then(() => {
+                                  // setValidate(true);
+                                })
+                              }
+                              style={{ padding: '4px 10px' }}
+                              className="btn-custom mb-5 mt-5"
+                            >
+                              {!loading ? (
+                                'Save Changes'
+                              ) : (
+                                <>
+                                  <span
+                                    className="spinner-border spinner-border-sm loader-btn"
+                                    role="status"
+                                    aria-hidden="true"
+                                  ></span>
+                                  <span className="sr-only"> Loading...</span>
+                                </>
+                              )}
+                            </button>
                           </div>
                         </form>
                       </>

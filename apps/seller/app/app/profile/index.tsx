@@ -119,7 +119,11 @@ const UserProfile = () => {
                   <div className="row py-0 px-5">
                     <div className="col-lg-2 col-md-3 d-none d-md-block">
                       <img
-                        src={"https://wtx-cdn.s3.amazonaws.com/img/profile.png"}
+                        src={
+                          SellerDetail?.image?.url
+                            ? SellerDetail?.image?.url
+                            : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+                        }
                         className="user_profile_img"
                         alt="..."
                         data-aos="fade-up"
