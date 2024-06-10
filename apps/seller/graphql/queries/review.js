@@ -41,21 +41,22 @@ query GetSellerRatingsAndReviewsForProduct($productId: ID!) {
 export const GET_SELLER_DASHBOARD = gql`
 query GetDashboardDataBySellerId($sellerId: ID!) {
   getDashboardDataBySellerId(sellerId: $sellerId) {
-    message
     success
+    message
     data {
-      orderByStatus
+      totalOrders
+      totalCustomers
       ordersPerYearAndMonth
+      orderByStatus
       recentOrders {
+        orderNumber
         buyerName
         createdAt
-        orderNumber
-        orderStatus
-        total
         updatedAt
+        total
+        orderStatus
       }
-      totalCustomers
-      totalOrders
+      totalEarnings
     }
   }
 }

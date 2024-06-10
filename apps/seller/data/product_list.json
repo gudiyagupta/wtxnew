@@ -26,17 +26,17 @@
           },
           { 
             "name": "Name",
-            "key": "productName",
-            "status": true
-          },
-          { 
-            "name": "Farm Name",
             "key": "name",
             "status": true
           },
           { 
+            "name": "Farm Name",
+            "key": "farmName",
+            "status": true
+          },
+          { 
             "name": "Product Category",
-            "key": "productCategoryName",
+            "key": "productCategory",
             "status": true
           },
           { 

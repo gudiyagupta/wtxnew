@@ -28,34 +28,24 @@ export const GET_FARM_DETAILS = gql`
 `;
 
 export const GET_PRODUCTS = gql`
-  query GetProductsBySellerId(
-    $sellerId: ID!
-    $page: Int
-    $limit: Int
-    $filter: ProductFilterInput
-  ) {
-    getProductsBySellerId(
-      sellerId: $sellerId
-      page: $page
-      limit: $limit
-      filter: $filter
-    ) {
-      data {
-        id
-        image
-        productName
-        stock
-        unitPrice
-        unitType
-        createdAt
-        status
-        farmName
-        productCategoryName
-      }
-      message
-      success
+query GetProductsBySellerId($sellerId: ID!, $filter: ProductFilterInput) {
+  getProductsBySellerId(sellerId: $sellerId, filter: $filter) {
+    success
+    message
+    data {
+      id
+      image
+      productName
+      stock
+      unitPrice
+      unitType
+      createdAt
+      status
+      farmName
+      productCategoryName
     }
   }
+}
 `;
 
 export const GET_PRODUCT_CATEGORY = gql`

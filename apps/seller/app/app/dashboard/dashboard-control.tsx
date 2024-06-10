@@ -18,6 +18,8 @@ const DashboardControl = () => {
       sellerId: currentSeller,
     },
   });
+  // Seller id
+  // '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0'
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const LineData = DashboardDetail?.ordersPerYearAndMonth[2024];
@@ -57,7 +59,7 @@ const DashboardControl = () => {
     'CANCELLED',
     'PROCESSING',
   ];
-  const dataSet = Array(labels?.length)?.fill(1);
+  const dataSet = Array(labels?.length)?.fill(null);
   labels?.forEach((label, index) => {
     if (PieChartData?.hasOwnProperty(label)) {
       dataSet[index] = PieChartData[label];
@@ -139,7 +141,12 @@ const DashboardControl = () => {
                       </div>
                     </div>
                     <div className="lh-1">
-                      <h1 className="mb-2 fw-bold fs-2">${0}</h1>
+                      <h1 className="mb-2 fw-bold fs-2">
+                        $
+                        {DashboardDetail?.totalEarnings > 0
+                          ? DashboardDetail?.totalEarnings
+                          : 0}
+                      </h1>
                       <span>Monthly revenue</span>
                     </div>
                   </div>
