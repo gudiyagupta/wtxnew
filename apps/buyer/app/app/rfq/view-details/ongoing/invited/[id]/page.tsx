@@ -125,10 +125,10 @@ export default function Id({ params }: Props) {
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
-    if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
-      toast.error('Insufficient Funds!');
-      return;
-    }
+    // if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
+    //   toast.error('Insufficient Funds!');
+    //   return;
+    // }
     const toastId = toast.loading('Payment in progress...');
     setTranferLoader(true);
     try {
