@@ -708,3 +708,30 @@ export const MENTION_RFQ = gql`
     }
   }
 `;
+
+export const GET_LINK_TOKEN = gql`
+  query GetLinkToken($userType: UserTypes!) {
+    getLinkToken(userType: $userType) {
+      message
+      success
+      token
+    }
+  }
+`;
+export const FETCH_BANK_LIST = gql`
+  query FetchPlaidDetail($userType: UserTypes!) {
+    fetchPlaidDetail(userType: $userType) {
+      accounts {
+        account_id
+        balances {
+          available
+          current
+          iso_currency_code
+        }
+        name
+      }
+      success
+      message
+    }
+  }
+`;

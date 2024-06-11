@@ -1,5 +1,6 @@
 'use client';
 
+import { useQuery, useMutation } from '@apollo/client';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import deleteIcon from '../../../../assets/deleteIcon.png';
@@ -11,6 +12,14 @@ import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../assets/dropdown.png';
 import Filters from '../../../../components/modal/plaid-payment';
 import toast from 'react-hot-toast';
+import { usePlaidLink } from 'react-plaid-link';
+
+import BankListModal from '../../../../components/modal/select-bank';
+import { GET_LINK_TOKEN, FETCH_BANK_LIST } from '../../../../graphql/queries';
+import {
+  STORE_PLAID_CREDENTIALS,
+  MAKE_TRANSFER,
+} from '../../../../graphql/mutation/query/index';
 
 const VerifyShipmentDetails = (props: any) => {
   const { params } = props;
@@ -21,6 +30,139 @@ const VerifyShipmentDetails = (props: any) => {
   const [orderData, setOrderData] = useState<any>({});
   const [isAgreementChecked, setIsAgreementChecked] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [bankList, setBankList] = useState([]);
+  const [transferLoader, setTranferLoader] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
+
+  let toastId: any;
+
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  const [makeTransfer] = useMutation(MAKE_TRANSFER, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'PPD',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'PPD',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // Plaid logic starts here
+
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      console.log('metadata', metadata);
+      setFetchToken('');
+      setTranferLoader(true);
+      refetch();
+      try {
+        toastId = toast.loading('Linking bank account...');
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'PPD',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+          setBankListOpen(true);
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      } catch (err: any) {
+        console.log(err.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setBankListOpen(true);
+    },
+  };
+
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  const makeTransferApiCall = async () => {
+    // Todo : Uncomment after we are getting the total amount to be paid
+    // if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
+    //   toast.error('Insufficient Funds!');
+    //   return;
+    // }
+    toastId = toast.loading('Payment in progress...');
+    setTranferLoader(true);
+    try {
+      const { data } = await makeTransfer({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            // // Todo : Harcoded for now - Remove after confirmation with Vipin
+            amount: parseFloat('10').toFixed(2).toString(),
+            receipientEmail: 'vani@yopmail.com',
+            receipientId: '1234567890',
+            receipientName: 'Vipin',
+            receipientType: 'SELLER',
+          },
+          userType: 'PPD',
+        },
+      });
+      if (data?.makeTransfer?.success) {
+        router.push('/app/payment-confirmation');
+      } else {
+        toast.error(data?.makeTransfer?.message);
+      }
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+
+  const addBankHandler = () => {
+    if (ready && fetchToken.length) {
+      setAcceptOpen(false);
+      if (bankList?.length) setBankListOpen(true);
+      else openPlaid();
+    }
+  };
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -112,7 +254,8 @@ const VerifyShipmentDetails = (props: any) => {
 
   const handleProceedToPay = () => {
     if (isAgreementChecked) {
-      setOpen(true);
+      // setOpen(true);
+      addBankHandler();
       setError('');
     } else {
       setError(
@@ -449,6 +592,7 @@ const VerifyShipmentDetails = (props: any) => {
             <button
               className="btn btn-outline-dark"
               onClick={handleProceedToPay}
+              disabled={transferLoader}
             >
               Proceed to Pay
             </button>
@@ -456,6 +600,26 @@ const VerifyShipmentDetails = (props: any) => {
         </div>
 
         {open && <Filters onClose={() => setOpen(false)} />}
+        {bankListOpen && (
+          <BankListModal
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setBankListOpen(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setBankListOpen(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              makeTransferApiCall();
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
+          />
+        )}
       </div>
     </div>
   );

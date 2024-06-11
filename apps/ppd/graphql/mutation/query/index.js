@@ -139,3 +139,29 @@ export const DELETE_CHAT = gql`
     }
   }
 `;
+
+export const STORE_PLAID_CREDENTIALS=gql`
+mutation StorePlaidCredentials($publicToken: String!, $userType: UserTypes) {
+  storePlaidCredentials(public_token: $publicToken, userType: $userType) {
+    success
+    message
+  }
+}
+`
+export const MAKE_TRANSFER=gql`
+mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
+  makeTransfer(input: $input, userType: $userType) {
+    paymentId
+    success
+    message
+  }
+}
+`
+export const DELETE_BANK=gql`
+mutation DeleteBankAccount($accountId: String!, $userType: UserTypes) {
+  deleteBankAccount(accountId: $accountId, userType: $userType) {
+    success
+    message
+  }
+}
+`

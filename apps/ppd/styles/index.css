@@ -2717,6 +2717,74 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   float: left;
 }
 
+.add-icon{
+  height: 20px;
+  width: 20px;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 5px;
+}
+
+.modal-fixed-container{
+  max-height: 75vh !important;
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.h-50-custom{
+  height: 50vh;
+}
+
+.overflow-auto{
+    -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.ql-container{
+  min-height: 10rem;
+}
+
+.fixed-bank-height{
+  min-height: 40vh;
+  max-height:58vh;
+  height: auto;
+  overflow: scroll;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.del-icon{
+  height: 20px;
+  width: 20px;
+}
+
+.bank-card{
+  border: 1px solid #BDBDBD;
+  border-radius: 8px;
+  padding: 10px 0px;
+  cursor: pointer;
+}
+
+.add-icon{
+  height: 20px;
+  width: 20px;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 5px;
+}
+
+.h-25-custom{
+  height: 25vh !important;
+}
+
+.modal{
+  z-index: 50000000 !important;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
 @media (max-width: 600px) {
   .mobile-margin-left-auto {
     margin-left: auto;

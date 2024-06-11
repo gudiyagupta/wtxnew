@@ -1,230 +1,204 @@
+/* eslint-disable @nx/enforce-module-boundaries */
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import { GET_BANK_DETAILS } from '../../../graphql/queries/index';
-import { Formik, Form, Field, ErrorMessage } from 'formik';
-import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
+import { toast } from 'react-hot-toast';
+import { usePlaidLink } from 'react-plaid-link';
+import { GET_LINK_TOKEN, FETCH_BANK_LIST } from '../../../graphql/queries';
+import { useMutation } from '@apollo/client';
+import {
+  DELETE_BANK,
+  STORE_PLAID_CREDENTIALS,
+} from '../../../graphql/mutation/query/index';
+import ConfirmationModal from '../../../components/modal/confirmation-modal';
 
-const BankDetails = () => {
-  const { data, loading, error } = useQuery(GET_BANK_DETAILS, {
-    variables: { ppdId: '0' },
-    errorPolicy: 'all',
+const BankDetails = (props: any) => {
+  const [acceptOpen, setAcceptOpen] = useState(false);
+  const [deleteBank] = useMutation(DELETE_BANK);
+  const [loading, setLoading] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+  const [addBankLoader, setAddBankLoader] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [bankList, setBankList] = useState([]);
+
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
   });
 
-  const validationSchema = Yup.object().shape({
-    recipientName: Yup.string().required('Name of the recipient is required!'),
-    addressOfRecipient: Yup.string().required(
-      'Address of the recipient is required!'
-    ),
-    bankName: Yup.string().required('Name of the bank is required!'),
-    bankCode: Yup.string().required('Bank BIC/SWIFT Code is required!'),
-    branchName: Yup.string().required('Branch name is required!'),
-    accountType: Yup.string().required('Account type is required!'),
-    accountNumber: Yup.string().required('Account number is required!'),
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'PPD',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
   });
 
-  const initialValues = {
-    recipientName: loading ? '' : data?.getBankDetails?.data?.recipientName,
-    addressOfRecipient: loading
-      ? ''
-      : data?.getBankDetails?.data?.addressOfRecipient,
-    bankName: loading ? '' : data?.getBankDetails?.data?.bankName,
-    bankCode: loading ? '' : data?.getBankDetails?.data?.bankCode,
-    branchName: loading ? '' : data?.getBankDetails?.data?.branchName,
-    accountType: loading ? '' : data?.getBankDetails?.data?.accountType,
-    accountNumber: loading ? '' : data?.getBankDetails?.data?.accountNumber,
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'PPD',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // Plaid logic starts here
+
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      setFetchToken('');
+      refetch();
+      try {
+        setAddBankLoader(true);
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'PPD',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+        setAddBankLoader(false);
+      } catch (err: any) {
+        console.log(err.message);
+        setAddBankLoader(false);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      //
+    },
   };
 
-  // TODO: Edit Details Data Here
-  const handleSubmit = (values: any) => {
-    // console.log(values);
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  const deleteBankAccountHandler = async () => {
+    try {
+      setLoading(true);
+      const { data } = await deleteBank({
+        variables: {
+          accountId: selectedBank?.account_id,
+          userType: 'PPD',
+        },
+        context: { clientName: 'plaid' }, // Set the endpoint context
+      });
+      if (data?.deleteBankAccount?.success) {
+        toast.success('Bank account deleted successfully!');
+        refetchBankList();
+        setAcceptOpen(false);
+      } else {
+        toast.error(data?.deleteBankAccount?.message);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+    setLoading(false);
   };
 
   return (
-    <Spinner show={loading}>
+    <Spinner show={bankLoader || addBankLoader}>
       <div className="container-fluid mt-5">
-        <Formik
-          initialValues={initialValues}
-          validationSchema={validationSchema}
-          onSubmit={handleSubmit}
-          enableReinitialize
-        >
-          {({ values }) => (
-            <Form className="row">
-              <div className="col-md-12 col-sm-6 mb-3">
-                <div className="row">
-                  <div className="col-sm-8">
-                    <h5>Bank Details</h5>
+        <div className="w-100 w-lg-50 p-5 py-0 mt-5">
+          {bankList?.length === 0 ? (
+            <div className="d-flex justify-content-center align-items-center h-25-custom">
+              <p>No banks added yet!</p>
+            </div>
+          ) : (
+            <div className="flex-column d-flex fixed-bank-height">
+              {/* Todo: Remove slice later */}
+              {bankList?.map((item: any, index: number) => (
+                <div
+                  key={index}
+                  onClick={() => {
+                    setSelectedBank(item);
+                    setSelectedBank(item);
+                    setAcceptOpen(true);
+                  }}
+                  className="d-flex align-items-center mb-2 bank-card"
+                >
+                  <div></div>
+                  <div className="d-flex flex-column prod-detail1 position-relative h-100">
+                    <p className="tit-3 mb-0">
+                      {item.name
+                        ? `${item.name} - ${item.mask ? item.mask : '1111'}`
+                        : 'N/A'}
+                    </p>
+                    <p className="rfq-title-4 mb-1">
+                      {item.subtitle2 ? item.subtitle2 : 'Available Balance: '}
+                      {item.balances?.available
+                        ? item.balances?.available
+                        : '0'}
+                    </p>
                   </div>
-
-                  <div className="col-sm-4">
-                    <button className="bankDetails-edit-Btn" type="submit">
-                      Edit Details
-                    </button>
+                  <div className="justify-content-end align-items-center pe-3">
+                    <img
+                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDgCtB72sd2csn3h4Xoktuuub7vFQQ-dGBOw&s"
+                      alt="delete"
+                      className="del-icon"
+                    />
                   </div>
                 </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-3">
-                  <label className="form-label-custom" htmlFor="recipientName">
-                    <span className="form-label-custom">
-                      Name of the recipient
-                    </span>
-                    <span className="form-label-required">*</span>
-                  </label>
-                  <Field
-                    type="text"
-                    id="recipientName"
-                    className="form-control custom-input w-50"
-                    name="recipientName"
-                    placeholder="John Smith"
-                  />
-                  <ErrorMessage
-                    name="recipientName"
-                    component="div"
-                    className="text-danger pt-2"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-3">
-                  <label
-                    className="form-label-custom"
-                    htmlFor="addressOfRecipient"
-                  >
-                    <span className="form-label-custom">
-                      Address of the recipient
-                    </span>
-                    <span className="form-label-required">*</span>
-                  </label>
-                  <Field
-                    type="text"
-                    id="addressOfRecipient"
-                    className="form-control custom-input w-50"
-                    name="addressOfRecipient"
-                    placeholder="12 Street, 4 Nevada, NY, USA - 66523"
-                  />
-                  <ErrorMessage
-                    name="addressOfRecipient"
-                    component="div"
-                    className="text-danger pt-2"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-3">
-                  <label className="form-label-custom" htmlFor="bankName">
-                    <span className="form-label-custom">Name of the Bank</span>
-                    <span className="form-label-required">*</span>
-                  </label>
-                  <Field
-                    type="text"
-                    id="bankName"
-                    className="form-control custom-input w-50"
-                    name="bankName"
-                    placeholder="ICICI Bank"
-                  />
-                  <ErrorMessage
-                    name="bankName"
-                    component="div"
-                    className="text-danger pt-2"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-3">
-                  <label className="form-label-custom" htmlFor="bankCode">
-                    <span className="form-label-custom">
-                      Bank BIC/SWIFT Code
-                    </span>
-                    <span className="form-label-required">*</span>
-                  </label>
-                  <Field
-                    type="text"
-                    id="bankCode"
-                    className="form-control custom-input w-50"
-                    name="bankCode"
-                    placeholder="IC4255"
-                  />
-                  <ErrorMessage
-                    name="bankCode"
-                    component="div"
-                    className="text-danger pt-2"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-3">
-                  <label className="form-label-custom" htmlFor="branchName">
-                    <span className="form-label-custom">Branch Name</span>
-                    <span className="form-label-required">*</span>
-                  </label>
-                  <Field
-                    type="text"
-                    id="branchName"
-                    className="form-control custom-input w-50"
-                    name="branchName"
-                    placeholder="Nev"
-                  />
-                  <ErrorMessage
-                    name="branchName"
-                    component="div"
-                    className="text-danger pt-2"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-3">
-                  <label className="form-label-custom" htmlFor="accountType">
-                    <span className="form-label-custom">Account Type</span>
-                    <span className="form-label-required">*</span>
-                  </label>
-                  <Field
-                    type="text"
-                    id="accountType"
-                    className="form-control custom-input w-50"
-                    name="accountType"
-                    placeholder="Current"
-                  />
-                  <ErrorMessage
-                    name="accountType"
-                    component="div"
-                    className="text-danger pt-2"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-3">
-                  <label className="form-label-custom" htmlFor="accountNumber">
-                    <span className="form-label-custom">Account Number</span>
-                    <span className="form-label-required">*</span>
-                  </label>
-                  <Field
-                    type="text"
-                    id="accountNumber"
-                    className="form-control custom-input w-50"
-                    name="accountNumber"
-                    placeholder="1234567879"
-                  />
-                  <ErrorMessage
-                    name="accountNumber"
-                    component="div"
-                    className="text-danger pt-2"
-                  />
-                </div>
-              </div>
-            </Form>
+              ))}
+            </div>
           )}
-        </Formik>
+          {/* <span
+                  onClick={() => props?.addBank()}
+                  className="text-info p-0 m-0 cursor-pointer"
+                >
+                  <img
+                    className="add-icon"
+                    src="https://cdn4.iconfinder.com/data/icons/social-messaging-ui-color-and-shapes-3/177800/142-512.png"
+                    alt="add"
+                  />
+                  Add Bank Account
+                </span> */}
+          <div className="w-100 d-flex justify-content-center mb-3">
+            <button
+              onClick={() => {
+                ready && fetchToken.length && openPlaid();
+              }}
+              className="btn-internal-submit-button mb-4 mt-4"
+              data-dismiss="modal"
+            >
+              Add New Bank Account
+            </button>
+          </div>
+        </div>
       </div>
+      {acceptOpen && (
+        <ConfirmationModal
+          title="Delete Confirmation"
+          subtitle="Are you sure you want to delete this account?"
+          btnName1="Yes"
+          btnName2="No"
+          onClose={() => setAcceptOpen(false)}
+          loading={loading}
+          successHandler={() => {
+            // addBankHandler();
+            deleteBankAccountHandler();
+          }}
+        />
+      )}
     </Spinner>
   );
 };
