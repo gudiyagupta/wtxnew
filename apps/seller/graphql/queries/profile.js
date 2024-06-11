@@ -3,6 +3,8 @@ import { gql } from '@apollo/client';
 export const GET_USER_DETAILS =  gql`
 query GetSellerDetailsById($sellerId: ID!) {
   getSellerDetailsById(sellerId: $sellerId) {
+    success
+    message
     data {
       id
       aboutYouInformation {
@@ -80,6 +82,13 @@ query GetSellerDetailsById($sellerId: ID!) {
       usdaNumber
       userStatus
       website
+      image {
+        id
+        desc
+        name
+        type
+        url
+      }
     }
   }
 }

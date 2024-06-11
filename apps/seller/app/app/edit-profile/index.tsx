@@ -15,6 +15,7 @@ const EditProfile = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [profile, SetProfile] = useState('');
+  const [previousImage, setPreviousImage] = useState('');
   const [updateSeller] = useMutation(UPDATE_SELLER_PROFILE);
   const [initialValues, setInitialValues] = useState({
     email: '',
@@ -75,14 +76,14 @@ const EditProfile = () => {
           SellerDetail?.additionalBusinessInformation?.businessEmailId,
         businessPhone:
           SellerDetail?.additionalBusinessInformation?.businessPhone,
-        website: SellerDetail?.website,
+        website: SellerDetail?.additionalBusinessInformation?.companyWebsite,
         company: SellerDetail?.additionalBusinessInformation?.aboutCompany,
         applicant_id_document: IdDocument,
         company_logo: CompanyLogo,
         company_images_videos: CompanyImageVideo,
         awards_recognition: AwardRecognisation,
         reg_certificate: RegCertificate,
-        image: SellerDetail?.image || [],
+        image: [],
       });
     }
   }, [SellerDetail]);
@@ -346,15 +347,11 @@ const EditProfile = () => {
             SellerDetail?.additionalBusinessInformation?.typeOfIndustry || '',
           typeOfBusiness:
             SellerDetail?.additionalBusinessInformation?.typeOfBusiness || '',
-          companyWebsite:
-            SellerDetail?.additionalBusinessInformation?.companyWebsite || '',
-          certificateNo:
-            SellerDetail?.additionalBusinessInformation?.certificateNo || [],
+          companyWebsite: website,
+
           businessPhone: businessPhone || '',
           businessEmailId: businessEmailId || '',
-          additionalCertificate:
-            SellerDetail?.additionalBusinessInformation
-              ?.additionalCertificate || [],
+
           aboutCompany: company,
         },
       };
@@ -380,6 +377,13 @@ const EditProfile = () => {
       setIsLoading(false);
     }
   };
+  useEffect(() => {
+    if (profile === '') {
+      setPreviousImage(SellerDetail?.image?.url);
+    } else {
+      setPreviousImage(profile);
+    }
+  }, [profile, SellerDetail]);
   return (
     <Spinner show={loading}>
       <section className="">
@@ -418,7 +422,7 @@ const EditProfile = () => {
                           <div className="row py-0 px-5">
                             <div className="col-lg-2 col-md-3">
                               <div className="position-relative">
-                                {SellerDetail?.image?.url || profile ? (
+                                {previousImage ? (
                                   <img
                                     onError={({ currentTarget }) => {
                                       currentTarget.onerror = null; // prevents looping
@@ -427,11 +431,7 @@ const EditProfile = () => {
                                     }}
                                     className="image icon-shape icon-xxxl bg-light rounded-50"
                                     style={{ objectFit: 'cover' }}
-                                    src={
-                                      SellerDetail?.image?.url
-                                        ? SellerDetail?.image?.url
-                                        : profile
-                                    }
+                                    src={previousImage}
                                     alt="Image"
                                   />
                                 ) : (
@@ -461,7 +461,11 @@ const EditProfile = () => {
                                   </svg>
                                 )}
                                 <div
-                                  className="file-upload position-absolute bottom-0 mt-n2 me-n1"
+                                  className={
+                                    SellerDetail?.image?.url || profile
+                                      ? 'file-upload position-absolute bottom-0 mt-n2 me-n1 profile-icon-image'
+                                      : 'file-upload position-absolute bottom-0 mt-n2 me-n1 profileIcon'
+                                  }
                                   style={{ left: '65px' }}
                                 >
                                   <input
@@ -832,9 +836,9 @@ const EditProfile = () => {
                                   </label>
                                   <input
                                     type="text"
-                                    id="company_description"
+                                    id="company"
                                     className="form-control custom-input"
-                                    name="website"
+                                    name="company"
                                     onChange={handleChange}
                                     value={values.company}
                                   />
