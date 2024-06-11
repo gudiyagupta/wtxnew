@@ -16,7 +16,7 @@ const RejectedRfq = (props: any) => {
 
   const { data, loading } = useQuery(GET_REJECTED_RFQ_LIST, {
     variables: {
-      filter: Rejectedfilter,
+      filter:Rejectedfilter,
       // for displaying hte data use static id
       sellerId: currentSeller,
       // sellerId: currentSeller

@@ -32,8 +32,12 @@ const RFQDashboard = () => {
   const [Acceptedfilter, setAcceptedFIlter] = useState({});
   const [selectAcceptedFIlter, setSelectAcceptedFIlter] = useState({});
   const [AcceptedCustomSelected, setAcceptedCustomSelected] = useState(false);
-  const [Rejectedfilter, setRejectedFIlter] = useState({});
-  const [selectRejectedFIlter, setSelectRejectedFIlter] = useState({});
+  const [Rejectedfilter, setRejectedFIlter] = useState({
+    asc: true,
+  });
+  const [selectRejectedFIlter, setSelectRejectedFIlter] = useState({
+    asc: true,
+  });
   const [RejectedCustomSelected, setRejectedCustomSelected] = useState(false);
   const [options, setOptions] = useState([
     {
