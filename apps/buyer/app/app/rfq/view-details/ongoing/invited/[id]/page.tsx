@@ -40,6 +40,7 @@ export default function Id({ params }: Props) {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
+  let toastId: any;
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
@@ -100,6 +101,7 @@ export default function Id({ params }: Props) {
       setFetchToken('');
       refetch();
       try {
+        toastId = toast.loading('Linking bank account...');
         const { data } = await storePlaidCreds({
           variables: {
             publicToken: metadata?.public_token,
@@ -113,8 +115,10 @@ export default function Id({ params }: Props) {
         } else {
           toast.error(data?.storePlaidCredentials?.message);
         }
+        toast.dismiss(toastId);
       } catch (err: any) {
         console.log(err.message);
+        toast.dismiss(toastId);
       }
     },
     onExit: (error: any, metadata: any) => {
@@ -125,11 +129,11 @@ export default function Id({ params }: Props) {
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
-    // if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
-    //   toast.error('Insufficient Funds!');
-    //   return;
-    // }
-    const toastId = toast.loading('Payment in progress...');
+    if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    toastId = toast.loading('Payment in progress...');
     setTranferLoader(true);
     try {
       const { data } = await makeTransfer({
@@ -137,6 +141,7 @@ export default function Id({ params }: Props) {
           input: {
             accountId: selectedBank?.account_id,
             amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -153,12 +158,14 @@ export default function Id({ params }: Props) {
         acceptRFQHandler(data?.makeTransfer?.paymentId);
       } else {
         toast.error(data?.makeTransfer?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
       }
     } catch (err: any) {
       console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
     }
-    toast.dismiss(toastId);
-    setTranferLoader(false);
   };
 
   const addBankHandler = () => {
@@ -184,9 +191,9 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.acceptRFQ?.success) {
-        toast.success(data?.acceptRFQ?.success);
-        router.back();
-        refetchBankList()
+        toast.success(data?.acceptRFQ?.message);
+        window.location.href = '/app/rfq';
+        refetchBankList();
         setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
@@ -197,6 +204,8 @@ export default function Id({ params }: Props) {
       toast.error(err.message);
       setLoading(false);
     }
+    toast.dismiss(toastId);
+    setTranferLoader(false);
   };
 
   return (

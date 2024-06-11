@@ -20,6 +20,7 @@ const RaiseRFQ = (props: any) => {
         rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
       },
     },
+    skip: !productData?.id
   });
 
   const raisedDetails = data?.getRFQDetails?.data;

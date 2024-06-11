@@ -8,7 +8,7 @@ const raiseRfqValidation = yup.object().shape({
             country: yup.string().required('Country is required'),
             state: yup.string().required('State is required'),
             city: yup.string().required('City is required'),
-            pincode: yup.string().required('Zipcode is required'),
+            zipCode: yup.string().required('Zipcode is required'),
         })
     ),
     details: yup.string(),
