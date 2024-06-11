@@ -3,16 +3,19 @@
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import toast, { Toaster } from 'react-hot-toast';
-import { onError } from '@apollo/client/link/error';
-
+import { getMainDefinition } from '@apollo/client/utilities';
+import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
+import { createClient } from 'graphql-ws';
 import {
   ApolloClient,
   InMemoryCache,
   ApolloProvider,
   HttpLink,
   ApolloLink,
+  split,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { onError } from '@apollo/client/link/error';
 
 // Function to handle logout
 const logout = () => {
@@ -26,10 +29,10 @@ const logout = () => {
 const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      message !== 'Authentication token missing' && toast.error(message);
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
       );
+      message !== 'Authentication token missing' && toast.error(message);
       // Check if the error is related to authentication
       if (extensions?.code === 'UNAUTHENTICATED') {
         // Perform logout when authentication error is detected
@@ -43,9 +46,15 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
   }
 });
 
+const wsLink = new GraphQLWsLink(
+  createClient({
+    url: 'wss://dev-ppd-api.worldtradex.com/graphql',
+  })
+);
+
 const authLink = setContext((_, { headers }) => {
-  const accessToken = localStorage.getItem('accessToken');
-  const idToken = localStorage.getItem('idToken');
+  const accessToken = window.localStorage.getItem('accessToken');
+  const idToken = window.localStorage.getItem('idToken');
   return {
     headers: {
       ...headers,
@@ -55,18 +64,35 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-const link = new HttpLink({
+const httpLink = new HttpLink({
   uri:
     process.env.NODE_ENV === 'development'
       ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
-// Combine links manually
-const combinedLink = ApolloLink.from([errorLink, authLink.concat(link)]);
+const plaidLink = new HttpLink({
+  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+});
+
+const link = ApolloLink.split(
+  ({ query }) => {
+    const definition = getMainDefinition(query);
+    return (
+      definition.kind === 'OperationDefinition' &&
+      definition.operation === 'subscription'
+    );
+  },
+  wsLink,
+  ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'plaid',
+    plaidLink,
+    httpLink
+  )
+);
 
 const client = new ApolloClient({
-  link: combinedLink,
+  link: ApolloLink.from([errorLink, authLink, link]),
   cache: new InMemoryCache({
     addTypename: false,
   }),
