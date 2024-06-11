@@ -40,6 +40,7 @@ export default function Id({ params }: Props) {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
+  let toastId: any;
 
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
   const RfqId: any = params.sellerId;
@@ -103,6 +104,7 @@ export default function Id({ params }: Props) {
       setFetchToken('');
       refetch();
       try {
+        toastId = toast.loading('Linking bank account...');
         const { data } = await storePlaidCreds({
           variables: {
             publicToken: metadata?.public_token,
@@ -116,8 +118,10 @@ export default function Id({ params }: Props) {
         } else {
           toast.error(data?.storePlaidCredentials?.message);
         }
+        toast.dismiss(toastId);
       } catch (err: any) {
         console.log(err.message);
+        toast.dismiss(toastId);
       }
     },
     onExit: (error: any, metadata: any) => {
@@ -128,18 +132,19 @@ export default function Id({ params }: Props) {
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
-    // if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
-    //   toast.error('Insufficient Funds!');
-    //   return;
-    // }
-    const toastId = toast.loading('Payment in progress...');
+    if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    toastId = toast.loading('Payment in progress...');
     setTranferLoader(true);
     try {
       const { data } = await makeTransfer({
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: parseFloat('10').toFixed(2).toString(),
+            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -156,12 +161,14 @@ export default function Id({ params }: Props) {
         acceptRFQHandler(data?.makeTransfer?.paymentId);
       } else {
         toast.error(data?.makeTransfer?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
       }
     } catch (err: any) {
       console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
     }
-    toast.dismiss(toastId);
-    setTranferLoader(false);
   };
 
   const addBankHandler = () => {
@@ -178,12 +185,12 @@ export default function Id({ params }: Props) {
       const { data } = await acceptRFQPPD({
         variables: {
           quoteId: RfqId,
-          paymentId,
+          paymentId: paymentId,
         },
       });
-      if (data?.acceptRFQ?.success) {
-        toast.success(data?.acceptRFQPPD?.success);
-        router.back();
+      if (data?.acceptRFQPPD?.success) {
+        toast.success(data?.acceptRFQPPD?.message);
+        window.location.href = '/app/rfq';
         setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQPPD?.message);
@@ -194,6 +201,8 @@ export default function Id({ params }: Props) {
       toast.error(err.message);
       setLoading(false);
     }
+    toast.dismiss(toastId);
+    setTranferLoader(false);
   };
   return (
     <Spinner show={dataLoader}>

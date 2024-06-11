@@ -31,7 +31,7 @@ const RaiseRFQ = (props: any) => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
   const [loading, setLoading] = useState(false);
-
+  const [cityLoader, setCityLoader] = useState(false);
 
   // Get raised rfq api call
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
@@ -41,6 +41,7 @@ const RaiseRFQ = (props: any) => {
         rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
       },
     },
+    skip: !productData?.id,
   });
   const raisedDetails = data?.getRFQDetails?.data;
 
@@ -66,11 +67,12 @@ const RaiseRFQ = (props: any) => {
         setCountriesAndStates(result?.data);
       })
       .catch((error) => console.log('error', error));
-       // Get list of countries and states logic end here
+    // Get list of countries and states logic end here
   }, []);
 
   // Get list of cities based on country and state
   const fetchCity = (country: string, state: string) => {
+    setCityLoader(true);
     const mappingOfCountryCode = countriesAndStates.find(
       (item: any) => item?.iso2 === country
     );
@@ -97,11 +99,15 @@ const RaiseRFQ = (props: any) => {
       .then((response) => response.json())
       .then((result) => {
         setCities(result?.data);
+        setCityLoader(false);
       })
-      .catch((error) => console.log('error', error));
+      .catch((error) => {
+        toast.error(error);
+        setCityLoader(false);
+      });
   };
 
-// Create Raise Rfq PPD api call
+  // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
     setLoading(true);
     const {
@@ -129,8 +135,8 @@ const RaiseRFQ = (props: any) => {
         },
       });
       if (data?.raiseRFQPPD?.success) {
-        toast.success(data?.raiseRFQPPD?.success);
-        router.push("/app/rfq")
+        toast.success(data?.raiseRFQPPD?.message);
+        router.push('/app/rfq');
       } else {
         toast.error(data?.raiseRFQPPD?.message);
       }
@@ -141,6 +147,7 @@ const RaiseRFQ = (props: any) => {
       setLoading(false);
     }
   };
+
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -167,7 +174,7 @@ const RaiseRFQ = (props: any) => {
               country: raisedDetails?.quote?.pickUpAddress?.country,
               state: raisedDetails?.quote?.pickUpAddress?.state,
               city: raisedDetails?.quote?.pickUpAddress?.city,
-              pincode: raisedDetails?.quote?.pickUpAddress?.zipCode,
+              zipCode: raisedDetails?.quote?.pickUpAddress?.zipCode,
             },
             delivery_address: [
               {
@@ -176,7 +183,7 @@ const RaiseRFQ = (props: any) => {
                 country: '',
                 state: '',
                 city: '',
-                pincode: '',
+                zipCode: '',
               },
             ],
             package_dimension: raisedDetails?.quote?.packageDimensions || [],
@@ -316,9 +323,9 @@ const RaiseRFQ = (props: any) => {
                           id="name"
                           disabled
                           className="form-control custom-input"
-                          name="pickup_address.pincode"
+                          name="pickup_address.zipCode"
                           onChange={handleChange}
-                          value={values.pickup_address.pincode}
+                          value={values.pickup_address.zipCode}
                           required
                         />
                       </div>
@@ -446,11 +453,15 @@ const RaiseRFQ = (props: any) => {
                                       }
                                       disabled={
                                         !values.delivery_address[index].state
-                                          ?.length
+                                          ?.length || cityLoader
                                       }
                                       required
                                     >
-                                      <option value="">Select City</option>
+                                      <option value="">
+                                        {cityLoader
+                                          ? 'Loading...'
+                                          : 'Select City'}
+                                      </option>
                                       {cities?.map((item: any) => (
                                         <option key={item?.id} value={item}>
                                           {item}
@@ -467,12 +478,12 @@ const RaiseRFQ = (props: any) => {
                                     <input
                                       type="text"
                                       id="name"
-                                      placeholder="Pincode"
+                                      placeholder="Zip Code"
                                       className="form-control custom-input"
-                                      name={`delivery_address.${index}.pincode`}
+                                      name={`delivery_address.${index}.zipCode`}
                                       onChange={handleChange}
                                       value={
-                                        values.delivery_address[index].pincode
+                                        values.delivery_address[index].zipCode
                                       }
                                       required
                                     />
@@ -500,7 +511,7 @@ const RaiseRFQ = (props: any) => {
                                   country: '',
                                   state: '',
                                   city: '',
-                                  pincode: '',
+                                  zipCode: '',
                                 })
                               }
                             >

@@ -67,7 +67,7 @@ const AcceptedActionNeeded = (props: any) => {
               type: 'outlined',
               name: 'Raise Again',
               handler: () => {
-                router.push('/app/rfq/raise-again');
+                router.push(`/app/rfq/raise-again/${item?.id}/${item?.openRFQ ? "Open" : "Invited"}`)
               },
             },
           {
