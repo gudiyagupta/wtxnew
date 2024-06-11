@@ -11,6 +11,7 @@ import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import { useMutation } from '@apollo/client';
 import { Formik, Form } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
+import dropdown from '../../assets/dropdown.png';
 
 const mapContainerStyle = {
   width: '467px',
@@ -26,12 +27,12 @@ const AddFarm = (props: any) => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [coordinates, setCoordinates] = useState(center);
   const [loading, setLoading] = useState(false);
+  const { cities, countriesAndStates, setCities } = props;
   const [newErrors, setNewErrors] = useState({
     country: '',
     state: '',
-    city:'',
+    city: '',
   });
-  
 
   const handleMapClick = (event: any) => {
     // event.stopPropagation()
@@ -64,9 +65,9 @@ const AddFarm = (props: any) => {
 
   const handleAddNewFarm = async (values: any) => {
     let countryError = '';
-    let stateError = ''
-    let cityError = ''
-   
+    let stateError = '';
+    let cityError = '';
+
     if (!values.location.country || /[0-9]/.test(values.location.country)) {
       countryError = 'Country name cant contain numbers';
     }
@@ -80,14 +81,14 @@ const AddFarm = (props: any) => {
       setNewErrors({
         ...newErrors,
         country: countryError,
-        state :stateError,
-        city: cityError
+        state: stateError,
+        city: cityError,
       });
       return;
     }
     const toastId = toast.loading('Loading...');
     try {
-    setLoading(true);
+      setLoading(true);
 
       const FarmInput = {
         ...values,
@@ -126,6 +127,36 @@ const AddFarm = (props: any) => {
         setLoading(false);
       }
     }
+  };
+  const fetchCity = (country: string, state: string) => {
+    const mappingOfCountryCode = countriesAndStates.find(
+      (item: any) => item?.iso2 === country
+    );
+    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
+      (item1: any) => item1?.state_code === state
+    );
+    const raw = {
+      country: mappingOfCountryCode?.name,
+      state: mappingOfStateCode?.name,
+    };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/state/cities',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCities(result?.data);
+      })
+      .catch((error) => console.log('error', error));
   };
 
   return (
@@ -186,8 +217,7 @@ const AddFarm = (props: any) => {
                 <form onSubmit={handleSubmit}>
                   <div className="modal-header p-6 pb-2">
                     <h5 className="mt-9" id="exampleModalLongTitle">
-                      Farm Name{' '}
-                              <span className="text-danger">*</span>
+                      Farm Name <span className="text-danger">*</span>
                     </h5>
                     <div className="">
                       <h5 className="" id="exampleModalLongTitle">
@@ -333,7 +363,7 @@ const AddFarm = (props: any) => {
                             )}
                         </div>
                       </div>
-                      <div className="row pb-3">
+                      {/* <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">Country{' '}
@@ -422,12 +452,130 @@ const AddFarm = (props: any) => {
                                 {newErrors.state}
                               </p> }
                         </div>
+                      </div> */}
+                      <div className='row pb-3"'>
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              Country <span className="text-danger">*</span>
+                            </span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <div className="mb-3 custom-select-dropdown">
+                            <select
+                              placeholder="Country"
+                              className="form-control custom-input"
+                              name={`location.country`}
+                              onChange={handleChange}
+                              value={values.location.country}
+                              required
+                            >
+                              <option value="">Select Country</option>
+                              {countriesAndStates?.map((item: any) => (
+                                <option key={item?.id} value={item?.iso2}>
+                                  {item?.name}
+                                </option>
+                              ))}
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
                       </div>
+                      <div className='row pb-3"'>
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              State <span className="text-danger">*</span>
+                            </span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          {' '}
+                          <div className="mb-3 custom-select-dropdown">
+                            <select
+                              placeholder="State"
+                              className="form-control custom-input"
+                              name={`location.state`}
+                              onChange={(e: any) => {
+                                handleChange(e);
+                                fetchCity(
+                                  values.location.country,
+                                  e?.target?.value
+                                );
+                              }}
+                              value={values.location.state}
+                              required
+                              disabled={!values.location.country?.length}
+                            >
+                              <option value="">Select State</option>
+                              {countriesAndStates
+                                ?.find(
+                                  (item1: any) =>
+                                    item1.iso2 === values.location.country
+                                )
+                                ?.states?.map((item: any) => (
+                                  <option
+                                    key={item?.id}
+                                    value={item?.state_code}
+                                  >
+                                    {item?.name}
+                                  </option>
+                                ))}
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className='row pb-3"'>
+                        <div className="col-6">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              City <span className="text-danger">*</span>
+                            </span>
+                          </label>
+                        </div>
+                        <div className="col-6">
+                          <div className="mb-3 custom-select-dropdown">
+                            <select
+                              placeholder="City"
+                              className="form-control custom-input"
+                              name={`location.city`}
+                              onChange={handleChange}
+                              value={values.location.city}
+                              disabled={!values.location.state?.length}
+                              required
+                            >
+                              <option value="">Select City</option>
+                              {cities?.map((item: any) => (
+                                <option key={item?.id} value={item}>
+                                  {item}
+                                </option>
+                              ))}
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">Zip Code{' '}
-                              <span className="text-danger">*</span></span>
+                            <span className="form-label-custom">
+                              Zip Code <span className="text-danger">*</span>
+                            </span>
                           </label>
                         </div>
                         <div className="col-6">

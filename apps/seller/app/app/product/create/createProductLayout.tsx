@@ -57,6 +57,8 @@ const CreateProductLayout = () => {
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
   const [selectedStorageType, setSelectedStorageType] = useState('');
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [cities, setCities] = useState<any>([]);
   const [error, setError] = useState({
     manufacturerDate: '',
     expiryDate: '',
@@ -181,6 +183,56 @@ const CreateProductLayout = () => {
   ]);
 
   const [keywords, setKeywords] = useState('');
+  // country and state logic
+  useEffect(() => {
+// Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCountriesAndStates(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+       // Get list of countries and states logic end here
+  }, []);
+    // Get list of cities based on country and state
+    const fetchCity = (country: string, state: string) => {
+      const mappingOfCountryCode = countriesAndStates.find(
+        (item: any) => item?.iso2 === country
+      );
+      const mappingOfStateCode = mappingOfCountryCode?.states?.find(
+        (item1: any) => item1?.state_code === state
+      );
+      const raw = {
+        country: mappingOfCountryCode?.name,
+        state: mappingOfStateCode?.name,
+      };
+  
+      const requestOptions: any = {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(raw),
+      };
+  
+      fetch(
+        'https://countriesnow.space/api/v0.1/countries/state/cities',
+        requestOptions
+      )
+        .then((response) => response.json())
+        .then((result) => {
+          setCities(result?.data);
+        })
+        .catch((error) => console.log('error', error));
+    };
 
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
@@ -786,7 +838,7 @@ const CreateProductLayout = () => {
                                     }));
                                   }}
                                   defaultValue={selectedSubCategory}
-                                  // defaultValue={formData?.subCategory && formData?.subCategory}
+                               
                                 >
                                   {selectedSubCategory !== '' ? (
                                     ''
@@ -1082,12 +1134,7 @@ const CreateProductLayout = () => {
                                       }));
                                     }
                                   }}
-                                  // onChange={(e) => {
-                                  //   setFormData((prev: any) => ({
-                                  //     ...prev,
-                                  //     availableQuantity: e.target.value,
-                                  //   }));
-                                  // }}
+                                
                                 />
                                 {errors.availableQuantity &&
                                   touched.availableQuantity && (
@@ -1589,6 +1636,9 @@ const CreateProductLayout = () => {
           onClose={handleCloseModal}
           handleGetFarmData={farmDataList}
           setShowFarmModal={setShowFarmModal}
+          cities={cities}
+          countriesAndStates={countriesAndStates}
+          setCities={setCities}
         />
       )}
     </>
