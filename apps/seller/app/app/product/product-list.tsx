@@ -1,19 +1,15 @@
 'use client';
-import { API } from 'aws-amplify';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-import { AdminPageHeader } from '@wtx/shared/ui';
+import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 
-// static imports
 import productListData from '../../../data/product_list.json';
-import moment from 'moment';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 
 const ProductList = () => {
-  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
@@ -30,19 +26,12 @@ const ProductList = () => {
 
   const [productList, setProductList] = useState([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [limit, setLimit] = useState(100);
-  const [page, setPage] = useState(1);
-  const [from, setFrom] = useState(0);
   const [searchParam, setSearchParam] = useState<string>('');
-  const [count, setCount] = useState<number | null>(null);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
 
   let productInput: any = {
     sellerId: currentSeller,
-    limit: limit,
-    page: page,
   };
 
   const sortTable = (keyName: string) => {
@@ -65,30 +54,28 @@ const ProductList = () => {
       },
     };
   }
-  
+
   if (keyName !== '') {
     productInput = {
       ...productInput,
       filter: {
         ...productInput.filter,
-        // order: sortingParam?.field === keyName ? sortingParam?.direction === 'asc' ? 'DESCENDING' : 'ASCENDING' : 'ASCENDING',
-        order: statusToggle === true ? 'ASCENDING' : 'DESCENDING',
+        asc: statusToggle === true ? true : false,
         field: keyName,
       },
     };
   }
 
-  const { data } = useQuery(GET_PRODUCTS, {
+  const { loading: productLoading, data } = useQuery(GET_PRODUCTS, {
     variables: productInput,
   });
 
   const currentSellerData = data;
 
-  const fetchListProducts = async (params: any, pageCount: any) => {
+  const fetchListProducts = async () => {
     setIsLoading(true);
     try {
       if (data) {
-        setTotalOrders(data.getProductsBySellerId.data.length);
         if (searchParam === '') {
           const updatedProductList = data?.getProductsBySellerId?.data.map(
             (item: any) => {
@@ -124,27 +111,14 @@ const ProductList = () => {
     }
   };
 
-  const indexOfLastItem = page * limit;
-  const indexOfFirstItem = indexOfLastItem - limit;
-  const currentItems = productList.slice(indexOfFirstItem, indexOfLastItem);
-  const paginate = (pageNumber: any) => setPage(pageNumber);
-
-  const pageNumbers = [];
-  const totalPages = Math.ceil(currentItems.length / limit);
-
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
-
-
   useEffect(() => {
     if (currentSellerData) {
       const timer = setTimeout(() => {
-        fetchListProducts(null, null);
+        fetchListProducts();
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [from, searchParam, selectFilter, currentSellerData, page]);
+  }, [searchParam, selectFilter, currentSellerData]);
 
   return (
     <>
@@ -169,14 +143,7 @@ const ProductList = () => {
               handleChange={(e: any) => setSelectFilter(e.target.value)}
             />
 
-            {isLoading ? (
-              <div
-                className="d-flex justify-content-center align-items-lg-center"
-                style={{ height: '30rem' }}
-              >
-                <div className="spinner-border primary" role="status"></div>
-              </div>
-            ) : (
+            <Spinner show={isLoading || productLoading}>
               <div className="card-body pt-2">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
@@ -210,18 +177,12 @@ const ProductList = () => {
                       {productList.length !== 0 ? (
                         productList.map((product: any) => {
                           return (
-                            <tr
-                              key={product?.id}
-                              // onClick={() =>
-                              //   router.push(`/app/product/${product?.id}`)
-                              // }
-                              className="cursor-pointer"
-                            >
+                            <tr key={product?.id} className="cursor-pointer">
                               <td>
                                 <Link href={`/app/product/${product?.id}`}>
                                   <img
                                     onError={({ currentTarget }) => {
-                                      currentTarget.onerror = null; // prevents looping
+                                      currentTarget.onerror = null;
                                       currentTarget.src =
                                         'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
                                     }}
@@ -240,8 +201,13 @@ const ProductList = () => {
                                   href={`/app/product/${product?.id}`}
                                   className="text-reset"
                                 >
-                                  {product?.productName ? product?.productName.length > 100 ? 
-                                    `${product?.productName.slice(0, 30)}...` : product?.productName
+                                  {product?.productName
+                                    ? product?.productName.length > 100
+                                      ? `${product?.productName.slice(
+                                          0,
+                                          30
+                                        )}...`
+                                      : product?.productName
                                     : 'n/a'}
                                 </Link>
                               </td>
@@ -278,7 +244,6 @@ const ProductList = () => {
                               <td>
                                 <Link
                                   href={`/app/product/edit/${product?.id}`}
-                                  // href="/app/product/create"
                                   className="btn bg-light text-dark"
                                 >
                                   <i className="bi bi-pencil"></i>
@@ -301,7 +266,7 @@ const ProductList = () => {
                   </table>
                 </div>
               </div>
-            )}
+            </Spinner>
           </div>
         </div>
       </div>

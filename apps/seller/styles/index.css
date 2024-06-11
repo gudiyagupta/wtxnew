@@ -943,3 +943,10 @@
   height:140px;
   width:140px;
 }
+.profileIcon{
+  left:65px!important;
+}
+.profile-icon-image{
+  left:86px!important;
+  top: 94px!important;
+}

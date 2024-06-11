@@ -57,6 +57,8 @@ const CreateProductLayout = () => {
   const [selectedFarmName, setSelectedFarmName] = useState('');
   const [selectedUnitType, setSelectedUnitType] = useState('');
   const [selectedStorageType, setSelectedStorageType] = useState('');
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [cities, setCities] = useState<any>([]);
   const [error, setError] = useState({
     manufacturerDate: '',
     expiryDate: '',
@@ -181,6 +183,56 @@ const CreateProductLayout = () => {
   ]);
 
   const [keywords, setKeywords] = useState('');
+  // country and state logic
+  useEffect(() => {
+// Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCountriesAndStates(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+       // Get list of countries and states logic end here
+  }, []);
+    // Get list of cities based on country and state
+    const fetchCity = (country: string, state: string) => {
+      const mappingOfCountryCode = countriesAndStates.find(
+        (item: any) => item?.iso2 === country
+      );
+      const mappingOfStateCode = mappingOfCountryCode?.states?.find(
+        (item1: any) => item1?.state_code === state
+      );
+      const raw = {
+        country: mappingOfCountryCode?.name,
+        state: mappingOfStateCode?.name,
+      };
+  
+      const requestOptions: any = {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(raw),
+      };
+  
+      fetch(
+        'https://countriesnow.space/api/v0.1/countries/state/cities',
+        requestOptions
+      )
+        .then((response) => response.json())
+        .then((result) => {
+          setCities(result?.data);
+        })
+        .catch((error) => console.log('error', error));
+    };
 
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
@@ -328,11 +380,8 @@ const CreateProductLayout = () => {
     const attributeProduct = attributes.find(
       (attr) => attr.label === 'customAttributes'
     );
-    const productValue = attributes.find(
-      (attr) => attr.label === 'value'
-    );
+    const productValue = attributes.find((attr) => attr.label === 'value');
     const keywordsData = keywords;
-
     let manufacturerDateError = '';
     let expiryDateError = '';
     let productKeywordsError = '';
@@ -344,7 +393,7 @@ const CreateProductLayout = () => {
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
     }
-    if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)  ) {
+    if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)) {
       discountedPriceError =
         "Discounted Price can't be greater than actual price";
     }
@@ -361,10 +410,9 @@ const CreateProductLayout = () => {
     ) {
       productKeywordsError = 'Product Keywords are required';
     }
-    if (
-      !keywordsData || !/^[a-zA-Z0-9,\s]*$/.test(keywordsData)
-    ) {
-      productKeywordsError = 'Product Keywords can only contain text or numbers.';
+    if (!keywordsData || !/^[a-zA-Z0-9,\s]*$/.test(keywordsData)) {
+      productKeywordsError =
+        'Product Keywords can only contain text or numbers.';
     }
     if (!attributeProduct || !/^[a-zA-Z0-9\s]*$/.test(attributeProduct.value)) {
       attributeError = 'Attribute can only contain text or numbers.';
@@ -378,7 +426,7 @@ const CreateProductLayout = () => {
       productKeywordsError ||
       quantityError ||
       discountedPriceError ||
-      attributeError || 
+      attributeError ||
       valueError
     ) {
       setError({
@@ -389,7 +437,7 @@ const CreateProductLayout = () => {
         discountedPrice: discountedPriceError,
         quantity: quantityError,
         attribute: attributeError,
-        value: valueError
+        value: valueError,
       });
       return;
     }
@@ -417,9 +465,10 @@ const CreateProductLayout = () => {
         },
         tradeInfo: {
           documents: formData?.certificates ? formData?.certificates : '',
-          unitPrice: parseInt(formData?.actualPrice),
-          discountedPrice: parseInt(formData?.discountedPrice),
-          minQuantity: parseInt(formData?.minQuantity),
+          unitPrice: Number(parseFloat(formData?.actualPrice).toFixed(2)),
+          discountedPrice: Number(
+            parseFloat(formData?.discountedPrice).toFixed(2)
+          ),
           stock: parseInt(formData?.availableQuantity),
           unitType: formData?.unitType.toLowerCase(),
           pickupTime: {
@@ -551,7 +600,7 @@ const CreateProductLayout = () => {
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
     }
   }, [getProductDetails]);
-  console.log("selectedSubCategory",selectedSubCategory)
+  console.log('selectedSubCategory', selectedSubCategory);
 
   const getProductData = () => {
     showSpinner(true);
@@ -789,7 +838,7 @@ const CreateProductLayout = () => {
                                     }));
                                   }}
                                   defaultValue={selectedSubCategory}
-                                  // defaultValue={formData?.subCategory && formData?.subCategory}
+                               
                                 >
                                   {selectedSubCategory !== '' ? (
                                     ''
@@ -1070,12 +1119,22 @@ const CreateProductLayout = () => {
                                   type="number"
                                   name="availableQuantity"
                                   value={formData?.availableQuantity}
+                                  min="0"
                                   onChange={(e) => {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      availableQuantity: e.target.value,
-                                    }));
+                                    const inputValue = e.target.value;
+                                    // Check if the input is not negative
+                                    if (
+                                      parseFloat(inputValue) >= 0 ||
+                                      inputValue === '' ||
+                                      inputValue === '-'
+                                    ) {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        availableQuantity: inputValue,
+                                      }));
+                                    }
                                   }}
+                                
                                 />
                                 {errors.availableQuantity &&
                                   touched.availableQuantity && (
@@ -1099,19 +1158,27 @@ const CreateProductLayout = () => {
                                   type="number"
                                   name="availableQuantity"
                                   value={formData?.minQuantity}
+                                  min="0"
                                   onChange={(e) => {
-                                    setFormData((prev: any) => ({
-                                      ...prev,
-                                      minQuantity: e.target.value,
-                                    }));
+                                    const inputValue = e.target.value;
+                                    // Check if the input is not negative
+                                    if (
+                                      parseFloat(inputValue) >= 0 ||
+                                      inputValue === '' ||
+                                      inputValue === '-'
+                                    ) {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        minQuantity: inputValue,
+                                      }));
+                                    }
                                   }}
                                 />
-                                {errors.minQuantity &&
-                                  touched.minQuantity && (
-                                    <p className="text-danger">
-                                      {errors.minQuantity}
-                                    </p>
-                                  )}
+                                {errors.minQuantity && touched.minQuantity && (
+                                  <p className="text-danger">
+                                    {errors.minQuantity}
+                                  </p>
+                                )}
                                 {error.quantity && (
                                   <p className="text-danger">
                                     {error.quantity}
@@ -1131,11 +1198,20 @@ const CreateProductLayout = () => {
                                     type="number"
                                     name="actualPrice"
                                     value={formData?.actualPrice}
+                                    min="0"
                                     onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        actualPrice: e.target.value,
-                                      }));
+                                      const inputValue = e.target.value;
+                                      // Check if the input is not negative
+                                      if (
+                                        parseFloat(inputValue) >= 0 ||
+                                        inputValue === '' ||
+                                        inputValue === '-'
+                                      ) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          actualPrice: inputValue,
+                                        }));
+                                      }
                                     }}
                                   />
                                   {errors.actualPrice &&
@@ -1156,11 +1232,20 @@ const CreateProductLayout = () => {
                                     type="number"
                                     name="discountedPrice"
                                     value={formData?.discountedPrice}
+                                    min="0"
                                     onChange={(e) => {
-                                      setFormData((prev: any) => ({
-                                        ...prev,
-                                        discountedPrice: e.target.value,
-                                      }));
+                                      const inputValue = e.target.value;
+                                      // Check if the input is not negative
+                                      if (
+                                        parseFloat(inputValue) >= 0 ||
+                                        inputValue === '' ||
+                                        inputValue === '-'
+                                      ) {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          discountedPrice: inputValue,
+                                        }));
+                                      }
                                     }}
                                   />
                                 </div>
@@ -1258,11 +1343,20 @@ const CreateProductLayout = () => {
                                         type="number"
                                         name="minDuration"
                                         value={formData?.minDuration}
+                                        min="0"
                                         onChange={(e) => {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            minDuration: e.target.value,
-                                          }));
+                                          const inputValue = e.target.value;
+                                          // Check if the input is not negative
+                                          if (
+                                            parseFloat(inputValue) >= 0 ||
+                                            inputValue === '' ||
+                                            inputValue === '-'
+                                          ) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              minDuration: inputValue,
+                                            }));
+                                          }
                                         }}
                                         required
                                       />
@@ -1273,21 +1367,31 @@ const CreateProductLayout = () => {
                                         type="number"
                                         name="maxDuration"
                                         maxLength={2}
-                                        value={formData?.maxDuration}
+                                        min="0"
                                         onChange={(e) => {
-                                          setFormData((prev: any) => ({
-                                            ...prev,
-                                            maxDuration: e.target.value,
-                                          }));
+                                          const inputValue = e.target.value;
+                                          // Check if the input is not negative
+                                          if (
+                                            parseFloat(inputValue) >= 0 ||
+                                            inputValue === '' ||
+                                            inputValue === '-'
+                                          ) {
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              maxDuration: inputValue,
+                                            }));
+                                          }
                                         }}
+                                        value={formData?.maxDuration}
                                         required
                                       />
                                     </div>
                                   </div>
                                 </div>
-                                {(errors.minDuration && touched.minDuration) ||  (errors.maxDuration && touched.maxDuration) ? (
+                                {(errors.minDuration && touched.minDuration) ||
+                                (errors.maxDuration && touched.maxDuration) ? (
                                   <p className="text-danger">
-                                    {errors.minDuration  || errors.maxDuration}
+                                    {errors.minDuration || errors.maxDuration}
                                   </p>
                                 ) : null}
                                 {/* {errors.maxDuration && touched.maxDuration && (
@@ -1406,10 +1510,19 @@ const CreateProductLayout = () => {
                                         className="form-control"
                                         type="number"
                                         value={item?.value}
+                                        min="0"
                                         onChange={(e) => {
-                                          let temp = [...attributes];
-                                          temp[index].value = e.target.value;
-                                          setAttributes(temp);
+                                          const inputValue = e.target.value;
+                                          // Check if the input is not negative
+                                          if (
+                                            parseFloat(inputValue) >= 0 ||
+                                            inputValue === '' ||
+                                            inputValue === '-'
+                                          ) {
+                                            let temp = [...attributes];
+                                            temp[index].value = inputValue;
+                                            setAttributes(temp);
+                                          }
                                         }}
                                       />
                                     ) : item?.label === 'customAttributes' ? (
@@ -1523,6 +1636,9 @@ const CreateProductLayout = () => {
           onClose={handleCloseModal}
           handleGetFarmData={farmDataList}
           setShowFarmModal={setShowFarmModal}
+          cities={cities}
+          countriesAndStates={countriesAndStates}
+          setCities={setCities}
         />
       )}
     </>
