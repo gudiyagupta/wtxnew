@@ -1178,8 +1178,20 @@ font-family: Inter;
 font-size: 12px;
 font-weight: 600;
 line-height: 16px;
-
-
+}
+.ship-dropdown{
+  width:250px!important;
+  height:40px!important;
+  border:1px solid black;
+}
+.carrier-card{
+  height:150px;
+  width:270px;
+  border:1px solid #5c6c75;
+}
+.accordian-scroll{
+  max-height:60vh;
+  overflow-y: scroll;
 }
 /* aman css end here */
 
