@@ -4,9 +4,6 @@ import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import deleteIcon from '../../../../../assets/deleteIcon.png';
 import copyIcon from '../../../../../assets/copyIcon.png';
-import DatePicker from 'react-datepicker';
-import moment from 'moment';
-import datepickerImage from '../../../../../assets/datepicker.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
 import { useQuery } from '@apollo/client';
@@ -21,29 +18,20 @@ const validationSchema = Yup.object().shape({
   city: Yup.string().required('City is required'),
   country: Yup.string().required('Country is required'),
   state: Yup.string().required('State is required'),
-  pincode: Yup.string().required('Pincode is required'),
+  zipCode: Yup.string().required('zipCode is required'),
   length: Yup.string().required('Length is required'),
   width: Yup.string().required('Width is required'),
   height: Yup.string().required('Height is required'),
   weight: Yup.string().required('Weight is required'),
   boxCount: Yup.string().required('Box Count is required'),
   deliveryAddress: Yup.string().required('Select atleast 1 address'),
+  shipmentDate: Yup.string().required('Shipment Date is required'),
 });
 
 const ViewRaiseRFQ = (props: any) => {
-  const { params } = props;
-  const [date, setDate] = useState(moment().toDate());
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
-  const [country, setCountry] = useState<any>('');
   const [states, setStates] = useState<any>([]);
-  const [state, setState] = useState<any>('');
   const [cities, setCities] = useState<any>([]);
-
-  const [length, setLength] = useState<number>(0);
-  const [width, setWidth] = useState<number>(0);
-  const [height, setHeight] = useState<number>(0);
-  const [boxCount, setBoxCount] = useState<number>(0);
-  const [weight, setWeight] = useState<number>(0);
 
   const router = useRouter();
   const { id } = useParams();
@@ -109,113 +97,46 @@ const ViewRaiseRFQ = (props: any) => {
     }
   };
 
-  const {
-    data: acceptedData,
-    loading: isLoading,
-    error: isError,
-  } = useQuery(VIEW_RFQ_ORDER_HISTORY, {
-    variables: {
-      viewOrderHistoryId: id,
-    },
-    errorPolicy: 'all',
-  });
-
-  useEffect(() => {
-    if (acceptedData) {
-      const filteredCountry = countriesAndStates.find(
-        (country: any) =>
-          country?.iso3 ===
-          acceptedData?.viewOrderHistory?.data?.pickupAddress?.country
-      );
-
-      if (filteredCountry) {
-        const filteredState = filteredCountry.states.find(
-          (state: any) =>
-            state.state_code ===
-            acceptedData?.viewOrderHistory?.data?.pickupAddress?.state
-        );
-
-        setCountry(filteredCountry.name);
-        setStates(filteredCountry.states);
-        setState(filteredState.name);
-
-        const fetchCities = async () => {
-          const raw = {
-            country: filteredCountry.name,
-            state: filteredState.name,
-          };
-
-          const requestOptions: any = {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(raw),
-          };
-
-          try {
-            const response = await fetch(
-              'https://countriesnow.space/api/v0.1/countries/state/cities',
-              requestOptions
-            );
-            const result = await response.json();
-            setCities(result?.data);
-          } catch (error) {
-            console.error('Error:', error);
-          }
-        };
-
-        fetchCities();
-      }
+  const { data: acceptedData, loading: isLoading } = useQuery(
+    VIEW_RFQ_ORDER_HISTORY,
+    {
+      variables: {
+        viewOrderHistoryId: id,
+      },
+      errorPolicy: 'all',
     }
-  }, [acceptedData, countriesAndStates]);
-
-  useEffect(() => {
-    acceptedData?.viewOrderHistory?.data?.packageDimensions?.map(
-      (item: any) => {
-        setLength(item?.length);
-        setWidth(item?.width);
-        setHeight(item?.height);
-        setBoxCount(item?.boxCount);
-        setWeight(item?.weight);
-      }
-    );
-  }, []);
+  );
 
   const handleNavigate = () => {
-    router.push('/app/carrier');
+    router.push(`/app/carrier/${id}`);
   };
 
   const formik = useFormik({
     initialValues: {
-      addressLine1:
-        acceptedData?.viewOrderHistory?.data?.pickupAddress?.addressLine1 || '',
-      addressLine2:
-        acceptedData?.viewOrderHistory?.data?.pickupAddress?.addressLine2 || '',
-      city: acceptedData?.viewOrderHistory?.data?.pickupAddress?.city || '',
-      country: country || '',
-      state: state || '',
-      pincode:
-        acceptedData?.viewOrderHistory?.data?.pickupAddress?.pincode || '',
-      length: length,
-      width: width,
-      height: height,
-      weight: weight,
-      boxCount: boxCount,
-      deliveryAddress: '',
-      shipmentDate: date,
-      phone: acceptedData?.viewOrderHistory?.data?.pickupAddress?.pincode,
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      country: '',
+      state: '',
+      zipCode: '',
+      length: '',
+      width: '',
+      height: '',
+      weight: '',
+      boxCount: '',
+      deliveryAddress: acceptedData?.viewOrderHistory?.data?.deliveryAddress,
+      shipmentDate: '',
+      phone: acceptedData?.viewOrderHistory?.data?.pickupAddress?.zipCode,
       latitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.latitude,
       longitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.longitude,
-      measurementUnit:
-        acceptedData?.viewOrderHistory?.data?.pickupAddress?.measurementUnit,
-      unit: acceptedData?.viewOrderHistory?.data?.pickupAddress?.unit,
+      measurementUnit: '',
+      unit: '',
     },
     validationSchema: validationSchema,
-    enableReinitialize: true,
     onSubmit: (values: any) => {
       const data = JSON.stringify(values);
-      window?.localStorage?.setItem('shipmentDetails', data);
+      console.log('values', values);
+      window?.localStorage?.setItem('ppdshipmentDetails', data);
       handleNavigate();
     },
   });
@@ -357,8 +278,8 @@ const ViewRaiseRFQ = (props: any) => {
                     <select
                       className="form-control"
                       name="city"
-                      onChange={formik.handleChange}
                       value={formik.values.city}
+                      onChange={formik.handleChange}
                     >
                       <option value="">Select</option>
                       {cities?.map((item: any, index: number) => (
@@ -383,17 +304,17 @@ const ViewRaiseRFQ = (props: any) => {
                 <div className="col-md-4">
                   <input
                     type="text"
-                    id="pincode"
+                    id="zipCode"
                     className="form-control"
                     placeholder="22002"
-                    value={formik.values.pincode}
-                    name="pincode"
+                    value={formik.values.zipCode}
+                    name="zipCode"
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                   />
-                  {formik.touched.pincode &&
-                  typeof formik.errors.pincode === 'string' ? (
-                    <div className="text-danger">{formik.errors.pincode}</div>
+                  {formik.touched.zipCode &&
+                  typeof formik.errors.zipCode === 'string' ? (
+                    <div className="text-danger">{formik.errors.zipCode}</div>
                   ) : null}
                 </div>
               </div>
@@ -453,12 +374,14 @@ const ViewRaiseRFQ = (props: any) => {
                             <select
                               className="form-control"
                               name="unit"
-                              defaultValue={items?.unit}
+                              value={formik.values.unit}
+                              onChange={formik.handleChange}
                             >
-                              <option value="1">CM</option>
-                              <option value="2">TONS</option>
-                              <option value="3">METRICS</option>
-                              <option value="4">KG</option>
+                              <option value="">Select</option>
+                              <option value="ounce">OUNCE</option>
+                              <option value="pound">POUND</option>
+                              <option value="gram">GRAM</option>
+                              <option value="kilogram">KG</option>
                             </select>
 
                             <img
@@ -490,13 +413,13 @@ const ViewRaiseRFQ = (props: any) => {
                           <div className="custom-select-dropdown w-50">
                             <select
                               className="form-control"
-                              name="weight_unit"
-                              defaultValue={items?.unit}
+                              name="measurementUnit"
+                              value={formik.values.measurementUnit}
+                              onChange={formik.handleChange}
                             >
-                              <option value="1">CM</option>
-                              <option value="2">TONS</option>
-                              <option value="3">METRICS</option>
-                              <option value="4">KG</option>
+                              <option value="">Select</option>
+                              <option value="centimeter">CM</option>
+                              <option value="inch">INCH</option>
                             </select>
                             <img
                               src={dropdown.src}
@@ -601,7 +524,7 @@ const ViewRaiseRFQ = (props: any) => {
                       >
                         {items?.addressLine1}, {items?.addressLine2},{' '}
                         {items?.city}, {items?.state}, {items?.country},{' '}
-                        {items?.pincode}
+                        {items?.zipCode}
                       </label>
                     </div>
                   </div>
@@ -623,20 +546,20 @@ const ViewRaiseRFQ = (props: any) => {
                 </label>
               </div>
               <div className="col-4">
-                <DatePicker
-                  showIcon
-                  maxDate={moment().toDate()}
-                  name="reg_date"
-                  icon={
-                    <img
-                      src={datepickerImage.src}
-                      alt="datepicker"
-                      className="cursor-pointer mt-1"
-                    />
-                  }
-                  value={moment(date).format('l')}
-                  onChange={(e: any) => setDate(e)}
+                <input
+                  type="date"
+                  min={new Date().toISOString().split('T')[0]}
+                  name="shipmentDate"
+                  className="cursor-pointer mt-1 ship-dropdown"
+                  value={formik.values.shipmentDate}
+                  onChange={formik.handleChange}
                 />
+                {formik.touched.shipmentDate &&
+                typeof formik.errors.shipmentDate === 'string' ? (
+                  <div className="text-danger">
+                    {formik.errors.shipmentDate}
+                  </div>
+                ) : null}
               </div>
             </div>
             <div className="mt-5 mb-10 d-flex justify-content-center">

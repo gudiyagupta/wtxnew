@@ -3,11 +3,6 @@
 import { useQuery, useMutation } from '@apollo/client';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import deleteIcon from '../../../../assets/deleteIcon.png';
-import copyIcon from '../../../../assets/copyIcon.png';
-import DatePicker from 'react-datepicker';
-import moment from 'moment';
-import datepickerImage from '../../../../assets/datepicker.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../assets/dropdown.png';
 import Filters from '../../../../components/modal/plaid-payment';
@@ -22,12 +17,9 @@ import {
 } from '../../../../graphql/mutation/query/index';
 
 const VerifyShipmentDetails = (props: any) => {
-  const { params } = props;
   const router = useRouter();
   const { id } = useParams();
   const [open, setOpen] = useState<boolean>(false);
-  const [carrier, setCarrier] = useState<any>({});
-  const [orderData, setOrderData] = useState<any>({});
   const [isAgreementChecked, setIsAgreementChecked] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
@@ -85,7 +77,7 @@ const VerifyShipmentDetails = (props: any) => {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
+    
       setFetchToken('');
       setTranferLoader(true);
       refetch();
@@ -163,54 +155,51 @@ const VerifyShipmentDetails = (props: any) => {
       else openPlaid();
     }
   };
+  const [carrierData, setCarrierData] = useState<any>(null);
+  const [shipmentDetails, setShipmentDetails] = useState<any>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const carrierData = window?.localStorage?.getItem('carriedData');
-      const extractedCarrierData = carrierData ? JSON.parse(carrierData) : null;
-
-      setCarrier(extractedCarrierData);
-
-      const shipmentDetails = window.localStorage.getItem('shipmentDetails');
-      const extractedShipmentData = shipmentDetails
-        ? JSON.parse(shipmentDetails)
+      const storedCarrierData = localStorage.getItem('ppdcarriedData');
+      const extractedCarrierData = storedCarrierData
+        ? JSON.parse(storedCarrierData)
         : null;
+      setCarrierData(extractedCarrierData);
 
-      setOrderData(extractedShipmentData);
-
-      shipmentData(extractedShipmentData, extractedCarrierData);
+      const storedShipmentDetails = localStorage.getItem('ppdshipmentDetails');
+      const extractedShipmentDetails = storedShipmentDetails
+        ? JSON.parse(storedShipmentDetails)
+        : null;
+      setShipmentDetails(extractedShipmentDetails);
+      shipmentData(extractedShipmentDetails);
     }
   }, []);
-
-  const shipmentData = async (orderStateData: any, shipmentData: any) => {
+  const shipmentData = async (extractedShipmentDetails: any) => {
     const data = {
       pickupAddress: {
-        addressLine1: orderStateData?.addressLine1,
-        addressLine2: orderStateData?.addressLine2,
-        city: orderStateData?.city,
-        country: orderStateData?.country,
-        countryCode: orderStateData?.country,
-        latitude: orderStateData?.latitude,
-        longitude: orderStateData?.longitude,
-        phone: orderStateData?.phone,
-        pincode: orderStateData?.pincode,
-        state: orderStateData?.state,
+        addressLine1: extractedShipmentDetails.addressLine1,
+        addressLine2: extractedShipmentDetails?.addressLine2,
+        city: extractedShipmentDetails?.city,
+        country: extractedShipmentDetails?.country,
+        countryCode: 'US',
+        latitude: extractedShipmentDetails?.latitude,
+        longitude: extractedShipmentDetails?.longitude,
+        phone: extractedShipmentDetails?.phone,
+        zipCode: extractedShipmentDetails?.zipCode,
+        state: extractedShipmentDetails?.state,
       },
       dimensions: [
         {
-          unit: orderStateData?.unit ? orderStateData?.unit : 'ounce',
-          length: orderStateData?.length,
-          width: orderStateData?.width,
-          height: orderStateData?.height,
-          boxCount: orderStateData?.boxCount,
-          weight: orderStateData?.weight,
-          measurementUnit: orderStateData?.measurementUnit
-            ? orderStateData?.measurementUnit
-            : 'inch',
+          unit: extractedShipmentDetails?.unit,
+          length: extractedShipmentDetails?.length,
+          width: extractedShipmentDetails?.width,
+          height: extractedShipmentDetails?.height,
+          boxCount: extractedShipmentDetails?.boxCount,
+          weight: extractedShipmentDetails?.weight,
+          measurementUnit: extractedShipmentDetails?.measurementUnit,
         },
       ],
     };
-
     const requestOptions: any = {
       method: 'POST',
       headers: {
@@ -218,17 +207,15 @@ const VerifyShipmentDetails = (props: any) => {
       },
       body: JSON.stringify(data),
     };
-
     try {
       await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${shipmentData?.id}/${shipmentData?.serviceCode}/1234567`,
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/${carrierData?.serviceCode}/${id}`,
         requestOptions
       );
     } catch (error) {
       console.log('error', error);
     }
   };
-
   const handleBack = async () => {
     const requestOptions: any = {
       method: 'PUT',
@@ -239,7 +226,7 @@ const VerifyShipmentDetails = (props: any) => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${id}/cancel`,
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/cancel`,
         requestOptions
       );
       const result = await response.json();
@@ -294,7 +281,7 @@ const VerifyShipmentDetails = (props: any) => {
               </label>
             </div>
             <div className="col-4">
-              <p className="mb-0">{carrier?.friendly_name}</p>
+              <p className="mb-0">{carrierData?.friendly_name}</p>
             </div>
           </div>
 
@@ -308,7 +295,7 @@ const VerifyShipmentDetails = (props: any) => {
                 type="text"
                 id="inputProductName"
                 className="form-control"
-                value={orderData?.addressLine1}
+                value={shipmentDetails?.addressLine1}
                 disabled
               />
             </div>
@@ -317,7 +304,7 @@ const VerifyShipmentDetails = (props: any) => {
                 type="text"
                 id="inputProductName"
                 className="form-control"
-                value={orderData?.addressLine2}
+                value={shipmentDetails?.addressLine2}
                 disabled
               />
             </div>
@@ -329,7 +316,7 @@ const VerifyShipmentDetails = (props: any) => {
                 type="text"
                 id="inputProductName"
                 className="form-control"
-                value={orderData?.country}
+                value={shipmentDetails?.country}
                 disabled
               />
             </div>
@@ -338,7 +325,7 @@ const VerifyShipmentDetails = (props: any) => {
                 type="text"
                 id="inputProductName"
                 className="form-control"
-                value={orderData?.state}
+                value={shipmentDetails?.state}
                 disabled
               />
             </div>
@@ -350,7 +337,7 @@ const VerifyShipmentDetails = (props: any) => {
                 type="text"
                 id="inputProductName"
                 className="form-control"
-                value={orderData?.city}
+                value={shipmentDetails?.city}
                 disabled
               />
             </div>
@@ -359,7 +346,7 @@ const VerifyShipmentDetails = (props: any) => {
                 type="text"
                 id="inputProductName"
                 className="form-control"
-                value={orderData?.pincode}
+                value={shipmentDetails?.zipCode}
                 disabled
               />
             </div>
@@ -387,7 +374,7 @@ const VerifyShipmentDetails = (props: any) => {
                       id="quantity"
                       className="form-control custom-input w-50 me-2"
                       name="length"
-                      value={orderData?.length}
+                      value={shipmentDetails?.length}
                       disabled
                     />
                     <span className="form-label-custom me-2">W</span>
@@ -396,7 +383,7 @@ const VerifyShipmentDetails = (props: any) => {
                       id="quantity"
                       className="form-control custom-input w-50 me-2"
                       name="width"
-                      value={orderData?.width}
+                      value={shipmentDetails?.width}
                       required
                       disabled
                     />
@@ -406,7 +393,7 @@ const VerifyShipmentDetails = (props: any) => {
                       id="quantity"
                       className="form-control custom-input w-50 me-2"
                       name="height"
-                      value={orderData?.height}
+                      value={shipmentDetails?.height}
                       required
                       disabled
                     />
@@ -414,14 +401,15 @@ const VerifyShipmentDetails = (props: any) => {
                       <select
                         className="form-control"
                         name="unit"
-                        defaultValue="1"
+                        defaultValue={shipmentDetails?.unit}
                         required
                         disabled
+                        value={shipmentDetails?.unit}
                       >
-                        <option value="1">CM</option>
-                        <option value="2">TONS</option>
-                        <option value="3">METRICS</option>
-                        <option value="4">KG</option>
+                        <option value="ounce">OUNCE</option>
+                        <option value="pound">POUND</option>
+                        <option value="gram">GRAM</option>
+                        <option value="kilogram">KG</option>
                       </select>
 
                       <img
@@ -445,20 +433,19 @@ const VerifyShipmentDetails = (props: any) => {
                       id="quantity"
                       className="form-control custom-input w-50 ms-2 me-2"
                       name="weight"
-                      value={orderData?.weight}
+                      value={shipmentDetails?.weight}
                       disabled
                     />
                     <div className="custom-select-dropdown w-50">
                       <select
                         className="form-control"
-                        name="weight_unit"
-                        defaultValue="1"
+                        name="measurementUnit"
+                        defaultValue={shipmentDetails?.measurementUnit}
                         disabled
+                        value={shipmentDetails?.measurementUnit}
                       >
-                        <option value="1">CM</option>
-                        <option value="2">TONS</option>
-                        <option value="3">METRICS</option>
-                        <option value="4">KG</option>
+                        <option value="centimeter">CM</option>
+                        <option value="inch">INCH</option>
                       </select>
                       <img
                         src={dropdown.src}
@@ -480,11 +467,11 @@ const VerifyShipmentDetails = (props: any) => {
                       id="quantity"
                       disabled
                       className="form-control custom-input w-50 ms-2"
-                      name="no_of_box"
-                      value={orderData?.boxCount}
+                      name="boxCount"
+                      value={shipmentDetails?.boxCount}
                     />
                     <div>
-                      <img
+                      {/* <img
                         src={deleteIcon?.src}
                         className="deleteIcon"
                         alt="delete_icon"
@@ -497,7 +484,7 @@ const VerifyShipmentDetails = (props: any) => {
                         alt="copy_icon"
                         width={24}
                         height={24}
-                      />
+                      /> */}
                     </div>
                   </div>
                 </div>
@@ -511,21 +498,22 @@ const VerifyShipmentDetails = (props: any) => {
           </div>
           {/* Delivery Address */}
 
-          <div className="row my-4 mx-2 justify-content-center">
-            <div className="d-flex">
+          <div className="row my-4 mx-2 justify-content-center" >
+            <div className="d-flex ">
               <input
                 type="radio"
-                name="address"
-                id="address3"
-                value="address3"
-                className="me-2 form-input-check"
-                checked
+                name="deliveryAddress"
+                id="deliveryAddress"
+                checked={shipmentDetails?.deliveryAddress}
+                disabled
               />
-              <label htmlFor="address3" className="col-form-label mb-0">
-                {orderData?.deliveryAddress}
+
+              <label htmlFor="address3" className="col-form-label mb-0 ps-3">
+                {shipmentDetails?.deliveryAddress}
               </label>
             </div>
           </div>
+
           {/* Delivery Address */}
 
           {/* Shipment Date */}
@@ -536,20 +524,13 @@ const VerifyShipmentDetails = (props: any) => {
               </label>
             </div>
             <div className="col-4">
-              <DatePicker
-                showIcon
-                maxDate={moment().toDate()}
-                name="reg_date"
+              <input
+                type="date"
+                min={new Date().toISOString().split('T')[0]}
+                name="shipmentDate"
+                className="cursor-pointer mt-1 ship-dropdown"
+                value={shipmentDetails?.shipmentDate}
                 disabled
-                icon={
-                  <img
-                    src={datepickerImage.src}
-                    alt="datepicker"
-                    className="cursor-pointer mt-1"
-                  />
-                }
-                value={moment(orderData?.shipmentDate).format('l')}
-                onChange={(e: any) => console.log('value', e)}
               />
             </div>
           </div>
@@ -557,16 +538,16 @@ const VerifyShipmentDetails = (props: any) => {
           <div className="row align-items-center my-4 mx-2">
             <div className="col-md-4 col-xs-12 ">
               <div className="d-flex justify-content-between">
-                <p className="confirmationText">Shipment Amount</p>
-                <p className="confirmationText">$500</p>
+                <p className="confirmationText">Shipment Amount</p>$
+                {carrierData?.rates || 'N/A'}
               </div>
               <div className="d-flex justify-content-between">
-                <p className="confirmationText">Insurance Amount</p>
-                <p className="confirmationText">$500</p>
+                <p className="confirmationText">Insurance Amount</p>$
+                {carrierData?.rates || 'N/A'}
               </div>
               <div className="d-flex justify-content-between">
-                <p className="confirmationText">Total Amount to be paid</p>
-                <p className="confirmationText">$1000</p>
+                <p className="confirmationText">Total Amount to be paid</p>$
+                {carrierData?.rates || 'N/A'}
               </div>
             </div>
           </div>

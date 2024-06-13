@@ -16,6 +16,11 @@
 .modal-description {
   height: 146px;
 }
+.ship-dropdown{
+  width:250px!important;
+  height:40px!important;
+  border:1px solid black;
+}
 .text-danger-modal {
   color: #ff3344;
   font-size: 12px;
