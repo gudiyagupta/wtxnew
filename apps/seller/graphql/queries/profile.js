@@ -82,13 +82,7 @@ query GetSellerDetailsById($sellerId: ID!) {
       usdaNumber
       userStatus
       website
-      image {
-        id
-        desc
-        name
-        type
-        url
-      }
+      image 
     }
   }
 }
