@@ -184,10 +184,10 @@ const VerifyShipmentDetails = (props: any) => {
         ? JSON.parse(storedShipmentDetails)
         : null;
       setShipmentDetails(extractedShipmentDetails);
-      shipmentData(extractedShipmentDetails);
+      shipmentData(extractedShipmentDetails,extractedCarrierData);
     }
   }, []);
-  const shipmentData = async (extractedShipmentDetails: any) => {
+  const shipmentData = async (extractedShipmentDetails: any,extractedCarrierData:any) => {
     const data = {
       pickupAddress: {
         addressLine1: extractedShipmentDetails.addressLine1,
@@ -222,7 +222,7 @@ const VerifyShipmentDetails = (props: any) => {
     };
     try {
       await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/${carrierData?.serviceCode}/${id}`,
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${extractedCarrierData?.id}/${extractedCarrierData?.serviceCode}/${id}`,
         requestOptions
       );
     } catch (error) {

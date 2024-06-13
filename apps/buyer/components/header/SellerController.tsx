@@ -164,7 +164,7 @@ const SellerController = () => {
               {profileName?.length > 0 && (
                 <p className="m-0 ms-2 text-primary d-none d-sm-block">
                   {`${profileName?.slice(0, 20)}${
-                    profileName.length > 20 ? '...' : ''
+                    profileName?.length > 20 ? '...' : ''
                   }`}
                 </p>
               )}
@@ -184,7 +184,7 @@ const SellerController = () => {
                     >
                       Hi{' '}
                       {`${profileName?.slice(0, 20)}${
-                        profileName.length > 20 ? '...' : ''
+                        profileName?.length > 20 ? '...' : ''
                       }`}
                     </p>
                   </li>

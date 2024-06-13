@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 export const GET_ORDER_LIST=gql`
-query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int, $limit: Int) {
-  getOrderListBySellerId(sellerId: $sellerId, orderNumber: $orderNumber, filter: $filter, page: $page, limit: $limit) {
+query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int) {
+  getOrderListBySellerId(sellerId: $sellerId, orderNumber: $orderNumber, filter: $filter, page: $page) {
     success
     message
     data {
@@ -208,6 +208,7 @@ query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: 
     }
   }
 }
+
 `
 export const GET_ORDER_DETAIL = gql`
 query GetOrderDetailsById($orderId: String!) {
