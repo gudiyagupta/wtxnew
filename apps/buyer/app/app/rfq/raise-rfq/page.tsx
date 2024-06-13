@@ -20,13 +20,15 @@ const RaiseRFQ = (props: any) => {
         rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
       },
     },
-    skip: !productData?.id
+    skip: !productData?.id,
   });
 
   const raisedDetails = data?.getRFQDetails?.data;
 
   useEffect(() => {
-    const details = JSON.parse(window.localStorage.getItem('raise-rfq-details') || '');
+    const details = JSON.parse(
+      window.localStorage.getItem('raise-rfq-details') || ''
+    );
     setProductData(details);
   }, []);
 
@@ -118,7 +120,14 @@ const RaiseRFQ = (props: any) => {
                 Packers, Processors & Distributors
               </p>
             </div>
-            <div className="raise-container cursor-pointer">
+            <div
+              className="raise-container cursor-pointer"
+              onClick={() =>
+                router.push(
+                  `/app/rfq/raise-rfq-shipment/${productData?.sellerPoId}`
+                )
+              }
+            >
               <p className="font-size-16 color-black text-center fw-bold">
                 Logistics
               </p>

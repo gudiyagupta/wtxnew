@@ -775,8 +775,10 @@ export const LIST_PRODUCTS = gql`
 `;
 
 export const GET_PRODUCT = gql`
-    query GetProduct($getProductId: String!) {
+query GetProduct($getProductId: String!) {
   getProduct(id: $getProductId) {
+    success
+    message
     data {
       id
       name
@@ -821,31 +823,18 @@ export const GET_PRODUCT = gql`
         verified
         registrationInformation {
           businessName
+          street
+          city
+          state
+          country
+          zipcode
         }
         additionalBusinessInformation {
           businessPhone
+          aboutCompany
           businessEmailId
           companyWebsite
         }
-      }
-      feedbacks {
-        id
-        comment
-        createdAt
-        media {
-          url
-          name
-          type
-        }
-        rating
-        buyer {
-          fullName
-          image
-          address {
-            country
-          }
-        }
-        buyerId
       }
       farm {
         id
@@ -879,9 +868,26 @@ export const GET_PRODUCT = gql`
         createdAt
         rating
       }
+      feedbacks {
+        id
+        comment
+        buyer {
+          fullName
+          image
+          address {
+            country
+          }
+        }
+        media {
+          url
+          name
+          type
+        }
+        createdAt
+        buyerId
+        rating
+      }
     }
-    success
-    message
   }
 }
 `;
@@ -1845,3 +1851,135 @@ query ListNotifications {
   }
 }
 `
+// ship engine
+export const VIEW_RFQ_ORDER_HISTORY = gql`
+query ViewOrderHistory($viewOrderHistoryId: String!) {
+  viewOrderHistory(id: $viewOrderHistoryId) {
+    data {
+      id
+      item {
+        HSNCode
+        id
+        image
+        name
+        price
+        quantity
+        unit
+      }
+      transportedBy
+      total
+      taxTotal
+      assignedDriverId
+      assignedVehicleId
+      buyer {
+        address {
+          addressLine1
+          addressLine2
+          country
+          city
+          state
+          pincode
+        }
+        email
+        firstName
+        lastName
+        phone
+      }
+      cancelledBy
+      buyerId
+
+      notes
+      updatedAt
+      subTotal
+      sellerPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      createdAt
+      currency
+      currentLocationStatus
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+      }
+      deliveryDate
+      deliveryTotal
+      orderAcceptance
+      orderStatus
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
+      ppd {
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          phone
+          pincode
+          state
+        }
+        email
+        phone
+        registeredBusinessName
+      }
+      paymentId
+      pickupAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+      }
+      pickupDate
+      poType
+      ppdId
+      ppdPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      remarks
+      seller {
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          state
+          pincode
+        }
+        businessName
+        email
+        phone
+      }
+      rfqType
+      sellerId
+    }
+    message
+    success
+  }
+}
+`;

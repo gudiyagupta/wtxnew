@@ -120,8 +120,8 @@ const UserProfile = () => {
                     <div className="col-lg-2 col-md-3 d-none d-md-block">
                       <img
                         src={
-                          SellerDetail?.image?.url
-                            ? SellerDetail?.image?.url
+                          SellerDetail?.image
+                            ? SellerDetail?.image
                             : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
                         }
                         className="user_profile_img"

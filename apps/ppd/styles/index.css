@@ -1008,7 +1008,15 @@
   .top-banner-sub-category-title1 {
     font-size: 16px;
   }
-
+  .carrier-card{
+    height:150px;
+    width:270px;
+    border:1px solid #5c6c75;
+  }
+  .accordian-scroll{
+    max-height:60vh;
+    overflow-y: scroll;
+  }
   .no-data-found {
     height: 200px;
     width: 250px;

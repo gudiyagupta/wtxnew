@@ -6,6 +6,8 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
+import { TRACE_OUTPUT_VERSION } from 'next/dist/shared/lib/constants';
+import { ThisNextWeekDate, ThisWeekDate, isoDateToday } from '../number-converter/utils';
 
 const Filters = (props: any) => {
   const [startDate, SetStartDate] = useState('');
@@ -62,12 +64,12 @@ const Filters = (props: any) => {
                             name="sort"
                             id="inlineRadio1"
                             checked={
-                              selectRejectedFIlter?.sortBy === 'OLDEST_TO_LATEST'
+                              selectRejectedFIlter?.asc ===true
                             }
                             onChange={() => {
                               setSelectRejectedFIlter({
                                 ...selectRejectedFIlter,
-                                sortBy: 'OLDEST_TO_LATEST',
+                                asc: true,
                               });
                             }}
                           />
@@ -85,12 +87,12 @@ const Filters = (props: any) => {
                             name="sort"
                             id="inlineRadio1"
                             checked={
-                              selectRejectedFIlter?.sortBy === 'LATEST_TO_OLDEST'
+                              selectRejectedFIlter?.asc === false
                             }
                             onChange={() => {
                               setSelectRejectedFIlter({
                                 ...selectRejectedFIlter,
-                                sortBy: 'LATEST_TO_OLDEST',
+                                asc:false,
                               });
                             }}
                           />
@@ -113,21 +115,26 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="postedOn"
+                            name="postedDate"
                             id="inlineRadio1"
                             checked={
-                              selectRejectedFIlter?.postedDate?.postedDateOption ===
-                              'TODAY'
+                              selectRejectedFIlter?.postedDate?.startDate ===
+                                isoDateToday &&
+                                selectRejectedFIlter?.postedDate?.endDate ===
+                                isoDateToday
                             }
                             onChange={() => {
                               setSelectRejectedFIlter({
                                 ...selectRejectedFIlter,
                                 postedDate: {
-                                  postedDateOption: 'TODAY',
+                                  startDate: isoDateToday,
+                                  endDate: isoDateToday,
                                 },
                               });
                               setRejectedCustomSelected(false);
                             }}
+                           
+                            
                           />
                           <label
                             className="form-check-label-1"
@@ -140,22 +147,36 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="postedOn"
+                            name="postedDate"
                             id="inlineRadio1"
                             value="Yes"
+                            // checked={
+                            //   selectRejectedFIlter?.postedDate?.postedDateOption ===
+                            //   'IN_THIS_WEEK'
+                            // }
+                            // onChange={() => {
+                            //   setSelectRejectedFIlter({
+                            //     ...selectRejectedFIlter,
+                            //     postedDate: {
+                            //       postedDateOption: 'IN_THIS_WEEK',
+                            //     },
+                            //   });
+                            //   setRejectedCustomSelected(false);
+                            // }}
                             checked={
-                              selectRejectedFIlter?.postedDate?.postedDateOption ===
-                              'IN_THIS_WEEK'
+                              selectRejectedFIlter?.postedDate?.startDate ===
+                                ThisWeekDate?.startDate &&
+                                selectRejectedFIlter?.postedDate?.endDate ===
+                                ThisWeekDate?.endDate
                             }
                             onChange={() => {
                               setSelectRejectedFIlter({
                                 ...selectRejectedFIlter,
-                                postedDate: {
-                                  postedDateOption: 'IN_THIS_WEEK',
-                                },
+                                postedDate: ThisWeekDate,
                               });
                               setRejectedCustomSelected(false);
                             }}
+                          
                           />
                           <label
                             className="form-check-label-1"
@@ -168,22 +189,23 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="postedOn"
+                            name="postedDate"
                             id="inlineRadio1"
                             value="Yes"
                             checked={
-                              selectRejectedFIlter?.postedDate?.postedDateOption ===
-                              'IN_THIS_MONTH'
+                              selectRejectedFIlter?.postedDate?.startDate ===
+                                ThisNextWeekDate?.startDate &&
+                                selectRejectedFIlter?.postedDate?.endDate ===
+                                ThisNextWeekDate?.endDate
                             }
                             onChange={() => {
                               setSelectRejectedFIlter({
                                 ...selectRejectedFIlter,
-                                postedDate: {
-                                  postedDateOption: 'IN_THIS_MONTH',
-                                },
+                                postedDate: ThisNextWeekDate,
                               });
                               setRejectedCustomSelected(false);
                             }}
+                            
                           />
                           <label
                             className="form-check-label-1"
@@ -197,7 +219,7 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="postedOn"
+                            name="postedDate"
                             id="inlineRadio1"
                             checked={RejectedCustomSelected}
                             onChange={() => {
@@ -324,8 +346,12 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     setRejectedCustomSelected(false);
-                    setRejectedFIlter({});
-                    setSelectRejectedFIlter({});
+                    setRejectedFIlter({
+                      asc:true
+                    });
+                    setSelectRejectedFIlter({
+                      asc:true
+                    });
                   }}
                 >
                   Reset

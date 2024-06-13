@@ -31,7 +31,7 @@ const EditProfile = () => {
     company_images_videos: [],
     awards_recognition: [],
     reg_certificate: [],
-    image: [],
+    image:[],
   });
 
   useEffect(() => {
@@ -83,7 +83,7 @@ const EditProfile = () => {
         company_images_videos: CompanyImageVideo,
         awards_recognition: AwardRecognisation,
         reg_certificate: RegCertificate,
-        image: [],
+        image:[],
       });
     }
   }, [SellerDetail]);
@@ -339,7 +339,7 @@ const EditProfile = () => {
           email: SellerDetail?.representativeInformation?.email || '',
         },
 
-        image: image?.[0],
+        image: image?.[0]?.url,
         fullName: fullName,
         email: email,
         additionalBusinessInformation: {
@@ -379,7 +379,7 @@ const EditProfile = () => {
   };
   useEffect(() => {
     if (profile === '') {
-      setPreviousImage(SellerDetail?.image?.url);
+      setPreviousImage(SellerDetail?.image);
     } else {
       setPreviousImage(profile);
     }
@@ -462,7 +462,7 @@ const EditProfile = () => {
                                 )}
                                 <div
                                   className={
-                                    SellerDetail?.image?.url || profile
+                                    SellerDetail?.image || profile
                                       ? 'file-upload position-absolute bottom-0 mt-n2 me-n1 profile-icon-image'
                                       : 'file-upload position-absolute bottom-0 mt-n2 me-n1 profileIcon'
                                   }

@@ -271,71 +271,93 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
   }
 `;
 
+// export const GET_REJECTED_RFQ_LIST = gql`
+//   query GetRejectedRFQList($sellerId: ID!, $filter: RFQFilter) {
+//     getRejectedRFQList(sellerId: $sellerId,filter: $filter) {
+//       success
+//       message
+//       data {
+//         id
+//         buyerId
+//         createdAt
+//         detailRequirements
+//         expiryDate
+//         productImage
+//         productName
+//         quantity
+//         status
+//         unit
+//         updatedAt
+//         buyerName
+//         buyerData {
+//           name
+//           fullName
+//           businessName
+//           businessType
+//           createdAt
+//           address {
+//             address_line1
+//             address_line2
+//             city
+//             country
+//             country_code
+//             label
+//             latitude
+//             location
+//             longitude
+//             postal_code
+//             state
+//             state_code
+//           }
+//           phone
+//           registeredEmail
+//           userStatus
+//           updatedAt
+//           onboardedStatus
+//         }
+//         additionalNotes
+//         categoryName
+//         deleted
+//         estimateTime
+//         HSNCode
+//         integrityTracker
+//         minOrderQuantity
+//         productId
+//         productUnitPrice
+//         quoteId
+//         reason
+//         sellerId
+//         sellerName
+//         sellerPoId
+//         stage
+//         subCategoryName
+//         updateType
+//       }
+//     }
+//   }
+// `;
 export const GET_REJECTED_RFQ_LIST = gql`
-  query GetRejectedRFQList($sellerId: ID!, $filter: RFQFilter) {
-    getRejectedRFQList(sellerId: $sellerId,filter: $filter) {
-      success
-      message
-      data {
-        id
-        buyerId
-        createdAt
-        detailRequirements
-        expiryDate
-        productImage
-        productName
-        quantity
-        status
-        unit
-        updatedAt
-        buyerName
-        buyerData {
-          name
-          fullName
-          businessName
-          businessType
-          createdAt
-          address {
-            address_line1
-            address_line2
-            city
-            country
-            country_code
-            label
-            latitude
-            location
-            longitude
-            postal_code
-            state
-            state_code
-          }
-          phone
-          registeredEmail
-          userStatus
-          updatedAt
-          onboardedStatus
-        }
-        additionalNotes
-        categoryName
-        deleted
-        estimateTime
-        HSNCode
-        integrityTracker
-        minOrderQuantity
-        productId
-        productUnitPrice
-        quoteId
-        reason
-        sellerId
-        sellerName
-        sellerPoId
-        stage
-        subCategoryName
-        updateType
-      }
+query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
+  getRejectedRFQList(sellerId: $sellerId, filter: $filter) {
+    success
+    message
+    data {
+      id
+      productName
+      productImage
+      openRFQ
+      quantity
+      unit
+      buyerId
+      buyerName
+      overallPrice
+      expiryDate
+      reason
+      quoteId
     }
   }
-`;
+}
+`
 
 export const RFQ_BY_QUOTE_ID = gql`
   query GetProductByQuoteID($rfqId: ID!, $status: Status) {

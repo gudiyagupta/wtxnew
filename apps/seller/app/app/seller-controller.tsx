@@ -148,9 +148,9 @@ const SellerController = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {SellerDetail?.image?.url ? (
+            {SellerDetail?.image? (
               <img
-                src={SellerDetail?.image?.url}
+                src={SellerDetail?.image}
                 width={200}
                 alt=""
                 className="avatar avatar-md rounded-circle"
