@@ -775,8 +775,10 @@ export const LIST_PRODUCTS = gql`
 `;
 
 export const GET_PRODUCT = gql`
-    query GetProduct($getProductId: String!) {
+query GetProduct($getProductId: String!) {
   getProduct(id: $getProductId) {
+    success
+    message
     data {
       id
       name
@@ -821,31 +823,18 @@ export const GET_PRODUCT = gql`
         verified
         registrationInformation {
           businessName
+          street
+          city
+          state
+          country
+          zipcode
         }
         additionalBusinessInformation {
           businessPhone
+          aboutCompany
           businessEmailId
           companyWebsite
         }
-      }
-      feedbacks {
-        id
-        comment
-        createdAt
-        media {
-          url
-          name
-          type
-        }
-        rating
-        buyer {
-          fullName
-          image
-          address {
-            country
-          }
-        }
-        buyerId
       }
       farm {
         id
@@ -879,9 +868,26 @@ export const GET_PRODUCT = gql`
         createdAt
         rating
       }
+      feedbacks {
+        id
+        comment
+        buyer {
+          fullName
+          image
+          address {
+            country
+          }
+        }
+        media {
+          url
+          name
+          type
+        }
+        createdAt
+        buyerId
+        rating
+      }
     }
-    success
-    message
   }
 }
 `;
