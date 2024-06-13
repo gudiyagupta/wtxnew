@@ -222,7 +222,7 @@ const VerifyShipmentDetails = (props: any) => {
     };
     try {
       await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/${carrierData?.serviceCode}/1234567`,
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/${carrierData?.serviceCode}/${id}`,
         requestOptions
       );
     } catch (error) {
@@ -240,7 +240,7 @@ const VerifyShipmentDetails = (props: any) => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${id}/cancel`,
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/cancel`,
         requestOptions
       );
       const result = await response.json();

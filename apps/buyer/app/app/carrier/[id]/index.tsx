@@ -8,7 +8,7 @@ import { Spinner } from '@wtx/shared/ui';
 const Carrier = () => {
   const router = useRouter();
   const [isLoading, setLoading] = useState<boolean>(false);
-  const [carrierList, setCarrierList] = useState([]);
+  const [carrierList, setCarrierList] = useState<any>([]);
   const { id } = useParams();
 
   useEffect(() => {
@@ -54,7 +54,7 @@ const Carrier = () => {
 
     try {
       const response = await fetch(
-        `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=30`,
+        `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=${id}`,
         {
           method: 'POST',
           headers: {
@@ -77,9 +77,9 @@ const Carrier = () => {
   const handleNavigate = (selectedCarrier: any) => {
     const carrierData = JSON.stringify(selectedCarrier);
     window?.localStorage?.setItem('buyercarriedData', carrierData);
-    router.push(`/app/verify-details/${selectedCarrier?.id}`);
+    router.push(`/app/verify-details/${id}`);
   };
-
+  console.log('carrierList', carrierList);
   return (
     <Spinner show={isLoading}>
       <div className="container">
@@ -102,74 +102,72 @@ const Carrier = () => {
             </div>
             <h5 className="text-center flex-grow-1 mb-0">Select Carrier</h5>
           </div>
-          {carrierList &&
-            carrierList?.map((item: any, index) => {
-              console.log('item', item);
-              return (
-                item?.length > 0 && (
-                  <>
-                    <Accordion defaultActiveKey="0">
-                      <Accordion.Item eventKey={`${index}`}>
-                        <Accordion.Header>
-                          {item?.[0]?.carrier_name}
-                        </Accordion.Header>
-                        <Accordion.Body>
-                          <div
-                            className={
-                              item?.length > 6 ? 'row accordian-scroll' : 'row'
-                            }
-                          >
-                            {item?.map((Citem: any, i: any) => {
-                              return (
-                                <>
-                                  <div
-                                    key={i}
-                                    className="col-4 mt-3 cursor-pointer"
-                                    onClick={() => handleNavigate(Citem)}
-                                  >
-                                    <div className="carrier-card  p-4 ">
-                                      <div>
-                                        <div className="d-flex gap-3">
+          {carrierList?.map((item: any, index: any) => {
+            return (
+              item?.length > 0 && (
+                <>
+                  <Accordion defaultActiveKey="0">
+                    <Accordion.Item eventKey={`${index}`}>
+                      <Accordion.Header>
+                        {item?.[0]?.carrier_name}
+                      </Accordion.Header>
+                      <Accordion.Body>
+                        <div
+                          className={
+                            item?.length > 6 ? 'row accordian-scroll' : 'row'
+                          }
+                        >
+                          {item?.map((Citem: any, i: any) => {
+                            return (
+                              <>
+                                <div
+                                  key={i}
+                                  className="col-4 mt-3 cursor-pointer"
+                                  onClick={() => handleNavigate(Citem)}
+                                >
+                                  <div className="carrier-card  p-4 ">
+                                    <div>
+                                      {/* <div className="d-flex gap-3">
                                           <div className="fw-bold">
                                             Carrier Name
                                           </div>
                                           <div>{Citem?.carrier_name}</div>
+                                        </div> */}
+                                      <div className="d-flex gap-3">
+                                        <div className="fw-bold">
+                                          Service Type
                                         </div>
+                                        <div>{Citem?.service_type}</div>
+                                      </div>
+                                      {Citem?.package_type && (
                                         <div className="d-flex gap-3">
                                           <div className="fw-bold">
-                                            Service Type
+                                            Package Type
                                           </div>
-                                          <div>{Citem?.service_type}</div>
+                                          <div>{Citem?.package_type}</div>
                                         </div>
-                                        {Citem?.package_type && (
-                                          <div className="d-flex gap-3">
-                                            <div className="fw-bold">
-                                              Package Type
-                                            </div>
-                                            <div>{Citem?.package_type}</div>
-                                          </div>
-                                        )}
+                                      )}
 
-                                        <div className="d-flex gap-3">
-                                          <div className="fw-bold">
-                                            Est. Price
-                                          </div>
-                                          <div>{Citem?.rates}</div>
+                                      <div className="d-flex gap-3">
+                                        <div className="fw-bold">
+                                          Est. Price
                                         </div>
+                                        <div>{Citem?.rates}</div>
                                       </div>
                                     </div>
                                   </div>
-                                </>
-                              );
-                            })}
-                          </div>
-                        </Accordion.Body>
-                      </Accordion.Item>
-                    </Accordion>
-                  </>
-                )
-              );
-            })}
+                                </div>
+                              </>
+                            );
+                          })}
+                        </div>
+                      </Accordion.Body>
+                    </Accordion.Item>
+                  </Accordion>
+                </>
+              )
+            );
+          })}
         </div>
       </div>
     </Spinner>
