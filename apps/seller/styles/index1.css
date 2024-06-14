@@ -840,10 +840,15 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .farm_details {
   width: 411px;
-  height: auto;
+  height:auto;
   border-radius: 4px;
   border: 1px solid #e0e0e0;
   padding: 10px;
+
+}
+.farm-overflow{
+  max-height: 101px!important;
+  overflow-y:scroll!important;
 }
 .btn-add {
   /* height: 32px; */

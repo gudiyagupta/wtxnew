@@ -18,8 +18,10 @@ import {
 const UserProfile = () => {
   const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [addOpenFarm, setAddOpenFarm] = useState<boolean>(false);
+  const [showFarmModal, setShowFarmModal] = useState(false);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [cities, setCities] = useState<any>([]);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -42,6 +44,24 @@ const UserProfile = () => {
       },
     }
   );
+  useEffect(() => {
+    // Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCountriesAndStates(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+    // Get list of countries and states logic end here
+  }, []);
   const SellerDetail = data?.getSellerDetailsById?.data;
   const FarmDetail = sellerFarmDetail?.getFarmDetails?.data;
   const CompanyLogo = data?.getSellerDetailsById?.data?.images?.filter(
@@ -78,6 +98,18 @@ const UserProfile = () => {
       console.log(err);
       toast.error(err.message);
     }
+  };
+  // To emty the value in dropdown of farm
+  const resetDropdownValue = () => {
+    const dropdown = document.getElementById('farmName') as HTMLSelectElement;
+    if (dropdown !== null) {
+      dropdown.selectedIndex = 0;
+    }
+  };
+
+  const handleCloseModal = async () => {
+    setShowFarmModal(false);
+    resetDropdownValue();
   };
   return (
     <Spinner show={loading || farmLoading}>
@@ -606,7 +638,7 @@ const UserProfile = () => {
                             <h4>Farms Details</h4>
                             <button
                               className="btn-internal-1 btn_internal_1a"
-                              onClick={() => setAddOpenFarm(true)}
+                              onClick={() => setShowFarmModal(true)}
                             >
                               Add New Farm
                             </button>
@@ -619,7 +651,7 @@ const UserProfile = () => {
                                     className="d-flex align-items-center mt-2"
                                     key={index}
                                   >
-                                    <div className="farm_details">
+                                    <div className={(item?.location?.addressLine?.length>30||item?.location?.addressLine2?.length>30||item?.location?.farmName?.length>30)?"farm_details farm-overflow":"farm_details"}>
                                       <div className="d-block">
                                         <p className=" tit-1 mb-1">
                                           {item?.farmName}
@@ -705,7 +737,15 @@ const UserProfile = () => {
             </div>
           </div>
         </div>
-        {addOpenFarm && <AddSellerFarm onClose={() => setAddOpenFarm(false)} />}
+        {showFarmModal && (
+          <AddSellerFarm
+            onClose={handleCloseModal}
+            setShowFarmModal={setShowFarmModal}
+            cities={cities}
+            countriesAndStates={countriesAndStates}
+            setCities={setCities}
+          />
+        )}
         {openChangePassword && (
           <ForgotPassword
             onClose={() => setOpenChangePassword(false)}
