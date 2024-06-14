@@ -2,7 +2,7 @@
 'use client';
 import { API, Storage } from 'aws-amplify';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddFarm from '../../../../components/modal/add-farm';
 import {
@@ -42,6 +42,9 @@ interface farm {
 const CreateProductLayout = () => {
   const { id } = useParams();
   const [createProduct] = useMutation(CREATE_PRODUCT);
+  const fileref = useRef<any>(null);
+  const VideoRef = useRef<any>(null);
+  const CertificateRef = useRef<any>(null);
   const [updateProduct] = useMutation(UPDATE_PRODCUT);
   const [loading, setLoading] = useState(id ? true : false);
   const [spinner, showSpinner] = useState<boolean>(false);
@@ -185,7 +188,7 @@ const CreateProductLayout = () => {
   const [keywords, setKeywords] = useState('');
   // country and state logic
   useEffect(() => {
-// Get list of countries and states logic start here
+    // Get list of countries and states logic start here
     const requestOptions: any = {
       method: 'GET',
       redirect: 'follow',
@@ -200,39 +203,39 @@ const CreateProductLayout = () => {
         setCountriesAndStates(result?.data);
       })
       .catch((error) => console.log('error', error));
-       // Get list of countries and states logic end here
+    // Get list of countries and states logic end here
   }, []);
-    // Get list of cities based on country and state
-    const fetchCity = (country: string, state: string) => {
-      const mappingOfCountryCode = countriesAndStates.find(
-        (item: any) => item?.iso2 === country
-      );
-      const mappingOfStateCode = mappingOfCountryCode?.states?.find(
-        (item1: any) => item1?.state_code === state
-      );
-      const raw = {
-        country: mappingOfCountryCode?.name,
-        state: mappingOfStateCode?.name,
-      };
-  
-      const requestOptions: any = {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(raw),
-      };
-  
-      fetch(
-        'https://countriesnow.space/api/v0.1/countries/state/cities',
-        requestOptions
-      )
-        .then((response) => response.json())
-        .then((result) => {
-          setCities(result?.data);
-        })
-        .catch((error) => console.log('error', error));
+  // Get list of cities based on country and state
+  const fetchCity = (country: string, state: string) => {
+    const mappingOfCountryCode = countriesAndStates.find(
+      (item: any) => item?.iso2 === country
+    );
+    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
+      (item1: any) => item1?.state_code === state
+    );
+    const raw = {
+      country: mappingOfCountryCode?.name,
+      state: mappingOfStateCode?.name,
     };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/state/cities',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCities(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+  };
 
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
@@ -469,6 +472,8 @@ const CreateProductLayout = () => {
           discountedPrice: Number(
             parseFloat(formData?.discountedPrice).toFixed(2)
           ),
+          minQuantity: parseInt(formData?.minQuantity),
+
           stock: parseInt(formData?.availableQuantity),
           unitType: formData?.unitType.toLowerCase(),
           pickupTime: {
@@ -500,7 +505,7 @@ const CreateProductLayout = () => {
       setTimeout(() => {
         window.location.href = '/app/product';
       }, 2000);
-      toast.success(`Product ${id ? 'updated' : 'added'} successfully.`);
+      toast.success(`Product ${id ? 'Updated' : 'Created'} successfully.`);
       setSubmit(false);
     } catch (err: any) {
       toast.dismiss(toastId);
@@ -518,11 +523,13 @@ const CreateProductLayout = () => {
   const removeCertificate = (id: any) => {
     const filter = formData.certificates?.filter((item: any) => item !== id);
     setFormData((prev: any) => ({ ...prev, certificates: filter }));
+    CertificateRef.current.value = null;
   };
 
   const removeImageVideo = (id: any) => {
     const filter = formData.imageVideos?.filter((item: any) => item !== id);
     setFormData((prev: any) => ({ ...prev, imageVideos: filter }));
+    VideoRef.current.value = null;
   };
 
   const { data: getProductDetails } = useQuery(GET_PRODUCT_DETAILS, {
@@ -801,7 +808,7 @@ const CreateProductLayout = () => {
                                   // selected={selectedCategory}
                                   defaultValue={selectedCategory}
                                 >
-                                  <option value=""></option>
+                                  <option value="">Select Category</option>
                                   {categoryList?.map((item, index) => (
                                     <option
                                       value={item.id}
@@ -838,12 +845,11 @@ const CreateProductLayout = () => {
                                     }));
                                   }}
                                   defaultValue={selectedSubCategory}
-                               
                                 >
                                   {selectedSubCategory !== '' ? (
                                     ''
                                   ) : (
-                                    <option value=""></option>
+                                    <option value="">Select subcategory</option>
                                   )}
 
                                   {subCategoryList?.map((item, index) => (
@@ -851,7 +857,7 @@ const CreateProductLayout = () => {
                                       value={item.id}
                                       key={index}
                                       selected={
-                                        item.name === selectedSubCategory
+                                        item.id === selectedSubCategory
                                       }
                                     >
                                       {item.name ? item.name : ''}
@@ -942,6 +948,7 @@ const CreateProductLayout = () => {
                                 type="file"
                                 name="productImage"
                                 accept="image/*"
+                                ref={fileref}
                                 onChange={handleChangeImage}
                               />
                               {errors.productImage && touched.productImage && (
@@ -980,6 +987,7 @@ const CreateProductLayout = () => {
                                         ...prevFormData,
                                         productImage: null,
                                       }));
+                                      fileref.current.value = null;
                                     }}
                                   ></i>
                                 )}
@@ -995,6 +1003,7 @@ const CreateProductLayout = () => {
                                 className="form-control file_choose"
                                 type="file"
                                 accept="image/*,video/*"
+                                ref={VideoRef}
                                 name="imageVideos"
                                 onChange={handleChangeImage}
                               />
@@ -1134,7 +1143,6 @@ const CreateProductLayout = () => {
                                       }));
                                     }
                                   }}
-                                
                                 />
                                 {errors.availableQuantity &&
                                   touched.availableQuantity && (
@@ -1156,7 +1164,7 @@ const CreateProductLayout = () => {
                                 <input
                                   className="form-control"
                                   type="number"
-                                  name="availableQuantity"
+                                  name="minQuantity"
                                   value={formData?.minQuantity}
                                   min="0"
                                   onChange={(e) => {
@@ -1195,18 +1203,34 @@ const CreateProductLayout = () => {
                                   </label>
                                   <input
                                     className="form-control"
-                                    type="number"
+                                    type="text"
                                     name="actualPrice"
                                     value={formData?.actualPrice}
-                                    min="0"
                                     onChange={(e) => {
-                                      const inputValue = e.target.value;
-                                      // Check if the input is not negative
-                                      if (
-                                        parseFloat(inputValue) >= 0 ||
-                                        inputValue === '' ||
-                                        inputValue === '-'
-                                      ) {
+                                      let inputValue = e.target.value;
+                                      // Remove any non-numeric characters except period
+                                      inputValue = inputValue.replace(
+                                        /[^0-9.]/g,
+                                        ''
+                                      );
+                                      // Check if there is more than one decimal point
+                                      const decimalCount =
+                                        inputValue.split('.').length - 1;
+                                      if (decimalCount <= 1) {
+                                        // Check if there are more than two digits after the decimal point
+                                        const decimalIndex =
+                                          inputValue.indexOf('.');
+                                        if (
+                                          decimalIndex !== -1 &&
+                                          inputValue.substring(decimalIndex + 1)
+                                            .length > 2
+                                        ) {
+                                          // If there are more than two digits, truncate the input
+                                          inputValue = inputValue.substring(
+                                            0,
+                                            decimalIndex + 3
+                                          );
+                                        }
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           actualPrice: inputValue,
@@ -1229,18 +1253,34 @@ const CreateProductLayout = () => {
                                   </label>
                                   <input
                                     className="form-control"
-                                    type="number"
+                                    type="text" // Change type to text to allow custom input handling
                                     name="discountedPrice"
                                     value={formData?.discountedPrice}
-                                    min="0"
                                     onChange={(e) => {
-                                      const inputValue = e.target.value;
-                                      // Check if the input is not negative
-                                      if (
-                                        parseFloat(inputValue) >= 0 ||
-                                        inputValue === '' ||
-                                        inputValue === '-'
-                                      ) {
+                                      let inputValue = e.target.value;
+                                      // Remove any non-numeric characters except period
+                                      inputValue = inputValue.replace(
+                                        /[^0-9.]/g,
+                                        ''
+                                      );
+                                      // Check if there is more than one decimal point
+                                      const decimalCount =
+                                        inputValue.split('.').length - 1;
+                                      if (decimalCount <= 1) {
+                                        // Check if there are more than two digits after the decimal point
+                                        const decimalIndex =
+                                          inputValue.indexOf('.');
+                                        if (
+                                          decimalIndex !== -1 &&
+                                          inputValue.substring(decimalIndex + 1)
+                                            .length > 2
+                                        ) {
+                                          // If there are more than two digits, truncate the input
+                                          inputValue = inputValue.substring(
+                                            0,
+                                            decimalIndex + 3
+                                          );
+                                        }
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           discountedPrice: inputValue,
@@ -1248,6 +1288,22 @@ const CreateProductLayout = () => {
                                       }
                                     }}
                                   />
+
+                                  {/* <input
+                                    className="form-control"
+                                    type="number"
+                                    name="discountedPrice"
+                                    value={formData?.discountedPrice}
+                                    onChange={(e) => {
+                                      const inputValue = e.target.value;
+                                      // Check if the input is not negative
+
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        discountedPrice: inputValue,
+                                      }));
+                                    }}
+                                  /> */}
                                 </div>
                                 {error.discountedPrice && (
                                   <p className="text-danger">
@@ -1267,6 +1323,7 @@ const CreateProductLayout = () => {
                                 className="form-control file_choose"
                                 type="file"
                                 accept="image/*,.pdf"
+                                ref={CertificateRef}
                                 name="certificates"
                                 onChange={handleChangeImage}
                               />
@@ -1513,17 +1570,32 @@ const CreateProductLayout = () => {
                                         min="0"
                                         onChange={(e) => {
                                           const inputValue = e.target.value;
-                                          // Check if the input is not negative
+                                          // Check if the input is not negative and not zero
                                           if (
-                                            parseFloat(inputValue) >= 0 ||
-                                            inputValue === '' ||
-                                            inputValue === '-'
+                                            (parseFloat(inputValue) > 0 ||
+                                              inputValue === '') &&
+                                            inputValue !== '-' &&
+                                            inputValue !== '0'
                                           ) {
                                             let temp = [...attributes];
                                             temp[index].value = inputValue;
                                             setAttributes(temp);
                                           }
                                         }}
+
+                                        // onChange={(e) => {
+                                        //   const inputValue = e.target.value;
+                                        //   // Check if the input is not negative
+                                        //   if (
+                                        //     parseFloat(inputValue) >= 0 ||
+                                        //     inputValue === '' ||
+                                        //     inputValue === '-'
+                                        //   ) {
+                                        //     let temp = [...attributes];
+                                        //     temp[index].value = inputValue;
+                                        //     setAttributes(temp);
+                                        //   }
+                                        // }}
                                       />
                                     ) : item?.label === 'customAttributes' ? (
                                       <>
