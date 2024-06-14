@@ -31,7 +31,7 @@ const EditProfile = () => {
     company_images_videos: [],
     awards_recognition: [],
     reg_certificate: [],
-    image:[],
+    image: [],
   });
 
   useEffect(() => {
@@ -83,7 +83,7 @@ const EditProfile = () => {
         company_images_videos: CompanyImageVideo,
         awards_recognition: AwardRecognisation,
         reg_certificate: RegCertificate,
-        image:[],
+        image: [],
       });
     }
   }, [SellerDetail]);
@@ -320,10 +320,16 @@ const EditProfile = () => {
         reg_certificate,
         image,
       } = values;
+      let UpdatedCompanyLogo = company_logo?.map((item: any) => {
+        return {
+          ...item,
+          type: 'image',
+        };
+      });
 
       const body = {
         images: [
-          ...company_logo,
+          ...UpdatedCompanyLogo,
           ...reg_certificate,
           ...awards_recognition,
           ...company_images_videos,
@@ -355,6 +361,7 @@ const EditProfile = () => {
           aboutCompany: company,
         },
       };
+     
       const { data } = await updateSeller({
         variables: {
           sellerId: currentSeller,
@@ -365,7 +372,7 @@ const EditProfile = () => {
       if (!data?.updateSellerDetailsById?.success)
         toast.error(data?.updateSellerDetailsById?.message);
       else {
-        toast.success(data?.updateSellerDetailsById?.message);
+        toast.success("Profile Updated Successfully");
         setTimeout(() => {
           window.location.href = '/app/profile';
         }, 1000);

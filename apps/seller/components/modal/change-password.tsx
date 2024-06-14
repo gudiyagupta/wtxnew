@@ -18,8 +18,17 @@ const ForgotPassword = (props: any) => {
   const handleRaiseRequest = async (values: any) => {
     try {
       setIsLoading(true);
+      if (
+        values.oldPassword === '' ||
+        values.newPassword === '' ||
+        values.confirmPassword === ''
+      ) {
+        setIsLoading(false);
+        return toast.error('All field are mandatory');
+      }
       if (values.newPassword !== values.confirmPassword) {
-        return toast.error('Password and Confirm Password not match');
+        setIsLoading(false);
+        return toast.error('New Password and Confirm Password does not match');
       }
       const { data } = await changePassword({
         variables: {
@@ -31,9 +40,9 @@ const ForgotPassword = (props: any) => {
         },
       });
       if (!data?.changePassword?.success)
-        toast.error(data?.changePassword?.message);
+        toast.error('Current Password is incorrect');
       else {
-        toast.success('Password Change Successfully');
+        toast.success('Password Changed Successfully');
         props.onClose();
       }
       setIsLoading(false);
@@ -99,7 +108,8 @@ const ForgotPassword = (props: any) => {
                       <div>
                         <label className="form-label-custom" htmlFor="email">
                           <span className="form-label-custom">
-                            Current Password
+                            Current Password{' '}
+                            <span className="form-label-required">*</span>
                           </span>
                         </label>
                         <div className="input-group flex-nowrap">
@@ -109,6 +119,7 @@ const ForgotPassword = (props: any) => {
                             className="form-control custom-input border-end-0"
                             placeholder="Current Password"
                             name="oldPassword"
+                            disabled={isLoading}
                             onChange={handleChange}
                             value={values.oldPassword}
                           />
@@ -140,12 +151,14 @@ const ForgotPassword = (props: any) => {
                           htmlFor="email"
                         >
                           <span className="form-label-custom">
-                            New Password
+                            New Password{' '}
+                            <span className="form-label-required">*</span>
                           </span>
                         </label>
                         <div className="input-group flex-nowrap">
                           <input
                             type={`${!show?.new ? 'password' : 'text'}`}
+                            disabled={isLoading}
                             id="newPassword"
                             className="form-control custom-input border-end-0"
                             placeholder="New Password"
@@ -180,13 +193,15 @@ const ForgotPassword = (props: any) => {
                           htmlFor="email"
                         >
                           <span className="form-label-custom">
-                            Confirm New Password
+                            Confirm New Password{' '}
+                            <span className="form-label-required">*</span>
                           </span>
                         </label>
                         <div className="input-group flex-nowrap">
                           <input
                             type={`${!show?.confirm ? 'password' : 'text'}`}
                             id="confirmPassword"
+                            disabled={isLoading}
                             className="form-control custom-input border-end-0"
                             placeholder="Confirm Password"
                             name="confirmPassword"
@@ -219,10 +234,22 @@ const ForgotPassword = (props: any) => {
                       <div className="w-100">
                         <button
                           type="submit"
+                          disabled={isLoading}
                           className="btn-custom mb-8 mt-6 w-100"
                           data-dismiss="modal"
                         >
-                          Update Password
+                          {!isLoading ? (
+                            'Update Password'
+                          ) : (
+                            <>
+                              <span
+                                className="spinner-border spinner-border-sm loader-btn"
+                                role="status"
+                                aria-hidden="true"
+                              ></span>
+                              <span className="sr-only"> Loading...</span>
+                            </>
+                          )}
                         </button>
                       </div>
                     </form>
