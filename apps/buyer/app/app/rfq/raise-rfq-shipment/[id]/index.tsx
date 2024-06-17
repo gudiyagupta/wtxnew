@@ -2,8 +2,6 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import deleteIcon from '../../../../../assets/deleteIcon.png';
-import copyIcon from '../../../../../assets/copyIcon.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
 import { useFormik } from 'formik';
@@ -160,7 +158,7 @@ const ViewRaiseRFQ = (props: any) => {
         state: '',
         zipCode: '',
       },
-      shipmentDate: '',
+      pickupDate: '',
       length: '',
       width: '',
       height: '',
@@ -171,7 +169,6 @@ const ViewRaiseRFQ = (props: any) => {
     },
     onSubmit: (values: any) => {
       const data = JSON.stringify(values);
-      console.log('values', values);
       window?.localStorage?.setItem('BuyerShipmentDetails', data);
       handleNavigate();
     },
@@ -321,6 +318,23 @@ const ViewRaiseRFQ = (props: any) => {
                   placeholder="22002"
                   value={formik.values.zipCode}
                   name="zipCode"
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  required
+                />
+              </div>
+            </div>
+            <div className="row my-4 mx-2 align-items-center">
+              <div className="col-md-3"></div>
+
+              <div className="col-md-4">
+                <input
+                  type="text"
+                  id="phone"
+                  className="form-control"
+                  placeholder="Phone Number"
+                  value={formik.values.phone}
+                  name="phone"
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   required
@@ -629,9 +643,9 @@ const ViewRaiseRFQ = (props: any) => {
               <input
                 type="date"
                 min={new Date().toISOString().split('T')[0]}
-                name="shipmentDate"
+                name="pickupDate"
                 className="cursor-pointer mt-1 ship-dropdown"
-                value={formik.values.shipmentDate}
+                value={formik.values.pickupDate}
                 onChange={formik.handleChange}
                 required
               />
