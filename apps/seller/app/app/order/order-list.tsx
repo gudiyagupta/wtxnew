@@ -73,7 +73,7 @@ function OrderList() {
 
   let productInput: any = {
     // sellerId: currentSeller,
-    sellerId: '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
+    sellerId: currentSeller,
     page: page,
   };
   if (selectFilter !== 'all') {
