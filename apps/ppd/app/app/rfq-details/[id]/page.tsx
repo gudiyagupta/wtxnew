@@ -1,8 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
-import { useQuery } from '@apollo/client';
+import React, { useEffect, useState } from 'react';
+import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
 import { convertAmountToWords } from '../../../../components/number-converter/page';
 
@@ -11,14 +11,21 @@ import {
   GET_RFQ_VIEW_DETAIL,
   VIEW_RFQ_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
+import { SEND_QUOTE_BY_PPD } from '../../../../graphql/mutation/query/index';
 import { Spinner } from '@wtx/shared/ui';
 import Filters from '../../../../components/modal/view-full-screen';
+import toast from 'react-hot-toast';
 
 const RFQDetails = (props: any) => {
   const { params } = props;
+  const [isloading, setisLoading] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
+  const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
   const [open1, setOpen1] = useState<boolean>(false);
   const [edit, setEdit] = useState<boolean>(false);
+  const [overAllPrice, setOverallPrice] = useState<any>(0);
+  const [estimateTime, setEstimateTime] = useState<any>(0);
+  const [additionalData, setAdditionalData] = useState<any>('');
 
   const router = useRouter();
 
@@ -63,7 +70,39 @@ const RFQDetails = (props: any) => {
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
-
+  const acceptRFQHandler = async () => {
+    setisLoading(true);
+    try {
+      const { data: successRfq } = await sendQuotation({
+        variables: {
+          input: {
+            overallPrice: Number(overAllPrice),
+            openRFQPPDId: data?.getRfqViewDetail?.data?.id,
+            estimatedDeliveryTime: [Number(estimateTime)],
+            additionalNotes: additionalData,
+          },
+        },
+      });
+      if (successRfq?.sendQuotation?.success) {
+        toast.success('Quote Send Successfully');
+        window.location.href = '/app/rfq';
+      } else {
+        toast.error(successRfq?.sendQuotation?.message);
+      }
+      setisLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setisLoading(false);
+    }
+  };
+  useEffect(() => {
+    if (data) {
+      setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
+      setEstimateTime(data?.getRfqViewDetail?.data?.estimateTime);
+    }
+  }, [data]);
+  console.log('');
   return (
     <div className="table-tabs rounded rf-det-container">
       <div
@@ -671,13 +710,14 @@ const RFQDetails = (props: any) => {
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          defaultValue={`$${data?.getRfqViewDetail?.data?.overallPrice}`}
+                          value={overAllPrice}
+                          onChange={(e) => setOverallPrice(e.target.value)}
                         />
                       </div>
                       <p className="fs-5 text-dark fw-bold">
                         Estimated Delivery Time (Days)
                       </p>
-                      <div className="mb-3">
+                      {/* <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
                           className="form-label"
@@ -705,20 +745,21 @@ const RFQDetails = (props: any) => {
                           id="exampleFormControlInput1"
                           defaultValue="10 Days"
                         />
-                      </div>
+                      </div> */}
 
                       <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
                           className="form-label"
                         >
-                          For Address 3
+                          {/* For Address 3 */}
                         </label>
                         <input
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          defaultValue="10 Days"
+                          value={estimateTime}
+                          onChange={(e) => setEstimateTime(e.target.value)}
                         />
                       </div>
                     </div>
@@ -730,14 +771,18 @@ const RFQDetails = (props: any) => {
                   <textarea
                     className="form-control addition-info-textarea"
                     id="exampleFormControlInput1"
-                    defaultValue={data?.getRfqViewDetail?.data?.additionalNotes}
+                    value={additionalData}
+                    onChange={(e) => setAdditionalData(e.target.value)}
                   />
                 </div>
 
                 <div className="container mt-3">
                   <div className="row">
                     <div className="col-md-3 col-xs-12">
-                      <button className="btn-internal-5 w-100 mt-5 fs-6">
+                      <button
+                        className="btn-internal-5 w-100 mt-5 fs-6"
+                        onClick={acceptRFQHandler}
+                      >
                         Submit Quote
                       </button>
                     </div>
@@ -1285,14 +1330,16 @@ const RFQDetails = (props: any) => {
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          defaultValue={`$${data?.getRfqViewDetail?.data?.overallPrice}`}
-                          disabled={edit ? false : true}
+                          value={overAllPrice}
+                          onChange={(e) => setOverallPrice(e.target.value)}
+                          // defaultValue={`$${data?.getRfqViewDetail?.data?.overallPrice}`}
+                          // disabled={edit ? false : true}
                         />
                       </div>
                       <p className="fs-5 text-dark fw-bold">
                         Estimated Delivery Time (Days)
                       </p>
-                      <div className="mb-3">
+                      {/* <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
                           className="form-label"
@@ -1322,21 +1369,21 @@ const RFQDetails = (props: any) => {
                           defaultValue="10 Days"
                           disabled={edit ? false : true}
                         />
-                      </div>
+                      </div> */}
 
                       <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
                           className="form-label"
                         >
-                          For Address 3
+                          {/* For Address 3 */}
                         </label>
                         <input
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          defaultValue="10 Days"
-                          disabled={edit ? false : true}
+                          value={estimateTime}
+                          onChange={(e) => setEstimateTime(e.target.value)}
                         />
                       </div>
                     </div>
@@ -1348,8 +1395,8 @@ const RFQDetails = (props: any) => {
                   <textarea
                     className="form-control addition-info-textarea"
                     id="exampleFormControlInput1"
-                    defaultValue={data?.getRfqViewDetail?.data?.additionalNotes}
-                    disabled={edit ? false : true}
+                    value={additionalData}
+                    onChange={(e) => setAdditionalData(e.target.value)}
                   />
                 </div>
 
@@ -1357,7 +1404,10 @@ const RFQDetails = (props: any) => {
                   <div className="container mt-3">
                     <div className="row">
                       <div className="col-md-3 col-xs-12">
-                        <button className="btn-internal-5 w-100 mt-5 fs-6">
+                        <button
+                          className="btn-internal-5 w-100 mt-5 fs-6"
+                          onClick={acceptRFQHandler}
+                        >
                           Submit Updated Quote
                         </button>
                       </div>

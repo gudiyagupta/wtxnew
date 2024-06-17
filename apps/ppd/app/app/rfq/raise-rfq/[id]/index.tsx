@@ -2,8 +2,6 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import deleteIcon from '../../../../../assets/deleteIcon.png';
-import copyIcon from '../../../../../assets/copyIcon.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
 import { useQuery } from '@apollo/client';
@@ -19,13 +17,14 @@ const validationSchema = Yup.object().shape({
   country: Yup.string().required('Country is required'),
   state: Yup.string().required('State is required'),
   zipCode: Yup.string().required('zipCode is required'),
+  phone: Yup.string().required('phone is required'),
   length: Yup.string().required('Length is required'),
   width: Yup.string().required('Width is required'),
   height: Yup.string().required('Height is required'),
   weight: Yup.string().required('Weight is required'),
   boxCount: Yup.string().required('Box Count is required'),
   deliveryAddress: Yup.string().required('Select atleast 1 address'),
-  shipmentDate: Yup.string().required('Shipment Date is required'),
+  pickupDate: Yup.string().required('Shipment Date is required'),
 });
 
 const ViewRaiseRFQ = (props: any) => {
@@ -125,8 +124,8 @@ const ViewRaiseRFQ = (props: any) => {
       weight: '',
       boxCount: '',
       deliveryAddress: acceptedData?.viewOrderHistory?.data?.deliveryAddress,
-      shipmentDate: '',
-      phone: acceptedData?.viewOrderHistory?.data?.pickupAddress?.zipCode,
+      pickupDate: '',
+      phone: '',
       latitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.latitude,
       longitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.longitude,
       measurementUnit: '',
@@ -135,7 +134,6 @@ const ViewRaiseRFQ = (props: any) => {
     validationSchema: validationSchema,
     onSubmit: (values: any) => {
       const data = JSON.stringify(values);
-      console.log('values', values);
       window?.localStorage?.setItem('ppdshipmentDetails', data);
       handleNavigate();
     },
@@ -318,6 +316,26 @@ const ViewRaiseRFQ = (props: any) => {
                   ) : null}
                 </div>
               </div>
+              <div className="row my-4 mx-2 align-items-center">
+                <div className="col-md-3"></div>
+
+                <div className="col-md-4">
+                  <input
+                    type="text"
+                    id="phone"
+                    className="form-control"
+                    placeholder="Phone Number"
+                    value={formik.values.phone}
+                    name="phone"
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                  />
+                  {formik.touched.phone &&
+                  typeof formik.errors.phone === 'string' ? (
+                    <div className="text-danger">{formik.errors.phone}</div>
+                  ) : null}
+                </div>
+              </div>
             </div>
 
             <div className="mb-5">
@@ -446,23 +464,6 @@ const ViewRaiseRFQ = (props: any) => {
                             onChange={formik.handleChange}
                             onBlur={formik.handleBlur}
                           />
-
-                          <div>
-                            <img
-                              src={deleteIcon?.src}
-                              className="deleteIcon"
-                              alt="delete_icon"
-                              width={24}
-                              height={24}
-                            />
-                            <img
-                              className="copyIcon ms-3"
-                              src={copyIcon?.src}
-                              alt="copy_icon"
-                              width={24}
-                              height={24}
-                            />
-                          </div>
                         </div>
                       </div>
                     </div>
@@ -549,16 +550,14 @@ const ViewRaiseRFQ = (props: any) => {
                 <input
                   type="date"
                   min={new Date().toISOString().split('T')[0]}
-                  name="shipmentDate"
+                  name="pickupDate"
                   className="cursor-pointer mt-1 ship-dropdown"
-                  value={formik.values.shipmentDate}
+                  value={formik.values.pickupDate}
                   onChange={formik.handleChange}
                 />
-                {formik.touched.shipmentDate &&
-                typeof formik.errors.shipmentDate === 'string' ? (
-                  <div className="text-danger">
-                    {formik.errors.shipmentDate}
-                  </div>
+                {formik.touched.pickupDate &&
+                typeof formik.errors.pickupDate === 'string' ? (
+                  <div className="text-danger">{formik.errors.pickupDate}</div>
                 ) : null}
               </div>
             </div>

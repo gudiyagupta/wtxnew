@@ -165,3 +165,11 @@ mutation DeleteBankAccount($accountId: String!, $userType: UserTypes) {
   }
 }
 `
+export const SEND_QUOTE_BY_PPD=gql`
+mutation SendQuotation($input: RfqSendQuotationInput!) {
+  sendQuotation(input: $input) {
+    success
+    message
+  }
+}
+`
