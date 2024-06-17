@@ -28,7 +28,7 @@ const CancelOpenRfq = (props: any) => {
       else {
         toast.success(props?.type === 'reject_cancel' ? 'RFQ rejected successfully!': 'RFQ cancelled successfully!');
         setTimeout(() => {
-          window.location.reload();
+          window.location.reload(); 
         }, 200);
         props.onClose();
         props.refetch();
