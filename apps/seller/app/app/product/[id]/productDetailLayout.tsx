@@ -17,7 +17,7 @@ import Link from 'next/link';
 interface Product {
   id?: string | null;
   active?: boolean | null;
-  name?: string | null;
+  productName?: string | null;
   attributes?: string | null;
   description?: string | null;
   image?: string | null;
@@ -236,7 +236,7 @@ const ProductDetailLayout = () => {
                   </div>
                 </div>
                 <div className="col-md-8 col-12 flex-grow-1">
-                  <h4>{product?.name}</h4>
+                  <h4 className='mt-3'>{product?.productName ? product?.productName : ''}</h4>
                   <p>
                     {showAll
                       ? product?.description
@@ -255,7 +255,6 @@ const ProductDetailLayout = () => {
                       ) : (
                         ''
                       )}
-                      
                     </span>
                   </p>
                   <h4 className="mt-3">Price:</h4>
