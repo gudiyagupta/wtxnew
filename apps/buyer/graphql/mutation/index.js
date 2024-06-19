@@ -238,3 +238,20 @@ mutation DeleteBankAccount($accountId: String!, $userType: UserTypes) {
   }
 }
 `
+// order flow Integration
+export const ADD_LOGISTIC=gql`
+mutation AddLogisticOrder($shippingDetails: ShipmentDetails!, $orderId: String!) {
+  addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId) {
+    message
+    success
+  }
+}
+`
+export const QR_SCAN_CONFIRM_DELIVERY=gql`
+query ConfirmDelivery($poId: String!, $senderId: String!) {
+  confirmDelivery(poId: $poId, senderId: $senderId) {
+    message
+    success
+  }
+}
+`

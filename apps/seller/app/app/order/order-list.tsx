@@ -57,6 +57,7 @@ function OrderList() {
       setcurrentSeller(getToken);
     }
   }, []);
+  
 
   const [page, setPage] = useState(1);
   const [orders, setOrders] = useState<Array<Orders>>();

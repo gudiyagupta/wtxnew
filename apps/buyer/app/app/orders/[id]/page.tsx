@@ -10,6 +10,8 @@ import { toast } from 'react-hot-toast';
 import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
+import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
+import { Spinner } from '@wtx/shared/ui';
 
 type Props = {
   params: { id: string };
@@ -18,17 +20,18 @@ type Props = {
 
 export default function Id({ params }: Props) {
   const [openModal, SetOpenModel] = useState<any>(null);
+  const [showNft, setShowNft] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const router = useRouter();
   const orderId: any = Number(params.id);
 
-  const { data } = useQuery(GET_ORDER_DETAILS, {
+  const { data, loading } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
     },
   });
-
   const order = data?.getOrder?.data;
+  console.log('order', order);
 
   const getOrderStatus = () => {
     switch (order?.orderStatus) {
@@ -54,260 +57,272 @@ export default function Id({ params }: Props) {
   };
 
   return (
-    <div className="container mt-4 mb-4 bg-white">
-      <div className="h-100 pb-10">
-        <div className="d-flex justify-content-between detail-top-box2 px-3">
-          <div
-            className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
-            onClick={() => router.back()}
-          >
-            <i
-              className="fa fa-angle-left back-arrow arrow-icon"
-              aria-hidden="true"
-            ></i>
-            <h5 className="back-button m-0">Order Details</h5>
-          </div>
-          {(orderId === 2 || orderId === 5 || orderId === 4) && (
-            <div className="d-flex align-items-center mt-3 gap-3">
-              {orderId === 5 && (
-                <div className="mt-4" onClick={() => SetOpenModel(true)}>
-                  <p className="view-link cursor-pointer"> Review Product</p>
-                </div>
-              )}
-              <div className="d-flex align-items-center">
-                <div>
-                  {' '}
-                  <button
-                    className="btn-filled width-140px ms-1"
-                    onClick={() => {
-                      router.push(`/app/orders/track-order`);
-                    }}
-                  >
-                    Track Order
-                  </button>
-                </div>
-                <div>
-                  {' '}
-                  <button
-                    onClick={() =>
-                      toast.success('Will be redirected to Zendesk')
-                    }
-                    className="btn-filter w-100"
-                  >
-                    Refund Order
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="p-2">
-          <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-            <div className="id-title">PO ID: {order?.sellerPo?.poId}</div>
-
-            <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
-              {getOrderStatus()?.name}
-            </span>
-          </div>
-
-          <div className="container max-width-none">
-            <div className="row">
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                    Seller Details
-                  </h2>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Seller Name</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {order?.seller?.businessName || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Email ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">{order?.seller?.email || 'N/A'}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Phone Number</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">{order?.seller?.phone || 'N/A'}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                    Order Details
-                  </h2>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">PO ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {order?.sellerPo?.poId || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Order Date</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7 text-left">
-                          {moment(order?.sellerPo?.date).format('lll') || 'N/A'}{' '}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Total Amount</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">${order?.total || 'N/A'}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-lg-4">
-                <div className="w-100">
-                  <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                    NFT Card Details
-                  </h2>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Current Owner</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7 ms-0">N/A</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100 ">
-                      <div className="col-4">
-                        <p className="tit-8">NFT card</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7 ms-0">N/A</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="card-body p-0 pb-4">
-          <div className="table-responsive">
-            <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox table-order-detail">
-              <thead>
-                <tr>
-                  {/* <th className="w-25">
-                    <span>Product ID</span>
-                  </th> */}
-                  <th>
-                    <span>Product</span>
-                  </th>
-                  <th>
-                    <span>Price</span>
-                  </th>
-                  <th>
-                    <span>Quantity</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="cursor-pointer">
-                  {/* <td>#21332</td> */}
-
-                  <td>{order?.item?.name}</td>
-                  <td>${order?.item?.price}</td>
-                  <td>
-                    {order?.item?.quantity} {order?.item?.unit}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div className="mt-4 ms-3">
-          {order?.sellerPo && (
-            <div className="d-flex align-items-center gap-9">
-              <p className="purchase-title">Seller Purchase Order</p>
-              <p>
-                {' '}
-                <Link
-                  href={`/app/rfq/view-details/accepted/seller/${order?.sellerPo?.poId}`}
-                  className="view-link"
-                >
-                  Click here to View
-                </Link>
-              </p>
-            </div>
-          )}
-          {order?.ppdPo && <div className="d-flex align-items-center gap-10">
-            <p className="purchase-title">PPD Purchase Order</p>
-            <p>
-              {' '}
-              <Link
-                href={`/app/rfq/view-details/accepted/ppd/received/${order?.ppdPo?.poId}`}
-                className="view-link"
-              >
-                Click here to View
-              </Link>
-            </p>
-          </div>}
-        </div>
-        {orderId === 4 && (
-          <div className="d-flex align-items-center gap-5 mt-2">
-            <button
-              className="btn-filled w-25 ms-1"
-              onClick={() => setOpenQRModal(true)}
+    <Spinner show={loading}>
+      <div className="container mt-4 mb-4 bg-white">
+        <div className="h-100 pb-10">
+          <div className="d-flex justify-content-between detail-top-box2 px-3">
+            <div
+              className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
+              onClick={() => router.back()}
             >
-              Scan QR to confirm delivery
-            </button>
-
-            <button className="btn-filled w-25 ms-1">
-              Scan using NFC to confirm delivery
-            </button>
+              <i
+                className="fa fa-angle-left back-arrow arrow-icon"
+                aria-hidden="true"
+              ></i>
+              <h5 className="back-button m-0">Order Details</h5>
+            </div>
+            {(orderId === 2 || orderId === 5 || orderId === 4) && (
+              <div className="d-flex align-items-center mt-3 gap-3">
+                {orderId === 5 && (
+                  <div className="mt-4" onClick={() => SetOpenModel(true)}>
+                    <p className="view-link cursor-pointer"> Review Product</p>
+                  </div>
+                )}
+                <div className="d-flex align-items-center">
+                  <div>
+                    {' '}
+                    <button
+                      className="btn-filled width-140px ms-1"
+                      onClick={() => {
+                        router.push(`/app/orders/track-order`);
+                      }}
+                    >
+                      Track Order
+                    </button>
+                  </div>
+                  <div>
+                    {' '}
+                    <button
+                      onClick={() =>
+                        toast.success('Will be redirected to Zendesk')
+                      }
+                      className="btn-filter w-100"
+                    >
+                      Refund Order
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+          <div className="p-2">
+            <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
+              <div className="id-title">PO ID: {order?.sellerPo?.poId}</div>
 
-      {openModal && (
-        <AddReview
-          productId={order?.item?.id}
-          openModal={openModal}
-          SetOpenModel={SetOpenModel}
-        />
-      )}
-      {openQRModal && <QRCodeModal onClose={() => setOpenQRModal(false)} />}
-    </div>
+              <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
+                {getOrderStatus()?.name}
+              </span>
+            </div>
+
+            <div className="container max-width-none">
+              <div className="row">
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                      Seller Details
+                    </h2>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Seller Name</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            {order?.seller?.businessName || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Email ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            {order?.seller?.email || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Phone Number</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            {order?.seller?.phone || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                      Order Details
+                    </h2>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">PO ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            {order?.sellerPo?.poId || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Order Date</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7 text-left">
+                            {moment(order?.sellerPo?.date).format('lll') ||
+                              'N/A'}{' '}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Total Amount</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">${order?.total || 'N/A'}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-lg-4">
+                  <div className="w-100">
+                    <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                      NFT Card Details
+                    </h2>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Current Owner</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7 mt-1">N/A</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 ">
+                        <div className="col-4">
+                          <p className="tit-8">NFT card</p>
+                        </div>
+                        <div className="col-8">
+                          <p
+                            className="link_button view-link mt-1 cursor-pointer"
+                            onClick={() => {
+                              setShowNft(true);
+                            }}
+                          >
+                            View Card
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="card-body p-0 pb-4">
+            <div className="table-responsive">
+              <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox table-order-detail">
+                <thead>
+                  <tr>
+                    <th>
+                      <span>Product</span>
+                    </th>
+                    <th>
+                      <span>Price</span>
+                    </th>
+                    <th>
+                      <span>Quantity</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="cursor-pointer">
+                    <td>{order?.item?.name}</td>
+                    <td>${order?.item?.price}</td>
+                    <td>
+                      {order?.item?.quantity} {order?.item?.unit}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="mt-4 ms-3">
+            {order?.sellerPo && (
+              <div className="d-flex align-items-center gap-9">
+                <p className="purchase-title">Seller Purchase Order</p>
+                <p>
+                  {' '}
+                  <Link
+                    href={`/app/rfq/view-details/accepted/seller/${order?.sellerPo?.poId}`}
+                    className="view-link"
+                  >
+                    Click here to View
+                  </Link>
+                </p>
+              </div>
+            )}
+            {order?.ppdPo && (
+              <div className="d-flex align-items-center gap-10">
+                <p className="purchase-title">PPD Purchase Order</p>
+                <p>
+                  {' '}
+                  <Link
+                    href={`/app/rfq/view-details/accepted/ppd/received/${order?.ppdPo?.poId}`}
+                    className="view-link"
+                  >
+                    Click here to View
+                  </Link>
+                </p>
+              </div>
+            )}
+          </div>
+          {orderId === 4 && (
+            <div className="d-flex align-items-center gap-5 mt-2">
+              <button
+                className="btn-filled w-25 ms-1"
+                onClick={() => setOpenQRModal(true)}
+              >
+                Scan QR to confirm delivery
+              </button>
+
+              <button className="btn-filled w-25 ms-1">
+                Scan using NFC to confirm delivery
+              </button>
+            </div>
+          )}
+        </div>
+
+        {openModal && (
+          <AddReview
+            productId={order?.item?.id}
+            openModal={openModal}
+            SetOpenModel={SetOpenModel}
+          />
+        )}
+        {openQRModal && <QRCodeModal onClose={() => setOpenQRModal(false)} />}
+        {showNft && <NftCardPreview order={order} onClose={() => setShowNft(false)} />}
+      </div>
+    </Spinner>
   );
 }

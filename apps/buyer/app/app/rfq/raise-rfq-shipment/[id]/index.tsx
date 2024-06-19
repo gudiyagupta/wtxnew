@@ -5,11 +5,12 @@ import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
 import { useFormik } from 'formik';
-const ViewRaiseRFQ = (props: any) => {
+const ViewRaiseRFQ = () => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cDeliveryountriesAndStates, setDeliveryCountriesAndStates] =
     useState<any>([]);
   const [states, setStates] = useState<any>([]);
+  const [loading, setloading] = useState<boolean>(false);
   const [cities, setCities] = useState<any>([]);
   const [Deliverystates, setDeliverystates] = useState<any>([]);
   const [Deliverycities, setDeliverycities] = useState<any>([]);
@@ -168,9 +169,11 @@ const ViewRaiseRFQ = (props: any) => {
       unit: '',
     },
     onSubmit: (values: any) => {
+      setloading(true);
       const data = JSON.stringify(values);
       window?.localStorage?.setItem('BuyerShipmentDetails', data);
       handleNavigate();
+      setloading(false);
     },
   });
   return (
@@ -397,18 +400,14 @@ const ViewRaiseRFQ = (props: any) => {
                     <div className="custom-select-dropdown w-50">
                       <select
                         className="form-control"
-                        name="unit"
-                        value={formik.values.unit}
+                        name="measurementUnit"
+                        value={formik.values.measurementUnit}
                         onChange={formik.handleChange}
-                        required
                       >
                         <option value="">Select</option>
-                        <option value="ounce">OUNCE</option>
-                        <option value="pound">POUND</option>
-                        <option value="gram">GRAM</option>
-                        <option value="kilogram">KG</option>
+                        <option value="centimeter">CM</option>
+                        <option value="inch">INCH</option>
                       </select>
-
                       <img
                         src={dropdown.src}
                         className="dropdown-icon"
@@ -435,18 +434,21 @@ const ViewRaiseRFQ = (props: any) => {
                       onBlur={formik.handleBlur}
                       required
                     />
-
                     <div className="custom-select-dropdown w-50">
                       <select
                         className="form-control"
-                        name="measurementUnit"
-                        value={formik.values.measurementUnit}
+                        name="unit"
+                        value={formik.values.unit}
                         onChange={formik.handleChange}
+                        required
                       >
                         <option value="">Select</option>
-                        <option value="centimeter">CM</option>
-                        <option value="inch">INCH</option>
+                        <option value="ounce">OUNCE</option>
+                        <option value="pound">POUND</option>
+                        <option value="gram">GRAM</option>
+                        <option value="kilogram">KG</option>
                       </select>
+
                       <img
                         src={dropdown.src}
                         className="dropdown-icon"
@@ -473,22 +475,7 @@ const ViewRaiseRFQ = (props: any) => {
                       required
                     />
 
-                    <div>
-                      {/* <img
-                        src={deleteIcon?.src}
-                        className="deleteIcon"
-                        alt="delete_icon"
-                        width={24}
-                        height={24}
-                      /> */}
-                      {/* <img
-                        className="copyIcon ms-3"
-                        src={copyIcon?.src}
-                        alt="copy_icon"
-                        width={24}
-                        height={24}
-                      /> */}
-                    </div>
+                    <div></div>
                   </div>
                 </div>
               </div>
@@ -652,8 +639,23 @@ const ViewRaiseRFQ = (props: any) => {
             </div>
           </div>
           <div className="mt-5 mb-10 d-flex justify-content-center">
-            <button type="submit" className="btn btn-outline-dark">
-              Proceed
+            <button
+              type="submit"
+              className="btn btn-outline-dark"
+              disabled={loading}
+            >
+              {!loading ? (
+                'Proceed'
+              ) : (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm loader-btn"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  <span className="sr-only"> Loading...</span>
+                </>
+              )}
             </button>
           </div>
         </div>

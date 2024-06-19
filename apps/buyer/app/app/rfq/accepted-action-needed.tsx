@@ -111,7 +111,7 @@ const AcceptedActionNeeded = (props: any) => {
             type: 'basic',
           },
           {
-            name: 'Seller PO Recieved',
+            name: 'Seller PO Received',
             type: 'basic',
           },
           item?.ppdRFQId
