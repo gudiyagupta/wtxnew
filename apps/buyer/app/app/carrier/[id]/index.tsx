@@ -57,6 +57,7 @@ const Carrier = () => {
 
     try {
       const response = await fetch(
+        // `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=30`,
         `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=${id}`,
         {
           method: 'POST',
@@ -144,8 +145,13 @@ const Carrier = () => {
       );
       const result = await response.json();
       if (result) {
+        const FInalResult = [result, { order_id: id }];
+        console.log("finalresult",FInalResult)
         setLoading(false);
-        window?.localStorage?.setItem('buyercarriedData', JSON.stringify(result));
+        window?.localStorage?.setItem(
+          'buyercarriedData',
+          JSON.stringify(FInalResult)
+        );
       }
     } catch (error) {
       console.log('error', error);

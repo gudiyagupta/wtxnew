@@ -9,8 +9,11 @@ import { useParams, useRouter } from 'next/navigation';
 import OrderDataListing from '../../../../data/order_status.json';
 import Link from 'next/link';
 import PickupQr from '../../../../components/modal/pickup-qr';
-import { GET_ORDER_DETAIL } from '../../../../graphql/queries/order';
-import { useQuery } from '@apollo/client';
+import {
+  GET_ORDER_DETAIL,
+  GENERATE_RQ_CODE_SELLER,
+} from '../../../../graphql/queries/order';
+import { useMutation, useQuery } from '@apollo/client';
 
 interface buyerProps {
   name: string;
@@ -51,6 +54,7 @@ interface orderItemsProps {
 export default function OrderDetails({ params }: any) {
   const orderStatusData = OrderDataListing;
   const { id } = useParams();
+  const [loading, setloading] = useState<boolean>(false);
   const router = useRouter();
   const [orderItems, setOrderItems] = useState<orderItemsProps>();
   const [showQr, setShowQr] = useState(false);
@@ -67,9 +71,9 @@ export default function OrderDetails({ params }: any) {
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState('');
+  const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
     variables: {
-      // sellerId: currentSellerId,
       sellerId: '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
       orderId: id,
     },
@@ -86,7 +90,6 @@ export default function OrderDetails({ params }: any) {
     try {
       setOrderItems(orderDetailData?.getOrderDetailsById?.data?.item);
       setBuyerDetails(orderDetailData?.getOrderDetailsById?.data?.buyer);
-      // setDeliveryAddress(JSON.parse(orderDetailData?.getOrder?.deliveryAddress ?? ''));
       setDeliveryAddress(
         orderDetailData?.getOrderDetailsById?.data?.pickupAddress
       );
@@ -119,7 +122,27 @@ export default function OrderDetails({ params }: any) {
       setCurrentSellerId(getToken);
     }
   }, []);
-
+  const generateQrCodeHandler = async () => {
+    setloading(true);
+    try {
+      const { data } = await GenerateQRData({
+        variables: {
+          poId: null,
+        },
+      });
+      if (data?.GenerateQRData?.success) {
+        toast.success(data?.GenerateQRData?.message);
+        setShowQr(true);
+      } else {
+        toast.error(data?.GenerateQRData?.message);
+      }
+      setloading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setloading(false);
+    }
+  };
   return (
     <>
       <div>
@@ -180,7 +203,7 @@ export default function OrderDetails({ params }: any) {
                       </div>
 
                       {/* select option */}
-                      <div className="mb-2" style={{width:"180px"}}>
+                      <div className="mb-2" style={{ width: '180px' }}>
                         {orderDetails?.orderStatus !== 'OPEN' && (
                           <Select
                             placeholder="Change Order Status"
@@ -382,9 +405,21 @@ export default function OrderDetails({ params }: any) {
                           <td className="border-bottom-0 pb-2">
                             <button
                               className="btn btn-secondary pb-2"
-                              onClick={() => setShowQr(true)}
+                              disabled={loading}
+                              onClick={() => generateQrCodeHandler()}
                             >
-                              show QR for pickup
+                              {!loading ? (
+                                'show QR for pickup'
+                              ) : (
+                                <>
+                                  <span
+                                    className="spinner-border spinner-border-sm loader-btn"
+                                    role="status"
+                                    aria-hidden="true"
+                                  ></span>
+                                  <span className="sr-only"> Loading...</span>
+                                </>
+                              )}
                             </button>
                             <button className="btn btn-secondary pb-2 mx-2">
                               Use NFC to pickup

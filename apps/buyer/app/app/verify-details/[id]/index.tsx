@@ -165,8 +165,10 @@ const VerifyShipmentDetails = (props: any) => {
       const extractedCarrierData = storedCarrierData
         ? JSON.parse(storedCarrierData)
         : null;
-      setCarrierDataShipDetail(extractedCarrierData?.shipment?.shipments?.[0]);
-      setCarrierDataRateDetail(extractedCarrierData?.rates?.[0]);
+      setCarrierDataShipDetail(
+        extractedCarrierData?.[0]?.shipment?.shipments?.[0]
+      );
+      setCarrierDataRateDetail(extractedCarrierData?.[0]?.rates?.[0]);
 
       const storedShipmentDetails = localStorage.getItem(
         'BuyerShipmentDetails'
@@ -178,6 +180,8 @@ const VerifyShipmentDetails = (props: any) => {
     }
     setIsloading(false);
   }, [isLoading]);
+  console.log('carrierDataRateDetail', carrierDataRateDetail);
+  console.log('carrierDataSipDetail', carrierDataSipDetail);
   // CreateShipmentLabel
   const createShipMentLabel = async () => {
     const data = {
@@ -192,10 +196,14 @@ const VerifyShipmentDetails = (props: any) => {
       body: JSON.stringify(data),
     };
     try {
-      await fetch(
+      const response = await fetch(
         `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/labels`,
         requestOptions
       );
+      const result = await response.json();
+      if (result) {
+        window?.localStorage?.setItem('buyerLabelData', JSON.stringify(result));
+      }
     } catch (error) {
       console.log('error', error);
     }
@@ -406,18 +414,14 @@ const VerifyShipmentDetails = (props: any) => {
                       <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
-                          name="unit"
-                          defaultValue={shipmentDetails?.unit}
-                          required
+                          name="measurementUnit"
                           disabled
-                          value={shipmentDetails?.unit}
+                          defaultValue={shipmentDetails?.measurementUnit}
+                          value={shipmentDetails?.measurementUnit}
                         >
-                          <option value="ounce">OUNCE</option>
-                          <option value="pound">POUND</option>
-                          <option value="gram">GRAM</option>
-                          <option value="kilogram">KG</option>
+                          <option value="centimeter">CM</option>
+                          <option value="inch">INCH</option>
                         </select>
-
                         <img
                           src={dropdown.src}
                           className="dropdown-icon"
@@ -447,14 +451,18 @@ const VerifyShipmentDetails = (props: any) => {
                       <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
-                          name="measurementUnit"
+                          name="unit"
+                          defaultValue={shipmentDetails?.unit}
+                          required
                           disabled
-                          defaultValue={shipmentDetails?.measurementUnit}
-                          value={shipmentDetails?.measurementUnit}
+                          value={shipmentDetails?.unit}
                         >
-                          <option value="centimeter">CM</option>
-                          <option value="inch">INCH</option>
+                          <option value="ounce">OUNCE</option>
+                          <option value="pound">POUND</option>
+                          <option value="gram">GRAM</option>
+                          <option value="kilogram">KG</option>
                         </select>
+
                         <img
                           src={dropdown.src}
                           className="dropdown-icon"

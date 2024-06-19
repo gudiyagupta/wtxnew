@@ -101,7 +101,7 @@ export default function RegisterControl() {
       'https://countriesnow.space/api/v0.1/countries/states',
       requestOptions
     )
-      .then((response) => response.json())
+      .then((response) => response?.json())
       .then((result) => {
         setCountriesAndStates(result?.data);
       })
@@ -111,7 +111,7 @@ export default function RegisterControl() {
 
   // Get list of cities based on country and state
   const fetchCity = (country: string, state: string) => {
-    const mappingOfCountryCode = countriesAndStates.find(
+    const mappingOfCountryCode = countriesAndStates?.find(
       (item: any) => item?.iso2 === country
     );
     const mappingOfStateCode = mappingOfCountryCode?.states?.find(
@@ -134,7 +134,7 @@ export default function RegisterControl() {
       'https://countriesnow.space/api/v0.1/countries/state/cities',
       requestOptions
     )
-      .then((response) => response.json())
+      .then((response) => response?.json())
       .then((result) => {
         setCities(result?.data);
       })
