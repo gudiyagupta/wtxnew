@@ -14,7 +14,7 @@ const openRfqFormValidation = yup.object().shape({
     .required('Estimation Preparation Time is required'),
   hsnCode: yup
     .number()
-    .required('Hsn Code is required')
+    .required('HSN Code is required')
     .typeError('HSN code must be a number'),
   estimatedInvoiceAmount: yup
     .number()
@@ -24,11 +24,11 @@ const openRfqFormValidation = yup.object().shape({
   addressLine2: yup.string().required('AddressLine 2 is required'),
   country: yup.string().required('Country is required'),
   city: yup.string().required('City is required'),
-  state: yup.string().required('Hsn Code is required'),
+  state: yup.string().required('State is required'),
   zipCode: yup
     .number()
-    .required('Hsn Code is required')
-    .typeError('HSN code must be a number'),
+    .required('Zip Code is required')
+    .typeError('Zip code must be a number'),
   additionalNotes: yup
     .string()
     .required('Additonal Notes are required')

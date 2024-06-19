@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -110,6 +111,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
     furtherNegotiationPossible: '',
     minOrderQuantity: '',
   });
+
+  // state to handle is update form
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const [packages, setPackages] = useState<Package[]>([
     {
@@ -257,8 +261,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
-          categoryId: formData?.category,
-          estimateTime: [parseInt(formData.estimatedPreparationTime)],
+        categoryId: formData?.category,
+        estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         HSNCode: formData?.hsnCode,
       };
@@ -397,7 +401,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         className="btn btn-submit mb-1"
                         disabled={loading}
                         type="submit"
-                        onClick={(e) => onSubmit(e, 'update')}
+                        onClick={() => setIsUpdating(!isUpdating)}
+                        // onClick={(e) => onSubmit(e, 'update')}
                       >
                         {!loading ? (
                           'Update Quote'
@@ -572,8 +577,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-1">
                                 {' '}
-                                {formData?.estimatedPreparationTime ? formData?.estimatedPreparationTime : 'N/A'}
-                             
+                                {formData?.estimatedPreparationTime
+                                  ? formData?.estimatedPreparationTime
+                                  : 'N/A'}
                               </p>
                             </div>
                           </div>
@@ -598,7 +604,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         initialValues={formData}
                         enableReinitialize
                         validationSchema={rfqQuoteFormValidation}
-                        onSubmit={onSubmit}
+                        onSubmit={() => {
+                          setIsUpdating(!isUpdating);
+                          console.log('🎈 form submitting');
+                          // onSubmit();
+                        }}
                       >
                         {({
                           values,
@@ -653,7 +663,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     </p>
                                   </div>
                                 </div>
-                               
                               </div>
                               <div className="col-12 col-md-6 col-lg-5">
                                 <div className="row">
@@ -716,6 +725,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           productQuotePrice: e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -743,6 +753,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                             e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -770,6 +781,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                             e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -799,6 +811,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           addressLine1: e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.addressLine1 &&
                                       touched.addressLine1 && (
@@ -819,6 +832,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           addressLine2: e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.addressLine2 &&
                                       touched.addressLine2 && (
@@ -839,6 +853,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           country: e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.country && touched.country && (
                                       <p className="text-danger">
@@ -858,6 +873,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           city: e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.city && touched.city && (
                                       <p className="text-danger">
@@ -877,6 +893,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           state: e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.state && touched.state && (
                                       <p className="text-danger">
@@ -896,6 +913,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           zipCode: e.target.value,
                                         }));
                                       }}
+                                      disabled={!isUpdating}
                                     />
                                     {errors.zipCode && touched.zipCode && (
                                       <p className="text-danger">
@@ -946,6 +964,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  disabled={!isUpdating}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -970,6 +989,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  disabled={!isUpdating}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -994,6 +1014,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  disabled={!isUpdating}
                                                 />
                                               </div>
                                               <select
@@ -1009,7 +1030,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                 value={
                                                   packageItem.dimension.unit
                                                 }
-                                               
+                                                disabled={!isUpdating}
                                               >
                                                 <option
                                                   value=""
@@ -1067,6 +1088,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  disabled={!isUpdating}
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1082,6 +1104,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   value={
                                                     packageItem?.weight?.unit
                                                   }
+                                                  disabled={!isUpdating}
                                                 >
                                                   <option
                                                     value=""
@@ -1133,6 +1156,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     e.target.value
                                                   )
                                                 }
+                                                disabled={!isUpdating}
                                               />
                                             </div>
                                           </div>
@@ -1141,10 +1165,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                             <img
                                               src={trash.src}
-                                              onClick={() =>
-                                                removePackage(index)
+                                              onClick={
+                                                isUpdating
+                                                  ? () => removePackage(index)
+                                                  : () => {}
                                               }
-                                              className="cursor-pointer"
+                                              className={isUpdating ? "cursor-pointer" : "cursor_default"}
                                             />
                                           </div>
                                           {/* This one is for bigger screens... */}
@@ -1152,18 +1178,28 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                             <img
                                               src={trash.src}
                                               alt="del icon"
-                                              onClick={() =>
-                                                removePackage(index)
+                                              onClick={
+                                                isUpdating
+                                                  ? () => removePackage(index)
+                                                  : () => {}
                                               }
-                                              className="cursor-pointer"
+                                              className={isUpdating ? "cursor-pointer" : "cursor_default"}
                                             />
                                           </div>
                                         </div>
                                       </>
                                     ))}
                                     <div
-                                      className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
-                                      onClick={() => addPackage()}
+                                      className={`col-3 d-flex my-4 tit-11 package_container ${
+                                        !isUpdating
+                                          ? 'cursor_default'
+                                          : 'cursor-pointer'
+                                      }`}
+                                      onClick={
+                                        isUpdating
+                                          ? () => addPackage()
+                                          : () => {}
+                                      }
                                     >
                                       <i className="bi bi-plus mx-2 add_package_icon"></i>
                                       <p className="mb-0 mt-1">
@@ -1192,6 +1228,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         additionalNotes: e.target.value,
                                       }));
                                     }}
+                                    disabled={!isUpdating}
                                   ></textarea>
                                   {errors.additionalNotes &&
                                     touched.additionalNotes && (
@@ -1220,6 +1257,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       }
                                       onChange={handleFurtherNegotiationChange}
                                       className="mx-1"
+                                      disabled={!isUpdating}
                                     />
                                     Yes
                                   </label>
@@ -1234,6 +1272,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       }
                                       onChange={handleFurtherNegotiationChange}
                                       className="mx-1"
+                                      disabled={!isUpdating}
                                     />
                                     No
                                   </label>
@@ -1250,7 +1289,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <div className="col-12 col-12 p-0">
                                 <button
                                   className="btn btn-submit"
-                                  disabled={loading}
+                                  disabled={loading || !isUpdating}
                                   type="submit"
                                 >
                                   {!loading ? (

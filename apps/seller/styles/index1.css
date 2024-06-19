@@ -985,6 +985,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .package_container {
   width: 180px !important;
 }
+.cursor_default{
+  cursor: default;
+}
 .custom-select-dropdown {
   position: relative;
   display: inline-block;

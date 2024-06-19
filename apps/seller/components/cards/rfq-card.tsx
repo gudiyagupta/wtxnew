@@ -189,13 +189,13 @@ const RFQCard = (props: any) => {
             >
               Send Quote
             </button>
-            <button
+            {/* <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={onReject}
             >
               Message
-            </button>
+            </button> */}
           </div>
         )}
         {type === 'on-going-rfq' && (

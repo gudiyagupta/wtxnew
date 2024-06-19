@@ -17,7 +17,7 @@ import Link from 'next/link';
 interface Product {
   id?: string | null;
   active?: boolean | null;
-  name?: string | null;
+  productName?: string | null;
   attributes?: string | null;
   description?: string | null;
   image?: string | null;
@@ -30,7 +30,7 @@ interface Product {
   stock?: number | null;
   seller?: Seller;
   farmId?: string | null;
-  status:any,
+  status: any;
 }
 interface Attribute {
   name: string;
@@ -141,20 +141,19 @@ const ProductDetailLayout = () => {
       setIsLoading(false);
     }
   };
-  const updateProductStatusHandler = async (StatusFlag:any) => {
+  const updateProductStatusHandler = async (StatusFlag: any) => {
     setIsLoading(true);
-    console.log("StatusFlag",StatusFlag)
     try {
       const { data } = await updateProductStatus({
         variables: {
           productId: Id,
-          status:StatusFlag===true?false:true
+          status: StatusFlag === true ? false : true,
         },
       });
       if (data?.updateProductStatus?.success) {
         toast.success(data?.updateProductStatus?.message);
         setTimeout(() => {
-          window.location.reload()
+          window.location.reload();
         }, 100);
         router.back();
       } else {
@@ -177,16 +176,17 @@ const ProductDetailLayout = () => {
                 <h2>Product Details</h2>
               </div>
               <div className="d-flex">
-              
                 <div className="mx-5">
                   <button
                     className="btn btn-outline-secondary sub_button"
                     disabled={isLoading}
-                    onClick={()=>updateProductStatusHandler(product?.status)}
+                    onClick={() => updateProductStatusHandler(product?.status)}
                   >
                     {!isLoading ? (
                       <>
-                    {product?.status?'Unpublish Product':"Publish Product"}
+                        {product?.status
+                          ? 'Unpublish Product'
+                          : 'Publish Product'}
                       </>
                     ) : (
                       <>
@@ -236,7 +236,7 @@ const ProductDetailLayout = () => {
                   </div>
                 </div>
                 <div className="col-md-8 col-12 flex-grow-1">
-                  <h4>{product?.name}</h4>
+                  <h4 className='mt-3'>{product?.productName ? product?.productName : ''}</h4>
                   <p>
                     {showAll
                       ? product?.description
@@ -245,7 +245,16 @@ const ProductDetailLayout = () => {
                       className="cursor-pointer"
                       onClick={() => setShowAll(!showAll)}
                     >
-                      {showAll ? <b> Show Less</b> : <b>Show More</b>}
+                      {product?.description &&
+                      product?.description.length > 200 ? (
+                        showAll ? (
+                          <b> Show Less</b>
+                        ) : (
+                          <b>Show More</b>
+                        )
+                      ) : (
+                        ''
+                      )}
                     </span>
                   </p>
                   <h4 className="mt-3">Price:</h4>

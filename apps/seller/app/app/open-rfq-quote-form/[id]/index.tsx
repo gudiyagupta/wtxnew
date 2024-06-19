@@ -632,7 +632,7 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-8">Avg orders/year</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">25</p>
+                              <p className="tit-2-a">{rfqDetails?.quantity ? rfqDetails?.quantity : 'N/A'}</p>
                             </div>
                           </div>
                         </div>
