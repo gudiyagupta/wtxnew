@@ -510,8 +510,10 @@ const RfqOpenSendQuote = (props: any) => {
                             {attachments?.map((item, index) => (
                               <div
                                 key={index}
-                                className="col-lg-3 col-md-4 d-flex mt-2 justify-content-between col-9"
+                                className="col-lg-3 col-md-4 d-flex mt-2  col-9"
                               >
+                                <div className='d-flex'>
+                                  
                                 {item?.type === 'type' ? (
                                   <img
                                     src={galleryBlack.src}
@@ -538,7 +540,9 @@ const RfqOpenSendQuote = (props: any) => {
                                   />
                                 )}
 
-                                <p className="mb-0 ms-4 me-8 product_info">
+                                </div>
+                                <div className='d-flex justify-content-between'>
+                                <p className="mb-0 ms-2 me-8 product_info">
                                   {item?.name}
                                 </p>
                                 <img
@@ -549,6 +553,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     handleDownload(item?.url, item?.name)
                                   }
                                 />
+                                </div>
                               </div>
                             ))}
                           </div>
