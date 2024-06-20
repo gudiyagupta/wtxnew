@@ -30,7 +30,7 @@ const RFQCard = (props: any) => {
               data?.image ||
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
-            className={props?.status==="seller-ongoing-rfq"?"rfq-seller-image":"p-image"}
+            className={`object-fit-contain ${props?.status==="seller-ongoing-rfq"?"rfq-seller-image":"p-image"}`}
             alt="product"
           />
         </div>

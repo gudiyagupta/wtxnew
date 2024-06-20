@@ -25,6 +25,7 @@ const OnGoingRfq = (props: any) => {
   useEffect(() => {
     if (!loading) {
       const res = data?.getOngoingDiscussionRFQList?.data;
+      console.log("🎈 res",res)
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',
