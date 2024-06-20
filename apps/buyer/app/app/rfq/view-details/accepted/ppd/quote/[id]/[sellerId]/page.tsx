@@ -7,6 +7,7 @@ import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { usePlaidLink } from 'react-plaid-link';
 import toast from 'react-hot-toast';
+import parse from 'html-react-parser';
 
 import {
   GET_RFQ_PPD_QUOTE_DETAIL,
@@ -366,7 +367,7 @@ export default function Id({ params }: Props) {
                       Packaging Requirements and Additional Notes
                     </label>
                     <p className="tit-7 m-0 mt-2">
-                      {Rfq_Ppd_Quote_Detail?.additionalNotes || 'N/A'}
+                      {parse(Rfq_Ppd_Quote_Detail?.additionalNotes) || 'N/A'}
                     </p>
                   </div>
                   <div className="container max-width-none">
@@ -714,13 +715,13 @@ export default function Id({ params }: Props) {
           </Formik>
           {open && (
             <CancelOpenRfq
-              quoteId={QuoteId}
+              quoteId={RfqId}
               refetch={() => {
                 router.back();
               }}
-              type="reject_cancel"
+              type="reject"
               rfqType="Invited"
-              rfqId={RfqId}
+              rfqId={QuoteId}
               onClose={() => setOpen(false)}
               onOpen={() => {
                 //
@@ -732,7 +733,7 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
-              quoteId={QuoteId}
+              quoteId={RfqId}
               onClose={() => setRequestOpen(false)}
             />
           )}

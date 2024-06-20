@@ -874,7 +874,7 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
-              type="reject_cancel"
+              type="reject"
               rfqType="Invited"
               onClose={() => setOpen(false)}
             />

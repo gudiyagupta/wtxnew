@@ -115,16 +115,12 @@ export default function Id({ params }: Props) {
                     {' '}
                     {Accepted_Ppd_Po_Detail?.ppd?.businessName || 'N/A'}
                   </p>
-                  {Accepted_Ppd_Po_Detail?.ppd?.address ? (
-                    <p className="tit-7 m-0 mb-3 mt-1">
-                      {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1}
-                      ,
-                      {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2}
-                      ,{Accepted_Ppd_Po_Detail?.ppd?.address?.city},
-                      {Accepted_Ppd_Po_Detail?.ppd?.address?.country},
-                      {Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode},
-                    </p>
-                  ) : <p className="tit-7 m-0 mb-3 mt-1">N/A</p>}
+                  {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 || 'N/A'}
+                  ,
+                  {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 || 'N/A'}
+                  ,{Accepted_Ppd_Po_Detail?.pickupAddress?.city || 'N/A'},
+                  {Accepted_Ppd_Po_Detail?.pickupAddress.country || 'N/A'},
+                  {Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode || 'N/A'},
                 </div>
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
@@ -328,8 +324,14 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1} ,
-                    {Accepted_Ppd_Po_Detail?.pickUpAddress?.zipCode}{' '}
+                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 ||
+                      'N/A'}
+                    ,
+                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 ||
+                      'N/A'}
+                    ,{Accepted_Ppd_Po_Detail?.pickupAddress?.city || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.pickupAddress.country || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode || 'N/A'}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -352,7 +354,10 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {Accepted_Ppd_Po_Detail?.pickupDate || 'N/A'}
+                          {moment(Accepted_Ppd_Po_Detail?.pickupDate)
+                            .local()
+                            .format('D-MMM-YY, HH:mm')
+                            .toString()}
                         </p>
                       </div>
                     </div>

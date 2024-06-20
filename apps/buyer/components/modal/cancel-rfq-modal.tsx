@@ -62,7 +62,7 @@ const CancelOpenRfq = (props: any) => {
         toast.error(data?.rejectQuote?.message);
         setLoading(false);
       } else {
-        toast.success(data?.rejectQuote?.success);
+        toast.success(data?.rejectQuote?.message);
         if (props?.type === 'reject_cancel') {
           cancelRfqRaised();
         } else {
