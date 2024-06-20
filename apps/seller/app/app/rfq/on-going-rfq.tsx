@@ -28,10 +28,9 @@ const OnGoingRfq = (props: any) => {
       const updatedArray = res?.map((item: any) => ({
         id: `${item.id}`,
         title: 'RFQ ID:',
-        image:
-          item?.status === 'Invited'
-            ? `${item.productImage}`
-            : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
+        image: item?.productImage
+          ? item?.productImage
+          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
         title_value: `${item.id}`,
         btn_value: `${item.status}`,
         subtitle1: `${item.productName}`,
