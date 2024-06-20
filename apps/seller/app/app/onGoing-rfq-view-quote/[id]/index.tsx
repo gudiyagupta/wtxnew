@@ -604,10 +604,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         initialValues={formData}
                         enableReinitialize
                         validationSchema={rfqQuoteFormValidation}
-                        onSubmit={() => {
+                        onSubmit={(e) => {
                           setIsUpdating(!isUpdating);
-                          console.log('🎈 form submitting');
-                          // onSubmit();
+                          onSubmit(e, 'update')
                         }}
                       >
                         {({
