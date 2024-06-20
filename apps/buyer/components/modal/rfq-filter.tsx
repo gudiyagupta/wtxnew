@@ -15,6 +15,7 @@ import {
 const Filters = (props: any) => {
   const [startDate, SetStartDate] = useState('');
   const [endDate, SetSEndDate] = useState('');
+  const [showCustom, setShowCustom] = useState(false);
   const {
     customSelected,
     setCustomSelected,
@@ -139,6 +140,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setCustomSelected(false);
+                              setShowCustom(false);
                             }}
                           />
                           <label
@@ -167,6 +169,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisWeekDate,
                               });
                               setCustomSelected(false);
+                              setShowCustom(false);
                             }}
                           />
                           <label
@@ -195,6 +198,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisNextWeekDate,
                               });
                               setCustomSelected(false);
+                              setShowCustom(false);
                             }}
                           />
                           <label
@@ -221,6 +225,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setCustomSelected(true);
+                              setShowCustom(true);
                             }}
                           />
                           <label
@@ -230,96 +235,99 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-
-                        <div className="container">
-                          <div
-                            className="row"
-                            style={{ padding: '0 !important' }}
-                          >
-                            <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    customSelected &&
-                                    SelectRaisedFilter?.postedOn?.startDate
-                                      ? moment(
-                                          SelectRaisedFilter?.postedOn
+                        {showCustom && (
+                          <div className="container">
+                            <div
+                              className="row"
+                              style={{ padding: '0 !important' }}
+                            >
+                              <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      customSelected &&
+                                      SelectRaisedFilter?.postedOn?.startDate
+                                        ? moment(
+                                            SelectRaisedFilter?.postedOn
+                                              ?.startDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    placeholderText="From"
+                                    autoComplete="off"
+                                    maxDate={moment()?.toDate()}
+                                    name="startDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectRaisedFilter({
+                                        ...SelectRaisedFilter,
+                                        postedOn: {
+                                          startDate: formattedDate,
+                                          endDate: endDate,
+                                        },
+                                      });
+                                      SetStartDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                              <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      customSelected &&
+                                      SelectRaisedFilter?.postedOn?.endDate
+                                        ? moment(
+                                            SelectRaisedFilter?.postedOn
+                                              ?.endDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    autoComplete="off"
+                                    placeholderText="To"
+                                    maxDate={moment().toDate()}
+                                    minDate={
+                                      SelectRaisedFilter?.postedOn?.startDate
+                                        ? SelectRaisedFilter?.postedOn
                                             ?.startDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  placeholderText="From"
-                                  autoComplete="off"
-                                  maxDate={moment()?.toDate()}
-                                  name="startDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage?.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectRaisedFilter({
-                                      ...SelectRaisedFilter,
-                                      postedOn: {
-                                        startDate: formattedDate,
-                                        endDate: endDate,
-                                      },
-                                    });
-                                    SetStartDate(formattedDate);
-                                  }}
-                                />
-                              </label>
-                            </div>
-                            <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    customSelected &&
-                                    SelectRaisedFilter?.postedOn?.endDate
-                                      ? moment(
-                                          SelectRaisedFilter?.postedOn?.endDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  autoComplete="off"
-                                  placeholderText="To"
-                                  maxDate={moment().toDate()}
-                                  minDate={
-                                    SelectRaisedFilter?.postedOn?.startDate
-                                      ? SelectRaisedFilter?.postedOn?.startDate
-                                      : ''
-                                  }
-                                  name="endDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectRaisedFilter({
-                                      ...SelectRaisedFilter,
-                                      postedOn: {
-                                        startDate: startDate,
-                                        endDate: formattedDate,
-                                      },
-                                    });
-                                    SetSEndDate(formattedDate);
-                                  }}
-                                />
-                              </label>
+                                        : ''
+                                    }
+                                    name="endDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectRaisedFilter({
+                                        ...SelectRaisedFilter,
+                                        postedOn: {
+                                          startDate: startDate,
+                                          endDate: formattedDate,
+                                        },
+                                      });
+                                      SetSEndDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>

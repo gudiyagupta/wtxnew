@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 const CancelOpenRfq = (props: any) => {
   const [cancelRFQ] = useMutation(CANCEL_RFQ);
   const [rejectQuote] = useMutation(REJECT_QUOTE);
+  
   const [loading, setLoading] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
 
@@ -26,12 +27,17 @@ const CancelOpenRfq = (props: any) => {
       });
       if (!data?.cancelRFQ?.success) toast.error(data?.cancelRFQ?.message);
       else {
-        toast.success(props?.type === 'reject_cancel' ? 'RFQ rejected successfully!': 'RFQ cancelled successfully!');
-        setTimeout(() => {
-          window.location.reload(); 
-        }, 200);
+        toast.success(
+          props?.type === 'reject_cancel'
+            ? 'RFQ Rejected Successfully!'
+            : 'RFQ Cancelled Successfully!'
+        );
+        window.location.href = '/app/rfq';
+        // setTimeout(() => {
+        //   window.location.reload();
+        // }, 200);
         props.onClose();
-        props.refetch();
+        // props.refetch();
       }
 
       setLoading(false);
@@ -55,11 +61,10 @@ const CancelOpenRfq = (props: any) => {
       if (!data?.rejectQuote?.success) {
         toast.error(data?.rejectQuote?.message);
         setLoading(false);
-      }
-      else {
-        toast.success(data?.rejectQuote?.success);
+      } else {
+        toast.success(data?.rejectQuote?.message);
         if (props?.type === 'reject_cancel') {
-          cancelRfqRaised()
+          cancelRfqRaised();
         } else {
           props.onClose();
           props.refetch();

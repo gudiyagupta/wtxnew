@@ -17,6 +17,7 @@ const Filters = (props: any) => {
   const [max, setMax] = useState<any>('');
   const [startDate, SetStartDate] = useState('');
   const [endDate, SetSEndDate] = useState('');
+  const [acceptedPPdDeatilShow, setAcceptedPPdDetailShow] = useState(false);
   const {
     RfqId,
     PpdDetailCustomSelected,
@@ -146,6 +147,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setPpdDetailCustomSelected(false);
+                              setAcceptedPPdDetailShow(true);
                             }}
                           />
                           <label
@@ -174,6 +176,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisWeekDate,
                               });
                               setPpdDetailCustomSelected(false);
+                              setAcceptedPPdDetailShow(false);
                             }}
                           />
                           <label
@@ -202,6 +205,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisNextWeekDate,
                               });
                               setPpdDetailCustomSelected(false);
+                              setAcceptedPPdDetailShow(false);
                             }}
                           />
                           <label
@@ -228,6 +232,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setPpdDetailCustomSelected(true);
+                              setAcceptedPPdDetailShow(true);
                             }}
                           />
                           <label
@@ -237,98 +242,99 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-
-                        <div className="container">
-                          <div
-                            className="row"
-                            style={{ padding: '0 !important' }}
-                          >
-                            <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    PpdDetailCustomSelected &&
-                                    SelectppdDetailFilter?.postedOn?.startDate
-                                      ? moment(
-                                          SelectppdDetailFilter?.postedOn
+                        {acceptedPPdDeatilShow && (
+                          <div className="container">
+                            <div
+                              className="row"
+                              style={{ padding: '0 !important' }}
+                            >
+                              <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      PpdDetailCustomSelected &&
+                                      SelectppdDetailFilter?.postedOn?.startDate
+                                        ? moment(
+                                            SelectppdDetailFilter?.postedOn
+                                              ?.startDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    placeholderText="From"
+                                    autoComplete="off"
+                                    maxDate={moment()?.toDate()}
+                                    name="startDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectPpdDetailFIlter({
+                                        ...SelectppdDetailFilter,
+                                        postedOn: {
+                                          startDate: formattedDate,
+                                          endDate: endDate,
+                                        },
+                                      });
+                                      SetStartDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                              <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      PpdDetailCustomSelected &&
+                                      SelectppdDetailFilter?.postedOn?.endDate
+                                        ? moment(
+                                            SelectppdDetailFilter?.postedOn
+                                              ?.endDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    autoComplete="off"
+                                    placeholderText="To"
+                                    maxDate={moment().toDate()}
+                                    minDate={
+                                      SelectppdDetailFilter?.postedOn?.startDate
+                                        ? SelectppdDetailFilter?.postedOn
                                             ?.startDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  placeholderText="From"
-                                  autoComplete="off"
-                                  maxDate={moment()?.toDate()}
-                                  name="startDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage?.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectPpdDetailFIlter({
-                                      ...SelectppdDetailFilter,
-                                      postedOn: {
-                                        startDate: formattedDate,
-                                        endDate: endDate,
-                                      },
-                                    });
-                                    SetStartDate(formattedDate);
-                                  }}
-                                />
-                              </label>
-                            </div>
-                            <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    PpdDetailCustomSelected &&
-                                    SelectppdDetailFilter?.postedOn?.endDate
-                                      ? moment(
-                                          SelectppdDetailFilter?.postedOn
-                                            ?.endDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  autoComplete="off"
-                                  placeholderText="To"
-                                  maxDate={moment().toDate()}
-                                  minDate={
-                                    SelectppdDetailFilter?.postedOn?.startDate
-                                      ? SelectppdDetailFilter?.postedOn
-                                          ?.startDate
-                                      : ''
-                                  }
-                                  name="endDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectPpdDetailFIlter({
-                                      ...SelectppdDetailFilter,
-                                      postedOn: {
-                                        startDate: startDate,
-                                        endDate: formattedDate,
-                                      },
-                                    });
-                                    SetSEndDate(formattedDate);
-                                  }}
-                                />
-                              </label>
+                                        : ''
+                                    }
+                                    name="endDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectPpdDetailFIlter({
+                                        ...SelectppdDetailFilter,
+                                        postedOn: {
+                                          startDate: startDate,
+                                          endDate: formattedDate,
+                                        },
+                                      });
+                                      SetSEndDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -382,8 +388,8 @@ const Filters = (props: any) => {
                         />
                       </div>
                     </div>
-                    </div>
-                    <div className="col-md-6 col-lg-6">
+                  </div>
+                  <div className="col-md-6 col-lg-6">
                     <div className="mb-2">
                       <>
                         <h2 className="sort-title">Update Type</h2>
@@ -440,9 +446,8 @@ const Filters = (props: any) => {
                         </div>
                       </>
                     </div>
-                    </div>
                   </div>
-            
+                </div>
               </div>
               <div
                 className="w-100 d-flex"

@@ -61,34 +61,50 @@ const AcceptedPPD = (props: any) => {
         return {
           successText: item?.updateType,
           title: 'PO ID:',
-          title_value: `# ${item?.ppdPoId}`,
+          title_value: `# ${item?.ppdRFQId}`,
           subtitle1: item?.quote?.productName || 'N/A',
-          items: [
-            {
-              key: 'Sourcing Quantity: ',
-              value: `${item?.quantity} ${item?.unit}`,
-              index: 0,
-            },
-            {
-              key: 'Seller Name: ',
-              value: item?.sellerName || 'N/A',
-              index: 0,
-            },
-            {
-              key: 'Posted on: ',
-              value: moment(item?.createdAt)
-                .local()
-                .format('D-MMM-YY, HH:mm')
-                .toString(),
-              index: 1,
-            },
-            {
-              key: 'Overall Estimated Amount: ',
-              value: `$ ${Math.round(item?.quote?.overallPrice)}`,
-              index: 1,
-            },
-          ],
+          items: item?.openRFQ
+            ? [
+                {
+                  key: 'Sourcing Quantity: ',
+                  value: `${item?.quantity} ${item?.unit}`,
+                  index: 0,
+                },
 
+                {
+                  key: 'Posted on: ',
+                  value: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm')
+                    .toString(),
+                  index: 1,
+                },
+              ]
+            : [
+                {
+                  key: 'Sourcing Quantity: ',
+                  value: `${item?.quantity} ${item?.unit}`,
+                  index: 0,
+                },
+                {
+                  key: 'Seller Name: ',
+                  value: item?.sellerName || 'N/A',
+                  index: 0,
+                },
+                {
+                  key: 'Posted on: ',
+                  value: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm')
+                    .toString(),
+                  index: 1,
+                },
+                {
+                  key: 'Overall Estimated Amount: ',
+                  value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                  index: 1,
+                },
+              ],
           actions: [
             !(item.ppdRFQId && !item?.ppdPoId)
               ? {

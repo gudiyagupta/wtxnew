@@ -138,12 +138,12 @@ export default function Id({ params }: Props) {
                 />
               </div>
 
-              <button
+              {/* <button
                 onClick={() => router.push('/app/rfq/raise-open-rfq')}
                 className="btn-filled width-140px ms-1"
               >
                 Raise Open RFQ
-              </button>
+              </button> */}
             </div>
             <div className="d-flex justify-content-between detail-top-box2 ms-2">
               <div

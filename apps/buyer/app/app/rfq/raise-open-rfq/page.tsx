@@ -30,6 +30,11 @@ const ViewRaisedDetails = () => {
         toast.error('The file is too large.');
         return;
       }
+      console.log('e.target.files', e.target.files[0]);
+      if (e.target.files[0].type === 'video/mp4') {
+        toast.error('File type not supported');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -81,7 +86,7 @@ const ViewRaisedDetails = () => {
       if (!data?.createOpenRFQ?.success)
         toast.error(data?.createOpenRFQ?.message);
       else {
-        toast.success('Raise Open RFQ successfully!');
+        toast.success('Open RFQ Raise Successfully!');
         setOpen(true);
       }
       setLoading(false);
@@ -309,16 +314,15 @@ const ViewRaisedDetails = () => {
                     >
                       Attachement
                     </label>
+                    <p className="text-danger font-size-14">
+                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
+                      docx, doc
+                    </p>
                     <label
                       htmlFor={'idx_reg'}
-                      style={{ cursor: 'pointer' }}
+                      // style={{ cursor: 'pointer' }}
                       className="bg-white d-block w-100"
-                    >
-                      <p className="text-danger font-size-14">
-                        Max File Size: 10MB, Types Supported: jpg, jpeg, png,
-                        pdf, docx, doc
-                      </p>
-                    </label>
+                    ></label>
                     <div>
                       <div className="d-flex gap-2 cursor-pointer flex-wrap">
                         <input
@@ -457,6 +461,7 @@ const ViewRaisedDetails = () => {
             successHandler={() => {
               router.back();
               setOpen(false);
+              window.location.href = '/app/rfq';
             }}
           />
         )}
