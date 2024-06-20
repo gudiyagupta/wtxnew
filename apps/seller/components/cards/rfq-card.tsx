@@ -1,4 +1,5 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import React from 'react';
 
 const RFQCard = (props: any) => {
@@ -12,6 +13,8 @@ const RFQCard = (props: any) => {
     status,
     onSubmitInvitedQuote,
   } = props;
+  const router = useRouter();
+  // console.log("data rfq 🎈", data)
   return (
     <div className={`${index < 1 ? 'card_first_item' : ''} row rfq-container`}>
       <div
@@ -30,7 +33,11 @@ const RFQCard = (props: any) => {
               data?.image ||
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
-            className={`object-fit-contain ${props?.status==="seller-ongoing-rfq"?"rfq-seller-image":"p-image"}`}
+            className={`object-fit-contain ${
+              props?.status === 'seller-ongoing-rfq'
+                ? 'rfq-seller-image'
+                : 'p-image'
+            }`}
             alt="product"
           />
         </div>
@@ -54,7 +61,7 @@ const RFQCard = (props: any) => {
             <div className="status-btn">
               {type === 'on-going-rfq' ? (
                 <>
-                   {data?.btn_value === 'Invited' ? (
+                  {data?.btn_value === 'Invited' ? (
                     <button className="btn btn-danger mx-4">
                       {data?.btn_value} RFQ
                     </button>
@@ -100,34 +107,34 @@ const RFQCard = (props: any) => {
               )}
             </div>
           </div>
-          <div>     
-          {type === 'invited-rfq' ||
-          type === 'on-going-rfq' ||
-          type === 'accepted-rfq' ||
-          type === 'rejected-rfq' ? (
-            <>
-              <p className="tit-3">
-                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-              </p>
-              <p className="tit-9 mb-3">
-                {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-                {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
-                &nbsp;&nbsp;&nbsp;&nbsp;
-                {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
-                {data?.subtitle3_value ? data?.subtitle3_value : '1000Units'}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="tit-3">
-                {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
-              </p>
-              <p className="tit-4">
-                {data?.subtitle2 ? data?.subtitle2 : ''}
-                {data?.subtitle2_value ? data?.subtitle2_value : ''}
-              </p>
-            </>
-          )}
+          <div>
+            {type === 'invited-rfq' ||
+            type === 'on-going-rfq' ||
+            type === 'accepted-rfq' ||
+            type === 'rejected-rfq' ? (
+              <>
+                <p className="tit-3">
+                  {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+                </p>
+                <p className="tit-9 mb-3">
+                  {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
+                  {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
+                  &nbsp;&nbsp;&nbsp;&nbsp;
+                  {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
+                  {data?.subtitle3_value ? data?.subtitle3_value : '1000Units'}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="tit-3">
+                  {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
+                </p>
+                <p className="tit-4">
+                  {data?.subtitle2 ? data?.subtitle2 : ''}
+                  {data?.subtitle2_value ? data?.subtitle2_value : ''}
+                </p>
+              </>
+            )}
           </div>
           <div
             className={`${
@@ -212,7 +219,9 @@ const RFQCard = (props: any) => {
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
-              onClick={onReject}
+              onClick={() => {
+                router.push('/app/message');
+              }}
             >
               Message
             </button>
@@ -319,7 +328,9 @@ const RFQCard = (props: any) => {
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
-              onClick={onReject}
+              onClick={() => {
+                router.push('/app/message');
+              }}
             >
               Message
             </button>
