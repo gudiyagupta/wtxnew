@@ -33,35 +33,54 @@ const CancelledRFQ = (props: any) => {
       return {
         title: 'RFQ ID:',
         title_value: `# ${item?.id}`,
-        subtitle1: item?.stage === "PO_Received" ? item?.quote?.productName : item?.productName,
+        subtitle1:
+          item?.stage === 'PO_Received'
+            ? item?.quote?.productName
+            : item?.productName,
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
-        items: [
-          {
-            key: 'Sourcing Quantity: ',
-            value: `${item?.quantity} ${item?.unit}`,
-            index: 0,
-          },
-          {
-            key: 'Seller Name: ',
-            value: item?.sellerName,
-            index: 0,
-          },
-          {
-            key: 'Posted on: ',
-            value: moment(item?.createdAt)
-              .local()
-              .format('D-MMM-YY, HH:mm')
-              .toString(),
-            index: 1,
-          },
-          {
-            key: 'Overall Estimated Amount: ',
-            value: Math.round(item?.productUnitPrice * item?.quantity),
-            index: 1,
-          },
-        ],
+        items: item?.openRFQ
+          ? [
+              {
+                key: 'Sourcing Quantity: ',
+                value: `${item?.quantity} ${item?.unit}`,
+                index: 0,
+              },
 
+              {
+                key: 'Posted on: ',
+                value: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm')
+                  .toString(),
+                index: 1,
+              },
+            ]
+          : [
+              {
+                key: 'Sourcing Quantity: ',
+                value: `${item?.quantity} ${item?.unit}`,
+                index: 0,
+              },
+              {
+                key: 'Seller Name: ',
+                value: item?.sellerName,
+                index: 0,
+              },
+              {
+                key: 'Posted on: ',
+                value: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm')
+                  .toString(),
+                index: 1,
+              },
+              {
+                key: 'Overall Estimated Amount: ',
+                value: Math.round(item?.productUnitPrice * item?.quantity),
+                index: 1,
+              },
+            ],
         actions: [
           {
             type: 'outlined',
@@ -80,7 +99,7 @@ const CancelledRFQ = (props: any) => {
           {
             name: 'Seller',
             type: 'basic',
-          }
+          },
         ],
       };
     });

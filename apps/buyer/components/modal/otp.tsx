@@ -45,7 +45,7 @@ const OtpPage = ({
     });
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
-      toast.success('Otp resent succesfully!');
+      toast.success('Otp Resent Succesfully!');
     }
   };
 
@@ -93,7 +93,7 @@ const OtpPage = ({
           ? setError(data?.signupOtpVerify?.message)
           : toast.error(data?.signupOtpVerify?.message);
       } else {
-        toast.success('Otp verified succesfully!');
+        toast.success('Otp Verified Succesfully!');
         successHandler();
       }
       setLoading(false);

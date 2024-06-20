@@ -94,23 +94,23 @@ const Dashboard = () => {
               <div className="col-12 col-md-12 col-lg-9 col-xl-8 d-flex h-100 align-items-center justify-content-md-end px-2 px-lg-0 flex-column flex-md-row my-2 my-lg-0">
                 <div className="stat-card me-2">
                   <h2>{getData?.invitedRFQs || 0}</h2>
-                  <p className="m-0">Invited RFQs</p>
+                  <p className="m-0 text-center">Invited RFQs</p>
                 </div>
                 <div className="stat-card me-2">
                   <h2>{getData?.ongoingRFQs || 0}</h2>
-                  <p className="m-0">Ongoing RFQs</p>
+                  <p className="m-0 text-center">Ongoing RFQs</p>
                 </div>
                 <div className="stat-card me-2">
                   <h2>{getData?.acceptedRFQs || 0}</h2>
-                  <p className="m-0">Accepted RFQs</p>
+                  <p className="m-0 text-center">Accepted RFQs</p>
                 </div>
                 <div className="stat-card me-2">
                   <h2>{getData?.poRecived || 0}</h2>
-                  <p className="m-0">PO Recieved</p>
+                  <p className="m-0 text-center">PO Recieved</p>
                 </div>
                 <div className="stat-card">
                   <h2>{getData?.unreadMessages || 0}</h2>
-                  <p className="m-0">Unread Messages</p>
+                  <p className="m-0 text-center">Unread Messages</p>
                 </div>
               </div>
             </div>

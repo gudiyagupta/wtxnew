@@ -24,6 +24,7 @@ import {
 } from '../../../../../../../../.././graphql/mutation';
 import BankListModal from '../../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
+import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -40,6 +41,7 @@ export default function Id({ params }: Props) {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
+  const [isComponentVisible, setIsComponentVisible] = useState(false);
   let toastId: any;
 
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
@@ -136,7 +138,7 @@ export default function Id({ params }: Props) {
       toast.error('Insufficient Funds!');
       return;
     }
-    toastId = toast.loading('Payment in progress...');
+    toastId = toast.loading('Payment Initiated');
     setTranferLoader(true);
     try {
       const { data } = await makeTransfer({
@@ -158,7 +160,11 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.makeTransfer?.success) {
-        acceptRFQHandler(data?.makeTransfer?.paymentId);
+        setIsComponentVisible(true);
+        setTimeout(() => {
+          acceptRFQHandler(data?.makeTransfer?.paymentId);
+          setIsComponentVisible(false);
+        }, 9000);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
@@ -205,124 +211,130 @@ export default function Id({ params }: Props) {
     setTranferLoader(false);
   };
   return (
-    <Spinner show={dataLoader}>
-      <div className="table-tabs rounded rf-det-container position-relative">
-        <div className="d-flex justify-content-between flex-column flex-sm-row detail-top-box2 ms-2 mt-1">
-          <div
-            className="d-flex align-items-center cursor-pointer back-arrow-container"
-            onClick={() => router.back()}
-          >
-            <i
-              className="fa fa-angle-left back-arrow"
-              style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
-              aria-hidden="true"
-            ></i>
-            <h5 className="back-button m-0">View Details</h5>
+    <>
+      <Spinner show={dataLoader}>
+        <div className="table-tabs rounded rf-det-container position-relative">
+          <div className="d-flex justify-content-between flex-column flex-sm-row detail-top-box2 ms-2 mt-1">
+            <div
+              className="d-flex align-items-center cursor-pointer back-arrow-container"
+              onClick={() => router.back()}
+            >
+              <i
+                className="fa fa-angle-left back-arrow"
+                style={{
+                  fontSize: '25px',
+                  marginRight: '10px',
+                  color: '010101',
+                }}
+                aria-hidden="true"
+              ></i>
+              <h5 className="back-button m-0">View Details</h5>
+            </div>
+            <div className="d-flex mt-5 mt-sm-0">
+              <button
+                className="btn-relative me-2 bg-accept mt-1"
+                onClick={() => {
+                  setAcceptOpen(true);
+                }}
+                disabled={transferLoader}
+              >
+                Accept
+              </button>
+              <button
+                className="btn-relative me-2 bg-reject mt-1"
+                onClick={() => setOpen(true)}
+                disabled={transferLoader}
+              >
+                Reject
+              </button>
+              <button
+                className="btn-relative me-2 mt-1"
+                onClick={() => setRequestOpen(true)}
+                disabled={transferLoader}
+              >
+                Change Request
+              </button>
+              <button className="btn-relative mt-1">Mark Unread</button>
+            </div>
           </div>
-          <div className="d-flex mt-5 mt-sm-0">
-            <button
-              className="btn-relative me-2 bg-accept mt-1"
-              onClick={() => {
-                setAcceptOpen(true);
-              }}
-              disabled={transferLoader}
-            >
-              Accept
-            </button>
-            <button
-              className="btn-relative me-2 bg-reject mt-1"
-              onClick={() => setOpen(true)}
-              disabled={transferLoader}
-            >
-              Reject
-            </button>
-            <button
-              className="btn-relative me-2 mt-1"
-              onClick={() => setRequestOpen(true)}
-              disabled={transferLoader}
-            >
-              Change Request
-            </button>
-            <button className="btn-relative mt-1">Mark Unread</button>
-          </div>
-        </div>
-        <div className="p-2">
-          <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
-          <div className="container max-width-none">
-            <div className="row">
-              <div className="col-lg-5">
-                <div className="w-100">
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100 mt-1">
-                      <div className="col-4">
-                        <p className="tit-8">PO ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          # {Rfq_Ppd_Quote_Detail?.sellerPoId || 'N/A'}
-                        </p>
+          <div className="p-2">
+            <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
+            <div className="container max-width-none">
+              <div className="row">
+                <div className="col-lg-5">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-1">
+                        <div className="col-4">
+                          <p className="tit-8">PO ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            # {Rfq_Ppd_Quote_Detail?.sellerPoId || 'N/A'}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100 mt-1">
-                      <div className="col-4">
-                        <p className="tit-8">RFQ ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7"># {QuoteId || 'N/A'}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100 mt-1">
-                      <div className="col-4">
-                        <p className="tit-8">Quote ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7"># {RfqId || 'N/A'}</p>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-1">
+                        <div className="col-4">
+                          <p className="tit-8">RFQ ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7"># {QuoteId || 'N/A'}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100 mt-1">
-                      <div className="col-4">
-                        <p className="tit-8">Product Name</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {Rfq_Ppd_Quote_Detail?.productName || 'N/A'}
-                        </p>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-1">
+                        <div className="col-4">
+                          <p className="tit-8">Quote ID</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7"># {RfqId || 'N/A'}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100 mt-1">
-                      <div className="col-4">
-                        <p className="tit-8">RFQ Raised Date</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          {' '}
-                          {moment(Rfq_Ppd_Quote_Detail?.createdAt)
-                            .local()
-                            .format('D-MMM-YY')
-                            .toString()}
-                        </p>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-1">
+                        <div className="col-4">
+                          <p className="tit-8">Product Name</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            {Rfq_Ppd_Quote_Detail?.productName || 'N/A'}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100 mt-1">
-                      <div className="col-4">
-                        <p className="tit-8">
-                          Overall Estimated Invoice Amount
-                        </p>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-1">
+                        <div className="col-4">
+                          <p className="tit-8">RFQ Raised Date</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            {' '}
+                            {moment(Rfq_Ppd_Quote_Detail?.createdAt)
+                              .local()
+                              .format('D-MMM-YY')
+                              .toString()}
+                          </p>
+                        </div>
                       </div>
-                      <div className="col-8">
-                        <p className="tit-7">
-                          ${Rfq_Ppd_Quote_Detail?.overallPrice}
-                        </p>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-1">
+                        <div className="col-4">
+                          <p className="tit-8">
+                            Overall Estimated Invoice Amount
+                          </p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            ${Rfq_Ppd_Quote_Detail?.overallPrice}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -330,417 +342,438 @@ export default function Id({ params }: Props) {
               </div>
             </div>
           </div>
-        </div>
-        <Formik
-          initialValues={{
-            overall_invoice_amount: QuoteDetail?.overallPrice || 'N/A',
+          <Formik
+            initialValues={{
+              overall_invoice_amount: QuoteDetail?.overallPrice || 'N/A',
 
-            details: QuoteDetail?.additionalNotes || 'N/A',
-          }}
-          enableReinitialize
-          onSubmit={(values) => {
-            //
-          }}
-        >
-          {({
-            values,
-            handleChange,
-            handleSubmit,
-            /* and other goodies */
-          }) => (
-            <>
-              <form onSubmit={handleSubmit} className="p-2">
-                <div className="mb-3 mt-3">
-                  <label htmlFor="textarea-input" className="form-big-label">
-                    Packaging Requirements and Additional Notes
-                  </label>
-                  <p className="tit-7 m-0 mt-2">
-                    {Rfq_Ppd_Quote_Detail?.additionalNotes || 'N/A'}
-                  </p>
-                </div>
-                <div className="container max-width-none">
-                  <div className="row">
-                    <div className="col-lg-5">
-                      <div className="w-100">
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100 mt-1">
-                            <div className="col-4">
-                              <p className="tit-8">Expected Price ($)</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                ${Rfq_Ppd_Quote_Detail?.expectedPrice || 'N/A'}
-                              </p>
+              details: QuoteDetail?.additionalNotes || 'N/A',
+            }}
+            enableReinitialize
+            onSubmit={(values) => {
+              //
+            }}
+          >
+            {({
+              values,
+              handleChange,
+              handleSubmit,
+              /* and other goodies */
+            }) => (
+              <>
+                <form onSubmit={handleSubmit} className="p-2">
+                  <div className="mb-3 mt-3">
+                    <label htmlFor="textarea-input" className="form-big-label">
+                      Packaging Requirements and Additional Notes
+                    </label>
+                    <p className="tit-7 m-0 mt-2">
+                      {Rfq_Ppd_Quote_Detail?.additionalNotes || 'N/A'}
+                    </p>
+                  </div>
+                  <div className="container max-width-none">
+                    <div className="row">
+                      <div className="col-lg-5">
+                        <div className="w-100">
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100 mt-1">
+                              <div className="col-4">
+                                <p className="tit-8">Expected Price ($)</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  $
+                                  {Rfq_Ppd_Quote_Detail?.expectedPrice || 'N/A'}
+                                </p>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100 mt-1">
-                            <div className="col-4">
-                              <p className="tit-8">
-                                Expected Delivery Time (Days)
-                              </p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {Rfq_Ppd_Quote_Detail?.estimateTime || 'N/A'}
-                              </p>
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100 mt-1">
+                              <div className="col-4">
+                                <p className="tit-8">
+                                  Expected Delivery Time (Days)
+                                </p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {Rfq_Ppd_Quote_Detail?.estimateTime || 'N/A'}
+                                </p>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                {Rfq_Ppd_Quote_Detail?.deliveryAddress?.map(
-                  (item: any, index: any) => {
-                    return (
-                      <>
-                        <div className="container mt-5 m-0 p-0">
-                          <div className="row">
-                            <div className="col-12 col-lg-8 col-xl-5">
+                  {Rfq_Ppd_Quote_Detail?.deliveryAddress?.map(
+                    (item: any, index: any) => {
+                      return (
+                        <>
+                          <div className="container mt-5 m-0 p-0">
+                            <div className="row">
+                              <div className="col-12 col-lg-8 col-xl-5">
+                                <label
+                                  htmlFor="textarea-input"
+                                  className="form-big-label mb-3"
+                                >
+                                  Delivery Address {index + 1}
+                                </label>
+                                <div className="mb-3">
+                                  <input
+                                    type="text"
+                                    id="name"
+                                    disabled
+                                    className="form-control custom-input"
+                                    name="street"
+                                    onChange={handleChange}
+                                    value={item?.addressLine1 || 'N/A'}
+                                    required
+                                  />
+                                </div>
+                                <div className="mb-3">
+                                  <input
+                                    type="text"
+                                    id="name"
+                                    disabled
+                                    className="form-control custom-input"
+                                    name="country"
+                                    onChange={handleChange}
+                                    value={item?.country || 'N/A'}
+                                    required
+                                  />
+                                </div>
+                                <div className="mb-3">
+                                  <input
+                                    type="text"
+                                    id="name"
+                                    disabled
+                                    className="form-control custom-input"
+                                    name="country_label"
+                                    onChange={handleChange}
+                                    value={item?.state || 'N/A'}
+                                    required
+                                  />
+                                </div>
+                                <div className="mb-3">
+                                  <input
+                                    type="text"
+                                    id="name"
+                                    disabled
+                                    className="form-control custom-input"
+                                    name="address_line"
+                                    onChange={handleChange}
+                                    value={item?.addressLine2 || 'N/A'}
+                                    required
+                                  />
+                                </div>
+                                <div className="mb-3">
+                                  <input
+                                    type="text"
+                                    id="name"
+                                    disabled
+                                    className="form-control custom-input"
+                                    name="city"
+                                    onChange={handleChange}
+                                    value={item?.city || 'N/A'}
+                                    required
+                                  />
+                                </div>
+                                <div className="mb-3">
+                                  <input
+                                    type="text"
+                                    id="name"
+                                    disabled
+                                    className="form-control custom-input"
+                                    name="zipcode"
+                                    onChange={handleChange}
+                                    value={item?.zipCode || 'N/A'}
+                                    required
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      );
+                    }
+                  )}
+
+                  <div className="mb-5">
+                    <label
+                      htmlFor="textarea-input"
+                      className="form-big-label mb-3"
+                    >
+                      Pickup Package Dimension/Weight
+                    </label>
+                    {Rfq_Ppd_Quote_Detail?.packageDimensions?.map(
+                      (item: any) => (
+                        <div key={item} className="container p-0 m-0 mt-2">
+                          <div className="row p-0 m-0">
+                            <div className="col-12 col-sm-6 m-0 p-0">
                               <label
-                                htmlFor="textarea-input"
-                                className="form-big-label mb-3"
+                                className="form-label-custom"
+                                htmlFor="name"
                               >
-                                Delivery Address {index + 1}
+                                <span className="form-label-custom">
+                                  Dimension (L x W x H Per Box)
+                                </span>
                               </label>
-                              <div className="mb-3">
+                              <div className="d-flex align-items-center">
+                                <span className="form-label-custom me-2">
+                                  L
+                                </span>
                                 <input
                                   type="text"
-                                  id="name"
+                                  id="quantity"
                                   disabled
-                                  className="form-control custom-input"
-                                  name="street"
-                                  onChange={handleChange}
-                                  value={item?.addressLine1 || 'N/A'}
+                                  className="form-control custom-input w-50 me-2"
+                                  name="length"
+                                  value={item.length || 'N/A'}
                                   required
                                 />
+                                <span className="form-label-custom me-2">
+                                  W
+                                </span>
+                                <input
+                                  type="text"
+                                  id="quantity"
+                                  disabled
+                                  className="form-control custom-input w-50 me-2"
+                                  name="width"
+                                  value={item.width || 'N/A'}
+                                  required
+                                />
+                                <span className="form-label-custom me-2">
+                                  H
+                                </span>
+                                <input
+                                  type="text"
+                                  id="quantity"
+                                  disabled
+                                  className="form-control custom-input w-50 me-2"
+                                  name="height"
+                                  value={item.height || 'N/A'}
+                                  required
+                                />
+                                <div className="custom-select-dropdown w-50">
+                                  <select
+                                    className="form-control"
+                                    name="unit"
+                                    value={item.unit || 'N/A'}
+                                    required
+                                    disabled
+                                  >
+                                    <option value={item.unit}>
+                                      {item.unit || 'N/A'}
+                                    </option>
+                                  </select>
+                                  <img
+                                    src={dropdown.src}
+                                    className="dropdown-icon"
+                                    alt="dropdown"
+                                  />
+                                </div>
                               </div>
-                              <div className="mb-3">
+                            </div>
+                            <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                              <label
+                                className="form-label-custom"
+                                htmlFor="name"
+                              >
+                                <span className="form-label-custom">
+                                  Weight(Per Box)
+                                </span>
+                              </label>
+                              <div className="d-flex align-items-center">
                                 <input
                                   type="text"
-                                  id="name"
+                                  id="quantity"
                                   disabled
-                                  className="form-control custom-input"
-                                  name="country"
-                                  onChange={handleChange}
-                                  value={item?.country || 'N/A'}
+                                  className="form-control custom-input w-50 ms-2 me-2"
+                                  name="weight"
+                                  value={item.weight || 'N/A'}
                                   required
                                 />
+                                <div className="custom-select-dropdown w-50">
+                                  <select
+                                    className="form-control"
+                                    name="weight_unit"
+                                    value={item.measurementUnit}
+                                    required
+                                    disabled
+                                  >
+                                    <option value={item.measurementUnit}>
+                                      {item.measurementUnit || 'N/A'}
+                                    </option>
+                                  </select>
+                                  <img
+                                    src={dropdown.src}
+                                    className="dropdown-icon"
+                                    alt="dropdown"
+                                  />
+                                </div>
                               </div>
-                              <div className="mb-3">
-                                <input
-                                  type="text"
-                                  id="name"
-                                  disabled
-                                  className="form-control custom-input"
-                                  name="country_label"
-                                  onChange={handleChange}
-                                  value={item?.state || 'N/A'}
-                                  required
-                                />
+                            </div>
+                            <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                              <label
+                                className="form-label-custom"
+                                htmlFor="name"
+                              >
+                                <span className="form-label-custom">
+                                  # of Boxes
+                                </span>
+                              </label>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-50 ms-2"
+                                name="no_of_box"
+                                value={item.boxCount || 'N/A'}
+                                required
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
+                  <label htmlFor="textarea-input" className="form-big-label">
+                    Quote Details
+                  </label>
+                  <div className="container max-width-none mt-2">
+                    <div className="row">
+                      <div className="col-lg-5">
+                        <div className="w-100">
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100 mt-1">
+                              <div className="col-4">
+                                <p className="tit-8">Overall Estimated Price</p>
                               </div>
-                              <div className="mb-3">
-                                <input
-                                  type="text"
-                                  id="name"
-                                  disabled
-                                  className="form-control custom-input"
-                                  name="address_line"
-                                  onChange={handleChange}
-                                  value={item?.addressLine2 || 'N/A'}
-                                  required
-                                />
-                              </div>
-                              <div className="mb-3">
-                                <input
-                                  type="text"
-                                  id="name"
-                                  disabled
-                                  className="form-control custom-input"
-                                  name="city"
-                                  onChange={handleChange}
-                                  value={item?.city || 'N/A'}
-                                  required
-                                />
-                              </div>
-                              <div className="mb-3">
-                                <input
-                                  type="text"
-                                  id="name"
-                                  disabled
-                                  className="form-control custom-input"
-                                  name="zipcode"
-                                  onChange={handleChange}
-                                  value={item?.zipCode || 'N/A'}
-                                  required
-                                />
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  $ {QuoteDetail?.overallPrice || 'N/A'}
+                                </p>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </>
-                    );
-                  }
-                )}
-
-                <div className="mb-5">
+                      </div>
+                    </div>
+                  </div>
                   <label
                     htmlFor="textarea-input"
-                    className="form-big-label mb-3"
+                    className="form-big-label mt-5 mb-2"
                   >
-                    Pickup Package Dimension/Weight
+                    Delivery Time
                   </label>
-                  {Rfq_Ppd_Quote_Detail?.packageDimensions?.map((item: any) => (
-                    <div key={item} className="container p-0 m-0 mt-2">
-                      <div className="row p-0 m-0">
-                        <div className="col-12 col-sm-6 m-0 p-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">
-                              Dimension (L x W x H Per Box)
-                            </span>
-                          </label>
-                          <div className="d-flex align-items-center">
-                            <span className="form-label-custom me-2">L</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="length"
-                              value={item.length || 'N/A'}
-                              required
-                            />
-                            <span className="form-label-custom me-2">W</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="width"
-                              value={item.width || 'N/A'}
-                              required
-                            />
-                            <span className="form-label-custom me-2">H</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="height"
-                              value={item.height || 'N/A'}
-                              required
-                            />
-                            <div className="custom-select-dropdown w-50">
-                              <select
-                                className="form-control"
-                                name="unit"
-                                value={item.unit || 'N/A'}
-                                required
-                                disabled
-                              >
-                                <option value={item.unit}>
-                                  {item.unit || 'N/A'}
-                                </option>
-                              </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">
-                              Weight(Per Box)
-                            </span>
-                          </label>
-                          <div className="d-flex align-items-center">
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 ms-2 me-2"
-                              name="weight"
-                              value={item.weight || 'N/A'}
-                              required
-                            />
-                            <div className="custom-select-dropdown w-50">
-                              <select
-                                className="form-control"
-                                name="weight_unit"
-                                value={item.measurementUnit}
-                                required
-                                disabled
-                              >
-                                <option value={item.measurementUnit}>
-                                  {item.measurementUnit || 'N/A'}
-                                </option>
-                              </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">
-                              # of Boxes
-                            </span>
-                          </label>
-                          <input
-                            type="text"
-                            id="quantity"
-                            disabled
-                            className="form-control custom-input w-50 ms-2"
-                            name="no_of_box"
-                            value={item.boxCount || 'N/A'}
-                            required
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <label htmlFor="textarea-input" className="form-big-label">
-                  Quote Details
-                </label>
-                <div className="container max-width-none mt-2">
-                  <div className="row">
-                    <div className="col-lg-5">
-                      <div className="w-100">
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100 mt-1">
-                            <div className="col-4">
-                              <p className="tit-8">Overall Estimated Price</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                $ {QuoteDetail?.overallPrice || 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <label
-                  htmlFor="textarea-input"
-                  className="form-big-label mt-5 mb-2"
-                >
-                  Delivery Time
-                </label>
-                <div className="container max-width-none">
-                  {QuoteDetail?.estimateTime?.map((item: any, index: any) => {
-                    return (
-                      <>
-                        <div className="row">
-                          <div className="col-lg-5">
-                            <div className="w-100">
-                              <div className="d-flex align-items-center info-item1">
-                                <div className="row w-100 mt-1">
-                                  <div className="col-4">
-                                    <p className="tit-8">
-                                      Address {index + 1} (Days)
-                                    </p>
-                                  </div>
-                                  <div className="col-8">
-                                    <p className="tit-7">{item}</p>
+                  <div className="container max-width-none">
+                    {QuoteDetail?.estimateTime?.map((item: any, index: any) => {
+                      return (
+                        <>
+                          <div className="row">
+                            <div className="col-lg-5">
+                              <div className="w-100">
+                                <div className="d-flex align-items-center info-item1">
+                                  <div className="row w-100 mt-1">
+                                    <div className="col-4">
+                                      <p className="tit-8">
+                                        Address {index + 1} (Days)
+                                      </p>
+                                    </div>
+                                    <div className="col-8">
+                                      <p className="tit-7">{item}</p>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      </>
-                    );
-                  })}
-                </div>
-                <div className="mb-3 mt-5">
-                  <label htmlFor="textarea-input" className="form-big-label">
-                    Additional notes
-                  </label>
+                        </>
+                      );
+                    })}
+                  </div>
+                  <div className="mb-3 mt-5">
+                    <label htmlFor="textarea-input" className="form-big-label">
+                      Additional notes
+                    </label>
 
-                  <textarea
-                    name="details"
-                    className="form-control mt-2"
-                    id="textarea-input"
-                    rows={5}
-                    disabled
-                    placeholder="Enter Description"
-                    value={values.details}
-                    onChange={handleChange}
-                  />
-                </div>
-              </form>
-            </>
+                    <textarea
+                      name="details"
+                      className="form-control mt-2"
+                      id="textarea-input"
+                      rows={5}
+                      disabled
+                      placeholder="Enter Description"
+                      value={values.details}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </form>
+              </>
+            )}
+          </Formik>
+          {open && (
+            <CancelOpenRfq
+              quoteId={QuoteId}
+              refetch={() => {
+                router.back();
+              }}
+              type="reject_cancel"
+              rfqType="Invited"
+              rfqId={RfqId}
+              onClose={() => setOpen(false)}
+              onOpen={() => {
+                //
+              }}
+            />
           )}
-        </Formik>
-        {open && (
-          <CancelOpenRfq
-            quoteId={QuoteId}
-            refetch={() => {
-              router.back();
-            }}
-            type="reject"
-            rfqType="Invited"
-            rfqId={RfqId}
-            onClose={() => setOpen(false)}
-            onOpen={() => {
-              //
-            }}
-          />
-        )}
-        {requestOpen && (
-          <Request
-            refetch={() => {
-              router.back();
-            }}
-            quoteId={QuoteId}
-            onClose={() => setRequestOpen(false)}
-          />
-        )}
-        {acceptOpen && (
-          <ConfirmationModal
-            title="Accept Confirmation"
-            subtitle="Are you sure you want to accept this RFQ?"
-            btnName1="Yes"
-            btnName2="No"
-            onClose={() => setAcceptOpen(false)}
-            loading={loading}
-            successHandler={() => {
-              addBankHandler();
-            }}
-          />
-        )}
-        {bankListOpen && (
-          <BankListModal
-            banks={bankList}
-            loading={bankLoader}
-            addBank={() => {
-              setBankListOpen(false);
-              setExistingModal(true);
-              ready && fetchToken.length && openPlaid();
-            }}
-            onClose={() => {
-              setBankListOpen(false);
-              setExistingModal(false);
-            }}
-            successHandler={() => {
-              makeTransferApiCall();
-            }}
-            selectedBank={selectedBank}
-            setSelectedBank={setSelectedBank}
-          />
-        )}
-      </div>
-    </Spinner>
+          {requestOpen && (
+            <Request
+              refetch={() => {
+                router.back();
+              }}
+              quoteId={QuoteId}
+              onClose={() => setRequestOpen(false)}
+            />
+          )}
+          {acceptOpen && (
+            <ConfirmationModal
+              title="Accept Confirmation"
+              subtitle="Are you sure you want to accept this RFQ?"
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setAcceptOpen(false)}
+              loading={loading}
+              successHandler={() => {
+                addBankHandler();
+              }}
+            />
+          )}
+          {bankListOpen && (
+            <BankListModal
+              banks={bankList}
+              loading={bankLoader}
+              addBank={() => {
+                setBankListOpen(false);
+                setExistingModal(true);
+                ready && fetchToken.length && openPlaid();
+              }}
+              onClose={() => {
+                setBankListOpen(false);
+                setExistingModal(false);
+              }}
+              successHandler={() => {
+                makeTransferApiCall();
+              }}
+              selectedBank={selectedBank}
+              setSelectedBank={setSelectedBank}
+            />
+          )}
+        </div>
+      </Spinner>
+      {isComponentVisible && (
+        <MovingCard OngoingInviteDetail={Rfq_Ppd_Quote_Detail} />
+      )}
+    </>
   );
 }

@@ -15,6 +15,7 @@ import {
 const Filters = (props: any) => {
   const [startDate, SetStartDate] = useState('');
   const [endDate, SetSEndDate] = useState('');
+  const [showSellerAccepted, setShowSellerAccepted] = useState(false);
   const {
     acceptedSellerCustomSelected,
     setAcceptedSellerCustomSelected,
@@ -75,7 +76,9 @@ const Filters = (props: any) => {
                             type="radio"
                             name="sort"
                             id="inlineRadio1"
-                            checked={SelectacceptedSellerFilter?.sort === 'OLD_TO_NEW'}
+                            checked={
+                              SelectacceptedSellerFilter?.sort === 'OLD_TO_NEW'
+                            }
                             onChange={() => {
                               setSelectacceptedsellerfilter({
                                 ...SelectacceptedSellerFilter,
@@ -96,7 +99,9 @@ const Filters = (props: any) => {
                             type="radio"
                             name="sort"
                             id="inlineRadio1"
-                            checked={SelectacceptedSellerFilter?.sort === 'NEW_TO_OLD'}
+                            checked={
+                              SelectacceptedSellerFilter?.sort === 'NEW_TO_OLD'
+                            }
                             onChange={() => {
                               setSelectacceptedsellerfilter({
                                 ...SelectacceptedSellerFilter,
@@ -125,8 +130,8 @@ const Filters = (props: any) => {
                             name="postedOn"
                             id="inlineRadio1"
                             checked={
-                              SelectacceptedSellerFilter?.postedOn?.startDate ===
-                                isoDateToday &&
+                              SelectacceptedSellerFilter?.postedOn
+                                ?.startDate === isoDateToday &&
                               SelectacceptedSellerFilter?.postedOn?.endDate ===
                                 isoDateToday
                             }
@@ -139,6 +144,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setAcceptedSellerCustomSelected(false);
+                              setShowSellerAccepted(false);
                             }}
                           />
                           <label
@@ -156,8 +162,8 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             value="Yes"
                             checked={
-                              SelectacceptedSellerFilter?.postedOn?.startDate ===
-                                ThisWeekDate?.startDate &&
+                              SelectacceptedSellerFilter?.postedOn
+                                ?.startDate === ThisWeekDate?.startDate &&
                               SelectacceptedSellerFilter?.postedOn?.endDate ===
                                 ThisWeekDate?.endDate
                             }
@@ -167,6 +173,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisWeekDate,
                               });
                               setAcceptedSellerCustomSelected(false);
+                              setShowSellerAccepted(false);
                             }}
                           />
                           <label
@@ -184,8 +191,8 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             value="Yes"
                             checked={
-                              SelectacceptedSellerFilter?.postedOn?.startDate ===
-                                ThisNextWeekDate?.startDate &&
+                              SelectacceptedSellerFilter?.postedOn
+                                ?.startDate === ThisNextWeekDate?.startDate &&
                               SelectacceptedSellerFilter?.postedOn?.endDate ===
                                 ThisNextWeekDate?.endDate
                             }
@@ -195,6 +202,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisNextWeekDate,
                               });
                               setAcceptedSellerCustomSelected(false);
+                              setShowSellerAccepted(false);
                             }}
                           />
                           <label
@@ -221,6 +229,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setAcceptedSellerCustomSelected(true);
+                              setShowSellerAccepted(true);
                             }}
                           />
                           <label
@@ -230,96 +239,102 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-
-                        <div className="container">
-                          <div
-                            className="row"
-                            style={{ padding: '0 !important' }}
-                          >
-                            <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    acceptedSellerCustomSelected &&
-                                    SelectacceptedSellerFilter?.postedOn?.startDate
-                                      ? moment(
-                                          SelectacceptedSellerFilter?.postedOn
+                        {showSellerAccepted && (
+                          <div className="container">
+                            <div
+                              className="row"
+                              style={{ padding: '0 !important' }}
+                            >
+                              <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      acceptedSellerCustomSelected &&
+                                      SelectacceptedSellerFilter?.postedOn
+                                        ?.startDate
+                                        ? moment(
+                                            SelectacceptedSellerFilter?.postedOn
+                                              ?.startDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    placeholderText="From"
+                                    autoComplete="off"
+                                    maxDate={moment()?.toDate()}
+                                    name="startDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectacceptedsellerfilter({
+                                        ...SelectacceptedSellerFilter,
+                                        postedOn: {
+                                          startDate: formattedDate,
+                                          endDate: endDate,
+                                        },
+                                      });
+                                      SetStartDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                              <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      acceptedSellerCustomSelected &&
+                                      SelectacceptedSellerFilter?.postedOn
+                                        ?.endDate
+                                        ? moment(
+                                            SelectacceptedSellerFilter?.postedOn
+                                              ?.endDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    autoComplete="off"
+                                    placeholderText="To"
+                                    maxDate={moment().toDate()}
+                                    minDate={
+                                      SelectacceptedSellerFilter?.postedOn
+                                        ?.startDate
+                                        ? SelectacceptedSellerFilter?.postedOn
                                             ?.startDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  placeholderText="From"
-                                  autoComplete="off"
-                                  maxDate={moment()?.toDate()}
-                                  name="startDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage?.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectacceptedsellerfilter({
-                                      ...SelectacceptedSellerFilter,
-                                      postedOn: {
-                                        startDate: formattedDate,
-                                        endDate: endDate,
-                                      },
-                                    });
-                                    SetStartDate(formattedDate);
-                                  }}
-                                />
-                              </label>
-                            </div>
-                            <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    acceptedSellerCustomSelected &&
-                                    SelectacceptedSellerFilter?.postedOn?.endDate
-                                      ? moment(
-                                          SelectacceptedSellerFilter?.postedOn?.endDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  autoComplete="off"
-                                  placeholderText="To"
-                                  maxDate={moment().toDate()}
-                                  minDate={
-                                    SelectacceptedSellerFilter?.postedOn?.startDate
-                                      ? SelectacceptedSellerFilter?.postedOn?.startDate
-                                      : ''
-                                  }
-                                  name="endDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectacceptedsellerfilter({
-                                      ...SelectacceptedSellerFilter,
-                                      postedOn: {
-                                        startDate: startDate,
-                                        endDate: formattedDate,
-                                      },
-                                    });
-                                    SetSEndDate(formattedDate);
-                                  }}
-                                />
-                              </label>
+                                        : ''
+                                    }
+                                    name="endDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectacceptedsellerfilter({
+                                        ...SelectacceptedSellerFilter,
+                                        postedOn: {
+                                          startDate: startDate,
+                                          endDate: formattedDate,
+                                        },
+                                      });
+                                      SetSEndDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -338,7 +353,9 @@ const Filters = (props: any) => {
                               type="radio"
                               name="type"
                               id="inlineRadio1"
-                              checked={SelectacceptedSellerFilter?.type === 'Open'}
+                              checked={
+                                SelectacceptedSellerFilter?.type === 'Open'
+                              }
                               onChange={() => {
                                 setSelectacceptedsellerfilter({
                                   ...SelectacceptedSellerFilter,
@@ -359,7 +376,9 @@ const Filters = (props: any) => {
                               type="radio"
                               name="type"
                               id="inlineRadio1"
-                              checked={SelectacceptedSellerFilter?.type === 'Invited'}
+                              checked={
+                                SelectacceptedSellerFilter?.type === 'Invited'
+                              }
                               onChange={() => {
                                 setSelectacceptedsellerfilter({
                                   ...SelectacceptedSellerFilter,

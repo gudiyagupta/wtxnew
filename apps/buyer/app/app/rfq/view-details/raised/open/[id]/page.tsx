@@ -11,12 +11,14 @@ import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
 import { GET_RAISED_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
+import CancelOpenRfq from 'apps/buyer/components/modal/cancel-rfq-modal';
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const RfqId: any = params.id;
   const { loading, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
@@ -165,7 +167,7 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <button
-                    onClick={() => setOpen(true)}
+                    onClick={() => setCancelOpen(true)}
                     className="btn-absol btn-save mt-1"
                   >
                     Cancel RFQ
@@ -185,7 +187,18 @@ export default function Id({ params }: Props) {
             successHandler={() => {
               toast.success('RFQ cancelled successfully!');
               setOpen(false);
-              router.back();
+              setCancelOpen(false);
+            }}
+          />
+        )}
+        {cancelOpen && (
+          <CancelOpenRfq
+            rfqId={RaisedOpenDetail?.id}
+            rfqType={'Open'}
+            onClose={() => setCancelOpen(false)}
+            onOpen={() => {
+              setOpen(true);
+              setCancelOpen(false);
             }}
           />
         )}

@@ -156,8 +156,6 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.makeTransfer?.success) {
-        console.log('success');
-
         setIsComponentVisible(true);
         setTimeout(() => {
           acceptRFQHandler(data?.makeTransfer?.paymentId);
@@ -774,9 +772,6 @@ export default function Id({ params }: Props) {
               rfqType="Invited"
               rfqId={RfqId}
               onClose={() => setOpen(false)}
-              onOpen={() => {
-                //
-              }}
             />
           )}
           {requestOpen && (

@@ -15,6 +15,7 @@ import {
 const Filters = (props: any) => {
   const [startDate, SetStartDate] = useState('');
   const [endDate, SetSEndDate] = useState('');
+  const [showCancelFilter, SetShowCancelFIlter] = useState(false);
   const {
     CancelleldcustomSelected,
     setCancelledCustomSelected,
@@ -143,6 +144,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setCancelledCustomSelected(false);
+                              SetShowCancelFIlter(false);
                             }}
                           />
                           <label
@@ -171,6 +173,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisWeekDate,
                               });
                               setCancelledCustomSelected(false);
+                              SetShowCancelFIlter(false);
                             }}
                           />
                           <label
@@ -199,6 +202,7 @@ const Filters = (props: any) => {
                                 postedOn: ThisNextWeekDate,
                               });
                               setCancelledCustomSelected(false);
+                              SetShowCancelFIlter(false);
                             }}
                           />
                           <label
@@ -225,6 +229,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setCancelledCustomSelected(true);
+                              SetShowCancelFIlter(true);
                             }}
                           />
                           <label
@@ -234,98 +239,99 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-
-                        <div className="container">
-                          <div
-                            className="row"
-                            style={{ padding: '0 !important' }}
-                          >
-                            <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    CancelleldcustomSelected &&
-                                    SelectCancelledFilter?.postedOn?.startDate
-                                      ? moment(
-                                          SelectCancelledFilter?.postedOn
+                        {showCancelFilter && (
+                          <div className="container">
+                            <div
+                              className="row"
+                              style={{ padding: '0 !important' }}
+                            >
+                              <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      CancelleldcustomSelected &&
+                                      SelectCancelledFilter?.postedOn?.startDate
+                                        ? moment(
+                                            SelectCancelledFilter?.postedOn
+                                              ?.startDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    placeholderText="From"
+                                    autoComplete="off"
+                                    maxDate={moment()?.toDate()}
+                                    name="startDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage?.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectCancelledFilter({
+                                        ...SelectCancelledFilter,
+                                        postedOn: {
+                                          startDate: formattedDate,
+                                          endDate: endDate,
+                                        },
+                                      });
+                                      SetStartDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                              <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                <label className="w-100">
+                                  <DatePicker
+                                    showIcon
+                                    value={
+                                      CancelleldcustomSelected &&
+                                      SelectCancelledFilter?.postedOn?.endDate
+                                        ? moment(
+                                            SelectCancelledFilter?.postedOn
+                                              ?.endDate
+                                          )?.format('l')
+                                        : ''
+                                    }
+                                    autoComplete="off"
+                                    placeholderText="To"
+                                    maxDate={moment().toDate()}
+                                    minDate={
+                                      SelectCancelledFilter?.postedOn?.startDate
+                                        ? SelectCancelledFilter?.postedOn
                                             ?.startDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  placeholderText="From"
-                                  autoComplete="off"
-                                  maxDate={moment()?.toDate()}
-                                  name="startDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage?.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectCancelledFilter({
-                                      ...SelectCancelledFilter,
-                                      postedOn: {
-                                        startDate: formattedDate,
-                                        endDate: endDate,
-                                      },
-                                    });
-                                    SetStartDate(formattedDate);
-                                  }}
-                                />
-                              </label>
-                            </div>
-                            <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                              <label className="w-100">
-                                <DatePicker
-                                  showIcon
-                                  value={
-                                    CancelleldcustomSelected &&
-                                    SelectCancelledFilter?.postedOn?.endDate
-                                      ? moment(
-                                          SelectCancelledFilter?.postedOn
-                                            ?.endDate
-                                        )?.format('l')
-                                      : ''
-                                  }
-                                  autoComplete="off"
-                                  placeholderText="To"
-                                  maxDate={moment().toDate()}
-                                  minDate={
-                                    SelectCancelledFilter?.postedOn?.startDate
-                                      ? SelectCancelledFilter?.postedOn
-                                          ?.startDate
-                                      : ''
-                                  }
-                                  name="endDate"
-                                  icon={
-                                    <img
-                                      src={datePickerImage.src}
-                                      alt="datePciker"
-                                      className="cursor-pointer"
-                                    />
-                                  }
-                                  onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
-                                    setSelectCancelledFilter({
-                                      ...SelectCancelledFilter,
-                                      postedOn: {
-                                        startDate: startDate,
-                                        endDate: formattedDate,
-                                      },
-                                    });
-                                    SetSEndDate(formattedDate);
-                                  }}
-                                />
-                              </label>
+                                        : ''
+                                    }
+                                    name="endDate"
+                                    icon={
+                                      <img
+                                        src={datePickerImage.src}
+                                        alt="datePciker"
+                                        className="cursor-pointer"
+                                      />
+                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectCancelledFilter({
+                                        ...SelectCancelledFilter,
+                                        postedOn: {
+                                          startDate: startDate,
+                                          endDate: formattedDate,
+                                        },
+                                      });
+                                      SetSEndDate(formattedDate);
+                                    }}
+                                  />
+                                </label>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
