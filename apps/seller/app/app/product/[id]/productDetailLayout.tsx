@@ -229,8 +229,8 @@ const ProductDetailLayout = () => {
                     <span>
                       <img
                         src={product?.image ? product?.image : ''}
-                        alt="Grocery Ecommerce Template"
-                        className="my-3 img-fluid"
+                        alt="product-image"
+                        className="my-3 img-fluid mh200px"
                       />
                     </span>
                   </div>

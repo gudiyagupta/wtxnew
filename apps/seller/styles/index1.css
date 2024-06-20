@@ -988,6 +988,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .cursor_default{
   cursor: default;
 }
+.mh200px{
+  max-height: 200px;
+}
 .custom-select-dropdown {
   position: relative;
   display: inline-block;
