@@ -19,7 +19,11 @@ const RaisedRFQ = (props: any) => {
   const [rfqType, setRfqType] = useState<any>({});
   const { RaisedFilter } = props;
   const currentDate = new Date();
-  const { loading, data: RaisedData, refetch  } = useQuery(BUYER_GET_RFQ_LIST, {
+  const {
+    loading,
+    data: RaisedData,
+    refetch,
+  } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: RaisedFilter,
     },
@@ -106,14 +110,6 @@ const RaisedRFQ = (props: any) => {
               },
             ]
           : [
-              // {
-              //   type:
-              //     currentDate > new Date(item?.expiryDate) ? '' : 'outlined',
-              //   name: 'Message',
-              //   handler: () => {
-              //     //
-              //   },
-              // },
               {
                 type: 'outlined',
                 name:
@@ -123,9 +119,16 @@ const RaisedRFQ = (props: any) => {
                 handler: () => {
                   if (!(currentDate > new Date(item?.expiryDate))) {
                     setCancelOpen(true);
-                  }
-                  else{
-                    router.push(`/app/rfq/raise-again/${item?.id}/${item?.openRFQ ? "Open" : "Invited"}`)
+                    setRfqType({
+                      id: item?.id,
+                      type: item?.openRFQ ? 'Open' : 'Invited',
+                    });
+                  } else {
+                    router.push(
+                      `/app/rfq/raise-again/${item?.id}/${
+                        item?.openRFQ ? 'Open' : 'Invited'
+                      }`
+                    );
                   }
                 },
               },
