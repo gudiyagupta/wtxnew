@@ -49,7 +49,6 @@
     "react-places-autocomplete": "^7.3.0",
     "react-plaid-link": "^3.5.1",
     "react-qr-code": "^2.0.12",
-    "react-qr-reader": "^3.0.0-beta-1",
     "react-qr-scanner": "^1.0.0-alpha.11",
     "react-quill": "^2.0.0",
     "react-redux": "^8.1.3",
