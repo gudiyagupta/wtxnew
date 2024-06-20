@@ -34,7 +34,7 @@ const RFQCard = (props: any) => {
             alt="product"
           />
         </div>
-        <div className="d-flex flex-column prod-detail position-relative h-100">
+        <div className="d-flex flex-column prod-detail justify-content-between h-100">
           <div className="d-flex">
             <span
               className={`tit-1 ${data?.title ? 'visible' : 'invisible'} ${
@@ -100,6 +100,7 @@ const RFQCard = (props: any) => {
               )}
             </div>
           </div>
+          <div>     
           {type === 'invited-rfq' ||
           type === 'on-going-rfq' ||
           type === 'accepted-rfq' ||
@@ -127,10 +128,11 @@ const RFQCard = (props: any) => {
               </p>
             </>
           )}
+          </div>
           <div
             className={`${
               type === 'previous_version_list' ? 'mb-4' : ''
-            } position-absolute bottom-0`}
+            } bottom-0`}
           >
             {data?.items?.map((item: any) => (
               <>
