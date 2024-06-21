@@ -33,7 +33,7 @@ export default function Id({ params }: Props) {
     variables: {
       input: ppdDetailFilter,
     },
-    skip: !ppdDetailFilter?.rfqId
+    skip: !ppdDetailFilter?.rfqId,
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   const getRaisedList = () => {
@@ -49,7 +49,7 @@ export default function Id({ params }: Props) {
         items: [
           {
             key: 'Sent By: ',
-            value: item?.sellerName || 'N/A',
+            value: item?.ppdName || 'N/A',
             index: 0,
             verified: item?.sellerVerified ? true : false,
           },
