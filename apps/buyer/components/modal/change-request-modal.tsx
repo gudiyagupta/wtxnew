@@ -24,7 +24,7 @@ const RejectInvitedRfq = (props: any) => {
       });
       if (!data?.requestChange?.success) toast.error(data?.requestChange?.message);
       else {
-        toast.success('RFQ change requested successfully!');
+        toast.success('RFQ Change Requested Successfully!');
         props.onClose();
         props.refetch();
       }

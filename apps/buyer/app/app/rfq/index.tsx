@@ -22,6 +22,7 @@ const RFQ = () => {
   const router = useRouter();
   const [viewDetails, setViewDetails] = useState(false);
   const [viewPPDDetails, setViewPPDDetails] = useState(false);
+  const [searchParam, setSearchParam] = useState<string>('');
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
   const [RaisedFilter, SetRaisedFilter] = useState<any>({
@@ -133,14 +134,13 @@ const RFQ = () => {
                 setOpen(!open);
               }}
               searchPlaceholder="Search"
-              // onChange={(e: any) => {
-              //   setSearchParam(e.target.value);
-              // }}
+              onChange={(e: any) => {
+                setSearchParam(e.target.value);
+              }}
               // handleChange={(e: any) => setSelectFilter(e.target.value)}
             />
           </div>
-          {(options[0]?.status ||
-            selctedTabIndex === '0') && (
+          {(options[0]?.status || selctedTabIndex === '0') && (
             <button
               onClick={() => router.push('/app/rfq/raise-open-rfq')}
               className="btn-filled width-140px ms-1"
@@ -206,7 +206,7 @@ const RFQ = () => {
           </div>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && (
-          <CancelledRFQ CancelledFilter={CancelledFilter} />
+          <CancelledRFQ CancelledFilter={CancelledFilter}  searchParam={searchParam} setSearchParam={setSearchParam}/>
         )}
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
           // Cancelled tab filter

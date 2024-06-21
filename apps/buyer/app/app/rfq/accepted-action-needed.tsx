@@ -27,31 +27,48 @@ const AcceptedActionNeeded = (props: any) => {
         subtitle1: item?.quote?.productName || 'N/A',
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
-        items: [
-          {
-            key: 'Sourcing Quantity: ',
-            value: `${item?.quantity} ${item?.unit}`,
-            index: 0,
-          },
-          {
-            key: 'Seller Name: ',
-            value: item?.sellerName,
-            index: 0,
-          },
-          {
-            key: 'Posted on: ',
-            value: moment(item?.createdAt)
-              .local()
-              .format('D-MMM-YY, HH:mm')
-              .toString(),
-            index: 1,
-          },
-          {
-            key: 'Overall Estimated Amount: ',
-            value: `$ ${Math.round(item?.quote?.overallPrice)}`,
-            index: 1,
-          },
-        ],
+        items: item?.openRFQ
+          ? [
+              {
+                key: 'Sourcing Quantity: ',
+                value: `${item?.quantity} ${item?.unit}`,
+                index: 0,
+              },
+
+              {
+                key: 'Posted on: ',
+                value: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm')
+                  .toString(),
+                index: 1,
+              },
+            ]
+          : [
+              {
+                key: 'Sourcing Quantity: ',
+                value: `${item?.quantity} ${item?.unit}`,
+                index: 0,
+              },
+              {
+                key: 'Seller Name: ',
+                value: item?.sellerName,
+                index: 0,
+              },
+              {
+                key: 'Posted on: ',
+                value: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm')
+                  .toString(),
+                index: 1,
+              },
+              {
+                key: 'Overall Estimated Amount: ',
+                value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                index: 1,
+              },
+            ],
 
         actions: [
           !item?.ppdRFQId && {
@@ -67,7 +84,11 @@ const AcceptedActionNeeded = (props: any) => {
               type: 'outlined',
               name: 'Raise Again',
               handler: () => {
-                router.push(`/app/rfq/raise-again/${item?.id}/${item?.openRFQ ? "Open" : "Invited"}`)
+                router.push(
+                  `/app/rfq/raise-again/${item?.id}/${
+                    item?.openRFQ ? 'Open' : 'Invited'
+                  }`
+                );
               },
             },
           {

@@ -227,7 +227,7 @@ export default function RegisterControl() {
         toast.error(data?.updateBuyer?.message);
         setLoading(false);
       } else {
-        toast.success('Profile updated successfully!');
+        toast.success('Profile Updated Successfully!');
         window.location.href = '/app/profile';
       }
     } catch (err: any) {
@@ -496,8 +496,8 @@ export default function RegisterControl() {
                             className="form-control custom-input"
                             name={`address.city`}
                             onChange={handleChange}
-                            value={values.address?.city}
-                            disabled={!values.address?.state?.length}
+                            value={values?.address?.city}
+                            disabled={!values?.address?.state?.length}
                             // required
                           >
                             <option value="">Select City</option>

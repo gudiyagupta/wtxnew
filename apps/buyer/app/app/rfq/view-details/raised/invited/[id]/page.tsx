@@ -20,6 +20,7 @@ type Props = {
 export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const RfqId: any = params.id;
   const [count, setCount] = useState(0);
 
@@ -233,7 +234,7 @@ export default function Id({ params }: Props) {
                 </form>
                 <button
                   type="submit"
-                  onClick={() => setOpen(true)}
+                  onClick={() => setCancelOpen(true)}
                   className="btn-absol btn-save mt-1"
                 >
                   Cancel RFQ
@@ -243,15 +244,27 @@ export default function Id({ params }: Props) {
           )}
         </Formik>
         {open && (
-          <CancelOpenRfq
-            rfqId={RfqId}
-            refetch={() => {
-              router.back();
-            }}
-            rfqType="Invited"
+          <ConfirmationModal
+            title="Cancel Confirmation"
+            subtitle="Are you sure you want to cancel this RFQ?"
+            btnName1="Yes"
+            btnName2="No"
             onClose={() => setOpen(false)}
+            successHandler={() => {
+              toast.success('RFQ cancelled successfully!');
+              setOpen(false);
+              setCancelOpen(false);
+            }}
+          />
+        )}
+        {cancelOpen && (
+          <CancelOpenRfq
+            rfqId={RaisedOpenDetail?.id}
+            rfqType={'Invited'}
+            onClose={() => setCancelOpen(false)}
             onOpen={() => {
-              //
+              setOpen(true);
+              setCancelOpen(false);
             }}
           />
         )}
