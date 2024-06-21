@@ -17,6 +17,11 @@ import {
   RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
 import {
+  GET_PRODUCTS,
+  GET_PRODUCT_CATEGORY,
+  GET_PRODUCT_SUB_CATEGORIES,
+} from '../../../../graphql/queries/product';
+import {
   ONGOING_RFQ_SEND_QUOTE_FORM,
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
@@ -114,6 +119,44 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   // state to handle is update form
   const [isUpdating, setIsUpdating] = useState(false);
+  const [productId, setProductId] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState('');
+  const [selectedProductId, setSelectedProductId] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
+  const [selectedSubCategory, setSelectedSubCategory] = useState('');
+  const [productList, setProductList] = useState<any>();
+
+  // get product list
+  const { data } = useQuery(GET_PRODUCTS, {
+    variables: {
+      sellerId: currentSeller,
+    },
+  });
+
+  const productListData = data?.getProductsBySellerId?.data;
+
+  const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
+    variables: {
+      sellerId: currentSeller,
+      productId: productId,
+    },
+  });
+
+  const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
+    variables: {
+      sellerId: currentSeller,
+      productId: productId,
+    },
+  });
+
+  useEffect(() => {
+    if (productListData) {
+      setProductList(productListData);
+    }
+  }, [productListData]);
+
 
   const [packages, setPackages] = useState<Package[]>([
     {
@@ -322,9 +365,49 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   useEffect(() => {
     if (productInfo) {
+      // console.log("🎈 productInfo",productInfo, productInfo.getProductByQuoteID.data.productId)
       fetchProductInfo();
     }
   }, [productInfo]);
+
+  
+  useEffect(() => {
+    // productId
+    if (data?.getProductsBySellerId?.data && productInfo) {
+      // console.log("🎈 data?.getProductsBySellerId?.data" , data?.getProductsBySellerId?.data);
+      // console.log("🎈 productListData", productListData)
+      const productSelected = data?.getProductsBySellerId?.data.filter(
+        (item: any) => item?.id === productInfo.getProductByQuoteID.data.productId
+      );
+
+      // console.log("🎈 productSelected",productSelected);
+
+      // selected product
+      setSelectedProduct(productSelected);
+      setSelectedProductId(productSelected.id)
+      setFormData((prev: any) => ({
+        ...prev,
+        product: productSelected.id,
+      }));
+
+      // select category
+      const selectCategoryItem = categoryData?.listProductCategories?.data.find(
+        (item: any) => item.id === productInfo.getProductByQuoteID.data.categoryId
+      );
+      // console.log("🎈 selectCategoryItem",selectCategoryItem);
+
+      setSelectedCategory(selectCategoryItem?.name);
+      setSelectedCategoryId(selectCategoryItem?.id)
+
+      // select sub category
+      const matchedSubCategory =
+      subCategoryData?.listProductSubCategories?.data.find(
+        (item: any) => item.id === productInfo.getProductByQuoteID.data.subCategoryId
+      );
+          setSelectedSubCategory(matchedSubCategory?.name);
+          setSelectedSubCategoryId(matchedSubCategory?.id)
+    }
+  }, [productInfo, data?.getProductsBySellerId?.data]);
 
   const fetchProductInfo = () => {
     setShowSpinner(true);
@@ -606,7 +689,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         validationSchema={rfqQuoteFormValidation}
                         onSubmit={(e) => {
                           setIsUpdating(!isUpdating);
-                          onSubmit(e, 'update')
+                          onSubmit(e, 'update');
                         }}
                       >
                         {({
@@ -707,6 +790,92 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             </h3>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
+                                {/* Select Product */}
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">
+                                      Select Product
+                                    </label>
+                                    <select
+                                      className="form-select"
+                                      aria-label="Default select example"
+                                      onChange={(e) => {
+                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          product: e.target.value,
+                                        }));
+                                        setProductId(e.target.value);
+                                      }}
+                                      name="product"
+                                      disabled={!isUpdating}
+                                    >
+                                      <option>Select Product</option>
+                                      {productList?.map(
+                                        (item: any, index: any) => (
+                                          <option
+                                            value={item.id}
+                                            key={index}
+                                            selected={
+                                              selectedProductId ? item.id === selectedProductId : productList[0].id
+                                            }
+                                          >
+                                            {item.productName
+                                              ? item.productName
+                                              : ''}
+                                          </option>
+                                        )
+                                      )}
+                                    </select>
+                                    {errors.product && touched.product && (
+                                      <p className="text-danger">
+                                        {errors.product}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">Category</label>
+                                    <input
+                                      type="text"
+                                      id="category"
+                                      className="form-control custom-input"
+                                      name="category"
+                                      value={selectedCategory}
+                                      disabled
+                                    />
+                                    {errors.category && touched.category && (
+                                      <p className="text-danger">
+                                        {errors.category}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">
+                                      Sub-Category
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="subCategory"
+                                      className="form-control custom-input"
+                                      name="subCategory"
+                                      value={selectedSubCategory}
+                                      // disabled={
+                                      //   selectedSubCategory ? true : false
+                                      // }
+                                      disabled
+                                    />
+                                    {errors.subCategory &&
+                                      touched.subCategory && (
+                                        <p className="text-danger">
+                                          {errors.subCategory}
+                                        </p>
+                                      )}
+                                  </div>
+                                </div>
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
@@ -1169,7 +1338,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   ? () => removePackage(index)
                                                   : () => {}
                                               }
-                                              className={isUpdating ? "cursor-pointer" : "cursor_default"}
+                                              className={
+                                                isUpdating
+                                                  ? 'cursor-pointer'
+                                                  : 'cursor_default'
+                                              }
                                             />
                                           </div>
                                           {/* This one is for bigger screens... */}
@@ -1182,7 +1355,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   ? () => removePackage(index)
                                                   : () => {}
                                               }
-                                              className={isUpdating ? "cursor-pointer" : "cursor_default"}
+                                              className={
+                                                isUpdating
+                                                  ? 'cursor-pointer'
+                                                  : 'cursor_default'
+                                              }
                                             />
                                           </div>
                                         </div>

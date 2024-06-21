@@ -31,7 +31,7 @@ const RejectedRfq = (props: any) => {
         title: 'RFQ ID:',
         image: `${item.productImage ?? ''}`,
         title_value: `${item.id}`,
-        btn_value: `${item.status}`,
+        btn_value: item?.openRFQ ? "Open" : "Invited",
         subtitle1: `${item.productName}`,
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item.quantity} ${item.unit}`,
