@@ -707,6 +707,87 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             </h3>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
+                              <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">
+                                      Select Product
+                                    </label>
+                                    <select
+                                      className="form-select"
+                                      aria-label="Default select example"
+                                      // onChange={(e) => {
+                                      //   setFormData((prev: any) => ({
+                                      //     ...prev,
+                                      //     product: e.target.value,
+                                      //   }));
+                                      //   setProductId(e.target.value);
+                                      // }}
+                                      name="product"
+                                      disabled={!isUpdating}
+                                    >
+                                      <option>Select Product</option>
+                                      {/* {productList?.map((item, index) => (
+                                        <option
+                                          value={item.id}
+                                          key={index}
+                                          selected={item.id === selectedProduct}
+                                        >
+                                          {item.productName
+                                            ? item.productName
+                                            : ''}
+                                        </option>
+                                      ))} */}
+                                    </select>
+                                    {errors.product && touched.product && (
+                                      <p className="text-danger">
+                                        {errors.product}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">Category</label>
+                                    <input
+                                      type="text"
+                                      id="category"
+                                      className="form-control custom-input"
+                                      name="category"
+                                      // value={selectedCategory}
+                                      // disabled={selectedCategory ? true : false}
+                                      disabled={!isUpdating}
+                                    />
+                                    {errors.category && touched.category && (
+                                      <p className="text-danger">
+                                        {errors.category}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">
+                                      Sub-Category
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="subCategory"
+                                      className="form-control custom-input"
+                                      name="subCategory"
+                                      // value={selectedSubCategory}
+                                      // disabled={
+                                      //   selectedSubCategory ? true : false
+                                      // }
+                                      disabled={!isUpdating}
+                                    />
+                                    {errors.subCategory &&
+                                      touched.subCategory && (
+                                        <p className="text-danger">
+                                          {errors.subCategory}
+                                        </p>
+                                      )}
+                                  </div>
+                                </div>
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">

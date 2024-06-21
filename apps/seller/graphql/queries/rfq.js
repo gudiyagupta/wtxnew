@@ -360,39 +360,40 @@ query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
 `
 
 export const RFQ_BY_QUOTE_ID = gql`
-  query GetProductByQuoteID($rfqId: ID!, $status: Status) {
-    getProductByQuoteID(rfqID: $rfqId, status: $status) {
-      message
-      success
-      data {
-        additionalNotes
-        categoryId
-        furtherNegotiationPossible
-        estimateTime
-        HSNCode
-        minOrderQuantity
-        overallPrice
-        packageDimensions {
-          boxCount
-          height
-          length
-          measurementUnit
-          unit
-          weight
-          width
-        }
-        pickUpAddress {
-          addressLine1
-          addressLine2
-          city
-          country
-          state
-          zipCode
-        }
-        productId
-        productQuotePrice
-        subCategoryId
+query getProductByQuoteID($rfqId: ID!, $status: Status) {
+  getProductByQuoteID(rfqID: $rfqId, status: $status) {
+    data {
+      subCategoryName
+      subCategoryId
+      productQuotePrice
+      productId
+      pickUpAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        state
+        zipCode
       }
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
+      overallPrice
+      minOrderQuantity
+      furtherNegotiationPossible
+      estimateTime
+      categoryName
+      categoryId
+      additionalNotes
+      HSNCode
     }
+    message
+    success
   }
-`;
+}`;
