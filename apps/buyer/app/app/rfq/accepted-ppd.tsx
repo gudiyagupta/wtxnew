@@ -61,7 +61,7 @@ const AcceptedPPD = (props: any) => {
         return {
           successText: item?.updateType,
           title: 'PO ID:',
-          title_value: `# ${item?.ppdRFQId}`,
+          title_value: `# ${item?.sellerPoId}`,
           subtitle1: item?.quote?.productName || 'N/A',
           items: item?.openRFQ
             ? [

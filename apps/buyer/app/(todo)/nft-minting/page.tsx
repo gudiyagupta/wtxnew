@@ -8,7 +8,7 @@ const MovingCard = (props: any) => {
 
   setTimeout(() => {
     setShow(true);
-  }, 5800);
+  }, 8800);
 
   return (
     <div className="modal-wrapper">
@@ -31,7 +31,74 @@ const MovingCard = (props: any) => {
         >
           <div className=" position-relative" style={{ width: 300 }}>
             <div className="modal-body">
-              {!show ? (
+              {!show && (
+                <div
+                  className="d-flex align-items-center justify-content-center"
+                  style={{ height: '100vh' }}
+                >
+                  <img
+                    src="/data/nft.gif"
+                    alt="nft"
+                    style={{ height: '100%' }}
+                  />
+                </div>
+              )}
+              {show && (
+                <div
+                  className="nft-card cursor-pointer"
+                  style={{ height: '470px' }}
+                >
+                  <div className="inner-nft-card">
+                    <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
+                      <Image
+                        src="/data/wtx-logo.png"
+                        height={150}
+                        width={150}
+                        alt="logo"
+                        style={{ background: '' }}
+                      />
+                      <p className="nft-title">
+                        {props?.OngoingInviteDetail?.productName || 'N/A'}
+                      </p>
+                      <p className="nft-subtitle">
+                        # {props?.OngoingInviteDetail?.id || 'N/A'}
+                      </p>
+                      <div className="container mt-2">
+                        <div className="row">
+                          <div className="col-8">
+                            <p className="nft-subtitle-1">
+                              Quantity: {props?.OngoingInviteDetail?.quantity}{' '}
+                              {props?.OngoingInviteDetail?.unit}
+                            </p>
+                            <p className="nft-subtitle">
+                              Sold By:{props?.OngoingInviteDetail?.sellerName}
+                            </p>
+                          </div>
+                          <div className="col-4">
+                            <Image
+                              src="/data/qr.png"
+                              height={58}
+                              width={58}
+                              alt="qr"
+                              style={{ background: '' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="sub-inner-nft-card-2">
+                      <div className="nft-product-card">
+                        <img
+                          src={props?.OngoingInviteDetail?.productImage}
+                          alt="product-img"
+                          className="nft-product-image"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {/* {!show ? (
                 <div
                   className="d-flex align-items-center justify-content-center"
                   style={{ height: '100vh' }}
@@ -98,7 +165,7 @@ const MovingCard = (props: any) => {
                     </div>
                   </div>
                 </>
-              )}
+              )} */}
             </div>
           </div>
         </div>
