@@ -12,14 +12,17 @@ import PickupQr from '../../../../components/modal/pickup-qr';
 import {
   GET_ORDER_DETAIL,
   GENERATE_RQ_CODE_SELLER,
+  UPDATE_ORDER_STATUS,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
+import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 
 interface buyerProps {
   name: string;
   firstName: string;
   lastName: string;
   email: string;
+  fullName: string;
   phone: string;
 }
 
@@ -55,6 +58,7 @@ export default function OrderDetails({ params }: any) {
   const orderStatusData = OrderDataListing;
   const { id } = useParams();
   const [loading, setloading] = useState<boolean>(false);
+  const [statusLoading, setStatusLoading] = useState(false);
   const router = useRouter();
   const [orderItems, setOrderItems] = useState<orderItemsProps>();
   const [showQr, setShowQr] = useState(false);
@@ -66,19 +70,29 @@ export default function OrderDetails({ params }: any) {
     total: 0,
   });
   const [buyerDetails, setBuyerDetails] = useState<buyerProps>();
+  const [showNft, setShowNft] = useState<boolean>(false);
   const [deliveryAddress, setDeliveryAddress] = useState<fromDeliveryProps>();
   const [orderDetails, setOrderDetails] = useState<ordeProps>();
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState('');
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
+  const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('userId');
+    if (getToken) {
+      setcurrentSeller(getToken);
+    }
+  }, []);
   const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
     variables: {
-      sellerId: '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0',
+      sellerId: currentSeller,
       orderId: id,
     },
   });
 
+  const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
     if (orderDetailData) {
       fetchOrder();
@@ -109,6 +123,27 @@ export default function OrderDetails({ params }: any) {
   const handleClose = () => {
     setShowQr(false);
   };
+  const UpdateOrderStstus = async () => {
+    setStatusLoading(true);
+    try {
+      const { data } = await updateOrderStatus({
+        variables: {
+          poId: id,
+        },
+      });
+      if (data?.updateOrderStatus?.success) {
+        toast.success(data?.updateOrderStatus?.message);
+        window.location.href = '/app/order';
+      } else {
+        toast.error(data?.updateOrderStatus?.message);
+      }
+      setStatusLoading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setStatusLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (id) {
@@ -127,14 +162,14 @@ export default function OrderDetails({ params }: any) {
     try {
       const { data } = await GenerateQRData({
         variables: {
-          poId: null,
+          poId: id,
         },
       });
-      if (data?.GenerateQRData?.success) {
-        toast.success(data?.GenerateQRData?.message);
+      if (data?.generateQRData?.success) {
+        toast.success(data?.generateQRData?.message);
         setShowQr(true);
       } else {
-        toast.error(data?.GenerateQRData?.message);
+        toast.error(data?.generateQRData?.message);
       }
       setloading(false);
     } catch (err: any) {
@@ -148,9 +183,12 @@ export default function OrderDetails({ params }: any) {
       <div>
         <Toaster />
         <div className="text-end py-5">
-          <button className="btn btn-outline-secondary sub_button mx-4">
-            Track your order
-          </button>
+          {orderDetails?.orderStatus === 'In_TRANSIT' && (
+            <button className="btn btn-outline-secondary sub_button mx-4">
+              Track your order
+            </button>
+          )}
+
           <button
             className="btn btn-dark"
             onClick={() => router.push('/app/order')}
@@ -160,7 +198,6 @@ export default function OrderDetails({ params }: any) {
         </div>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
-            {/* card */}
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
                 {isLoading ? (
@@ -181,7 +218,9 @@ export default function OrderDetails({ params }: any) {
                             Order ID: {orderDetails?.id ? orderDetails?.id : ''}
                           </h2>
                           {/* Static data */}
-                          <h6 className="m-auto mt-2">Ref. RFQ ID: ABCD1234</h6>
+                          <h6 className="m-auto mt-2">
+                            Ref. RFQ ID: {OrderData?.sellerPo?.rfqId}
+                          </h6>
                         </div>
                         <span
                           className={`${
@@ -204,7 +243,7 @@ export default function OrderDetails({ params }: any) {
 
                       {/* select option */}
                       <div className="mb-2" style={{ width: '180px' }}>
-                        {orderDetails?.orderStatus !== 'OPEN' && (
+                        {/* {orderDetails?.orderStatus !== 'OPEN' && (
                           <Select
                             placeholder="Change Order Status"
                             options={
@@ -218,26 +257,25 @@ export default function OrderDetails({ params }: any) {
                             }}
                             // onChange={(e) => updateOrderStatus(e?.value)}
                           />
-                        )}
+                        )} */}
                         {orderDetails?.orderStatus === 'OPEN' && (
                           <>
                             <button
                               className="btn btn-primary rounded me-1"
-                              onClick={() => {
-                                setStatus('accept');
-                                setShow(true);
-                              }}
+                              onClick={UpdateOrderStstus}
                             >
-                              Accept
-                            </button>
-                            <button
-                              className="btn btn-danger rounded"
-                              onClick={() => {
-                                setStatus('reject');
-                                setShow(true);
-                              }}
-                            >
-                              Reject
+                              {!statusLoading ? (
+                                <>{'   Change Status'}</>
+                              ) : (
+                                <>
+                                  <span
+                                    className="spinner-border spinner-border-sm loader-btn"
+                                    role="status"
+                                    aria-hidden="true"
+                                  ></span>
+                                  <span className="sr-only"> Loading...</span>
+                                </>
+                              )}
                             </button>
                           </>
                         )}
@@ -251,11 +289,7 @@ export default function OrderDetails({ params }: any) {
                           <div className="mb-6">
                             <h6>Customer Details</h6>
                             <p className="mb-1 lh-lg">
-                              {buyerDetails?.name
-                                ? buyerDetails?.name
-                                : buyerDetails?.firstName
-                                ? `${buyerDetails?.firstName} ${buyerDetails?.lastName}`
-                                : ''}
+                              {buyerDetails?.fullName || 'N/A'}
                               <br />
                               {buyerDetails?.email}
                               <br />
@@ -338,12 +372,18 @@ export default function OrderDetails({ params }: any) {
                     {/* Static data */}
                     <div className="col-8 ">
                       <div className="d-flex card_link">
-                        <h6 className="">
-                          NFT Card -{' '}
-                          <Link href="">
-                            https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f
-                          </Link>
-                        </h6>
+                        <div className="d-flex gap-2 align-items-center justify-content-center">
+                          <p>NFT Card - </p>
+                          <p
+                            className="link_button view-link mt-1 cursor-pointer"
+                            onClick={() => {
+                              // setShowNft(true);
+                            }}
+                          >
+                            View Card
+                          </p>
+                        </div>
+
                         <h6 className="m-auto">Current Owner - PPD</h6>
                       </div>
                     </div>
@@ -497,6 +537,12 @@ export default function OrderDetails({ params }: any) {
           </Modal.Footer>
         </form>
       </Modal>
+      {showNft && (
+        <NftCardPreview
+          order={orderDetailData}
+          onClose={() => setShowNft(false)}
+        />
+      )}
     </>
   );
 }

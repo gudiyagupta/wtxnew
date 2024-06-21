@@ -161,11 +161,11 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.makeTransfer?.success) {
-        setIsComponentVisible(true);
-        setTimeout(() => {
+        // setIsComponentVisible(true);
+        // setTimeout(() => {
           acceptRFQHandler(data?.makeTransfer?.paymentId);
-          setIsComponentVisible(false);
-        }, 12000);
+        //   setIsComponentVisible(false);
+        // }, 12000);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
@@ -772,9 +772,9 @@ export default function Id({ params }: Props) {
           )}
         </div>
       </Spinner>
-      {isComponentVisible && (
+      {/* {isComponentVisible && (
         <MovingCard OngoingInviteDetail={Rfq_Ppd_Quote_Detail} />
-      )}
+      )} */}
     </>
   );
 }

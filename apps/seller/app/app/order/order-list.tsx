@@ -19,6 +19,7 @@ interface buyerProps {
   name: string;
   firstName: string;
   lastName: string;
+  fullName:string;
 }
 interface itemProps {
   farmId: string;
@@ -248,11 +249,8 @@ function OrderList() {
                             </Link>
                           </td>
                           <td>
-                            {order?.buyer?.name
-                              ? order?.buyer?.name
-                              : order?.buyer?.firstName
-                              ? `${order?.buyer?.firstName} ${order?.buyer?.lastName}`
-                              : 'N/A'}
+                            {order?.buyer?.fullName
+                              ||'N/A'}
                           </td>
                           <td>{order.item.name ? order.item.name : 'N/A'}</td>
                           <td>
