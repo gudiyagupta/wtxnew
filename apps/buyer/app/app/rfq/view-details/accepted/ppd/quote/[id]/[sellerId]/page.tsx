@@ -165,7 +165,7 @@ export default function Id({ params }: Props) {
         setTimeout(() => {
           acceptRFQHandler(data?.makeTransfer?.paymentId);
           setIsComponentVisible(false);
-        }, 9000);
+        }, 12000);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);

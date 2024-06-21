@@ -158,7 +158,7 @@ const RFQCard = (props: any) => {
                       {item?.key}
                       {item.key === 'Product Rating: ' ? (
                         <p className="font-size-16 p-0 m-0">
-                          <Star rating={3} maxRating={5} />
+                          <Star rating={item?.value} maxRating={5} />
                         </p>
                       ) : (
                         <b>{item.value}</b>

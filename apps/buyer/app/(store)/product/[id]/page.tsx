@@ -242,12 +242,12 @@ export default function Id(props: Props) {
         const list1 = product?.feedbacks?.filter(
           (item: any) => item?.rating === 5
         );
-        return rawData ? list1 : list1?.length;
+        return rawData ? list1 : 'Not Rated';
       case '4':
         const list2 = product?.feedbacks?.filter(
           (item: any) => item?.rating === 4
         );
-        return rawData ? list2 : list2?.length;
+        return rawData ? list2 : 'Not Rated';
       default:
         return rawData ? product?.feedbacks : 0;
     }
@@ -542,7 +542,10 @@ export default function Id(props: Props) {
                       <div className="d-flex">
                         <h4>
                           Product Rating:{' '}
-                          {!product?.rating ? 0 : product?.rating.toFixed(1)}/5
+                          {!product?.rating
+                            ? 'Not Rated'
+                            : product?.rating.toFixed(1)}
+                          /5
                         </h4>
                         <span className="ms-3">
                           <Star rating={product?.rating} maxRating={5} />
@@ -729,7 +732,7 @@ export default function Id(props: Props) {
               </table>
 
               <h4>About Business</h4>
-              <p>{product?.farm?.description || 'N/A'}</p>
+              <p>{product?.description|| 'N/A'}</p>
             </div>
           </div>
           {activeTab == 'product-tab' || activeTab == 'seller-tab' ? (
