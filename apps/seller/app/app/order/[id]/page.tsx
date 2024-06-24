@@ -1,13 +1,12 @@
 'use client';
-import { API } from 'aws-amplify';
+// third party modules
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
-import Select from 'react-select';
 import { useParams, useRouter } from 'next/navigation';
+// custom
 import OrderDataListing from '../../../../data/order_status.json';
-import Link from 'next/link';
 import PickupQr from '../../../../components/modal/pickup-qr';
 import {
   GET_ORDER_DETAIL,

@@ -255,11 +255,13 @@ const Filters = (props: any) => {
                                       ...selectOngoingFIlter,
                                       postedDate: {
                                         startDate: formattedDate,
-                                        endDate: endDate,
+                                        endDate: null,
                                       },
                                     });
                                     SetStartDate(formattedDate);
+                                    SetSEndDate('');
                                   }}
+                                  disabled={!OngoingCustomSelected}
                                 />
                               </label>
                             </div>
@@ -305,6 +307,7 @@ const Filters = (props: any) => {
                                     });
                                     SetSEndDate(formattedDate);
                                   }}
+                                  disabled={!OngoingCustomSelected}
                                 />
                               </label>
                             </div>
