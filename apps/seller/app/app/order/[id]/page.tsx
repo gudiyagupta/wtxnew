@@ -16,6 +16,7 @@ import {
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
+import { Spinner } from '@wtx/shared/ui';
 
 interface buyerProps {
   name: string;
@@ -70,9 +71,10 @@ export default function OrderDetails({ params }: any) {
     total: 0,
   });
   const [buyerDetails, setBuyerDetails] = useState<buyerProps>();
+  const [generateData, setGenerateData] = useState<any>();
   const [showNft, setShowNft] = useState<boolean>(false);
   const [deliveryAddress, setDeliveryAddress] = useState<fromDeliveryProps>();
-  const [orderDetails, setOrderDetails] = useState<ordeProps>();
+  const [orderDetails, setOrderDetails] = useState<any>();
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState('');
@@ -167,6 +169,7 @@ export default function OrderDetails({ params }: any) {
       });
       if (data?.generateQRData?.success) {
         toast.success(data?.generateQRData?.message);
+        setGenerateData(data?.generateQRData?.data);
         setShowQr(true);
       } else {
         toast.error(data?.generateQRData?.message);
@@ -180,70 +183,61 @@ export default function OrderDetails({ params }: any) {
   };
   return (
     <>
-      <div>
-        <Toaster />
-        <div className="text-end py-5">
-          {orderDetails?.orderStatus === 'In_TRANSIT' && (
-            <button className="btn btn-outline-secondary sub_button mx-4">
-              Track your order
-            </button>
-          )}
-
-          <button
-            className="btn btn-dark"
-            onClick={() => router.push('/app/order')}
-          >
-            Back
+      <Toaster />
+      <div className="text-end py-5">
+        {orderDetails?.orderStatus === 'IN_TRANSIT' && (
+          <button className="btn btn-outline-secondary sub_button mx-4">
+            Track your order
           </button>
-        </div>
+        )}
+
+        <button
+          className="btn btn-dark"
+          onClick={() => router.push('/app/order')}
+        >
+          Back
+        </button>
+      </div>
+
+      <Spinner show={isLoading}>
         <div className="row ">
           <div className="col-xl-12 col-12 mb-5">
             <div className="card h-100 card-lg">
               <div className="card-body p-6">
-                {isLoading ? (
-                  <>
-                    <div className="d-flex justify-content-center align-items-lg-center h-100">
-                      <div
-                        className="spinner-border primary"
-                        role="status"
-                      ></div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="d-md-flex justify-content-between">
-                      <div className="d-flex align-items-center mb-2 mb-md-0">
-                        <div className="d-block">
-                          <h2 className="mb-0">
-                            Order ID: {orderDetails?.id ? orderDetails?.id : ''}
-                          </h2>
-                          {/* Static data */}
-                          <h6 className="m-auto mt-2">
-                            Ref. RFQ ID: {OrderData?.sellerPo?.rfqId}
-                          </h6>
-                        </div>
-                        <span
-                          className={`${
-                            orderStatusData?.data?.find(
-                              (data: any) =>
-                                data?.orderStatus ===
-                                  orderDetails?.orderStatus && data?.order_css
-                            )?.order_css
-                          } ms-2 mb-6`}
-                        >
-                          {
-                            orderStatusData?.data?.find(
-                              (data: any) =>
-                                data?.orderStatus ===
-                                  orderDetails?.orderStatus && data?.order_css
-                            )?.search_value
-                          }
-                        </span>
+                <>
+                  <div className="d-md-flex justify-content-between">
+                    <div className="d-flex align-items-center mb-2 mb-md-0">
+                      <div className="d-block">
+                        <h2 className="mb-0">
+                          Order ID: {orderDetails?.id ? orderDetails?.id : ''}
+                        </h2>
+                        {/* Static data */}
+                        <h6 className="m-auto mt-2">
+                          Ref. RFQ ID: {OrderData?.sellerPo?.rfqId}
+                        </h6>
                       </div>
+                      <span
+                        className={`${
+                          orderStatusData?.data?.find(
+                            (data: any) =>
+                              data?.orderStatus === orderDetails?.orderStatus &&
+                              data?.order_css
+                          )?.order_css
+                        } ms-2 mb-6`}
+                      >
+                        {
+                          orderStatusData?.data?.find(
+                            (data: any) =>
+                              data?.orderStatus === orderDetails?.orderStatus &&
+                              data?.order_css
+                          )?.search_value
+                        }
+                      </span>
+                    </div>
 
-                      {/* select option */}
-                      <div className="mb-2" style={{ width: '180px' }}>
-                        {/* {orderDetails?.orderStatus !== 'OPEN' && (
+                    {/* select option */}
+                    <div className="mb-2" style={{ width: '180px' }}>
+                      {/* {orderDetails?.orderStatus !== 'OPEN' && (
                           <Select
                             placeholder="Change Order Status"
                             options={
@@ -258,137 +252,139 @@ export default function OrderDetails({ params }: any) {
                             // onChange={(e) => updateOrderStatus(e?.value)}
                           />
                         )} */}
-                        {orderDetails?.orderStatus === 'OPEN' && (
-                          <>
-                            <button
-                              className="btn btn-primary rounded me-1"
-                              onClick={UpdateOrderStstus}
-                            >
-                              {!statusLoading ? (
-                                <>{'   Change Status'}</>
-                              ) : (
-                                <>
-                                  <span
-                                    className="spinner-border spinner-border-sm loader-btn"
-                                    role="status"
-                                    aria-hidden="true"
-                                  ></span>
-                                  <span className="sr-only"> Loading...</span>
-                                </>
-                              )}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                      {/* button */}
+                      {orderDetails?.orderStatus === 'OPEN' && (
+                        <>
+                          <button
+                            className="btn btn-primary rounded me-1"
+                            onClick={UpdateOrderStstus}
+                          >
+                            {!statusLoading ? (
+                              <>{'   Change Status'}</>
+                            ) : (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only"> Loading...</span>
+                              </>
+                            )}
+                          </button>
+                        </>
+                      )}
                     </div>
-                    <div className="mt-8">
-                      <div className="row">
-                        {/* address */}
-                        <div className="col-lg-4 col-md-4 col-12">
-                          <div className="mb-6">
-                            <h6>Customer Details</h6>
-                            <p className="mb-1 lh-lg">
-                              {buyerDetails?.fullName || 'N/A'}
-                              <br />
-                              {buyerDetails?.email}
-                              <br />
-                              {buyerDetails?.phone}
-                            </p>
-                          </div>
+                    {/* button */}
+                  </div>
+                  <div className="mt-8">
+                    <div className="row">
+                      {/* address */}
+                      <div className="col-lg-4 col-md-4 col-12">
+                        <div className="mb-6">
+                          <h6>Customer Details</h6>
+                          <p className="mb-1 lh-lg">
+                            {buyerDetails?.fullName || 'N/A'}
+                            <br />
+                            {buyerDetails?.email}
+                            <br />
+                            {buyerDetails?.phone}
+                          </p>
                         </div>
-                        {/* Static data */}
-                        <div className="col-lg-4 col-md-4 col-12">
-                          <div className="mb-6">
-                            <h6>Pickup By & From</h6>
-                            <p className="mb-1 lh-lg">
-                              {/* need the ba update for these fields */}
-                              PPD -{' '}
-                              <span className="text-dark">Company Name</span>
-                              <br />
-                              Driver -{' '}
-                              <span className="text-dark">+1 132 412 5234</span>
-                              <br />
-                              Pick up Address -{' '}
-                              <span className="text-dark">
-                                {`${
-                                  deliveryAddress?.addressLine1
-                                    ? deliveryAddress?.addressLine1
-                                    : 'N/A'
-                                }
+                      </div>
+                      {/* Static data */}
+                      <div className="col-lg-4 col-md-4 col-12">
+                        <div className="mb-6">
+                          <h6>Pickup By & From</h6>
+                          <p className="mb-1 lh-lg">
+                            {/* need the ba update for these fields */}
+                            PPD -{' '}
+                            <span className="text-dark">
+                              {orderDetails?.ppd?.registeredBusinessName ||
+                                'N/A'}
+                            </span>
+                            <br />
+                            Driver -{' '}
+                            <span className="text-dark">+1 132 412 5234</span>
+                            <br />
+                            Pick up Address -{' '}
+                            <span className="text-dark">
+                              {`${
+                                deliveryAddress?.addressLine1
+                                  ? deliveryAddress?.addressLine1
+                                  : 'N/A'
+                              }
                                ${
                                  deliveryAddress?.addressLine2 &&
                                  deliveryAddress?.addressLine2
                                }`}
-                                <br />
-                                {`${deliveryAddress?.city},${deliveryAddress?.state}, ${deliveryAddress?.country}`}
-                                <br />
-                                {deliveryAddress?.pincode
-                                  ? deliveryAddress?.pincode
-                                  : ''}
-                              </span>
                               <br />
-                              Pickup date & time -{' '}
-                              <span className="text-dark">
-                                {moment(orderDetails?.pickupDate)
-                                  .local()
-                                  .format('D-MMM-YY, HH:mm')
-                                  .toString()}
-                              </span>
+                              {`${deliveryAddress?.city},${deliveryAddress?.state}, ${deliveryAddress?.country}`}
                               <br />
-                            </p>
-                          </div>
-                        </div>
-                        {/* address */}
-                        <div className="col-lg-4 col-md-4 col-12">
-                          <div className="mb-6">
-                            <h6>Order Details</h6>
-                            <p className="mb-1 lh-lg">
-                              Order ID:{' '}
-                              <span className="text-dark">
-                                {orderDetails?.id ? orderDetails?.id : ''}
-                              </span>
-                              <br />
-                              Order Date:{' '}
-                              <span className="text-dark">
-                                {moment(orderDetails?.orderDate)
-                                  .local()
-                                  .format('D-MMM-YY, HH:mm')
-                                  .toString()}
-                              </span>
-                              <br />
-                              Order Total:{' '}
-                              <span className="text-dark">
-                                ${(orderDetails?.total ?? 0).toFixed(2)}
-                              </span>
-                              <br />
-                              Integrity Tracker Required:{' '}
-                              <span className="text-dark">Yes</span>
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    {/* Static data */}
-                    <div className="col-8 ">
-                      <div className="d-flex card_link">
-                        <div className="d-flex gap-2 align-items-center justify-content-center">
-                          <p>NFT Card - </p>
-                          <p
-                            className="link_button view-link mt-1 cursor-pointer"
-                            onClick={() => {
-                              // setShowNft(true);
-                            }}
-                          >
-                            View Card
+                              {deliveryAddress?.pincode
+                                ? deliveryAddress?.pincode
+                                : ''}
+                            </span>
+                            <br />
+                            Pickup date & time -{' '}
+                            <span className="text-dark">
+                              {moment(orderDetails?.pickupDate)
+                                .local()
+                                .format('D-MMM-YY, HH:mm')
+                                .toString()}
+                            </span>
+                            <br />
                           </p>
                         </div>
-
-                        <h6 className="m-auto">Current Owner - PPD</h6>
+                      </div>
+                      {/* address */}
+                      <div className="col-lg-4 col-md-4 col-12">
+                        <div className="mb-6">
+                          <h6>Order Details</h6>
+                          <p className="mb-1 lh-lg">
+                            Order ID:{' '}
+                            <span className="text-dark">
+                              {orderDetails?.id ? orderDetails?.id : ''}
+                            </span>
+                            <br />
+                            Order Date:{' '}
+                            <span className="text-dark">
+                              {moment(orderDetails?.orderDate)
+                                .local()
+                                .format('D-MMM-YY, HH:mm')
+                                .toString()}
+                            </span>
+                            <br />
+                            Order Total:{' '}
+                            <span className="text-dark">
+                              ${(orderDetails?.total ?? 0).toFixed(2)}
+                            </span>
+                            <br />
+                            Integrity Tracker Required:{' '}
+                            <span className="text-dark">Yes</span>
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </>
-                )}
+                  </div>
+                  {/* Static data */}
+                  <div className="col-8 ">
+                    <div className="d-flex card_link">
+                      <div className="d-flex gap-2 align-items-center justify-content-center">
+                        <p>NFT Card - </p>
+                        <p
+                          className="link_button view-link mt-1 cursor-pointer"
+                          onClick={() => {
+                            setShowNft(true);
+                          }}
+                        >
+                          View Card
+                        </p>
+                      </div>
+
+                      <h6 className="m-auto">Current Owner - PPD</h6>
+                    </div>
+                  </div>
+                </>
               </div>
               <div className="row">
                 <div className="col-12">
@@ -443,27 +439,34 @@ export default function OrderDetails({ params }: any) {
                         </tr>
                         <tr>
                           <td className="border-bottom-0 pb-2">
-                            <button
-                              className="btn btn-secondary pb-2"
-                              disabled={loading}
-                              onClick={() => generateQrCodeHandler()}
-                            >
-                              {!loading ? (
-                                'show QR for pickup'
-                              ) : (
-                                <>
-                                  <span
-                                    className="spinner-border spinner-border-sm loader-btn"
-                                    role="status"
-                                    aria-hidden="true"
-                                  ></span>
-                                  <span className="sr-only"> Loading...</span>
-                                </>
-                              )}
-                            </button>
-                            <button className="btn btn-secondary pb-2 mx-2">
-                              Use NFC to pickup
-                            </button>
+                            {orderDetails?.orderStatus === 'IN_TRANSIT' && (
+                              <>
+                                <button
+                                  className="btn btn-secondary pb-2"
+                                  disabled={loading}
+                                  onClick={() => generateQrCodeHandler()}
+                                >
+                                  {!loading ? (
+                                    'show QR for pickup'
+                                  ) : (
+                                    <>
+                                      <span
+                                        className="spinner-border spinner-border-sm loader-btn"
+                                        role="status"
+                                        aria-hidden="true"
+                                      ></span>
+                                      <span className="sr-only">
+                                        {' '}
+                                        Loading...
+                                      </span>
+                                    </>
+                                  )}
+                                </button>
+                                <button className="btn btn-secondary pb-2 mx-2">
+                                  Use NFC to pickup
+                                </button>
+                              </>
+                            )}
                           </td>
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
@@ -517,32 +520,32 @@ export default function OrderDetails({ params }: any) {
             </div>
           </div>
         </div>
-      </div>
-      {showQr && <PickupQr onClose={handleClose} />}
-      <Modal centered size="sm" show={show} onHide={() => setShow(false)}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            // updateOrderfn();
-          }}
-        >
-          <Modal.Header>
-            <Modal.Title className="mx-auto">Are you Sure ?</Modal.Title>
-          </Modal.Header>
-          <Modal.Footer className="d-flex justify-content-center ">
-            <Button variant="light" onClick={() => setShow(false)}>
-              No
-            </Button>
-            <Button type="submit"> Yes</Button>
-          </Modal.Footer>
-        </form>
-      </Modal>
-      {showNft && (
-        <NftCardPreview
-          order={orderDetailData}
-          onClose={() => setShowNft(false)}
-        />
-      )}
+
+        {showQr && (
+          <PickupQr onClose={handleClose} generateData={generateData} />
+        )}
+        <Modal centered size="sm" show={show} onHide={() => setShow(false)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              // updateOrderfn();
+            }}
+          >
+            <Modal.Header>
+              <Modal.Title className="mx-auto">Are you Sure ?</Modal.Title>
+            </Modal.Header>
+            <Modal.Footer className="d-flex justify-content-center ">
+              <Button variant="light" onClick={() => setShow(false)}>
+                No
+              </Button>
+              <Button type="submit"> Yes</Button>
+            </Modal.Footer>
+          </form>
+        </Modal>
+        {showNft && (
+          <NftCardPreview order={OrderData} onClose={() => setShowNft(false)} />
+        )}
+      </Spinner>
     </>
   );
 }
