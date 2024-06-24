@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useSubscription } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
@@ -30,10 +30,10 @@ import {
   MUTE_CHAT,
   DELETE_CHAT,
 } from '../../../graphql/mutation/index';
-// import {
-//   CREATE_MESSAGE_SUBSCRIPTION,
-//   CREATE_CHAT_SUBSCRIPTION,
-// } from '../../../graphql/subscription/index';
+import {
+  CREATE_MESSAGE_SUBSCRIPTION,
+  CREATE_CHAT_SUBSCRIPTION,
+} from '../../../graphql/subscription/index';
 import {
   ThisNextWeekDate,
   ThisPrevMonth,
@@ -70,12 +70,15 @@ const Message = () => {
   const mainChatList = searchChat.length > 0 ? searchChatList : chatList;
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
+  const [customSelected, setCustomSelected] = useState<any>(false);
+  const [startDate, SetStartDate] = useState('');
+  const [endDate, SetEndDate] = useState('');
   const [filters, setFilters] = useState({
     mentionedPo: false,
     mentionedRfq: false,
   });
 
-  // States for Image Open and Close
+  // - checkkkk - States for Image Open and Close
   const [open, setOpen] = useState<boolean>(false);
   const [open1, setOpen1] = useState<boolean>(false);
 
@@ -92,7 +95,7 @@ const Message = () => {
     refetch: refetchMessages,
   } = useQuery(GET_MESSAGES, {
     variables: {
-        chatId: selectedUser?.id,
+      chatId: selectedUser?.id,
     },
     skip: !selectedUser?.id,
   });
@@ -108,6 +111,24 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
+
+  // Subscribe to new messages
+  useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
+    onSubscriptionData: ({ subscriptionData }) => {
+      console.log('data from socket', subscriptionData);
+      // chatId
+      // messageId
+    },
+  });
+
+  // Subscribe to new chats
+  useSubscription(CREATE_CHAT_SUBSCRIPTION, {
+    onSubscriptionData: ({ subscriptionData }) => {
+      console.log('data from socket', subscriptionData);
+    },
+  });
+
+  // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
     if (chatContainerRef.current) {
       setTimeout(() => {
@@ -124,6 +145,8 @@ const Message = () => {
     chatList,
     activeChatIndex,
     searchMessageList,
+    mentionedPoList,
+    mentionedRfqList,
   ]);
 
   // Updating messageList in new message list
@@ -156,7 +179,6 @@ const Message = () => {
         {
           /* Need Atttention */
         }
-        console.log("parsedDetails",parsedDetails)
         const newUser = cList.find((item: any) =>
           parsedDetails?.sellerId
             ? item.buyerId === parsedDetails?.buyerId
@@ -209,6 +231,11 @@ const Message = () => {
       }
     }
   }, [data]);
+
+  // Function to normalize the date to remove time components
+  function normalizeDate(date: any) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
 
   // Making mesage List as per our requirement i.e on basis of dates - show the messages with time
 
@@ -398,7 +425,7 @@ const Message = () => {
         if (!data?.createMessage?.success) {
           toast.error(data?.createMessage?.message);
         } else {
-          setMessageList([...messageList, data?.createMessage?.data]);
+          // setMessageList([...messageList, data?.createMessage?.data]);
           refetchMessages({
             variables: {
               chatId,
@@ -746,6 +773,11 @@ const Message = () => {
                                       value={searchMessage}
                                       onChange={(e: any) => {
                                         setSearchMessage(e.target.value);
+                                        if(e.target.value === ""){
+                                          SetStartDate("");
+                                          SetEndDate("")
+                                          setCustomSelected(false);
+                                        }
                                         if (e.target.value) {
                                           setFilters({
                                             mentionedPo: false,
@@ -846,6 +878,9 @@ const Message = () => {
                               ? 'message-fixed-height1'
                               : searchMessage?.length > 0
                               ? ''
+                              : mentionedPoList?.length ||
+                                mentionedRfqList?.length
+                              ? 'message-fixed-height2'
                               : 'message-fixed-height'
                           } pb-2`}
                           ref={chatContainerRef}
@@ -867,15 +902,19 @@ const Message = () => {
                                         switch (dateFilter) {
                                           case 'Older Than Week':
                                             date = ThisNextWeekDate.endDate;
+                                            setCustomSelected(false);
                                             return;
                                           case 'Older than Month':
                                             date = ThisPrevMonth.endDate;
+                                            setCustomSelected(false);
                                             return;
                                           case 'Older than 6 Month':
                                             date = ThisPrev6Month.endDate;
+                                            setCustomSelected(false);
                                             return;
                                           case 'Older than a Year':
                                             date = ThisPrevYear.endDate;
+                                            setCustomSelected(false);
                                             return;
                                         }
                                         const updatedMessageList =
