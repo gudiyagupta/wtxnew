@@ -108,8 +108,6 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
-  console.log("data",data)
-console.log("selectedUser",selectedUser)
   useEffect(() => {
     if (chatContainerRef.current) {
       setTimeout(() => {
@@ -991,7 +989,7 @@ console.log("selectedUser",selectedUser)
                                           <div
                                             key={message?.id}
                                             className={`chat-container d-flex flex-column ${
-                                              message?.sender === 'buyer'
+                                              message?.sender !== 'buyer'
                                                 ? 'align-items-end'
                                                 : 'align-items-start'
                                             }`}
