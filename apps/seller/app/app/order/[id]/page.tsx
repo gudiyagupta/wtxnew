@@ -1,13 +1,12 @@
 'use client';
-import { API } from 'aws-amplify';
+// third party modules
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
-import Select from 'react-select';
 import { useParams, useRouter } from 'next/navigation';
+// custom
 import OrderDataListing from '../../../../data/order_status.json';
-import Link from 'next/link';
 import PickupQr from '../../../../components/modal/pickup-qr';
 import {
   GET_ORDER_DETAIL,
@@ -15,7 +14,7 @@ import {
   UPDATE_ORDER_STATUS,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
-import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
+import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
 
 interface buyerProps {
   name: string;
@@ -442,6 +441,9 @@ export default function OrderDetails({ params }: any) {
                           </td>
                         </tr>
                         <tr>
+                          {
+                            orderDetails?.orderStatus !== 'OPEN' &&
+                          
                           <td className="border-bottom-0 pb-2">
                             <button
                               className="btn btn-secondary pb-2"
@@ -464,7 +466,7 @@ export default function OrderDetails({ params }: any) {
                             <button className="btn btn-secondary pb-2 mx-2">
                               Use NFC to pickup
                             </button>
-                          </td>
+                          </td>}
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
                             Sub Total :
