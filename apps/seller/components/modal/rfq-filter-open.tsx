@@ -255,11 +255,13 @@ const Filters = (props: any) => {
                                       ...selectOpenFIlter,
                                       postedDate: {
                                         startDate: formattedDate,
-                                        endDate: endDate,
+                                        endDate: null,
                                       },
                                     });
                                     SetStartDate(formattedDate);
+                                    SetSEndDate('');
                                   }}
+                                  disabled={!openCustomSelected}
                                 />
                               </label>
                             </div>
@@ -303,6 +305,7 @@ const Filters = (props: any) => {
                                     });
                                     SetSEndDate(formattedDate);
                                   }}
+                                  disabled={!openCustomSelected}
                                 />
                               </label>
                             </div>
