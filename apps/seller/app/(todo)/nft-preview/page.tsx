@@ -11,6 +11,7 @@ function NftCardPreview(props: any) {
   setTimeout(() => {
     onClose();
   }, 10000);
+
   return (
     <div className="modal-wrapper">
       <div
@@ -49,7 +50,7 @@ function NftCardPreview(props: any) {
                     alt="logo"
                     style={{ background: '' }}
                   />
-                  <p className="nft-title">{order?.item?.name}</p>
+                  <p className="nft-title ">{order?.item?.name}</p>
                   <p className="nft-subtitle"># {order?.sellerPo?.poId}</p>
                   <div className="container mt-2">
                     <div className="row">
@@ -58,7 +59,7 @@ function NftCardPreview(props: any) {
                           Quantity: {order?.item?.quantity} {order?.item?.unit}
                         </p>
                         <p className="nft-subtitle">
-                          Sold By:{order?.seller?.businessName}
+                          bought By:{order?.buyer?.fullName}
                         </p>
                       </div>
                       <div className="col-4">

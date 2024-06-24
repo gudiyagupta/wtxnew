@@ -12,6 +12,7 @@ import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
+import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 
 type Props = {
   params: { id: string };
@@ -22,6 +23,10 @@ export default function Id({ params }: Props) {
   const [openModal, SetOpenModel] = useState<any>(null);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
+  const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [vanished, setVanished] = useState(false);
+  const [initial, setInitial] = useState(false);
   const router = useRouter();
   const orderId: any = Number(params.id);
 
@@ -55,7 +60,11 @@ export default function Id({ params }: Props) {
         return;
     }
   };
-
+  const handleClick = () => {
+    if (!flipped) {
+      setFlipped(true);
+    }
+  };
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -212,7 +221,9 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Current Owner</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7 mt-1">N/A</p>
+                          <p className="tit-7 mt-1">
+                            {order?.nftDetails?.nftHolder}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -320,8 +331,28 @@ export default function Id({ params }: Props) {
             SetOpenModel={SetOpenModel}
           />
         )}
-        {openQRModal && <QRCodeModal onClose={() => setOpenQRModal(false)} />}
-        {showNft && <NftCardPreview order={order} onClose={() => setShowNft(false)} />}
+        {openQRModal && (
+          <QRCodeModal
+            onClose={() => setOpenQRModal(false)}
+            setshowNftReceivedCard={setshowNftReceivedCard}
+            handleClick={handleClick}
+          />
+        )}
+        {showNft && (
+          <NftCardPreview order={order} onClose={() => setShowNft(false)} />
+        )}
+        {showNftReceivedCard && (
+          <NftReceivedCard
+            flipped={flipped}
+            setFlipped={setFlipped}
+            vanished={vanished}
+            setVanished={setVanished}
+            initial={initial}
+            setInitial={setInitial}
+            handleClick={handleClick}
+            order={order}
+          />
+        )}
       </div>
     </Spinner>
   );
