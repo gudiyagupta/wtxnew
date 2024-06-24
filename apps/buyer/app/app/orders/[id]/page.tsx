@@ -308,20 +308,20 @@ export default function Id({ params }: Props) {
               </div>
             )}
           </div>
-          {/* {orderId === 4 && ( */}
-          <div className="d-flex align-items-center gap-5 mt-2">
-            <button
-              className="btn-filled w-25 ms-1"
-              onClick={() => setOpenQRModal(true)}
-            >
-              Scan QR to confirm delivery
-            </button>
+          {orderId === 4 && (
+            <div className="d-flex align-items-center gap-5 mt-2">
+              <button
+                className="btn-filled w-25 ms-1"
+                onClick={() => setOpenQRModal(true)}
+              >
+                Scan QR to confirm delivery
+              </button>
 
-            <button className="btn-filled w-25 ms-1">
-              Scan using NFC to confirm delivery
-            </button>
-          </div>
-          {/* )} */}
+              <button className="btn-filled w-25 ms-1">
+                Scan using NFC to confirm delivery
+              </button>
+            </div>
+          )}
         </div>
 
         {openModal && (
@@ -350,7 +350,7 @@ export default function Id({ params }: Props) {
             initial={initial}
             setInitial={setInitial}
             handleClick={handleClick}
-            order={order} 
+            order={order}
           />
         )}
       </div>
