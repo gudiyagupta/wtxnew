@@ -5,6 +5,9 @@ import CloseIcon from '../../assets/Close.png';
 import QRCode from 'react-qr-code';
 
 const PickupQr = (props: any) => {
+  const { generateData } = props;
+  const baseURL = 'https://www.npmjs.com/package/chart.js?activeTab=readme';
+  const qrCodeURL = `${baseURL}&senderId=${generateData?.senderId}&poId=${generateData?.id}`;
   return (
     <div>
       <div
@@ -27,10 +30,10 @@ const PickupQr = (props: any) => {
             </div>
             <div className="modal-body mt-5">
               <div className="col-lg-3 col-md-4 col-12 mb-lg-0 w-100">
-                <div className='container'>
-                <div className="row">
+                <div className="container">
+                  <div className="row">
                     <div className="d-flex justify-content-center">
-                      <QRCode value="https://www.npmjs.com/package/chart.js?activeTab=readme" />
+                      <QRCode value={qrCodeURL} />
                     </div>
                   </div>
                 </div>
