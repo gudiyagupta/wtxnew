@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Accordion from 'react-bootstrap/Accordion';
 import { Spinner } from '@wtx/shared/ui';
+import toast from 'react-hot-toast';
 
 const Carrier = () => {
   const router = useRouter();
@@ -84,6 +85,7 @@ const Carrier = () => {
           'buyercarriedData',
           JSON.stringify(FInalResult)
         );
+        toast.success('Shipment Created Successfully!');
       }
     } catch (error) {
       console.log('error', error);

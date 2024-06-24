@@ -137,6 +137,10 @@ const VerifyShipmentDetails = (props: any) => {
         },
       });
       if (data?.makeTransfer?.success) {
+        window.localStorage?.setItem(
+          'buyerPaymentId',
+          data?.makeTransfer?.paymentId
+        );
         router.push('/app/payment-confirmation');
       } else {
         toast.error(data?.makeTransfer?.message);
@@ -180,9 +184,6 @@ const VerifyShipmentDetails = (props: any) => {
     }
     setIsloading(false);
   }, [isLoading]);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
-  console.log('carrierDataSipDetail', carrierDataSipDetail);
-  console.log('shipementDetail', shipmentDetails);
   // CreateShipmentLabel
   const createShipMentLabel = async () => {
     const data = {
@@ -204,6 +205,7 @@ const VerifyShipmentDetails = (props: any) => {
       const result = await response.json();
       if (result) {
         window?.localStorage?.setItem('buyerLabelData', JSON.stringify(result));
+        toast.success('Label Created Successfully!');
       }
     } catch (error) {
       console.log('error', error);

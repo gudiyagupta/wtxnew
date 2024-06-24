@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { usePDF } from 'react-to-pdf';
 import { Spinner } from '@wtx/shared/ui';
 import { useMutation } from '@apollo/client';
 import { ADD_LOGISTIC } from '../../../graphql/mutation/index';
@@ -20,6 +19,7 @@ const Carrier = () => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const storedCarrierData = localStorage.getItem('buyercarriedData');
+      const storePaymentId = localStorage.getItem('buyerPaymentId');
       const storedLabelData = localStorage.getItem('buyerLabelData');
       const extractedCarrierData = storedCarrierData
         ? JSON.parse(storedCarrierData)
@@ -33,7 +33,6 @@ const Carrier = () => {
       );
       setCarrierDataRateDetail(extractedCarrierData?.[0].rates?.[0]);
       setLabelData(extractedLabelData);
-      setLabelData(extractedLabelData)
 
       const storedShipmentDetails = localStorage.getItem(
         'BuyerShipmentDetails'
@@ -46,23 +45,21 @@ const Carrier = () => {
         extractedCarrierData?.[1]?.order_id,
         extractedCarrierData?.[0]?.shipment?.shipments?.[0],
         extractedCarrierData?.[0].rates?.[0],
-        extractedLabelData
+        extractedLabelData,
+        storePaymentId
       );
     }
   }, []);
-
-  const { toPDF, targetRef } = usePDF({
-    filename: 'shipment_confirmation.pdf',
-  });
-
+  console.log('labelData', labelData);
   const handleNavigate = () => {
-    router.push(`/app/order`);
+    router.push(`/app/orders`);
   };
   const handleAddLogistic = async (
     order_id: any,
     logisticData: any,
     RateData: any,
-    labelDataformat: any
+    labelDataformat: any,
+    storePaymentId: any
   ) => {
     try {
       setloading(true);
@@ -91,7 +88,7 @@ const Carrier = () => {
                 weight: logisticData?.packages?.[0]?.weight,
               },
             ],
-            paymentId: null,
+            paymentId: storePaymentId,
             shipmentCost: RateData?.shipping_amount,
             shipmentId: logisticData?.shipment_id,
             trackingLink: labelDataformat?.labels?.tracking_url,
@@ -110,11 +107,13 @@ const Carrier = () => {
       setloading(false);
     }
   };
+  const Link = `${labelData?.labels?.label_download?.href}`;
+  console.log('link', Link);
   return (
     <Spinner show={loading}>
       <div className="container">
         <div className="table-tabs rounded rf-det-container bg-white">
-          <div ref={targetRef} className="shipment-title">
+          <div className="shipment-title">
             <div style={{ height: '30px' }}></div>
             <h5 className="text-center mb-5">Shipment Confirmation</h5>
 
@@ -130,21 +129,23 @@ const Carrier = () => {
                   {carrierDataRateDetail?.carrier_friendly_name}
                 </p>
                 <p>
-                  <b>Tracking ID: </b>1Z932R800392060079
+                  <b>Tracking ID: </b>
+                  {labelData?.labels?.tracking_number}
                 </p>
                 <p>
                   <b>Tracking URL: </b>
                   <span>
                     <a
                       className="order-history-link"
-                      href="https://www.fedex.com/wtrk/track/?action=track&trackingnumber=1234"
+                      href={labelData?.labels?.tracking_url}
                     >
-                      https://www.fedex.com/wtrk/track/?action=track&trackingnumber=1234
+                      {labelData?.labels?.tracking_url}
                     </a>
                   </span>
                 </p>
                 <p>
-                  <b>Scheduled Pickup Date: </b> {shipmentDetails?.pickupDate}
+                  <b>Scheduled Pickup Date: </b>{' '}
+                  {shipmentDetails?.pickupAddress?.pickupDate}
                 </p>
                 <div className="row">
                   <div className="col-md-4 col-xs-12 ">
@@ -182,7 +183,9 @@ const Carrier = () => {
           <div className="d-flex ps-10">
             <button
               className="btn btn-outline-dark me-4"
-              onClick={() => toPDF()}
+              onClick={() =>
+                window.open(labelData?.labels?.label_download?.href)
+              }
             >
               Download Shipment Label
             </button>
