@@ -991,6 +991,15 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .mh200px{
   max-height: 200px;
 }
+.message-fixed-height {
+  height: calc(100vh - 342px) !important;
+}
+.message-fixed-height{
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 .custom-select-dropdown {
   position: relative;
   display: inline-block;
