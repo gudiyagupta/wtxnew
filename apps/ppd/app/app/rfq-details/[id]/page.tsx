@@ -4,17 +4,20 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
-import { convertAmountToWords } from '../../../../components/number-converter/page';
+import parse from 'html-react-parser';
+import toast from 'react-hot-toast';
+import { Spinner } from '@wtx/shared/ui';
 
 // Static Imports
+import { convertAmountToWords } from '../../../../components/number-converter/page';
 import {
   GET_RFQ_VIEW_DETAIL,
   VIEW_RFQ_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
 import { SEND_QUOTE_BY_PPD } from '../../../../graphql/mutation/query/index';
-import { Spinner } from '@wtx/shared/ui';
 import Filters from '../../../../components/modal/view-full-screen';
-import toast from 'react-hot-toast';
+
+import './style.css'
 
 const RFQDetails = (props: any) => {
   const { params } = props;
@@ -407,7 +410,7 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
 
-                    <div className="d-flex align-items-center info-item1 mb-3">
+                    {/* <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
                           <p className="tit-8">Address Details 2</p>
@@ -503,27 +506,31 @@ const RFQDetails = (props: any) => {
                           )}
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
-                    <div className="d-flex align-items-center info-item1 mb-3">
+                    {data?.getRfqViewDetail?.data?.packageDimensions.length > 0 ?
+                    data?.getRfqViewDetail?.data?.packageDimensions?.map((items:any,idx:number)=>(
+<div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">12 x 22 x 55 cm</p>
+                          <p className="tit-8">{items?.length || 0} x {items?.width || 0} x {items?.height || 0} {items?.measurementUnit || 'cm'} ({items?.weigth || 0} {items?.unit || 'kg'})</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
                             {
-                              data?.getRfqViewDetail?.data?.packageDimensions[0]
-                                ?.boxCount
-                            }{' '}
-                            Boxes
+                             items?.boxCount
+                            }{" "}
+                            {items?.boxCount > 1 ? 'Boxes' : 'Box'}
                           </p>
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
+                    ))
+                    
+                    : null}
+                    {/* <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
                           <p className="tit-8">22 x 15 x 45 cm</p>
@@ -538,9 +545,9 @@ const RFQDetails = (props: any) => {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
 
-                    <div className="d-flex align-items-center info-item1 mb-3">
+                    {/* <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
                           <p className="tit-8">Expected Total Weight</p>
@@ -555,7 +562,7 @@ const RFQDetails = (props: any) => {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
 
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
@@ -563,7 +570,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Delivery Time</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">10/03/2024</p>
+                          <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.estimateTime} {data?.getRfqViewDetail?.data?.estimateTime > 1 ? 'Days' : 'Day'}</p>
                         </div>
                       </div>
                     </div>
@@ -574,7 +581,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Order Quantity</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">1000 Units</p>
+                          <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.quantity}</p>
                         </div>
                       </div>
                     </div>
@@ -585,7 +592,7 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quatation Send By</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">02/03/2024</p>
+                          <p className="titles-7 text-end"> {moment(data?.getRfqViewDetail?.data?.expiryDate).format('DD/MM/YYYY')}</p>
                         </div>
                       </div>
                     </div>
@@ -608,19 +615,25 @@ const RFQDetails = (props: any) => {
 
               <div className="container-fluid mt-5">
                 <div className="row align-items-center">
-                  <div className="col-md-9 col-xs-12">
-                    <p className="mb-0 fw-bold text-dark">
-                      Packaging Requirements and additional notes
-                    </p>
-                  </div>
-                  <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
-                    <button
+                  <div className="col-md-12 col-xs-12">
+                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                      Packaging Requirements and additional notes 
+                      <button
                       className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                       onClick={() => setOpen(true)}
+                      disabled={data?.getRfqViewDetail?.data?.additionalNotes.length < 300}
                     >
                       View on Full Screen
                     </button>
+                    </div>
+                    <div className='note-parse-html'>
+                    {data?.getRfqViewDetail?.data?.additionalNotes && parse(data?.getRfqViewDetail?.data?.additionalNotes) || 'N/A'}
+                    </div>
                   </div>
+                    {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
+                   
+                  </div> */}
+                
                 </div>
                 <div className="row">
                   <div className="col-12">
@@ -2170,7 +2183,8 @@ const RFQDetails = (props: any) => {
       {open && (
         <Filters
           onClose={() => setOpen(false)}
-          content={data?.getRfqViewDetail?.data?.quoteAdditionalNotes}
+          content={data?.getRfqViewDetail?.data?.additionalNotes}
+          isParse
         />
       )}
 

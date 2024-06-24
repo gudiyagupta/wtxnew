@@ -115,6 +115,7 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
       pickUpAddress
       productId
       productImage
+      phoneNo
       productName
       quantity
       quoteAdditionalNotes
