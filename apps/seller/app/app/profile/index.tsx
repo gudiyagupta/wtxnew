@@ -299,7 +299,9 @@ const UserProfile = () => {
                           <p className="tit-8">USDA (FSA) Farm Number</p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
+                        <p className="tit-2-a">
                           {SellerDetail?.usdaNumber || 'N/A'}
+                        </p>
                         </div>
                       </div>
                       <div className="row">
