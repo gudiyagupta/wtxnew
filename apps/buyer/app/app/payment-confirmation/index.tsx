@@ -24,7 +24,7 @@ const Carrier = () => {
       const extractedCarrierData = storedCarrierData
         ? JSON.parse(storedCarrierData)
         : null;
-        const extractedLabelData = storedLabelData
+      const extractedLabelData = storedLabelData
         ? JSON.parse(storedLabelData)
         : null;
 
@@ -32,8 +32,8 @@ const Carrier = () => {
         extractedCarrierData?.[0].shipment?.shipments?.[0]
       );
       setCarrierDataRateDetail(extractedCarrierData?.[0].rates?.[0]);
-      console.log("extractedLabelData",extractedLabelData)
-      // setLabelData(extractedLabelData)
+      setLabelData(extractedLabelData);
+      setLabelData(extractedLabelData)
 
       const storedShipmentDetails = localStorage.getItem(
         'BuyerShipmentDetails'
@@ -44,8 +44,9 @@ const Carrier = () => {
       setShipmentDetails(extractedShipmentDetails);
       handleAddLogistic(
         extractedCarrierData?.[1]?.order_id,
-        extractedCarrierData?.shipment?.shipments?.[0],
-        extractedCarrierData?.rates?.[0]
+        extractedCarrierData?.[0]?.shipment?.shipments?.[0],
+        extractedCarrierData?.[0].rates?.[0],
+        extractedLabelData
       );
     }
   }, []);
@@ -57,11 +58,11 @@ const Carrier = () => {
   const handleNavigate = () => {
     router.push(`/app/order`);
   };
-  console.log('logisticData', carrierDataSipDetail);
   const handleAddLogistic = async (
     order_id: any,
     logisticData: any,
-    RateData: any
+    RateData: any,
+    labelDataformat: any
   ) => {
     try {
       setloading(true);
@@ -69,42 +70,32 @@ const Carrier = () => {
         variables: {
           orderId: order_id,
           shippingDetails: {
-            carrierCode: '',
+            carrierCode: RateData?.carrier_code,
             carrierId: logisticData?.carrier_id,
-            chargeEvent: null,
-            displayScheme: null,
-            insuranceCost: {
-              amount: null,
-              currency: null,
-            },
-            isInternational: null,
-            isReturnLabel: null,
-            labelDownload: {
-              href: null,
-              pdf: null,
-              png: null,
-              zpl: null,
-            },
-            labelFormat: null,
-            labelId: null,
-            labelLayout: null,
+            chargeEvent: labelDataformat?.labels?.charge_event,
+            displayScheme: labelDataformat?.labels?.display_scheme,
+            insuranceCost: labelDataformat?.labels?.insurance_cost,
+            isInternational: labelDataformat?.labels?.is_international,
+            isReturnLabel: labelDataformat?.labels?.is_return_label,
+            labelDownload: labelDataformat?.labels?.label_download,
+            labelFormat: labelDataformat?.labels?.label_format,
+            labelId: labelDataformat?.labels?.label_id,
+            labelLayout: labelDataformat?.labels?.label_layout,
             packages: [
               {
                 packageCode: logisticData?.packages?.[0]?.package_code,
                 packageId: logisticData?.packages?.[0]?.package_id,
-                sequence: null,
-                trackingNumber: null,
+                sequence: labelDataformat?.labels?.packages?.[0]?.sequence,
+                trackingNumber:
+                  labelDataformat?.labels?.packages?.[0]?.tracking_number,
                 weight: logisticData?.packages?.[0]?.weight,
               },
             ],
             paymentId: null,
-            shipmentCost: {
-              amount: null,
-              currency: null,
-            },
+            shipmentCost: RateData?.shipping_amount,
             shipmentId: logisticData?.shipment_id,
-            trackingLink: null,
-            trackingNumber: null,
+            trackingLink: labelDataformat?.labels?.tracking_url,
+            trackingNumber: labelDataformat?.labels?.tracking_number,
           },
         },
       });
