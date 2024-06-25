@@ -1534,7 +1534,7 @@ input:disabled {
   /* opacity: 0px; */
   border: 2px solid linear-gradient(207.44deg, #00ff00 1.94%, #ffe400 99.05%) !important;
   position: relative;
-  background: url(/data/nft-front.png);
+  background: url("../assets/nft-front.png");
   display: flex;
   align-items: center;
   justify-content: center;

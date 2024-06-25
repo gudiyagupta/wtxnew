@@ -92,11 +92,12 @@ const Carrier = () => {
     }
   };
   const handleNavigate = (selectedCarrier: any) => {
+    window.location.href = `/app/verify-details/${id}`;
     CreateShipment(ShipmentDetailData, selectedCarrier);
-    router.push(`/app/verify-details/${id}`);
+
   };
   // Create Shipment
-
+console.log("ShipmentDetailData",ShipmentDetailData)
   return (
     <Spinner show={isLoading}>
       <div className="container">

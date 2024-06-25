@@ -438,7 +438,7 @@ export default function OrderDetails({ params }: any) {
                         </tr>
                         <tr>
                           <td className="border-bottom-0 pb-2">
-                            {orderDetails?.orderStatus === 'IN_TRANSIT' && (
+                            {orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER' && (
                               <>
                                 <button
                                   className="btn btn-secondary pb-2"

@@ -2,13 +2,15 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Logo from '../../../assets/wtx-logo.png';
+import QR from '../../../assets/qr.png';
 
 const MovingCard = (props: any) => {
   const [show, setShow] = useState(false);
 
   setTimeout(() => {
     setShow(true);
-  }, 8800);
+  }, 11800);
 
   return (
     <div className="modal-wrapper">
@@ -51,7 +53,7 @@ const MovingCard = (props: any) => {
                   <div className="inner-nft-card">
                     <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                       <Image
-                        src="/data/wtx-logo.png"
+                        src={Logo}
                         height={150}
                         width={150}
                         alt="logo"
@@ -76,7 +78,7 @@ const MovingCard = (props: any) => {
                           </div>
                           <div className="col-4">
                             <Image
-                              src="/data/qr.png"
+                              src={QR}
                               height={58}
                               width={58}
                               alt="qr"
