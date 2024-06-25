@@ -213,7 +213,7 @@ const VerifyShipmentDetails = (props: any) => {
   };
   const handleBack = async () => {
     const requestOptions: any = {
-      method: 'PUT',
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
@@ -221,7 +221,7 @@ const VerifyShipmentDetails = (props: any) => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierDataSipDetail?.carrier_id}/cancel`,
+        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierDataSipDetail?.shipment_id}/cancel`,
         requestOptions
       );
       const result = await response.json();
@@ -245,7 +245,9 @@ const VerifyShipmentDetails = (props: any) => {
       );
     }
   };
-
+  console.log("ShipmentDetailData",shipmentDetails)
+  console.log("carrierDataRateDetail",carrierDataRateDetail)
+  console.log("carrierDataRateDetail",carrierDataRateDetail)
   return (
     <Spinner show={isLoading}>
       <div className="container">

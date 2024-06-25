@@ -51,8 +51,10 @@ const Carrier = () => {
     }
   }, []);
   console.log('labelData', labelData);
+  console.log('shipmentDetails', shipmentDetails);
+  console.log('carrierDataRateDetail', carrierDataRateDetail);
   const handleNavigate = () => {
-    router.push(`/app/orders`);
+    window.location.href = `/app/orders`;
   };
   const handleAddLogistic = async (
     order_id: any,
@@ -81,7 +83,7 @@ const Carrier = () => {
             packages: [
               {
                 packageCode: logisticData?.packages?.[0]?.package_code,
-                packageId: logisticData?.packages?.[0]?.package_id,
+                packageId: Number(labelDataformat?.labels?.packages?.[0]?.package_id),
                 sequence: labelDataformat?.labels?.packages?.[0]?.sequence,
                 trackingNumber:
                   labelDataformat?.labels?.packages?.[0]?.tracking_number,
