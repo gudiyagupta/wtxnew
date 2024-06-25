@@ -28,10 +28,10 @@ const AppliedRFQ = (props: any) => {
       name: 'Accepted',
       status: false,
     },
-    {
-      name: 'Logistics',
-      status: false,
-    },
+    // {
+    //   name: 'Logistics',
+    //   status: false,
+    // },
   ]);
 
   const updateOptions = (index: number) => {

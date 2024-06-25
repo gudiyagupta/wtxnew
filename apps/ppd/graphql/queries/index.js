@@ -32,6 +32,8 @@ export const GET_RFQ_LIST = gql`
         expiryDate
         status
         pickUpAddress
+        reason
+        updatedAt
         changeRequest {
           message
         }
@@ -86,7 +88,7 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
     data {
       packageDimensions {
         width
-        weigth
+        weight
         unit
         length
         height
