@@ -320,6 +320,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
           toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
         } else {
+          setIsUpdating(false)
           toast.success(data?.insertOngoingDiscussionRFQDetailsById?.message);
         }
       } else {
@@ -333,6 +334,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
           toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
         } else {
+          setIsUpdating(false)
           toast.success(data?.insertOngoingDiscussionRFQDetailsById?.message);
         }
         setTimeout(() => {
