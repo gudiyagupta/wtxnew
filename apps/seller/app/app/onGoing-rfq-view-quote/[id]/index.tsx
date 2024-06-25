@@ -688,7 +688,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         enableReinitialize
                         validationSchema={rfqQuoteFormValidation}
                         onSubmit={(e) => {
-                          setIsUpdating(!isUpdating);
                           onSubmit(e, 'update');
                         }}
                       >
@@ -775,14 +774,14 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   </div>
                                 </div>
                                 {/* static data */}
-                                <div className="row">
+                                {/* <div className="row">
                                   <div className="col-md-6 col-6">
                                     <p className="tit-8">Avg orders/year</p>
                                   </div>
                                   <div className="col-md-6 col-6">
                                     <p className="tit-2-a">25</p>
                                   </div>
-                                </div>
+                                </div> */}
                               </div>
                             </div>
                             <h3 className="mb-2 mt-4">
@@ -817,7 +816,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                             value={item.id}
                                             key={index}
                                             selected={
-                                              selectedProductId ? item.id === selectedProductId : productList[0].id
+                                              selectedProductId && selectedProductId!=='' ? item.id === selectedProductId : index === 0
                                             }
                                           >
                                             {item.productName
