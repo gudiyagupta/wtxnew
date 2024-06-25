@@ -5,7 +5,7 @@ const createProductValidation = yup.object({
     productName: yup
     .string()
     .max(256, 'Must be of maximum 256 letters')
-    .matches(/^[a-zA-Z0-9]*$/, 'Product name can only contain alphanumeric characters')
+    .matches(/^(?=.*[a-zA-Z])[a-zA-Z0-9 ]*$/, 'Product name can only contain alphanumeric characters')
     .trim()
     .required('Product Name is required'),
     category: yup
