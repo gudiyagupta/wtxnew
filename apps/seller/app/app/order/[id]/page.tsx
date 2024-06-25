@@ -14,7 +14,7 @@ import {
   UPDATE_ORDER_STATUS,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
-import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
+import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
 
 interface buyerProps {
@@ -407,6 +407,7 @@ export default function OrderDetails({ params }: any) {
                               <div className="d-flex align-items-center">
                                 <div>
                                   <img
+                                    alt='order-image'
                                     src={orderItems?.image}
                                     className="icon-shape icon-lg"
                                   />
