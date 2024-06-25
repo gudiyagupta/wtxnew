@@ -558,7 +558,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                         
                         </div>
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
@@ -1022,6 +1021,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                     e.target.value
                                                   )
                                                 }
+                                                onKeyPress={(e) => {
+                                                  if (e.key === '.' || e.key === '-') {
+                                                    e.preventDefault();
+                                                  }
+                                                }}
+                                                step="1"
+                                                min="1"
                                               />
                                             </div>
                                           </div>
