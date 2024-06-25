@@ -19,6 +19,7 @@ import { Spinner } from '@wtx/shared/ui';
 
 const VerifyShipmentDetails = (props: any) => {
   const router = useRouter();
+  const { id } = useParams();
   const [open, setOpen] = useState<boolean>(false);
   const [isAgreementChecked, setIsAgreementChecked] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -227,7 +228,7 @@ const VerifyShipmentDetails = (props: any) => {
       const result = await response.json();
       toast.error('Your shipment has been cancelled');
       if (result) {
-        router.back();
+        window.location.href = `/app/carrier/${id}`;
       }
     } catch (error) {
       console.log('error', error);
@@ -245,11 +246,11 @@ const VerifyShipmentDetails = (props: any) => {
       );
     }
   };
-  console.log("ShipmentDetailData",shipmentDetails)
-  console.log("carrierDataRateDetail",carrierDataRateDetail)
-  console.log("carrierDataRateDetail",carrierDataRateDetail)
+  console.log('ShipmentDetailData', shipmentDetails);
+  console.log('carrierDataRateDetail', carrierDataRateDetail);
+  console.log('carrierDataRateDetail', carrierDataRateDetail);
   return (
-    <Spinner show={isLoading}>
+    <Spinner show={isLoading || bankLoader}>
       <div className="container">
         <div className="table-tabs rounded rf-det-container">
           <div className="d-flex justify-content-between detail-top-box">

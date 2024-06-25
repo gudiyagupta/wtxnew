@@ -246,6 +246,7 @@ const ViewRaiseRFQ = () => {
           return;
         }
       }
+      setloading(true);
       const newPackageDimensions = packages.map((obj) => ({
         length: parseFloat(obj.dimension.length),
         height: parseFloat(obj.dimension.height),
@@ -270,7 +271,6 @@ const ViewRaiseRFQ = () => {
         dimensions: newPackageDimensions,
       };
       console.log('newbody', NewBody);
-      setloading(true);
       const data = JSON.stringify(NewBody);
       window?.localStorage?.setItem('BuyerShipmentDetails', data);
       setError('');
