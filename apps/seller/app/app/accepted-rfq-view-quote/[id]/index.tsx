@@ -802,6 +802,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 value={
                                                   packageItem.dimension.length
                                                 }
+                                                disabled
                                               />
                                             </div>
                                             <div className="d-flex align-items-center input-group me-1">
@@ -819,6 +820,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 value={
                                                   packageItem.dimension.width
                                                 }
+                                                disabled
                                               />
                                             </div>
                                             <div className="d-flex align-items-center input-group me-1">
@@ -836,12 +838,14 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 value={
                                                   packageItem.dimension.height
                                                 }
+                                                disabled
                                               />
                                             </div>
                                             <select
                                               className="input-group-text dropdown_small_screen"
                                               id="lengthUnit"
                                               value={packageItem.dimension.unit}
+                                              disabled
                                             >
                                               <option
                                                 value=""
@@ -892,6 +896,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 value={
                                                   packageItem.weight.noOfboxes
                                                 }
+                                                disabled
                                               />
                                               <select
                                                 className="input-group-text dropdown_small_screen"
@@ -901,6 +906,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 value={
                                                   packageItem?.weight?.unit
                                                 }
+                                                disabled
                                               >
                                                 <option
                                                   value=""
@@ -944,6 +950,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                               id="boxes"
                                               className="form-control"
                                               value={packageItem.numberOfBoxes}
+                                              disabled
                                             />
                                           </div>
                                         </div>
