@@ -216,7 +216,7 @@ const AddFarm = (props: any) => {
               }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="modal-header p-6 pb-2 justify-content-center border-0">
-                    <h5 className="" id="exampleModalLongTitle abcdd">
+                    <h5 className="" id="exampleModalLongTitle ">
                       Add New Farm
                     </h5>
                   </div>
@@ -225,9 +225,12 @@ const AddFarm = (props: any) => {
                     {/* farm name */}
                     <div className="row mt-3 ">
                       <div className="col-6">
-                        <h5 className="" id="exampleModalLongTitle">
-                          Farm Name <span className="text-danger">*</span>
-                        </h5>
+                        <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                            Farm Name{' '}
+                              <span className="text-danger">*</span>
+                            </span>
+                          </label>
                       </div>
                       <div className="col-6">
                         <input

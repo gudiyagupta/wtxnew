@@ -14,7 +14,7 @@ import {
   UPDATE_ORDER_STATUS,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
-import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
+import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
 
 interface buyerProps {
@@ -407,6 +407,7 @@ export default function OrderDetails({ params }: any) {
                               <div className="d-flex align-items-center">
                                 <div>
                                   <img
+                                    alt='order-image'
                                     src={orderItems?.image}
                                     className="icon-shape icon-lg"
                                   />
@@ -469,13 +470,13 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
-                            Sub Total :
+                            Overall Estimated Invoice Amount
                           </td>
                           <td className="fw-medium text-dark pb-2">
                             ${(orderDetails?.subTotal ?? 0).toFixed(2)}
                           </td>
                         </tr>
-                        <tr>
+                        {/* <tr>
                           <td className="border-bottom-0 pb-2" />
                           <td className="border-bottom-0 pb-2" />
                           <td colSpan={1} className="fw-medium text-dark ">
@@ -494,7 +495,7 @@ export default function OrderDetails({ params }: any) {
                           <td className="fw-medium text-dark  pb-2">
                             ${orderCharges.deliveryTotal ?? 0}
                           </td>
-                        </tr>
+                        </tr> */}
                         <tr>
                           <td />
                           <td />
@@ -502,7 +503,7 @@ export default function OrderDetails({ params }: any) {
                             colSpan={1}
                             className="fw-semi-bold text-dark pb-2"
                           >
-                            <strong>Grand Total</strong>
+                            <strong>Total Amount Paid </strong>
                           </td>
                           <td className="fw-semi-bold text-dark pb-2">
                             <strong>
