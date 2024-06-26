@@ -154,7 +154,7 @@ const RFQCard = (props: any) => {
                       item.key === 'Reason to Cancel: ' ? 'color-red' : ''
                     }`}
                   >
-                    {item.key === 'Reason to Cancel: ' ? (
+                    {item.key === 'Reason to Cancel: ' && item?.isShowBtn ? (
                       <span>
                         {item.value.slice(0, 20)} ...{' '}
                         <span
@@ -165,7 +165,7 @@ const RFQCard = (props: any) => {
                         </span>
                       </span>
                     ) : (
-                      item.value
+                      item?.value || 'N/A'
                     )}
                   </b>
                 </p>

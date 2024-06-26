@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import parse from 'html-react-parser';
 
 // Static imports
 import BackIcon from '../../assets/Chevron-left.png';
@@ -17,7 +18,7 @@ const ViewFullScreen = (props: any) => {
         aria-hidden="true"
       >
         <div
-          className="modal-dialog modal-dialog-centered modal-fullscreen-xxl-down"
+          className="modal-dialog modal-dialog-centered modal-fullscreen"
           role="document"
         >
           <div className="modal-content position-relative">
@@ -34,12 +35,12 @@ const ViewFullScreen = (props: any) => {
               <h5 className="modal-header" id="exampleModalLongTitle"></h5>
             </div>
             <div className="modal-body mt-0">
-              <div className="container">
+              <div className="">
                 <div className="row">
                   <h4 className="text-center mb-5">
                     Packaging Requirements and additional notes
                   </h4>
-                  <p>{content}</p>
+                  <p>{props?.isParse ? parse(content) : content}</p>
                 </div>
               </div>
             </div>

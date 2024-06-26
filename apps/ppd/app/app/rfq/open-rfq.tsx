@@ -56,8 +56,8 @@ const OpenRFQ = (props: any) => {
           }`,
         },
         {
-          key: 'Expected Delivery',
-          value: moment(item.estimateTime).format('DD/MM/YYYY'),
+          key: 'Expected Delivery (Days)',
+          value: item.estimateTime,
         },
         {
           key: 'Posted On',
