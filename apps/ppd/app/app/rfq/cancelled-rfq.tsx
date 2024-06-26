@@ -4,54 +4,106 @@ import { useRouter } from 'next/navigation';
 
 import RFQCard from '../../../components/cards/rfq-card';
 import ViewCancelReason from '../../../components/modal/view-cancel-reason';
+import moment from 'moment';
 
 const CancelledRFQ = (props: any) => {
+  console.log("PROPS",props);
+  const apiData = props?.data?.getRfqList?.list;
+  const newArray: {
+    title: string;
+    title_value: string;
+    subtitle1: string;
+    subtitle2: string;
+    subtitle2_value: string;
+    image:string;
+    isShowBtn:boolean;
+    items:{ key: string, value: string }[];
+    features:{ key: string, value: string }[];
+  }[] = [];
   const router = useRouter();
   const [viewReason, setViewReason] = useState(false);
-  const data = {
-    title: 'RFQ ID:',
-    title_value: '#xxxxxx',
-    subtitle1: 'Product Name',
-    subtitle2: 'RFQ Posted By: ',
-    subtitle2_value: 'User Name',
-    image:
-      'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png',
-    items: [
-      {
-        key: 'Cancelled By: ',
-        value: 'User Name',
-      },
-      {
-        key: 'Reason to Cancel: ',
-        value: 'Lorem ipsum dolor sit amet consectetur.',
-      },
-    ],
-    features: [
-      {
-        key: 'Cancelled On',
-        value: '8/02/24',
-      },
-    ],
-  };
 
-  const cancelData = Array.from({ length: 10 }, (_) => {
-    return {
-      ...data,
+  apiData?.forEach((item: any, index: number) => {
+    const newItem = {
+      title: 'RFQ ID:',
+      title_value: `${item?.id}`,
+      subtitle1: `${item?.productName}`,
+      subtitle2: 'RFQ Posted By:',
+      subtitle2_value: `${item?.buyerName}`,
+      image:`${item?.productImage}`,
+      isShowBtn:false,
+      items:[
+        {
+          key: 'Cancelled By: ',
+          value: `${item?.buyerName}`,
+        },
+        {
+          key: 'Reason to Cancel: ',
+          value: `${item?.reason?.length > 29 ? item?.reason.substring(1,30) + '...' : item?.reason}`,
+        },
+      ],
+      features:[
+        {
+          key: 'Cancelled On',
+          value: `${moment(item?.updatedAt).format('MM/DD/YYYY HH:MM')}`,
+        },
+      ],
     };
+    newArray.push(newItem);
   });
+
+
+  // const data = {
+  //   title: 'RFQ ID:',
+  //   title_value: '#xxxxxx',
+  //   subtitle1: 'Product Name',
+  //   subtitle2: 'RFQ Posted By: ',
+  //   subtitle2_value: 'User Name',
+  //   image:
+  //     'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-8hlwhh0lob.png',
+  //   items: [
+  //     {
+  //       key: 'Cancelled By: ',
+  //       value: 'User Name',
+  //     },
+  //     {
+  //       key: 'Reason to Cancel: ',
+  //       value: 'Lorem ipsum dolor sit amet consectetur.',
+  //     },
+  //   ],
+  //   features: [
+  //     {
+  //       key: 'Cancelled On',
+  //       value: '8/02/24',
+  //     },
+  //   ],
+  // };
+
+  // const cancelData = Array.from({ length: 10 }, (_) => {
+  //   return {
+  //     ...data,
+  //   };
+  // });
 
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {cancelData?.map((item: any) => (
+        {newArray?.length > 0 ? newArray?.map((item: any) => (
           <RFQCard
             onCancel={() => setViewReason(true)}
-            data={data}
-            key={item}
+            data={item}
+            key={item.title_value}
             type="cancel"
-            onView={() => router.push(`/app/rfq-details/cancel`)}
+            onView={() => router.push(`/app/rfq-details/cancel-${item.title_value}`)}
           />
-        ))}
+        ))
+      :    <div className="text-center py-3">
+      <h3 className="m-0 text-muted py-4">
+        <i className="fa fa-warning me-2" />
+        No List Found
+      </h3>
+    </div>
+      }
       </div>
       {viewReason && <ViewCancelReason onClose={() => setViewReason(false)} />}
     </div>

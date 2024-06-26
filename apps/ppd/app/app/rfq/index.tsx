@@ -119,11 +119,22 @@ const RFQ = () => {
           },
           sort: formOnDiscussRfqData.sortBy,
         }
-      : {};
+      : selctedTabIndex === '3' ? {
+        status: 'Rejected',
+        search: acceptedSearch,
+        filter: {
+          deliveryDate: formOnDiscussRfqData.deliveryDate,
+          customDeliveryDate: {
+            from: formOnDiscussRfqData.customFromDate,
+            to: formOnDiscussRfqData.customToDate,
+          },
+        },
+        sort: formOnDiscussRfqData.sortBy,
+      }:{};
 
   const { data, loading, error } = useQuery(GET_RFQ_LIST, {
     variables,
-    skip: selctedTabIndex === '3',
+    skip: selctedTabIndex === '4',
     errorPolicy: 'all',
   });
 
@@ -184,7 +195,13 @@ const RFQ = () => {
           </Spinner>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && (
-          <CancelledRFQ selctedTabIndex={selctedTabIndex} />
+        <Spinner show={loading}>
+          <CancelledRFQ  
+            data={data}
+            error={error} 
+            selctedTabIndex={selctedTabIndex} 
+            />
+        </Spinner>
         )}
         {open && (
           <Filters

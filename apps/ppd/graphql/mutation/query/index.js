@@ -173,3 +173,12 @@ mutation SendQuotation($input: RfqSendQuotationInput!) {
   }
 }
 `
+export const UPDATE_QUOTE_BY_PPD=gql`
+mutation UpdateQuotation($input: updateQuotationInput!) {
+  updateQuotation(input: $input) {
+    errors
+    message
+    success
+  }
+}
+`

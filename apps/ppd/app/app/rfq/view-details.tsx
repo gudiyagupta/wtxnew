@@ -54,7 +54,7 @@ const RFQDetails = () => {
                             <p className='tit-7'>City Name, State</p>
                         </div>
                         <div className='d-flex flex-column justify-content-end align-items-center info-item'>
-                            <p className='tit-6'>Expected Delivery</p>
+                            <p className='tit-6'>Expected Delivery </p>
                             <p className='tit-7'>8/02/24</p>
                         </div>
                         <div className='d-flex flex-column justify-content-end align-items-center info-item'>
