@@ -7,7 +7,6 @@ import ViewCancelReason from '../../../components/modal/view-cancel-reason';
 import moment from 'moment';
 
 const CancelledRFQ = (props: any) => {
-  console.log("PROPS",props);
   const apiData = props?.data?.getRfqList?.list;
   const newArray: {
     title: string;
