@@ -94,6 +94,7 @@ const Carrier = () => {
   };
   const handleNavigate = (selectedCarrier: any) => {
    
+    
     CreateShipment(ShipmentDetailData, selectedCarrier);
 
   };
