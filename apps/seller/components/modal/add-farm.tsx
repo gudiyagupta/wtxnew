@@ -215,29 +215,40 @@ const AddFarm = (props: any) => {
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
-                  <div className="modal-header p-6 pb-2">
-                    <h5 className="mt-9" id="exampleModalLongTitle">
-                      Farm Name <span className="text-danger">*</span>
+                  <div className="modal-header p-6 pb-2 justify-content-center border-0">
+                    <h5 className="" id="exampleModalLongTitle ">
+                      Add New Farm
                     </h5>
-                    <div className="">
-                      <h5 className="" id="exampleModalLongTitle">
-                        Add New Farm
-                      </h5>
-                      <input
-                        type="text"
-                        className="form-control"
-                        onChange={handleChange}
-                        name="farmName"
-                        id="farmName"
-                        value={values.farmName}
-                      />
-                      {errors.farmName && touched.farmName && (
-                        <p className="text-danger">{errors?.farmName}</p>
-                      )}
-                    </div>
                   </div>
 
                   <div className="modal-body">
+                    {/* farm name */}
+                    <div className="row mt-3 ">
+                      <div className="col-6">
+                        <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                            Farm Name{' '}
+                              <span className="text-danger">*</span>
+                            </span>
+                          </label>
+                      </div>
+                      <div className="col-6">
+                        <input
+                          type="text"
+                          className="form-control"
+                          onChange={handleChange}
+                          name="farmName"
+                          id="farmName"
+                          value={values.farmName}
+                        />
+                        {errors.farmName && touched.farmName && (
+                          <p className="text-danger">{errors?.farmName}</p>
+                        )}
+                      </div>
+                    </div>
+                    {/* divider */}
+                    <hr className=""></hr>
+                    {/* map */}
                     <div className="container">
                       <div className="row mb-3">
                         <div className="col-lg-5 mx-auto">

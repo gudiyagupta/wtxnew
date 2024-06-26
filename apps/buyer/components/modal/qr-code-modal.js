@@ -1,33 +1,49 @@
-import { useQuery } from '@apollo/client';
 import CloseIcon from '../../assets/Close.png';
 import React, { useState } from 'react';
 import QrScanner from 'react-qr-scanner';
 import { QR_SCAN_CONFIRM_DELIVERY } from '../../graphql/mutation/index';
 import toast from 'react-hot-toast';
+import { useLazyQuery } from '@apollo/client';
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
-  const [variables, setVariables] = useState({ poId: 1, senderId: 1 });
-
-  const callQuery = () => {
-    const { data, loading, error } = useQuery(QR_SCAN_CONFIRM_DELIVERY, {
-      variables: variables,
-    });
-    if (loading) return 'Loading...';
-    if (error) return `Error! ${error.message}`;
-    toast.success('Delivery Confirmed Successfully');
-    // Handle the data from the query
-    return data;
+  const { setshowNftReceivedCard, handleClick } = props;
+  const [confirmDelivery] = useLazyQuery(QR_SCAN_CONFIRM_DELIVERY);
+  const callQuery = async (senderId, poId) => {
+    try {
+      const { data } = await confirmDelivery({
+        variables: {
+          poId: poId,
+          senderId: senderId,
+        },
+      });
+      if (data?.confirmDelivery?.success) {
+        toast.success(data?.confirmDelivery?.message);
+        props.onClose();
+        setshowNftReceivedCard(true);
+        setTimeout(() => {
+          setshowNftReceivedCard(false);
+          window.location.reload();
+        }, 4000);
+      } else {
+        toast.error(data?.confirmDelivery?.message);
+      }
+    } catch (err) {
+      console.log(err);
+      toast.error(err.message);
+      setloading(false);
+    }
   };
 
   const handleScan = (result) => {
+    // Extract query parameters
     if (result && !scanned) {
+      const urlObj = new URL(result?.text);
       setScanned(true);
-      // callQuery()
-      console.log(result);
-      setTimeout(() => {
-        props.onClose();
-      }, 1000);
+      const params = new URLSearchParams(urlObj.search);
+      const senderId = params.get('senderId');
+      const poId = params.get('poId');
+      callQuery(senderId, poId);
     }
   };
 
@@ -36,58 +52,60 @@ const QRCodeModal = (props) => {
   };
 
   return (
-    <div className="modal-wrapper">
-      <div
-        className="modal show d-block"
-        style={{
-          background: ' #00000080',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-      >
+    <>
+      <div className="modal-wrapper">
         <div
-          className="modal-dialog  modal-dialog-centered modal-sm justify-content-center"
-          role="document"
+          className="modal show d-block"
+          style={{
+            background: ' #00000080',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          id="exampleModalCenter"
+          role="dialog"
+          aria-labelledby="exampleModalCenterTitle"
+          aria-hidden="true"
         >
           <div
-            className="modal-content position-relative"
-            style={{ width: 300 }}
+            className="modal-dialog  modal-dialog-centered modal-sm justify-content-center"
+            role="document"
           >
             <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
+              className="modal-content position-relative"
+              style={{ width: 300 }}
             >
-              <img
-                src={CloseIcon.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
-            </div>
+              <div
+                className="position-absolute"
+                style={{ right: '10px', top: '10px' }}
+              >
+                <img
+                  src={CloseIcon.src}
+                  alt="close"
+                  className="cursor-pointer"
+                  onClick={props.onClose}
+                />
+              </div>
 
-            <div className="modal-header">
-              <h5 className="mt-4">Camera Open for QR Scan</h5>
-            </div>
-            <div
-              className="modal-body px-3 py-1"
-              style={{ marginTop: '-20px', background: '' }}
-            >
-              <QrScanner
-                delay={300}
-                onError={handleError}
-                onScan={handleScan}
-                style={{ width: '100%' }}
-              />
+              <div className="modal-header">
+                <h5 className="mt-4">Camera Open for QR Scan</h5>
+              </div>
+              <div
+                className="modal-body px-3 py-1"
+                style={{ marginTop: '-20px', background: '' }}
+              >
+                <QrScanner
+                  delay={300}
+                  onError={handleError}
+                  onScan={handleScan}
+                  style={{ width: '100%' }}
+                />
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

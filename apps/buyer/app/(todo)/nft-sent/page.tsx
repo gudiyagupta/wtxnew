@@ -1,7 +1,9 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useSpring, animated } from '@react-spring/web';
 import Image from 'next/image';
+import Logo from "../../../assets/wtx-logo.png";
+import  QR from "../../../assets/qr.png";
 
 const AnimatedCard = () => {
   const [flipped, setFlipped] = useState(false);
@@ -64,7 +66,7 @@ const AnimatedCard = () => {
             <div className="inner-nft-card">
               <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                 <Image
-                  src="/data/wtx-logo.png"
+                  src={Logo}
                   height={150}
                   width={150}
                   alt="logo"
@@ -81,7 +83,7 @@ const AnimatedCard = () => {
                     </div>
                     <div className="col-4">
                       <Image
-                        src="/data/qr.png"
+                        src={QR}
                         height={58}
                         width={58}
                         alt="qr"

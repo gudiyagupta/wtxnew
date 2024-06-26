@@ -1,22 +1,31 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useSpring, animated } from '@react-spring/web';
 import Image from 'next/image';
+import Logo from "../../../assets/wtx-logo.png";
+import  QR from "../../../assets/qr.png";
 
-const AnimatedCard = () => {
-  const [flipped, setFlipped] = useState(false);
-  const [vanished, setVanished] = useState(false);
-  const [initial, setInitial] = useState(false);
+const NftReceivedCard = (props: any) => {
+  const {
+    flipped,
+    setFlipped,
+    vanished,
+    setVanished,
+    setInitial,
+    initial,
+    handleClick,
+    order,
+  } = props;
 
   const { scale } = useSpring({
     from: { scale: 1 },
     to: { scale: 1 },
     config: { tension: 150, friction: 20 },
     onRest: () => {
-      setInitial(false)
+      setInitial(false);
       setTimeout(() => {
-        handleClick()
-      },800)
+        handleClick();
+      }, 800);
     }, // Set initial to false after the initial animation completes
   });
 
@@ -33,56 +42,57 @@ const AnimatedCard = () => {
       }
     },
   });
-
-  const handleClick = () => {
-    if (!flipped) {
-      setFlipped(true);
-    }
-  };
-
+  useEffect(() => {
+    handleClick();
+  }, []);
   return (
     <div
-      className="d-flex align-items-center justify-content-center bg-dark"
-      style={{ height: '80vh' }}
+      style={{
+        position: 'fixed',
+        top: '55%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        height: '100%',
+      }}
     >
       {!vanished ? (
         <animated.div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            transform: initial ? scale.to(s => `scale(${s})`) : transform,
+            transform: initial ? scale.to((s) => `scale(${s})`) : transform,
             opacity,
             position: 'relative',
             perspective: '1000px', // Add perspective for 3D effect
           }}
-          onClick={handleClick}
         >
-          <div
-            className="nft-card cursor-pointer"
-          >
+          <div className="nft-card cursor-pointer">
             <div className="inner-nft-card">
               <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                 <Image
-                  src="/data/wtx-logo.png"
+                  src={Logo}
                   height={150}
                   width={150}
                   alt="logo"
                   style={{ background: '' }}
                 />
-                <p className="nft-title">ALMONDS</p>
-                <p className="nft-subtitle">#PO123123</p>
+                <p className="nft-title">{order?.item?.name}</p>
+                <p className="nft-subtitle"># {order?.sellerPo?.poId}</p>
                 <div className="container mt-2">
                   <div className="row">
                     <div className="col-8">
-                      <p className="nft-subtitle-1">Quantity: 40,000 lbs</p>
-                      <p className="nft-subtitle">Sold By: California Gold </p>
-                      <p className="nft-subtitle">Farms</p>
+                      <p className="nft-subtitle-1">
+                        Quantity: {order?.item?.quantity} {order?.item?.unit}
+                      </p>
+                      <p className="nft-subtitle">
+                        Sold By:{order?.seller?.businessName}
+                      </p>
                     </div>
                     <div className="col-4">
                       <Image
-                        src="/data/qr.png"
+                        src={QR}
                         height={58}
                         width={58}
                         alt="qr"
@@ -119,12 +129,17 @@ const AnimatedCard = () => {
           </div>
         </animated.div>
       ) : (
-        <div className='text-white' onClick={() => {
-          //
-        }}>NFT Sent</div>
+        <div
+          className="text-white"
+          onClick={() => {
+            //
+          }}
+        >
+          NFT Sent
+        </div>
       )}
     </div>
   );
 };
 
-export default AnimatedCard;
+export default NftReceivedCard;
