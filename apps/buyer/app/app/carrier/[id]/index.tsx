@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Accordion from 'react-bootstrap/Accordion';
 import { Spinner } from '@wtx/shared/ui';
+import toast from 'react-hot-toast';
 
 const Carrier = () => {
   const router = useRouter();
@@ -29,35 +30,13 @@ const Carrier = () => {
     setLoading(true);
 
     const data = {
-      pickupAddress: {
-        addressLine1: orderData?.addressLine1,
-        addressLine2: orderData?.addressLine2,
-        city: orderData?.city,
-        country: orderData?.country,
-        countryCode: 'US',
-        latitude: '',
-        longitude: '',
-        phone: '',
-        zipCode: orderData?.zipCode,
-        state: orderData?.state,
-        pickupDate: orderData?.pickupDate,
-      },
-      dimensions: [
-        {
-          unit: orderData?.unit,
-          length: orderData?.length,
-          width: orderData?.width,
-          height: orderData?.height,
-          boxCount: orderData?.boxCount,
-          weight: orderData?.weight,
-          measurementUnit: orderData?.measurementUnit,
-        },
-      ],
+      pickupAddress: orderData?.pickupAddress,
+      deliveryAddress: orderData?.deliveryAddress,
+      dimensions: orderData?.dimensions,
     };
 
     try {
       const response = await fetch(
-        // `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=30`,
         `${process?.env?.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/carriers?order_id=${id}`,
         {
           method: 'POST',
@@ -81,54 +60,9 @@ const Carrier = () => {
     console.log('carrierData', carrierData);
     setLoading;
     const data = {
-      // pickupAddress: {
-      //   addressLine1: '123 Main Street',
-      //   addressLine2: 'Apt 4B',
-      //   city: 'Bethel',
-      //   state: 'Connecticut',
-      //   zipCode: '06801',
-      //   country: 'United States',
-      //   countryCode: 'US',
-      //   latitude: '41.3504',
-      //   longitude: '-73.4162',
-      //   phone: '14844578246',
-      // },
-      // dimensions: [
-      //   {
-      //     unit: 'ounce',
-      //     length: '1',
-      //     width: '2',
-      //     height: '3',
-      //     boxCount: '5',
-      //     weight: '4',
-      //     measurementUnit: 'centimeter',
-      //   },
-      // ],
-
-      pickupAddress: {
-        addressLine1: orderData?.addressLine1,
-        addressLine2: orderData?.addressLine2,
-        city: orderData?.city,
-        country: orderData?.country,
-        countryCode: 'US',
-        latitude: orderData?.latitude,
-        longitude: orderData?.longitude,
-        phone: orderData?.phone,
-        zipCode: orderData?.zipCode,
-        state: orderData?.state,
-        pickupDate: orderData?.pickupDate,
-      },
-      dimensions: [
-        {
-          unit: orderData?.unit,
-          length: orderData?.length,
-          width: orderData?.width,
-          height: orderData?.height,
-          boxCount: orderData?.boxCount,
-          weight: orderData?.weight,
-          measurementUnit: orderData?.measurementUnit,
-        },
-      ],
+      pickupAddress: orderData?.pickupAddress,
+      deliveryAddress: orderData?.deliveryAddress,
+      dimensions: orderData?.dimensions,
     };
     const requestOptions: any = {
       method: 'POST',
@@ -140,29 +74,30 @@ const Carrier = () => {
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/${carrierData?.id}/${carrierData?.serviceCode}/${id}`,
-        // `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/se-4935727/fedex_express_saver/12345`,
         requestOptions
       );
       const result = await response.json();
       if (result) {
         const FInalResult = [result, { order_id: id }];
-        console.log("finalresult",FInalResult)
+        console.log('finalresult', FInalResult);
         setLoading(false);
         window?.localStorage?.setItem(
           'buyercarriedData',
           JSON.stringify(FInalResult)
         );
+        toast.success('Shipment Created Successfully!');
       }
     } catch (error) {
       console.log('error', error);
     }
   };
   const handleNavigate = (selectedCarrier: any) => {
+    window.location.href = `/app/verify-details/${id}`;
     CreateShipment(ShipmentDetailData, selectedCarrier);
-    router.push(`/app/verify-details/${id}`);
+
   };
   // Create Shipment
-
+console.log("ShipmentDetailData",ShipmentDetailData)
   return (
     <Spinner show={isLoading}>
       <div className="container">

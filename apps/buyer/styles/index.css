@@ -30,7 +30,12 @@
 .btn:focus {
   box-shadow: none;
 }
-
+.add_package_icon {
+  font-size: 20px;
+}
+.package_container {
+  width: 180px !important;
+}
 .sign_up_container {
   position: relative;
   min-height: 80vh;

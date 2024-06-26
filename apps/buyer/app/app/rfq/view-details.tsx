@@ -12,7 +12,7 @@ const RFQDetails = () => {
                     <div className='d-flex flex-column prod-detail position-relative h-100' >
                         <p><span className='tit-1'>RFQ ID: </span><span className='tit-2'> #xxxxxx</span></p>
                         <p className='tit-3'>Product Name</p>
-                        <p className='tit-4'>Quantity Ordered:<b> 1000Units</b></p>
+                        <p className='tit-4'>Quantity Ordered:<b> 1000Units</b> </p>
                         <div className='position-absolute bottom-0'>
                             <p className='tit-5'>RFQ Posted By: <b>User Name</b></p>
                             <p className='tit-5'>Send Quotation By: <b>8/02/24</b></p>
