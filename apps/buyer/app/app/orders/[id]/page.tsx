@@ -80,27 +80,30 @@ export default function Id({ params }: Props) {
               ></i>
               <h5 className="back-button m-0">Order Details</h5>
             </div>
-            {(orderId === 2 || orderId === 5 || orderId === 4) && (
-              <div className="d-flex align-items-center mt-3 gap-3">
-                {orderId === 5 && (
-                  <div className="mt-4" onClick={() => SetOpenModel(true)}>
-                    <p className="view-link cursor-pointer"> Review Product</p>
-                  </div>
-                )}
-                <div className="d-flex align-items-center">
-                  <div>
-                    {' '}
+
+            <div className="d-flex align-items-center mt-3 gap-3">
+              {order?.orderStatus === 'DELIVERED' && (
+                <div className="mt-4" onClick={() => SetOpenModel(true)}>
+                  <p className="view-link cursor-pointer"> Review Product</p>
+                </div>
+              )}
+              <div className="d-flex align-items-center">
+                <div>
+                  {' '}
+                  {order?.orderStatus === 'IN_TRANSIT' && (
                     <button
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
-                        router.push(`/app/orders/track-order`);
+                        router.push(`/app/orders/track-order/${orderId}`);
                       }}
                     >
                       Track Order
                     </button>
-                  </div>
-                  <div>
-                    {' '}
+                  )}
+                </div>
+                <div>
+                  {' '}
+                  {order?.orderStatus === 'CANCELLED' && (
                     <button
                       onClick={() =>
                         toast.success('Will be redirected to Zendesk')
@@ -109,10 +112,10 @@ export default function Id({ params }: Props) {
                     >
                       Refund Order
                     </button>
-                  </div>
+                  )}
                 </div>
               </div>
-            )}
+            </div>
           </div>
           <div className="p-2">
             <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
@@ -308,7 +311,7 @@ export default function Id({ params }: Props) {
               </div>
             )}
           </div>
-          {orderId === 4 && (
+          {order?.orderStatus === 'IN_TRANSIT' && (
             <div className="d-flex align-items-center gap-5 mt-2">
               <button
                 className="btn-filled w-25 ms-1"
