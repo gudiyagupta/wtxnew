@@ -359,7 +359,7 @@ export default function OrderDetails({ params }: any) {
                             </span>
                             <br />
                             Integrity Tracker Required:{' '}
-                            <span className="text-dark">Yes</span>
+                            <span className="text-dark">{orderDetails?.integrityTracker?"yes":"No"}</span>
                           </p>
                         </div>
                       </div>
