@@ -856,9 +856,7 @@ const CreateProductLayout = () => {
                                     <option
                                       value={item.id}
                                       key={index}
-                                      selected={
-                                        item.id === selectedSubCategory
-                                      }
+                                      selected={item.id === selectedSubCategory}
                                     >
                                       {item.name ? item.name : ''}
                                     </option>
@@ -1636,17 +1634,42 @@ const CreateProductLayout = () => {
                                         )}
                                       </>
                                     ) : (
-                                      <input
-                                        placeholder={item.placeholder}
-                                        className="form-control"
-                                        type="text"
-                                        value={item?.value}
-                                        onChange={(e) => {
-                                          let temp = [...attributes];
-                                          temp[index].value = e.target.value;
-                                          setAttributes(temp);
-                                        }}
-                                      />
+                                      <>
+                                        <input
+                                          placeholder={item.placeholder}
+                                          className="form-control"
+                                          type={
+                                            item?.label === 'hsnCode'
+                                              ? 'number'
+                                              : 'text'
+                                          }
+                                          value={item?.value}
+                                          onChange={(e) => {
+                                            let temp = [...attributes];
+                                            temp[index].value = e.target.value;
+                                            setAttributes(temp);
+                                          }}
+                                          onKeyPress={(e) => {
+                                            if (item?.label === 'hsnCode') {
+                                              // allow only digits for hsnCode
+                                              const charCode = e.charCode;
+                                              if (
+                                                charCode < 48 ||
+                                                charCode > 57
+                                              ) {
+                                                e.preventDefault();
+                                              }
+                                              // prevent if legnth > 14 for hsnCode
+                                              if (
+                                                item?.value &&
+                                                item?.value?.length > 13
+                                              ) {
+                                                e.preventDefault();
+                                              }
+                                            }
+                                          }}
+                                        />
+                                      </>
                                     )}
                                   </div>
                                 </div>
