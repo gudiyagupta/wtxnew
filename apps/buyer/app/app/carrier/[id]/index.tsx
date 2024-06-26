@@ -86,13 +86,15 @@ const Carrier = () => {
           JSON.stringify(FInalResult)
         );
         toast.success('Shipment Created Successfully!');
+        window.location.href = `/app/verify-details/${id}`;
       }
     } catch (error) {
       console.log('error', error);
     }
   };
   const handleNavigate = (selectedCarrier: any) => {
-    window.location.href = `/app/verify-details/${id}`;
+   
+    
     CreateShipment(ShipmentDetailData, selectedCarrier);
 
   };

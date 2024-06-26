@@ -1675,6 +1675,7 @@ export const GET_CHATS = gql`
     }
   }
 `;
+
 export const GET_MESSAGES = gql`
   query SearchMessages($chatId: String!) {
     searchMessages(chatId: $chatId) {
@@ -1981,6 +1982,44 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
         rfqType
         sellerId
       }
+      message
+      success
+    }
+  }
+`;
+
+export const GET_BUYER_TRACK_ORDER = gql`
+  query Data($orderId: String!) {
+    getOrderTracking(orderId: $orderId) {
+      data {
+        orderStatus
+        estimatedDeliveryDate
+        changeLog {
+          userId
+          message
+          timestamp
+          orderStatus
+        }
+        liveLocation {
+          lat
+          lan
+          timeStamp
+        }
+        liveTemperature {
+          temp
+          timeStamp
+          alert
+        }
+        alertCount
+        maxTemp
+        minTemp
+      }
+    }
+  }
+`;
+export const SET_TEMPERATURE_ALERT = gql`
+  mutation SetAlert($input: SetAlertInput!) {
+    setAlert(input: $input) {
       message
       success
     }
