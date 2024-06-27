@@ -103,7 +103,7 @@ const AppliedRFQ = (props: any) => {
                 }
                 cancel={true}
                 onView={() =>
-                  router.push(`/app/rfq-details/applied-${item?.id}`)
+                  router.push(`/app/rfq-details/applied-${item?.title_value}`)
                 }
                 options={options}
                 selctedTabIndex={selctedTabIndex}

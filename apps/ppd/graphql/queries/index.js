@@ -66,6 +66,8 @@ export const GET_ORDER_HISTORY = gql`
         createdAt
         orderStatus
         total
+        rfqType
+        poType
         ppdPo {
           poId
         }
@@ -301,7 +303,7 @@ export const GET_VEHICLE_LIST = gql`
 `;
 
 export const GET_DRIVER_LIST = gql`
-  query GetDriverList($filter: FilterInputs, $search: String) {
+  query GetDriversList($filter: FilterInputs, $search: String) {
     getDriversList(filter: $filter, search: $search) {
       data {
         id
@@ -346,7 +348,22 @@ export const VIEW_ORDER_HISTORY = gql`
           name
           price
           unit
+          quantity
+          image
         }
+        pickupDate
+        nftDetails {
+        nftHolder
+      }
+        shipmentDetails {
+        labelDownload {
+          href
+          pdf
+        }
+        labelLayout
+        labelId
+        labelFormat
+      }
         deliveryAddress {
           addressLine1
           addressLine2
