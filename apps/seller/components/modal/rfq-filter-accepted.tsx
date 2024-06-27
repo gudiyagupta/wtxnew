@@ -60,7 +60,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
                             checked={
                               selectAcceptedFIlter?.sortBy ===
                               'OLDEST_TO_LATEST'
@@ -84,7 +83,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
                             checked={
                               selectAcceptedFIlter?.sortBy ===
                               'LATEST_TO_OLDEST'
@@ -116,7 +114,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
                             checked={
                               selectAcceptedFIlter?.postedDate
                                 ?.postedDateOption === 'TODAY'
@@ -143,7 +140,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
                             value="Yes"
                             checked={
                               selectAcceptedFIlter?.postedDate
@@ -171,7 +167,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
                             value="Yes"
                             checked={
                               selectAcceptedFIlter?.postedDate
@@ -200,7 +195,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
                             checked={AcceptedCustomSelected}
                             onChange={() => {
                               setSelectAcceptedFIlter({

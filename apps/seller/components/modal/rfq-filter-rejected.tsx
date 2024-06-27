@@ -7,7 +7,11 @@ import 'react-datepicker/dist/react-datepicker.css';
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
 import { TRACE_OUTPUT_VERSION } from 'next/dist/shared/lib/constants';
-import { ThisNextWeekDate, ThisWeekDate, isoDateToday } from '../number-converter/utils';
+import {
+  ThisNextWeekDate,
+  ThisWeekDate,
+  isoDateToday,
+} from '../number-converter/utils';
 
 const Filters = (props: any) => {
   const [startDate, SetStartDate] = useState('');
@@ -62,10 +66,7 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
-                            checked={
-                              selectRejectedFIlter?.asc ===true
-                            }
+                            checked={selectRejectedFIlter?.asc === true}
                             onChange={() => {
                               setSelectRejectedFIlter({
                                 ...selectRejectedFIlter,
@@ -85,14 +86,11 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
-                            checked={
-                              selectRejectedFIlter?.asc === false
-                            }
+                            checked={selectRejectedFIlter?.asc === false}
                             onChange={() => {
                               setSelectRejectedFIlter({
                                 ...selectRejectedFIlter,
-                                asc:false,
+                                asc: false,
                               });
                             }}
                           />
@@ -116,11 +114,10 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedDate"
-                            id="inlineRadio1"
                             checked={
                               selectRejectedFIlter?.postedDate?.startDate ===
                                 isoDateToday &&
-                                selectRejectedFIlter?.postedDate?.endDate ===
+                              selectRejectedFIlter?.postedDate?.endDate ===
                                 isoDateToday
                             }
                             onChange={() => {
@@ -133,8 +130,6 @@ const Filters = (props: any) => {
                               });
                               setRejectedCustomSelected(false);
                             }}
-                           
-                            
                           />
                           <label
                             className="form-check-label-1"
@@ -148,7 +143,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedDate"
-                            id="inlineRadio1"
                             value="Yes"
                             // checked={
                             //   selectRejectedFIlter?.postedDate?.postedDateOption ===
@@ -166,7 +160,7 @@ const Filters = (props: any) => {
                             checked={
                               selectRejectedFIlter?.postedDate?.startDate ===
                                 ThisWeekDate?.startDate &&
-                                selectRejectedFIlter?.postedDate?.endDate ===
+                              selectRejectedFIlter?.postedDate?.endDate ===
                                 ThisWeekDate?.endDate
                             }
                             onChange={() => {
@@ -176,7 +170,6 @@ const Filters = (props: any) => {
                               });
                               setRejectedCustomSelected(false);
                             }}
-                          
                           />
                           <label
                             className="form-check-label-1"
@@ -190,12 +183,11 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedDate"
-                            id="inlineRadio1"
                             value="Yes"
                             checked={
                               selectRejectedFIlter?.postedDate?.startDate ===
                                 ThisNextWeekDate?.startDate &&
-                                selectRejectedFIlter?.postedDate?.endDate ===
+                              selectRejectedFIlter?.postedDate?.endDate ===
                                 ThisNextWeekDate?.endDate
                             }
                             onChange={() => {
@@ -205,7 +197,6 @@ const Filters = (props: any) => {
                               });
                               setRejectedCustomSelected(false);
                             }}
-                            
                           />
                           <label
                             className="form-check-label-1"
@@ -220,7 +211,6 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedDate"
-                            id="inlineRadio1"
                             checked={RejectedCustomSelected}
                             onChange={() => {
                               setSelectRejectedFIlter({
@@ -281,7 +271,7 @@ const Filters = (props: any) => {
                                       },
                                     });
                                     SetStartDate(formattedDate);
-                                    SetSEndDate("");
+                                    SetSEndDate('');
                                   }}
                                   disabled={!RejectedCustomSelected}
                                 />
@@ -295,7 +285,8 @@ const Filters = (props: any) => {
                                     RejectedCustomSelected &&
                                     selectRejectedFIlter?.postedDate?.endDate
                                       ? moment(
-                                          selectRejectedFIlter?.postedDate?.endDate
+                                          selectRejectedFIlter?.postedDate
+                                            ?.endDate
                                         )?.format('l')
                                       : ''
                                   }
@@ -304,7 +295,8 @@ const Filters = (props: any) => {
                                   maxDate={moment().toDate()}
                                   minDate={
                                     selectRejectedFIlter?.postedDate?.startDate
-                                      ? selectRejectedFIlter?.postedDate?.startDate
+                                      ? selectRejectedFIlter?.postedDate
+                                          ?.startDate
                                       : ''
                                   }
                                   name="endDate"
@@ -349,12 +341,8 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     setRejectedCustomSelected(false);
-                    setRejectedFIlter({
-                      asc:true
-                    });
-                    setSelectRejectedFIlter({
-                      asc:true
-                    });
+                    setRejectedFIlter({});
+                    setSelectRejectedFIlter({});
                   }}
                 >
                   Reset

@@ -53,7 +53,7 @@ const InvitedRfq = (props:any) => {
         subtitle2_value: `${item.quantity} ${item.unit}`,
         subtitle3: 'Amount:',
         // static data
-        subtitle3_value: `${Math.round(item?.productUnitPrice * item?.quantity)}`||'N/A',
+        subtitle3_value: ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}`||' N/A',
         items: [
           {
             key: 'RFQ Posted By: ',
