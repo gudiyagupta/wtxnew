@@ -280,42 +280,63 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
 
 export const GET_VEHICLE_LIST = gql`
   query GetAllVehiclesList($filter: FilterInputs, $search: String) {
-    getAllVehiclesList(filter: $filter, search: $search) {
-      data {
-        id
-        vehicleType
-        vehicleNumber
-        createdAt
-        assignedDriverId
-        previousDrivers
-        driverName
-        vehicleImages {
-          desc
-          url
-        }
+  getAllVehiclesList(filter: $filter, search: $search) {
+    data {
+      assignedDriverId
+      discontinueDescription
+      createdAt
+      discontinueReason
+      driverName
+      id
+      status
+      previousDrivers
+      vehicleDocuments {
+        desc
+        url
       }
-      message
-      success
+      vehicleImages {
+        desc
+        url
+      }
+      vehicleNumber
+      vehicleType
     }
+    message
+    success
   }
+}
 `;
 
 export const GET_DRIVER_LIST = gql`
   query GetDriverList($filter: FilterInputs, $search: String) {
     getDriversList(filter: $filter, search: $search) {
       data {
-        id
-        status
-        createdAt
-        firstName
-        lastName
-        email
-        phone
-        licenseNumber
-        VehicleType
-        assignedVehicleNumber
-        profilePhoto
-      }
+      VehicleType
+      addressLine1
+      addressLine2
+      assignedVehicleNumber
+      city
+      country
+      createdAt
+      dateofBirth
+      disableDescription
+      disableReason
+      email
+      experience
+      firstName
+      id
+      lastName
+      license
+      licenseNumber
+      phone
+      ppdUser
+      previousVehicles
+      profilePhoto
+      state
+      updatedAt
+      type
+      status
+    }
       message
       success
     }

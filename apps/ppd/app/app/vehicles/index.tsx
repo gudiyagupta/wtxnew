@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import VehiclesList from './vehicle_list';
 import Filters from '../../../components/modal/vehicle-filters';
 import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
-import { GET_VEHICLE_LIST } from '../../../../ppd/graphql/queries';
+import { GET_DRIVER_LIST, GET_VEHICLE_LIST } from '../../../../ppd/graphql/queries';
 import { useQuery } from '@apollo/client';
 
 const RFQ = () => {
@@ -20,6 +20,45 @@ const RFQ = () => {
     vehicleStatus: null,
   });
   const [search, setSearch] = useState<string>('');
+
+  const [driverFilterData, setDriverFilterData] = useState({
+    vehicleType: null,
+    sort: null,
+    experience: {
+      max: null,
+      min: null,
+    },
+    vehicleStatus: [],
+    search: null,
+  });
+
+  const { data:driverData} = useQuery(GET_DRIVER_LIST, {
+    variables: {
+      filter: {
+        vehicleType: null,
+        sort:
+          driverFilterData.sort == '' || driverFilterData.sort == null
+            ? null
+            : driverFilterData.sort,
+        experience:
+          (driverFilterData.experience.min === null &&
+            driverFilterData.experience.max === null) ||
+          (driverFilterData.experience.min === '' &&
+            driverFilterData.experience.max === '')
+            ? null
+            : {
+                max: driverFilterData.experience.max,
+                min: driverFilterData.experience.min,
+              },
+        vehicleStatus:
+          driverFilterData?.vehicleStatus?.length == 0
+            ? null
+            : driverFilterData?.vehicleStatus,
+      },
+      search: search === '' ? null : search,
+    },
+    errorPolicy: 'all',
+  });
 
   const { data, loading } = useQuery(GET_VEHICLE_LIST, {
     variables: {
@@ -48,12 +87,13 @@ const RFQ = () => {
           statusOptions={['Filter 1']}
           searchPlaceholder="Search"
           add="New Vehicle"
-          assign="Assign Driver"
+          assign=""
           onAdd={() => router.push('/app/add-new-vehicle')}
           setSearch={setSearch}
+          driverData={driverData}
         />
         <Spinner show={loading}>
-          <VehiclesList setOpen={setDisContinueOpen} data={data} />
+          <VehiclesList setOpen={setDisContinueOpen} data={data}  />
         </Spinner>
 
         {open && (

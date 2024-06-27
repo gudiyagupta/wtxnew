@@ -234,14 +234,19 @@ const DriverDetails = (props: any) => {
                       : '1000Units'}
                   </p>
                   <div className="position-absolute bottom-0">
-                    {data?.items?.map((item: any, index: number) => (
-                     
-                        <p className="tit-5 mt-4" key={index}>
-                          {item?.key}
-                          <b>{item.value}</b>
-                        </p>
-                     
-                    ))}
+                    <p className="tit-5 mt-4">
+                      <b>{apiData1?.email}</b>
+                    </p>
+                    <p className="tit-5 mt-4">
+                      <b>
+                        {' '}
+                        {apiData1?.addressLine1 && apiData1?.addressLine1}
+                        {apiData1?.addressLine2 && apiData1?.addressLine2} ,
+                        {apiData1?.city && apiData1?.city} ,
+                        {apiData1?.state && apiData1?.state} ,
+                        {apiData1?.country && apiData1?.country}
+                      </b>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -295,9 +300,13 @@ const DriverDetails = (props: any) => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {apiData1?.addressLine1 +
-                                  ' ,' +
-                                  apiData1?.addressLine2}
+                                {apiData1?.addressLine1 &&
+                                  apiData1?.addressLine1}{' '}
+                                {apiData1?.addressLine2 &&
+                                  apiData1?.addressLine2}{' '}
+                                ,{apiData1?.city && apiData1?.city} ,
+                                {apiData1?.state && apiData1?.state} ,
+                                {apiData1?.country && apiData1?.country}
                               </p>
                             </div>
                           </div>
@@ -344,7 +353,15 @@ const DriverDetails = (props: any) => {
                               <p className="tit-8">Current Vehicle Type</p>
                             </div>
                             <div className="col-8">
-                              <p className="tit-7">{apiData1?.vehicleType}</p>
+                              {apiData1?.VehicleType?.map(
+                                (item: any, index: any) => {
+                                  return (
+                                    <>
+                                      <p className="tit-7">{item}</p>
+                                    </>
+                                  );
+                                }
+                              )}
                             </div>
                           </div>
                         </div>
@@ -355,7 +372,9 @@ const DriverDetails = (props: any) => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {apiData1?.assignedVehicleNumber}
+                                {apiData1?.assignedVehicleNumber
+                                  ? apiData1?.assignedVehicleNumber
+                                  : 'No vehicles assigned yet'}
                               </p>
                             </div>
                           </div>

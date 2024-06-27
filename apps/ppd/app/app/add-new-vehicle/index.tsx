@@ -15,6 +15,7 @@ import addVehicleValidation from '../../../validations/addVehicelValidation';
 
 const AddNewVehicle = (props: any) => {
   const { params } = props;
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
 
@@ -67,7 +68,7 @@ const AddNewVehicle = (props: any) => {
     errorPolicy: 'all',
     onCompleted: () => {
       toast.success('Vehicle added succesfully');
-      router.back();
+      window.location.href="/app/vehicles"
     },
   });
 
@@ -113,7 +114,7 @@ const AddNewVehicle = (props: any) => {
     }
   };
 
-  const router = useRouter();
+  
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
