@@ -126,3 +126,12 @@ mutation DeleteChat($chatId: String!) {
   }
 }
 `
+
+export const MARK_AS_READ_CHAT = gql`
+mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    success
+    message
+  }
+}
+`
