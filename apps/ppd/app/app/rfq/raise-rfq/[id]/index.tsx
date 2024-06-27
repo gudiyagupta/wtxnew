@@ -4,11 +4,29 @@ import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
+import trash from '../../../../../assets/trash.png';
 import { useQuery } from '@apollo/client';
 import { VIEW_RFQ_ORDER_HISTORY } from '../../../../../graphql/queries/index';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
+interface Dimension {
+  length: string;
+  width: string;
+  height: string;
+  unit: string;
+}
+interface Weight {
+  noOfboxes: string;
+  unit: string;
+}
+
+interface Package {
+  id: number;
+  dimension: Dimension;
+  weight: Weight;
+  numberOfBoxes: string;
+}
 
 const validationSchema = Yup.object().shape({
   addressLine1: Yup.string().required('Address 1 is required'),
@@ -18,12 +36,6 @@ const validationSchema = Yup.object().shape({
   state: Yup.string().required('State is required'),
   zipCode: Yup.string().required('zipCode is required'),
   phone: Yup.string().required('phone is required'),
-  length: Yup.string().required('Length is required'),
-  width: Yup.string().required('Width is required'),
-  height: Yup.string().required('Height is required'),
-  weight: Yup.string().required('Weight is required'),
-  boxCount: Yup.string().required('Box Count is required'),
-  deliveryAddress: Yup.string().required('Select atleast 1 address'),
   pickupDate: Yup.string().required('Shipment Date is required'),
 });
 
@@ -31,9 +43,60 @@ const ViewRaiseRFQ = (props: any) => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+  const [error, setError] = useState('');
+  const [final, setFinal] = useState<any>(null);
 
   const router = useRouter();
   const { id } = useParams();
+  const [packages, setPackages] = useState<Package[]>([
+    {
+      id: 1,
+      dimension: { length: '', width: '', height: '', unit: '' },
+      weight: { noOfboxes: '', unit: '' },
+      numberOfBoxes: '',
+    },
+  ]);
+
+  const addPackage = () => {
+    const newPackage = {
+      id: packages.length + 1,
+      dimension: { length: '', width: '', height: '', unit: '' },
+      weight: { noOfboxes: '', unit: '' },
+      numberOfBoxes: '',
+    };
+    setPackages([...packages, newPackage]);
+  };
+
+  const removePackage = (index: any) => {
+    const updatedPackages = packages.filter((_, i) => i !== index);
+    setPackages(updatedPackages);
+  };
+
+  const handleDimensionChange = (
+    index: number,
+    key: keyof Dimension,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].dimension[key] = value;
+    setPackages(updatedPackages);
+  };
+
+  const handleWeightChange = (
+    index: number,
+    key: keyof Weight,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].weight[key] = value;
+    setPackages(updatedPackages);
+  };
+
+  const handleNumberOfBoxesChange = (index: number, value: string) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].numberOfBoxes = value;
+    setPackages(updatedPackages);
+  };
 
   // Get list of countries and states
   useEffect(() => {
@@ -105,36 +168,80 @@ const ViewRaiseRFQ = (props: any) => {
       errorPolicy: 'all',
     }
   );
-
+  const FinalData = acceptedData?.viewOrderHistory?.data;
+  useEffect(() => {
+    if (FinalData) {
+      setFinal(FinalData);
+    }
+  }, [FinalData]);
   const handleNavigate = () => {
     router.push(`/app/carrier/${id}`);
   };
-
   const formik = useFormik({
     initialValues: {
       addressLine1: '',
       addressLine2: '',
-      city: '',
       country: '',
+      city: '',
       state: '',
       zipCode: '',
-      length: '',
-      width: '',
-      height: '',
-      weight: '',
-      boxCount: '',
-      deliveryAddress: acceptedData?.viewOrderHistory?.data?.deliveryAddress,
-      pickupDate: '',
       phone: '',
-      latitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.latitude,
-      longitude: acceptedData?.viewOrderHistory?.data?.pickupAddress?.longitude,
-      measurementUnit: '',
-      unit: '',
+      dimensions: '',
+      deliveryAddress: {},
+      pickupDate: '',
     },
     validationSchema: validationSchema,
     onSubmit: (values: any) => {
-      const data = JSON.stringify(values);
+      for (const pkg of packages) {
+        if (
+          !pkg.dimension.length ||
+          !pkg.dimension.height ||
+          !pkg.dimension.width ||
+          !pkg.dimension.unit ||
+          !pkg.weight.noOfboxes ||
+          !pkg.weight.unit ||
+          !pkg.numberOfBoxes
+        ) {
+          setError('All fields are required to enter');
+          return;
+        }
+      }
+      const newPackageDimensions = packages.map((obj) => ({
+        length: parseFloat(obj.dimension.length),
+        height: parseFloat(obj.dimension.height),
+        width: parseFloat(obj.dimension.width),
+        measurementUnit: obj.dimension.unit,
+        weight: parseFloat(obj.weight.noOfboxes),
+        unit: obj.weight.unit,
+        boxCount: parseFloat(obj.numberOfBoxes),
+      }));
+      const NewBody = {
+        pickupAddress: {
+          addressLine1: values?.addressLine1,
+          addressLine2: values?.addressLine2,
+          city: values?.city,
+          country: values?.country,
+          phone: values?.phone,
+          zipCode: values?.zipCode,
+          state: values?.state,
+          pickupDate: values?.pickupDate,
+        },
+        deliveryAddress: {
+          addressLine1: final?.deliveryAddress?.[0]?.addressLine1,
+          addressLine2: final?.deliveryAddress?.[0]?.addressLine2,
+          country: final?.deliveryAddress?.[0]?.country,
+          state: final?.deliveryAddress?.[0]?.state,
+          zipCode: final?.deliveryAddress?.[0]?.pincode||"95128",
+          phone: final?.buyer?.phone,
+          city: final?.deliveryAddress?.[0]?.city,
+        },
+
+        dimensions: newPackageDimensions,
+      };
+      console.log('newbody', NewBody);
+      const data = JSON.stringify(NewBody);
       window?.localStorage?.setItem('ppdshipmentDetails', data);
+      setError('');
       handleNavigate();
     },
   });
@@ -338,162 +445,179 @@ const ViewRaiseRFQ = (props: any) => {
               </div>
             </div>
 
-            <div className="mb-5">
-              <label htmlFor="textarea-input" className="form-big-label mb-3">
-                Package Dimension/Weight
-              </label>
-
-              <div className="container p-0 m-0 mt-2">
-                {acceptedData?.viewOrderHistory?.data?.packageDimensions?.map(
-                  (items: any, index: number) => (
-                    <div className="row p-0 m-0" key={index}>
-                      <div className="col-12 col-sm-6 m-0 p-0">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            <span className="form-label-required">*</span>
-                            Dimension (L x W x H Per Box)
-                          </span>
-                        </label>
-                        <div className="d-flex align-items-center">
-                          <span className="form-label-custom me-2">L</span>
-                          <input
-                            type="text"
-                            id="quantity"
-                            className="form-control custom-input w-50 me-2"
-                            name="length"
-                            value={formik.values.length}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                          />
-
-                          <span className="form-label-custom me-2">W</span>
-                          <input
-                            type="text"
-                            id="quantity"
-                            className="form-control custom-input w-50 me-2"
-                            name="width"
-                            value={formik.values.width}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                          />
-
-                          <span className="form-label-custom me-2">H</span>
-                          <input
-                            type="text"
-                            id="quantity"
-                            className="form-control custom-input w-50 me-2"
-                            name="height"
-                            value={formik.values.height}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                          />
-
-                          <div className="custom-select-dropdown w-50">
-                            <select
-                              className="form-control"
-                              name="unit"
-                              value={formik.values.unit}
-                              onChange={formik.handleChange}
-                            >
-                              <option value="">Select</option>
-                              <option value="ounce">OUNCE</option>
-                              <option value="pound">POUND</option>
-                              <option value="gram">GRAM</option>
-                              <option value="kilogram">KG</option>
-                            </select>
-
+            <div className="row">
+              <div className="col-12 col-md-12 col-lg-12 mt-3">
+                <div className="row mb-2">
+                  <div className="">
+                    <h5 className="mt-5">Package dimension/weight</h5>
+                    {packages.map((packageItem, index) => (
+                      <>
+                        <div className="row align-items-center mb-3 dimensions_section position-relative">
+                          <div className="col-md-6">
+                            <label htmlFor="dimension" className="py-2">
+                              Dimension (L x W x H Per Box)
+                            </label>
+                            <div className="d-flex ">
+                              <div className="d-flex align-items-center input-group me-1">
+                                <label htmlFor="length" className="me-2">
+                                  L
+                                </label>
+                                <input
+                                  type="number"
+                                  id="length"
+                                  className="form-control "
+                                  placeholder="L"
+                                  value={packageItem.dimension.length}
+                                  onChange={(e) =>
+                                    handleDimensionChange(
+                                      index,
+                                      'length',
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </div>
+                              <div className="d-flex align-items-center input-group me-1">
+                                <label htmlFor="width" className="me-2">
+                                  W
+                                </label>
+                                <input
+                                  type="number"
+                                  id="width"
+                                  className="form-control"
+                                  placeholder="W"
+                                  onChange={(e) =>
+                                    handleDimensionChange(
+                                      index,
+                                      'width',
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </div>
+                              <div className="d-flex align-items-center input-group me-1">
+                                <label htmlFor="height" className="me-2">
+                                  H
+                                </label>
+                                <input
+                                  type="number"
+                                  id="height"
+                                  className="form-control"
+                                  placeholder="H"
+                                  onChange={(e) =>
+                                    handleDimensionChange(
+                                      index,
+                                      'height',
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </div>
+                              <select
+                                className="input-group-text dropdown_small_screen"
+                                id="lengthUnit"
+                                onChange={(e) =>
+                                  handleDimensionChange(
+                                    index,
+                                    'unit',
+                                    e.target.value
+                                  )
+                                }
+                              >
+                                <option value="">Select</option>
+                                <option value="centimeter">CM</option>
+                                <option value="inch">INCH</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div className="col-md-5 d-flex justify-items-evenly">
+                            <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                              <label htmlFor="weight-div" className="py-2">
+                                Weight (Per Box)
+                              </label>
+                              <div id="weight-div" className="d-flex flex-row">
+                                <input
+                                  type="number"
+                                  id="weight"
+                                  className="form-control me-2 w-50"
+                                  placeholder=""
+                                  value={packageItem.weight.noOfboxes}
+                                  onChange={(e) =>
+                                    handleWeightChange(
+                                      index,
+                                      'noOfboxes',
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                                <select
+                                  className="input-group-text dropdown_small_screen"
+                                  id="weightUnit"
+                                  value={packageItem.weight.unit}
+                                  onChange={(e) =>
+                                    handleWeightChange(
+                                      index,
+                                      'unit',
+                                      e.target.value
+                                    )
+                                  }
+                                >
+                                  <option value="">Select</option>
+                                  <option value="ounce">OUNCE</option>
+                                  <option value="pound">POUND</option>
+                                  <option value="gram">GRAM</option>
+                                  <option value="kilogram">KG</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div className="col-lg-6">
+                              <label htmlFor="boxes" className="py-2">
+                                # No. of Boxes
+                              </label>
+                              <input
+                                type="number"
+                                id="boxes"
+                                className="form-control"
+                                value={packageItem.numberOfBoxes}
+                                onChange={(e) =>
+                                  handleNumberOfBoxesChange(
+                                    index,
+                                    e.target.value
+                                  )
+                                }
+                              />
+                            </div>
+                          </div>
+                          {/* Put delete and other icon here...  */}
+                          {/* This one is for smaller devices... */}
+                          <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                             <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
+                              src={trash.src}
+                              onClick={() => removePackage(index)}
+                              className="cursor-pointer"
+                            />
+                          </div>
+                          {/* This one is for bigger screens... */}
+                          <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                            <img
+                              src={trash.src}
+                              alt="del icon"
+                              onClick={() => removePackage(index)}
+                              className="cursor-pointer"
                             />
                           </div>
                         </div>
-                      </div>
-                      <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom ms-2">
-                            <span className="form-label-required">*</span>
-                            Weight(Per Box)
-                          </span>
-                        </label>
-                        <div className="d-flex align-items-center">
-                          <input
-                            type="text"
-                            id="quantity"
-                            className="form-control custom-input w-50 ms-2 me-2"
-                            name="weight"
-                            value={formik.values.weight}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                          />
-
-                          <div className="custom-select-dropdown w-50">
-                            <select
-                              className="form-control"
-                              name="measurementUnit"
-                              value={formik.values.measurementUnit}
-                              onChange={formik.handleChange}
-                            >
-                              <option value="">Select</option>
-                              <option value="centimeter">CM</option>
-                              <option value="inch">INCH</option>
-                            </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom ms-2">
-                            <span className="form-label-required">*</span># of
-                            Boxes
-                          </span>
-                        </label>
-                        <div className="d-flex align-items-center justify-content-between">
-                          <input
-                            type="text"
-                            id="quantity"
-                            className="form-control custom-input w-50 ms-2"
-                            name="boxCount"
-                            value={formik.values.boxCount}
-                            onChange={formik.handleChange}
-                            onBlur={formik.handleBlur}
-                          />
-                        </div>
-                      </div>
+                      </>
+                    ))}
+                    <div
+                      className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                      onClick={() => addPackage()}
+                    >
+                      <i className="bi bi-plus mx-2 add_package_icon"></i>
+                      <p className="mb-0 mt-1"> Add another package</p>
                     </div>
-                  )
-                )}
-                <div className="mt-4 ps-2">
-                  {formik.touched.length &&
-                  typeof formik.errors.length === 'string' ? (
-                    <div className="text-danger">{formik.errors.length}</div>
-                  ) : null}
-
-                  {formik.touched.width &&
-                  typeof formik.errors.width === 'string' ? (
-                    <div className="text-danger">{formik.errors.width}</div>
-                  ) : null}
-
-                  {formik.touched.height &&
-                  typeof formik.errors.height === 'string' ? (
-                    <div className="text-danger">{formik.errors.height}</div>
-                  ) : null}
-
-                  {formik.touched.weight &&
-                  typeof formik.errors.weight === 'string' ? (
-                    <div className="text-danger">{formik.errors.weight}</div>
-                  ) : null}
-
-                  {formik.touched.boxCount &&
-                  typeof formik.errors.boxCount === 'string' ? (
-                    <div className="text-danger">{formik.errors.boxCount}</div>
-                  ) : null}
+                  </div>
+                  {error && <p className="text-danger">{error}</p>}
                 </div>
               </div>
             </div>
@@ -531,13 +655,6 @@ const ViewRaiseRFQ = (props: any) => {
                   </div>
                 )
               )}
-
-              {formik.touched.deliveryAddress &&
-              typeof formik.errors.deliveryAddress === 'string' ? (
-                <div className="text-danger ps-8">
-                  {formik.errors.deliveryAddress}
-                </div>
-              ) : null}
             </div>
 
             <div className="row mt-8 align-items-center my-4 mx-2">

@@ -217,6 +217,7 @@ const ViewRaiseRFQ = () => {
       country: '',
       state: '',
       zipCode: '',
+      city:'',
       phone: '',
       dimensions: '',
       deliveryAddress: {
