@@ -17,8 +17,12 @@ import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 import { ASSIGN_VEHICLE_FOR_ORDER } from '../../../../graphql/mutation/query/index';
 import toast from 'react-hot-toast';
+import NftCardPreview from 'apps/ppd/components/nft-card-preview';
+
+const ASSIGN_DRIVER_STATUS =['OPEN','READY_FOR_PICKUP_SELLER','PROCESSING']
 
 const page = (props: any) => {
+  
   const [open, setOpen] = useState<boolean>(false);
   const [open1, setOpen1] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
@@ -26,6 +30,7 @@ const page = (props: any) => {
   const [open2, setOpen2] = useState<boolean>(false);
   const [openQRModal2, setOpenQRModal2] = useState<boolean>(false);
   const [open3, setOpen3] = useState<boolean>(false);
+  const [showNft, setShowNft] = useState<boolean>(false);
 
   // ORDER STATUS: Ready for Pick Up
   const [vehicleType, setVehicleType] = useState<string>('');
@@ -206,7 +211,7 @@ const page = (props: any) => {
     },
   });
 
-  const apiData = data?.viewOrderHistory?.data;
+  const apiData: any = data?.viewOrderHistory?.data;
   const vehicleAPIData = vehicleData?.getAllVehiclesList?.data;
   const driverAPIData = driverData?.getDriversList?.data;
   const vehicleAPIData1 = vehicleData1?.getAllVehiclesList?.data;
@@ -442,1570 +447,299 @@ const page = (props: any) => {
 
   return (
     <Spinner show={loading}>
-      {props?.searchParams?.status === 'delivered' && (
-        <div className="card mt-5 p-4">
-          <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-              onClick={handleBack}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginRight: '10px',
-                  color: '#010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h4 className="back-button m-0">Order Details</h4>
-            </div>
+      <div className="card mt-5 p-4">
+        <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
+          <div
+            className="d-flex align-items-center cursor-pointer back-arrow-  mt-1 mb-1"
+            onClick={() => router.back()}
+          >
+            <i
+              className="fa fa-angle-left back-arrow"
+              style={{
+                fontSize: '25px',
+                marginRight: '10px',
+                color: '#010101',
+              }}
+              aria-hidden="true"
+            ></i>
+            <h4 className="back-button m-0">Order Details</h4>
           </div>
+        </div>
 
-          <div className="container">
-            <div className="row">
+        <div className="">
+          <div className="row">
+            <div className="col d-flex align-items-center justify-content-between">
               <div className="d-flex align-items-center">
                 <h2 className="mb-0">PO ID: {apiData?.id}</h2>
                 <p className="mb-0 status-box">{apiData?.orderStatus}</p>
               </div>
-            </div>
-          </div>
-
-          <div className="container mt-4">
-            <div className="row">
-              <div className="col-md-4 col-xs-12">
-                <div>
-                  <h5>Seller Details</h5>
-                  <p className="mb-1">
-                    Seller Name: {apiData?.seller?.businessName}
-                  </p>
-                  <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
-                  <p>Phone Number: {apiData?.seller?.phone}</p>
-                </div>
-              </div>
-              <div className="col-md-4 col-xs-12">
-                <div>
-                  <h5>Order Details</h5>
-                  <p className="mb-1">PO ID: {apiData?.id}</p>
-                  <p className="mb-1">
-                    Order Date:{' '}
-                    {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
-                  </p>
-                  <p>Total Amount: ${apiData?.total}</p>
-                </div>
-              </div>
-              <div className="col-md-4 col-xs-12">
-                <div>
-                  <h5>NFT Card Details</h5>
-                  <p className="mb-1">Current Owner: Buyer</p>
-                  <p className="mb-1">NFT Card:</p>
-                  <Link
-                    className="order-history-link"
-                    href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                    target="_blank"
-                  >
-                    https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                    c7a217abafdf76cd4f
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="table-responsive mt-4">
-            <table className="table table-striped table-hover table-bordered">
-              <thead>
-                <tr>
-                  <th scope="col">Product ID</th>
-                  <th scope="col">Product</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Quantity</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>{apiData?.item?.id}</td>
-                  <td>{apiData?.item?.name}</td>
-                  <td>${apiData?.item?.price}</td>
-                  <td>
-                    {apiData?.item?.price} {apiData?.item?.unit}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="container mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center justify-content-between">
-                <h5 className="mb-0">
-                  Seller Purchase Order:{' '}
-                  <span>
-                    <Link
-                      href="/app/rfq-details/applied-0"
-                      className="fs-6 order-history-link"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-
-                <button
-                  className="btn-order-history"
-                  onClick={handleTrackOrderNav}
-                >
-                  <img
-                    src={mapsIcon?.src}
-                    alt="map_icon"
-                    width={32}
-                    height={32}
-                  />
-                  Track Order
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div className="container mt-3 mb-16">
-              <h5 className="mb-2"> Buyer Delivery Details</h5>
-              <div>
-                {/* <p>Address 1, City, State, Country, Zip Code</p> */}
-                <p>{apiData?.deliveryAddress?.[0].addressLine1}</p>
-                <div className="row">
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="48' Flatbed">48' Flatbed </option>
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="Vehicle Number: XX12YY">
-                        Vehicle Number: XX12YY{' '}
-                      </option>
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="Denny Mathew">Denny Mathew </option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-3">
-                {/* <p>Address 2, City, State, Country, Zip Code</p> */}
-                <p>
-                  {apiData?.deliveryAddress?.[0].addressLine2},{' '}
-                  {apiData?.deliveryAddress?.[0].city},{' '}
-                  {apiData?.deliveryAddress?.[0].state},{' '}
-                  {apiData?.deliveryAddress?.[0].country},{' '}
-                  {apiData?.deliveryAddress?.[0].postalCode}
-                </p>
-                <div className="row">
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="53' Reefer">53' Reefer </option>
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="Vehicle Number: XX12YY">
-                        Vehicle Number: XX12YY
-                      </option>
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="John Doe">John Doe </option>
-                    </select>
-                  </div>
-                </div>
-              </div>
+              <button className="status-box ps-3 pe-3">Cancel Order</button>
             </div>
           </div>
         </div>
-      )}
 
-      {props?.searchParams?.status === 'in_transit' && (
-        <div className="card mt-5 p-4">
-          <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-              onClick={() => router.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginRight: '10px',
-                  color: '#010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h4 className="back-button m-0">Order Details</h4>
+        <div className=" mt-4">
+          <div className="row">
+            <div className="col-md-4 col-xs-12">
+              <h5>Seller Details</h5>
+              <p className="mb-1">
+                <sapn style={{ width: 150, display: 'inline-block' }}>
+                  Seller Name:
+                </sapn>
+                {apiData?.seller?.businessName}
+              </p>
+              <p className="mb-1">
+                <sapn style={{ width: 150, display: 'inline-block' }}>
+                  Email ID:
+                </sapn>
+                {apiData?.seller?.email}
+              </p>
+              <p>
+                <sapn style={{ width: 150, display: 'inline-block' }}>
+                  Phone Number:
+                </sapn>
+                {apiData?.seller?.phone}
+              </p>
             </div>
-          </div>
+            <div className="col-md-4 col-xs-12">
+              <h5>Order Details</h5>
+              <p className="mb-1">
+                <sapn style={{ width: 150, display: 'inline-block' }}>
+                  PO ID:
+                </sapn>
+                {apiData?.id}
+              </p>
+              <p className="mb-1">
+                <sapn style={{ width: 150, display: 'inline-block' }}>
+                  Order Date:
+                </sapn>
 
-          <div className="container">
-            <div className="row">
-              <div className="col d-flex align-items-center justify-content-between">
-                <div className="d-flex align-items-center">
-                  <h2 className="mb-0">PO ID: {apiData?.id}</h2>
-                  <p className="mb-0 status-box">{apiData?.orderStatus}</p>
-                </div>
-                <button className="status-box ps-3 pe-3">Cancel Order</button>
-              </div>
+                {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
+              </p>
+              <p>
+                <sapn style={{ width: 150, display: 'inline-block' }}>
+                  Total Amount:
+                </sapn>
+                ${apiData?.total}
+              </p>
             </div>
-          </div>
 
-          <div className="container mt-4">
-            <div className="row">
-              <div className="col-md-4 col-xs-12">
-                <h5>Seller Details</h5>
-                <p className="mb-1">
-                  Seller Name: {apiData?.seller?.businessName}
-                </p>
-                <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
-                <p>Phone Number: {apiData?.seller?.phone}</p>
+            <div className="col-md-4 col-xs-12">
+              <h5>NFT Card Details</h5>
+              <div className="mt-1 d-flex align-items-center">
+                <div style={{ width: 150 }}>Current Owner:</div>
+                <div>{apiData?.nftDetails?.nftHolder.replace('_', ' ')}</div>
               </div>
-              <div className="col-md-4 col-xs-12">
-                <h5>Order Details</h5>
-                <p className="mb-1">PO ID: {apiData?.id}</p>
-                <p className="mb-1">
-                  Order Date:{' '}
-                  {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
-                </p>
-                <p>Total Amount: ${apiData?.total}</p>
-              </div>
-              <div className="col-md-4 col-xs-12">
-                <h5>NFT Card Details</h5>
-                <p className="mb-1">Current Owner: PPD</p>
-                <p className="mb-1">NFT Card:</p>
-                <Link
-                  href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                  target="_blank"
-                  className="order-history-link"
-                >
-                  https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                  c7a217abafdf76cd4f
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="table-responsive mt-4">
-            <table className="table table-striped table-hover table-bordered">
-              <thead>
-                <tr>
-                  <th scope="col">Product ID</th>
-                  <th scope="col">Product</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Quantity</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>{apiData?.item?.id}</td>
-                  <td>{apiData?.item?.name}</td>
-                  <td>${apiData?.item?.price}</td>
-                  <td>
-                    {apiData?.item?.price} {apiData?.item?.unit}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="container mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center justify-content-between">
-                <h5 className="mb-0">
-                  Seller Purchase Order:{' '}
-                  <span>
-                    <Link
-                      href="/app/rfq-details/applied-0"
-                      className="fs-6 order-history-link"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-
-                <button
-                  className="btn-order-history"
-                  onClick={handleTrackOrderNav}
-                >
-                  <img
-                    src={mapsIcon?.src}
-                    alt="map_icon"
-                    width={32}
-                    height={32}
-                  />
-                  Track Order
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div className="container mt-3 mb-4">
-              <h5 className="mb-2"> Buyer Delivery Details</h5>
-
-              <p>{apiData?.deliveryAddress?.[0].addressLine1}</p>
-              <div className="row">
-                <div className="col-md-3 col-xs-12">
-                  <select
-                    className="form-select form-select-sm"
-                    aria-label="Disabled select example"
-                    disabled
-                  >
-                    <option value="48' Flatbed">48' Flatbed </option>
-                  </select>
-                </div>
-                <div className="col-md-3 col-xs-12">
-                  <select
-                    className="form-select form-select-sm"
-                    aria-label="Disabled select example"
-                    disabled
-                  >
-                    <option value="Vehicle Number: XX12YY">
-                      Vehicle Number: XX12YY{' '}
-                    </option>
-                  </select>
-                </div>
-                <div className="col-md-3 col-xs-12">
-                  <select
-                    className="form-select form-select-sm"
-                    aria-label="Disabled select example"
-                    disabled
-                  >
-                    <option value="Denny Mathew">Denny Mathew </option>
-                  </select>
-                </div>
-              </div>
-              <div className="mt-3">
-                {/* <p>Address 2, City, State, Country, Zip Code</p> */}
-                <p>
-                  {apiData?.deliveryAddress?.[0].addressLine2},{' '}
-                  {apiData?.deliveryAddress?.[0].city},{' '}
-                  {apiData?.deliveryAddress?.[0].state},{' '}
-                  {apiData?.deliveryAddress?.[0].country},{' '}
-                  {apiData?.deliveryAddress?.[0].postalCode}
-                </p>
-                <div className="row">
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="53' Reefer">53' Reefer </option>
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="Vehicle Number: XX12YY">
-                        Vehicle Number: XX12YY
-                      </option>
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm"
-                      aria-label="Disabled select example"
-                      disabled
-                    >
-                      <option value="John Doe">John Doe </option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div className="container mt-5 ps-0">
-                <div className="row">
-                  <div className="col-md-6">
-                    <div
-                      className="d-flex"
-                      style={{ justifyContent: 'space-between' }}
-                    >
-                      <button
-                        className="btn-internal-4 mb-8"
-                        onClick={() => setOpenQRModal(true)}
-                      >
-                        Show QR for delivery
-                      </button>
-
-                      <button
-                        className="btn-internal-4 mb-8"
-                        onClick={() => setOpen1(true)}
-                      >
-                        Use NFC for delivery
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {openQRModal && <QRCodeModal onClose={() => setOpenQRModal(false)} />}
-          {open1 && <OpenCameraModal onClose={() => setOpen1(false)} />}
-        </div>
-      )}
-
-      {props?.searchParams?.status === 'processing' && (
-        <div className="card mt-5 p-4">
-          <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-              onClick={() => router.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginRight: '10px',
-                  color: '#010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h4 className="back-button m-0">Order Details</h4>
-            </div>
-          </div>
-
-          <div className="container">
-            <div className="row">
-              <div className="col d-flex align-items-center justify-content-between">
-                <div className="d-flex align-items-center">
-                  <h2 className="mb-0">PO ID: {apiData?.id}</h2>
-                  <p className="mb-0 status-box">{apiData?.orderStatus}</p>
-                </div>
-                <button className="status-box ps-3 pe-3">Cancel Order</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="container mt-4">
-            <div className="row">
-              <div className="col-md-4 col-xs-12">
-                <h5>Seller Details</h5>
-                <p className="mb-1">
-                  Seller Name: {apiData?.seller?.businessName}
-                </p>
-                <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
-                <p>Phone Number: {apiData?.seller?.phone}</p>
-              </div>
-              <div className="col-md-4 col-xs-12">
-                <h5>Order Details</h5>
-                <p className="mb-1">PO ID: {apiData?.id}</p>
-                <p className="mb-1">
-                  Order Date:{' '}
-                  {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
-                </p>
-                <p>Total Amount: ${apiData?.total}</p>
-              </div>
-              <div className="col-md-4 col-xs-12">
-                <h5>NFT Card Details</h5>
-                <p className="mb-1">Current Owner: PPD</p>
-                <p className="mb-1">NFT Card:</p>
-                <Link
-                  href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                  target="_blank"
-                  className="order-history-link"
-                >
-                  https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                  c7a217abafdf76cd4f
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="table-responsive mt-4">
-            <table className="table table-striped table-hover table-bordered">
-              <thead>
-                <tr>
-                  <th scope="col">Product ID</th>
-                  <th scope="col">Product</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Quantity</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>{apiData?.item?.id}</td>
-                  <td>{apiData?.item?.name}</td>
-                  <td>${apiData?.item?.price}</td>
-                  <td>
-                    {apiData?.item?.price} {apiData?.item?.unit}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="container mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center justify-content-between">
-                <h5 className="mb-0">
-                  Seller Purchase Order:{' '}
-                  <span>
-                    <Link
-                      href="/app/rfq-details/applied-0"
-                      className="fs-6 order-history-link"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div className="container mt-3 mb-4">
-              <h5 className="mb-2"> Buyer Delivery Details</h5>
-
-              <p>{apiData?.deliveryAddress?.[0].addressLine1}</p>
-              <div className="row">
-                <div className="col-md-3 col-xs-12">
-                  <select
-                    className="form-select form-select-sm cm-custom-select"
-                    aria-label="Disabled select example"
-                    onChange={(e: any) => handleVehicleTypeChangeProcessing1(e)}
-                    value={vehicleType}
-                  >
-                    <option value="">Select Vehicle Type</option>
-                    {uniqueData?.map((vehicle: any, index: number) => (
-                      <option
-                        key={index}
-                        value={vehicle.vehicleType}
-                        id={vehicle.id}
-                      >
-                        {vehicle.vehicleType}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-md-3 col-xs-12">
-                  <select
-                    className="form-select form-select-sm cm-custom-select"
-                    aria-label="Disabled select example"
-                  >
-                    <option value="">Select Vehicle</option>
-                    {vehicleAPIData?.map((vehicle: any, index: number) => (
-                      <option key={index} value={vehicle?.vehicleNumber}>
-                        {vehicle?.vehicleNumber}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-md-3 col-xs-12">
-                  <select
-                    className="form-select form-select-sm cm-custom-select"
-                    aria-label="Disabled select example"
-                  >
-                    <option value="">Select Driver</option>
-                    {driverAPIData?.map((driver: any, index: number) => (
-                      <option key={index} value={driver?.assignedVehicleNumber}>
-                        {driver?.firstName} {driver?.lastName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="mt-3">
-                <p>
-                  {apiData?.deliveryAddress?.[0].addressLine2},{' '}
-                  {apiData?.deliveryAddress?.[0].city},{' '}
-                  {apiData?.deliveryAddress?.[0].state},{' '}
-                  {apiData?.deliveryAddress?.[0].country},{' '}
-                  {apiData?.deliveryAddress?.[0].postalCode}
-                </p>
-                <div className="row">
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm cm-custom-select"
-                      aria-label="Disabled select example"
-                      onChange={(e: any) =>
-                        handleVehicleTypeChangeProcessing2(e)
-                      }
-                      value={vehicleType1}
-                    >
-                      <option value="">Select Vehicle Type</option>
-                      {uniqueData1?.map((vehicle: any, index: number) => (
-                        <option
-                          key={index}
-                          value={vehicle?.vehicleType}
-                          id={vehicle.id}
-                        >
-                          {vehicle?.vehicleType}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm cm-custom-select"
-                      aria-label="Disabled select example"
-                    >
-                      <option value="">Select Vehicle</option>
-                      {vehicleAPIData1?.map((vehicle: any, index: number) => (
-                        <option key={index} value={vehicle?.vehicleNumber}>
-                          {vehicle?.vehicleNumber}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-md-3 col-xs-12">
-                    <select
-                      className="form-select form-select-sm cm-custom-select"
-                      aria-label="Disabled select example"
-                    >
-                      <option value="">Select Driver</option>
-                      {driverAPIData1?.map((driver: any, index: number) => (
-                        <option
-                          key={index}
-                          value={driver?.assignedVehicleNumber}
-                        >
-                          {driver?.firstName} {driver?.lastName}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div className="container mt-5 ps-0">
-                <div className="row">
-                  <div className="col-md-6">
-                    <div
-                      className="d-flex"
-                      style={{ justifyContent: 'space-between' }}
-                    >
-                      <button
-                        className="btn-internal-4 mb-8"
-                        onClick={() => setOpenQRModal1(true)}
-                      >
-                        Show QR for pickup
-                      </button>
-
-                      <button
-                        className="btn-internal-4 mb-8"
-                        onClick={() => setOpen2(true)}
-                      >
-                        Use NFC for pickup
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {openQRModal1 && (
-            <QRCodeModal onClose={() => setOpenQRModal1(false)} />
-          )}
-          {open2 && <OpenCameraModal onClose={() => setOpen2(false)} />}
-        </div>
-      )}
-
-      {status === 'delivered (logistics)' && deliveredBy == 'logistics' && (
-        <div className="card mt-5 p-4">
-          <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-              onClick={handleBack}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginRight: '10px',
-                  color: '#010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h4 className="back-button m-0">Order Details</h4>
-            </div>
-          </div>
-
-          <div className="container">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h2 className="mb-0">PO ID: #12323</h2>
-                <p className="mb-0 status-box">Delivered</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="container mt-4">
-            <div className="row">
-              <div className="col-md-4 col-xs-12">
-                <h5>Seller Details</h5>
-                <p className="mb-1">Seller Name: Rush Farms</p>
-                <p className="mb-1">Email ID: rushfarms@hotmail.com</p>
-                <p>Phone Number: +01XXXXXXXXXX</p>
-              </div>
-
-              <div className="col-md-4 col-xs-12">
-                <h5>Order Details</h5>
-                <p className="mb-1">PO ID: #12323</p>
-                <p className="mb-1">Order Date: 04-11-2024 14:00</p>
-                <p>Total Amount: $1000</p>
-              </div>
-              <div className="col-md-4 col-xs-12">
-                <h5>NFT Card Details</h5>
-                <p className="mb-1">Current Owner: Buyer</p>
-                <p className="mb-1">NFT Card:</p>
-                <Link
-                  href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                  target="_blank"
-                  className="order-history-link"
-                >
-                  https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                  c7a217abafdf76cd4f
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="table-responsive mt-4 p-4">
-            <table className="table table-striped table-hover table-bordered">
-              <thead>
-                <tr>
-                  <th scope="col">Product ID</th>
-                  <th scope="col">Product</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Quantity</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>#XXXXXX</td>
-                  <td>Fresh Onions</td>
-                  <td>$10</td>
-                  <td>50 Tons</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="container mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center justify-content-between">
-                <h5 className="mb-0">
-                  Seller Purchase Order:{' '}
-                  <span>
-                    <Link
-                      href="/app/rfq-details/applied-0"
-                      className="fs-6 order-history-link"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-
-                <button
-                  className="btn-order-history"
-                  onClick={handleTrackOrderNav}
-                >
-                  <img
-                    src={mapsIcon?.src}
-                    alt="map_icon"
-                    width={32}
-                    height={32}
-                  />
-                  Track Order
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="container mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h5 className="mb-0">
-                  Logistics Purchase Order:{' '}
-                  <span>
-                    <Link
-                      href="/app/rfq-details/applied-0"
-                      className="fs-6 order-history-link"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {deliveredBy === 'logistics' &&
-        props?.searchParams?.status === 'in transit (ppd)' && (
-          <div className="card mt-5 p-4">
-            <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-              <div
-                className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-                onClick={() => router.back()}
-              >
-                <i
-                  className="fa fa-angle-left back-arrow"
-                  style={{
-                    fontSize: '25px',
-                    marginRight: '10px',
-                    color: '#010101',
+              <div className="mt-1 d-flex align-items-center">
+                <div style={{ width: 150 }}>NFT Card:</div>
+                <div
+                  className="link_button view-link mt-1 cursor-pointer"
+                  onClick={() => {
+                    setShowNft(true);
                   }}
-                  aria-hidden="true"
-                ></i>
-                <h4 className="back-button m-0">Order Details</h4>
-              </div>
-            </div>
-
-            <div className="container">
-              <div className="row">
-                <div className="col d-flex align-items-center justify-content-between">
-                  <div className="d-flex align-items-center">
-                    <h2 className="mb-0">PO ID: #12323</h2>
-                    <p className="mb-0 status-box">In Transit (PPD)</p>
-                  </div>
-                  <button className="status-box ps-3 pe-3">Cancel Order</button>
+                >
+                  {' '}
+                  View Card
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <div className="container mt-4">
-              <div className="row">
-                <div className="col-md-4 col-xs-12">
-                  <h5>Seller Details</h5>
-                  <p className="mb-1">Seller Name: Rush Farms</p>
-                  <p className="mb-1">Email ID: rushfarms@hotmail.com</p>
-                  <p>Phone Number: +01XXXXXXXXXX</p>
-                </div>
-                <div className="col-md-4 col-xs-12">
-                  <h5>Order Details</h5>
-                  <p className="mb-1">PO ID: #12323</p>
-                  <p className="mb-1">Order Date: 04-11-2024 14:00</p>
-                  <p>Total Amount: $1000</p>
-                </div>
+        <div className="table-responsive mt-4">
+          <table className="table table-striped table-hover table-bordered">
+            <thead>
+              <tr>
+                {/* <th scope="col">Product ID</th> */}
+                <th scope="col">Product</th>
+                <th scope="col">Price</th>
+                <th scope="col">Quantity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {/* <td>{apiData?.item?.id}</td> */}
+                <td>{apiData?.item?.name}</td>
+                <td>${apiData?.item?.price}</td>
+                <td>
+                  {apiData?.item?.price} {apiData?.item?.unit}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-                <div className="col-md-4 col-xs-12">
-                  <h5>NFT Card Details</h5>
-                  <p className="mb-1">Current Owner: Buyer</p>
-                  <p className="mb-1">NFT Card:</p>
+        <div className="  mb-3 mt-3">
+          <div className="row">
+            <div className="d-flex align-items-center">
+              <h5 className="mb-0">
+                Seller Purchase Order:{' '}
+                <span>
                   <Link
-                    href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                    // target="_blank"
-                    className="order-history-link"
+                    href="/app/rfq-details/applied-0"
+                    className="fs-6 order-history-link"
                   >
-                    https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                    c7a217abafdf76cd4f
+                    Click here to view
                   </Link>
-                </div>
+                </span>
+              </h5>
+            </div>
+          </div>
+        </div>
+        <div className="  mb-3">
+          <div className="row">
+            <div className="d-flex align-items-center">
+              <h5 className="mb-0">
+                PPD Purchase Order:{' '}
+                <span>
+                  <Link href="" className="fs-6 order-history-link">
+                    Click here to view
+                  </Link>
+                </span>
+              </h5>
+            </div>
+          </div>
+        </div>
+        {apiData?.shipmentDetails && (
+          <div className="  mb-3">
+            <div className="row">
+              <div className="d-flex align-items-center">
+                <h5 className="mb-0">
+                  Logistics Label:{' '}
+                  <span>
+                    <Link
+                      href={
+                        apiData?.shipmentDetails
+                          ? apiData?.shipmentDetails?.labelDownload?.href
+                          : ''
+                      }
+                      className="fs-6 order-history-link"
+                      target="_black"
+                    >
+                      Click here to view
+                    </Link>
+                  </span>
+                </h5>
               </div>
             </div>
-
-            <div className="table-responsive mt-4">
-              <table className="table table-striped table-hover table-bordered">
-                <thead>
-                  <tr>
-                    <th scope="col">Product ID</th>
-                    <th scope="col">Product</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Quantity</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>#XXXXXX</td>
-                    <td>Fresh Onions</td>
-                    <td>$10</td>
-                    <td>50 Tons</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div className="container mb-3">
-              <div className="row">
-                <div className="d-flex align-items-center justify-content-between">
-                  <h5 className="mb-0">
-                    Seller Purchase Order:{' '}
-                    <span>
-                      <Link
-                        href="/app/rfq-details/applied-0"
-                        className="fs-6 order-history-link"
-                      >
-                        Click here to view
-                      </Link>
-                    </span>
-                  </h5>
-
-                  <button
-                    className="btn-order-history"
-                    onClick={handleTrackOrderNav}
-                  >
-                    <img
-                      src={mapsIcon?.src}
-                      alt="map_icon"
-                      width={32}
-                      height={32}
-                    />
-                    Track Order
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="container mb-3">
-              <div className="row">
-                <div className="d-flex align-items-center">
-                  <h5 className="mb-0">
-                    Logistics Purchase Order:{' '}
-                    <span>
-                      <Link
-                        href="/app/rfq-details/applied-0"
-                        className="fs-6 order-history-link"
-                      >
-                        Click here to view
-                      </Link>
-                    </span>
-                  </h5>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="container mt-3 mb-4">
-                <h5 className="mb-3"> Vehicle and Driver details</h5>
-
-                <p className="mb-2">Vehicle Type: 48' Conestoga</p>
-                <p className="mb-2">Vehicle Number: XX12YY5468</p>
-                <p className="mb-2">Driver: Denny Mathew</p>
-                <p className="mb-2">Phone Number: +01 XXX XXXXX</p>
-
-                <div className="container mt-5 ps-0">
-                  <div className="row">
-                    <div className="col-md-6">
-                      <div
-                        className="d-flex"
-                        style={{ justifyContent: 'space-between' }}
-                      >
-                        <button
-                          className="btn-internal-4 mb-8"
-                          onClick={() => setOpen(true)}
-                        >
-                          Show QR from driver
-                        </button>
-
-                        <button className="btn-internal-4 mb-8">
-                          Use NFC from driver
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {open && <OpenCameraModal onClose={() => setOpen(false)} />}
           </div>
         )}
 
-      {props?.searchParams?.status === 'ready for pickup (ppd)' ||
-        (props?.searchParams?.status === 'ready_for_pickup_seller' && (
-          <div className="card mt-5 p-4">
-            <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-              <div
-                className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-                onClick={() => router.back()}
+       {ASSIGN_DRIVER_STATUS.includes(apiData?.orderStatus) && <div className="  mt-5 mb-10">
+          <h5 className="mb-2">
+            {openvehicleType == ''
+              ? ' Assign Vehicle:'
+              : ' Assign Vehicle and Driver:'}
+          </h5>
+
+          <div className="row align-items-center">
+            <div className="col-md-3 col-xs-12 mt-3">
+              <select
+                className="form-select form-select-sm cm-custom-select"
+                aria-label="Disabled select example"
+                value={openvehicleType}
+                onChange={(e: any) => handleOpenVehicleTypeChange(e)}
+                required
               >
-                <i
-                  className="fa fa-angle-left back-arrow"
-                  style={{
-                    fontSize: '25px',
-                    marginRight: '10px',
-                    color: '#010101',
-                  }}
-                  aria-hidden="true"
-                ></i>
-                <h4 className="back-button m-0">Order Details</h4>
-              </div>
-            </div>
-
-            <div className="container">
-              <div className="row">
-                <div className="col d-flex align-items-center justify-content-between">
-                  <div className="d-flex align-items-center">
-                    <h2 className="mb-0">PO ID: {apiData?.id}</h2>
-                    <p className="mb-0 status-box">{apiData?.orderStatus}</p>
-                  </div>
-                  <button className="status-box ps-3 pe-3">Cancel Order</button>
-                </div>
-              </div>
-            </div>
-
-            <div className="container mt-4">
-              <div className="row">
-                <div className="col-md-4 col-xs-12">
-                  <h5>Seller Details</h5>
-                  <p className="mb-1">
-                    Seller Name: {apiData?.seller?.businessName}
-                  </p>
-                  <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
-                  <p>Phone Number: {apiData?.seller?.phone}</p>
-                </div>
-                <div className="col-md-4 col-xs-12">
-                  <h5>Order Details</h5>
-                  <p className="mb-1">PO ID: {apiData?.id}</p>
-                  <p className="mb-1">
-                    Order Date:{' '}
-                    {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
-                  </p>
-                  <p>Total Amount: ${apiData?.total}</p>
-                </div>
-
-                <div className="col-md-4 col-xs-12">
-                  <h5>NFT Card Details</h5>
-                  <p className="mb-1">Current Owner: Seller</p>
-                  <p className="mb-1">NFT Card:</p>
-                  <Link
-                    href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                    target="_blank"
-                    className="order-history-link"
+                <option value="">Select Vehicle Type</option>
+                {uniqueOpenData?.map((vehicleTypes: any) => (
+                  <option
+                    value={vehicleTypes?.vehicleType}
+                    id={vehicleTypes?.id}
                   >
-                    https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                    c7a217abafdf76cd4f
-                  </Link>
-                </div>
-              </div>
+                    {vehicleTypes?.vehicleType}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3 col-xs-12 mt-3">
+              <select
+                className="form-select form-select-sm cm-custom-select"
+                aria-label="Disabled select example"
+                required
+                disabled={openvehicleType !== '' ? false : true}
+                onChange={handleOpenVehicleChange}
+              >
+                <option value="">Select Vehicle</option>
+
+                {openVehicleAPIData?.map((number: any, index: number) => (
+                  <option key={index} value={number.id} id={number.id}>
+                    {number.vehicleNumber}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3 col-xs-12 mt-3">
+              <select
+                className="form-select form-select-sm cm-custom-select"
+                aria-label="Disabled select example"
+                required
+                disabled={openvehicleType !== '' ? false : true}
+                onChange={handleOpenDriverChange}
+              >
+                <option value="">Select Driver</option>
+                {openDriverAPIData?.map((driver: any, index: number) => (
+                  <option key={index} value={driver.id} id={driver.id}>
+                    {driver.firstName} {driver.lastName}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="table-responsive mt-4">
-              <table className="table table-striped table-hover table-bordered">
-                <thead>
-                  <tr>
-                    <th scope="col">Product ID</th>
-                    <th scope="col">Product</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Quantity</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>{apiData?.item?.id}</td>
-                    <td>{apiData?.item?.name}</td>
-                    <td>${apiData?.item?.price}</td>
-                    <td>
-                      {apiData?.item?.price} {apiData?.item?.unit}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div className="container mb-3 mt-3">
-              <div className="row">
-                <div className="d-flex align-items-center">
-                  <h5 className="mb-0">
-                    Seller Purchase Order:{' '}
-                    <span>
-                      <Link
-                        href="/app/rfq-details/applied-0"
-                        className="fs-6 order-history-link"
-                      >
-                        Click here to view
-                      </Link>
-                    </span>
-                  </h5>
-                </div>
-              </div>
-            </div>
-
-            <div className="container mb-3">
-              <div className="row">
-                <div className="d-flex align-items-center">
-                  <h5 className="mb-0">
-                    Logistics Purchase Order:{' '}
-                    <span>
-                      <Link
-                        href="/app/rfq-details/applied-0"
-                        className="fs-6 order-history-link"
-                      >
-                        Click here to view
-                      </Link>
-                    </span>
-                  </h5>
-                </div>
-              </div>
-            </div>
-            {vehicleType == '' ? (
-              <div className="ps-4 mt-4">
-                <h5>Buyer Delivery Details</h5>
-                {/* <p>Address 1, City, State, Country, Zip Code</p> */}
-                <p>{apiData?.deliveryAddress?.[0].addressLine1}</p>
-                <p>
-                  {apiData?.deliveryAddress?.[0].addressLine2},{' '}
-                  {apiData?.deliveryAddress?.[0].city},{' '}
-                  {apiData?.deliveryAddress?.[0].state},{' '}
-                  {apiData?.deliveryAddress?.[0].country},{' '}
-                  {apiData?.deliveryAddress?.[0].postalCode}
-                </p>
-              </div>
+            {openvehicleType !== '' &&
+            opendriver !== '' &&
+            openvehicle !== '' ? (
+              <>
+                {openisDataShow ? (
+                  <div className="col-md-3 col-xs-12 mt-3">
+                    <button
+                      className="status-box ps-3 pe-3"
+                      onClick={() => setOpenIsDataShow(false)}
+                    >
+                      Update
+                    </button>
+                  </div>
+                ) : (
+                  <div className="col-md-3 col-xs-12 mt-3">
+                    <button
+                      className="status-box ps-3 pe-3"
+                      onClick={() => setOpenIsDataShow(true)}
+                    >
+                      Save
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               ''
             )}
 
-            <div className="container mt-5 mb-10">
-              <h5 className="mb-2">
-                {vehicleType2 == ''
-                  ? ' Assign Vehicle:'
-                  : ' Assign Vehicle and Driver:'}
-              </h5>
+            {openisDataShow &&
+            openvehicleType !== '' &&
+            openvehicle !== '' &&
+            opendriver !== '' ? (
+              <div className="mt-4">
+                <p className="mb-2">Vehicle Type: {openvehicleType}</p>
+                {filterOpenVehicleNumber?.map((item: any) => (
+                  <p className="mb-2">Vehicle Number: {item?.vehicleNumber}</p>
+                ))}
+                {filterOpenVehicleDriver?.map((item: any) => (
+                  <p className="mb-2">
+                    Driver: {item?.firstName + ' ' + item?.lastName}
+                  </p>
+                ))}
 
-              <div className="row align-items-center">
-                <div className="col-md-3 col-xs-12 mt-3">
-                  <select
-                    className="form-select form-select-sm cm-custom-select"
-                    aria-label="Disabled select example"
-                    onChange={handleVehicleTypeChange}
-                    defaultValue={apiAssignedVehicleType}
-                    required
-                  >
-                    <option value="">Select Vehicle Type</option>
-
-                    {uniqueData?.map((vehicle: any, index: number) => (
-                      <option
-                        key={index}
-                        value={vehicle.vehicleType}
-                        selected={
-                          vehicle.vehicleType === apiAssignedVehicleType
-                        }
-                      >
-                        {vehicle.vehicleType}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-md-3 col-xs-12 mt-3">
-                  <select
-                    className="form-select form-select-sm cm-custom-select"
-                    aria-label="Disabled select example"
-                    required
-                    disabled={
-                      vehicleType2 !== '' ||
-                      apiAssignedVehicleNumber !== undefined
-                        ? false
-                        : true
-                    }
-                    onChange={handleVehicleNumberChange}
-                    defaultValue={apiAssignedVehicleNumber}
-                  >
-                    <option value="">Select Vehicle</option>
-
-                    {vehicleNumbers?.map((number: any, index: number) => (
-                      <option
-                        key={index}
-                        value={number.id}
-                        id={number.id}
-                        selected={number.id === apiAssignedVehicleNumber}
-                      >
-                        {number.vehicleNumber}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-md-3 col-xs-12 mt-3">
-                  <select
-                    className="form-select form-select-sm cm-custom-select"
-                    aria-label="Disabled select example"
-                    required
-                    disabled={
-                      vehicleType2 !== '' || apiAssignedDriver !== undefined
-                        ? false
-                        : true
-                    }
-                    onChange={handleDriverChange}
-                    defaultValue={apiAssignedDriver}
-                  >
-                    <option value="">Select Driver</option>
-
-                    {drivers?.map((driver: any, index: number) => (
-                      <option
-                        key={index}
-                        value={driver.id}
-                        id={driver.id}
-                        selected={driver.id === apiAssignedDriver}
-                      >
-                        {driver.firstName} {driver.lastName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {(vehicleType2 !== '' &&
-                  driver !== '' &&
-                  vehicle !== '' &&
-                  vehicle !== null &&
-                  // vehicle !== 'null' &&
-                  driver !== null) ||
-                // driver !== 'null'
-                (apiAssignedVehicleNumber !== undefined &&
-                  apiAssignedDriver !== undefined) ? (
-                  <>
-                    {isDataShow ? (
-                      <div className="col-md-3 col-xs-12 mt-3">
-                        <button
-                          className="status-box ps-3 pe-3 "
-                          onClick={handleUpdate}
-                        >
-                          Update
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="col-md-3 col-xs-12 mt-3">
-                        <button
-                          className="status-box ps-3 pe-3"
-                          onClick={handleSubmit}
-                        >
-                          Save
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="container mt-5 ps-3">
-                    <div className="row">
-                      <div className="col-md-6">
-                        <div
-                          className="d-flex"
-                          style={{ justifyContent: 'space-between' }}
-                        >
-                          <button
-                            className="btn-internal-4 fs-6"
-                            onClick={() => setOpenQRModal2(true)}
-                          >
-                            Show QR for pickup from seller
-                          </button>
-
-                          <button
-                            className="btn-internal-4 fs-6"
-                            onClick={() => setOpen3(true)}
-                          >
-                            Use NFC to pickup from seller
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {openQRModal2 && (
-                      <QRCodeModal onClose={() => setOpenQRModal2(false)} />
-                    )}
-                    {open3 && (
-                      <OpenCameraModal onClose={() => setOpen3(false)} />
-                    )}
-                  </div>
-                )}
-
-                {isDataShow1 &&
-                vehicleType2 !== '' &&
-                vehicle !== '' &&
-                vehicle !== null &&
-                vehicle !== 'null' &&
-                driver !== '' &&
-                driver !== 'null' &&
-                drivers?.length !== 0 &&
-                vehicleNumbers?.length !== 0 &&
-                driver !== null ? (
-                  <div className="mt-4">
-                    <p className="mb-2">Vehicle Type: {vehicleType2}</p>
-                    {filterVehicleNumber?.map((item: any) => (
-                      <p className="mb-2">
-                        Vehicle Number: {item?.vehicleNumber}
-                      </p>
-                    ))}
-                    {filterVehicleDriver?.map((item: any) => (
-                      <p className="mb-2">
-                        Driver: {item?.firstName + ' ' + item?.lastName}
-                      </p>
-                    ))}
-                  </div>
-                ) : (
-                  ''
-                )}
+                {/* <p className="mb-2">Vehicle Number: {openvehicle}</p> */}
+                {/* <p className="mb-2">Driver: {opendriver}</p> */}
               </div>
-            </div>
+            ) : (
+              ''
+            )}
           </div>
-        ))}
-
-      {props?.searchParams?.status === 'open' && (
-        <div className="card mt-5 p-4">
-          <div className="d-flex justify-content-between detail-top-box mt-5 no-border-bottom-div">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-1 mb-1"
-              onClick={() => router.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginRight: '10px',
-                  color: '#010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h4 className="back-button m-0">Order Details</h4>
-            </div>
-          </div>
-
-          <div className="container">
-            <div className="row">
-              <div className="col d-flex align-items-center justify-content-between">
-                <div className="d-flex align-items-center">
-                  <h2 className="mb-0">PO ID: {apiData?.id}</h2>
-                  <p className="mb-0 status-box">{apiData?.orderStatus}</p>
-                </div>
-                <button className="status-box ps-3 pe-3">Cancel Order</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="container mt-4">
-            <div className="row">
-              <div className="col-md-4 col-xs-12">
-                <h5>Seller Details</h5>
-                <p className="mb-1">
-                  Seller Name: {apiData?.seller?.businessName}
-                </p>
-                <p className="mb-1">Email ID: {apiData?.seller?.email}</p>
-                <p>Phone Number: {apiData?.seller?.phone}</p>
-              </div>
-              <div className="col-md-4 col-xs-12">
-                <h5>Order Details</h5>
-                <p className="mb-1">PO ID: {apiData?.id}</p>
-                <p className="mb-1">
-                  Order Date:{' '}
-                  {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
-                </p>
-                <p>Total Amount: ${apiData?.total}</p>
-              </div>
-
-              <div className="col-md-4 col-xs-12">
-                <h5>NFT Card Details</h5>
-                <p className="mb-1">Current Owner: Seller</p>
-                <p className="mb-1">NFT Card:</p>
-                <Link
-                  href="https://etherscan.io/token/0xf4ecc1c74d120649f6598c7a217abafdf76cd4f"
-                  target="_blank"
-                  className="order-history-link"
-                >
-                  https://etherscan.io/token/0xf4ecc1c74d120649f6598
-                  c7a217abafdf76cd4f
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="table-responsive mt-4">
-            <table className="table table-striped table-hover table-bordered">
-              <thead>
-                <tr>
-                  <th scope="col">Product ID</th>
-                  <th scope="col">Product</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Quantity</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>{apiData?.item?.id}</td>
-                  <td>{apiData?.item?.name}</td>
-                  <td>${apiData?.item?.price}</td>
-                  <td>
-                    {apiData?.item?.price} {apiData?.item?.unit}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="container mb-3 mt-3">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h5 className="mb-0">
-                  Seller Purchase Order:{' '}
-                  <span>
-                    <Link
-                      href="/app/rfq-details/applied-0"
-                      className="fs-6 order-history-link"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-
-          <div className="container mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h5 className="mb-0">
-                  Logistics Purchase Order:{' '}
-                  <span>
-                    <Link
-                      href="/app/rfq-details/applied-0"
-                      className="fs-6 order-history-link"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-
-          <div className="container mt-5 mb-10">
-            <h5 className="mb-2">
-              {openvehicleType == ''
-                ? ' Assign Vehicle:'
-                : ' Assign Vehicle and Driver:'}
-            </h5>
-
-            <div className="row align-items-center">
-              <div className="col-md-3 col-xs-12 mt-3">
-                <select
-                  className="form-select form-select-sm cm-custom-select"
-                  aria-label="Disabled select example"
-                  value={openvehicleType}
-                  onChange={(e: any) => handleOpenVehicleTypeChange(e)}
-                  required
-                >
-                  <option value="">Select Vehicle Type</option>
-                  {uniqueOpenData?.map((vehicleTypes: any) => (
-                    <option
-                      value={vehicleTypes?.vehicleType}
-                      id={vehicleTypes?.id}
-                    >
-                      {vehicleTypes?.vehicleType}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="col-md-3 col-xs-12 mt-3">
-                <select
-                  className="form-select form-select-sm cm-custom-select"
-                  aria-label="Disabled select example"
-                  required
-                  disabled={openvehicleType !== '' ? false : true}
-                  onChange={handleOpenVehicleChange}
-                >
-                  <option value="">Select Vehicle</option>
-
-                  {openVehicleAPIData?.map((number: any, index: number) => (
-                    <option key={index} value={number.id} id={number.id}>
-                      {number.vehicleNumber}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="col-md-3 col-xs-12 mt-3">
-                <select
-                  className="form-select form-select-sm cm-custom-select"
-                  aria-label="Disabled select example"
-                  required
-                  disabled={openvehicleType !== '' ? false : true}
-                  onChange={handleOpenDriverChange}
-                >
-                  <option value="">Select Driver</option>
-                  {openDriverAPIData?.map((driver: any, index: number) => (
-                    <option key={index} value={driver.id} id={driver.id}>
-                      {driver.firstName} {driver.lastName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {openvehicleType !== '' &&
-              opendriver !== '' &&
-              openvehicle !== '' ? (
-                <>
-                  {openisDataShow ? (
-                    <div className="col-md-3 col-xs-12 mt-3">
-                      <button
-                        className="status-box ps-3 pe-3"
-                        onClick={() => setOpenIsDataShow(false)}
-                      >
-                        Update
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="col-md-3 col-xs-12 mt-3">
-                      <button
-                        className="status-box ps-3 pe-3"
-                        onClick={() => setOpenIsDataShow(true)}
-                      >
-                        Save
-                      </button>
-                    </div>
-                  )}
-                </>
-              ) : (
-                ''
-              )}
-
-              {openisDataShow &&
-              openvehicleType !== '' &&
-              openvehicle !== '' &&
-              opendriver !== '' ? (
-                <div className="mt-4">
-                  <p className="mb-2">Vehicle Type: {openvehicleType}</p>
-                  {filterOpenVehicleNumber?.map((item: any) => (
-                    <p className="mb-2">
-                      Vehicle Number: {item?.vehicleNumber}
-                    </p>
-                  ))}
-                  {filterOpenVehicleDriver?.map((item: any) => (
-                    <p className="mb-2">
-                      Driver: {item?.firstName + ' ' + item?.lastName}
-                    </p>
-                  ))}
-
-                  {/* <p className="mb-2">Vehicle Number: {openvehicle}</p> */}
-                  {/* <p className="mb-2">Driver: {opendriver}</p> */}
-                </div>
-              ) : (
-                ''
-              )}
-            </div>
-          </div>
-        </div>
+        </div>}
+      </div>
+      {showNft && (
+        <NftCardPreview order={apiData} onClose={() => setShowNft(false)} />
       )}
     </Spinner>
   );

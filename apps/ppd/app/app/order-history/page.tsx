@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const Dashboard = () => {
   return (
     <div className="mt-5">
-      <AdminPageHeader name="Order History" />
+      {/* <AdminPageHeader name="Order History" /> */}
       <OrderHistory />
     </div>
   );

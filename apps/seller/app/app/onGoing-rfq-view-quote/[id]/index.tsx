@@ -290,7 +290,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       }));
       const input: any = {
         subCategoryId: formData?.subCategory,
-        productQuotePrice: parseInt(formData.productQuotePrice),
+        productQuotePrice: parseFloat(formData.productQuotePrice),
         productId: formData.product,
         pickUpAddress: {
           zipCode: formData.zipCode,
@@ -301,7 +301,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
           addressLine1: formData.addressLine1,
         },
         packageDimensions: newPackageDimensions,
-        overallPrice: parseInt(formData.estimatedInvoiceAmount),
+        overallPrice: parseFloat(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
         categoryId: formData?.category,
@@ -951,6 +951,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      min={1}
+                                      step={1}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
