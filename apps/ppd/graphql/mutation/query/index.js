@@ -203,7 +203,7 @@ mutation VerifyQRPPD($poId: String!, $senderId: String!) {
   }
 }
 `
-export const TRACK_ORDER_HISTORY=ggl`
+export const TRACK_ORDER_HISTORY=gql`
 query TrackOrderHistory($trackOrderHistoryId: String!) {
   trackOrderHistory(id: $trackOrderHistoryId) {
     data {
@@ -216,3 +216,11 @@ query TrackOrderHistory($trackOrderHistoryId: String!) {
   }
 }
 `
+export const SET_TEMPERATURE_ALERT = gql`
+  mutation SetAlert($input: SetAlertInput!) {
+    setAlert(input: $input) {
+      message
+      success
+    }
+  }
+`;

@@ -15,14 +15,19 @@ import {
 } from '../../../../graphql/queries/index';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-import { ASSIGN_VEHICLE_FOR_ORDER } from '../../../../graphql/mutation/query/index';
+import {
+  ASSIGN_VEHICLE_FOR_ORDER,
+  GENERATE_QR_FOR_PPD,
+} from '../../../../graphql/mutation/query/index';
 import toast from 'react-hot-toast';
 import NftCardPreview from 'apps/ppd/components/nft-card-preview';
+import PickupQr from 'apps/ppd/components/modal/pickup-qr';
+import NftReceivedCard from 'apps/ppd/components/nft-received/page';
 
-const ASSIGN_DRIVER_STATUS =['OPEN','READY_FOR_PICKUP_SELLER','PROCESSING']
+const ASSIGN_DRIVER_STATUS = ['OPEN', 'READY_FOR_PICKUP_SELLER', 'PROCESSING'];
 
 const page = (props: any) => {
-  
+  const [isloading, setIsloading] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
   const [open1, setOpen1] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
@@ -31,7 +36,9 @@ const page = (props: any) => {
   const [openQRModal2, setOpenQRModal2] = useState<boolean>(false);
   const [open3, setOpen3] = useState<boolean>(false);
   const [showNft, setShowNft] = useState<boolean>(false);
-
+  const [generateData, setGenerateData] = useState<any>();
+  const [showQr, setShowQr] = useState(false);
+  const [generateQRDataPPD] = useMutation(GENERATE_QR_FOR_PPD);
   // ORDER STATUS: Ready for Pick Up
   const [vehicleType, setVehicleType] = useState<string>('');
   const [vehicleType1, setVehicleType1] = useState<string>('');
@@ -63,7 +70,10 @@ const page = (props: any) => {
   // VARIABLES FOR MUTATION: READY FOR PICKUP SELLER
   const [driverId, setDriverId] = useState<string>('');
   const [vehicleId, setVehicleId] = useState<string>('');
-
+  const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [vanished, setVanished] = useState(false);
+  const [initial, setInitial] = useState(false);
   // ORDER STATUS: PROCESSING
   const [processingVehicleNumbers, setProcessingVehicleNumbers] = useState<
     string[]
@@ -102,7 +112,6 @@ const page = (props: any) => {
     },
     errorPolicy: 'all',
   });
-
   // OPEN : GET ALL VEHICLES API
   const {
     data: openVehicleData,
@@ -219,7 +228,6 @@ const page = (props: any) => {
 
   const vehicleAPIData2 = vehicleData2?.getAllVehiclesList?.data;
   const driverAPIData2 = driverData2?.getDriversList?.data;
-
   // Status: Open
   const openVehicleAPIData = openVehicleData?.getAllVehiclesList?.data;
   const openDriverAPIData = openDriverData?.getDriversList?.data;
@@ -444,7 +452,36 @@ const page = (props: any) => {
   const filterOpenVehicleDriver = opendrivers?.filter(
     (item) => item?.id === opendriver
   );
-
+  const generateQrCodeHandler = async () => {
+    setIsloading(true);
+    try {
+      const { data } = await generateQRDataPPD({
+        variables: {
+          poId: id,
+        },
+      });
+      if (data?.generateQRDataPPD?.success) {
+        toast.success(data?.generateQRDataPPD?.message);
+        setGenerateData(data?.generateQRDataPPD?.data);
+        setShowQr(true);
+      } else {
+        toast.error(data?.generateQRDataPPD?.message);
+      }
+      setIsloading(false);
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setIsloading(false);
+    }
+  };
+  const handleClose = () => {
+    setShowQr(false);
+  };
+  const handleClick = () => {
+    if (!flipped) {
+      setFlipped(true);
+    }
+  };
   return (
     <Spinner show={loading}>
       <div className="card mt-5 p-4">
@@ -473,7 +510,13 @@ const page = (props: any) => {
                 <h2 className="mb-0">PO ID: {apiData?.id}</h2>
                 <p className="mb-0 status-box">{apiData?.orderStatus}</p>
               </div>
-              <button className="status-box ps-3 pe-3">Cancel Order</button>
+              {apiData?.orderStatus === 'OPEN' && (
+                <button className="status-box ps-3 pe-3">Cancel Order</button>
+              )}
+              {/* {apiData?.orderStatus === 'IN_TRANSIT' && (
+                <button className="status-box ps-3 pe-3"
+                onClick={()=>router.push(`/app/order-history/track-order/${id}`)}>Track Order</button>
+              )} */}
             </div>
           </div>
         </div>
@@ -625,122 +668,191 @@ const page = (props: any) => {
           </div>
         )}
 
-       {ASSIGN_DRIVER_STATUS.includes(apiData?.orderStatus) && <div className="  mt-5 mb-10">
-          <h5 className="mb-2">
-            {openvehicleType == ''
-              ? ' Assign Vehicle:'
-              : ' Assign Vehicle and Driver:'}
-          </h5>
+        {ASSIGN_DRIVER_STATUS.includes(apiData?.orderStatus) && (
+          <div className="  mt-5 mb-10">
+            <h5 className="mb-2">
+              {openvehicleType == ''
+                ? ' Assign Vehicle:'
+                : ' Assign Vehicle and Driver:'}
+            </h5>
 
-          <div className="row align-items-center">
-            <div className="col-md-3 col-xs-12 mt-3">
-              <select
-                className="form-select form-select-sm cm-custom-select"
-                aria-label="Disabled select example"
-                value={openvehicleType}
-                onChange={(e: any) => handleOpenVehicleTypeChange(e)}
-                required
-              >
-                <option value="">Select Vehicle Type</option>
-                {uniqueOpenData?.map((vehicleTypes: any) => (
-                  <option
-                    value={vehicleTypes?.vehicleType}
-                    id={vehicleTypes?.id}
-                  >
-                    {vehicleTypes?.vehicleType}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="col-md-3 col-xs-12 mt-3">
-              <select
-                className="form-select form-select-sm cm-custom-select"
-                aria-label="Disabled select example"
-                required
-                disabled={openvehicleType !== '' ? false : true}
-                onChange={handleOpenVehicleChange}
-              >
-                <option value="">Select Vehicle</option>
-
-                {openVehicleAPIData?.map((number: any, index: number) => (
-                  <option key={index} value={number.id} id={number.id}>
-                    {number.vehicleNumber}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="col-md-3 col-xs-12 mt-3">
-              <select
-                className="form-select form-select-sm cm-custom-select"
-                aria-label="Disabled select example"
-                required
-                disabled={openvehicleType !== '' ? false : true}
-                onChange={handleOpenDriverChange}
-              >
-                <option value="">Select Driver</option>
-                {openDriverAPIData?.map((driver: any, index: number) => (
-                  <option key={index} value={driver.id} id={driver.id}>
-                    {driver.firstName} {driver.lastName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {openvehicleType !== '' &&
-            opendriver !== '' &&
-            openvehicle !== '' ? (
-              <>
-                {openisDataShow ? (
-                  <div className="col-md-3 col-xs-12 mt-3">
-                    <button
-                      className="status-box ps-3 pe-3"
-                      onClick={() => setOpenIsDataShow(false)}
+            <div className="row align-items-center">
+              <div className="col-md-3 col-xs-12 mt-3">
+                <select
+                  className="form-select form-select-sm cm-custom-select"
+                  aria-label="Disabled select example"
+                  value={openvehicleType}
+                  onChange={(e: any) => handleOpenVehicleTypeChange(e)}
+                  required
+                >
+                  <option value="">Select Vehicle Type</option>
+                  {uniqueOpenData?.map((vehicleTypes: any) => (
+                    <option
+                      value={vehicleTypes?.vehicleType}
+                      id={vehicleTypes?.id}
                     >
-                      Update
-                    </button>
-                  </div>
-                ) : (
-                  <div className="col-md-3 col-xs-12 mt-3">
-                    <button
-                      className="status-box ps-3 pe-3"
-                      onClick={() => setOpenIsDataShow(true)}
-                    >
-                      Save
-                    </button>
-                  </div>
-                )}
-              </>
-            ) : (
-              ''
-            )}
-
-            {openisDataShow &&
-            openvehicleType !== '' &&
-            openvehicle !== '' &&
-            opendriver !== '' ? (
-              <div className="mt-4">
-                <p className="mb-2">Vehicle Type: {openvehicleType}</p>
-                {filterOpenVehicleNumber?.map((item: any) => (
-                  <p className="mb-2">Vehicle Number: {item?.vehicleNumber}</p>
-                ))}
-                {filterOpenVehicleDriver?.map((item: any) => (
-                  <p className="mb-2">
-                    Driver: {item?.firstName + ' ' + item?.lastName}
-                  </p>
-                ))}
-
-                {/* <p className="mb-2">Vehicle Number: {openvehicle}</p> */}
-                {/* <p className="mb-2">Driver: {opendriver}</p> */}
+                      {vehicleTypes?.vehicleType}
+                    </option>
+                  ))}
+                </select>
               </div>
-            ) : (
-              ''
-            )}
+              <div className="col-md-3 col-xs-12 mt-3">
+                <select
+                  className="form-select form-select-sm cm-custom-select"
+                  aria-label="Disabled select example"
+                  required
+                  disabled={openvehicleType !== '' ? false : true}
+                  onChange={handleOpenVehicleChange}
+                >
+                  <option value="">Select Vehicle</option>
+
+                  {openVehicleAPIData?.map((number: any, index: number) => (
+                    <option key={index} value={number.id} id={number.id}>
+                      {number.vehicleNumber}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-md-3 col-xs-12 mt-3">
+                <select
+                  className="form-select form-select-sm cm-custom-select"
+                  aria-label="Disabled select example"
+                  required
+                  disabled={openvehicleType !== '' ? false : true}
+                  onChange={handleOpenDriverChange}
+                >
+                  <option value="">Select Driver</option>
+                  {openDriverAPIData?.map((driver: any, index: number) => (
+                    <option key={index} value={driver.id} id={driver.id}>
+                      {driver.firstName} {driver.lastName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {openvehicleType !== '' &&
+              opendriver !== '' &&
+              openvehicle !== '' ? (
+                <>
+                  {openisDataShow ? (
+                    <div className="col-md-3 col-xs-12 mt-3">
+                      <button
+                        className="status-box ps-3 pe-3"
+                        onClick={() => setOpenIsDataShow(false)}
+                      >
+                        Update
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="col-md-3 col-xs-12 mt-3">
+                      <button
+                        className="status-box ps-3 pe-3"
+                        onClick={() => setOpenIsDataShow(true)}
+                      >
+                        Save
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                ''
+              )}
+
+              {openisDataShow &&
+              openvehicleType !== '' &&
+              openvehicle !== '' &&
+              opendriver !== '' ? (
+                <div className="mt-4">
+                  <p className="mb-2">Vehicle Type: {openvehicleType}</p>
+                  {filterOpenVehicleNumber?.map((item: any) => (
+                    <p className="mb-2">
+                      Vehicle Number: {item?.vehicleNumber}
+                    </p>
+                  ))}
+                  {filterOpenVehicleDriver?.map((item: any) => (
+                    <p className="mb-2">
+                      Driver: {item?.firstName + ' ' + item?.lastName}
+                    </p>
+                  ))}
+
+                  {/* <p className="mb-2">Vehicle Number: {openvehicle}</p> */}
+                  {/* <p className="mb-2">Driver: {opendriver}</p> */}
+                </div>
+              ) : (
+                ''
+              )}
+            </div>
+            <div className="mt-5">
+              {apiData?.orderStatus === 'OPEN' && (
+                <button
+                  className="btn btn-secondary pb-2"
+                  disabled={isloading}
+                  onClick={() => generateQrCodeHandler()}
+                >
+                  {!isloading ? (
+                    'show QR for pickup'
+                  ) : (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm loader-btn"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      <span className="sr-only"> Loading...</span>
+                    </>
+                  )}
+                </button>
+              )}
+              {apiData?.orderStatus === 'IN_TRANSIT' && (
+                <button
+                  className="btn btn-secondary pb-2"
+                  disabled={isloading}
+                  onClick={() => setOpenQRModal(true)}
+                >
+                  {!isloading ? (
+                    'Scan QR to confirm delivery'
+                  ) : (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm loader-btn"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      <span className="sr-only"> Loading...</span>
+                    </>
+                  )}
+                </button>
+              )}
+              <button className="btn btn-secondary pb-2 mx-2">
+                Use NFC to pickup
+              </button>
+            </div>
           </div>
-        </div>}
+        )}
       </div>
       {showNft && (
         <NftCardPreview order={apiData} onClose={() => setShowNft(false)} />
       )}
+      {openQRModal && (
+        <QRCodeModal
+          onClose={() => setOpenQRModal(false)}
+          setshowNftReceivedCard={setshowNftReceivedCard}
+          handleClick={handleClick}
+        />
+      )}
+      {showNftReceivedCard && (
+        <NftReceivedCard
+          flipped={flipped}
+          setFlipped={setFlipped}
+          vanished={vanished}
+          setVanished={setVanished}
+          initial={initial}
+          setInitial={setInitial}
+          handleClick={handleClick}
+          order={apiData}
+        />
+      )}
+      {showQr && <PickupQr onClose={handleClose} generateData={generateData} />}
     </Spinner>
   );
 };
