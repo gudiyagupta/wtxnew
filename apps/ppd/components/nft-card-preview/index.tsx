@@ -4,8 +4,8 @@ import moment from 'moment';
 import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
-import Logo from '../../../assets/wtx-logo.png';
-import QR from '../../../assets/qr.png';
+import Logo from '../../assets/wtx-logo.png';
+import QR from '../../assets/qr.png';
 
 
 import './style.css'
