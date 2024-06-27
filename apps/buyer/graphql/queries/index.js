@@ -1190,56 +1190,83 @@ export const GET_ORDER_DETAILS = gql`
 // aman
 
 export const BUYER_GET_RFQ_LIST = gql`
-  query Items($input: SearchRFQInput!) {
-    searchRFQ(input: $input) {
-      items {
-        active
+ query Items($input: SearchRFQInput!) {
+  searchRFQ(input: $input) {
+    items {
+      updateType
+      unit
+      status
+      stage
+      sellerPoId
+      sellerName
+      reason
+      quote {
         id
-        quantity
-        status
+        productId
         productName
-        openRFQ
-        createdAt
-        reason
-        stage
-        unit
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
+        category {
+          name
+        }
+        subCategory {
+          name
+        }
+        overallPrice
         sellerName
-        expiryDate
-        productUnitPrice
-        minOrderQuantity
-        expiryDate
-        ppdRFQId
-        ppdPoId
-        updateType
-        sellerPoId
-        quote {
-          id
-          productId
-          productName
-          productQuotePrice
-          HSNCode
-          categoryId
-          subCategoryId
-          overallPrice
-          estimateTime
-          additionalNotes
-          quoteStatus
-          sellerId
-          sellerImage {
-            image
-          }
-          sellerName
-          ppdId
-          ppdImage {
-            image
-          }
-          ppdName
+        estimateTime
+        pickUpAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        additionalNotes
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+        }
+        quoteStatus
+        newQuote
+        quoteUpdated
+        sellerId
+        sellerImage {
+          image
+        }
+        ppdName
+        ppdId
+        ppdImage {
+          image
         }
       }
-      message
-      success
+      active
+      createdAt
+      expiryDate
+      id
+      logisticsPoId
+      logisticsRFQId
+      minOrderQuantity
+      openRFQ
+      ppdPoId
+      ppdRFQId
+      productName
+      productUnitPrice
+      quantity
     }
   }
+}
 `;
 export const GET_RAISED_RFQ_DETAIL = gql`
   query GetRFQDetails($input: GetRFQDetailsInput!) {
