@@ -3102,3 +3102,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .forgot-navigation a {
   color: #1a96f0 !important;
 }
+.tb-title {
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 28px;
+  color: #000000;
+}

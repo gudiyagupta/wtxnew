@@ -107,11 +107,16 @@ function OrderHistory(props: any) {
   }
 
   return (
-    <div className="container-fluid p-5">
-      <div className="row">
-        <div className="col-xl-12 col-12 mb-5">
-          {/* card */}
-          <div className="card h-100 card-sm">
+    <Spinner show={loading}>
+
+    <div className="container-fluid mt-5 mb-5 bg-white">
+    <div className="w-100">
+          <div className="d-flex justify-content-between align-items-center w-100">
+            <div>
+              <div className="tb-title">Order History</div>
+            </div>
+
+            <div className="w-100 w-sm-75">
             <TableHeader
               statusOptions={
                 orderStatusData?.data[orderStatusData?.data?.length - 2]
@@ -128,14 +133,18 @@ function OrderHistory(props: any) {
               }}
               setSearch={setSearch}
             />
+              </div>
+              </div>
+              <hr />
+
             {/* card body */}
-            <Spinner
+            {/* <Spinner
               show={data?.getOrderHistory?.data === undefined ? true : false}
-            >
+            > */}
               <div className="card-body p-0">
                 <div className="table-responsive">
-                  <table className="table table-sm table-borderless mb-0">
-                    <thead className="tables-font-size">
+                  <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
+                    <thead className="">
                       <tr>
                         {newOrderData?.tableColumn?.map(
                           (column: any, index: number) => (
@@ -163,33 +172,33 @@ function OrderHistory(props: any) {
                                 {truncateText(order?.item?.name, 2)}
                               </td>
                               <td>{order?.seller?.businessName}</td>
-                              {order?.type === 'PPD' ? (
                                 <td>{order.transportedBy}</td>
-                              ) : (
-                                <td
-                                  onClick={() => toggleExpand(index)}
-                                  className="order-history-link"
-                                >
-                                  {order?.transportedBy}
-                                  <img
-                                    src={
-                                      expandedRows.includes(index)
-                                        ? chevronUpIcon?.src
-                                        : chevronDownIcon?.src
-                                    }
-                                    width={24}
-                                    height={24}
-                                    alt={
-                                      expandedRows.includes(index)
-                                        ? 'Collapse'
-                                        : 'Expand'
-                                    }
-                                    className="ms-3 chevron-expand-icon"
-                                    onClick={() => toggleExpand(index)}
-                                  />
-                                </td>
-                              )}
-
+                              {/* {order?.poType === 'Ppd' ? (
+                              // ) : (
+                              //   <td
+                              //     onClick={() => toggleExpand(index)}
+                              //     className="order-history-link"
+                              //   >
+                              //     {order?.transportedBy}
+                              //     <img
+                              //       src={
+                              //         expandedRows.includes(index)
+                              //           ? chevronUpIcon?.src
+                              //           : chevronDownIcon?.src
+                              //       }
+                              //       width={24}
+                              //       height={24}
+                              //       alt={
+                              //         expandedRows.includes(index)
+                              //           ? 'Collapse'
+                              //           : 'Expand'
+                              //       }
+                              //       className="ms-3 chevron-expand-icon"
+                              //       onClick={() => toggleExpand(index)}
+                              //     />
+                              //   </td>
+                              // )}
+ */}
                               <td>${order?.total}</td>
                               <td>
                                 {moment(order?.createdAt).format(
@@ -210,7 +219,7 @@ function OrderHistory(props: any) {
                               <td>
                                 <Link
                                   href={{
-                                    pathname: `app/order-history/${order.type}`,
+                                    pathname: `app/order-history/${order.transportedBy}`,
                                     query: {
                                       status: order?.orderStatus?.toLowerCase(),
                                       id: order?.id,
@@ -285,10 +294,8 @@ function OrderHistory(props: any) {
                   </ul>
                 </nav>
               </div>
-            </Spinner>
-          </div>
-        </div>
-
+            
+         
         {open && (
           <Filters
             onClose={() => setOpen(false)}
@@ -298,6 +305,7 @@ function OrderHistory(props: any) {
         )}
       </div>
     </div>
+    </Spinner>
   );
 }
 
