@@ -9,7 +9,14 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
-
+export const ADD_LOGISTIC=gql`
+mutation AddLogisticOrder($shippingDetails: ShipmentDetails!, $orderId: String!) {
+  addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId) {
+    message
+    success
+  }
+}
+`
 export const GET_RFQ_LIST = gql`
   query GetRfqList(
     $status: RfqStatus!

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Accordion from 'react-bootstrap/Accordion';
 import { Spinner } from '@wtx/shared/ui';
+import toast from 'react-hot-toast';
 
 const Carrier = () => {
   const router = useRouter();
@@ -18,7 +19,7 @@ const Carrier = () => {
       const extractedShipmentData = shipmentDetails
         ? JSON.parse(shipmentDetails)
         : null;
-      setShipmentDetailData(extractedShipmentData)
+      setShipmentDetailData(extractedShipmentData);
       carrierData(extractedShipmentData);
     }
   }, []);
@@ -27,30 +28,9 @@ const Carrier = () => {
     setLoading(true);
 
     const data = {
-      pickupAddress: {
-        addressLine1: orderData?.addressLine1,
-        addressLine2: orderData?.addressLine2,
-        city: orderData?.city,
-        country: orderData?.country,
-        countryCode: 'US',
-        latitude: '',
-        longitude: '',
-        phone: '',
-        zipCode: orderData?.zipCode,
-        state: orderData?.state,
-        pickupDate: orderData?.pickupDate,
-      },
-      dimensions: [
-        {
-          unit: orderData?.unit,
-          length: orderData?.length,
-          width: orderData?.width,
-          height: orderData?.height,
-          boxCount: orderData?.boxCount,
-          weight: orderData?.weight,
-          measurementUnit: orderData?.measurementUnit,
-        },
-      ],
+      pickupAddress: orderData?.pickupAddress,
+      // deliveryAddress: orderData?.deliveryAddress,
+      dimensions: orderData?.dimensions,
     };
 
     try {
@@ -78,56 +58,9 @@ const Carrier = () => {
     console.log('carrierData', carrierData);
     setLoading;
     const data = {
-      // pickupAddress: {
-      //   addressLine1: '123 Main Street',
-      //   addressLine2: 'Apt 4B',
-      //   city: 'Bethel',
-      //   state: 'Connecticut',
-      //   zipCode: '06801',
-      //   country: 'United States',
-      //   countryCode: 'US',
-      //   latitude: '41.3504',
-      //   longitude: '-73.4162',
-      //   phone: '14844578246',
-      //   pickupDate: orderData?.pickupDate,
-
-      // },
-      // dimensions: [
-      //   {
-      //     unit: 'ounce',
-      //     length: '1',
-      //     width: '2',
-      //     height: '3',
-      //     boxCount: '5',
-      //     weight: '4',
-      //     measurementUnit: 'centimeter',
-      //   },
-      // ],
-
-      pickupAddress: {
-        addressLine1: orderData?.addressLine1,
-        addressLine2: orderData?.addressLine2,
-        city: orderData?.city,
-        country: orderData?.country,
-        countryCode: 'US',
-        latitude: orderData?.latitude,
-        longitude: orderData?.longitude,
-        phone: orderData?.phone,
-        zipCode: orderData?.zipCode,
-        state: orderData?.state,
-        pickupDate: orderData?.pickupDate,
-      },
-      dimensions: [
-        {
-          unit: orderData?.unit,
-          length: orderData?.length,
-          width: orderData?.width,
-          height: orderData?.height,
-          boxCount: orderData?.boxCount,
-          weight: orderData?.weight,
-          measurementUnit: orderData?.measurementUnit,
-        },
-      ],
+      pickupAddress: orderData?.pickupAddress,
+      deliveryAddress: orderData?.deliveryAddress,
+      dimensions: orderData?.dimensions,
     };
     const requestOptions: any = {
       method: 'POST',
@@ -143,8 +76,15 @@ const Carrier = () => {
       );
       const result = await response.json();
       if (result) {
+        const FInalResult = [result, { order_id: id }];
+        console.log('finalresult', FInalResult);
         setLoading(false);
-        window?.localStorage?.setItem('ppdcarriedData', JSON.stringify(result));
+        window?.localStorage?.setItem(
+          'ppdcarriedData',
+          JSON.stringify(FInalResult)
+        );
+        toast.success('Shipment Created Successfully!');
+        window.location.href = `/app/verify-details/${id}`;
       }
     } catch (error) {
       console.log('error', error);
@@ -152,7 +92,6 @@ const Carrier = () => {
   };
   const handleNavigate = (selectedCarrier: any) => {
     CreateShipment(ShipmentDetailData, selectedCarrier);
-    router.push(`/app/verify-details/${id}`);
   };
   return (
     <Spinner show={isLoading}>
@@ -202,12 +141,6 @@ const Carrier = () => {
                                   >
                                     <div className="carrier-card  p-4 ">
                                       <div>
-                                        {/* <div className="d-flex gap-3">
-                                          <div className="fw-bold">
-                                            Carrier Name
-                                          </div>
-                                          <div>{Citem?.carrier_name}</div>
-                                        </div> */}
                                         <div className="d-flex gap-3">
                                           <div className="fw-bold">
                                             Service Type

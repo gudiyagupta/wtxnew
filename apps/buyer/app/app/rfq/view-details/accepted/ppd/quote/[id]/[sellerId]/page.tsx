@@ -163,7 +163,7 @@ export default function Id({ params }: Props) {
       if (data?.makeTransfer?.success) {
         // setIsComponentVisible(true);
         // setTimeout(() => {
-          acceptRFQHandler(data?.makeTransfer?.paymentId);
+        acceptRFQHandler(data?.makeTransfer?.paymentId);
         //   setIsComponentVisible(false);
         // }, 12000);
       } else {
@@ -367,7 +367,9 @@ export default function Id({ params }: Props) {
                       Packaging Requirements and Additional Notes
                     </label>
                     <p className="tit-7 m-0 mt-2">
-                      {parse(Rfq_Ppd_Quote_Detail?.additionalNotes) || 'N/A'}
+                      {(Rfq_Ppd_Quote_Detail?.additionalNotes &&
+                        parse(Rfq_Ppd_Quote_Detail?.additionalNotes)) ||
+                        'N/A'}
                     </p>
                   </div>
                   <div className="container max-width-none">
