@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import mapsIcon from '../../../../assets/mapsIcon.png';
 import OpenCameraModal from '../../../../components/modal/open-camera-modal';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
@@ -86,8 +86,9 @@ const page = (props: any) => {
   const [processingDrivers1, setProcessingDrivers1] = useState<string[]>([]);
 
   const router = useRouter();
+  const {id}=useParams();
 
-  const [id, queryString] = props?.searchParams?.id?.split('?');
+  // const [id, queryString] = props?.searchParams?.id?.split('?');
 
   // Parse the query string to get the status parameter
   // const params = new URLSearchParams(queryString);
