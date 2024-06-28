@@ -783,3 +783,20 @@ export const FETCH_BANK_LIST = gql`
     }
   }
 `;
+
+export const GET_DASHBOARD_STATS = gql`
+  query GetDashboardData {
+    getDashboardData {
+      data {
+        rfqRequest
+      poReceived
+      totalEarnings
+      vehicles
+      drivers
+      expenses
+      }
+      success
+      message
+    }
+  }
+`;
