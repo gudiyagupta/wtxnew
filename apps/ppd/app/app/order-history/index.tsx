@@ -219,7 +219,7 @@ function OrderHistory(props: any) {
                               <td>
                                 <Link
                                   href={{
-                                    pathname: `app/order-history/${order.transportedBy}`,
+                                    pathname: `/app/order-history/${order.transportedBy}`,
                                     query: {
                                       status: order?.orderStatus?.toLowerCase(),
                                       id: order?.id,
