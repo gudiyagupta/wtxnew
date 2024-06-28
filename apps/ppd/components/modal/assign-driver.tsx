@@ -6,6 +6,7 @@ import CloseIcon from '../../assets/Close.png';
 import { GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
 
 const AssignDriver = (props: any) => {
+  const { driverData } = props;
   const { data: vehicleData } = useQuery(GET_VEHICLE_LIST, {
     variables: {
       filter: {
@@ -19,6 +20,9 @@ const AssignDriver = (props: any) => {
   });
 
   const apiVehicleData = vehicleData?.getAllVehiclesList?.data;
+  const DriverListData = driverData?.getDriversList?.data;
+
+  console.log('DriverListData', DriverListData);
 
   return (
     <div>
@@ -56,7 +60,9 @@ const AssignDriver = (props: any) => {
                 >
                   <option selected>Select</option>
                   {apiVehicleData?.map((vehicles: any) => (
-                    <option value={vehicles?.vehicleType} key={vehicles?.id}>{vehicles?.vehicleType}</option>
+                    <option value={vehicles?.vehicleType} key={vehicles?.id}>
+                      {vehicles?.vehicleType}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -87,37 +93,44 @@ const AssignDriver = (props: any) => {
                 </form>
               </div>
               <div className="pb-5">
-                {[...new Array(5)]?.map((item, index) => (
-                  <div
-                    key={index}
-                    className="mt-3 d-flex w-100"
-                    style={{ justifyContent: 'space-between' }}
-                  >
-                    <div className="d-flex align-items-center">
-                      <img
-                        className="assign-image"
-                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-xj0lnpef9i.png"
-                        alt="image"
-                      />
-                      <h2 className="assign-title">Driver Name</h2>
-                    </div>
-                    <div className="form-check freight-check d-flex align-items-center mb-3">
-                      <input
-                        className="form-check-input"
-                        style={{ borderRadius: '50%' }}
-                        type="radio"
-                        // onChange={() =>
-                        //   setFieldValue('truck_freight', !values.truck_freight)
-                        // }
-                        // value=""
-                        id="flexCheckChecked"
-                       
-                        value={""}
-                        // checked={true}
-                      />
-                    </div>
-                  </div>
-                ))}
+                {DriverListData?.map((item: any, index: any) => {
+                  return (
+                    <>
+                      <div
+                        key={index}
+                        className="mt-3 d-flex w-100"
+                        style={{ justifyContent: 'space-between' }}
+                      >
+                        <div className="d-flex align-items-center">
+                          <img
+                            className="assign-image"
+                            src={item?.profilePhoto?.[0]}
+                            alt="image"
+                          />
+                          <h2 className="assign-title">
+                            {' '}
+                            {item?.firstName + ' ' + item?.lastName}
+                          </h2>
+                        </div>
+                        <div className="form-check freight-check d-flex align-items-center mb-3">
+                          <input
+                            className="form-check-input"
+                            style={{ borderRadius: '50%' }}
+                            type="radio"
+                            // onChange={() =>
+                            //   setFieldValue('truck_freight', !values.truck_freight)
+                            // }
+                            // value=""
+                            id="flexCheckChecked"
+                            value={''}
+                            // checked={true}
+                          />
+                        </div>
+                      </div>
+                    </>
+                  );
+                })}
+
                 <div className="w-100">
                   <button
                     type="submit"

@@ -64,7 +64,7 @@ const AddNewDriverControl = (props: any) => {
       if (data.addNewPpdDriver.success === false) {
         return;
       } else {
-        router.push('/app/drivers');
+        window.location.href="/app/drivers"
       }
     },
   });

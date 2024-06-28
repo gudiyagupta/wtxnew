@@ -23,6 +23,7 @@ export interface TableHeaderProps {
 export function TableHeader(props: any) {
   const [startDate, setStartDate] = useState(new Date());
   const [open1, setOpen1] = useState(false);
+  const {driverData}=props
 
   const handleOnChange0 = (event: React.ChangeEvent<HTMLInputElement>) => {
     props.setOpenSearch(event.target.value);
@@ -243,7 +244,7 @@ export function TableHeader(props: any) {
             </button>
           )}
 
-          {open1 && <Filters onClose={() => setOpen1(false)} />}
+          {open1 && <Filters onClose={() => setOpen1(false)} driverData={driverData} />}
         </div>
       </div>
     </div>

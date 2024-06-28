@@ -182,3 +182,45 @@ mutation UpdateQuotation($input: updateQuotationInput!) {
   }
 }
 `
+export const GENERATE_QR_FOR_PPD=gql`
+mutation GenerateQRDataPPD($poId: String!) {
+  generateQRDataPPD(poId: $poId) {
+    data {
+      id
+      senderId
+    }
+    message
+    success
+  }
+}
+`
+export const VERIFY_QR_FOR_PPD=gql`
+mutation VerifyQRPPD($poId: String!, $senderId: String!) {
+  verifyQRPPD(poId: $poId, senderId: $senderId) {
+    errors
+    message
+    success
+  }
+}
+`
+export const TRACK_ORDER_HISTORY=gql`
+query TrackOrderHistory($trackOrderHistoryId: String!) {
+  trackOrderHistory(id: $trackOrderHistoryId) {
+    data {
+      message
+      timestamp
+      userId
+    }
+    message
+    success
+  }
+}
+`
+export const SET_TEMPERATURE_ALERT = gql`
+  mutation SetAlert($input: SetAlertInput!) {
+    setAlert(input: $input) {
+      message
+      success
+    }
+  }
+`;

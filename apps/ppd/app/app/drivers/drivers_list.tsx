@@ -29,7 +29,7 @@ const DriverList = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'Current Vehicle Number: ',
-      title_value: `${item?.assignedVehicleNumber}`,
+      title_value: `${item?.assignedVehicleNumber?item?.assignedVehicleNumber:"No vehicles assigned yet"}`,
       subtitle1: `${item?.firstName} ${item?.lastName}`,
       subtitle2: 'Driver Phone: ',
       subtitle2_value: `${item?.phone}`,
