@@ -90,7 +90,8 @@ export default function Id({ params }: Props) {
               <div className="d-flex align-items-center">
                 <div>
                   {' '}
-                  {order?.orderStatus === 'IN_TRANSIT' && (
+                  {(order?.orderStatus === 'IN_TRANSIT' ||
+                    order?.orderStatus === 'IN_TRANSIT_PPD') && (
                     <button
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
