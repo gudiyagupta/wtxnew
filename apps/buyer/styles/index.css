@@ -1203,3 +1203,24 @@ td {
   overflow-y: scroll;
 }
 /* aman css end here */
+/* notification count */
+
+.notification-icon {
+  position: relative;
+  font-size: 24px;
+}
+.notification-count {
+  position: absolute;
+  top: 4px;
+  right: -4px;
+  background-color: red;
+  color: white;
+  border-radius: 50%;
+  height: 16px;
+  display: flex;
+  justify-content: center;
+  width: 15px;
+  align-items: center;
+  font-size: 10px;
+  font-weight: bold;
+}
