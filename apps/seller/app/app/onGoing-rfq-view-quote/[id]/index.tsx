@@ -19,6 +19,7 @@ import {
 import {
   GET_PRODUCTS,
   GET_PRODUCT_CATEGORY,
+  GET_PRODUCT_DETAILS,
   GET_PRODUCT_SUB_CATEGORIES,
 } from '../../../../graphql/queries/product';
 import {
@@ -367,11 +368,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   useEffect(() => {
     if (productInfo) {
-      console.log(
-        '🎈 productInfo',
-        productInfo,
-        productInfo.getProductByQuoteID.data.productId
-      );
       fetchProductInfo();
     }
   }, [productInfo]);
@@ -379,17 +375,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
   useEffect(() => {
     // productId
     if (data?.getProductsBySellerId?.data && productInfo) {
-      console.log(
-        '🎈 data?.getProductsBySellerId?.data',
-        data?.getProductsBySellerId?.data
-      );
-      console.log('🎈 productListData', productListData);
       const productSelected = data?.getProductsBySellerId?.data.filter(
         (item: any) =>
           item?.id === productInfo.getProductByQuoteID.data.productId
       );
 
-      console.log('🎈 productSelected', productSelected);
 
       // selected product
       setSelectedProduct(productSelected);
@@ -404,7 +394,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
         (item: any) =>
           item.id === productInfo.getProductByQuoteID.data.categoryId
       );
-      // console.log("🎈 selectCategoryItem",selectCategoryItem);
 
       setSelectedCategory(selectCategoryItem?.name);
       setSelectedCategoryId(selectCategoryItem?.id);
@@ -472,26 +461,33 @@ const OngoingRfqSumbitQuote = (props: any) => {
   };
 
   useEffect(() => {
-    console.log(productListData?.length > 0, selectedProductId)
     if (productListData?.length > 0 && selectedProductId) {
-      console.log(productListData?.length > 0, selectedProductId)
       const index = productListData.findIndex(
         (item: any) => item.id === selectedProductId
       );
-      console.log(index)
+      
       setSelectedIndex(index !== -1 ? index : 0);
     }
   }, [selectedProductId]);
 
-  console.log('selectedIndex', selectedIndex);
+  
+  const { data: productDetailData, loading: productInfoLoading } = useQuery(
+    GET_PRODUCT_DETAILS,
+    {
+      variables: {
+        sellerId: currentSeller,
+        productId: productId,
+      },
+    }
+  );
 
   useEffect(()=>{
-    console.log("🎈 productId ", productId)
-    if(productId){
-      // 
+    if(productDetailData){
+      setSelectedCategory(productDetailData?.getProductDetailsById
+        ?.data?.productCategoryName);
+      setSelectedSubCategory(productDetailData?.getProductDetailsById?.data?.productSubCategoryId)
     }
-
-  },[productId])
+  },[productDetailData])
 
   return (
     <section className="">
