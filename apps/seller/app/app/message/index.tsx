@@ -29,6 +29,7 @@ import {
   CLEAR_CHAT,
   MUTE_CHAT,
   DELETE_CHAT,
+  MARK_AS_READ_CHAT,
 } from '../../../graphql/mutation/index';
 import {
   CREATE_MESSAGE_SUBSCRIPTION,
@@ -88,6 +89,7 @@ const Message = () => {
   const [clearChat] = useMutation(CLEAR_CHAT);
   const [muteChat] = useMutation(MUTE_CHAT);
   const [deleteChat] = useMutation(DELETE_CHAT);
+  const [markAsReadChat] = useMutation(MARK_AS_READ_CHAT);
   const { data, loading, refetch } = useQuery(GET_CHATS);
   const {
     data: messageData,
@@ -179,11 +181,43 @@ const Message = () => {
         {
           /* Need Atttention */
         }
+
+        // check if chat already exist with the buyer
         const newUser = cList.find((item: any) =>
-          parsedDetails?.sellerId
+          parsedDetails?.buyerId
             ? item.buyerId === parsedDetails?.buyerId
             : item.ppdId === parsedDetails?.ppdId
         );
+        
+        if(newUser){
+
+          const existingUserFormattedData = {
+            id: '',
+          buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
+          ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
+          updatedAt: '',
+          chatMessageId: '',
+          receiverUser: {
+            image: parsedDetails?.image,
+            fullName: parsedDetails?.name,
+          },
+          muted: {
+            buyer: false,
+            seller: false,
+            ppd: false,
+          },
+          lastMessage: {},
+          unreadCount: {
+            buyer: 0,
+            seller: 0,
+            ppd: 0,
+          },
+          }
+          setChatList([existingUserFormattedData, ...cList]);
+          setSelectedUser(existingUserFormattedData)
+          
+        }
+
         {
           /* Need Atttention */
         }
@@ -194,6 +228,7 @@ const Message = () => {
           {
             /* Need Atttention */
           }
+          
           const newUserFormattedData = {
             id: '',
             buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
@@ -219,7 +254,7 @@ const Message = () => {
           setChatList([newUserFormattedData, ...cList]);
           setSelectedUser(newUserFormattedData);
           setMessageId(parsedDetails);
-          localStorage.removeItem('mDetails');
+          // localStorage.removeItem('mDetails');
         } else {
           setChatList(cList);
           setSelectedUser(cList[activeChatIndex]);
@@ -301,6 +336,8 @@ const Message = () => {
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
+    // mark as read api call 
+    markAsReadHandler()
   };
 
   const handleBackClick = () => {
@@ -320,7 +357,28 @@ const Message = () => {
       } else {
         toast.success(data?.clearChat?.message);
         refetchMessages();
+        refetch();
         // refetch();
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+
+  // mark as read chat
+  const markAsReadHandler = async () => {
+    try {
+      const { data } = await markAsReadChat({
+        variables: {
+          chatId: selectedUser?.id,
+        },
+      });
+      if (!data?.markMessagesAsRead?.success) {
+        // toast.error(data?.markMessagesAsRead?.message);
+      } else {
+        // toast.success(data?.markMessagesAsRead?.message);
+        refetch();
+        refetchMessages();
       }
     } catch (err: any) {
       console.log(err.message);
@@ -360,6 +418,7 @@ const Message = () => {
       } else {
         toast.success(data?.deleteChat?.message);
         refetch();
+        refetchMessages();
       }
     } catch (err: any) {
       console.log(err.message);
@@ -773,9 +832,9 @@ const Message = () => {
                                       value={searchMessage}
                                       onChange={(e: any) => {
                                         setSearchMessage(e.target.value);
-                                        if(e.target.value === ""){
-                                          SetStartDate("");
-                                          SetEndDate("")
+                                        if (e.target.value === '') {
+                                          SetStartDate('');
+                                          SetEndDate('');
                                           setCustomSelected(false);
                                         }
                                         if (e.target.value) {

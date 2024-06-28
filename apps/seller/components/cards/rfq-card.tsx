@@ -9,6 +9,7 @@ const RFQCard = (props: any) => {
     data,
     type,
     onSendQuote,
+    onSendMessage,
     index,
     status,
     onSubmitInvitedQuote,
@@ -220,6 +221,7 @@ const RFQCard = (props: any) => {
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={() => {
+                onSendMessage()
                 router.push('/app/message');
               }}
             >

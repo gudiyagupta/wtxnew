@@ -110,6 +110,9 @@ const RejectedRfqViewQuote = (props: any) => {
       // sellerId: currentSeller,
       // for displaying hte data use static id
       sellerId:"b6b3b800-f67e-4e98-9936-9e670e026caf",
+      filter:{
+        asc:true,
+      }
     },
   });
 
@@ -125,7 +128,7 @@ const RejectedRfqViewQuote = (props: any) => {
       const res = rejecedRfqList?.getRejectedRFQList?.data;
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
-        setRfqDetails(matchedItem);
+        // setRfqDetails(matchedItem);
         setRfqStatus(matchedItem?.status)
         setBusinessDetails(matchedItem?.buyerData);
         setBusinessAddress(matchedItem?.buyerData?.address[0]);
@@ -163,6 +166,7 @@ const RejectedRfqViewQuote = (props: any) => {
     setShowSpinner(true);
     try {
       const res = productInfo?.getProductByQuoteID?.data;
+      setRfqDetails(productInfo?.getProductByQuoteID?.data)
       if (res) {
         setFormData({
           ...formData,
@@ -240,7 +244,7 @@ const RejectedRfqViewQuote = (props: any) => {
                               <p className="tit-8"> RFQ ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.id ? rfqDetails?.id :"N/a"}</p>
+                              <p className="tit-2-a">{rfqDetails?.id ? rfqDetails?.id :"N/A"}</p>
                             </div>
                           </div>
                           <div className="row">
@@ -320,9 +324,9 @@ const RejectedRfqViewQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {' '}
-                                {moment(rfqDetails?.createdAt).format(
+                                {rfqDetails?.createdAt ? moment(rfqDetails?.createdAt).format(
                                   'MM/DD/YYYY HH:mm:ss'
-                                )}
+                                ): 'N/A'}
                               </p>
                             </div>
                           </div>

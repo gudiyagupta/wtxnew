@@ -26,6 +26,8 @@ const OnGoingRfq = (props: any) => {
     if (!loading) {
       const res = data?.getOngoingDiscussionRFQList?.data;
       const updatedArray = res?.map((item: any) => ({
+        buyerId: item?.buyerId,
+        buyerName: item?.buyerName,
         id: `${item.id}`,
         title: 'RFQ ID:',
         image: item?.productImage
@@ -104,6 +106,18 @@ const OnGoingRfq = (props: any) => {
                   onSendQuote={() =>
                     router.push(`/app/onGoing-rfq-view-quote/${item.id}`)
                   }
+                  onSendMessage={() => {
+                    if (item?.buyerId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          buyerId: item?.buyerId,
+                          name: item?.buyerName,
+                          image: item?.quote?.sellerImage?.image,
+                        })
+                      );
+                    }
+                  }}
                 />
               ))}
             </>
