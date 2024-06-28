@@ -6,11 +6,14 @@ import { useRouter } from 'next/navigation';
 
 import { GET_PROFILE_INFO } from '../../graphql/queries';
 import messageIcon from '../../assets/messageIcon.png';
-import notsIconDot from '../../assets/messageIconDot.png';
+import notification from '../../assets/notification.png';
+import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 
 const SellerController = () => {
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
+  const { data: notificationData } = useQuery(GET_NOTIFICATIONS);
+  const list = notificationData?.listNotifications?.items;
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -56,7 +59,13 @@ const SellerController = () => {
               router.push('/app/notification');
             }}
           >
-            <img src={notsIconDot?.src} alt="bell" />
+            <div className="notification-icon">
+              <img src={notification.src} alt="bell" />
+              <span className="notification-count">
+                {list?.length > 0 ? list?.length : 0}
+              </span>
+            </div>
+
             <p className="m-0 ms-2 text-primary d-none d-sm-block">
               Notifications
             </p>
