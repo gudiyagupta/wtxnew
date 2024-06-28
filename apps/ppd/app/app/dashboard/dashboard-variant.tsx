@@ -2,7 +2,10 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import RecentIcon from '../../../assets/recentIcon.png'
+import { useQuery } from '@apollo/client';
+
+import RecentIcon from '../../../assets/recentIcon.png';
+import { GET_DASHBOARD_STATS } from '../../../../ppd/graphql/queries';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -11,6 +14,9 @@ const Dashboard = () => {
     const loggedIn = localStorage.getItem('accessToken');
     return loggedIn;
   };
+
+  // api to get dashboard stats
+  const { data: dashboardStatsData } = useQuery(GET_DASHBOARD_STATS);
 
   useEffect(() => {
     if (!validateAuth()) {
@@ -65,63 +71,74 @@ const Dashboard = () => {
         <div className="row">
           <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
-              <h2>24</h2>
-              <p className='pt-3 text-dark'>RFQ Requests</p>
+              <h2>{dashboardStatsData?.data?.rfqRequest || 0}</h2>
+              <p className="pt-3 text-dark">RFQ Requests</p>
             </div>
           </div>
           <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
-              <h2>12</h2>
-              <p className='pt-3 text-dark'>PO Received</p>
+              <h2>{dashboardStatsData?.data?.poReceived || 12}</h2>
+              <p className="pt-3 text-dark">PO Received</p>
             </div>
           </div>
           <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
-              <h2>$15,125</h2>
-              <p className='pt-3 text-dark'>Earning</p>
+              <h2>
+                $
+                {dashboardStatsData?.data?.totalEarnings
+                  ? dashboardStatsData?.data?.totalEarnings.toFixed(2)
+                  : 0}
+              </h2>
+              <p className="pt-3 text-dark">Earning</p>
             </div>
           </div>
           <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
-              <h2>19</h2>
-              <p className='pt-3 text-dark'>Vehicles</p>
+              <h2>{dashboardStatsData?.data?.vehicles || 19}</h2>
+              <p className="pt-3 text-dark">Vehicles</p>
             </div>
           </div>
           <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
-              <h2>24</h2>
-              <p className='pt-3 text-dark'>Drivers</p>
+              <h2>{dashboardStatsData?.data?.drivers || 0}</h2>
+              <p className="pt-3 text-dark">Drivers</p>
             </div>
           </div>
           <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
-              <h2>$5,461</h2>
-              <p className='pt-3 text-dark'>Expenses</p>
+              <h2>
+                $
+                {dashboardStatsData?.data?.expenses
+                  ? dashboardStatsData?.data?.expenses.toFixed(2)
+                  : 0}
+              </h2>
+              <p className="pt-3 text-dark">Expenses</p>
             </div>
           </div>
         </div>
 
         {/* Activities Section */}
-        <div className='mt-10'>
-          <p className='fw-bold text-dark'>Recent Activities</p>
-          <div className='recentDiv'>
+        <div className="mt-10">
+          <p className="fw-bold text-dark">Recent Activities</p>
+          <div className="recentDiv">
             <div>
-            {data?.map((item: any, index: number) => (
-              <div
-              className={`d-flex align-items-center p-4  ${
-                index !== data.length - 1 ? 'custom-border-bottom' : ''}`}
-                key={index}
-              >
-                <img
-                  src={RecentIcon?.src}
-                  alt="recent_icon"
-                  width={32}
-                  className="me-2"
-                />
-                <div className="flex-grow-1 me-2">{item.text}</div>
-                <div className="text-end">{item.time}</div>
-              </div>
-            ))}
+              {data?.map((item: any, index: number) => (
+                <div
+                  className={`d-flex align-items-center p-4  ${
+                    index !== data.length - 1 ? 'custom-border-bottom' : ''
+                  }`}
+                  key={index}
+                >
+                  <img
+                    src={RecentIcon?.src}
+                    alt="recent_icon"
+                    width={32}
+                    className="me-2"
+                  />
+                  <div className="flex-grow-1 me-2">{item.text}</div>
+                  <div className="text-end">{item.time}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
