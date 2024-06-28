@@ -90,8 +90,8 @@ const page = (props: any) => {
   const [id, queryString] = props?.searchParams?.id?.split('?');
 
   // Parse the query string to get the status parameter
-  const params = new URLSearchParams(queryString);
-  const status = params.get('status');
+  // const params = new URLSearchParams(queryString);
+  // const status = params.get('status');
 
   const { data, loading } = useQuery(VIEW_ORDER_HISTORY, {
     variables: {
