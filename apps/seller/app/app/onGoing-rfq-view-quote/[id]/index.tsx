@@ -127,6 +127,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [productList, setProductList] = useState<any>();
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   // get product list
   const { data } = useQuery(GET_PRODUCTS, {
@@ -156,7 +157,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
       setProductList(productListData);
     }
   }, [productListData]);
-
 
   const [packages, setPackages] = useState<Package[]>([
     {
@@ -320,7 +320,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
           toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
         } else {
-          setIsUpdating(false)
+          setIsUpdating(false);
           toast.success(data?.insertOngoingDiscussionRFQDetailsById?.message);
         }
       } else {
@@ -334,7 +334,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
           toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
         } else {
-          setIsUpdating(false)
+          setIsUpdating(false);
           toast.success(data?.insertOngoingDiscussionRFQDetailsById?.message);
         }
         setTimeout(() => {
@@ -367,26 +367,33 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   useEffect(() => {
     if (productInfo) {
-      // console.log("🎈 productInfo",productInfo, productInfo.getProductByQuoteID.data.productId)
+      console.log(
+        '🎈 productInfo',
+        productInfo,
+        productInfo.getProductByQuoteID.data.productId
+      );
       fetchProductInfo();
     }
   }, [productInfo]);
 
-  
   useEffect(() => {
     // productId
     if (data?.getProductsBySellerId?.data && productInfo) {
-      // console.log("🎈 data?.getProductsBySellerId?.data" , data?.getProductsBySellerId?.data);
-      // console.log("🎈 productListData", productListData)
+      console.log(
+        '🎈 data?.getProductsBySellerId?.data',
+        data?.getProductsBySellerId?.data
+      );
+      console.log('🎈 productListData', productListData);
       const productSelected = data?.getProductsBySellerId?.data.filter(
-        (item: any) => item?.id === productInfo.getProductByQuoteID.data.productId
+        (item: any) =>
+          item?.id === productInfo.getProductByQuoteID.data.productId
       );
 
-      // console.log("🎈 productSelected",productSelected);
+      console.log('🎈 productSelected', productSelected);
 
       // selected product
       setSelectedProduct(productSelected);
-      setSelectedProductId(productSelected.id)
+      setSelectedProductId(productInfo.getProductByQuoteID.data.productId);
       setFormData((prev: any) => ({
         ...prev,
         product: productSelected.id,
@@ -394,20 +401,22 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
       // select category
       const selectCategoryItem = categoryData?.listProductCategories?.data.find(
-        (item: any) => item.id === productInfo.getProductByQuoteID.data.categoryId
+        (item: any) =>
+          item.id === productInfo.getProductByQuoteID.data.categoryId
       );
       // console.log("🎈 selectCategoryItem",selectCategoryItem);
 
       setSelectedCategory(selectCategoryItem?.name);
-      setSelectedCategoryId(selectCategoryItem?.id)
+      setSelectedCategoryId(selectCategoryItem?.id);
 
       // select sub category
       const matchedSubCategory =
-      subCategoryData?.listProductSubCategories?.data.find(
-        (item: any) => item.id === productInfo.getProductByQuoteID.data.subCategoryId
-      );
-          setSelectedSubCategory(matchedSubCategory?.name);
-          setSelectedSubCategoryId(matchedSubCategory?.id)
+        subCategoryData?.listProductSubCategories?.data.find(
+          (item: any) =>
+            item.id === productInfo.getProductByQuoteID.data.subCategoryId
+        );
+      setSelectedSubCategory(matchedSubCategory?.name);
+      setSelectedSubCategoryId(matchedSubCategory?.id);
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
@@ -461,6 +470,29 @@ const OngoingRfqSumbitQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
+
+  useEffect(() => {
+    console.log(productListData?.length > 0, selectedProductId)
+    if (productListData?.length > 0 && selectedProductId) {
+      console.log(productListData?.length > 0, selectedProductId)
+      const index = productListData.findIndex(
+        (item: any) => item.id === selectedProductId
+      );
+      console.log(index)
+      setSelectedIndex(index !== -1 ? index : 0);
+    }
+  }, [selectedProductId]);
+
+  console.log('selectedIndex', selectedIndex);
+
+  useEffect(()=>{
+    console.log("🎈 productId ", productId)
+    if(productId){
+      // 
+    }
+
+  },[productId])
+
   return (
     <section className="">
       <div className="container">
@@ -817,9 +849,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           <option
                                             value={item.id}
                                             key={index}
-                                            selected={
-                                              selectedProductId && selectedProductId!=='' ? item.id === selectedProductId : index === 0
-                                            }
+                                            selected={index === selectedIndex}
                                           >
                                             {item.productName
                                               ? item.productName
