@@ -5,13 +5,10 @@ import { useEffect, useState } from 'react';
 import orderStatusData from '../../../data/order_status.json';
 import newOrderData from '../../../data/new-order-history-data.json';
 import { Spinner, TableHeader } from '@wtx/shared/ui';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import viewIcon from '../../../assets/eyeIcon.png';
 import Filters from '../../../components/modal/order-history-filter';
 import ExpandableContent from './expandable';
-import chevronUpIcon from '../../../assets/dropup.png';
-import chevronDownIcon from '../../../assets/dropdown.png';
 import { useQuery } from '@apollo/client';
 import { GET_ORDER_HISTORY } from '../../../../ppd/graphql/queries';
 import moment from 'moment';
@@ -32,14 +29,14 @@ function OrderHistory(props: any) {
     variables: {
       filter: {
         customPostedOn: {
-          from: orderHistoryFilterData.customFromDate,
-          to: orderHistoryFilterData.customToDate,
+          from: orderHistoryFilterData?.customFromDate,
+          to: orderHistoryFilterData?.customToDate,
         },
-        orderStatus: orderHistoryFilterData.orderStatus,
-        postedOn: orderHistoryFilterData.postedOn,
-        transportedBy: orderHistoryFilterData.transportedBy,
+        orderStatus: orderHistoryFilterData?.orderStatus,
+        postedOn: orderHistoryFilterData?.postedOn,
+        transportedBy: orderHistoryFilterData?.transportedBy,
       },
-      sort: orderHistoryFilterData.sort,
+      sort: orderHistoryFilterData?.sort,
       search: isSearch,
     },
     errorPolicy: 'all',
@@ -73,9 +70,9 @@ function OrderHistory(props: any) {
     const currentIndex = expandedRows.indexOf(index);
     const newExpandedRows = [...expandedRows];
     if (currentIndex === -1) {
-      newExpandedRows.push(index);
+      newExpandedRows?.push(index);
     } else {
-      newExpandedRows.splice(currentIndex, 1);
+      newExpandedRows?.splice(currentIndex, 1);
     }
     setExpandedRows(newExpandedRows);
   };
@@ -99,9 +96,9 @@ function OrderHistory(props: any) {
   };
 
   function truncateText(text: string, wordCount: number) {
-    const words = text.split(' ');
-    if (words.length > wordCount) {
-      return words.slice(0, wordCount).join(' ') + '...';
+    const words = text?.split(' ');
+    if (words?.length > wordCount) {
+      return words?.slice(0, wordCount)?.join(' ') + '...';
     }
     return text;
   }

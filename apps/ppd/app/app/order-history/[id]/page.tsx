@@ -3,8 +3,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import mapsIcon from '../../../../assets/mapsIcon.png';
-import OpenCameraModal from '../../../../components/modal/open-camera-modal';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import Link from 'next/link';
 import { useMutation, useQuery } from '@apollo/client';
@@ -28,13 +26,7 @@ const ASSIGN_DRIVER_STATUS = ['OPEN', 'READY_FOR_PICKUP_SELLER', 'PROCESSING'];
 
 const page = (props: any) => {
   const [isloading, setIsloading] = useState<boolean>(false);
-  const [open, setOpen] = useState<boolean>(false);
-  const [open1, setOpen1] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
-  const [openQRModal1, setOpenQRModal1] = useState<boolean>(false);
-  const [open2, setOpen2] = useState<boolean>(false);
-  const [openQRModal2, setOpenQRModal2] = useState<boolean>(false);
-  const [open3, setOpen3] = useState<boolean>(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [generateData, setGenerateData] = useState<any>();
   const [showQr, setShowQr] = useState(false);
