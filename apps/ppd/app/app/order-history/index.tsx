@@ -5,13 +5,10 @@ import { useEffect, useState } from 'react';
 import orderStatusData from '../../../data/order_status.json';
 import newOrderData from '../../../data/new-order-history-data.json';
 import { Spinner, TableHeader } from '@wtx/shared/ui';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import viewIcon from '../../../assets/eyeIcon.png';
 import Filters from '../../../components/modal/order-history-filter';
 import ExpandableContent from './expandable';
-import chevronUpIcon from '../../../assets/dropup.png';
-import chevronDownIcon from '../../../assets/dropdown.png';
 import { useQuery } from '@apollo/client';
 import { GET_ORDER_HISTORY } from '../../../../ppd/graphql/queries';
 import moment from 'moment';
@@ -32,14 +29,14 @@ function OrderHistory(props: any) {
     variables: {
       filter: {
         customPostedOn: {
-          from: orderHistoryFilterData.customFromDate,
-          to: orderHistoryFilterData.customToDate,
+          from: orderHistoryFilterData?.customFromDate,
+          to: orderHistoryFilterData?.customToDate,
         },
-        orderStatus: orderHistoryFilterData.orderStatus,
-        postedOn: orderHistoryFilterData.postedOn,
-        transportedBy: orderHistoryFilterData.transportedBy,
+        orderStatus: orderHistoryFilterData?.orderStatus,
+        postedOn: orderHistoryFilterData?.postedOn,
+        transportedBy: orderHistoryFilterData?.transportedBy,
       },
-      sort: orderHistoryFilterData.sort,
+      sort: orderHistoryFilterData?.sort,
       search: isSearch,
     },
     errorPolicy: 'all',
@@ -73,9 +70,9 @@ function OrderHistory(props: any) {
     const currentIndex = expandedRows.indexOf(index);
     const newExpandedRows = [...expandedRows];
     if (currentIndex === -1) {
-      newExpandedRows.push(index);
+      newExpandedRows?.push(index);
     } else {
-      newExpandedRows.splice(currentIndex, 1);
+      newExpandedRows?.splice(currentIndex, 1);
     }
     setExpandedRows(newExpandedRows);
   };
@@ -99,81 +96,80 @@ function OrderHistory(props: any) {
   };
 
   function truncateText(text: string, wordCount: number) {
-    const words = text.split(' ');
-    if (words.length > wordCount) {
-      return words.slice(0, wordCount).join(' ') + '...';
+    const words = text?.split(' ');
+    if (words?.length > wordCount) {
+      return words?.slice(0, wordCount)?.join(' ') + '...';
     }
     return text;
   }
 
   return (
     <Spinner show={loading}>
-
-    <div className="container-fluid mt-5 mb-5 bg-white">
-    <div className="w-100">
+      <div className="container-fluid mt-5 mb-5 bg-white">
+        <div className="w-100">
           <div className="d-flex justify-content-between align-items-center w-100">
             <div>
               <div className="tb-title">Order History</div>
             </div>
 
             <div className="w-100 w-sm-75">
-            <TableHeader
-              statusOptions={
-                orderStatusData?.data[orderStatusData?.data?.length - 2]
-                  .options || []
-              }
-              searchPlaceholder="Search"
-              onChange={(e: any) => {
-                setSearchParam(e.target.value);
-              }}
-              handleChange={(e: any) => setSelectFilter(e.target.value)}
-              customFilter
-              onFilter={() => {
-                setOpen(true);
-              }}
-              setSearch={setSearch}
-            />
-              </div>
-              </div>
-              <hr />
+              <TableHeader
+                statusOptions={
+                  orderStatusData?.data[orderStatusData?.data?.length - 2]
+                    .options || []
+                }
+                searchPlaceholder="Search"
+                onChange={(e: any) => {
+                  setSearchParam(e.target.value);
+                }}
+                handleChange={(e: any) => setSelectFilter(e.target.value)}
+                customFilter
+                onFilter={() => {
+                  setOpen(true);
+                }}
+                setSearch={setSearch}
+              />
+            </div>
+          </div>
+          <hr />
 
-            {/* card body */}
-            {/* <Spinner
+          {/* card body */}
+          {/* <Spinner
               show={data?.getOrderHistory?.data === undefined ? true : false}
             > */}
-              <div className="card-body p-0">
-                <div className="table-responsive">
-                  <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="">
-                      <tr>
-                        {newOrderData?.tableColumn?.map(
-                          (column: any, index: number) => (
-                            <th
-                              className={`${index == 0 ? 'pe-13' : ''}`}
-                              key={column?.index}
-                            >
-                              {column?.name}
-                            </th>
-                          )
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data?.getOrderHistory?.data?.map(
-                        (order: any, index: number) => (
-                          <>
-                            <tr key={index} className="tables-font-size">
-                              <td>{order?.id}</td>
-                              <td
-                                className="text-truncate"
-                                data-toggle="tooltip"
-                                title={order?.item?.name}
-                              >
-                                {truncateText(order?.item?.name, 2)}
-                              </td>
-                              <td>{order?.seller?.businessName}</td>
-                                <td>{order.transportedBy}</td>
-                              {/* {order?.poType === 'Ppd' ? (
+          <div className="card-body p-0">
+            <div className="table-responsive">
+              <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
+                <thead className="">
+                  <tr>
+                    {newOrderData?.tableColumn?.map(
+                      (column: any, index: number) => (
+                        <th
+                          className={`${index == 0 ? 'pe-13' : ''}`}
+                          key={column?.index}
+                        >
+                          {column?.name}
+                        </th>
+                      )
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data?.getOrderHistory?.data?.map(
+                    (order: any, index: number) => (
+                      <>
+                        <tr key={index} className="tables-font-size">
+                          <td>{order?.id}</td>
+                          <td
+                            className="text-truncate"
+                            data-toggle="tooltip"
+                            title={order?.item?.name}
+                          >
+                            {truncateText(order?.item?.name, 2)}
+                          </td>
+                          <td>{order?.seller?.businessName}</td>
+                          <td>{order.transportedBy}</td>
+                          {/* {order?.poType === 'Ppd' ? (
                               // ) : (
                               //   <td
                               //     onClick={() => toggleExpand(index)}
@@ -199,112 +195,105 @@ function OrderHistory(props: any) {
                               //   </td>
                               // )}
  */}
-                              <td>${order?.total}</td>
-                              <td>
-                                {moment(order?.createdAt).format(
-                                  'MM-DD-YYYY HH:mm'
-                                )}
-                              </td>
-                              <td>
-                                {order?.orderStatus === 'READY_FOR_PICKUP'
-                                  ? 'Ready for Pickup (PPD)'
-                                  : order?.orderStatus === 'PROCESSING'
-                                  ? 'Processing'
-                                  : order?.orderStatus === 'IN_TRANSIT'
-                                  ? 'In Transit (PPD)'
-                                  : order?.orderStatus === 'DELIVERED'
-                                  ? 'Delivered (PPD)'
-                                  : order?.orderStatus}
-                              </td>
-                              <td>
-                                <Link
-                                  href={{
-                                    pathname: `/app/order-history/${order.transportedBy}`,
-                                    query: {
-                                      status: order?.orderStatus?.toLowerCase(),
-                                      id: order?.id,
-                                    },
-                                  }}
-                                >
-                                  <img
-                                    src={viewIcon?.src}
-                                    className="cursor-pointer"
-                                    alt="view_order"
-                                    height={24}
-                                    width={24}
-                                  />
-                                </Link>
-                              </td>
-                            </tr>
-                            {expandedRows.includes(index) && (
-                              <ExpandableContent
-                                content={[
-                                  order?.ppdPo?.poId,
-                                  `$` + order?.total,
-                                  moment(order?.createdAt).format(
-                                    'MM-DD-YYYY HH:mm'
-                                  ),
-                                  order?.orderStatus == 'READY_FOR_PICKUP'
-                                    ? 'Ready for Pickup (PPD)'
-                                    : order?.orderStatus === 'PROCESSING'
-                                    ? 'Processing'
-                                    : order?.orderStatus === 'IN_TRANSIT'
-                                    ? 'In Transit (PPD)'
-                                    : order?.orderStatus === 'DELIVERED'
-                                    ? 'Delivered (PPD)'
-                                    : order?.orderStatus,
-                                ]}
-                              />
+                          <td>${order?.total}</td>
+                          <td>
+                            {moment(order?.createdAt).format(
+                              'MM-DD-YYYY HH:mm'
                             )}
-                          </>
-                        )
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div className=" border-top d-md-flex justify-content-between align-items-center px-6 pt-3">
-                <span>
-                  Showing {(page - 1) * limit + 1} to{' '}
-                  {Math.min(page * limit, totalOrders)} of {totalOrders} entries
-                </span>
-                <nav
-                  aria-label="Page navigation example"
-                  className="align-items-center"
+                          </td>
+                          <td>
+                            {order?.orderStatus === 'READY_FOR_PICKUP'
+                              ? 'Ready for Pickup (PPD)'
+                              : order?.orderStatus === 'PROCESSING'
+                              ? 'Processing'
+                              : order?.orderStatus === 'IN_TRANSIT'
+                              ? 'In Transit (PPD)'
+                              : order?.orderStatus === 'DELIVERED'
+                              ? 'Delivered (PPD)'
+                              : order?.orderStatus}
+                          </td>
+                          <td>
+                            <div
+                              onClick={() =>
+                                router.push(`/app/order-history/${order?.id}`)
+                              }
+                            >
+                              <img
+                                src={viewIcon?.src}
+                                className="cursor-pointer"
+                                alt="view_order"
+                                height={24}
+                                width={24}
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                        {expandedRows.includes(index) && (
+                          <ExpandableContent
+                            content={[
+                              order?.ppdPo?.poId,
+                              `$` + order?.total,
+                              moment(order?.createdAt).format(
+                                'MM-DD-YYYY HH:mm'
+                              ),
+                              order?.orderStatus == 'READY_FOR_PICKUP'
+                                ? 'Ready for Pickup (PPD)'
+                                : order?.orderStatus === 'PROCESSING'
+                                ? 'Processing'
+                                : order?.orderStatus === 'IN_TRANSIT'
+                                ? 'In Transit (PPD)'
+                                : order?.orderStatus === 'DELIVERED'
+                                ? 'Delivered (PPD)'
+                                : order?.orderStatus,
+                            ]}
+                          />
+                        )}
+                      </>
+                    )
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 pt-3">
+            <span>
+              Showing {(page - 1) * limit + 1} to{' '}
+              {Math.min(page * limit, totalOrders)} of {totalOrders} entries
+            </span>
+            <nav
+              aria-label="Page navigation example"
+              className="align-items-center"
+            >
+              <ul className="pagination">
+                <li
+                  onClick={prevPage}
+                  className={`page-item ${page === 1 && 'disabled'}`}
                 >
-                  <ul className="pagination">
-                    <li
-                      onClick={prevPage}
-                      className={`page-item ${page === 1 && 'disabled'}`}
-                    >
-                      <a className="page-link pagination-footer-order">
-                        Previous
-                      </a>
-                    </li>
-                    <li
-                      onClick={nextPage}
-                      className={`page-item ${
-                        page * limit >= totalOrders && 'disabled'
-                      }`}
-                    >
-                      <a className="page-link pagination-footer-order btn-sm">
-                        Next
-                      </a>
-                    </li>
-                  </ul>
-                </nav>
-              </div>
-            
-         
-        {open && (
-          <Filters
-            onClose={() => setOpen(false)}
-            setOrderHistoryFilterData={setOrderHistoryFilterData}
-            orderHistoryFilterData={orderHistoryFilterData}
-          />
-        )}
+                  <a className="page-link pagination-footer-order">Previous</a>
+                </li>
+                <li
+                  onClick={nextPage}
+                  className={`page-item ${
+                    page * limit >= totalOrders && 'disabled'
+                  }`}
+                >
+                  <a className="page-link pagination-footer-order btn-sm">
+                    Next
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+
+          {open && (
+            <Filters
+              onClose={() => setOpen(false)}
+              setOrderHistoryFilterData={setOrderHistoryFilterData}
+              orderHistoryFilterData={orderHistoryFilterData}
+            />
+          )}
+        </div>
       </div>
-    </div>
     </Spinner>
   );
 }

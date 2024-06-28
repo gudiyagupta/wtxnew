@@ -2,9 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import mapsIcon from '../../../../assets/mapsIcon.png';
-import OpenCameraModal from '../../../../components/modal/open-camera-modal';
+import { useParams, useRouter } from 'next/navigation';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import Link from 'next/link';
 import { useMutation, useQuery } from '@apollo/client';
@@ -28,13 +26,7 @@ const ASSIGN_DRIVER_STATUS = ['OPEN', 'READY_FOR_PICKUP_SELLER', 'PROCESSING'];
 
 const page = (props: any) => {
   const [isloading, setIsloading] = useState<boolean>(false);
-  const [open, setOpen] = useState<boolean>(false);
-  const [open1, setOpen1] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
-  const [openQRModal1, setOpenQRModal1] = useState<boolean>(false);
-  const [open2, setOpen2] = useState<boolean>(false);
-  const [openQRModal2, setOpenQRModal2] = useState<boolean>(false);
-  const [open3, setOpen3] = useState<boolean>(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [generateData, setGenerateData] = useState<any>();
   const [showQr, setShowQr] = useState(false);
@@ -86,8 +78,9 @@ const page = (props: any) => {
   const [processingDrivers1, setProcessingDrivers1] = useState<string[]>([]);
 
   const router = useRouter();
+  const {id}=useParams();
 
-  const [id, queryString] = props?.searchParams?.id?.split('?');
+  // const [id, queryString] = props?.searchParams?.id?.split('?');
 
   // Parse the query string to get the status parameter
   // const params = new URLSearchParams(queryString);
