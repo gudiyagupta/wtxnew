@@ -175,7 +175,7 @@ const ViewRaiseRFQ = (props: any) => {
     }
   }, [FinalData]);
   const handleNavigate = () => {
-    router.push(`/app/carrier/${id}`);
+    router.push(`/app/carrier/${final?.sellerPo?.poId}`);
   };
   const formik = useFormik({
     initialValues: {
@@ -226,15 +226,15 @@ const ViewRaiseRFQ = (props: any) => {
           state: values?.state,
           pickupDate: values?.pickupDate,
         },
-        deliveryAddress: {
-          addressLine1: final?.deliveryAddress?.[0]?.addressLine1,
-          addressLine2: final?.deliveryAddress?.[0]?.addressLine2,
-          country: final?.deliveryAddress?.[0]?.country,
-          state: final?.deliveryAddress?.[0]?.state,
-          zipCode: final?.deliveryAddress?.[0]?.pincode||"95128",
-          phone: final?.buyer?.phone,
-          city: final?.deliveryAddress?.[0]?.city,
-        },
+        // deliveryAddress: {
+        //   addressLine1: final?.deliveryAddress?.[0]?.addressLine1,
+        //   addressLine2: final?.deliveryAddress?.[0]?.addressLine2,
+        //   country: final?.deliveryAddress?.[0]?.country,
+        //   state: final?.deliveryAddress?.[0]?.state,
+        //   zipCode: final?.deliveryAddress?.[0]?.pincode || '95128',
+        //   phone: final?.buyer?.phone,
+        //   city: final?.deliveryAddress?.[0]?.city,
+        // },
 
         dimensions: newPackageDimensions,
       };
