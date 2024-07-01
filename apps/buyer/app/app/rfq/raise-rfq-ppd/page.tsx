@@ -74,10 +74,10 @@ const RaiseRFQ = (props: any) => {
   const fetchCity = (country: string, state: string) => {
     setCityLoader(true);
     const mappingOfCountryCode = countriesAndStates.find(
-      (item: any) => item?.iso2 === country
+      (item: any) => item?.name === country
     );
     const mappingOfStateCode = mappingOfCountryCode?.states?.find(
-      (item1: any) => item1?.state_code === state
+      (item1: any) => item1?.name === state
     );
     const raw = {
       country: mappingOfCountryCode?.name,
@@ -385,7 +385,7 @@ const RaiseRFQ = (props: any) => {
                                       {countriesAndStates?.map((item: any) => (
                                         <option
                                           key={item?.id}
-                                          value={item?.iso2}
+                                          value={item?.name}
                                         >
                                           {item?.name}
                                         </option>
@@ -423,14 +423,14 @@ const RaiseRFQ = (props: any) => {
                                       {countriesAndStates
                                         ?.find(
                                           (item1: any) =>
-                                            item1.iso2 ===
+                                            item1.name ===
                                             values.delivery_address[index]
                                               .country
                                         )
                                         ?.states?.map((item: any) => (
                                           <option
                                             key={item?.id}
-                                            value={item?.state_code}
+                                            value={item?.name}
                                           >
                                             {item?.name}
                                           </option>

@@ -423,7 +423,7 @@ const BuyerProfile = () => {
                                       buyerData?.address?.country
                                         ? countriesAndStates?.filter(
                                             (item: any) =>
-                                              item.iso2 ===
+                                              item.name ===
                                               buyerData?.address?.country
                                           )[0]?.name
                                         : ''
@@ -434,12 +434,12 @@ const BuyerProfile = () => {
                                         ? countriesAndStates
                                             ?.filter(
                                               (item: any) =>
-                                                item.iso2 ===
+                                                item.name ===
                                                 buyerData?.address?.country
                                             )[0]
                                             ?.states?.filter(
                                               (item: any) =>
-                                                item.state_code ===
+                                                item.name ===
                                                 buyerData?.address?.state
                                             )[0]?.name
                                         : ''

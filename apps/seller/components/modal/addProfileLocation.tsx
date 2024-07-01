@@ -132,10 +132,10 @@ const AddFarm = (props: any) => {
   };
   const fetchCity = (country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates.find(
-      (item: any) => item?.iso2 === country
+      (item: any) => item?.name === country
     );
     const mappingOfStateCode = mappingOfCountryCode?.states?.find(
-      (item1: any) => item1?.state_code === state
+      (item1: any) => item1?.name=== state
     );
     const raw = {
       country: mappingOfCountryCode?.name,
@@ -387,7 +387,7 @@ const AddFarm = (props: any) => {
                             >
                               <option value="">Select Country</option>
                               {countriesAndStates?.map((item: any) => (
-                                <option key={item?.id} value={item?.iso2}>
+                                <option key={item?.id} value={item?.name}>
                                   {item?.name}
                                 </option>
                               ))}
@@ -430,12 +430,12 @@ const AddFarm = (props: any) => {
                               {countriesAndStates
                                 ?.find(
                                   (item1: any) =>
-                                    item1.iso2 === values.location.country
+                                    item1.name === values.location.country
                                 )
                                 ?.states?.map((item: any) => (
                                   <option
                                     key={item?.id}
-                                    value={item?.state_code}
+                                    value={item?.name}
                                   >
                                     {item?.name}
                                   </option>

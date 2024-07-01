@@ -14,10 +14,7 @@ interface AddReviewProps {
   openModal: any;
   SetOpenModel: any;
 }
-const AddReview: React.FC<AddReviewProps> = ({
-  productId,
-  SetOpenModel,
-}) => {
+const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
   const [addReview] = useMutation(ADD_RATING);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,6 +58,10 @@ const AddReview: React.FC<AddReviewProps> = ({
         toast.error('The file is too large.');
         return;
       }
+      if (e.target.files[0].type === 'video/mp4') {
+        toast.error('File type not supported');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -99,7 +100,6 @@ const AddReview: React.FC<AddReviewProps> = ({
   };
   const handleSubmit = async (values: any) => {
     setLoading(true);
-
     const body = {
       comment: values?.description,
       ...(values?.reg_certificate?.length && {
@@ -108,7 +108,6 @@ const AddReview: React.FC<AddReviewProps> = ({
       productId: productId,
       rating: rating,
     };
-
     try {
       const { data } = await addReview({
         variables: {
@@ -119,6 +118,9 @@ const AddReview: React.FC<AddReviewProps> = ({
         SetOpenModel(false);
         setRating(null);
         toast.success('Review Added Successfully');
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       } else {
         SetOpenModel(false);
         setRating(null);
@@ -215,15 +217,14 @@ const AddReview: React.FC<AddReviewProps> = ({
                       >
                         Attachment
                       </label>
+                      <p className="text-danger font-size-14">
+                        Max File Size: 10MB, Types Supported: jpg, jpeg, png,
+                        pdf, docx, doc
+                      </p>
                       <label
                         htmlFor={'idx_reg'}
                         className="bg-white d-block w-100 cursor-pointer"
-                      >
-                        <p className="text-danger font-size-14">
-                          Max File Size: 10MB, Types Supported: jpg, jpeg, png,
-                          pdf, docx, doc
-                        </p>
-                      </label>
+                      ></label>
                       <div>
                         <div className="d-flex gap-2 cursor-pointer flex-wrap">
                           <input
