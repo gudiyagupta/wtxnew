@@ -150,7 +150,7 @@ const VehicleDetails = (props: any) => {
     router.push(`app/add-new-vehicle?id=${id}`)
   }
   const handleDiscontinue=()=>{
-    discontinueVehicle({variables:{input:{id:id,status:'InActive'}}})
+    discontinueVehicle({variables:{input:{id:id,status: apiData?.status === 'Active' ? 'InActive' : 'Active'}}})
   }
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -172,14 +172,14 @@ const VehicleDetails = (props: any) => {
             <button
               onClick={() => setModalState({
                 open: true,
-                title: 'Discontinue Vehicle',
-                msg: 'Are you sure you want to discontinue this vehicle?',
-                type: 'discontinue',
+                title: apiData?.status === 'Active' ? 'Discontinue Vehicle' : 'Continue Vehicle',
+                msg: `Are you sure you want to ${apiData?.status === 'Active' ? 'discontinue' : 'continue'} this vehicle?`,
+                type: apiData?.status === 'Active' ? 'discontinue' : 'continue',
               })}
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
             >
-              Discontinue
+             {apiData?.status === 'Active' ? 'Discontinue' : 'Continue'} 
             </button>
             <button className="btn-internal-1" onClick={handleEdit}style={{ marginRight: '10px' }}>
               Edit

@@ -176,7 +176,7 @@ const DriverDetails = (props: any) => {
     router.push(`app/add-new-driver?id=${id}`);
   };
   const handleDisable = () => {
-    disableDriver({ variables: { input:{id:id,status:'InActive'} } })
+    disableDriver({ variables: { input:{id:id,status:apiData1?.status === "Active" ? 'InActive' : 'Active'} } })
   };
   const handleRemove = () => {
     removeDriver({ variables: { removePpdDriverId:id}})
@@ -208,9 +208,9 @@ const DriverDetails = (props: any) => {
               onClick={() => {
                 setModalState({
                   open: true,
-                  title: 'Disable Driver',
-                  msg: 'Are you sure you want to disable this driver?',
-                  type: 'disable',
+                  title: apiData1?.status === 'Active' ? 'Disable Driver' : 'Enable Driver',
+                  msg: `Are you sure you want to ${apiData1?.status === 'Active' ? 'disable' : 'enable'} this driver?`,
+                  type: apiData1?.status === 'Active' ? 'disable' : 'enable',
                 });
               }}
               className="btn-internal-1"
@@ -302,7 +302,7 @@ const DriverDetails = (props: any) => {
                   })
                 }
                 onSubmit={
-                  modalState.type === 'disable' ? handleDisable : handleRemove
+                  modalState.type === 'disable' || modalState.type === 'enable' ? handleDisable  :handleRemove
                 }
               />
             )}
