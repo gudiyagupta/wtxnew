@@ -130,6 +130,9 @@ const VehicleDetails = (props: any) => {
     setOptions(updatedStatus);
   };
 
+  const handleEdit = () =>{
+    router.push(`app/add-new-vehicle?id=${id}`)
+  }
   return (
     <div className="table-tabs rounded rf-det-container">
       <div className="d-flex justify-content-between detail-top-box">
@@ -154,7 +157,7 @@ const VehicleDetails = (props: any) => {
             >
               Discontinue
             </button>
-            <button className="btn-internal-1" style={{ marginRight: '10px' }}>
+            <button className="btn-internal-1" onClick={handleEdit}style={{ marginRight: '10px' }}>
               Edit
             </button>
           </div>

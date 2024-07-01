@@ -9,6 +9,15 @@ export const CREATE_VEHICLE_MUTATION = gql`
     }
   }
 `;
+export const UPDATE_VEHICLE_MUTATION = gql`
+ mutation UpdateVehicles($input: UpdateVehicleInputs!) {
+  updateVehicles(input: $input) {
+    errors
+    message
+    success
+  }
+}
+`;
 
 export const ASSIGN_VEHICLE_FOR_ORDER = gql`
   mutation AssignVehicleForOrder($input: AssignVehicleDriverInput!) {
