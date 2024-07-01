@@ -13,9 +13,11 @@ import {
   GET_VEHICLE_LIST,
   GET_DRIVER_DETAILS,
 } from '../../../../graphql/queries/index';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment, { MomentInput } from 'moment';
+import { DISABLE_DRIVER_MUTATION, REMOVE_DRIVER_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import toast from 'react-hot-toast';
 
 const DriverDetails = (props: any) => {
   const router = useRouter();
@@ -34,8 +36,15 @@ const DriverDetails = (props: any) => {
   }[] = [];
 
   const { id } = useParams();
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
+  // const [open, setOpen] = useState(false);
+  const [modalState, setModalState] = useState({
+    open: false,
+    title: 'Disable Driver',
+    msg: 'Are you sure you want to disable this driver?',
+    type: 'disable',
+  });
+
+  // const [text, setText] = useState('');
   const [options, setOptions] = useState([
     {
       name: 'Details',
@@ -54,7 +63,20 @@ const DriverDetails = (props: any) => {
       status: false,
     },
   ]);
-
+  const [disableDriver] = useMutation(DISABLE_DRIVER_MUTATION, {
+    errorPolicy: 'all',
+    onCompleted: () => {
+      toast.success('Driver disabled succesfully');
+      window.location.href="/app/drivers"
+    },
+  });
+  const [removeDriver] = useMutation(REMOVE_DRIVER_MUTATION, {
+    errorPolicy: 'all',
+    onCompleted: () => {
+      toast.success('Driver removerd succesfully');
+      window.location.href="/app/drivers"
+    },
+  });
   const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
     variables: {
       getDriverDataId: id,
@@ -153,6 +175,12 @@ const DriverDetails = (props: any) => {
   const handleNavigate = () => {
     router.push(`app/add-new-driver?id=${id}`);
   };
+  const handleDisable = () => {
+    disableDriver({ variables: { input:{id:id,status:'InActive'} } })
+  };
+  const handleRemove = () => {
+    removeDriver({ variables: { removePpdDriverId:id}})
+  };
   return (
     <div className="table-tabs rounded rf-det-container driverContainer">
       <div className="d-flex justify-content-between detail-top-box">
@@ -178,8 +206,12 @@ const DriverDetails = (props: any) => {
           <div>
             <button
               onClick={() => {
-                setOpen(true);
-                setText('Disable Driver');
+                setModalState({
+                  open: true,
+                  title: 'Disable Driver',
+                  msg: 'Are you sure you want to disable this driver?',
+                  type: 'disable',
+                });
               }}
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -188,8 +220,14 @@ const DriverDetails = (props: any) => {
             </button>
             <button
               onClick={() => {
-                setOpen(true);
-                setText('Remove Driver');
+                // setOpen(true);
+                // setText('Remove Driver');
+                setModalState({
+                  open: true,
+                  title: 'Remove Driver',
+                  msg: 'Are you sure you want to remove this driver?',
+                  type: 'remove',
+                });
               }}
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -251,8 +289,22 @@ const DriverDetails = (props: any) => {
                 </div>
               </div>
             </div>
-            {open && (
-              <DiscontinueVehicle title={text} onClose={() => setOpen(false)} />
+            {modalState.open && (
+              <DiscontinueVehicle
+                title={modalState.title}
+                msg={modalState.msg}
+                onClose={() =>
+                  setModalState({
+                    open: false,
+                    title: '',
+                    msg: '',
+                    type: '',
+                  })
+                }
+                onSubmit={
+                  modalState.type === 'disable' ? handleDisable : handleRemove
+                }
+              />
             )}
             <Tabs options={options} updateState={updateOptions} />
             {options[0]?.status && (
@@ -353,15 +405,19 @@ const DriverDetails = (props: any) => {
                               <p className="tit-8">Current Vehicle Type</p>
                             </div>
                             <div className="col-8">
-                              {apiData1?.VehicleType?.lenght ? apiData1?.VehicleType?.map(
-                                (item: any, index: any) => {
-                                  return (
-                                    <>
-                                      <p className="tit-7">{item}</p>
-                                    </>
-                                  );
-                                }
-                              ):  <p className="tit-7">Vehicle not assigned</p>}
+                              {apiData1?.VehicleType?.lenght ? (
+                                apiData1?.VehicleType?.map(
+                                  (item: any, index: any) => {
+                                    return (
+                                      <>
+                                        <p className="tit-7">{item}</p>
+                                      </>
+                                    );
+                                  }
+                                )
+                              ) : (
+                                <p className="tit-7">Vehicle not assigned</p>
+                              )}
                             </div>
                           </div>
                         </div>

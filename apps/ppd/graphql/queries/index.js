@@ -513,6 +513,7 @@ export const GET_VEHICLE_DETAILS_BY_ID = gql`
           url
           desc
         }
+        status
         vehicleNumber
         vehicleType
         id
