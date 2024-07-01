@@ -18,9 +18,9 @@ const Carrier = () => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const storedCarrierData = localStorage.getItem('buyercarriedData');
-      const storePaymentId = localStorage.getItem('buyerPaymentId');
-      const storedLabelData = localStorage.getItem('buyerLabelData');
+      const storedCarrierData = localStorage.getItem('ppdcarriedData');
+      const storePaymentId = localStorage.getItem('ppdPaymentId');
+      const storedLabelData = localStorage.getItem('ppdLabelData');
       const extractedCarrierData = storedCarrierData
         ? JSON.parse(storedCarrierData)
         : null;
@@ -34,9 +34,7 @@ const Carrier = () => {
       setCarrierDataRateDetail(extractedCarrierData?.[0].rates?.[0]);
       setLabelData(extractedLabelData);
 
-      const storedShipmentDetails = localStorage.getItem(
-        'BuyerShipmentDetails'
-      );
+      const storedShipmentDetails = localStorage.getItem('ppdShipmentDetails');
       const extractedShipmentDetails = storedShipmentDetails
         ? JSON.parse(storedShipmentDetails)
         : null;
@@ -45,8 +43,7 @@ const Carrier = () => {
         extractedCarrierData?.[1]?.order_id,
         extractedCarrierData?.[0]?.shipment?.shipments?.[0],
         extractedCarrierData?.[0].rates?.[0],
-        extractedLabelData,
-        storePaymentId
+        extractedLabelData
       );
     }
   }, []);
@@ -54,14 +51,13 @@ const Carrier = () => {
   console.log('shipmentDetails', shipmentDetails);
   console.log('carrierDataRateDetail', carrierDataRateDetail);
   const handleNavigate = () => {
-    window.location.href = `/app/orders`;
+    window.location.href = `/app/order-history`;
   };
   const handleAddLogistic = async (
     order_id: any,
     logisticData: any,
     RateData: any,
-    labelDataformat: any,
-    storePaymentId: any
+    labelDataformat: any
   ) => {
     try {
       setloading(true);
@@ -83,14 +79,16 @@ const Carrier = () => {
             packages: [
               {
                 packageCode: logisticData?.packages?.[0]?.package_code,
-                packageId: Number(labelDataformat?.labels?.packages?.[0]?.package_id),
+                packageId: Number(
+                  labelDataformat?.labels?.packages?.[0]?.package_id
+                ),
                 sequence: labelDataformat?.labels?.packages?.[0]?.sequence,
                 trackingNumber:
                   labelDataformat?.labels?.packages?.[0]?.tracking_number,
                 weight: logisticData?.packages?.[0]?.weight,
               },
             ],
-            paymentId: storePaymentId,
+
             shipmentCost: RateData?.shipping_amount,
             shipmentId: logisticData?.shipment_id,
             trackingLink: labelDataformat?.labels?.tracking_url,
