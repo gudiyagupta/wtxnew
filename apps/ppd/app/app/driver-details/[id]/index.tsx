@@ -151,7 +151,7 @@ const DriverDetails = (props: any) => {
   };
 
   const handleNavigate = () => {
-    router.push('app/add-new-driver');
+    router.push(`app/add-new-driver?id=${id}`);
   };
   return (
     <div className="table-tabs rounded rf-det-container driverContainer">
@@ -353,7 +353,7 @@ const DriverDetails = (props: any) => {
                               <p className="tit-8">Current Vehicle Type</p>
                             </div>
                             <div className="col-8">
-                              {apiData1?.VehicleType?.map(
+                              {apiData1?.VehicleType?.lenght ? apiData1?.VehicleType?.map(
                                 (item: any, index: any) => {
                                   return (
                                     <>
@@ -361,7 +361,7 @@ const DriverDetails = (props: any) => {
                                     </>
                                   );
                                 }
-                              )}
+                              ):  <p className="tit-7">Vehicle not assigned</p>}
                             </div>
                           </div>
                         </div>
@@ -374,7 +374,7 @@ const DriverDetails = (props: any) => {
                               <p className="tit-7">
                                 {apiData1?.assignedVehicleNumber
                                   ? apiData1?.assignedVehicleNumber
-                                  : 'No vehicles assigned yet'}
+                                  : 'Vehicle not assigned'}
                               </p>
                             </div>
                           </div>

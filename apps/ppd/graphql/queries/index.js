@@ -447,6 +447,7 @@ export const GET_USER_DATA = gql`
           identityDocumentNo
           position
         }
+        phone
         additionalBusinessInformation {
           additionalCertificate
           aboutCompany
