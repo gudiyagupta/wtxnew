@@ -2,32 +2,25 @@
 
 import React, { useEffect, useState } from 'react';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import { CREATE_VEHICLE_MUTATION } from '../../../graphql/mutation/query/index';
-import { useMutation } from '@apollo/client';
+import { CREATE_VEHICLE_MUTATION, UPDATE_VEHICLE_MUTATION } from '../../../graphql/mutation/query/index';
+import { useMutation, useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 
 // Static imports
 import dropdown from '../../../assets/dropdown.png';
 import addVehicleValidation from '../../../validations/addVehicelValidation';
+import { GET_VEHICLE_DETAILS_BY_ID } from 'apps/ppd/graphql/queries';
 
 const AddNewVehicle = (props: any) => {
   const { params } = props;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedData = window.localStorage.getItem('vehicleList');
-      if (storedData) {
-        const vehicleData = JSON.parse(storedData);
-        setData(vehicleData);
-      }
-    }
-  }, []);
 
   const VehicleType = [
     {
@@ -63,6 +56,23 @@ const AddNewVehicle = (props: any) => {
       vehicleName: 'Step deck 48',
     },
   ];
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedData = window.localStorage.getItem('vehicleList');
+      if (storedData) {
+        const vehicleData = JSON.parse(storedData);
+        setData(vehicleData);
+      }
+    }
+  }, []);
+
+  const { data: vehicleData } = useQuery(GET_VEHICLE_DETAILS_BY_ID, {
+    variables: {
+      getVehicleDetailById: id,
+    },
+  });
+
+  
 
   const [createVehicle] = useMutation(CREATE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
@@ -71,7 +81,13 @@ const AddNewVehicle = (props: any) => {
       window.location.href="/app/vehicles"
     },
   });
-
+  const [updateVehicle] = useMutation(UPDATE_VEHICLE_MUTATION, {
+    errorPolicy: 'all',
+    onCompleted: () => {
+      toast.success('Vehicle updated succesfully');
+      window.location.href="/app/vehicles"
+    },
+  });
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -114,6 +130,31 @@ const AddNewVehicle = (props: any) => {
     }
   };
 
+  const handleCreateVehicle = (input:any,setSubmitting:any) =>{
+    createVehicle({ variables: { input } })
+  .then(() => {
+    (false);
+  })
+  .catch((error) => {
+    console.error('Error creating vehicle:', error);
+    setSubmitting(false);
+  });
+  }
+  const handleUpdateVehicle = (input:any,setSubmitting:any) =>{
+    let param ={
+      ...input,
+      id:id
+    }
+    updateVehicle({ variables: { input:param } })
+  .then(() => {
+    (false);
+  })
+  .catch((error) => {
+    console.error('Error updateing vehicle:', error);
+    setSubmitting(false);
+  });
+  }
+  const apiData = vehicleData?.getVehicleDetailById?.data;
   
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
@@ -127,27 +168,27 @@ const AddNewVehicle = (props: any) => {
             style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
             aria-hidden="true"
           ></i>
-          <h5 className="back-button m-0">New Vehicle</h5>
+          <h5 className="back-button m-0">{id ? "Edit" :'New'} Vehicle</h5>
         </div>
       </div>
       <Formik
         initialValues={{
-          type: '',
-          number: '',
-          documents: [],
-          images: [],
+          type: id ? apiData?.vehicleType : '',
+          number: id ? apiData?.vehicleNumber :'',
+          documents: id ? apiData?.vehicleDocuments :[],
+          images: id ? apiData?.vehicleImages : [],
         }}
         enableReinitialize
         validationSchema={addVehicleValidation}
         onSubmit={(values, { setSubmitting }) => {
           setSubmitting(true);
           const mappedDocuments = values.documents.map((doc: any) => ({
-            desc: doc?.name,
+            desc: doc?.name || doc?.desc,
             url: doc?.url,
           }));
 
           const mappedImages = values.images.map((image: any) => ({
-            desc: image?.name,
+            desc:  image?.name || image?.desc,
             url: image?.url,
           }));
 
@@ -157,14 +198,7 @@ const AddNewVehicle = (props: any) => {
             vehicleType: values.type,
             vehicleNumber: values.number,
           };
-          createVehicle({ variables: { input } })
-            .then(() => {
-              setSubmitting(false);
-            })
-            .catch((error) => {
-              console.error('Error creating vehicle:', error);
-              setSubmitting(false);
-            });
+          id ? handleUpdateVehicle(input,setSubmitting) : handleCreateVehicle(input,setSubmitting)
         }}
       >
         {({
@@ -213,7 +247,7 @@ const AddNewVehicle = (props: any) => {
                       </div>
 
                       {errors.type && touched.type && errors.type && (
-                        <p className="text-danger">{errors?.type}</p>
+                        <p className="text-danger">{errors?.type as string}</p>
                       )}
                     </div>
 
@@ -233,7 +267,7 @@ const AddNewVehicle = (props: any) => {
                         value={values.number}
                       />
                       {errors.number && touched.number && errors.number && (
-                        <p className="text-danger">{errors?.number}</p>
+                        <p className="text-danger">{errors?.number as string}</p>
                       )}
                     </div>
 
@@ -348,7 +382,7 @@ const AddNewVehicle = (props: any) => {
                       {errors.documents &&
                         touched.documents &&
                         errors.documents && (
-                          <p className="text-danger">{errors?.documents}</p>
+                          <p className="text-danger">{errors?.documents as string}</p>
                         )}
                     </div>
                     <div className="mb-3">
@@ -461,7 +495,7 @@ const AddNewVehicle = (props: any) => {
                         ))}
                       </div>
                       {errors.images && touched.images && errors.images && (
-                        <p className="text-danger">{errors?.images}</p>
+                        <p className="text-danger">{errors?.images as string}</p>
                       )}
                     </div>
                   </div>
@@ -472,7 +506,7 @@ const AddNewVehicle = (props: any) => {
                   style={{ background: '#183B59' }}
                   disabled={isSubmitting}
                 >
-                  Save
+                {id ? 'Update' : 'Save'}  
                 </button>
               </div>
             </form>
