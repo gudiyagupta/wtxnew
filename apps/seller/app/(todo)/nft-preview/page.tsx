@@ -10,9 +10,6 @@ import Logo from '../../../assets/wtx-logo.png';
 function NftCardPreview(props: any) {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
-  setTimeout(() => {
-    onClose();
-  }, 10000);
 
   return (
     <div className="modal-wrapper">
@@ -28,6 +25,7 @@ function NftCardPreview(props: any) {
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
+        onClick={() => onClose()}
       >
         <div
           className="modal-dialog-centered modal-sm justify-content-center mt-6"
@@ -41,7 +39,11 @@ function NftCardPreview(props: any) {
           >
             <div
               className="nft-card cursor-pointer"
-              onClick={() => setIsFlipped(!isFlipped)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsFlipped(!isFlipped);
+              }}
             >
               <div className="inner-nft-card">
                 <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
@@ -61,7 +63,7 @@ function NftCardPreview(props: any) {
                           Quantity: {order?.item?.quantity} {order?.item?.unit}
                         </p>
                         <p className="nft-subtitle">
-                          bought By:{order?.buyer?.fullName}
+                          Sold By: {order?.buyer?.fullName}
                         </p>
                       </div>
                       <div className="col-4">
@@ -77,27 +79,27 @@ function NftCardPreview(props: any) {
                   </div>
                 </div>
                 <div className="sub-inner-nft-card-2">
-                  <div className="nft-product-card">
-                    <img
-                      src="https://images.immediate.co.uk/production/volatile/sites/30/2021/02/almonds-9e25ce7.jpg"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
-                  <div className="nft-product-card">
-                    <img
-                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAAzM5XCUj5hW4SdbmJbKlui9yhXwkMIFxtcRId9UyuP_GLYOW8rByZa_YdGgN99cJlfA&usqp=CAU"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
-                  <div className="nft-product-card">
-                    <img
-                      src="https://resize.indiatvnews.com/en/resize/newbucket/1200_-/2017/03/fun-facts-of-almonds-2-1490952314.jpg"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
+                  {/* product image */}
+                  {order?.item?.image && (
+                    <div className="nft-product-card">
+                      <img
+                        src={order?.item?.image}
+                        alt="product-img"
+                        className="nft-product-image"
+                      />
+                    </div>
+                  )}
+                  {/* other product images if any */}
+                  {order?.item?.images &&
+                    order?.item?.images.map((i: any, index: number) => (
+                      <div className="nft-product-card" key={index}>
+                        <img
+                          src={i?.image}
+                          alt="product-img"
+                          className="nft-product-image"
+                        />
+                      </div>
+                    ))}
                 </div>
               </div>
             </div>
@@ -146,11 +148,13 @@ function NftCardPreview(props: any) {
                       View Live Location
                     </button>
                   </div>
-                  <div className="mt-3">
-                    <button className="animate-button">
-                      View Integrity Tracker record
-                    </button>
-                  </div>
+                  {order?.integrityTracker && (
+                    <div className="mt-3">
+                      <button className="animate-button">
+                        View Integrity Tracker record
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

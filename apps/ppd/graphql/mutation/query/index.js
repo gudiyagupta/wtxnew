@@ -9,6 +9,15 @@ export const CREATE_VEHICLE_MUTATION = gql`
     }
   }
 `;
+export const UPDATE_VEHICLE_MUTATION = gql`
+ mutation UpdateVehicles($input: UpdateVehicleInputs!) {
+  updateVehicles(input: $input) {
+    errors
+    message
+    success
+  }
+}
+`;
 
 export const ASSIGN_VEHICLE_FOR_ORDER = gql`
   mutation AssignVehicleForOrder($input: AssignVehicleDriverInput!) {
@@ -30,6 +39,15 @@ export const ADD_NEW_DRIVER = gql`
   }
 `;
 
+export const UPDATE_DRIVER = gql`
+ mutation UpdateDriverData($input: UpdateDriverDataInput!) {
+  updateDriverData(input: $input) {
+    errors
+    message
+    success
+  }
+}
+`;
 // Messages Mutation Query
 export const CREATE_CHAT = gql`
   mutation CreateChat($input: CreateChatInput!) {
