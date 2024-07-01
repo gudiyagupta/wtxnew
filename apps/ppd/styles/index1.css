@@ -98,9 +98,9 @@
   background: #183b59;
 }
 .displayed_img {
-  cursor: 'pointer';
-  object-fit: 'cover';
-  border-radius: 7;
+  cursor: pointer;
+  object-fit: cover;
+  border-radius: 7px;
 }
 .upload_cursor {
   cursor: pointer;

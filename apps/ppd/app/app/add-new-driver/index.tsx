@@ -1,7 +1,7 @@
 'use client';
 
 import { ErrorMessage, Formik, useFormikContext } from 'formik';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
@@ -16,9 +16,10 @@ import 'react-datepicker/dist/react-datepicker.css';
 import addDriverValidation from '../../../validations/addDriverValidation';
 import dropdown from '../../../assets/dropdown.png';
 import datepickerImage from '../../../assets/datepicker.png';
-import { ADD_NEW_DRIVER } from 'apps/ppd/graphql/mutation/query';
+import { ADD_NEW_DRIVER, UPDATE_DRIVER } from 'apps/ppd/graphql/mutation/query';
 import { useMutation, useQuery } from '@apollo/client';
-import { GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
+import { GET_DRIVER_DETAILS, GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
+import editDriverValidation from 'apps/ppd/validations/editDriverValidation';
 
 interface LicenseAndProfilePhotoUpdaterProps {
   license: any[];
@@ -27,7 +28,9 @@ interface LicenseAndProfilePhotoUpdaterProps {
 }
 
 const AddNewDriverControl = (props: any) => {
-  const { params } = props;
+  // const { params } = props;
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const animatedComponents = makeAnimated();
   const [isLoading, setIsLoading] = useState(false);
   const [license, setLicense] = useState<any>([]);
@@ -36,6 +39,7 @@ const AddNewDriverControl = (props: any) => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+  const router = useRouter();
 
   const LicenseAndProfilePhotoUpdater: React.FC<
     LicenseAndProfilePhotoUpdaterProps
@@ -64,7 +68,19 @@ const AddNewDriverControl = (props: any) => {
       if (data.addNewPpdDriver.success === false) {
         return;
       } else {
-        window.location.href="/app/drivers"
+        window.location.href = '/app/drivers';
+      }
+    },
+  });
+
+  const [updateDriver] = useMutation(UPDATE_DRIVER, {
+    errorPolicy: 'all',
+    onCompleted: (data) => {
+      toast.success(`${data.updateDriverData.message}`);
+      if (data.updateDriverData.success === false) {
+        return;
+      } else {
+        window.location.href = '/app/drivers';
       }
     },
   });
@@ -78,8 +94,13 @@ const AddNewDriverControl = (props: any) => {
     errorPolicy: 'all',
   });
 
+  const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
+    variables: {
+      getDriverDataId: id,
+    },
+  });
   const vehicleData = data?.getAllVehiclesList?.data;
-
+  const getDriveData: any = driverData?.getDriverData?.data;
   // Get list of countries and states
   useEffect(() => {
     const fetchData = async () => {
@@ -101,7 +122,24 @@ const AddNewDriverControl = (props: any) => {
     };
 
     fetchData();
-  }, []);
+    setAllVehicles(getDriveData?.VehicleType);
+    const new_licence = getDriveData?.license?.map((item: any, idx: number) => {
+      return {
+        id: idx + 1,
+        url: item,
+      };
+    });
+    const new_profile = getDriveData?.profilePhoto?.map(
+      (item: any, idx: number) => {
+        return {
+          id: idx + 1,
+          url: item,
+        };
+      }
+    );
+    setLicense(new_licence);
+    setProfilePhoto(new_profile);
+  }, [getDriveData]);
 
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountry = e.target.value;
@@ -187,8 +225,35 @@ const AddNewDriverControl = (props: any) => {
       label: item?.vehicleType,
     };
   });
-
-  const router = useRouter();
+  const handleAddDriver = (input: any, setSubmitting: any) => {
+    addNewDriver({
+      variables: { input },
+    })
+      .then(() => {
+        setSubmitting(false);
+      })
+      .catch((error) => {
+        console.error('Error creating vehicle:', error);
+        setSubmitting(false);
+      });
+  };
+  const handleUpdateDriver = (input: any, setSubmitting: any) => {
+    let param = {
+      ...input,
+      id: id,
+    };
+    delete param.password
+    updateDriver({
+      variables: { input:param },
+    })
+      .then(() => {
+        setSubmitting(false);
+      })
+      .catch((error) => {
+        console.error('Error creating vehicle:', error);
+        setSubmitting(false);
+      });
+  };
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
@@ -201,30 +266,35 @@ const AddNewDriverControl = (props: any) => {
             style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
             aria-hidden="true"
           ></i>
-          <h5 className="back-button m-0">New Driver</h5>
+          <h5 className="back-button m-0">{id ? 'Edit' : 'New'} Driver</h5>
         </div>
       </div>
       <Formik
         initialValues={{
-          first_name: '',
-          last_name: '',
-          email: '',
-          phone: undefined,
-          country: '',
-          state: '',
-          city: '',
-          date_of_birth: '',
-          experience: '',
-          license_number: '',
-          license: license,
-          profile_photo: profilePhoto,
+          first_name: getDriveData ? getDriveData?.firstName : '',
+          last_name: getDriveData ? getDriveData?.lastName : '',
+          email: getDriveData ? getDriveData?.email : '',
+          phone: getDriveData ? getDriveData?.phone : undefined,
+          country: getDriveData ? getDriveData?.country : '',
+          state: getDriveData ? getDriveData?.state : '',
+          city: getDriveData ? getDriveData?.city : '',
+          date_of_birth: getDriveData ? getDriveData?.dateofBirth : '',
+          experience: getDriveData ? getDriveData?.experience : '',
+          license_number: getDriveData ? getDriveData?.licenseNumber : '',
+          license: getDriveData ? getDriveData?.license : license,
+          profile_photo: getDriveData
+            ? getDriveData?.profilePhoto
+            : profilePhoto,
           password: '',
-          address1: '',
-          address2: '',
-          vehicle_type: allVehicles,
+          showPassword : id ? true : false, 
+          address1: getDriveData ? getDriveData?.addressLine1 : '',
+          address2: getDriveData ? getDriveData?.addressLine2 : '',
+          vehicle_type: getDriveData ? getDriveData?.VehicleType : allVehicles,
         }}
-        validationSchema={addDriverValidation}
+        enableReinitialize
+        validationSchema={id ? editDriverValidation : addDriverValidation}
         onSubmit={(values, { setSubmitting }) => {
+          
           const input = {
             firstName: values.first_name,
             lastName: values.last_name,
@@ -240,20 +310,14 @@ const AddNewDriverControl = (props: any) => {
             VehicleType: values.vehicle_type,
             email: values.email,
             password: values.password,
-            addressLine2: values.address1,
-            addressline1: values.address2,
+            addressLine1: values.address1,
+            addressLine2: values.address2,
           };
-
-          addNewDriver({
-            variables: { input },
-          })
-            .then(() => {
-              setSubmitting(false);
-            })
-            .catch((error) => {
-              console.error('Error creating vehicle:', error);
-              setSubmitting(false);
-            });
+          {
+            id
+              ? handleUpdateDriver(input, setSubmitting)
+              : handleAddDriver(input, setSubmitting);
+          }
         }}
       >
         {({
@@ -277,7 +341,6 @@ const AddNewDriverControl = (props: any) => {
                     </label>
                     <input
                       type="text"
-                      id="first_name"
                       className="form-control custom-input"
                       name="first_name"
                       onChange={handleChange}
@@ -286,7 +349,9 @@ const AddNewDriverControl = (props: any) => {
                     {errors.first_name &&
                       touched.first_name &&
                       errors.first_name && (
-                        <p className="text-danger mt-2">{errors?.first_name}</p>
+                        <p className="text-danger mt-2">
+                          {!errors?.first_name}
+                        </p>
                       )}
                   </div>
                   <div className="mb-3">
@@ -305,7 +370,7 @@ const AddNewDriverControl = (props: any) => {
                     {errors.last_name &&
                       touched.last_name &&
                       errors.last_name && (
-                        <p className="text-danger mt-2">{errors?.last_name}</p>
+                        <p className="text-danger mt-2">{!errors?.last_name}</p>
                       )}
                   </div>
 
@@ -324,101 +389,119 @@ const AddNewDriverControl = (props: any) => {
                         onChange={(e) => setFieldValue('phone', e)}
                       />
                       {errors.phone && touched.phone && errors.phone && (
-                        <p className="text-danger mt-2">{errors?.phone}</p>
+                        <p className="text-danger mt-2">{!errors?.phone}</p>
                       )}
                     </div>
                   </div>
                   <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Country</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <div className="custom-select-dropdown">
-                      <select
-                        className="form-control"
-                        name="country"
-                        onChange={(e: any) => {
-                          handleChange(e);
-                          handleCountryChange(e);
-                        }}
-                        value={values.country}
-                      >
-                        <option value="">Select</option>
-                        {countriesAndStates?.map((item: any) => (
-                          <option key={item?.id} value={item?.name}>
-                            {item?.name}
-                          </option>
-                        ))}
-                      </select>
-                      <img
-                        src={dropdown.src}
-                        className="dropdown-icon"
-                        alt="dropdown"
-                      />
-                    </div>
+                  
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">Country</span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <div className="custom-select-dropdown">
+                          {id ?  <input  className="form-control custom-input" value={getDriveData?.country} disabled /> : <>
+                          
+                          <select
+                            className="form-control"
+                            name="country"
+                            onChange={(e: any) => {
+                              handleChange(e);
+                              handleCountryChange(e);
+                            }}
+                            value={values.country}
+                          >
+                            <option value="">Select</option>
+                            {countriesAndStates?.map((item: any) => (
+                              <option key={item?.id} value={item?.name}>
+                                {item?.name}
+                              </option>
+                            ))}
+                          </select>
+                          <img
+                            src={dropdown.src}
+                            className="dropdown-icon"
+                            alt="dropdown"
+                          />
+                          </>}
+                        </div>
+                    
+                    {!id &&
+                      errors.country &&
+                      touched.country &&
+                      errors.country && (
+                        <p className="text-danger mt-2">{!errors?.country}</p>
+                      )}
+                  </div>
+                  <div className="mb-3">
+                  
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">State</span>
+                        </label>
+                        <div className="custom-select-dropdown">
+                       {id ?  <input  className="form-control custom-input" value={getDriveData?.state} disabled /> : 
 
-                    {errors.country && touched.country && errors.country && (
-                      <p className="text-danger mt-2">{errors?.country}</p>
+                       <>
+                          <select
+                            className="form-control"
+                            name="state"
+                            onChange={(e: any) => {
+                              handleChange(e);
+                              getCities(e, values.country);
+                            }}
+                            value={values.state}
+                          >
+                            <option value="">Select</option>
+                            {states?.map((item: any) => (
+                              <option key={item?.id} value={item?.name}>
+                                {item?.name}
+                              </option>
+                            ))}
+                          </select>
+                          <img
+                            src={dropdown.src}
+                            className="dropdown-icon"
+                            alt="dropdown"
+                          />
+                       </>}
+                        </div>
+                     
+                    {!id && errors.state && touched.state && errors.state && (
+                      <p className="text-danger mt-2">{!errors?.state}</p>
                     )}
                   </div>
                   <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">State</span>
-                    </label>
-                    <div className="custom-select-dropdown">
-                      <select
-                        className="form-control"
-                        name="state"
-                        onChange={(e: any) => {
-                          handleChange(e);
-                          getCities(e, values.country);
-                        }}
-                        value={values.state}
-                      >
-                        <option value="">Select</option>
-                        {states?.map((item: any) => (
-                          <option key={item?.id} value={item?.name}>
-                            {item?.name}
-                          </option>
-                        ))}
-                      </select>
-                      <img
-                        src={dropdown.src}
-                        className="dropdown-icon"
-                        alt="dropdown"
-                      />
-                    </div>
+                   
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">City</span>
+                        </label>
+                        <div className="custom-select-dropdown">
+                      {id ? <input  className="form-control custom-input" value={getDriveData?.city} disabled /> : <>
+                      
+                          <select
+                            className="form-control"
+                            name="city"
+                            onChange={handleChange}
+                            value={values.city}
+                          >
+                            <option value="">Select</option>
+                            {cities?.map((item: any) => (
+                              <option key={item?.id} value={item}>
+                                {item}
+                              </option>
+                            ))}
+                          </select>
+                          <img
+                            src={dropdown.src}
+                            className="dropdown-icon"
+                            alt="dropdown"
+                          />
+                      </>}
 
-                    {errors.state && touched.state && errors.state && (
-                      <p className="text-danger mt-2">{errors?.state}</p>
-                    )}
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">City</span>
-                    </label>
-                    <div className="custom-select-dropdown">
-                      <select
-                        className="form-control"
-                        name="city"
-                        onChange={handleChange}
-                        value={values.city}
-                      >
-                        <option value="">Select</option>
-                        {cities?.map((item: any) => (
-                          <option key={item?.id} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
-                      <img
-                        src={dropdown.src}
-                        className="dropdown-icon"
-                        alt="dropdown"
-                      />
-                    </div>
-                    {errors.city && touched.city && errors.city && (
-                      <p className="text-danger mt-2">{errors?.city}</p>
+                        </div>
+                    
+                    {!id && errors.city && touched.city && errors.city && (
+                      <p className="text-danger mt-2">{!errors?.city}</p>
                     )}
                   </div>
 
@@ -435,7 +518,7 @@ const AddNewDriverControl = (props: any) => {
                       value={values.address1}
                     />
                     {errors.address1 && touched.address1 && errors.address1 && (
-                      <p className="text-danger mt-2">{errors?.address1}</p>
+                      <p className="text-danger mt-2">{!errors?.address1}</p>
                     )}
                   </div>
 
@@ -452,7 +535,7 @@ const AddNewDriverControl = (props: any) => {
                       value={values.address2}
                     />
                     {errors.address2 && touched.address2 && errors.address2 && (
-                      <p className="text-danger mt-2">{errors?.address2}</p>
+                      <p className="text-danger mt-2">{!errors?.address2}</p>
                     )}
                   </div>
 
@@ -490,7 +573,7 @@ const AddNewDriverControl = (props: any) => {
                       touched.date_of_birth &&
                       errors.date_of_birth && (
                         <p className="text-danger mt-2">
-                          {errors?.date_of_birth}
+                          {!errors?.date_of_birth}
                         </p>
                       )}
                   </div>
@@ -518,7 +601,9 @@ const AddNewDriverControl = (props: any) => {
                     {errors.experience &&
                       touched.experience &&
                       errors.experience && (
-                        <p className="text-danger mt-2">{errors?.experience}</p>
+                        <p className="text-danger mt-2">
+                          {!errors?.experience}
+                        </p>
                       )}
                   </div>
                   <div className="mb-3">
@@ -538,7 +623,7 @@ const AddNewDriverControl = (props: any) => {
                       touched.license_number &&
                       errors.license_number && (
                         <p className="text-danger mt-2">
-                          {errors?.license_number}
+                          {!errors?.license_number}
                         </p>
                       )}
                   </div>
@@ -592,11 +677,7 @@ const AddNewDriverControl = (props: any) => {
                                 src={img?.url}
                                 height={100}
                                 width={160}
-                                style={{
-                                  cursor: 'pointer',
-                                  objectFit: 'cover',
-                                  borderRadius: 7,
-                                }}
+                                className="displayed_img"
                               />
                             </a>
                             <i
@@ -754,7 +835,7 @@ const AddNewDriverControl = (props: any) => {
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
-                      <p className="text-danger mt-2">{errors?.email}</p>
+                      <p className="text-danger mt-2">{!errors?.email}</p>
                     )}
                   </div>
 
@@ -770,6 +851,7 @@ const AddNewDriverControl = (props: any) => {
                       name="password"
                       onChange={handleChange}
                       value={values.password}
+                      autoComplete="off"
                     />
 
                     {errors.password && touched.password && errors.password && (
@@ -783,7 +865,7 @@ const AddNewDriverControl = (props: any) => {
                 </div>
               </div>
               <button type="submit" className="btn-absol btn-save">
-                Send Invite
+                {id ? 'Update' : 'Send Invite'}
               </button>
             </div>
           </form>

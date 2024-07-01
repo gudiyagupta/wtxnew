@@ -33,7 +33,7 @@ const VehiclesList = (props: any) => {
       title_value: `${item?.vehicleNumber}`,
       subtitle1: `${item?.vehicleType}`,
       subtitle2: 'Current Driver: ',
-      subtitle2_value: `${item?.driverName || 'N/A'}`,
+      subtitle2_value: `${item?.driverName || 'Driver not assigned'}`,
       image: vehicleImage,
       id: item?.id,
       items: [
