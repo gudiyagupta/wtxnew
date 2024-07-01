@@ -9,21 +9,31 @@ import RFQCard from '../../../../components/cards/rfq-card';
 import DiscontinueVehicle from '../../../../components/modal/discontinue-vehicle';
 import AssignDriver from '../../../../components/modal/assign-driver';
 import Orders from './orders';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import {
   GET_VEHICLE_DETAILS_BY_ID,
   GET_DRIVER_LIST,
   GET_VEHICLE_LIST,
 } from '../../../../graphql/queries/index';
 import { Spinner } from '@wtx/shared/ui';
+import { DISCONTINUE_VEHICLE_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import toast from 'react-hot-toast';
 
 const VehicleDetails = (props: any) => {
   const { params } = props;
   const router = useRouter();
   const { id } = useParams();
 
-  const [open, setOpen] = useState(false);
+  // const [open, setOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
+
+  const [modalState, setModalState] = useState({
+    open: false,
+    title: 'Discontinue Vehicle',
+    msg: 'Are you sure you want to discontinue this vehicle?',
+    type: 'discontinue',
+  });
+
   const [options, setOptions] = useState([
     {
       name: 'Details',
@@ -55,7 +65,13 @@ const VehicleDetails = (props: any) => {
       getVehicleDetailById: id,
     },
   });
-
+  const [discontinueVehicle] = useMutation(DISCONTINUE_VEHICLE_MUTATION, {
+    errorPolicy: 'all',
+    onCompleted: () => {
+      toast.success('Discontinue vehicled succesfully');
+      window.location.href="/app/vehicles"
+    },
+  });
   const apiData = vehicleData?.getVehicleDetailById?.data;
 
   const { data: allVehicleData, loading: vehicleLoading } = useQuery(
@@ -130,8 +146,11 @@ const VehicleDetails = (props: any) => {
     setOptions(updatedStatus);
   };
 
-  const handleEdit = () =>{
+  const handleEdit = () => {
     router.push(`app/add-new-vehicle?id=${id}`)
+  }
+  const handleDiscontinue=()=>{
+    discontinueVehicle({variables:{input:{id:id,status:'InActive'}}})
   }
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -146,12 +165,17 @@ const VehicleDetails = (props: any) => {
             aria-hidden="true"
           ></i>
           <h5 className="back-button m-0">Vehicle Details</h5>
-          <button className="vehicle_status_button ms-3">Active</button>
+          <button className="vehicle_status_button ms-3">{apiData?.status}</button>
         </div>
         <div className="d-flex mt-5 mt-sm-0 detail-top-box1">
           <div>
             <button
-              onClick={() => setOpen(true)}
+              onClick={() => setModalState({
+                open: true,
+                title: 'Discontinue Vehicle',
+                msg: 'Are you sure you want to discontinue this vehicle?',
+                type: 'discontinue',
+              })}
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
             >
@@ -181,7 +205,19 @@ const VehicleDetails = (props: any) => {
             />
           </div>
           {assignOpen && <AssignDriver onClose={() => setAssignOpen(false)} />}
-          {open && <DiscontinueVehicle onClose={() => setOpen(false)} />}
+          {modalState.open && <DiscontinueVehicle   title={modalState.title}
+                msg={modalState.msg}
+                onClose={() =>
+                  setModalState({
+                    open: false,
+                    title: '',
+                    msg: '',
+                    type: '',
+                  })
+                }
+                onSubmit={
+                 handleDiscontinue
+                } />}
           <Tabs options={options} updateState={updateOptions} />
           {options[0]?.status && (
             <div className="mt-7">

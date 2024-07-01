@@ -19,6 +19,37 @@ export const UPDATE_VEHICLE_MUTATION = gql`
 }
 `;
 
+export const DISABLE_DRIVER_MUTATION = gql`
+ mutation DisablePpdDriver($input: DisableDriverInputs!) {
+  disablePpdDriver(input: $input) {
+    errors
+    message
+    success
+  }
+}
+`;
+
+export const DISCONTINUE_VEHICLE_MUTATION = gql`
+ mutation DiscontinueVehicleById($input: DiscontinueVehicleInput!) {
+  discontinueVehicleById(input: $input) {
+    errors
+    message
+    success
+  }
+}
+`;
+
+export const REMOVE_DRIVER_MUTATION = gql`
+ mutation RemovePpdDriver($removePpdDriverId: String!) {
+  removePpdDriver(id: $removePpdDriverId) {
+    errors
+    message
+    success
+  }
+}
+`;
+
+
 export const ASSIGN_VEHICLE_FOR_ORDER = gql`
   mutation AssignVehicleForOrder($input: AssignVehicleDriverInput!) {
     assignVehicleForOrder(input: $input) {

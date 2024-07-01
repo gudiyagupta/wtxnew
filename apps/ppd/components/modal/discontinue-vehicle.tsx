@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import CloseIcon from '../../assets/Close.png';
 import dropdown from '../../assets/dropdown.png';
 
-const DiscontinueVehicle = (props: any) => {
+const DiscontinueVehicle = ({title='Confirmation',msg='Are you sure you want to disable this driver?',onClose=()=>console.log('clicked'),onSubmit=()=>console.log('clicked submit')}) => {
   return (
     <div>
       <div
@@ -27,104 +27,39 @@ const DiscontinueVehicle = (props: any) => {
                 src={CloseIcon.src}
                 alt="close"
                 className="cursor-pointer"
-                onClick={props.onClose}
+                onClick={onClose}
               />
             </div>
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle">
-                {props.title}
+                {title}
               </h5>
             </div>
             <div
               className="modal-body"
               style={{ marginTop: '-20px', padding: '0px 30px' }}
             >
-              <Formik
-                initialValues={{
-                  reason: '',
-                  description: '',
-                }}
-                enableReinitialize
-                // validationSchema={addVehicleValidation}
-                onSubmit={(values) => {
-                  toast.success('Success!');
-                  props.onClose();
-                  // handleLoginSubmit(values);
-                }}
-              >
-                {({
-                  values,
-                  errors,
-                  touched,
-                  handleChange,
-                  setFieldValue,
-                  handleSubmit,
-                  isValid,
-                  dirty,
-                  /* and other goodies */
-                }) => (
-                  <>
-                    <form onSubmit={handleSubmit}>
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Reason</span>
-                          {/* <span className="form-label-required">*</span> */}
-                        </label>
-                        <div className="custom-select-dropdown">
-                          <select
-                            className="form-control"
-                            name="reason"
-                            onChange={handleChange}
-                            value={values.reason}
-                            required
-                          >
-                            <option value="">Select</option>
-                            <option value="V1">Reason1</option>
-                            <option value="V2">Reason2</option>
-                          </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
-                        </div>
-
-                        {errors.reason && touched.reason && errors.reason && (
-                          <p className="text-danger">{errors?.reason}</p>
-                        )}
-                      </div>
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Description</span>
-                          {/* <span className="form-label-required">*</span> */}
-                        </label>
-                        <input
-                          type="text"
-                          id="description"
-                          className="form-control custom-input"
-                          name="description"
-                          onChange={handleChange}
-                          value={values.description}
-                        />
-                        {errors.description &&
-                          touched.description &&
-                          errors.description && (
-                            <p className="text-danger">{errors?.description}</p>
-                          )}
-                      </div>
-                      <div className="w-100">
-                        <button
-                          type="submit"
-                          className="btn-custom mb-8 mt-6 w-100"
-                          data-dismiss="modal"
-                        >
-                          Submit
-                        </button>
-                      </div>
-                    </form>
-                  </>
-                )}
-              </Formik>
+              <div className="mb-3 text-center">{msg}</div>
+              <div className="text-center">
+              <button
+                  type="submit"
+                  className="btn-custom mb-8 mt-6"
+                  data-dismiss="modal"
+                  onClick={onClose}
+                  style={{width:'100px', marginRight:10}}
+                >
+                  No
+                </button>
+                <button
+                  type="submit"
+                  className="btn-yes mb-8 mt-6"
+                  data-dismiss="modal"
+                  onClick={onSubmit}
+                  style={{width:'100px'}}
+                >
+                  Yes
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -252,9 +252,7 @@ const VerifyShipmentDetails = (props: any) => {
       );
     }
   };
-  console.log('ShipmentDetailData', shipmentDetails);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
+  
   return (
     <Spinner show={isLoading}>
       <div className="container">
