@@ -68,7 +68,7 @@ const VehicleDetails = (props: any) => {
   const [discontinueVehicle] = useMutation(DISCONTINUE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
     onCompleted: () => {
-      toast.success('Discontinue vehicled succesfully');
+      toast.success('Updated vehicle status succesfully');
       window.location.href="/app/vehicles"
     },
   });

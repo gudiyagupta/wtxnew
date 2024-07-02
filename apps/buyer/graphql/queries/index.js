@@ -1477,123 +1477,47 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
 `;
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   query GetPoById($poId: String!) {
-    getPoById(poId: $poId) {
-      message
-      success
-      data {
-        pickupDate
-        id
-        poType
-        rfqType
-        item {
-          name
-          id
-          HSNCode
-          price
-          unit
-          quantity
-        }
-        buyer {
-          fullName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        seller {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        ppd {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        pickupAddress {
-          usda
-          addressLine1
+  getPoById(poId: $poId) {
+    data {
+      buyer {
+        address {
           addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-          pickupDate
-        }
-        deliveryAddress {
-          usda
           addressLine1
-          addressLine2
+          assignedDriverId
+          assignedDriverName
+          assignedDriverPhone
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
+          billingAddress {
+            addressLine
+            city
+            company
+            state
+            zipCode
+          }
           city
-          state
           country
-          zipCode
-          longitude
           latitude
+          longitude
           phone
+          pincode
+          shippingAddress {
+            addressLine
+            city
+            company
+            state
+            zipCode
+          }
+          state
         }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
-        total
-        notes
-        paymentMethod
-        integrityTracker
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
-          unit
-        }
-        ppdPo {
-          date
-          poId
-          quoteId
-          rfqId
-        }
+        email
+        fullName
+        phone
       }
     }
   }
+}
 `;
 export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {

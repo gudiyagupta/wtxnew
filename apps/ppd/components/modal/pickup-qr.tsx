@@ -30,9 +30,9 @@ const PickupQr = (props: any) => {
             </div>
             <div className="modal-body mt-5">
               <div className="col-lg-3 col-md-4 col-12 mb-lg-0 w-100">
-                <div className="container">
-                  <div className="row">
-                    <div className="d-flex justify-content-center">
+                <div className="container" style={{height:500}}>
+                  <div className="row h-100">
+                    <div className="d-flex justify-content-center align-items-center">
                       <QRCode value={qrCodeURL} />
                     </div>
                   </div>

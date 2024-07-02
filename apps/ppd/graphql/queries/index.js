@@ -372,6 +372,9 @@ export const VIEW_ORDER_HISTORY = gql`
           quantity
           image
         }
+        sellerPo {
+        poId
+      }
         pickupDate
         nftDetails {
         nftHolder
@@ -396,6 +399,14 @@ export const VIEW_ORDER_HISTORY = gql`
           assignedDriverName
           assignedVehicleId
         }
+       pickupAddress {
+        assignedDriverId
+        assignedDriverName
+        assignedDriverPhone
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleType
+      }
       }
       message
       success
@@ -500,7 +511,126 @@ export const GET_USER_DATA = gql`
     }
   }
 `;
-
+export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
+  query GetPoById($poId: String!) {
+    getPoById(poId: $poId) {
+      message
+      success
+      data {
+        pickupDate
+        id
+        poType
+        rfqType
+        item {
+          name
+          id
+          HSNCode
+          price
+          unit
+          quantity
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        ppd {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        pickupAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+          pickupDate
+        }
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+        }
+        sellerPo {
+          rfqId
+          quoteId
+          date
+          poId
+        }
+        total
+        notes
+        paymentMethod
+        integrityTracker
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+        }
+        ppdPo {
+          date
+          poId
+          quoteId
+          rfqId
+        }
+      }
+    }
+  }
+`;
 export const GET_VEHICLE_DETAILS_BY_ID = gql`
   query GetVehicleDetailById($getVehicleDetailById: String!) {
     getVehicleDetailById(id: $getVehicleDetailById) {
