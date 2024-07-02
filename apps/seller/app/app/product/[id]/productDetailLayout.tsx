@@ -448,11 +448,8 @@ const ProductDetailLayout = () => {
                       {seller?.website ? seller?.website : 'N/A'}
                     </li>
                     <li className="list-group-item border-left-0">
-                      {sellerAddress?.addressLine1 === '' ||
-                      sellerAddress?.addressLine1 === null ? (
-                        'N/A'
-                      ) : (
-                        <>
+                      {
+                      <>
                           {sellerAddress?.addressLine1 &&
                             `${sellerAddress.addressLine1}, `}
                           {sellerAddress?.addressLine2 &&
@@ -460,11 +457,11 @@ const ProductDetailLayout = () => {
                           {sellerAddress?.city && `${sellerAddress.city}, `}
                           {sellerAddress?.state && `${sellerAddress.state}, `}
                           {sellerAddress?.country &&
-                            `${sellerAddress.country}, `}
+                            `${sellerAddress.country}`}
                           {sellerAddress?.postalCode &&
-                            `${sellerAddress.postalCode}`}
+                            `-${sellerAddress.postalCode}`}
                         </>
-                      )}
+                      }
                     </li>
                   </ul>
                 </div>
