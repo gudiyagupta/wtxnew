@@ -554,6 +554,7 @@ const AddNewDriverControl = (props: any) => {
                       <label className="w-100">
                         <DatePicker
                           showIcon
+                          showYearDropdown
                           maxDate={moment().toDate()}
                           name="date_of_birth"
                           dateFormat="DD/MM/YYYY"

@@ -38,11 +38,11 @@ export const UPDATE_BUYER = gql`
 
 export const ADD_RATING = gql`
   mutation AddFeedback($input: FeedbackInputs!) {
-    addFeedback(input: $input) {
-      message
-      success
-    }
+  addFeedback(input: $input) {
+    message
+    success
   }
+}
 `
 export const RAISE_RFQ_PPD = gql`
   mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {

@@ -32,6 +32,7 @@ function NftCardPreview(props: any) {
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
+        onClick={() => onClose()}
       >
         <div
           className="modal-dialog-centered modal-sm justify-content-center mt-6"
@@ -45,7 +46,11 @@ function NftCardPreview(props: any) {
           >
             <div
               className="nft-card cursor-pointer"
-              onClick={(e) => {e.preventDefault(); setIsFlipped(!isFlipped)}}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsFlipped(!isFlipped);
+              }}
             >
               <div className="inner-nft-card">
                 <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">

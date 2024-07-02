@@ -25,6 +25,7 @@ const VerifyShipmentDetails = (props: any) => {
   const [isLoading, setIsloading] = useState<boolean>(false);
   const [carrierDataSipDetail, setCarrierDataShipDetail] = useState<any>(null);
   const [carrierDataRateDetail, setCarrierDataRateDetail] = useState<any>(null);
+  const [FinalDeliveryAddress, setFinalDeliveryAddress] = useState<any>(null);
   const [open, setOpen] = useState<boolean>(false);
   const [isAgreementChecked, setIsAgreementChecked] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -56,7 +57,6 @@ const VerifyShipmentDetails = (props: any) => {
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
-
   const {
     loading: linkTokenLoader,
     data: linkTokenData,
@@ -140,6 +140,10 @@ const VerifyShipmentDetails = (props: any) => {
         },
       });
       if (data?.makeTransfer?.success) {
+        window.localStorage?.setItem(
+          'ppdPaymentId',
+          data?.makeTransfer?.paymentId
+        );
         router.push('/app/payment-confirmation');
       } else {
         toast.error(data?.makeTransfer?.message);
@@ -165,6 +169,12 @@ const VerifyShipmentDetails = (props: any) => {
     setIsloading(true);
     if (typeof window !== 'undefined') {
       const storedCarrierData = localStorage.getItem('ppdcarriedData');
+      const storedFinalDelivery = localStorage.getItem(
+        'ppdshipDeliveryAddress'
+      );
+      const extractDelivery = storedFinalDelivery
+        ? JSON.parse(storedFinalDelivery)
+        : null;
       const extractedCarrierData = storedCarrierData
         ? JSON.parse(storedCarrierData)
         : null;
@@ -172,7 +182,7 @@ const VerifyShipmentDetails = (props: any) => {
         extractedCarrierData?.[0]?.shipment?.shipments?.[0]
       );
       setCarrierDataRateDetail(extractedCarrierData?.[0]?.rates?.[0]);
-
+      setFinalDeliveryAddress(extractDelivery);
       const storedShipmentDetails = localStorage.getItem('ppdshipmentDetails');
       const extractedShipmentDetails = storedShipmentDetails
         ? JSON.parse(storedShipmentDetails)
@@ -501,7 +511,28 @@ const VerifyShipmentDetails = (props: any) => {
               <p className="fw-bold">Please fill the below required details:</p>
             </div>
             {/* Delivery Address */}
+            {FinalDeliveryAddress?.map((items: any, index: number) => (
+              <div className="row my-4 mx-2 justify-content-center" key={index}>
+                <div className="d-flex ">
+                  <input
+                    type="radio"
+                    name="deliveryAddress"
+                    id="deliveryAddress"
+                    value={`${items?.addressLine1}, ${items?.addressLine2}, ${items?.city}, ${items?.state}, ${items?.country}, ${items?.pincode}`}
+                    checked={true}
+                  />
 
+                  <label
+                    htmlFor="address3"
+                    className="col-form-label mb-0 ps-3"
+                  >
+                    {items?.addressLine1}, {items?.addressLine2}, {items?.city},{' '}
+                    {items?.state}, {items?.country}, {items?.zipCode}
+                  </label>
+                </div>
+              </div>
+            ))}
+            {/* 
             <div className="row my-4 mx-2 justify-content-center">
               <div className="d-flex ">
                 <input
@@ -516,7 +547,7 @@ const VerifyShipmentDetails = (props: any) => {
                   {shipmentDetails?.deliveryAddress}
                 </label>
               </div>
-            </div>
+            </div> */}
 
             {/* Delivery Address */}
 

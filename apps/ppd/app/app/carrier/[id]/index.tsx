@@ -29,7 +29,6 @@ const Carrier = () => {
 
     const data = {
       pickupAddress: orderData?.pickupAddress,
-      // deliveryAddress: orderData?.deliveryAddress,
       dimensions: orderData?.dimensions,
     };
 
@@ -59,7 +58,6 @@ const Carrier = () => {
     setLoading;
     const data = {
       pickupAddress: orderData?.pickupAddress,
-      deliveryAddress: orderData?.deliveryAddress,
       dimensions: orderData?.dimensions,
     };
     const requestOptions: any = {
