@@ -17,7 +17,7 @@ import addDriverValidation from '../../../validations/addDriverValidation';
 import dropdown from '../../../assets/dropdown.png';
 import datepickerImage from '../../../assets/datepicker.png';
 import { ADD_NEW_DRIVER, UPDATE_DRIVER } from 'apps/ppd/graphql/mutation/query';
-import { useMutation, useQuery } from '@apollo/client';
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GET_DRIVER_DETAILS, GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
 import editDriverValidation from 'apps/ppd/validations/editDriverValidation';
 
@@ -94,7 +94,7 @@ const AddNewDriverControl = (props: any) => {
     errorPolicy: 'all',
   });
 
-  const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
+  const [getDriverDetails, { data: driverData, loading }] = useLazyQuery(GET_DRIVER_DETAILS, {
     variables: {
       getDriverDataId: id,
     },
@@ -137,9 +137,12 @@ const AddNewDriverControl = (props: any) => {
         };
       }
     );
-    setLicense(new_licence);
-    setProfilePhoto(new_profile);
-  }, [getDriveData]);
+    if(id){
+      setLicense(new_licence);
+      setProfilePhoto(new_profile);
+      getDriverDetails()
+    }
+  }, [getDriveData,id]);
 
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountry = e.target.value;
@@ -177,7 +180,7 @@ const AddNewDriverControl = (props: any) => {
 
   const handleUploadImg = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    state: any,
+    state: any={},
     setState: any
   ) => {
     let toastId;
@@ -186,7 +189,7 @@ const AddNewDriverControl = (props: any) => {
       if (e.target.files && e.target.files.length > 0) {
         toastId = toast.loading('Uploading...');
 
-        const file = e.target.files[0];
+        const file:any = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
             file.name.split('.')[1]
@@ -194,15 +197,18 @@ const AddNewDriverControl = (props: any) => {
           file,
           { contentType: file.type }
         );
+        
         const url = await Storage.get(result.key, { level: 'public' });
         const ImageUrl = url.split('?')[0];
 
+
         const newState = [...state];
         const temp: any = {};
-        temp.id = result.key;
-        temp.name = result.key;
+        temp.id = result?.key;
+        temp.name = result?.key;
         temp.type = file?.type.substring(0, file?.type.indexOf('/'));
         temp.url = ImageUrl;
+        console.log("here-2",temp);
 
         newState.push(temp);
         setState(newState);
@@ -310,7 +316,7 @@ const AddNewDriverControl = (props: any) => {
             VehicleType: values.vehicle_type,
             email: values.email,
             password: values.password,
-            addressLine1: values.address1,
+            addressline1: values.address1,
             addressLine2: values.address2,
           };
           {

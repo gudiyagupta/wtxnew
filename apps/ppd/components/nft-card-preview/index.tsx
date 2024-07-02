@@ -45,7 +45,7 @@ function NftCardPreview(props: any) {
           >
             <div
               className="nft-card cursor-pointer"
-              onClick={() => setIsFlipped(!isFlipped)}
+              onClick={(e) => {e.preventDefault(); setIsFlipped(!isFlipped)}}
             >
               <div className="inner-nft-card">
                 <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">

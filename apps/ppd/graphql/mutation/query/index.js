@@ -79,6 +79,27 @@ export const UPDATE_DRIVER = gql`
   }
 }
 `;
+
+export const CANCEL_ORDER = gql`
+mutation CancelOrder($cancelOrderId: String!) {
+  cancelOrder(id: $cancelOrderId) {
+    errors
+    message
+    success
+  }
+}
+`;
+
+export const CHANGE_ORDER_STATUS = gql`
+mutation UpdateOrderStatus($poId: String!) {
+  updateOrderStatus(poId: $poId) {
+    errors
+    message
+    success
+  }
+}
+`;
+
 // Messages Mutation Query
 export const CREATE_CHAT = gql`
   mutation CreateChat($input: CreateChatInput!) {

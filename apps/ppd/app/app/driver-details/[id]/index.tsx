@@ -216,7 +216,7 @@ const DriverDetails = (props: any) => {
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
             >
-              Disable
+             {apiData1?.status === 'Active' ? "Disable" : "Enable"}
             </button>
             <button
               onClick={() => {
