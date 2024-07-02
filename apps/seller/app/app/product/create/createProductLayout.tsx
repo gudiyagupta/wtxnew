@@ -775,11 +775,16 @@ const CreateProductLayout = () => {
                                 name="productName"
                                 value={formData?.productName}
                                 onChange={(e) => {
-                                  setFormData((prev: any) => ({
-                                    ...prev,
-                                    productName: e.target.value,
-                                  }));
-                                }}
+                                  const inputValue = e.target.value;
+                                  // prevent to enter char > 50
+                                  if (inputValue.length <= 50) {
+                                    setFormData((prev: any) => ({
+                                      ...prev,
+                                      productName: inputValue,
+                                    }));
+                                  }
+                                }
+                              }
                               />
                               {errors.productName && touched.productName && (
                                 <p className="text-danger">
