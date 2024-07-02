@@ -203,9 +203,9 @@ export const GET_ORDER_LIST = gql`query GetOrderListBySellerId($sellerId: String
         ppdUser
       }
     }
+    success
+    message
   }
-  success
-  message
 }`;
 export const GET_ORDER_DETAIL = gql`
   query GetOrderDetailsById($orderId: String!) {
