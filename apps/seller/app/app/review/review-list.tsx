@@ -39,8 +39,8 @@ const ReviewList = () => {
       },
     },
   });
-  const ProductReviewData = data?.getProductWiseReviewBySellerId?.data;
-
+  const ProductReviewData = data?.getSellerRatingsAndReviewsForProduct?.data;
+   
   return (
     <section>
       <div className={'container p-0 m-0'}>

@@ -172,18 +172,24 @@ export const GET_PRODUCT_REVIEWS = gql`
   query GetSellerRatingsAndReviewsForProduct($productId: ID!) {
     getSellerRatingsAndReviewsForProduct(productId: $productId) {
       data {
-        buyerName
+        id
+        title
         comment
         createdAt
         isVerified
-        id
-        media
-        productName
+        media {
+          url
+          name
+          type
+          id
+        }
         rating
         updatedAt
+        productName
+        buyerName
       }
-      message
       success
+      message
     }
   }
 `;
