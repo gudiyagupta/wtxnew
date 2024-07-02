@@ -1121,19 +1121,19 @@ const CreateProductLayout = () => {
                                   <span className="text-danger">*</span>
                                 </label>
                                 <input
-                                  placeholder="e.g. 0 to 100"
+                                  placeholder="e.g. 1 to 9999999999"
                                   className="form-control"
                                   type="number"
                                   name="availableQuantity"
                                   value={formData?.availableQuantity}
-                                  min="0"
+                                  min="1"
+                                  max="9999999999"
+                                  step="1"
                                   onChange={(e) => {
                                     const inputValue = e.target.value;
                                     // Check if the input is not negative
                                     if (
-                                      parseFloat(inputValue) >= 0 ||
-                                      inputValue === '' ||
-                                      inputValue === '-'
+                                      inputValue === '' || (parseInt(inputValue) >= 1 && parseInt(inputValue) <= 9999999999)
                                     ) {
                                       setFormData((prev: any) => ({
                                         ...prev,
