@@ -241,7 +241,10 @@ const RFQCard = (props: any) => {
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
-              onClick={onReject}
+              onClick={() => {
+                onSendMessage()
+                router.push('/app/message');
+              }}
             >
               Message
             </button>
