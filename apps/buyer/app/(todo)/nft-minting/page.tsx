@@ -8,9 +8,9 @@ import QR from '../../../assets/qr.png';
 const MovingCard = (props: any) => {
   const [show, setShow] = useState(false);
 
-  setTimeout(() => {
-    setShow(true);
-  }, 11800);
+  // setTimeout(() => {
+  //   setShow(true);
+  // }, 11800);
 
   return (
     <div className="modal-wrapper">
