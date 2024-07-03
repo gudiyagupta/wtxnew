@@ -2,8 +2,8 @@
 import React, { useEffect } from 'react';
 import { useSpring, animated } from '@react-spring/web';
 import Image from 'next/image';
-import Logo from "../../../assets/wtx-logo.png";
-import  QR from "../../../assets/qr.png";
+import Logo from '../../../assets/wtx-logo.png';
+import QR from '../../../assets/qr.png';
 
 const NftReceivedCard = (props: any) => {
   const {
@@ -15,6 +15,7 @@ const NftReceivedCard = (props: any) => {
     initial,
     handleClick,
     order,
+    setshowNftReceivedCard
   } = props;
 
   const { scale } = useSpring({
@@ -25,7 +26,7 @@ const NftReceivedCard = (props: any) => {
       setInitial(false);
       setTimeout(() => {
         handleClick();
-      }, 800);
+      }, 10000);
     }, // Set initial to false after the initial animation completes
   });
 
@@ -45,6 +46,10 @@ const NftReceivedCard = (props: any) => {
   useEffect(() => {
     handleClick();
   }, []);
+  setTimeout(() => {
+    setshowNftReceivedCard(false)
+    window.location.reload();
+  }, 9000);
   return (
     <div
       style={{

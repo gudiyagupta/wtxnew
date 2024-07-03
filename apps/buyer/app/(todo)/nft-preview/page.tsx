@@ -10,9 +10,7 @@ import QR from '../../../assets/qr.png';
 function NftCardPreview(props: any) {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
-  setTimeout(() => {
-    onClose();
-  }, 10000);
+  console.log('order', order);
   return (
     <div className="modal-wrapper">
       <div
@@ -27,6 +25,7 @@ function NftCardPreview(props: any) {
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
+        onClick={() => onClose()}
       >
         <div
           className="modal-dialog-centered modal-sm justify-content-center mt-6"
@@ -40,7 +39,11 @@ function NftCardPreview(props: any) {
           >
             <div
               className="nft-card cursor-pointer"
-              onClick={() => setIsFlipped(!isFlipped)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsFlipped(!isFlipped);
+              }}
             >
               <div className="inner-nft-card">
                 <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
@@ -118,7 +121,7 @@ function NftCardPreview(props: any) {
                         .format('D-MMM-YY, HH:mm')
                         .toString()}
                     </div>
-                    <div>Pick Up dDte: California Gold </div>
+                    <div>Pick Up date: California Gold </div>
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>

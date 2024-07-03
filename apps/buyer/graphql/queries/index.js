@@ -1065,87 +1065,37 @@ export const GET_ORDERS = gql`
 `;
 
 export const GET_ORDER_DETAILS = gql`
-  query GetOrder($getOrderId: String!) {
-    getOrder(id: $getOrderId) {
-      success
-      message
-      data {
-        id
-        createdAt
-        notes
-        currency
-        total
-        subTotal
-        taxTotal
-        deliveryTotal
-        changeLog {
-          userId
-          message
-          timestamp
-        }
-        rfqType
-        item {
-          name
-          price
-          unit
-          quantity
-          id
-          HSNCode
-        }
-        buyer {
-          fullName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        seller {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        nftDetails {
-          nftHolder
-        }
-        ppd {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        transportedBy
+query Data($getOrderId: String!) {
+  getOrder(id: $getOrderId) {
+    data {
+      id
+      createdAt
+      notes
+      currency
+      total
+      subTotal
+      taxTotal
+      deliveryTotal
+      changeLog {
+        userId
+        message
+        timestamp
         orderStatus
-        pickupAddress {
+      }
+      rfqType
+      item {
+        id
+        name
+        HSNCode
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
           usda
           addressLine1
           addressLine2
@@ -1155,10 +1105,13 @@ export const GET_ORDER_DETAILS = gql`
           zipCode
           longitude
           latitude
-          phone
-          pickupDate
         }
-        deliveryAddress {
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
           usda
           addressLine1
           addressLine2
@@ -1168,24 +1121,81 @@ export const GET_ORDER_DETAILS = gql`
           zipCode
           longitude
           latitude
-          phone
         }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
         }
-        ppdPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
+      }
+      transportedBy
+      orderStatus
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      ppdPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      currentLocationStatus
+      nftCardId
+      nftDetails {
+        nftHolder
+      }
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
       }
     }
   }
-`;
+}
+`
 
 // aman
 
