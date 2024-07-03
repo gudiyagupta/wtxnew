@@ -42,7 +42,7 @@ const AcceptedRfq = (props: any) => {
         }`,
         buyerId: item?.buyerId,
         buyerName: item?.buyerName,
-        buyerImage: item?.buyerImage,
+        buyerImage: item?.buyerData?.image,
         items:
           item.status === 'Invited'
             ? [

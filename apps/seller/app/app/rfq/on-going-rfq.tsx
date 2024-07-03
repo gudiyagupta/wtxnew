@@ -8,6 +8,7 @@ import moment from 'moment';
 // static imports
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
+import toast from 'react-hot-toast';
 
 const OnGoingRfq = (props: any) => {
   const router = useRouter();
@@ -28,6 +29,7 @@ const OnGoingRfq = (props: any) => {
       const updatedArray = res?.map((item: any) => ({
         buyerId: item?.buyerId,
         buyerName: item?.buyerName,
+        buyerImage: item?.buyerData?.image,
         id: `${item.id}`,
         title: 'RFQ ID:',
         image: item?.productImage
@@ -113,9 +115,12 @@ const OnGoingRfq = (props: any) => {
                         JSON.stringify({
                           buyerId: item?.buyerId,
                           name: item?.buyerName,
-                          image: item?.quote?.sellerImage?.image,
+                          image: item?.buyerImage,
                         })
                       );
+                      router.push('/app/message');
+                    }else{
+                      toast.error("Buyer ID not found")
                     }
                   }}
                 />

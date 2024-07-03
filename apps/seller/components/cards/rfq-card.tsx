@@ -333,7 +333,7 @@ const RFQCard = (props: any) => {
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={() => {
-                router.push('/app/message');
+                onSendMessage()
               }}
             >
               Message
