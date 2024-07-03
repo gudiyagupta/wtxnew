@@ -16,6 +16,7 @@ import {
 const AcceptedPPD = (props: any) => {
   const { acceptedPpdfilter, viewDetails, setViewDetails } = props;
   const [ppoId, setPpoId] = useState('');
+  const [QuoteID, setQuoteId] = useState('');
 
   const router = useRouter();
   const [data, setData] = useState([]);
@@ -29,12 +30,15 @@ const AcceptedPPD = (props: any) => {
     {
       variables: {
         input: {
+          quoteId: QuoteID,
           rfqId: ppoId,
         },
       },
       // skip: !ppoId,
     }
   );
+  console.log('ppdData', ppdData);
+  console.log('RaisedData', RaisedData);
 
   useEffect(() => {
     if (ppdData) {
@@ -112,8 +116,9 @@ const AcceptedPPD = (props: any) => {
                   name: 'Message',
                   handler: () => {
                     // Handler function for the Message action when item.openRFQ is true
-                    if (item?.ppdPoId) {
-                      setPpoId(item?.ppdPoId);
+                    if (item?.ppdRFQId) {
+                      setPpoId(item?.ppdRFQId);
+                      setQuoteId(item?.quote?.id);
                     } else {
                       toast.error('No PPD Exist!');
                     }
