@@ -346,8 +346,9 @@ const RFQDetails = (props: any) => {
                         <div className="col-4">
                           <p className="tit-8">Pickup Location</p>
                         </div>
+                       
                         <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
                           null ? (
                             <p className="titles-7">
                               Address 1, Address 2, Country, State, <br />
@@ -357,32 +358,32 @@ const RFQDetails = (props: any) => {
                             <p className="titles-7">
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
+                                  ?.pickUpAddress?.addressLine1
                               }
                               ,{' '}
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
+                                  ?.pickUpAddress?.addressLine2
                               }
                               ,
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
+                                  ?.pickUpAddress?.country
                               }
                               ,{' '}
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
+                                  ?.pickUpAddress?.state
                               }
                               ,
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
+                                  ?.pickUpAddress?.city
                               }
                               ,{' '}
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
+                                  ?.pickUpAddress?.zipCode
                               }
                             </p>
                           )}
@@ -1512,12 +1513,9 @@ const RFQDetails = (props: any) => {
                       currentTarget.src =
                         'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
                     }}
-                    src={
-                      acceptedData?.viewOrderHistory?.data?.item?.image ||
-                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                    }
-                    className="purchase-order-img"
-                    alt="product"
+                   src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+              alt="WTX-Logo"
+                  style={{width:220, backgroundColor: '#f4f4f4'}}
                   />
                 </div>
                 <div className="container max-width-none mt-5">
@@ -1751,14 +1749,14 @@ const RFQDetails = (props: any) => {
                         <p className="tit-8 m-0">01</p>
                       </div>
                     </div>
-                    <div className="col-xl-2-3 p-0 m-0">
+                    {/* <div className="col-xl-2-3 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">Product ID</h2>
                         <p className="tit-8 m-0">
                           {acceptedData?.viewOrderHistory?.data?.item?.id}{' '}
                         </p>
                       </div>
-                    </div>
+                    </div> */}
                     <div className="col-xl-2-3 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">Product Name</h2>
@@ -1803,26 +1801,18 @@ const RFQDetails = (props: any) => {
                             <div className="d-flex justify-content-between">
                               <p>Address details 1</p>
                               <p>
-                                Address line 1, Address line 2, Country, State,
-                                City, Zipcode
+                                {acceptedData?.viewOrderHistory?.data
+                          ?.deliveryAddress[0]?.addressLine1 || 'N/A'}, {acceptedData?.viewOrderHistory?.data
+                            ?.deliveryAddress[0]?.addressLine2 || "N/A"}, {acceptedData?.viewOrderHistory?.data
+                              ?.deliveryAddress[0]?.country || 'Country'}, {acceptedData?.viewOrderHistory?.data
+                                ?.deliveryAddress[0]?.state || 'State'},
+                                {acceptedData?.viewOrderHistory?.data
+                              ?.deliveryAddress[0]?.city || 'City'}, {acceptedData?.viewOrderHistory?.data
+                                ?.deliveryAddress[0]?.pincode || 'Zipcode'}
                               </p>
                             </div>
 
-                            <div className="d-flex justify-content-between">
-                              <p>Address details 1</p>
-                              <p>
-                                Address line 1, Address line 2, Country, State,
-                                City, Zipcode
-                              </p>
-                            </div>
-
-                            <div className="d-flex justify-content-between">
-                              <p>Address details 1</p>
-                              <p>
-                                Address line 1, Address line 2, Country, State,
-                                City, Zipcode
-                              </p>
-                            </div>
+                          
                           </div>
                         )}
                       </div>
@@ -1910,12 +1900,19 @@ const RFQDetails = (props: any) => {
                                   <p className="tit-8">Seller Name</p>
                                 </div>
                                 <div className="col-8">
-                                  <p className="tit-7">Willie G. Schneider</p>
+                                  <p className="tit-7">{acceptedData?.viewOrderHistory?.data?.seller?.businessName}</p>
                                 </div>
                               </div>
                             </div>
                             <p className="tit-7 mt-n-15 mt-1">
-                              3225 Candlelight Drive Houston, TX 77063
+                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.addressLine1 || 'N/A'},
+                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.addressLine2 || 'N/A'},
+                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.city || 'N/A'},
+                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.state || 'N/A'},
+                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.country || 'N/A'},
+                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.pincode || 'N/A'}
+
+
                             </p>
                             <div className="d-flex align-items-center info-item1">
                               <div className="row w-100">
@@ -1923,7 +1920,7 @@ const RFQDetails = (props: any) => {
                                   <p className="tit-8">Phone Number</p>
                                 </div>
                                 <div className="col-8">
-                                  <p className="tit-7">+1 360-909-9355</p>
+                                  <p className="tit-7"> {acceptedData?.viewOrderHistory?.data?.seller?.phone || 'N/A'}</p>
                                 </div>
                               </div>
                             </div>
@@ -1949,7 +1946,7 @@ const RFQDetails = (props: any) => {
                       Packaging Requirements and Additional Notes
                     </h2>
                     <p className="tit-8 mt-n-15 mt-2">
-                      {acceptedData?.viewOrderHistory?.data?.notes}
+                    {acceptedData?.viewOrderHistory?.data?.notes && parse(acceptedData?.viewOrderHistory?.data?.notes) || 'N/A'}
                     </p>
                   </div>
                 </div>

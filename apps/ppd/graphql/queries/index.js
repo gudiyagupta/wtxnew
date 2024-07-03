@@ -193,6 +193,19 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         quoteId
         rfqId
       }
+         seller {
+        address {
+          addressLine2
+          country
+          phone
+          pincode
+          state
+          addressLine1
+        }
+        businessName
+        email
+        phone
+      }
       createdAt
       currency
       currentLocationStatus
@@ -350,6 +363,8 @@ export const VIEW_ORDER_HISTORY = gql`
     viewOrderHistory(id: $viewOrderHistoryId) {
       data {
         id
+        assignedDriverId
+      assignedVehicleId
         seller {
           businessName
           email
@@ -407,6 +422,7 @@ export const VIEW_ORDER_HISTORY = gql`
         assignedVehicleNumber
         assignedVehicleType
       }
+        transportedBy
       }
       message
       success
@@ -513,123 +529,141 @@ export const GET_USER_DATA = gql`
 `;
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   query GetPoById($poId: String!) {
-    getPoById(poId: $poId) {
-      message
-      success
+  getPoById(poId: $poId) {
+    message
+    success
       data {
-        pickupDate
-        id
-        poType
-        rfqType
-        item {
-          name
-          id
-          HSNCode
-          price
-          unit
-          quantity
-        }
-        buyer {
-          fullName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        seller {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        ppd {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        pickupAddress {
-          usda
-          addressLine1
+      buyer {
+        address {
           addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-          pickupDate
-        }
-        deliveryAddress {
-          usda
           addressLine1
-          addressLine2
+          assignedDriverId
+          assignedDriverName
+          assignedDriverPhone
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
           city
-          state
           country
-          zipCode
-          longitude
           latitude
+          longitude
           phone
+          pincode
+          state
         }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
-        total
-        notes
-        paymentMethod
-        integrityTracker
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
-          unit
-        }
-        ppdPo {
-          date
-          poId
-          quoteId
-          rfqId
-        }
+        email
+        fullName
+        phone
       }
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        state
+        usda
+        zipCode
+      }
+      id
+      integrityTracker
+      item {
+        HSNCode
+        id
+        name
+        price
+        quantity
+        unit
+      }
+      notes
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
+      paymentMethod
+      pickupAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pickupDate
+        state
+        usda
+        zipCode
+      }
+      pickupDate
+      poType
+      ppd {
+        address {
+          addressLine2
+          addressLine1
+          assignedDriverId
+          assignedDriverPhone
+          assignedDriverName
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
+          city
+          country
+          latitude
+          longitude
+          phone
+          pincode
+          state
+        }
+        businessName
+        email
+        phone
+      }
+      ppdPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      rfqType
+      seller {
+        address {
+          addressLine1
+          addressLine2
+          assignedDriverId
+          assignedDriverName
+          assignedDriverPhone
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
+          city
+          country
+          latitude
+          longitude
+          phone
+          pincode
+          state
+        }
+        businessName
+        email
+        phone
+      }
+      sellerPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      total
     }
   }
+}
 `;
 export const GET_VEHICLE_DETAILS_BY_ID = gql`
   query GetVehicleDetailById($getVehicleDetailById: String!) {

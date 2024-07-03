@@ -4,12 +4,16 @@ import QrScanner from 'react-qr-scanner';
 import {VERIFY_QR_FOR_PPD} from "../../graphql/mutation/query/index"
 import toast from 'react-hot-toast';
 import { useLazyQuery, useMutation } from '@apollo/client';
+import { Spinner } from '@wtx/shared/ui';
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const { setshowNftReceivedCard, handleClick } = props;
   const [verifyQRPPD] = useMutation(VERIFY_QR_FOR_PPD);
   const callQuery = async (senderId, poId) => {
+    setLoading(true)
     try {
       const { data } = await verifyQRPPD({
         variables: {
@@ -25,13 +29,16 @@ const QRCodeModal = (props) => {
           setshowNftReceivedCard(false);
           window.location.reload();
         }, 4000);
+        setLoading(false)
       } else {
         toast.error(data?.verifyQRPPD?.message);
+        setLoading(false)
+
       }
     } catch (err) {
       console.log(err);
       toast.error(err.message);
-      setloading(false);
+      setLoading(false)
     }
   };
 
@@ -53,6 +60,7 @@ const QRCodeModal = (props) => {
 
   return (
     <>
+    <Spinner show={loading}>
       <div className="modal-wrapper">
         <div
           className="modal show d-block"
@@ -105,6 +113,7 @@ const QRCodeModal = (props) => {
           </div>
         </div>
       </div>
+      </Spinner>
     </>
   );
 };
