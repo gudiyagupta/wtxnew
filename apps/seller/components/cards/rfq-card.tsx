@@ -243,7 +243,6 @@ const RFQCard = (props: any) => {
               style={{ marginRight: '10px' }}
               onClick={() => {
                 onSendMessage()
-                router.push('/app/message');
               }}
             >
               Message
