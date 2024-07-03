@@ -1,6 +1,5 @@
 import { gql } from '@apollo/client';
-export const GET_ORDER_LIST = gql
-`query Data($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int) {
+export const GET_ORDER_LIST = gql`query GetOrderListBySellerId($sellerId: String!, $orderNumber: String, $filter: OrderFilterInput, $page: Int) {
   getOrderListBySellerId(sellerId: $sellerId, orderNumber: $orderNumber, filter: $filter, page: $page) {
     data {
       id

@@ -19,7 +19,7 @@ interface buyerProps {
   name: string;
   firstName: string;
   lastName: string;
-  fullName:string;
+  fullName: string;
 }
 interface itemProps {
   farmId: string;
@@ -74,15 +74,17 @@ function OrderList() {
   });
 
   let productInput: any = {
-    // sellerId: currentSeller,
     sellerId: currentSeller,
     page: page,
+    filter: {
+      field: 'createdAt',
+    },
   };
   if (selectFilter !== 'all') {
     productInput = {
       ...productInput,
       filter: {
-        status: selectFilter,
+        field: 'createdAt',
       },
     };
   }
@@ -113,7 +115,6 @@ function OrderList() {
       return () => clearTimeout(timer);
     }
   }, [from, searchParam, selectFilter, currentSellerData]);
-
 
   const fetchOrders = async (params: any, pageCount: any) => {
     setIsLoading(true);
@@ -248,10 +249,7 @@ function OrderList() {
                               {order.id}
                             </Link>
                           </td>
-                          <td>
-                            {order?.buyer?.fullName
-                              ||'N/A'}
-                          </td>
+                          <td>{order?.buyer?.fullName || 'N/A'}</td>
                           <td>{order.item.name ? order.item.name : 'N/A'}</td>
                           <td>
                             <span

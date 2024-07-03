@@ -84,6 +84,8 @@ const ProductDetailLayout = () => {
   const [updateProductStatus] = useMutation(UPDATE_SELLER_PRODUCT_STATUS);
   const [sellerAddress, setSellerAddress] = useState<Seller>();
   const [sellerRating, setSellerRating] = useState<Rating[]>();
+  const [avgRatingValue, setAvgRatingValue] = useState<number>();
+  
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
@@ -166,6 +168,18 @@ const ProductDetailLayout = () => {
       setIsLoading(false);
     }
   };
+
+  // count average product rating
+  useEffect(() => {
+    if (sellerRating) {
+      const productRatings = sellerRating.filter((item) => item.rating > 0);
+      const averageRating =
+        productRatings.reduce((sum: number, item) => sum + item.rating, 0) /
+        productRatings.length;
+      setAvgRatingValue(averageRating);
+    }
+  }, [sellerRating]);
+
   return (
     <>
       <div className="">
@@ -236,7 +250,9 @@ const ProductDetailLayout = () => {
                   </div>
                 </div>
                 <div className="col-md-8 col-12 flex-grow-1">
-                  <h4 className='mt-3'>{product?.productName ? product?.productName : ''}</h4>
+                  <h4 className="mt-3">
+                    {product?.productName ? product?.productName : ''}
+                  </h4>
                   <p>
                     {showAll
                       ? product?.description
@@ -410,7 +426,7 @@ const ProductDetailLayout = () => {
               </>
               <h5 className="mt-5">Product Rating</h5>
               <div className="col-auto mb-3">
-                <Star rating={product?.rating || 2} maxRating={5} />
+                <Star rating={avgRatingValue || 2} maxRating={5} />
               </div>
             </div>
           ) : (
@@ -448,10 +464,7 @@ const ProductDetailLayout = () => {
                       {seller?.website ? seller?.website : 'N/A'}
                     </li>
                     <li className="list-group-item border-left-0">
-                      {sellerAddress?.addressLine1 === '' ||
-                      sellerAddress?.addressLine1 === null ? (
-                        'N/A'
-                      ) : (
+                      {
                         <>
                           {sellerAddress?.addressLine1 &&
                             `${sellerAddress.addressLine1}, `}
@@ -459,12 +472,11 @@ const ProductDetailLayout = () => {
                             `${sellerAddress.addressLine2}, `}
                           {sellerAddress?.city && `${sellerAddress.city}, `}
                           {sellerAddress?.state && `${sellerAddress.state}, `}
-                          {sellerAddress?.country &&
-                            `${sellerAddress.country}, `}
+                          {sellerAddress?.country && `${sellerAddress.country}`}
                           {sellerAddress?.postalCode &&
-                            `${sellerAddress.postalCode}`}
+                            `-${sellerAddress.postalCode}`}
                         </>
-                      )}
+                      }
                     </li>
                   </ul>
                 </div>

@@ -140,6 +140,18 @@ const AcceptedRfq = (props: any) => {
                   onSendQuote={() =>
                     router.push(`/app/accepted-rfq-view-quote/${item.id}`)
                   }
+                  onSendMessage={() => {
+                    if (item?.buyerId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          buyerId: item?.buyerId,
+                          name: item?.buyerName,
+                          image: item?.quote?.sellerImage?.image,
+                        })
+                      );
+                    }
+                  }}
                 />
               ))}
             </>
