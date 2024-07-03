@@ -346,8 +346,9 @@ const RFQDetails = (props: any) => {
                         <div className="col-4">
                           <p className="tit-8">Pickup Location</p>
                         </div>
+                       
                         <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
                           null ? (
                             <p className="titles-7">
                               Address 1, Address 2, Country, State, <br />
@@ -357,32 +358,32 @@ const RFQDetails = (props: any) => {
                             <p className="titles-7">
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
+                                  ?.pickUpAddress?.addressLine1
                               }
                               ,{' '}
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
+                                  ?.pickUpAddress?.addressLine2
                               }
                               ,
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
+                                  ?.pickUpAddress?.country
                               }
                               ,{' '}
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
+                                  ?.pickUpAddress?.state
                               }
                               ,
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
+                                  ?.pickUpAddress?.city
                               }
                               ,{' '}
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
+                                  ?.pickUpAddress?.zipCode
                               }
                             </p>
                           )}

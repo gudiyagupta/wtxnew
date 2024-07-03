@@ -215,7 +215,7 @@ function OrderHistory(props: any) {
                           <td>
                             <div
                               onClick={() =>
-                                router.push(`/app/order-history/${order?.id}`)
+                                router.push(`/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`)
                               }
                             >
                               <img
